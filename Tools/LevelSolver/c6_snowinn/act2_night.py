@@ -2,16 +2,13 @@
 """Chapter 6 · Act 2 (night) solver DRAFT — `Documentation/GDD/c6/zones/Act2_Night_v0.1.md` §6.
 
 Act 2 starts from the act-1 exit state (doc §0.2): Box_1 on Plate_LANE, Pool_B frozen at its full level, the player in
-Room_UP. Rooms are in-memory dicts (no JSON in Assets). Act-1 rooms are imported from `act1_dusk.py` (which also installs
-the local solver patches for standing doors on ice, Issues #70 / #71) and changed only the way the night table says.
+Room_UP. Proof rooms are in-memory dicts. The night table reuses rooms from act1_dusk.py.
 
 Variants (the solver cannot mix ch2 boxes with chapter-6 water / footprints / shoji / snow, nor model a frozen pool —
 doc §6):
 
   * box   — main line: LANE -> flip room (ROTATE, wall ice becomes floor) -> courtyard lane -> stand-door front ->
-            bath-entrance slot (powers the act exit). Pool approximated (the frozen B is a block, gallery level with
-            the deck: Issue #72).
-            The courtyard ice loop (front <-> COURT_W) is met during the search and counted (Issue #75 patch below).
+            bath-entrance slot (powers the act exit). Frozen B and the raised float are represented by fixed blocks.
   * pond  — night pond, chapter-6 model: from the gallery across the frozen B (a block at the ice level) to POND_E.
   * shoji — side quest 「无门之间」 puzzle 1 (lantern -> outline -> CONNECT), zone A2S7 on its own.
   * snow  — side quest 「屋根裏」 puzzles 1 + 3 (snow -> bucket -> platform; dump to lower it), zone A2S4 on its own.
@@ -29,33 +26,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
-import act1_dusk as a1  # noqa: E402  (installs the act-1 local solver patches)
+import act1_dusk as a1  # noqa: E402
 import solve  # noqa: E402
 
 V, block, ice, spot = a1.V, a1.block, a1.ice, a1.spot
-
-# Solver gap (Issue #75): ch6_slide raises on an ice-slide cycle. The courtyard loop is a designed cycle (doc §7.2).
-# Local patch: a push / pass that ends in a cycle is recorded in LOOPS and refused as 'IceLoop' (the box would circle
-# forever; the draft cannot model "on loop L, leaves when a loop door is re-linked"). So the box line below proves the
-# routes that do not park the box in the loop; the loop route is argued in doc §3.2 and needs the #75 fix to be proved.
-import ch2_model  # noqa: E402
-
-LOOPS = []
-_orig_attempt = ch2_model.Ch2Model.attempt
-
-
-def _attempt(self, state, move, forbid=lambda _: False):
-    try:
-        return _orig_attempt(self, state, move, forbid)
-    except ValueError as e:
-        if 'ice slide cycle' not in str(e):
-            raise
-        LOOPS.append((move, tuple(sorted(self.l.partners(state).items()))))
-        return ch2_model.Outcome(state, 'IceLoop', [], str(e))
-
-
-ch2_model.Ch2Model.attempt = _attempt
-
 
 def clone(x):
     return json.loads(json.dumps(x))
@@ -165,30 +139,6 @@ BATH = {  # 浴場 (act 3): reaching it = leaving act 2
     'doors': [{'socketId': 'Socket_BATH_01', 'wall': 'West', 'offset': 0, 'kind': 'Fixed', 'powered': False}],
 }
 
-def split_court():
-    """Solver gap (doc §6.4): the ch2 model treats a room as one walkable floor, so the 2.6 m snow wall does not split
-    it and the player walks from COURT_S to COURT_FL directly. For the proofs the courtyard is cut along the wall into
-    Room_COURT (S half) and Room_COURTN (N half): same doors, same lane; the fold front <-> COURT_N becomes a link to
-    another room, which for the player is the same traversal."""
-    s_half = clone(COURT)
-    s_half['position'], s_half['size'] = V(80, 0, 35), V(20, 6, 10)
-    s_half['doors'] = [d for d in s_half['doors'] if d['socketId'] not in ('Socket_COURT_N', 'Socket_COURT_FL')]
-    for d in s_half['doors']:
-        if d['wall'] == 'West':
-            d['offset'] += 5
-    s_half['standingDoors'][0]['center'] = V(TF_X, 0, LANE_Z + 5)
-    s_half['fixtures'] = [block('Kerb_COURT_N', (-3.3, 0.3, LANE_Z + 5 + 0.65), (11.4, 0.6, 0.3))]
-    s_half['iceFloors'] = [ice('IceF_COURT_LANE', (0, LANE_Z + 5), (20, 1.2)),
-                           ice('IceF_COURT_SPUR', (-8, (LANE_Z + 5 - 0.6 - 5) / 2), (2.2, 5 - 0.6 + LANE_Z + 5))]
-    n_half = {'roomId': 'Room_COURTN', 'type': 'Exterior', 'position': V(80, 0, 47), 'size': V(20, 6, 10),
-              'ceiling': False,
-              # discovered: in the real (single) courtyard it is auto-discovered with the S half
-              'doors': [{'socketId': 'Socket_COURT_N', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable',
-                         'discovered': True},
-                        {'socketId': 'Socket_COURT_FL', 'wall': 'North', 'offset': 0, 'kind': 'Fixed'}]}
-    return s_half, n_half
-
-
 MAIN = [a1.GATE, a1.YARD, a1.HALL, LANE, POND_NIGHT, UP, a1.LEDGE, COURT, FLIP, BATHG, BATH]
 
 NIGHT_CONNECTIONS = [  # the act-2 start table (doc §0.2): act-1 fixed links + act-2 fixed links; every red door open
@@ -201,22 +151,11 @@ NIGHT_CONNECTIONS = [  # the act-2 start table (doc §0.2): act-1 fixed links + 
 
 def main_level(variant='box'):
     rooms = clone(MAIN)
-    if variant == 'box':
-        # Issue #72: a wall door with a high sill counts as never enterable. Same workaround as act 1's box variant:
-        # gallery level with the deck, POND_UP / POND_E at 0.9 (the water / frozen-pool line is the 'pond' variant).
-        for r in rooms:
-            if r['roomId'] == 'Room_POND':
-                for f in r['fixtures']:
-                    if f['id'] == 'Gallery':
-                        f['center'], f['size'] = V(5.5, 0.45, 5.75), V(5, 0.9, 2.5)
-                    if f['id'] in ('IceB_POND', 'FloatB_POND'):
-                        f['center'], f['size'] = V(f['center']['x'], 0.45, f['center']['z']), V(f['size']['x'], 0.9,
-                                                                                                f['size']['z'])
-                door([r], 'Socket_POND_UP')['elevation'] = 0.9
-                door([r], 'Socket_POND_E')['elevation'] = 0.9
     conns = NIGHT_CONNECTIONS
     if variant == 'box':
-        rooms = [r for r in rooms if r['roomId'] != 'Room_COURT'] + list(split_court())
+        # The draft exercises a 0.05 m sill with a frame that fits the slab.
+        # gen_c6_snowinn.py sets the shipped hatch's geometry separately.
+        door(rooms, 'Socket_FLIP_H').update(offsetZ=2.85, frameThickness=0.05)
         # Keep the state space small: act-1 rooms the night route never needs are left out, and the yard's red doors
         # are switched off (doc §6: they stay in the night table but no act-2 route uses them).
         rooms = [r for r in rooms if r['roomId'] not in ('Room_GATE', 'Room_HALL', 'Room_LEDGE')]
@@ -456,17 +395,20 @@ SNOW_LINKS = [('UP_04', 'LOFT_02'), ('LOFT_03', 'EAVES_02'), ('LOFT_04', 'ATTIC_
 def attic_level(goal='shelf'):
     """Puzzles 2-3 in the room model (no door sills, no tunnel): goal 'shelf' = ATTIC's 2.6 m shelf (needs lift A),
     'high' = UPPER's 2.0 m high shelf (needs lift B). The tunnel block of puzzle 3 and the window discovery are the
-    PlayMode robot's (LevelC6SnowInnSidePlayTests.SideQuest_A2S4_*). The snow mouth starts discovered. The model
-    counts a wall door with a high sill as never enterable (Issue #72), so 'high' starts in UPPER, not ATTIC."""
+    PlayMode robot's (LevelC6SnowInnSidePlayTests.SideQuest_A2S4_*). The snow mouth starts discovered.
+    The 'high' proof starts on the attic shelf after lift A and goes through ATTIC_03."""
     eaves = clone(EAVES)
     eaves['doors'][0]['discovered'] = True
+    attic = clone(ATTIC)
+    if goal == 'high':
+        attic['platforms'][0]['initialStop'] = 1
     goal_at = {'shelf': {'roomId': 'Room_ATTIC', 'center': V(-3.15, 2.6, 3), 'size': V(2, 2, 2)},
                'high': {'roomId': 'Room_UPPER', 'center': V(3, 2.0, 1.5), 'size': V(1.6, 2, 2)}}[goal]
     return {
         'levelId': 'Draft_C6_Act2_Attic',
-        'playerSpawn': {'position': V(37, 4.5, 72) if goal == 'shelf' else V(38, 6.9, 92), 'yawDegrees': 0},
+        'playerSpawn': {'position': V(37, 4.5, 72) if goal == 'shelf' else V(43.15, 7.1, 79), 'yawDegrees': 0},
         'abilities': {'scan': True, 'rotate': False, 'connect': True},
-        'rooms': [clone(ATTIC), clone(UPPER), clone(NOOK), eaves],
+        'rooms': [attic, clone(UPPER), clone(NOOK), eaves],
         'zones': [{'id': 'A2S4', 'rooms': ['Room_ATTIC', 'Room_UPPER', 'Room_NOOK', 'Room_EAVES']}],
         'connections': [{'a': 'Socket_ATTIC_03', 'b': 'Socket_UPPER_01'}],
         'goal': goal_at,
@@ -504,9 +446,9 @@ SIDECAR = {
             # pose 1 (the iced north wall is the floor): the box has not moved in the world; one push north = slide
             'FLIP_mid_n': spot('Room_FLIP', 0.0, 1.0),
             # courtyard: up the spur, caught by the kerb ON the lane; then a push east (front) or west (COURT_W)
-            'COURT_lane': spot('Room_COURT', -8.0, LANE_Z + 5),   # split courtyard (S half, z shifted by 5)
-            'COURT_lane_e': spot('Room_COURT', -7.0, LANE_Z + 5),
-            'COURT_lane_w': spot('Room_COURT', -9.0, LANE_Z + 5),
+            'COURT_lane': spot('Room_COURT', -8.0, LANE_Z),
+            'COURT_lane_e': spot('Room_COURT', -7.0, LANE_Z),
+            'COURT_lane_w': spot('Room_COURT', -9.0, LANE_Z),
         },
         'pushes': [
             # (no pushes from FLIP_arr: flush against the west wall nobody stands behind it; the floor strip slides a
@@ -549,9 +491,6 @@ def main(argv=None):
             run(lv, clone(SIDECAR), forbid=f, label='box line necessity')
         if a1.AUTO_SPOTS:
             print('auto spots:', a1.AUTO_SPOTS)
-        if LOOPS:
-            mv, links = LOOPS[0]
-            print(f'ice loops met: {len(LOOPS)}; first: {mv} with', [p for p in links if 'COURT' in p[0]])
     if args.only in (None, 'pond'):
         run(pond_level(True), None, label='POND (night): gallery -> frozen B -> POND_E')
         run(pond_level(False), None, label='POND (B left as water): comparison')

@@ -21,6 +21,80 @@ def spot(rid, center, **extra):
 
 
 class Ch6SlideUnitTests(unittest.TestCase):
+    def test_floor_thresholds_skip_standing_door_faces(self):
+        from ch6_slide import _thresholds_for_floor
+        from physical_model import Room
+
+        raw = room('A', [door('east', 'East')], standingDoors=[
+            dict(id='panel', center=[0, 0, 0], facing='East', front={'socketId': 'front'},
+                 back={'socketId': 'back'}),
+        ])
+        patches = _thresholds_for_floor(Room(raw), [2, 0, 0], [4, 0, 2])
+        self.assertEqual(len(patches), 1)
+        self.assertGreater(patches[0][0][0], 4)
+
+    def test_box_on_ice_uses_only_its_standing_door_face(self):
+        ra = room('A', standingDoors=[dict(
+            id='panel', center=[0, 0, 0], facing='East',
+            front={'socketId': 'front', 'passes': 'PlayerOnly'}, back={'socketId': 'back'},
+        )], iceFloors=[dict(id='ice', center=[-1, 0, 0], size=[4, 0, 2])])
+        rb = room('B', [door('b', 'West')], x=20)
+        raw = layout([ra, rb], [('back', 'b')], objectTraversal=True,
+                     objects=[dict(id='box', roomId='A', size=1, position=[-3, 0, 0])])
+        side = dict(model='ch2', boxSpots={'box': dict(start='start', spots={
+            'start': spot('A', [-3, .5, 0]), 'push': spot('A', [-2, .5, 0]),
+            'exit': spot('B', [-3.49, .5, 0]),
+        }, pushes=[{'from': 'start', 'to': 'push'}])})
+        lvl = Level(raw, side)
+        result = lvl.replay(lvl.initial(), ('box', 'box', 'start', 'push'))
+        self.assertTrue(result.accepted)
+        self.assertEqual(result.state.boxes, ('exit',))
+
+    def test_rotated_hatch_box_step_over_and_frame_validation(self):
+        from check_level_json import Err, check_door
+
+        for offset, frame, expected in ((2.85, .05, 'exit'), (2.75, .15, 'at_wall')):
+            with self.subTest(offset=offset):
+                hatch = door('a', 'Ceiling', up='South', offsetZ=offset, frameThickness=frame)
+                ra = room('A', [hatch], rotation=dict(allowedAxes=['X'], initialQuarterTurns=1),
+                          iceFloors=[dict(id='ice', face='North', center=[0, 4, 4], size=[1.2, 8, 0])])
+                ra['size'] = dict(x=8, y=8, z=8)
+                check_door(ra, hatch)
+                with self.assertRaisesRegex(Err, 'does not fit'):
+                    check_door(ra, dict(hatch, offsetZ=2.9, frameThickness=.15))
+                raw = layout([ra, room('B', [door('b', 'South')], x=20)], [('a', 'b')],
+                             objectTraversal=True, objects=[dict(id='box', roomId='A', size=1, position=[0, 0, 0])])
+                side = dict(model='ch2', boxSpots={'box': dict(start='start', spots={
+                    'start': spot('A', [0, .5, 0]), 'push': spot('A', [0, .5, 1]),
+                    'at_wall': spot('A', [0, .5, 3.5]), 'exit': spot('B', [0, .5, -3.49]),
+                }, pushes=[{'from': 'start', 'to': 'push'}])})
+                lvl = Level(raw, side)
+                result = lvl.replay(lvl.initial(), ('box', 'box', 'start', 'push'))
+                self.assertTrue(result.accepted)
+                self.assertEqual(result.state.boxes, (expected,))
+
+    def test_connect_changed_loop_door_resumes_box_slide(self):
+        ra = room('A', [door('east', 'East', 'Reconfigurable'), door('west', 'West', 'Reconfigurable')],
+                  iceFloors=[dict(id='loop', center=[0, 0, 0], size=[8, 0, 2])])
+        rb = room('B', [door('b', 'West', 'Reconfigurable', discovered=True)], x=20,
+                  iceFloors=[dict(id='delivery', center=[-2, 0, 0], size=[4, 0, 2])])
+        raw = layout([ra, rb], [('east', 'west')], objectTraversal=True,
+                     objects=[dict(id='box', roomId='A', size=1, position=[-2, 0, 0])])
+        side = dict(model='ch2', boxSpots={'box': dict(start='start', spots={
+            'start': spot('A', [-2, .5, 0]), 'push': spot('A', [-1, .5, 0]),
+            'held': spot('A', [3.5, .5, 0]), 'delivery': spot('B', [.5, .5, 0]),
+        }, pushes=[{'from': 'start', 'to': 'push'}])})
+        lvl = Level(raw, side)
+        pushed = lvl.replay(lvl.initial(), ('box', 'box', 'start', 'push'))
+        self.assertTrue(pushed.accepted)
+        self.assertEqual(lvl.box_geometry(pushed.state.boxes), [])
+        self.assertIn('iceLoop', pushed.events[-1])
+        self.assertEqual(lvl.replay(pushed.state, ('connect', 'east', 'b')).state.boxes, ('delivery',))
+        self.assertEqual(lvl.replay(pushed.state, ('connect', 'west', 'b')).state.boxes, ('held',))
+
+
+
+
     def test_stop_equals_ice_edge_plus_box_length(self):
         # Ice spans x in [-1, 2], z in [-0.6, 0.6]; box size 1.0 pushed from (-2, 0.5, 0) to (-0.5, 0.5, 0)
         # has trailing edge reach x=2 when centre is x = 2 + 0.5 = 2.5 (1 m past leading edge at x=2).

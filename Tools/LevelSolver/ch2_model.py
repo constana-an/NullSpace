@@ -7,9 +7,12 @@ import numpy as np
 from physical_model import (v3, NORMAL, object_exit_position, opening_fits,
                             distance_to_opening, exit_box)
 from pose24 import ALL24, turn
+from walk_regions import WalkRegions
+from ch6_slide import IceLoop, SlideHelper, has_ice_floors
 
-Ch2State = namedtuple('Ch2State', 'room links discovered poses folds cuts boxes disarmed player')
+Ch2State = namedtuple('Ch2State', 'room links discovered poses folds cuts boxes disarmed player region', defaults=(None,))
 SPOT_TOLERANCE = .001
+MAX_STEP_OVER = 0.1  # MovableBody.MaxStepOver
 
 
 def overlaps(center, half, lo, hi):
@@ -43,6 +46,9 @@ class Outcome:
 class Ch2Model:
     def __init__(self, level):
         self.l = l = level
+        self.wide = False
+        self.departure_cache = {}
+        self.walk_cache = {}
         if any(not np.isfinite(o.get('size', 1)) for o in l.objects.values()):
             raise ValueError('ch2 box sizes must be finite')
         self.pushes = {bid: l.sidecar['boxSpots'][bid].get('pushes', []) for bid in l.box_ids}
@@ -102,7 +108,6 @@ class Ch2Model:
             raise ValueError(f'Ch2 plates need a fixture face or sidecar room/normal: {sorted(memberships - self.plate_frames.keys())}')
         if self.player_start is None or set(l.doors) - self.player_arrivals.keys():
             l.warnings.append('ch2: player exit occupancy is unverified where playerStart/playerArrivals are absent; room-only player is assumed clear. Declare playerSpots for occupancy proofs.')
-        from ch6_slide import has_ice_floors, SlideHelper
         self.slide = SlideHelper(self) if has_ice_floors(l.raw) else None
 
     def validate_conditions(self, row):
@@ -137,6 +142,63 @@ class Ch2Model:
             self.l.collision_cache[key] = self.l.rooms[rid].boxes(pose)
         return self.l.collision_cache[key]
 
+    def set_bound(self, wide):
+        self.wide = wide
+
+    @property
+    def climb(self):
+        from ch6_water import CLIMB, SURE_CLIMB
+        return CLIMB if self.wide else SURE_CLIMB
+
+    def fixtures(self, state, rid):
+        return [(lo, hi) for _, name, lo, hi, _ in self.shell(state, rid) if name.startswith('Fixture_')]
+
+    def walk_regions(self, state, rid):
+        pose = state.poses[self.l.room_index[rid]]
+        key = rid, pose, self.wide
+        if key not in self.walk_cache:
+            self.walk_cache[key] = WalkRegions(self.l.rooms[rid], pose, self.fixtures(state, rid), self.climb)
+        return self.walk_cache[key]
+
+    def door_region(self, state, sid):
+        rid = self.l.doors[sid].room.rid
+        walk = self.walk_regions(state, rid)
+        if not walk.labels:
+            return None
+        fr = self.l.frame(state, sid)
+        return walk.at(fr['center'] - fr['normal'] * (fr['thickness'] / 2 + .01))
+
+    def player_point(self, name):
+        data = self.player_spots[name]
+        return self.l.rooms[data['room']].pos + v3(data['center'])
+
+    def initial(self, state):
+        point = self.player_point(state.player) if state.player else v3(self.l.raw['playerSpawn']['position'])
+        return self.settle(state._replace(region=self.walk_regions(state, state.room).at(point)), [])
+
+    def departable(self, state, sid):
+
+        door = self.l.doors[sid]
+        rid = door.room.rid
+        pose = state.poses[self.l.room_index[rid]]
+        key = sid, pose, self.wide, state.region
+        if key not in self.departure_cache:
+            walk = self.walk_regions(state, rid)
+            if walk.labels and (state.region is None or state.region != self.door_region(state, sid)):
+                self.departure_cache[key] = False
+                return False
+            surfaces = walk.surfaces[state.region] if walk.labels else self.fixtures(state, rid)
+            down = door.room.gravity
+            floor = door.room.floor_point(pose)
+            heights = sorted(max(np.dot(lo - floor, -down), np.dot(hi - floor, -down)) for lo, hi in surfaces)
+            highest = 0.0
+            for top in heights:
+                if top > highest + self.climb + 1e-6 and not walk.labels:
+                    break
+                highest = max(highest, top)
+            self.departure_cache[key] = door.supported_departure(pose, self.climb, highest, surfaces)
+        return self.departure_cache[key]
+
     def pass_reason(self, state, a, b, body='object', size=0):
         l = self.l
         if not b or l.partners(state).get(a) != b:
@@ -157,10 +219,38 @@ class Ch2Model:
         disarmed = state.disarmed[self.l.box_ids.index(bid)] if disarmed is None else disarmed
         return sid not in disarmed and self.pass_reason(state, sid, self.l.partners(state).get(sid), size=self.l.objects[bid].get('size', 1)) is None
 
-    def colliders(self, state, rid, bid=None, player=True, disarmed=None):
+    def on_door_side(self, state, sid, center):
+        door = self.l.doors[sid]
+        if not door.standing:
+            return True
+        fr = self.l.frame(state, sid)
+        signed = float(np.dot(center - fr['center'], fr['normal']))
+        return signed < 0 or (signed == 0 and sid == door.standing_sids[0])
+
+    def box_crossing(self, state, sid, center, size):
+        """Project onto the opening, lifting a box over a small horizontal sill if needed."""
+        fr = self.l.frame(state, sid)
+        normal = fr['normal']
+        crossing = center - normal * np.dot(center - fr['center'], normal)
+        if opening_fits(fr, crossing, size):
+            return crossing
+        up = -self.l.doors[sid].room.gravity
+        if abs(np.dot(up, normal)) > 1e-6:
+            return None
+        height = abs(np.dot(up, fr['up'])) * fr['h'] + abs(np.dot(up, fr['right'])) * fr['w']
+        rise = float(np.dot(fr['center'] - crossing, up) - (height - size) / 2)
+        if 0 < rise <= MAX_STEP_OVER + 1e-6:
+            crossing += up * rise
+            if opening_fits(fr, crossing, size):
+                return crossing
+        return None
+
+    def colliders(self, state, rid, bid=None, player=True, disarmed=None, center=None):
         for item in self.shell(state, rid):
             kind, _, _, _, sid = item
             if kind == 'membrane':
+                if bid and not self.on_door_side(state, sid, center):
+                    continue
                 if bid and self.open_for_box(state, bid, sid, disarmed):
                     continue
                 if not bid and self.pass_reason(state, sid, self.l.partners(state).get(sid), 'player') is None:
@@ -178,7 +268,7 @@ class Ch2Model:
     def exit_blockers(self, state, sid, bid=None, body='object'):
         c, half = exit_box(self.l.frame(state, sid))
         rid = self.l.doors[sid].room.rid
-        return [item for item in self.colliders(state, rid, bid, player=body == 'object')
+        return [item for item in self.colliders(state, rid, bid, player=body == 'object', center=c)
                 if overlaps(c, half, item[2], item[3])]
 
     def rearm(self, state, bid, center, disarmed):
@@ -188,7 +278,9 @@ class Ch2Model:
     def place(self, state, bid, spot, disarmed=None):
         i = self.l.box_ids.index(bid)
         boxes, arming = list(state.boxes), list(state.disarmed)
-        if spot != boxes[i]:
+        if isinstance(spot, IceLoop):
+            arming[i] = frozenset()
+        elif spot != boxes[i]:
             arming[i] = self.rearm(state, bid, self.position(bid, spot), arming[i] if disarmed is None else disarmed)
         elif disarmed is not None:
             arming[i] = frozenset(disarmed)
@@ -220,7 +312,7 @@ class Ch2Model:
             floor_distance = math.inf
             break
         support = floor_distance
-        for kind, _, lo, hi, _ in self.colliders(state, rid, bid, disarmed=disarmed):
+        for kind, _, lo, hi, _ in self.colliders(state, rid, bid, disarmed=disarmed, center=center):
             if kind != 'membrane':  # room boundary above models solid membranes at the inner face
                 support = min(support, cast_distance(center, half, down, lo, hi))
         if hatch:
@@ -263,6 +355,8 @@ class Ch2Model:
             seen.add(state)
             previous = state
             for bid, spot in zip(self.l.box_ids, state.boxes):
+                if isinstance(spot, IceLoop):
+                    continue
                 i = self.l.box_ids.index(bid)
                 state = self.settle_box(state, bid, self.l.spots[bid][spot]['room'], self.position(bid, spot), state.disarmed[i], events)
             if state == previous:
@@ -293,7 +387,7 @@ class Ch2Model:
                 if distance <= 0:
                     continue
                 start = c - down * .02 if grounded else c
-                obstacles = self.colliders(state, rid, bid)
+                obstacles = self.colliders(state, rid, bid, center=c)
                 if any(cast_distance(start, max(.005, half - .005), direction, lo, hi) <= distance + .01 for _, _, lo, hi, _ in obstacles):
                     break
                 candidate = c + direction * distance
@@ -322,15 +416,21 @@ class Ch2Model:
                 for sign in '+-':
                     yield ('rotate', state.room, axis + sign)
         # Keep legacy graph editing rules as the single source of truth.
+        walk = self.walk_regions(state, state.room)
         for move, _ in l.legacy_moves(state, graph_only=True):
-            yield move
+            if not walk.labels or (state.region is not None and self.door_region(state, move[1]) == state.region):
+                yield move
         for bid, old in zip(l.box_ids, state.boxes):
-            if l.spots[bid][old]['room'] == state.room:
+            if isinstance(old, IceLoop):
+                continue
+            if (l.spots[bid][old]['room'] == state.room
+                    and (not walk.labels or (state.region is not None and walk.at(self.position(bid, old)) == state.region))):
                 for row in self.pushes[bid]:
                     if row['from'] == old and self.enabled(state, row):
                         yield ('box', bid, old, row['to']) if 'to' in row else ('box-via', bid, row['via'], partners.get(row['via']))
         for row in self.walks:
-            if row['from'] == state.player and self.enabled(state, row):
+            if (row['from'] == state.player and self.enabled(state, row)
+                    and (not walk.labels or walk.at(self.player_point(row['to'])) == state.region)):
                 yield ('walk', row['from'], row['to'])
 
     def attempt(self, state, move, forbid=lambda _: False):
@@ -350,7 +450,7 @@ class Ch2Model:
             why = self.pass_reason(state, a, b, 'player')
             if why:
                 return rejected(why)
-            if not l.doors[a].departable(state.poses[l.room_index[state.room]]):
+            if not self.departable(state, a):
                 return rejected('NotDepartable')
             blockers = self.exit_blockers(state, b, body='player')
             if any(item[1] not in l.box_ids for item in blockers):
@@ -363,24 +463,35 @@ class Ch2Model:
                     return rejected('ExitBlocked', detail)
                 events.append(dict(box=bid, nudge=[state.boxes[l.box_ids.index(bid)], nudged.boxes[l.box_ids.index(bid)]]))
                 state = nudged
-            state = l.enter(state._replace(room=l.doors[b].room.rid, player=self.player_arrivals.get(b)))
+            rid, player = l.doors[b].room.rid, self.player_arrivals.get(b)
+            region = (self.walk_regions(state, rid).at(self.player_point(player)) if player else self.door_region(state, b))
+            state = l.enter(state._replace(room=rid, player=player, region=region))
         elif verb == 'rotate':
             _, rid, direction = move
             poses = list(state.poses)
             poses[l.room_index[rid]] = turn(poses[l.room_index[rid]], direction[0], 1 if direction[1] == '+' else -1)
             target = state._replace(poses=tuple(poses))
             for bid, spot in zip(l.box_ids, state.boxes):
+                if isinstance(spot, IceLoop):
+                    continue
                 if l.spots[bid][spot]['room'] != rid:
                     continue
                 c, half = self.position(bid, spot), max(.005, l.objects[bid].get('size', 1) / 2 - .015)
                 if any(overlaps(c, half, lo, hi) for _, _, lo, hi, _ in self.shell(target, rid)):
                     return rejected('ObjectBlocked', bid)
+            before, after = self.walk_regions(state, rid), self.walk_regions(target, rid)
+            if before.labels or after.labels:
+                point = (self.player_point(state.player) if state.player else
+                         before.anchor(state.region) if state.region is not None else l.rooms[rid].pos)
+                target = target._replace(region=after.at(point))
             state = l.enter(target)
         elif verb == 'box':
             _, bid, old, new = move
             c = self.position(bid, new)
             rid = l.spots[bid][new]['room']
-            if any(overlaps(c, l.objects[bid].get('size', 1) / 2, lo, hi) for _, _, lo, hi, _ in self.colliders(state, rid, bid)):
+            old_center = self.position(bid, old)
+            if any(overlaps(c, l.objects[bid].get('size', 1) / 2, lo, hi)
+                   for _, _, lo, hi, _ in self.colliders(state, rid, bid, center=old_center)):
                 return rejected('ExitBlocked', 'push destination occupied')
             state = self.place(state, bid, new)
             if self.slide:
@@ -398,13 +509,15 @@ class Ch2Model:
                 return rejected('Disarmed')
             source, target = l.frame(state, a), l.frame(state, b)
             c = self.position(bid, state.boxes[i])
-            if not opening_fits(source, c, l.objects[bid].get('size', 1)):
+            if not self.on_door_side(state, a, c):
+                return rejected('WrongSide')
+            crossing = self.box_crossing(state, a, c, l.objects[bid].get('size', 1))
+            if crossing is None:
                 return rejected('DoesNotFit')
             if l.objects[bid].get('size', 1) > min(target['w'], target['h']) + .002:
                 return rejected('DoesNotFit')
             if self.exit_blockers(state, b, bid):
                 return rejected('ExitBlocked')
-            crossing = c - source['normal'] * np.dot(c - source['center'], source['normal'])
             arrival = object_exit_position(source, target, crossing, l.objects[bid].get('size', 1))
             events.append(dict(box=bid, source=a, target=b, automatic=False, arrival=arrival.tolist()))
             slid = None
@@ -421,6 +534,8 @@ class Ch2Model:
             state = state._replace(player=move[2])
         else:
             state = next(ns for mv, ns in l.legacy_moves(state, graph_only=True) if mv == move)
+            if verb == 'connect' and self.slide:
+                state = self.slide.after_connect(state, events)
         state = self.settle(state, events)
         for event in events:
             if 'source' in event and 'reason' not in event and forbid(('box-via', event['box'], event['source'], event['target'])):

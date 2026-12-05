@@ -228,6 +228,24 @@ class Ch6Model:
                 return True
         return False
 
+    def departable(self, state, sid):
+        from ch6_water import CLIMB, SURE_CLIMB
+        from pose24 import ALL24
+        import numpy as np
+
+        door = self.L.doors[sid]
+        room = door.room
+        pose = state.poses[self.L.room_index[room.rid]]
+        climb = CLIMB if self.wide else SURE_CLIMB
+        if door.door_class(pose) != 'HighWall' or door.threshold(pose) <= climb + 1e-6:
+            return door.supported_departure(pose, climb, 0, ())
+        surfaces = []
+        for lo, hi in self.water._surfaces(state, room.rid):
+            center = room.world_point((lo + hi) / 2, pose)
+            half = np.abs(ALL24[pose]) @ ((hi - lo) / 2)
+            surfaces.append((center - half, center + half))
+        return door.supported_departure(pose, climb, self.reach(state, room.rid), surfaces)
+
     def _init_shoji(self, rooms):
         """P2 §7: lantern ids (sorted), their start places, stands (id -> room, shoji ids), panels (id -> room, frame)."""
         from check_ch6_shoji import world_frame, dims
