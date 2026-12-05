@@ -78,6 +78,7 @@ namespace NullSpace.Tests.PlayMode
         /// (playtest 2026-11-18: the player sank into the recess and thought the door was broken). A glass plate keeps
         /// the player on floor level, stepping on it explains itself, and CONNECT can still aim at it.
         /// </summary>
+        [Exhaustive] // 50 s (2026-12-05)
         [UnityTest, Timeout(900000)]
         public IEnumerator LightOnlyHatch403_GlassHoldsThePlayer_ToastExplains_StillAimable()
         {
