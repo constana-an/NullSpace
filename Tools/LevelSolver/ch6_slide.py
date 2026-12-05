@@ -198,6 +198,8 @@ class SlideHelper:
             d_cross = float(np.dot(fr['center'] - center, fr['normal']))
             if d_cross <= 0.0:
                 continue
+            if not self.ch2.on_door_side(state, sid, center):
+                continue
             crossing = center + direction * d_cross
             if not opening_fits(fr, crossing, size):
                 continue
@@ -237,7 +239,7 @@ class SlideHelper:
             if d_ice <= 0.0:
                 break
 
-            colliders = list(self.ch2.colliders(state, rid, bid, player=False, disarmed=disarmed))
+            colliders = list(self.ch2.colliders(state, rid, bid, player=False, disarmed=disarmed, center=center))
             d_col = self._collider_distance(colliders, center, half, direction, up)
             d_sup = self._support_distance(colliders, center, half, direction, up, u_idx, w_idx)
             d_stop = min(d_ice, d_col, d_sup)

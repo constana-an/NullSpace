@@ -33,6 +33,24 @@ class Ch6SlideUnitTests(unittest.TestCase):
         self.assertEqual(len(patches), 1)
         self.assertGreater(patches[0][0][0], 4)
 
+    def test_box_on_ice_uses_only_its_standing_door_face(self):
+        ra = room('A', standingDoors=[dict(
+            id='panel', center=[0, 0, 0], facing='East',
+            front={'socketId': 'front', 'passes': 'PlayerOnly'}, back={'socketId': 'back'},
+        )], iceFloors=[dict(id='ice', center=[-1, 0, 0], size=[4, 0, 2])])
+        rb = room('B', [door('b', 'West')], x=20)
+        raw = layout([ra, rb], [('back', 'b')], objectTraversal=True,
+                     objects=[dict(id='box', roomId='A', size=1, position=[-3, 0, 0])])
+        side = dict(model='ch2', boxSpots={'box': dict(start='start', spots={
+            'start': spot('A', [-3, .5, 0]), 'push': spot('A', [-2, .5, 0]),
+            'exit': spot('B', [-3.49, .5, 0]),
+        }, pushes=[{'from': 'start', 'to': 'push'}])})
+        lvl = Level(raw, side)
+        result = lvl.replay(lvl.initial(), ('box', 'box', 'start', 'push'))
+        self.assertTrue(result.accepted)
+        self.assertEqual(result.state.boxes, ('exit',))
+
+
     def test_stop_equals_ice_edge_plus_box_length(self):
         # Ice spans x in [-1, 2], z in [-0.6, 0.6]; box size 1.0 pushed from (-2, 0.5, 0) to (-0.5, 0.5, 0)
         # has trailing edge reach x=2 when centre is x = 2 + 0.5 = 2.5 (1 m past leading edge at x=2).

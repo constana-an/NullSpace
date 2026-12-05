@@ -157,10 +157,20 @@ class Ch2Model:
         disarmed = state.disarmed[self.l.box_ids.index(bid)] if disarmed is None else disarmed
         return sid not in disarmed and self.pass_reason(state, sid, self.l.partners(state).get(sid), size=self.l.objects[bid].get('size', 1)) is None
 
-    def colliders(self, state, rid, bid=None, player=True, disarmed=None):
+    def on_door_side(self, state, sid, center):
+        door = self.l.doors[sid]
+        if not door.standing:
+            return True
+        fr = self.l.frame(state, sid)
+        signed = float(np.dot(center - fr['center'], fr['normal']))
+        return signed < 0 or (signed == 0 and sid == door.standing_sids[0])
+
+    def colliders(self, state, rid, bid=None, player=True, disarmed=None, center=None):
         for item in self.shell(state, rid):
             kind, _, _, _, sid = item
             if kind == 'membrane':
+                if bid and not self.on_door_side(state, sid, center):
+                    continue
                 if bid and self.open_for_box(state, bid, sid, disarmed):
                     continue
                 if not bid and self.pass_reason(state, sid, self.l.partners(state).get(sid), 'player') is None:
@@ -178,7 +188,7 @@ class Ch2Model:
     def exit_blockers(self, state, sid, bid=None, body='object'):
         c, half = exit_box(self.l.frame(state, sid))
         rid = self.l.doors[sid].room.rid
-        return [item for item in self.colliders(state, rid, bid, player=body == 'object')
+        return [item for item in self.colliders(state, rid, bid, player=body == 'object', center=c)
                 if overlaps(c, half, item[2], item[3])]
 
     def rearm(self, state, bid, center, disarmed):
@@ -220,7 +230,7 @@ class Ch2Model:
             floor_distance = math.inf
             break
         support = floor_distance
-        for kind, _, lo, hi, _ in self.colliders(state, rid, bid, disarmed=disarmed):
+        for kind, _, lo, hi, _ in self.colliders(state, rid, bid, disarmed=disarmed, center=center):
             if kind != 'membrane':  # room boundary above models solid membranes at the inner face
                 support = min(support, cast_distance(center, half, down, lo, hi))
         if hatch:
@@ -293,7 +303,7 @@ class Ch2Model:
                 if distance <= 0:
                     continue
                 start = c - down * .02 if grounded else c
-                obstacles = self.colliders(state, rid, bid)
+                obstacles = self.colliders(state, rid, bid, center=c)
                 if any(cast_distance(start, max(.005, half - .005), direction, lo, hi) <= distance + .01 for _, _, lo, hi, _ in obstacles):
                     break
                 candidate = c + direction * distance
@@ -380,7 +390,9 @@ class Ch2Model:
             _, bid, old, new = move
             c = self.position(bid, new)
             rid = l.spots[bid][new]['room']
-            if any(overlaps(c, l.objects[bid].get('size', 1) / 2, lo, hi) for _, _, lo, hi, _ in self.colliders(state, rid, bid)):
+            old_center = self.position(bid, old)
+            if any(overlaps(c, l.objects[bid].get('size', 1) / 2, lo, hi)
+                   for _, _, lo, hi, _ in self.colliders(state, rid, bid, center=old_center)):
                 return rejected('ExitBlocked', 'push destination occupied')
             state = self.place(state, bid, new)
             if self.slide:
@@ -398,6 +410,8 @@ class Ch2Model:
                 return rejected('Disarmed')
             source, target = l.frame(state, a), l.frame(state, b)
             c = self.position(bid, state.boxes[i])
+            if not self.on_door_side(state, a, c):
+                return rejected('WrongSide')
             if not opening_fits(source, c, l.objects[bid].get('size', 1)):
                 return rejected('DoesNotFit')
             if l.objects[bid].get('size', 1) > min(target['w'], target['h']) + .002:
