@@ -1,0 +1,293 @@
+using System.Collections;
+using System.Linq;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
+using UnityEngine;
+
+namespace NullSpace.Puzzles
+{
+    // Chapter 1 + 2 merge (Ch1_Redo_Proposal §1.2, 2026-12-02): main routes of the four merged levels. Each one
+    // chains the robots of its source levels; the source geometry is kept, so their waypoints carry over (shifted
+    // where a part moved). Solver sidecars: Tools/LevelSolver/levels/Level_C1M_*.solver.json.
+
+    /// <summary>1-05 PARCEL = 2-T3's H / K / X + storeroom S, which lies on its side (impossible space #3, 2026-12-04), one box.</summary>
+    public class LevelC1M05Autoplay : C2TAutoplay
+    {
+        public const string Id = "Level_C1M_05_Parcel";
+        public override string LevelId => Id;
+
+        /// <summary>
+        /// Axis push without C2T's sideways-drift check: out of the sideways store the box drifts a few cm across its push
+        /// line in H, so the legs here only check the distance along the axis and the last one squares it on H's axis.
+        /// </summary>
+        IEnumerator LoosePush(Vector3 axis, Vector3 center)
+        {
+            if (Passed == false) yield break;
+            yield return Go(ObjectPushRobot.PushStance(m_Motor, Box, axis));
+            if (Passed == false) yield break;
+            float end = Time.time + 12f;
+            try
+            {
+                while (Vector3.Dot(center - Box.transform.position, axis) > 0.065f && Time.time < end)
+                {
+                    float angle = TurnToward(axis);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
+            }
+            finally { m_Motor.ClearInput(); }
+            yield return Wait(0.4f);
+            Check(Box.IsGrounded && Mathf.Abs(Vector3.Dot(center - Box.transform.position, axis)) < 0.15f,
+                $"push along {axis} to {center}; actual {Box.transform.position}");
+        }
+
+        protected override IEnumerator Run()
+        {
+            yield return Wait(0.5f);
+            Step("1. H -> S: S lies on its side (its floor is the glass H's south window looks at); the box is on that floor");
+            yield return Cross("Socket_H_store", "Room_S");
+            if (Passed == false || !Check(Vector3.Dot(m_Motor.Up, Vector3.back) > 0.99f, $"in S 'up' is world -Z (up {m_Motor.Up})")) yield break;
+            Step("2. Get behind the box and push it out of S's door: it comes out of H's south door upright; follow");
+            yield return C2AAutoplay.ApproachBox(m_Motor, m_Camera, Box, Vector3.right, (ok, why) => { if (!ok) Check(false, why); });
+            yield return Send("Socket_S_store", "Room_H");
+            if (Passed == false) yield break;
+            yield return Until(() => Box.IsGrounded, 3f);
+            if (!Check(Box.IsGrounded && Mathf.Abs(Box.transform.position.y - 0.5f) < 0.05f, $"box upright on H's floor ({Box.transform.position})")) yield break;
+            yield return Cross("Socket_S_store", "Room_H");
+            if (Passed == false) yield break;
+            // It lands where it left S's door, half a metre west of H's axis: up the middle, then square it on H's axis
+            // (K's plate needs it there).
+            yield return LoosePush(Vector3.forward, new Vector3(Box.transform.position.x, 0.5f, 1.5f));
+            for (int i = 0; i < 3 && Passed != false && Mathf.Abs(Box.transform.position.x) > 0.06f; i++)
+                yield return LoosePush(Box.transform.position.x < 0f ? Vector3.right : Vector3.left,
+                    new Vector3(0f, 0.5f, Box.transform.position.z));
+            if (Passed == false || !Check(Mathf.Abs(Box.transform.position.x) < 0.08f && Mathf.Abs(Box.transform.position.z - 1.5f) < 0.3f,
+                    $"box on H's axis north of the middle ({Box.transform.position})")) yield break;
+            Step("3. Discover K_r and X_r through H's windows; connect H_r -> K_r");
+            yield return See(new Vector3(-3.64f, 0f, -1.64f), "Socket_K_r");
+            yield return See(new Vector3(-3.14f, 0f, -3.64f), "Socket_X_r");
+            yield return Go(new Vector3(2f, 0f, 2f));
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_H_r", "Socket_K_r");
+            if (Passed == false) yield break;
+            Step("4. Send the box north into K, follow, push it onto Plate_K");
+            yield return Go(new Vector3(2f, 0f, 0f));
+            yield return Go(new Vector3(0f, 0f, 0f));
+            yield return Send("Socket_H_r", "Room_K");
+            if (Passed == false) yield break;
+            int nudges = Box.NudgeCount;
+            yield return Cross("Socket_H_r", "Room_K");
+            if (Passed == false || !Check(Box.NudgeCount == nudges + 1, "follow nudged box out of K_r")) yield break;
+            yield return PushTo(Vector3.back, new Vector3(-12f, 0.5f, 0.5f));
+            if (Passed == false || !BoxOnPlate(new Vector3(-12f, 0.5f, 0.5f))) yield break;
+            yield return Go(new Vector3(-10f, 0f, 2f));
+            yield return SustainedPower("Socket_X_r");
+            if (Passed == false) yield break;
+            Step("5. Back to H; replace H-K with H-X, the box stays in K powering X_r");
+            Vector3 boxPose = Box.transform.position;
+            yield return Cross("Socket_K_r", "Room_H");
+            yield return Go(new Vector3(0f, 0f, 2f));
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_H_r", "Socket_X_r");
+            if (Passed == false) yield break;
+            if (!Check(m_Graph.Graph.PartnerOf("Socket_K_r") == null && Box.Room.RoomId == "Room_K"
+                    && Vector3.Distance(boxPose, Box.transform.position) < 0.02f, "replacement leaves box in sealed K")) yield break;
+            yield return SustainedPower("Socket_X_r");
+            yield return Go(new Vector3(0f, 0f, 2f));
+            yield return Cross("Socket_H_r", "Room_X");
+            if (Passed == false) yield break;
+            yield return CompleteOnGoal();
+            if (Passed != false) Pass();
+        }
+    }
+
+    /// <summary>Wing A2 BOX ONLY = 2-A1 + maintenance room M behind a PLAYER ONLY door: D1_r is only visible from M.</summary>
+    public class LevelC1MA2Autoplay : C2AAutoplay
+    {
+        public const string Id = "Level_C1M_A2_BoxOnly";
+        public override string LevelId => Id;
+
+        protected override IEnumerator Run()
+        {
+            yield return Wait(0.5f);
+            Step("1. From H, see D2 (plate in the middle, door far); walk PLAYER ONLY into M and see D1 (plate under its door)");
+            yield return See(new Vector3(-4.64f, 0f, -4.64f), "Socket_D2_r");
+            if (Passed == false) yield break;
+            if (!Check(!m_Graph.Graph.Socket("Socket_D1_r").IsDiscovered, "D1_r is hidden from H (no west window)")) yield break;
+            yield return Cross("Socket_H_walk", "Room_M");
+            if (Passed == false) yield break;
+            yield return See(new Vector3(-10.64f, 0f, 6.64f), "Socket_D1_r");
+            if (Passed == false) yield break;
+            yield return Cross("Socket_M_walk", "Room_H");
+            if (Passed == false) yield break;
+            yield return Move(new Vector3(0f, 0f, -3.5f));
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_H_r", "Socket_D1_r");
+            if (Passed == false) yield break;
+            MovableBody box = Box("Box_A");
+            Step("2. store -> turn -> launch; push through the ObjectOnly source into D1");
+            yield return Push(box, Vector3.right, new Vector3(0f, 0.5f, 0f));
+            if (Passed == false) yield break;
+            yield return Push(box, Vector3.forward, new Vector3(0f, 0.5f, 2f));
+            if (Passed == false) yield break;
+            yield return Send(box, "Socket_H_r", "Room_D1", new Vector3(-3.49f, 0.52f, 0f));
+            if (Passed == false) yield break;
+            yield return Power("Plate_D1", "Socket_H_exit", "Socket_X_entry");
+            if (Passed == false) yield break;
+            Step("3. Take the powered Fixed exit and walk onto EXIT");
+            yield return Cross("Socket_H_exit", "Room_X");
+            if (Passed == false) yield break;
+            yield return CompleteOnGoal();
+            if (Passed != false) Pass();
+        }
+    }
+
+    /// <summary>Wing B1 DUMP = 2-B1 opened by 2-T2's chute: Box_01 drops from U into E onto Plate_E, which powers E_01.</summary>
+    public class LevelC1MB1Autoplay : C2BAutoplay
+    {
+        public const string Id = "Level_C1M_B1_Dump";
+        public override string LevelId => Id;
+        /// <summary>U's floor hatch centre (world): U origin (8.5, 8, -8.5), offsetZ 2.6.</summary>
+        static readonly Vector3 Hatch = new Vector3(8.5f, 8f, -5.9f);
+        static readonly Vector3 TrayCenter = new Vector3(8.5f, 0.5f, -6.5f);
+        MovableBody Chute => MovableBody.All.Single(b => b.Id == "Box_01");
+        PressurePlate PlateE => FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == "Plate_E");
+
+        protected override IEnumerator Run()
+        {
+            yield return Wait(0.5f);
+            Step("1. U: push Box_01 north into the floor hatch; it lands on Plate_E in E and powers E_01");
+            yield return Move(new Vector3(10.5f, 8f, -11.5f));
+            if (Passed == false) yield break;
+            yield return Move(new Vector3(8.5f, 8f, -11.5f));
+            if (Passed == false) yield break;
+            int before = Chute.Traversal.TraversalCount;
+            float end = Time.time + 12f;
+            try
+            {
+                while (Chute.Traversal.TraversalCount == before && Time.time < end)
+                {
+                    float angle = TurnToward(Vector3.forward);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
+            }
+            finally { m_Motor.ClearInput(); }
+            yield return Until(() => Chute.IsGrounded && Chute.Room.RoomId == "Room_E" && PlateE.IsPressed, 5f);
+            if (!Check(Chute.Traversal.LastSource == "Socket_U_h1" && Chute.Room.RoomId == "Room_E" && InRoom("Room_U")
+                    && Mathf.Abs(Chute.transform.position.x - TrayCenter.x) + 0.5f <= 0.81f
+                    && Mathf.Abs(Chute.transform.position.z - TrayCenter.z) + 0.5f <= 0.81f && PlateE.IsPressed,
+                    $"box fell through U_h1 onto Plate_E before the player; box={Chute.transform.position}")) yield break;
+            yield return Until(() => m_Graph.Graph.IsPowered("Socket_E_01") && m_Graph.Graph.IsPowered("Socket_R_01"), 2f);
+            if (!Check(m_Graph.Graph.IsPowered("Socket_E_01"), "Plate_E powers E_01 <-> R_01")) yield break;
+            Step("2. Follow west-to-east through the hatch, north of the landed box; land on E's floor");
+            yield return DropAfterBox();
+            if (Passed == false) yield break;
+            yield return Move(new Vector3(10f, 0f, -8.9f));
+            if (Passed == false) yield break;
+            yield return Main(false);
+        }
+
+        IEnumerator DropAfterBox()
+        {
+            yield return Move(new Vector3(Hatch.x - 1.8f, 8f, m_Motor.FeetPosition.z));
+            if (Passed == false) yield break;
+            yield return Move(new Vector3(Hatch.x - 1.8f, 8f, Hatch.z + 0.5f));
+            if (Passed == false) yield break;
+            int before = m_Traversal.TraversalCount;
+            float end = Time.time + 8f;
+            try
+            {
+                while (m_Traversal.TraversalCount == before && Time.time < end)
+                {
+                    float angle = TurnToward(Vector3.right);
+                    m_Motor.MoveInput = !m_Traversal.IsTransitioning && Mathf.Abs(angle) < 10f ? Vector2.up * 0.5f : Vector2.zero;
+                    yield return null;
+                }
+                m_Motor.ClearInput();
+                yield return Until(() => InRoom("Room_E") && !m_Traversal.IsTransitioning, 4f);
+                if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom("Room_E"), $"U_h1 mapped into E; feet={m_Motor.FeetPosition}")) yield break;
+                end = Time.time + 4f;
+                while (Time.time < end && (m_Motor.FeetPosition.x < Hatch.x + 1.5f || !m_Motor.IsGrounded
+                    || Mathf.Abs(m_Motor.FeetPosition.y - 0.01f) >= 0.05f))
+                {
+                    float angle = TurnToward(Vector3.right);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
+            }
+            finally { m_Motor.ClearInput(); }
+            yield return Until(() => InRoom("Room_E") && m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 4f);
+            Check(InRoom("Room_E") && m_Motor.IsGrounded && Mathf.Abs(m_Motor.FeetPosition.y - 0.01f) < 0.05f,
+                $"player stopped on E's floor beside the box; feet={m_Motor.FeetPosition}");
+        }
+    }
+
+    /// <summary>Wing C1 CONVEYOR = 2-C1's fixed self-loop hall L (20 m south) feeding 2-C2's red self-loop hub H.</summary>
+    public class LevelC1MC1Autoplay : C2CAutoplay
+    {
+        public const string Id = "Level_C1M_C1_Conveyor";
+        public override string LevelId => Id;
+        static readonly Vector3 L = new Vector3(0f, 0f, -20f);
+
+        protected override IEnumerator Run()
+        {
+            yield return Wait(0.5f);
+            ActiveBox = "Box_L";
+            ActivePlate = "Plate_L";
+            Step("1. Push Box_L east through the fixed L_E->L_W self-loop; player stays east");
+            yield return SendLoop("Socket_L_E", "Socket_L_W", L + new Vector3(-5.49f, 0.5f, 0f), L + new Vector3(-5.49f, 0.5f, 0f));
+            if (Passed == false) yield break;
+            Step("2. Walk across the ridge south of the box, then side-push north onto Plate_L");
+            yield return Go(L + new Vector3(2f, 0f, -2f));
+            if (Passed == false) yield break;
+            yield return Go(L + new Vector3(-4f, 0f, -2f));
+            if (Passed == false) yield break;
+            yield return Go(L + new Vector3(-5.49f, 0f, -1.1f), 0.04f);
+            if (Passed == false) yield break;
+            yield return SidePush(Vector3.forward, L + new Vector3(-5.49f, 0.52f, 2.6f));
+            if (Passed == false) yield break;
+            yield return Go(L + new Vector3(-4f, 0f, 1.4f));
+            if (Passed == false) yield break;
+            yield return StablePower("Socket_L_exit", "Socket_H_in");
+            if (Passed == false) yield break;
+            Step("3. Cross the ridge, take the powered north exit up into H");
+            yield return Go(L + new Vector3(1f, 0f, 1.4f));
+            if (Passed == false) yield break;
+            yield return Go(L + new Vector3(1f, 0f, 4.3f));
+            if (Passed == false) yield break;
+            yield return Go(L + new Vector3(3f, 0f, 4.3f));
+            if (Passed == false) yield break;
+            DoorFrame exit = m_Graph.FrameOf("Socket_L_exit");
+            int count = m_Traversal.TraversalCount;
+            yield return WalkThrough(exit.Center + exit.Normal * 3f, count + 1, 10f);
+            yield return Until(() => !m_Traversal.IsTransitioning && m_Motor.IsGrounded, 4f);
+            if (!Check(InRoom("Room_H") && m_Traversal.TraversalCount == count + 1, "L_exit -> H_in")) yield break;
+            yield return Go(new Vector3(-3f, 4f, -3.5f));
+            if (Passed == false) yield break;
+
+            ActiveBox = "Box_H";
+            ActivePlate = "Plate_H";
+            Step("4. H: discover X_r; connect the low door to H_r2");
+            yield return SeeExit();
+            if (Passed == false) yield break;
+            yield return Go(new Vector3(-4f, 4f, -1.6f));
+            if (Passed == false) yield break;
+            yield return Go(new Vector3(2f, 4f, -1f));
+            if (Passed == false) yield break;
+            yield return ConnectFromAim("Socket_H_r", "Socket_H_r2");
+            if (Passed == false) yield break;
+            Step("5. Push east; the box comes out of the high west door onto Plate_H");
+            yield return SendLoop("Socket_H_r", "Socket_H_r2", new Vector3(-5.49f, 7.5f, 0f), new Vector3(-5.49f, 4.52f, 0f));
+            if (Passed == false) yield break;
+            yield return StablePower("Socket_X_r");
+            if (Passed == false) yield break;
+            Step("6. Replace H_r's loop with X_r; take the same low door out");
+            yield return ConnectFromAim("Socket_H_r", "Socket_X_r");
+            if (Passed == false) yield break;
+            yield return StablePower("Socket_X_r");
+            if (Passed == false) yield break;
+            yield return ExitThrough("Socket_H_r");
+        }
+    }
+}

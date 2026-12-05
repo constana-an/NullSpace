@@ -19,6 +19,12 @@ namespace NullSpace.EditorTools
     public static class ArtLevelNumeral
     {
         public const string DataPath = "Assets/_Project/Data/Styles/LevelNumerals.json";
+        /// <summary>
+        /// Rows that replace (same levelId) or add to <see cref="DataPath"/>: the merged chapter 1 (2026-12-02). A separate
+        /// file because the whole of <see cref="DataPath"/> is a chapter-3 compiled-room hash input
+        /// (<see cref="ComicCompiledStyle.RoomScripts"/>): any edit there makes every comic room stale.
+        /// </summary>
+        public const string OverridesPath = "Assets/_Project/Data/Styles/LevelNumerals_C1M.json";
         public const string ObjectName = "LevelNumeral";
         /// <summary>Stroke width, glyph box width and advance, all per cap height.</summary>
         public const float Stroke = 0.15f, BoxWidth = 4f / 6f, Advance = 0.86f;
@@ -38,7 +44,20 @@ namespace NullSpace.EditorTools
         [Serializable]
         class Table { public List<Entry> numerals = new List<Entry>(); }
 
-        public static List<Entry> Load(string path = DataPath)
+        /// <summary>The shipped table: <see cref="DataPath"/> with <see cref="OverridesPath"/> applied by levelId.</summary>
+        public static List<Entry> Load()
+        {
+            List<Entry> table = Load(DataPath);
+            foreach (Entry e in Load(OverridesPath))
+            {
+                int at = table.FindIndex(n => n.levelId == e.levelId);
+                if (at >= 0) table[at] = e;
+                else table.Add(e);
+            }
+            return table;
+        }
+
+        public static List<Entry> Load(string path)
         {
             if (!File.Exists(path)) return new List<Entry>();
             Table t = JsonUtility.FromJson<Table>(File.ReadAllText(path));

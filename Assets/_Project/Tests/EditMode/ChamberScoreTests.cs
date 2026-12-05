@@ -23,8 +23,8 @@ namespace NullSpace.Tests.EditMode
         public void EveryChapter1To3Level_HasAScoredMood()
         {
             Dictionary<string, LevelAudioMood> table = Shipped();
-            string[] levels = ChapterLevels("ch1", "ch2", "ch3").ToArray();
-            Assert.AreEqual(8 + 11 + 12, levels.Length, "chapter table changed: add / remove the mood rows too");
+            string[] levels = ChapterLevels("ch1", "ch3").ToArray();
+            Assert.AreEqual(16 + 12, levels.Length, "chapter table changed: add / remove the mood rows too");
             foreach (string level in levels)
             {
                 Assert.IsTrue(table.ContainsKey(level), level + " has no LevelAudioMoods entry");
@@ -51,7 +51,7 @@ namespace NullSpace.Tests.EditMode
             Dictionary<string, LevelAudioMood> table = Shipped();
             HashSet<ChamberInstrument> Used(string ch) => new HashSet<ChamberInstrument>(ChapterLevels(ch).SelectMany(l => table[l].Music.Instruments));
             Assert.IsTrue(Used("ch1").Contains(ChamberInstrument.Piano), "ch1 gallery: piano");
-            Assert.IsTrue(Used("ch2").Contains(ChamberInstrument.Marimba), "ch2 sorting office: marimba");
+            Assert.IsTrue(Used("ch1").Contains(ChamberInstrument.Marimba), "merged ch1 cargo levels: marimba");
             Assert.IsTrue(Used("ch3").Contains(ChamberInstrument.Glock), "ch3 comic: glockenspiel");
             Assert.IsFalse(Used("ch1").Contains(ChamberInstrument.Glock), "glock stays ch3's signature");
         }

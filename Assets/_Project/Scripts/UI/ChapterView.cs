@@ -80,8 +80,8 @@ namespace NullSpace.UI
             if (m_Title != null) m_Title.text = UiText.Get(chapter.TitleKey);
             if (m_Subtitle != null) m_Subtitle.text = UiText.Get(chapter.SubtitleKey);
             if (m_Skip != null) m_Skip.text = UiText.Get("chapter.cardSkip");
-            Color accent = Accent(Chapters.NumberOf(chapter));
-            m_Card.EnableInClassList(CornerClass, Chapters.NumberOf(chapter) == 5);
+            Color accent = Accent(Chapters.LookNumberOf(chapter));
+            m_Card.EnableInClassList(CornerClass, Chapters.LookNumberOf(chapter) == 5);
             if (m_Kicker != null) m_Kicker.style.color = accent;
             if (m_Rule != null) m_Rule.style.backgroundColor = accent;
             if (m_Mark != null)

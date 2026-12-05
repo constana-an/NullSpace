@@ -13,7 +13,9 @@ namespace NullSpace.Tests.EditMode
         const string TestLevel = "Level_04_Gravity";
         // 2026-12-02: every chapter 1–3 level (chamber scores) plus the chapter 4 / 5 single levels.
         static readonly string[] ExpectedIds = NullSpace.Core.Chapters.ById("ch1").Levels
-            .Concat(NullSpace.Core.Chapters.ById("ch2").Levels)
+            .Concat(new[] { "Level_C2_T1_Parcel", "Level_C2_T2_Chute", "Level_C2_T3_Handoff", "Level_C2_A1_BoxOnly", "Level_C2_A2_TwoSizes",
+                "Level_C2_B1_Dump", "Level_C2_C1_Conveyor", "Level_C2_C2_DoubleBack", "Level_C2_F1_Tipping",
+                "Level_C2_F2_SortingOffice", "Level_C1_B2_TheRelay" }) // left the table 2026-12-02; files and moods stay
             .Concat(NullSpace.Core.Chapters.ById("ch3").Levels)
             .Concat(new[] { "Level_C4_School", "Level_C5_Monument" }).ToArray();
 

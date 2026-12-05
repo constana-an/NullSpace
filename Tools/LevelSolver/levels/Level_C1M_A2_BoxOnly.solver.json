@@ -1,0 +1,133 @@
+{
+  "model": "ch2",
+  "boxSpots": {
+    "Box_A": {
+      "start": "store",
+      "spots": {
+        "store": {
+          "room": "Room_H",
+          "center": [
+            -2,
+            0.5,
+            0
+          ]
+        },
+        "turn": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        "launch": {
+          "room": "Room_H",
+          "center": [
+            0,
+            0.5,
+            2
+          ]
+        },
+        "D1_plate": {
+          "room": "Room_D1",
+          "center": [
+            -3.49,
+            0.52,
+            0
+          ],
+          "plates": [
+            "Plate_D1"
+          ]
+        },
+        "D2_miss": {
+          "room": "Room_D2",
+          "center": [
+            3.49,
+            0.5,
+            0
+          ]
+        }
+      },
+      "pushes": [
+        {
+          "from": "store",
+          "to": "turn"
+        },
+        {
+          "from": "turn",
+          "to": "store"
+        },
+        {
+          "from": "turn",
+          "to": "launch"
+        },
+        {
+          "from": "launch",
+          "to": "turn"
+        },
+        {
+          "from": "launch",
+          "via": "Socket_H_r"
+        },
+        {
+          "from": "store",
+          "via": "Socket_H_walk"
+        }
+      ]
+    }
+  },
+  "notes": "翼 A2 = 2-A1 + 维护间 M（H 西墙 PlayerOnly 门 ↔ M，M 南窗看进 D1 北窗才能发现 D1_r）。目标墙门门槛 0.3 m，避开托盘与门触发区冲突。D1 箱子落到 0.02 m 盘沿，包围盒覆盖盘内感应区；D2 落点在盘外。H 内推行均为无障碍轴向线段，玩家可绕箱换边。player 锚点表示接门后在安全平地落稳；不证明任意连续推法。",
+  "playerSpots": {
+    "H_clear": {
+      "room": "Room_H",
+      "center": [
+        0,
+        0.9,
+        -3.5
+      ]
+    },
+    "D1_clear": {
+      "room": "Room_D1",
+      "center": [
+        0,
+        0.9,
+        0
+      ]
+    },
+    "D2_clear": {
+      "room": "Room_D2",
+      "center": [
+        0,
+        0.9,
+        0
+      ]
+    },
+    "X_clear": {
+      "room": "Room_X",
+      "center": [
+        0,
+        0.9,
+        3.5
+      ]
+    },
+    "M_clear": {
+      "room": "Room_M",
+      "center": [
+        0,
+        0.9,
+        0
+      ]
+    }
+  },
+  "playerStart": "H_clear",
+  "playerArrivals": {
+    "Socket_H_r": "H_clear",
+    "Socket_H_exit": "H_clear",
+    "Socket_D1_r": "D1_clear",
+    "Socket_D2_r": "D2_clear",
+    "Socket_X_entry": "X_clear",
+    "Socket_H_walk": "H_clear",
+    "Socket_M_walk": "M_clear"
+  },
+  "playerMoves": []
+}

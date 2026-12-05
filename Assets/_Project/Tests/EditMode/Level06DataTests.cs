@@ -145,15 +145,17 @@ namespace NullSpace.Tests.EditMode
         {
             Assert.IsTrue(Tray.IsTray);
             Assert.AreEqual(WallSide.Ceiling, Tray.FaceSide);
-            Assert.AreEqual(-2.5f, Tray.center.x, Eps);
-            Assert.AreEqual(2f, Tray.center.z, Eps);
+            // 2026-12-02 merge (Ch1_Redo_Proposal §6): a flat tray, the box starts in V and goes through V_01
+            Assert.AreEqual(0f, Tray.center.x, Eps);
+            Assert.AreEqual(-3.1f, Tray.center.z, Eps);
             Assert.AreEqual(1.6f, Tray.inner, Eps);
-            Assert.AreEqual(0.2f, Tray.rim, Eps);
-            Assert.AreEqual(0.6f, Tray.depth, Eps);
+            Assert.AreEqual(0.1f, Tray.rim, Eps);
+            Assert.AreEqual(0.02f, Tray.depth, Eps);
+            Assert.IsTrue(m_Level.objectTraversal, "the merged chapter's finale sends the box through a door");
             ObjectLayout box = m_Level.objects.Single();
             Assert.AreEqual("Box", box.type);
-            Assert.AreEqual("Room_Z", box.roomId);
-            AssertVector(new Vector3(2.5f, 0f, 2f), box.position, "box bottom centre in pose zero");
+            Assert.AreEqual("Room_V", box.roomId);
+            AssertVector(new Vector3(-1f, 0f, -1.6f), box.position, "box bottom centre");
             Assert.AreEqual(1f, box.size, Eps);
         }
 
@@ -186,10 +188,11 @@ namespace NullSpace.Tests.EditMode
             CollectionAssert.AreEquivalent(expected, departure, "Levels_v0.2 §6.4");
         }
 
-        [TestCase(0, 0f, 1f, 0f, 8f, 2f)]
-        [TestCase(1, 0f, 0f, 1f, 2f, 4f)]
-        [TestCase(2, 0f, -1f, 0f, 0f, -2f)]
-        [TestCase(-1, 0f, 0f, -1f, 6f, -4f)]
+        // 2026-12-02 merge: the flat tray hangs at ceiling (0, -3.1) and is fed by a box pushed through V_01
+        [TestCase(0, 0f, 1f, 0f, 8f, -3.1f)]
+        [TestCase(1, 0f, 0f, 1f, 7.1f, 4f)]
+        [TestCase(2, 0f, -1f, 0f, 0f, 3.1f)]
+        [TestCase(-1, 0f, 0f, -1f, 0.9f, -4f)]
         public void FourPoseTable_TrayOnlyRestsOnTheFloorAt180(int turns,
             float nx, float ny, float nz, float y, float z)
         {
@@ -199,7 +202,7 @@ namespace NullSpace.Tests.EditMode
             Vector3 root = RoomRotationMath.RootPositionFor(room.CellCenter, room.LocalPivot, pose);
             Vector3 outward = pose * -g.InwardNormal;
             AssertVector(new Vector3(nx, ny, nz), outward, "mounting face in world axes");
-            AssertVector(new Vector3(-2.5f, y, z), root + pose * g.InnerCenter - room.position,
+            AssertVector(new Vector3(0f, y, z), root + pose * g.InnerCenter - room.position,
                 "inner centre relative to Z origin");
             Assert.AreEqual(turns == 2, Vector3.Dot(outward, room.gravity.normalized) > 0.999f);
         }

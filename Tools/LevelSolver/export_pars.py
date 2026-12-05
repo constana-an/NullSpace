@@ -17,8 +17,10 @@ COUNTED = {'rotate', 'connect', 'fold', 'cut', 'scale', 'mirror'}
 # Walking, pushing, traversing and rejected attempts never increment these counters.
 AUTOPLAY = {
     'Level_01_Entry': 0, 'Level_02_Rotation': 1, 'Level_03_Connection': 2,
-    'Level_04_Gravity': 3, 'Level_05_Recursion': 2, 'Level_06_Outside': 4,
+    'Level_04_Gravity': 3, 'Level_05_Recursion': 2, 'Level_06_Outside': 5,
     'Level_C1_B1_BurnTheBridge': 3, 'Level_C1_B2_TheRelay': 3,
+    'Level_C1M_05_Parcel': 2, 'Level_C1M_A2_BoxOnly': 1, 'Level_C1M_B1_Dump': 1, 'Level_C1M_C1_Conveyor': 2,
+    'Level_C1M_02_ShedHall': 0, 'Level_C1M_07_WayBack': 0, 'Level_C1M_09_Penrose': 0, 'Level_C1M_C2_ThreeCorners': 0,
     'Level_C2_T1_Parcel': 0, 'Level_C2_T2_Chute': 0, 'Level_C2_T3_Handoff': 2,
     'Level_C2_A1_BoxOnly': 1, 'Level_C2_A2_TwoSizes': 1,
     'Level_C2_B1_Dump': 1, 'Level_C2_B2_TwoTurns': 3,
@@ -32,9 +34,16 @@ AUTOPLAY = {
 }
 
 FALLBACK = {
+    'Level_C1M_07_WayBack': 'impossible space #5: walk + push only (no verbs); box pushes through standing doors need a '
+                            'sidecar the model has no landing for; main route = LevelC1M07Autoplay',
+    'Level_C1M_09_Penrose': 'impossible space #2: the goal door is on a ledge in the start room (room state cannot hold '
+                            'player height); walk only, no verbs; main route = LevelC1M09Autoplay',
+    'Level_C1M_C2_ThreeCorners': 'impossible space #4: walk + push only (no verbs); the box route round three corridors '
+                                 'is proved by LevelC1MC2Autoplay',
     'Level_04_Gravity': 'pose-dependent pushing and tray capture are outside the legacy model',
     'Level_05_Recursion': 'goal is an elevated ledge in an already reachable room; needs mid-air reconnect',
-    'Level_06_Outside': 'exterior goal and side gravity are outside the model',
+    'Level_06_Outside': 'exterior goal and side gravity are outside the model '
+                        '(Documentation/GDD/c1m/Level_06_Outside.json variant: minimum 5 = rotate 2 + connect 3)',
     'Level_C3_T2_SelfFold': 'self-fold reaches an elevated ledge; room state cannot represent player height',
     'Level_C4_School': 'one big zoned level; proven zone by zone, the whole-level search is outside the budget',
     'Level_C5_Monument': 'one big zoned level (whole-level search > 70 min before the wings); zones proven one by one; '

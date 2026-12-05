@@ -17,7 +17,7 @@ namespace NullSpace.Tests.PlayMode
         static MovableBody Box => GameObject.Find("Objects/Box_01").GetComponent<MovableBody>();
         static EndingDirector Ending => Object.FindAnyObjectByType<EndingDirector>();
         static Vector3 Z(float x, float y, float z) => new Vector3(-40f + x, y, z);
-        const string Z02 = "Socket_Z_02", Z03 = "Socket_Z_03", V01 = "Socket_V_01", O01 = "Socket_O_01";
+        const string Z02 = "Socket_Z_02", Z03 = "Socket_Z_03", Z04 = "Socket_Z_04", V01 = "Socket_V_01", O01 = "Socket_O_01";
 
         public override void Setup()
         {
@@ -170,6 +170,11 @@ namespace NullSpace.Tests.PlayMode
 
         // Same real-input route as Level06PlayTests. Its route helpers are private, so keep the audio route here
         // without changing the existing fixture or bypassing the goal/ending with EndingDirector.Begin().
+        /// <summary>
+        /// 06's main route since the chapter 1 + 2 merge (2026-12-02, same as Level06PlayTests.MainRouteToOutside): H -> Z,
+        /// CONNECT Z_03 -> V_01, ROTATE to 180, drop into V; the box (in V) goes through V_01 onto Z's tray, which powers
+        /// O_01; CONNECT V_01 -> O_01 and walk out.
+        /// </summary>
         IEnumerator RouteToOutside()
         {
             yield return LoadAndSettle();
@@ -177,34 +182,33 @@ namespace NullSpace.Tests.PlayMode
             yield return Discover(V01);
             yield return WalkThrough(new Vector3(0f, 0f, 6f), 1, 12f);
             yield return WalkTo(Z(0f, 0f, -2f), 0.15f);
-            yield return ConnectByInput(Z02, V01);
+            yield return ConnectByInput(Z03, V01);
             yield return RotateByInput(+1);
-            yield return WalkThrough(Z(0f, 0f, 0f), 2, 12f);
-            yield return WalkTo(new Vector3(9f, 0f, 1.5f), 0.3f);
+            yield return RotateByInput(+1);
+            yield return WalkThrough(Z(0f, 0f, 0f), Traversal.TraversalCount + 1, 12f);
+            Assert.AreEqual("Room_V", RoomName);
+            yield return WalkTo(new Vector3(10f, 0f, 1.5f), 0.3f);
             yield return Discover(O01);
-            yield return WalkThrough(new Vector3(14f, 0f, 0f), 3, 12f);
-            yield return WalkTo(Z(-2.3f, 0f, Motor.FeetPosition.z), 0.08f);
-            yield return WalkTo(Z(-2.3f, 0f, -2.3f), 0.08f);
-            yield return WalkTo(Z(0f, 0f, -2.3f), 0.15f);
-            yield return ConnectByInput(Z03, O01);
-            Vector3 box = Box.transform.position;
-            yield return WalkTo(Z(3.55f, 0f, -2.3f), 0.08f);
-            yield return WalkTo(Z(3.55f, 0f, 3.2f), 0.08f);
-            yield return WalkTo(new Vector3(box.x, 0f, 3.2f), 0.08f);
-            yield return PushBox(Vector3.back, new Vector3(box.x, 0.5f, -2f));
-            float backZ = Box.transform.position.z + 1.25f;
-            yield return WalkTo(new Vector3(box.x, 0f, backZ), 0.08f);
-            yield return WalkTo(Z(3.55f, 0f, backZ), 0.08f);
-            yield return WalkTo(Z(3.55f, 0f, Box.transform.position.z), 0.08f);
-            yield return PushBox(Vector3.left, Z(-2.5f, 0.5f, -2f));
-            yield return WalkTo(Z(1.5f, 0f, -2.4f), 0.1f);
-            yield return RotateByInput(+1);
+            yield return ConnectByInput(V01, Z04);
+            yield return WalkTo(new Vector3(10f, 0f, -2.6f), 0.08f);
+            yield return WalkTo(new Vector3(8f, 0f, -2.6f), 0.08f);
+            yield return PushBox(Vector3.forward, new Vector3(8f, 0.5f, 0f));
+            yield return WalkTo(new Vector3(6.85f, 0f, Motor.FeetPosition.z), 0.08f);
+            yield return WalkTo(new Vector3(6.85f, 0f, 0f), 0.08f);
+            ObjectPushRobot.Outcome outcome = ObjectPushRobot.Outcome.TimedOut;
+            var input = Motor.GetComponent<NullSpace.Player.PlayerInputController>();
+            input.enabled = false;
+            try { yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, Box, V01, 15f, o => outcome = o); }
+            finally { Motor.ClearInput(); input.enabled = true; }
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, "box through V_01");
             var plate = Graph.RoomOf(Z02).GetComponentsInChildren<PressurePlate>().Single();
-            yield return WaitUntil(() => Box.IsGrounded && plate.IsPressed, 3f);
+            yield return WaitUntil(() => Box.IsGrounded && plate.IsPressed, 4f);
             yield return WaitSeconds(0.15f);
-            Assert.IsTrue(plate.IsPressed);
-            Assert.IsTrue(G.IsTraversable(Z03));
-            yield return WalkThrough(Z(0f, 0f, 0f), 4, 12f);
+            Assert.IsTrue(plate.IsPressed, "box on Z's tray powers O_01");
+            yield return WalkTo(new Vector3(10f, 0f, 0f), 0.15f);
+            yield return ConnectByInput(V01, O01);
+            yield return WalkThrough(new Vector3(14f, 0f, 0f), Traversal.TraversalCount + 1, 12f);
+            yield return WaitUntil(() => !Traversal.IsTransitioning && Motor.IsGrounded, 3f);
             Assert.AreEqual("Room_O", RoomName);
             Assert.Greater(Vector3.Dot(Motor.Up, Vector3.right), 0.999f);
         }

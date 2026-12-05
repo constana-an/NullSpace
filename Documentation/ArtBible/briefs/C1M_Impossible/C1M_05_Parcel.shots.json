@@ -1,0 +1,31 @@
+{
+ "level": "Level_C1M_05_Parcel",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "sideways_window",
+   "room": "Room_H",
+   "eye": {
+    "x": 2,
+    "y": 1.6,
+    "z": 0.5
+   },
+   "yaw": 180,
+   "pitch": 0,
+   "local": true
+  },
+  {
+   "name": "sideways_window_close",
+   "room": "Room_H",
+   "eye": {
+    "x": 2.6,
+    "y": 1.6,
+    "z": -2.2
+   },
+   "yaw": 180,
+   "pitch": -5,
+   "local": true
+  }
+ ]
+}

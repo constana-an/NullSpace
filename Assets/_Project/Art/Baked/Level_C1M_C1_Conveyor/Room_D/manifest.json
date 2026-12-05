@@ -1,0 +1,20 @@
+{
+ "level": "Level_C1M_C1_Conveyor",
+ "room": "Room_D",
+ "hash": "0eff0291d9ac80be5d9845dbf8210a99",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 19.9,
+ "mean": [
+  0.05354661867022514,
+  0.018236510455608368,
+  0.014445013366639614
+ ],
+ "coverage": 0.8073921203613281,
+ "bakeSeconds": 52.6,
+ "denoiseSeconds": 6.2,
+ "totalSeconds": 65.5,
+ "targetTriangles": 2208,
+ "occluderTriangles": 20058
+}

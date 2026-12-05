@@ -9,8 +9,14 @@ namespace NullSpace.Puzzles
     /// <summary>Chapter-2 wing C: motor pushes, real gaze discovery and the player-facing CONNECT controller.</summary>
     public abstract class C2CAutoplay : AutoplayRunner
     {
-        protected MovableBody Box => MovableBody.All.SingleOrDefault(b => b.Id == (LevelId == LevelC2C1Autoplay.Id ? "Box_L" : "Box_H"));
-        protected PressurePlate Plate => FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single();
+        /// <summary>The box the current step works on; null = the level's only box (merged 1-C1 switches it).</summary>
+        protected string ActiveBox;
+        /// <summary>The plate the current step watches; null = the level's only plate.</summary>
+        protected string ActivePlate;
+        protected MovableBody Box => MovableBody.All.SingleOrDefault(b => b.Id == (ActiveBox ?? (LevelId == LevelC2C1Autoplay.Id ? "Box_L" : "Box_H")));
+        protected PressurePlate Plate => ActivePlate == null
+            ? FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single()
+            : FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == ActivePlate);
 
         protected IEnumerator Go(Vector3 feet, float tolerance = 0.08f)
         {
@@ -97,8 +103,10 @@ namespace NullSpace.Puzzles
             Vector3 released = Box.transform.position;
             yield return Wait(0.4f);
             Check(Box.IsGrounded && Vector3.Distance(target, Box.transform.position) < 0.12f
-                && Vector3.Distance(released, Box.transform.position) <= 0.06f,
-                $"side push crossed the thin tray rim and stopped at {Box.transform.position}");
+                // Still sliding after release means it crossed the rim, unless it only settled onto the plate centre
+                // (1-C1's copy of the hall releases at 2.57 and drifts 6 cm to 2.63, 3 cm from the centre).
+                && (Vector3.Distance(released, Box.transform.position) <= 0.06f || Vector3.Distance(target, Box.transform.position) < 0.05f),
+                $"side push crossed the thin tray rim and stopped at {Box.transform.position} (released at {released}, grounded {Box.IsGrounded})");
         }
 
         protected IEnumerator StablePower(params string[] sockets)

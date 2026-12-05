@@ -137,7 +137,7 @@ namespace NullSpace.Puzzles
             }
             LevelBounds(out m_Focus, out m_Radius);
             ChapterInfo chapter = Chapters.Of(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            m_Radius *= ChapterFraming(chapter != null ? Chapters.NumberOf(chapter) : 0);
+            m_Radius *= ChapterFraming(Chapters.LookNumberOf(chapter));
             camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
             Seconds = 0f;
             IsPlaying = true;

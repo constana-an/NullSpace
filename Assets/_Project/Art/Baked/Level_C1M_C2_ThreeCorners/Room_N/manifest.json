@@ -1,0 +1,20 @@
+{
+ "level": "Level_C1M_C2_ThreeCorners",
+ "room": "Room_N",
+ "hash": "81eb6a14629cafc6b813f3a8fd489b19",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 16.96,
+ "mean": [
+  0.07692211866378784,
+  0.030050616711378098,
+  0.022727325558662415
+ ],
+ "coverage": 0.83746337890625,
+ "bakeSeconds": 49.3,
+ "denoiseSeconds": 2.9,
+ "totalSeconds": 53.8,
+ "targetTriangles": 2914,
+ "occluderTriangles": 19864
+}

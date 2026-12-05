@@ -164,6 +164,12 @@ namespace NullSpace.EditorTools
             throughView.Graph = ctx.Graph;
             throughView.Mode = MembraneThroughView.CaptureMode.PartnerDoor;
             throughView.CubeSize = ThroughViewCubeSize;
+            // Impossible spaces in chapter 1 (Penrose stairs): a corridor joined to itself shows itself, a few layers deep.
+            if (ArtSameRoomFilms.TryGet(ctx.Level.levelId, out int sameRoomDepth))
+            {
+                throughView.AllowSameRoom = true;
+                throughView.SameRoomDepth = sameRoomDepth;
+            }
             // SYS-22: self-loop film (endless shaft). Same shader as greybox, Art palette variant.
             ctx.Graph.MembraneRecursive = GreyboxLevelStyle.ConfigureRecursiveShaft(
                 GetOrCreateMaterial(MaterialPrefix + "Membrane_Recursive", GreyboxLevelStyle.RecursiveShaftShader), s.architecture);

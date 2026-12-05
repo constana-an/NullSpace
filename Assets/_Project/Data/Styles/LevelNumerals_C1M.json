@@ -1,0 +1,19 @@
+{
+  "_comment": "Merged chapter 1 (2026-12-02, Ch1_Redo_Proposal §6): Art_v2 numerals that replace or add rows of LevelNumerals.json by levelId. Kept out of LevelNumerals.json because that whole file is a chapter-3 compiled-room hash input (ComicCompiledStyle.RoomScripts): editing it makes every comic room stale. 2026-12-04: 16-level chapter (Impossible_Spaces §6.1): 02 / 03 / 04 renumbered to their card positions 03 / 04 / 05, PARCEL 06, RECURSION 08, four new levels.",
+  "numerals": [
+    { "levelId": "Level_05_Recursion", "roomId": "Room_E", "wall": "West", "offset": 1.9, "text": "08", "height": 1.7 },
+    { "levelId": "Level_06_Outside", "roomId": "Room_H", "wall": "West", "offset": 1.9, "text": "F", "height": 1.7 },
+    { "levelId": "Level_C1_B1_BurnTheBridge", "roomId": "Room_H", "wall": "South", "offset": -1.9, "text": "A1", "height": 1.7 },
+    { "levelId": "Level_C1M_05_Parcel", "roomId": "Room_H", "wall": "South", "offset": -2.55, "text": "06", "height": 1.1 },
+    { "levelId": "Level_C1M_A2_BoxOnly", "roomId": "Room_H", "wall": "North", "offset": -2.9, "text": "A2", "height": 1.7 },
+    { "levelId": "Level_C1M_B1_Dump", "roomId": "Room_E", "wall": "East", "offset": -2.7, "text": "B1", "height": 1.4 },
+    { "levelId": "Level_C1M_C1_Conveyor", "roomId": "Room_L", "wall": "East", "offset": -2.9, "text": "C1", "height": 1.7 },
+    { "levelId": "Level_02_Rotation", "roomId": "Room_A", "wall": "West", "offset": 1.9, "text": "03", "height": 1.7 },
+    { "levelId": "Level_03_Connection", "roomId": "Room_H", "wall": "South", "offset": -1.9, "text": "04", "height": 1.7 },
+    { "levelId": "Level_04_Gravity", "roomId": "Room_E", "wall": "West", "offset": 1.9, "text": "05", "height": 1.7 },
+    { "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "wall": "South", "offset": -6.0, "text": "02", "height": 2.4 },
+    { "levelId": "Level_C1M_07_WayBack", "roomId": "Room_C", "wall": "East", "offset": -5.0, "text": "07", "height": 1.7 },
+    { "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "wall": "South", "offset": 7.0, "text": "09", "height": 1.4 },
+    { "levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_N", "wall": "North", "offset": 2.5, "text": "C2", "height": 1.4 }
+  ]
+}

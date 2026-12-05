@@ -71,10 +71,11 @@ namespace NullSpace.Tests.PlayMode
             // Step 5: EXIT pad → fade out → Level 02 fades in; progress saved.
             yield return WalkOntoGoal();
             StringAssert.Contains("level_complete level=Level_01_Entry", Log.LastLine);
-            yield return ExpectAdvanceTo("Level_02_Rotation");
+            // 16-level chapter (2026-12-04): 01 -> 1-02 BIGGER INSIDE
+            yield return ExpectAdvanceTo("Level_C1M_02_ShedHall");
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted("Level_01_Entry"));
-            Assert.AreEqual("Level_02_Rotation", GameProgress.Current.CurrentLevel, "Continue would open 02");
+            Assert.AreEqual("Level_C1M_02_ShedHall", GameProgress.Current.CurrentLevel, "Continue would open 1-02");
         }
 
         [UnityTest]

@@ -1,0 +1,195 @@
+{
+  "levelId": "Level_C1M_09_Penrose",
+  "hideFixedDoorLinks": true,
+  "playerSpawn": {
+    "position": {
+      "x": 9.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "yawDegrees": -90.0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_S",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 24.0,
+        "y": 7.5,
+        "z": 4.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_S_01",
+          "wall": "East",
+          "offset": 0.0,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_S_02",
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 4.65,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_S_03",
+          "wall": "North",
+          "offset": -9.0,
+          "elevation": 4.65,
+          "kind": "Fixed"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Ledge_3",
+          "type": "Block",
+          "center": {
+            "x": -9.0,
+            "y": 2.25,
+            "z": 0.0
+          },
+          "size": {
+            "x": 6.0,
+            "y": 4.5,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "Ledge_2",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 6.0,
+            "y": 3.0,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "Ledge_1",
+          "type": "Block",
+          "center": {
+            "x": 3.0,
+            "y": 0.75,
+            "z": 0.0
+          },
+          "size": {
+            "x": 6.0,
+            "y": 1.5,
+            "z": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 40.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G_01",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_S_01",
+      "b": "Socket_S_02"
+    },
+    {
+      "a": "Socket_S_03",
+      "b": "Socket_G_01"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_G",
+    "center": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 1.0,
+      "z": 2.0
+    }
+  },
+  "signs": [
+    {
+      "text": "4F",
+      "position": {
+        "x": -9.0,
+        "y": 7.1,
+        "z": 0.0
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.55
+    },
+    {
+      "text": "3F",
+      "position": {
+        "x": -3.0,
+        "y": 5.6,
+        "z": 0.0
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.55
+    },
+    {
+      "text": "2F",
+      "position": {
+        "x": 3.0,
+        "y": 4.1,
+        "z": 0.0
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.55
+    },
+    {
+      "text": "1F",
+      "position": {
+        "x": 9.0,
+        "y": 2.6,
+        "z": 0.0
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.55
+    }
+  ],
+  "interactables": []
+}
