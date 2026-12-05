@@ -1,0 +1,46 @@
+{
+  "level": "Level_C1M_05_Parcel",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "parcel_01_spawn",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 2,
+        "y": 1.65,
+        "z": 0.5
+      },
+      "yaw": 180,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "parcel_02_observation",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 2.06,
+        "y": 1.85,
+        "z": -2.35
+      },
+      "yaw": 170,
+      "pitch": 10,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    },
+    {
+      "name": "parcel_03_store_glass",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": -0.8,
+        "y": 2.25,
+        "z": 0.35
+      },
+      "yaw": -70,
+      "pitch": -1,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"
+    }
+  ]
+}

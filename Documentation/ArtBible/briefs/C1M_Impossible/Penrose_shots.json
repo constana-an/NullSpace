@@ -1,0 +1,59 @@
+{
+  "level": "Level_C1M_09_Penrose",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "penrose_01_spawn",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": 9,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": -90,
+      "pitch": 8,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "penrose_02_loop_film",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": 10.65,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+    },
+    {
+      "name": "penrose_03_top_down",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": -9.5,
+        "y": 6.15,
+        "z": 0.1
+      },
+      "yaw": 90,
+      "pitch": -12,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "penrose_04_top_exit",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": -10.4,
+        "y": 6.15,
+        "z": -0.72
+      },
+      "yaw": 27,
+      "pitch": 2,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"
+    }
+  ]
+}

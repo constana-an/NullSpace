@@ -1,0 +1,59 @@
+{
+  "level": "Level_C1M_02_ShedHall",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "shed_01_spawn",
+      "room": "Room_Y",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -7
+      },
+      "yaw": 0,
+      "pitch": 6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+    },
+    {
+      "name": "shed_02_hall_entry",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 2.15,
+        "z": -14.5
+      },
+      "yaw": 0,
+      "pitch": 13,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "shed_03_pillar_film",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": 3.35,
+        "y": 1.65,
+        "z": 13
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "shed_04_garden_exit",
+      "room": "Room_Y",
+      "local": true,
+      "eye": {
+        "x": 6.45,
+        "y": 1.65,
+        "z": 5.15
+      },
+      "yaw": 63,
+      "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    }
+  ]
+}
