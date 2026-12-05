@@ -1,0 +1,332 @@
+{
+  "coordinates": "Blender XYZ metres, Z up, facing -Y; positive rotation about +Z",
+  "bayPitchMetres": 1.8,
+  "clearPortalMetres": [
+    2.2,
+    2.2
+  ],
+  "sampledClearanceRays": 357,
+  "roofSeams": {
+    "roofBody": {
+      "straightWestAndTurnNorthMatch": true,
+      "profileVerticesEachSeam": 18
+    },
+    "snowMantle": {
+      "straightWestAndTurnNorthMatch": true,
+      "profileVerticesEachSeam": 18
+    }
+  },
+  "stairRisersMetres": [
+    0.16,
+    0.16,
+    0.16
+  ],
+  "assembly": [
+    {
+      "asset": "SM_EN_Deck_180",
+      "blenderXYZMetres": [
+        -3.6,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_EavesStraight_180",
+      "blenderXYZMetres": [
+        -3.6,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_Deck_180",
+      "blenderXYZMetres": [
+        -1.8,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_EavesStraight_180",
+      "blenderXYZMetres": [
+        -1.8,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_Deck_180",
+      "blenderXYZMetres": [
+        0,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_EavesStraight_180",
+      "blenderXYZMetres": [
+        0,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_Deck_180",
+      "blenderXYZMetres": [
+        1.8,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_EavesHip90_180",
+      "blenderXYZMetres": [
+        1.8,
+        0,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_Deck_180",
+      "blenderXYZMetres": [
+        1.8,
+        1.8,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_EavesStraight_180",
+      "blenderXYZMetres": [
+        1.8,
+        1.8,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_Deck_180",
+      "blenderXYZMetres": [
+        1.8,
+        3.6,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_EavesStraight_180",
+      "blenderXYZMetres": [
+        1.8,
+        3.6,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        -4.5,
+        -0.716,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        -2.7,
+        -0.716,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        2.7,
+        -0.716,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        2.52,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        2.52,
+        2.7,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        2.52,
+        4.5,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        0.9,
+        2.7,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        0.9,
+        4.5,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        -4.5,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        -2.7,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        -0.9,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PierPost",
+      "blenderXYZMetres": [
+        0.9,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PlasterBay_180",
+      "blenderXYZMetres": [
+        -3.6,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_ShojiBay_180",
+      "blenderXYZMetres": [
+        -1.8,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_ShojiBay_180",
+      "blenderXYZMetres": [
+        0,
+        0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_PlasterBay_180",
+      "blenderXYZMetres": [
+        0.9,
+        1.8,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_ShojiBay_180",
+      "blenderXYZMetres": [
+        0.9,
+        3.6,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_Rail_180",
+      "blenderXYZMetres": [
+        -3.6,
+        -0.718,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_Rail_180",
+      "blenderXYZMetres": [
+        2.521,
+        1.8,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_Rail_180",
+      "blenderXYZMetres": [
+        2.521,
+        3.6,
+        0
+      ],
+      "blenderZRotationDeg": 90
+    },
+    {
+      "asset": "SM_EN_PortalTrim_Clear220",
+      "blenderXYZMetres": [
+        0.0,
+        -0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    },
+    {
+      "asset": "SM_EN_StairApproach_180",
+      "blenderXYZMetres": [
+        0.0,
+        -0.9,
+        0
+      ],
+      "blenderZRotationDeg": 0
+    }
+  ]
+}

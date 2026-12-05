@@ -1,0 +1,50 @@
+{
+  "Room_GUESTC": {
+    "vertices": 1810,
+    "lightmap": [
+      1024,
+      1024
+    ],
+    "packed": true
+  },
+  "Room_NOMON": {
+    "vertices": 1292,
+    "lightmap": [
+      1024,
+      1024
+    ],
+    "packed": true
+  },
+  "Room_CLOSET": {
+    "vertices": 1306,
+    "lightmap": [
+      1024,
+      1024
+    ],
+    "packed": true
+  },
+  "Room_HALL": {
+    "vertices": 2198,
+    "lightmap": [
+      1024,
+      1024
+    ],
+    "packed": true
+  },
+  "Room_UP": {
+    "vertices": 1844,
+    "lightmap": [
+      1024,
+      1024
+    ],
+    "packed": true
+  },
+  "Room_BVEST": {
+    "vertices": 834,
+    "lightmap": [
+      512,
+      512
+    ],
+    "packed": true
+  }
+}

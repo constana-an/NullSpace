@@ -1,0 +1,68 @@
+{
+  "source": "Snow Inn exact-size footprint courtyards",
+  "materialRecipes": {
+    "M_FY_WarmCedar": {
+      "baseColorSRGB": "#8C684A",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_CarbonCedar": {
+      "baseColorSRGB": "#42332D",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_YardSnow": {
+      "baseColorSRGB": "#DBDFEC",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_YardSnowTint": {
+      "baseColorSRGB": "#D6DBED",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_YardSnowEdge": {
+      "baseColorSRGB": "#E5E6F0",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_IvoryLime": {
+      "baseColorSRGB": "#E0D1C4",
+      "smoothness": 0.22,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_WeatheredClayBase": {
+      "baseColorSRGB": "#748096",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_DarkRidge": {
+      "baseColorSRGB": "#454052",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_FY_EavesCedar": {
+      "baseColorSRGB": "#71564A",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

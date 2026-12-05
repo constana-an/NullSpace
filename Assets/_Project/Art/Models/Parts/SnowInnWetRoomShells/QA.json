@@ -1,0 +1,170 @@
+{
+  "BATH": {
+    "roomId": "Room_BATH",
+    "floorMetres": [
+      12,
+      10
+    ],
+    "heightMetres": 4,
+    "doorClearances": [
+      {
+        "side": "North",
+        "id": "Socket_BATH_02",
+        "wallCutMetres": [
+          -4.258,
+          -1.742,
+          -0.004,
+          2.358
+        ]
+      },
+      {
+        "side": "East",
+        "id": "Socket_BATH_03",
+        "wallCutMetres": [
+          -1.258,
+          1.258,
+          -0.004,
+          2.358
+        ]
+      },
+      {
+        "side": "West",
+        "id": "Socket_BATH_01",
+        "wallCutMetres": [
+          -1.258,
+          1.258,
+          -0.004,
+          2.358
+        ]
+      }
+    ],
+    "walkSurfaceBlenderBounds": [
+      [
+        -6.0,
+        -5.0,
+        -0.09000000357627869
+      ],
+      [
+        6.0,
+        5.0,
+        0.0
+      ]
+    ],
+    "clearanceRays": 297,
+    "renderMesh": {
+      "triangles": 19796,
+      "materials": [
+        "M_WR_CarbonCedar",
+        "M_WR_PaleLimePlaster",
+        "M_WR_WainscotClay_A",
+        "M_WR_WainscotClay_B",
+        "M_WR_WainscotClay_C",
+        "M_WR_WallGrout",
+        "M_WR_WarmCedar",
+        "M_WR_WetStoneReveal",
+        "M_WR_WetStone_A",
+        "M_WR_WetStone_B",
+        "M_WR_WetStone_C",
+        "M_WR_WetStone_D",
+        "M_WR_WetStone_E"
+      ],
+      "invalid": 0,
+      "boundsMetres": [
+        [
+          -6.25,
+          -5.25,
+          -0.09000038355588913
+        ],
+        [
+          6.25,
+          5.250000476837158,
+          4.128000736236572
+        ]
+      ]
+    }
+  },
+  "BATHG": {
+    "roomId": "Room_BATHG",
+    "floorMetres": [
+      10,
+      8
+    ],
+    "heightMetres": 4,
+    "doorClearances": [
+      {
+        "side": "South",
+        "id": "Socket_BATHG_02",
+        "wallCutMetres": [
+          -4.258,
+          -1.742,
+          -0.004,
+          2.358
+        ]
+      },
+      {
+        "side": "East",
+        "id": "Socket_BATHG_X",
+        "wallCutMetres": [
+          0.7419999999999999,
+          3.258,
+          -0.004,
+          2.358
+        ]
+      },
+      {
+        "side": "West",
+        "id": "Socket_BATHG_01",
+        "wallCutMetres": [
+          -3.258,
+          -0.7419999999999999,
+          -0.004,
+          2.358
+        ]
+      }
+    ],
+    "walkSurfaceBlenderBounds": [
+      [
+        -5.0,
+        -4.0,
+        -0.09000000357627869
+      ],
+      [
+        5.0,
+        4.0,
+        0.0
+      ]
+    ],
+    "clearanceRays": 297,
+    "renderMesh": {
+      "triangles": 10360,
+      "materials": [
+        "M_WR_CarbonCedar",
+        "M_WR_PaleLimePlaster",
+        "M_WR_WainscotClay_A",
+        "M_WR_WainscotClay_B",
+        "M_WR_WainscotClay_C",
+        "M_WR_WallGrout",
+        "M_WR_WarmCedar",
+        "M_WR_WetStoneReveal",
+        "M_WR_WetStone_A",
+        "M_WR_WetStone_B",
+        "M_WR_WetStone_C",
+        "M_WR_WetStone_D",
+        "M_WR_WetStone_E"
+      ],
+      "invalid": 0,
+      "boundsMetres": [
+        [
+          -5.25,
+          -4.25,
+          -0.09000030905008316
+        ],
+        [
+          5.25,
+          4.250000476837158,
+          4.128000736236572
+        ]
+      ]
+    }
+  }
+}

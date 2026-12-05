@@ -1,0 +1,348 @@
+{
+  "source": "Level_C6_SnowInn.json",
+  "pivot": "Local Blender z=0 is physical finished floor; Unity imports to its local y=0",
+  "targets": [
+    {
+      "name": "SIDE",
+      "room": "Room_SIDE",
+      "fixture": "Veranda_SIDE",
+      "length": 14,
+      "depth": 2,
+      "height": 0.1,
+      "thick": 0.1,
+      "center": [
+        0,
+        5
+      ],
+      "bays": 8,
+      "pitch": 1.75,
+      "walkBoundsBlenderLocal": [
+        [
+          -7.0,
+          -1.0,
+          -0.10000000149011612
+        ],
+        [
+          7.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "file": "SM_EF_SIDE.fbx",
+      "qa": {
+        "tris": 23140,
+        "bounds": [
+          [
+            -7.015592575073242,
+            -1.385411262512207,
+            -0.10000000149011612
+          ],
+          [
+            7.015591621398926,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 23140,
+        "bounds": [
+          [
+            -7.015592575073242,
+            -1.3854111433029175,
+            -0.10000007599592209
+          ],
+          [
+            7.015591621398926,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    },
+    {
+      "name": "BYARD",
+      "room": "Room_BYARD",
+      "fixture": "Veranda_BYARD",
+      "length": 16,
+      "depth": 2,
+      "height": 0.1,
+      "thick": 0.1,
+      "center": [
+        0,
+        5
+      ],
+      "bays": 9,
+      "pitch": 1.7777777777777777,
+      "walkBoundsBlenderLocal": [
+        [
+          -8.0,
+          -1.0,
+          -0.10000000149011612
+        ],
+        [
+          8.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "file": "SM_EF_BYARD.fbx",
+      "qa": {
+        "tris": 25928,
+        "bounds": [
+          [
+            -8.015592575073242,
+            -1.3797872066497803,
+            -0.10000000149011612
+          ],
+          [
+            8.01559066772461,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 25928,
+        "bounds": [
+          [
+            -8.015592575073242,
+            -1.3797870874404907,
+            -0.10000007599592209
+          ],
+          [
+            8.01559066772461,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    },
+    {
+      "name": "POND",
+      "room": "Room_POND",
+      "fixture": "Gallery",
+      "length": 5,
+      "depth": 2.5,
+      "height": 2.5,
+      "thick": 2.5,
+      "center": [
+        5.5,
+        5.75
+      ],
+      "bays": 3,
+      "pitch": 1.6666666666666667,
+      "walkBoundsBlenderLocal": [
+        [
+          -2.5,
+          -1.25,
+          -0.18000000715255737
+        ],
+        [
+          2.5,
+          1.25,
+          0.0
+        ]
+      ],
+      "file": "SM_EF_POND.fbx",
+      "qa": {
+        "tris": 4408,
+        "bounds": [
+          [
+            -2.5,
+            -1.3398617506027222,
+            -2.5
+          ],
+          [
+            2.5151216983795166,
+            1.25,
+            3.299583911895752
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_BasaltMasonry",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_GalleryStone",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 4408,
+        "bounds": [
+          [
+            -2.5,
+            -1.339861512184143,
+            -2.5
+          ],
+          [
+            2.5151216983795166,
+            1.25,
+            3.299583911895752
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_BasaltMasonry",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_GalleryStone",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    },
+    {
+      "name": "POND_WestEaves",
+      "room": "Room_POND",
+      "fixture": "ExistingCanopyVisual",
+      "length": 10.32,
+      "depth": 2.5,
+      "height": 2.5,
+      "thick": 0,
+      "center": [
+        -2.16,
+        5.75
+      ],
+      "bays": 6,
+      "pitch": 1.72,
+      "file": "SM_EF_POND_WestEaves.fbx",
+      "qa": {
+        "tris": 6960,
+        "bounds": [
+          [
+            -5.175121307373047,
+            -1.3575423955917358,
+            2.407693862915039
+          ],
+          [
+            5.159999847412109,
+            1.187999963760376,
+            3.299583673477173
+          ]
+        ],
+        "slots": [
+          "M_EF_Cedar",
+          "M_EF_DarkCedar",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 6960,
+        "bounds": [
+          [
+            -5.175121307373047,
+            -1.3575421571731567,
+            2.407693862915039
+          ],
+          [
+            5.159999847412109,
+            1.188000202178955,
+            3.299583673477173
+          ]
+        ],
+        "slots": [
+          "M_EF_Cedar",
+          "M_EF_DarkCedar",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    }
+  ]
+}

@@ -150,46 +150,10 @@
     }
   },
   "signs": [
-    {
-      "text": "4F",
-      "position": {
-        "x": -9.0,
-        "y": 7.1,
-        "z": 0.0
-      },
-      "yawDegrees": -90,
-      "letterHeight": 0.55
-    },
-    {
-      "text": "3F",
-      "position": {
-        "x": -3.0,
-        "y": 5.6,
-        "z": 0.0
-      },
-      "yawDegrees": -90,
-      "letterHeight": 0.55
-    },
-    {
-      "text": "2F",
-      "position": {
-        "x": 3.0,
-        "y": 4.1,
-        "z": 0.0
-      },
-      "yawDegrees": -90,
-      "letterHeight": 0.55
-    },
-    {
-      "text": "1F",
-      "position": {
-        "x": 9.0,
-        "y": 2.6,
-        "z": 0.0
-      },
-      "yawDegrees": -90,
-      "letterHeight": 0.55
-    }
+    {"text": "4F", "position": {"x": -9.0, "y": 6.13, "z": -1.807}, "yawDegrees": 180, "letterHeight": 0.28},
+    {"text": "3F", "position": {"x": -3.0, "y": 4.63, "z": 1.807}, "yawDegrees": 0, "letterHeight": 0.28},
+    {"text": "2F", "position": {"x": 3.0, "y": 3.13, "z": -1.807}, "yawDegrees": 180, "letterHeight": 0.28},
+    {"text": "1F", "position": {"x": 9.0, "y": 1.63, "z": 1.807}, "yawDegrees": 0, "letterHeight": 0.28}
   ],
   "interactables": []
 }

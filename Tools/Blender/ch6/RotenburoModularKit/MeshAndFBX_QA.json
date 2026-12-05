@@ -1,0 +1,506 @@
+{
+  "SM_RF_BasaltSoakBasin": {
+    "source": {
+      "triangles": 1396,
+      "boundsMetres": [
+        [
+          -1.9353641271591187,
+          -1.4885138273239136,
+          -0.7599999904632568
+        ],
+        [
+          1.9012997150421143,
+          1.4481860399246216,
+          0.04432300850749016
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt",
+        "M_RF_BasaltRim",
+        "M_RF_BlueBlackStone",
+        "M_RF_PathGrey",
+        "M_RF_SlateJade",
+        "M_RF_Snow",
+        "M_RF_SnowShade",
+        "M_RF_WetBasalt"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1396,
+      "boundsMetres": [
+        [
+          -1.9353641271591187,
+          -1.4885138273239136,
+          -0.7600001692771912
+        ],
+        [
+          1.9012997150421143,
+          1.4481860399246216,
+          0.04432298243045807
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt.001",
+        "M_RF_BasaltRim.001",
+        "M_RF_BlueBlackStone.001",
+        "M_RF_PathGrey.001",
+        "M_RF_SlateJade.001",
+        "M_RF_Snow.001",
+        "M_RF_SnowShade.001",
+        "M_RF_WetBasalt.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 61148
+  },
+  "SM_RF_MineralWaterInsert": {
+    "source": {
+      "triangles": 140,
+      "boundsMetres": [
+        [
+          -1.4318479299545288,
+          -1.1171112060546875,
+          -0.19200000166893005
+        ],
+        [
+          1.486527442932129,
+          1.0545710325241089,
+          -0.1589999943971634
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_MineralWater"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 140,
+      "boundsMetres": [
+        [
+          -1.4318479299545288,
+          -1.1171112060546875,
+          -0.19200016558170319
+        ],
+        [
+          1.486527442932129,
+          1.0545710325241089,
+          -0.15899981558322906
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_MineralWater.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 17740
+  },
+  "SM_RF_SoakInwardSteps": {
+    "source": {
+      "triangles": 424,
+      "boundsMetres": [
+        [
+          -0.45000001788139343,
+          0.0,
+          -0.6299999952316284
+        ],
+        [
+          0.44999998807907104,
+          0.7559999823570251,
+          0.002200007438659668
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_BlueBlackStone",
+        "M_RF_PathGrey",
+        "M_RF_WetBasalt"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 424,
+      "boundsMetres": [
+        [
+          -0.45000001788139343,
+          -1.0264002980875375e-07,
+          -0.630000114440918
+        ],
+        [
+          0.44999998807907104,
+          0.7559999227523804,
+          0.002200004179030657
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_BlueBlackStone.002",
+        "M_RF_PathGrey.002",
+        "M_RF_WetBasalt.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 25756
+  },
+  "SM_RF_PavingBay_180": {
+    "source": {
+      "triangles": 384,
+      "boundsMetres": [
+        [
+          -0.9000000357627869,
+          -0.8999999761581421,
+          -0.15150000154972076
+        ],
+        [
+          0.8999999761581421,
+          0.8999999165534973,
+          0.0015000002458691597
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt",
+        "M_RF_BasaltRim",
+        "M_RF_BlueBlackStone",
+        "M_RF_DrainInfill",
+        "M_RF_PathGrey"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 384,
+      "boundsMetres": [
+        [
+          -0.9000000357627869,
+          -0.8999999761581421,
+          -0.1515001505613327
+        ],
+        [
+          0.8999999761581421,
+          0.8999999165534973,
+          0.0015001450665295124
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt.002",
+        "M_RF_BasaltRim.002",
+        "M_RF_BlueBlackStone.003",
+        "M_RF_DrainInfill.001",
+        "M_RF_PathGrey.003"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 26492
+  },
+  "SM_RF_DrainCourse_180": {
+    "source": {
+      "triangles": 468,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.2434999942779541,
+          -0.19249999523162842
+        ],
+        [
+          0.8999999761581421,
+          0.2434999942779541,
+          0.0
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt",
+        "M_RF_BlueBlackStone",
+        "M_RF_Cedar",
+        "M_RF_DarkCedar",
+        "M_RF_PathGrey"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 468,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.2435000091791153,
+          -0.192500039935112
+        ],
+        [
+          0.8999999761581421,
+          0.2434999942779541,
+          3.967118544778714e-08
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt.003",
+        "M_RF_BlueBlackStone.004",
+        "M_RF_Cedar.001",
+        "M_RF_DarkCedar.001",
+        "M_RF_PathGrey.004"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 27932
+  },
+  "SM_RF_SnowBankStraight_180": {
+    "source": {
+      "triangles": 434,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.37812137603759766,
+          -0.15000000596046448
+        ],
+        [
+          0.8999999761581421,
+          0.47999998927116394,
+          0.4659999907016754
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt",
+        "M_RF_BasaltFace",
+        "M_RF_Snow",
+        "M_RF_SnowGlaze",
+        "M_RF_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 434,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.37812137603759766,
+          -0.15000008046627045
+        ],
+        [
+          0.8999999761581421,
+          0.4800000488758087,
+          0.46599993109703064
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt.004",
+        "M_RF_BasaltFace.001",
+        "M_RF_Snow.002",
+        "M_RF_SnowGlaze.001",
+        "M_RF_SnowShade.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 30668
+  },
+  "SM_RF_SnowBankCorner_90": {
+    "source": {
+      "triangles": 598,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.42878246307373047,
+          -0.15000000596046448
+        ],
+        [
+          0.4006279408931732,
+          0.8999999761581421,
+          0.4659999907016754
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt",
+        "M_RF_BasaltFace",
+        "M_RF_Snow",
+        "M_RF_SnowGlaze",
+        "M_RF_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 598,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.42878246307373047,
+          -0.15000015497207642
+        ],
+        [
+          0.4006279408931732,
+          0.9000000357627869,
+          0.46599993109703064
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt.005",
+        "M_RF_BasaltFace.002",
+        "M_RF_Snow.003",
+        "M_RF_SnowGlaze.002",
+        "M_RF_SnowShade.003"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 34876
+  },
+  "SM_RF_WindbreakLattice_180": {
+    "source": {
+      "triangles": 1460,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.1665000021457672,
+          0.0
+        ],
+        [
+          0.8999999761581421,
+          0.1665000021457672,
+          1.9219200611114502
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Bamboo",
+        "M_RF_BambooNew",
+        "M_RF_Basalt",
+        "M_RF_Cedar",
+        "M_RF_DarkCedar",
+        "M_RF_Snow",
+        "M_RF_SnowShade",
+        "M_RF_WallLime"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1460,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.1665000021457672,
+          -2.484540573277627e-08
+        ],
+        [
+          0.8999999761581421,
+          0.1665000468492508,
+          1.9219200611114502
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Bamboo.001",
+        "M_RF_BambooNew.001",
+        "M_RF_Basalt.006",
+        "M_RF_Cedar.002",
+        "M_RF_DarkCedar.002",
+        "M_RF_Snow.004",
+        "M_RF_SnowShade.004",
+        "M_RF_WallLime.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 57196
+  },
+  "SM_RF_WindbreakJunctionPier": {
+    "source": {
+      "triangles": 352,
+      "boundsMetres": [
+        [
+          -0.22712096571922302,
+          -0.22989416122436523,
+          -0.0004999935626983643
+        ],
+        [
+          0.2101881504058838,
+          0.23267291486263275,
+          1.962146282196045
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt",
+        "M_RF_BasaltFace",
+        "M_RF_Cedar",
+        "M_RF_DarkCedar",
+        "M_RF_Hinoki",
+        "M_RF_RoofWood",
+        "M_RF_Snow",
+        "M_RF_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 352,
+      "boundsMetres": [
+        [
+          -0.22712096571922302,
+          -0.22989386320114136,
+          -0.0005000212695449591
+        ],
+        [
+          0.2101881504058838,
+          0.23267321288585663,
+          1.962146282196045
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Basalt.007",
+        "M_RF_BasaltFace.003",
+        "M_RF_Cedar.003",
+        "M_RF_DarkCedar.003",
+        "M_RF_Hinoki.001",
+        "M_RF_RoofWood.001",
+        "M_RF_Snow.005",
+        "M_RF_SnowShade.005"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 31660
+  },
+  "SM_RF_WinterBambooPlanter": {
+    "source": {
+      "triangles": 2132,
+      "boundsMetres": [
+        [
+          -0.5825999975204468,
+          -0.293176531791687,
+          0.0
+        ],
+        [
+          0.6320000290870667,
+          0.28139999508857727,
+          1.924498200416565
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Bamboo",
+        "M_RF_BambooNew",
+        "M_RF_BasaltRim",
+        "M_RF_BlueBlackStone",
+        "M_RF_DarkCedar",
+        "M_RF_PineShadow",
+        "M_RF_PlanterSoil",
+        "M_RF_Snow",
+        "M_RF_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 2132,
+      "boundsMetres": [
+        [
+          -0.5825999975204468,
+          -0.29317647218704224,
+          -3.243350477077911e-08
+        ],
+        [
+          0.6320000290870667,
+          0.281400203704834,
+          1.924498200416565
+        ]
+      ],
+      "materialSlots": [
+        "M_RF_Bamboo.002",
+        "M_RF_BambooNew.002",
+        "M_RF_BasaltRim.003",
+        "M_RF_BlueBlackStone.005",
+        "M_RF_DarkCedar.004",
+        "M_RF_PineShadow.001",
+        "M_RF_PlanterSoil.001",
+        "M_RF_Snow.006",
+        "M_RF_SnowShade.006"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 78140
+  }
+}

@@ -348,8 +348,16 @@ namespace NullSpace.EditorTools
                 float centre = (name.localPosition.y + link.localPosition.y) * 0.5f + 0.02f;
                 float w = GreyboxRoomBuilder.NameplateWidth, h = GreyboxRoomBuilder.NameplateHeight;
                 bool on = name.GetComponent<Renderer>().enabled;
-                Part(plate.transform, NameplateDecor.StylePlateName, new Vector3(0f, centre, 0.012f), new Vector3(w, h, 0.01f), cube, board).enabled = on;
-                Part(plate.transform, "BoardHead", new Vector3(0f, centre + h * 0.5f - 0.035f, 0.0105f), new Vector3(w, 0.07f, 0.011f), cube, head).enabled = on;
+                var backing = Part(plate.transform, NameplateDecor.StylePlateName, new Vector3(0f, centre, 0.012f), new Vector3(w, h, 0.01f), cube, board);
+                backing.enabled=on;
+                bool crafted=Environment.GetEnvironmentVariable("NULLSPACE_CH4_BOARDS_OFF") != "1" &&
+                    ChapterBoardSurface.Fit(backing.transform, "SM_NSW_C4_EnamelWayfinding", (source,i) =>
+                    {
+                        string n=source!=null?source.name:"";
+                        return n.Contains("ForestHeader") ? head : n.Contains("Iron") ? Unlit("PlateFastener",Hex("#61584E")) : board;
+                    });
+                if(!crafted)
+                    Part(plate.transform, "BoardHead", new Vector3(0f, centre + h * 0.5f - 0.035f, 0.0105f), new Vector3(w, 0.07f, 0.011f), cube, head).enabled = on;
             }
         }
 

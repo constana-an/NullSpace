@@ -1,0 +1,299 @@
+{
+  "UtilityShed360": {
+    "sandbox": "Sandbox_Impossible_01",
+    "room": "Room_Y",
+    "measurements": {
+      "outerWidthDepth": [
+        3.6,
+        3.6
+      ],
+      "nominalHeight": 3.2,
+      "doorwayClear": 2.5
+    },
+    "rays": 40,
+    "mesh": {
+      "tris": 7068,
+      "bounds": [
+        [
+          -1.7999999523162842,
+          -1.7999999523162842,
+          -0.006500135641545057
+        ],
+        [
+          1.8000000715255737,
+          1.8000004291534424,
+          3.200000286102295
+        ]
+      ],
+      "bad": 0,
+      "materials": [
+        "M_TR_DarkPaint",
+        "M_TR_Gasket",
+        "M_TR_NewZinc",
+        "M_TR_OutdoorZinc",
+        "M_TR_OvercastZinc",
+        "M_TR_PrecastSide",
+        "M_TR_SteelBlue"
+      ]
+    },
+    "file": "SM_TR_UtilityShed360.fbx"
+  },
+  "ReciprocalHollowPillar": {
+    "sandbox": "Sandbox_Impossible_06",
+    "room": "Room_HALL",
+    "measurements": {
+      "fixtureEnvelopes": [
+        [
+          "Pillar_N",
+          {
+            "x": 7.0,
+            "y": 5.0,
+            "z": -4.6
+          },
+          {
+            "x": 2.2,
+            "y": 10.0,
+            "z": 0.3
+          }
+        ],
+        [
+          "Pillar_S",
+          {
+            "x": 7.0,
+            "y": 5.0,
+            "z": -7.4
+          },
+          {
+            "x": 2.2,
+            "y": 10.0,
+            "z": 0.3
+          }
+        ],
+        [
+          "Pillar_E",
+          {
+            "x": 7.85,
+            "y": 5.0,
+            "z": -6.0
+          },
+          {
+            "x": 0.5,
+            "y": 10.0,
+            "z": 2.5
+          }
+        ],
+        [
+          "Pillar_Top",
+          {
+            "x": 6.0,
+            "y": 6.175,
+            "z": -6.0
+          },
+          {
+            "x": 0.2,
+            "y": 7.65,
+            "z": 2.5
+          }
+        ]
+      ]
+    },
+    "rays": 20,
+    "mesh": {
+      "tris": 1296,
+      "bounds": [
+        [
+          5.89300012588501,
+          -7.553999900817871,
+          3.3596563753235387e-07
+        ],
+        [
+          8.126500129699707,
+          -4.445998668670654,
+          10.000000953674316
+        ]
+      ],
+      "bad": 0,
+      "materials": [
+        "M_TR_DarkTreadCore",
+        "M_TR_MutedBrass",
+        "M_TR_SteelBlue",
+        "M_TR_WarmMineral",
+        "M_TR_WarmMineralEdge"
+      ]
+    },
+    "file": "SM_TR_ReciprocalHollowPillar.fbx"
+  },
+  "ReciprocalYardWall": {
+    "sandbox": "Sandbox_Impossible_06",
+    "room": "Room_Y",
+    "measurements": {
+      "gateJamb_gapMetres": 2.5
+    },
+    "rays": 20,
+    "mesh": {
+      "tris": 648,
+      "bounds": [
+        [
+          5.394999980926514,
+          2.0,
+          -7.315746870517614e-07
+        ],
+        [
+          5.606500148773193,
+          9.690000534057617,
+          2.1999998092651367
+        ]
+      ],
+      "bad": 0,
+      "materials": [
+        "M_TR_ColdPrecast",
+        "M_TR_DarkPaint",
+        "M_TR_PrecastSide",
+        "M_TR_SteelBlue"
+      ]
+    },
+    "file": "SM_TR_ReciprocalYardWall.fbx"
+  },
+  "PenroseFlights": {
+    "sandbox": "Sandbox_Impossible_02",
+    "room": "Room_S",
+    "measurements": {
+      "flights": [
+        {
+          "span": [
+            -12.0,
+            -6.0
+          ],
+          "finishedFloor": 4.5
+        },
+        {
+          "span": [
+            -6.0,
+            0.0
+          ],
+          "finishedFloor": 3.0
+        },
+        {
+          "span": [
+            0.0,
+            6.0
+          ],
+          "finishedFloor": 1.5
+        },
+        {
+          "span": [
+            6.0,
+            12.0
+          ],
+          "finishedFloor": 0.0
+        }
+      ]
+    },
+    "rays": 0,
+    "mesh": {
+      "tris": 2592,
+      "bounds": [
+        [
+          -12.0,
+          -2.0,
+          -0.17999997735023499
+        ],
+        [
+          12.0,
+          2.000000238418579,
+          5.542433738708496
+        ]
+      ],
+      "bad": 0,
+      "materials": [
+        "M_TR_ColdPrecast",
+        "M_TR_DarkPaint",
+        "M_TR_DarkTreadCore",
+        "M_TR_MutedBrass",
+        "M_TR_PrecastSide",
+        "M_TR_ShaftMineral",
+        "M_TR_SteelBlue",
+        "M_TR_TerrazzoWarm",
+        "M_TR_WarmEnamel",
+        "M_TR_WarmMineral",
+        "M_TR_WarmMineralEdge"
+      ]
+    },
+    "file": "SM_TR_PenroseFlights.fbx"
+  },
+  "SidewaysShaftLiner": {
+    "sandbox": "Sandbox_Impossible_03",
+    "room": "Room_B",
+    "measurements": {
+      "width": 4.0,
+      "depth": 14.0,
+      "worldHeight": 4.4,
+      "localGravity": {
+        "x": -1.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    "rays": 0,
+    "mesh": {
+      "tris": 1224,
+      "bounds": [
+        [
+          -2.0,
+          -7.0,
+          -0.250000536441803
+        ],
+        [
+          2.25,
+          7.250000476837158,
+          4.65000057220459
+        ]
+      ],
+      "bad": 0,
+      "materials": [
+        "M_TR_ColdDiffuser",
+        "M_TR_PrecastSide",
+        "M_TR_ShaftMineral",
+        "M_TR_ShaftSeal",
+        "M_TR_ShaftWhite",
+        "M_TR_SteelBlue"
+      ]
+    },
+    "file": "SM_TR_SidewaysShaftLiner.fbx"
+  },
+  "SidewaysGlassFloorFrame": {
+    "sandbox": "Sandbox_Impossible_03",
+    "room": "Room_B",
+    "measurements": {
+      "glazingWindowMetres": [
+        3.0,
+        2.4
+      ],
+      "finishedGlassPlaneX": -2.0,
+      "walkSurface": "Keep original generated WindowGlass and collider; trim never crosses clear opening."
+    },
+    "rays": 20,
+    "mesh": {
+      "tris": 928,
+      "bounds": [
+        [
+          -2.0354998111724854,
+          -3.5915000438690186,
+          0.7125000357627869
+        ],
+        [
+          -1.9986000061035156,
+          -0.40849971771240234,
+          3.2875001430511475
+        ]
+      ],
+      "bad": 0,
+      "materials": [
+        "M_TR_GlassEdge",
+        "M_TR_MutedBrass",
+        "M_TR_ShaftSeal"
+      ]
+    },
+    "file": "SM_TR_SidewaysGlassFloorFrame.fbx"
+  }
+}

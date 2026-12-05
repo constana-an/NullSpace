@@ -1,0 +1,431 @@
+{
+  "SM_EN_Deck_180": {
+    "source": {
+      "triangles": 596,
+      "boundsMetres": [
+        [
+          -0.9000000357627869,
+          -0.8999999761581421,
+          -0.20000001788139343
+        ],
+        [
+          0.8999999761581421,
+          0.8999999761581421,
+          2.3283064365386963e-10
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_Hinoki",
+        "M_EN_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 596,
+      "boundsMetres": [
+        [
+          -0.9000000357627869,
+          -0.9000000357627869,
+          -0.20000016689300537
+        ],
+        [
+          0.8999999761581421,
+          0.8999999761581421,
+          1.45639532433961e-07
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar.001",
+        "M_EN_DarkCedar.001",
+        "M_EN_Hinoki.001",
+        "M_EN_WoodGrain.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 28220
+  },
+  "SM_EN_PierPost": {
+    "source": {
+      "triangles": 288,
+      "boundsMetres": [
+        [
+          -0.14000000059604645,
+          -0.1289999932050705,
+          0.0
+        ],
+        [
+          0.14000000059604645,
+          0.1290000081062317,
+          2.6399998664855957
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Basalt",
+        "M_EN_BasaltFace",
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 288,
+      "boundsMetres": [
+        [
+          -0.14000000059604645,
+          -0.1289999932050705,
+          -1.694374951455302e-08
+        ],
+        [
+          0.14000000059604645,
+          0.12900002300739288,
+          2.6399998664855957
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Basalt.001",
+        "M_EN_BasaltFace.001",
+        "M_EN_Cedar.002",
+        "M_EN_DarkCedar.002",
+        "M_EN_WoodGrain.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 25916
+  },
+  "SM_EN_ShojiBay_180": {
+    "source": {
+      "triangles": 1232,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.10350000113248825,
+          0.0009999871253967285
+        ],
+        [
+          0.8999999761581421,
+          0.11149999499320984,
+          2.5989999771118164
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_Hinoki",
+        "M_EN_ShojiPaper",
+        "M_EN_WarmPlaster",
+        "M_EN_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1232,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.10349962115287781,
+          0.0009999721078202128
+        ],
+        [
+          0.8999999761581421,
+          0.11150041222572327,
+          2.5989999771118164
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar.003",
+        "M_EN_DarkCedar.003",
+        "M_EN_Hinoki.002",
+        "M_EN_ShojiPaper.001",
+        "M_EN_WarmPlaster.001",
+        "M_EN_WoodGrain.003"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 46460
+  },
+  "SM_EN_PlasterBay_180": {
+    "source": {
+      "triangles": 880,
+      "boundsMetres": [
+        [
+          -0.9000000357627869,
+          -0.10850000381469727,
+          0.0009999275207519531
+        ],
+        [
+          0.8999999761581421,
+          0.11150000244379044,
+          2.5989999771118164
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_WarmPlaster",
+        "M_EN_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 880,
+      "boundsMetres": [
+        [
+          -0.9000000357627869,
+          -0.10849985480308533,
+          0.0009999125031754375
+        ],
+        [
+          0.8999999761581421,
+          0.11150041967630386,
+          2.5989999771118164
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar.004",
+        "M_EN_DarkCedar.004",
+        "M_EN_WarmPlaster.002",
+        "M_EN_WoodGrain.004"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 36364
+  },
+  "SM_EN_Rail_180": {
+    "source": {
+      "triangles": 620,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.0689999982714653,
+          0.1274999976158142
+        ],
+        [
+          0.8999999761581421,
+          0.05649999901652336,
+          0.8824999928474426
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_Hinoki",
+        "M_EN_MutedBrass"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 620,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.06899986416101456,
+          0.1274999976158142
+        ],
+        [
+          0.8999999761581421,
+          0.0565001405775547,
+          0.8824999928474426
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar.005",
+        "M_EN_DarkCedar.005",
+        "M_EN_Hinoki.003",
+        "M_EN_MutedBrass.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 29676
+  },
+  "SM_EN_EavesStraight_180": {
+    "source": {
+      "triangles": 520,
+      "boundsMetres": [
+        [
+          -0.8999999165534973,
+          -1.2218375205993652,
+          2.558000087738037
+        ],
+        [
+          0.8999999761581421,
+          0.8999999761581421,
+          3.433039903640747
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_RoofWood",
+        "M_EN_SnowLit"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 520,
+      "boundsMetres": [
+        [
+          -0.8999999165534973,
+          -1.221837043762207,
+          2.558000087738037
+        ],
+        [
+          0.8999999761581421,
+          0.9000005125999451,
+          3.433039665222168
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar.006",
+        "M_EN_DarkCedar.006",
+        "M_EN_RoofWood.001",
+        "M_EN_SnowLit.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 31804
+  },
+  "SM_EN_EavesHip90_180": {
+    "source": {
+      "triangles": 1484,
+      "boundsMetres": [
+        [
+          -0.8999999165534973,
+          -1.2189606428146362,
+          2.558000087738037
+        ],
+        [
+          1.2184271812438965,
+          0.8999999761581421,
+          3.527805805206299
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_RoofWood",
+        "M_EN_SnowLit"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1484,
+      "boundsMetres": [
+        [
+          -0.8999999165534973,
+          -1.218960165977478,
+          2.558000087738037
+        ],
+        [
+          1.2184271812438965,
+          0.9000005125999451,
+          3.5278055667877197
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Cedar.007",
+        "M_EN_DarkCedar.007",
+        "M_EN_RoofWood.002",
+        "M_EN_SnowLit.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 61484
+  },
+  "SM_EN_PortalTrim_Clear220": {
+    "source": {
+      "triangles": 456,
+      "boundsMetres": [
+        [
+          -1.7999998331069946,
+          -0.18700000643730164,
+          0.0
+        ],
+        [
+          1.7999999523162842,
+          0.1599999964237213,
+          2.5460000038146973
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Basalt",
+        "M_EN_Cedar",
+        "M_EN_DarkCedar",
+        "M_EN_Hinoki",
+        "M_EN_Indigo",
+        "M_EN_ShojiPaper"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 456,
+      "boundsMetres": [
+        [
+          -1.7999998331069946,
+          -0.1869996190071106,
+          -2.606730831189452e-08
+        ],
+        [
+          1.7999999523162842,
+          0.1600000262260437,
+          2.5460000038146973
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Basalt.002",
+        "M_EN_Cedar.008",
+        "M_EN_DarkCedar.008",
+        "M_EN_Hinoki.004",
+        "M_EN_Indigo.001",
+        "M_EN_ShojiPaper.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 30572
+  },
+  "SM_EN_StairApproach_180": {
+    "source": {
+      "triangles": 232,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.8999999761581421,
+          -0.47999998927116394
+        ],
+        [
+          0.8999999761581421,
+          0.0,
+          0.0010000000474974513
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Basalt",
+        "M_EN_BasaltFace"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 232,
+      "boundsMetres": [
+        [
+          -0.8999999761581421,
+          -0.9000000357627869,
+          -0.47999998927116394
+        ],
+        [
+          0.8999999761581421,
+          -4.887620530524828e-09,
+          0.001000041957013309
+        ]
+      ],
+      "materialSlots": [
+        "M_EN_Basalt.003",
+        "M_EN_BasaltFace.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 20620
+  }
+}

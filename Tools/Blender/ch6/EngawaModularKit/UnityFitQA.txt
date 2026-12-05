@@ -1,0 +1,37 @@
+Room_SIDE Veranda_SIDE worldBounds -47.00000,0.00000,4.00000 -33.00000,0.10000,6.00000 rays 90 matchedVisual 1
+DOOR Room_SIDE DoorFrame_Socket_SIDE_02_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_SIDE DoorFrame_Socket_SIDE_02_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_SIDE DoorFrame_Socket_SIDE_02_Head visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_SIDE DoorFrame_Socket_SIDE_01_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_SIDE DoorFrame_Socket_SIDE_01_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_SIDE DoorFrame_Socket_SIDE_01_Head visible=True MAT_Art_SnowInn_FixedNavy
+Room_BYARD Veranda_BYARD worldBounds 2.00000,0.00000,-56.00000 18.00000,0.10000,-54.00000 rays 90 matchedVisual 1
+DOOR Room_BYARD DoorFrame_Socket_BYARD_02_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_BYARD DoorFrame_Socket_BYARD_02_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_BYARD DoorFrame_Socket_BYARD_02_Head visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_BYARD DoorFrame_Socket_BYARD_01_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_BYARD DoorFrame_Socket_BYARD_01_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_BYARD DoorFrame_Socket_BYARD_01_Head visible=True MAT_Art_SnowInn_FixedNavy
+Room_POND Gallery worldBounds 3.00000,0.00000,44.50000 8.00000,2.50000,47.00000 rays 90 matchedVisual 1
+DOOR Room_POND DoorFrame_Socket_POND_R_JambL visible=True MAT_Art_SnowInn_Lacquer
+DOOR Room_POND DoorFrame_Socket_POND_R_JambR visible=True MAT_Art_SnowInn_Lacquer
+DOOR Room_POND DoorFrame_Socket_POND_R_Head visible=True MAT_Art_SnowInn_Lacquer
+DOOR Room_POND DoorFrame_Socket_POND_UP_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_UP_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_UP_Head visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_S_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_S_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_S_Head visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_E_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_E_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_E_Head visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_W_JambL visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_W_JambR visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_W_Head visible=True MAT_Art_SnowInn_FixedNavy
+DOOR Room_POND DoorFrame_Socket_POND_H_South visible=True MAT_Art_SnowInn_Lacquer
+DOOR Room_POND DoorFrame_Socket_POND_H_North visible=True MAT_Art_SnowInn_Lacquer
+DOOR Room_POND DoorFrame_Socket_POND_H_West visible=True MAT_Art_SnowInn_Lacquer
+DOOR Room_POND DoorFrame_Socket_POND_H_East visible=True MAT_Art_SnowInn_Lacquer
+MOTOR Room_SIDE ran 5.04992 m in 105 simulation ticks, feet y 0.11000, ground Fixture_Veranda_SIDE
+MOTOR Room_BYARD ran 5.00002 m in 104 simulation ticks, feet y 0.11000, ground Fixture_Veranda_BYARD
+MOTOR Room_POND ran 4.14788 m in 91 simulation ticks, feet y 2.51000, ground Fixture_Gallery

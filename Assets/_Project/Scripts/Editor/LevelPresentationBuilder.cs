@@ -97,6 +97,7 @@ namespace NullSpace.EditorTools
         {
             string before = ColliderSignature();
             style.Decorate(ctx);
+            TryDressSidewaysCrate(ctx);
             if (ArtParts.Apply(style, ctx) is string parts) Debug.Log(parts); // hand-made parts (Data/Styles/ArtParts.json)
             NameplateDecor.Build();
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
@@ -105,6 +106,46 @@ namespace NullSpace.EditorTools
             ApplyWorldTextMaterial();
             if (ColliderSignature() != before)
                 throw new InvalidOperationException($"Level style '{style.Name}' changed colliders in '{ctx.Level.levelId}'.");
+        }
+
+        // Apply one mesh-and-material override only. Original Box_B components, transform,
+        // collider and its motion-feedback renderer stay exactly where they already are.
+        static void TryDressSidewaysCrate(LevelBuildContext ctx)
+        {
+            if (ctx.Level.levelId != "Sandbox_Impossible_03" ||
+                Environment.GetEnvironmentVariable("NULLSPACE_SIDEWAYS_CRATE_OFF") == "1") return;
+            const string path = "ImpossibleTrailerKit/SM_TR_SidewaysMoveCrate_100";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(path));
+            var source = prefab != null ? prefab.GetComponentInChildren<MeshFilter>(true) : null;
+            var from = source != null ? source.GetComponent<MeshRenderer>() : null;
+            if (source == null || source.sharedMesh == null || from == null) return;
+            var b = source.sharedMesh.bounds;
+            if (b.center.sqrMagnitude > .000001f || b.size.x < .99f || b.size.y < .99f || b.size.z < .99f ||
+                b.size.x > 1f || b.size.y > 1f || b.size.z > 1f) return;
+
+            foreach (var (layout, go) in ctx.Objects)
+            {
+                if (layout.id != "Box_B" || Mathf.Abs(layout.size - 1f) > .001f) continue;
+                var mesh = go.GetComponent<MeshFilter>();
+                var renderer = go.GetComponent<MeshRenderer>();
+                if (mesh == null || renderer == null) return;
+                mesh.sharedMesh = source.sharedMesh;
+                renderer.sharedMaterials = from.sharedMaterials.Select(material =>
+                {
+                    string n = material != null ? material.name : "";
+                    string h = n.Contains("IvoryMineral") ? "#D0B49B" :
+                               n.Contains("Guard") ? "#667481" : n.Contains("Strap") ? "#514F59" :
+                               n.Contains("Emboss") ? "#967957" : "#303A4C";
+                    ColorUtility.TryParseHtmlString(h,out var c);
+                    var m = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Sideways_Crate_" + n,
+                                                  "Universal Render Pipeline/Lit");
+                    m.SetColor("_BaseColor",c);
+                    m.SetFloat("_Metallic",n.Contains("Guard")?.22f:.08f);
+                    m.SetFloat("_Smoothness",.30f);
+                    EditorUtility.SetDirty(m);
+                    return m;
+                }).ToArray();
+            }
         }
 
         public const string WorldTextMaterialName = "MAT_Greybox_WorldText";
