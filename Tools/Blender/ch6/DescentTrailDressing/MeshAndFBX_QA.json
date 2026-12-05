@@ -1,0 +1,151 @@
+{
+  "SM_TD_DescentCairn": {
+    "source": {
+      "triangles": 384,
+      "boundsMetres": [
+        [
+          -0.4076109528541565,
+          -0.32399579882621765,
+          0.0
+        ],
+        [
+          0.5002124905586243,
+          0.32067635655403137,
+          0.659420371055603
+        ]
+      ],
+      "materialSlots": [
+        "M_TD_Basalt",
+        "M_TD_BasaltFace",
+        "M_TD_Snow",
+        "M_TD_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 384,
+      "boundsMetres": [
+        [
+          -0.4076109528541565,
+          -0.32399579882621765,
+          -4.1273398920793625e-08
+        ],
+        [
+          0.5002124905586243,
+          0.32067635655403137,
+          0.659420371055603
+        ]
+      ],
+      "materialSlots": [
+        "M_TD_Basalt.001",
+        "M_TD_BasaltFace.001",
+        "M_TD_Snow.001",
+        "M_TD_SnowShade.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 29004
+  },
+  "SM_TD_CedarWaymarker": {
+    "source": {
+      "triangles": 400,
+      "boundsMetres": [
+        [
+          -0.3140000104904175,
+          -0.17883189022541046,
+          0.0
+        ],
+        [
+          0.3799999952316284,
+          0.18854603171348572,
+          1.3140490055084229
+        ]
+      ],
+      "materialSlots": [
+        "M_TD_Basalt",
+        "M_TD_Cedar",
+        "M_TD_DarkCedar",
+        "M_TD_Indigo",
+        "M_TD_IvoryPaint",
+        "M_TD_Snow",
+        "M_TD_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 400,
+      "boundsMetres": [
+        [
+          -0.3140000104904175,
+          -0.17883189022541046,
+          -2.426725842497035e-08
+        ],
+        [
+          0.3799999952316284,
+          0.18854603171348572,
+          1.3140490055084229
+        ]
+      ],
+      "materialSlots": [
+        "M_TD_Basalt.002",
+        "M_TD_Cedar.001",
+        "M_TD_DarkCedar.001",
+        "M_TD_Indigo.001",
+        "M_TD_IvoryPaint.001",
+        "M_TD_Snow.002",
+        "M_TD_SnowShade.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 33116
+  },
+  "SM_TD_SnowRopeFence": {
+    "source": {
+      "triangles": 1136,
+      "boundsMetres": [
+        [
+          -1.0444303750991821,
+          -0.16795451939105988,
+          0.0
+        ],
+        [
+          1.0455970764160156,
+          0.1637697070837021,
+          0.8464524149894714
+        ]
+      ],
+      "materialSlots": [
+        "M_TD_Basalt",
+        "M_TD_Cedar",
+        "M_TD_Hemp",
+        "M_TD_Snow",
+        "M_TD_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1136,
+      "boundsMetres": [
+        [
+          -1.0444303750991821,
+          -0.16795451939105988,
+          -2.1078362166804254e-08
+        ],
+        [
+          1.0455970764160156,
+          0.1637697070837021,
+          0.8464524149894714
+        ]
+      ],
+      "materialSlots": [
+        "M_TD_Basalt.003",
+        "M_TD_Cedar.002",
+        "M_TD_Hemp.001",
+        "M_TD_Snow.003",
+        "M_TD_SnowShade.003"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 50908
+  }
+}

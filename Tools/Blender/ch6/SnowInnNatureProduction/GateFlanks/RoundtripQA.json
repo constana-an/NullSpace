@@ -1,0 +1,20 @@
+{
+  "SM_SGF_GateFlank_West": {
+    "triangles": 444,
+    "dimensions_WDH": [
+      20.700000762939453,
+      6.818869590759277,
+      5.148551940917969
+    ],
+    "usage": "Mid-distance authored visual. Never add collision or hide an actual room."
+  },
+  "SM_SGF_GateFlank_East": {
+    "triangles": 444,
+    "dimensions_WDH": [
+      20.700000762939453,
+      6.818869590759277,
+      4.889254570007324
+    ],
+    "usage": "Mid-distance authored visual. Never add collision or hide an actual room."
+  }
+}

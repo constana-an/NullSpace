@@ -1,0 +1,13 @@
+SM_TD_DescentCairn y=-3.06000 height=0.52094
+SM_ITD_GenkanBench y=0.00000 height=0.58000
+SM_ITD_CedarFirewoodRack y=0.00000 height=1.23011
+SM_ITD_TsukubaiBasin y=0.00000 height=0.62652
+SM_OG_PoolsideLinenStand y=0.00000 height=1.06000
+SM_OG_RinseStationSet y=0.00000 height=0.30624
+SM_OG_BathAmenityTray y=0.00000 height=0.50407
+SM_OG_HinokiPrivacyScreen y=0.00000 height=1.46832
+SM_OG_TatamiFuton y=2.50000 height=0.28809
+SM_OG_ChabudaiTeaSet y=2.50000 height=0.59055
+SM_OG_TansuLatticeCabinet y=2.50000 height=1.09920
+SM_OG_TokonomaPanel y=2.50000 height=1.74816
+SM_RF_WinterBambooPlanter y=0.10000 height=1.25092

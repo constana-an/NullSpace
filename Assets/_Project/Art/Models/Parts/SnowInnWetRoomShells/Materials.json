@@ -1,0 +1,96 @@
+{
+  "source": "Snow Inn exact-size wet-room shells",
+  "materialRecipes": {
+    "M_WR_PaleLimePlaster": {
+      "baseColorSRGB": "#D8CABC",
+      "smoothness": 0.2,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WetStone_A": {
+      "baseColorSRGB": "#77788F",
+      "smoothness": 0.39,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WetStone_B": {
+      "baseColorSRGB": "#848398",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WetStone_C": {
+      "baseColorSRGB": "#636F83",
+      "smoothness": 0.37,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WetStone_D": {
+      "baseColorSRGB": "#8E8D9D",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WetStone_E": {
+      "baseColorSRGB": "#6C7786",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WallGrout": {
+      "baseColorSRGB": "#50576A",
+      "smoothness": 0.32,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WainscotClay_A": {
+      "baseColorSRGB": "#526974",
+      "smoothness": 0.51,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WainscotClay_B": {
+      "baseColorSRGB": "#657580",
+      "smoothness": 0.48,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WainscotClay_C": {
+      "baseColorSRGB": "#6A7C86",
+      "smoothness": 0.55,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WarmCedar": {
+      "baseColorSRGB": "#8C684A",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_CarbonCedar": {
+      "baseColorSRGB": "#42332D",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_WR_WetStoneReveal": {
+      "baseColorSRGB": "#474A5B",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

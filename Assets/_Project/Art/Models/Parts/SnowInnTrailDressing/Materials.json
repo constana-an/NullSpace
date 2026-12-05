@@ -1,0 +1,68 @@
+{
+  "source": "Snow Inn / Descent Trail Dressing",
+  "materialRecipes": {
+    "M_TD_Snow": {
+      "baseColorSRGB": "#D9DAEF",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_SnowShade": {
+      "baseColorSRGB": "#AEB4D4",
+      "smoothness": 0.17,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_Basalt": {
+      "baseColorSRGB": "#484D63",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_BasaltFace": {
+      "baseColorSRGB": "#656A80",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_Cedar": {
+      "baseColorSRGB": "#6B4B38",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_DarkCedar": {
+      "baseColorSRGB": "#3A2A24",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_Indigo": {
+      "baseColorSRGB": "#2F3566",
+      "smoothness": 0.34,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_Hemp": {
+      "baseColorSRGB": "#A28D6C",
+      "smoothness": 0.26,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TD_IvoryPaint": {
+      "baseColorSRGB": "#E6D8C3",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

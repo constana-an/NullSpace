@@ -1,0 +1,94 @@
+{
+  "status": "proposed; do not apply before Unity render and collision comparison",
+  "rule": "Use original room geometry parent, do not hide or replace door frames, nameplates, markings or power feedback. All assets are render-only.",
+  "levels": [
+    {
+      "levelId": "Level_01_Entry",
+      "roomId": "Room_A",
+      "style": "Art_v2",
+      "wall": "West",
+      "wallInsideLocalX": -2.0,
+      "openingCount": 0,
+      "entries": [
+        {
+          "model": "SM_NSW_ArtV2_RecessedWallLamp",
+          "localPosition": [
+            -1.98,
+            2.79,
+            0.72
+          ],
+          "inward": "East",
+          "castShadows": false
+        },
+        {
+          "model": "SM_NSW_ArtV2_ReturnVent",
+          "localPosition": [
+            -1.98,
+            2.85,
+            2.15
+          ],
+          "inward": "East",
+          "castShadows": false
+        },
+        {
+          "model": "SM_NSW_ArtV2_ServiceConduit",
+          "localPosition": [
+            -1.98,
+            3.38,
+            0.76
+          ],
+          "inward": "East",
+          "castShadows": false
+        },
+        {
+          "model": "SM_NSW_ArtV2_FloorJoint",
+          "localPosition": [
+            -1.05,
+            0.005,
+            0.05
+          ],
+          "inward": "Up",
+          "castShadows": false,
+          "note": "Place only if overlays an existing grid seam; if the player's route reads it as a divider, leave it out."
+        }
+      ]
+    },
+    {
+      "levelId": "Level_C2_T1_Parcel",
+      "roomId": "Room_H",
+      "style": "Art_v2",
+      "wall": "West",
+      "wallInsideLocalX": -4.0,
+      "openingCount": 0,
+      "entries": [
+        {
+          "model": "SM_NSW_ArtV2_ReturnVent",
+          "localPosition": [
+            -3.98,
+            2.82,
+            1.85
+          ],
+          "inward": "East",
+          "castShadows": false
+        },
+        {
+          "model": "SM_NSW_ArtV2_ServiceConduit",
+          "localPosition": [
+            -3.98,
+            3.28,
+            1.1
+          ],
+          "inward": "East",
+          "castShadows": false
+        }
+      ]
+    }
+  ],
+  "qa": [
+    "Ch1 Room_A is 4 x 4 x 20 m: west wall has no openings; east wall has windows. Keep the A-1 live label and the west-wall mural.",
+    "Ch2 Room_H is 8 x 4 x 8 m: west wall has no openings. Keep east powered door, north store portal, and plate at local (2,0,0) unchanged.",
+    "Use ArtParts.MaterialFor or equivalent project material mapping, not the raw imported preview materials.",
+    "Before production validate all bounds, safe wall-facing rotation and both collider signatures; compare player-eye captures.",
+    "Review live wayfinding text as a separate pass. Do not persist the illustrative GALLERY A text."
+  ]
+}

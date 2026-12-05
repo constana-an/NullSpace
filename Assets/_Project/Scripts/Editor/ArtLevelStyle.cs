@@ -116,7 +116,7 @@ namespace NullSpace.EditorTools
                 if (!room.IsExterior)
                 {
                     m_Architecture?.Build(root, room, ctx.Level.signs, skylit ? hole : (Rect?)null);
-                    AddRoomPlates(root, room);
+                    AddRoomPlates(root, room, ctx.Level.levelId);
                 }
                 // S7A: tray bars need the tray's orientation, so they are re-meshed here; an exterior cell's slab is a facade.
                 ArtObjects.DecorateTrays(root, room, m_Kit, m_Mats);
@@ -360,7 +360,7 @@ namespace NullSpace.EditorTools
                     AddBaseboards(root, room);
                 }
                 m_Architecture?.Build(root, room, level.signs, skylit ? hole : (Rect?)null);
-                AddRoomPlates(root, room);
+                AddRoomPlates(root, room, level.levelId);
                 ArtObjects.FixRotatedDoorFrames(root, room, m_Kit);
             }
             BuildSunAndSky(camera).transform.SetParent(parent, true);
@@ -666,7 +666,7 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>Room-ID plate ("A-01") above every wall door, inside, readable from the room (Issue #5).</summary>
-        void AddRoomPlates(Transform roomRoot, RoomLayout room)
+        void AddRoomPlates(Transform roomRoot, RoomLayout room, string levelId)
         {
             Transform geometry = roomRoot.Find(GreyboxRoomBuilder.GeometryName);
             Transform sockets = roomRoot.Find(GreyboxRoomBuilder.DoorSocketsName);
@@ -699,8 +699,53 @@ namespace NullSpace.EditorTools
                 // Plate +Z = away from the viewer (into the wall): viewer looks along +Z, i.e. outwards.
                 go.transform.localPosition = pos;
                 go.transform.localRotation = Quaternion.LookRotation(-inward, Vector3.up);
-                BuildPlate(go, text, letters);
+                if (!TryBuildChapterPlate(go, text, letters, levelId)) BuildPlate(go, text, letters);
             }
+        }
+
+        // Keep the existing glyph mesh, letter size and plate envelope. Only replace the sign face.
+        bool TryBuildChapterPlate(GameObject go, string text, float letters, string levelId)
+        {
+            if (Name != StyleNameV2 || Environment.GetEnvironmentVariable("NULLSPACE_CHAPTER_PLATES_OFF") == "1")
+                return false;
+            bool logistics = levelId == "Level_C2_T1_Parcel";
+            if (!logistics && levelId != "Level_01_Entry") return false;
+            string modelName = logistics ? "SM_NSW_C2_PressedUtilityPlate" : "SM_NSW_C1_ArchitecturalPlate";
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath("WayfindingAndArtV2/" + modelName));
+            var source = asset != null ? asset.GetComponentInChildren<MeshFilter>(true) : null;
+            var renderer = source != null ? source.GetComponent<MeshRenderer>() : null;
+            if (source == null || source.sharedMesh == null || renderer == null) return false;
+            Bounds m = source.sharedMesh.bounds;
+            var old = m_Kit.Get("SM_SignPlate");
+            float d = old.Bounds.max.z;
+            if (m.size.x <= .01f || m.size.y <= .01f || m.size.z <= .001f || d <= .001f) return false;
+            float margin = letters * .7f;
+            var size = new Vector3(GlyphText.Width(text, letters) + 2f*margin,
+                                   GlyphText.Height(text, letters) + 2f*margin, d);
+            Vector3 scale = new Vector3(size.x/m.size.x, size.y/m.size.y, size.z/m.size.z);
+            var face = new GameObject("ChapterPlateFace");
+            face.transform.SetParent(go.transform,false);
+            face.transform.localScale = scale;
+            face.transform.localPosition = new Vector3(-m.center.x*scale.x,-m.center.y*scale.y,-d-m.min.z*scale.z);
+            face.AddComponent<MeshFilter>().sharedMesh=source.sharedMesh;
+            var fr=face.AddComponent<MeshRenderer>();
+            fr.shadowCastingMode=ShadowCastingMode.Off;
+            fr.sharedMaterials=renderer.sharedMaterials.Select(m0=>{
+                string n=m0!=null?m0.name:"";
+                string hex = n.Contains("Ivory") ? "#E5D8C6" :
+                             n.Contains("Bronze") ? "#8C6344" :
+                             n.Contains("Iron") ? "#505263" :
+                             n.Contains("WarmConcrete") ? "#AD9A94" : "#242B42";
+                ColorUtility.TryParseHtmlString(hex,out Color tint);
+                return PartMaterial("ChapterPlate_"+n,tint,true);
+            }).ToArray();
+            var b=new PartMeshBuilder();
+            GlyphText.Add(b,m_Kit,text,Vector3.back*(d+.002f),Vector3.right,Vector3.up,Vector3.back,letters,0);
+            go.AddComponent<MeshFilter>().sharedMesh=b.Bake(go.name);
+            var r=go.AddComponent<MeshRenderer>();
+            r.shadowCastingMode=ShadowCastingMode.Off;
+            r.sharedMaterial=logistics ? m_Mats.SignLetters : PartMaterial("C1PlaqueInk", NullSpacePalette.Navy, true);
+            return true;
         }
 
         static int CountTriangles(Transform root) =>

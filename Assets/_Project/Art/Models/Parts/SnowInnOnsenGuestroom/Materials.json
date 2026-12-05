@@ -1,0 +1,110 @@
+{
+  "source": "Snow Inn / Onsen and Guestroom",
+  "materialRecipes": {
+    "M_OG_Cedar": {
+      "baseColorSRGB": "#6B4B38",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_DarkCedar": {
+      "baseColorSRGB": "#3A2A24",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_Indigo": {
+      "baseColorSRGB": "#2F3566",
+      "smoothness": 0.34,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_Iron": {
+      "baseColorSRGB": "#39404E",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_WoodGrain": {
+      "baseColorSRGB": "#82604B",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_Celadon": {
+      "baseColorSRGB": "#547C79",
+      "smoothness": 0.55,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_CeramicIndigo": {
+      "baseColorSRGB": "#394562",
+      "smoothness": 0.47,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_Stoneware": {
+      "baseColorSRGB": "#AA8B73",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_IvoryLinen": {
+      "baseColorSRGB": "#DDD0B5",
+      "smoothness": 0.17,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_WovenReed": {
+      "baseColorSRGB": "#A3966C",
+      "smoothness": 0.22,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_ScreenInk": {
+      "baseColorSRGB": "#565B70",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_QuiltLining": {
+      "baseColorSRGB": "#576187",
+      "smoothness": 0.15,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_MutedBrass": {
+      "baseColorSRGB": "#8E7452",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_Tea": {
+      "baseColorSRGB": "#6E502E",
+      "smoothness": 0.36,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_OG_LinenSeam": {
+      "baseColorSRGB": "#ACA389",
+      "smoothness": 0.13,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

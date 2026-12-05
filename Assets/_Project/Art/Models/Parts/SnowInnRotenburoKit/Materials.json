@@ -1,0 +1,152 @@
+{
+  "source": "Snow Inn / Rotenburo Kit",
+  "materialRecipes": {
+    "M_RF_Snow": {
+      "baseColorSRGB": "#D9DAEF",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_SnowShade": {
+      "baseColorSRGB": "#AEB4D4",
+      "smoothness": 0.17,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_Basalt": {
+      "baseColorSRGB": "#484D63",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_BasaltFace": {
+      "baseColorSRGB": "#656A80",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_Cedar": {
+      "baseColorSRGB": "#6B4B38",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_DarkCedar": {
+      "baseColorSRGB": "#3A2A24",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_PineShadow": {
+      "baseColorSRGB": "#28383F",
+      "smoothness": 0.17,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_Hinoki": {
+      "baseColorSRGB": "#A8815E",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_RoofWood": {
+      "baseColorSRGB": "#4A4051",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_WetBasalt": {
+      "baseColorSRGB": "#465467",
+      "smoothness": 0.36,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_BasaltRim": {
+      "baseColorSRGB": "#636C82",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_SlateJade": {
+      "baseColorSRGB": "#425F64",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_MineralWater": {
+      "baseColorSRGB": "#457B8C",
+      "smoothness": 0.79,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_Bamboo": {
+      "baseColorSRGB": "#737A64",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_BambooNew": {
+      "baseColorSRGB": "#969477",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_PlanterSoil": {
+      "baseColorSRGB": "#333C44",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_BlueBlackStone": {
+      "baseColorSRGB": "#343C54",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_PathGrey": {
+      "baseColorSRGB": "#81869C",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_SnowGlaze": {
+      "baseColorSRGB": "#C5CDE8",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_DrainInfill": {
+      "baseColorSRGB": "#56596E",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_RF_WallLime": {
+      "baseColorSRGB": "#C4B8A8",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

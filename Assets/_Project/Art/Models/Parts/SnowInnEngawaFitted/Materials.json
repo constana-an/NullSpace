@@ -1,0 +1,117 @@
+{
+  "source": "Snow Inn / exact fixture fit",
+  "materialRecipes": {
+    "M_EF_Basalt": {
+      "baseColorSRGB": "#484D63",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_BasaltFace": {
+      "baseColorSRGB": "#656A80",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_Cedar": {
+      "baseColorSRGB": "#6B4B38",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_DarkCedar": {
+      "baseColorSRGB": "#3A2A24",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_WoodGrain": {
+      "baseColorSRGB": "#82604B",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_WarmPlaster": {
+      "baseColorSRGB": "#DED0BA",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_ShojiPaper": {
+      "baseColorSRGB": "#EAD8BA",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_Hinoki": {
+      "baseColorSRGB": "#A8815E",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_RoofWood": {
+      "baseColorSRGB": "#4A4051",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_CounterBatten": {
+      "baseColorSRGB": "#4B372E",
+      "smoothness": 0.2,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_AmberCedar": {
+      "baseColorSRGB": "#9C7658",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_SnowBlueShade": {
+      "baseColorSRGB": "#C7CDE5",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_SnowSoft": {
+      "baseColorSRGB": "#E2E3F0",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_BasaltMasonry": {
+      "baseColorSRGB": "#646B81",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_GalleryStone": {
+      "baseColorSRGB": "#737B8A",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EF_RafterCutEnd": {
+      "baseColorSRGB": "#A58163",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

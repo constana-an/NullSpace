@@ -1,0 +1,185 @@
+{
+  "SIDE": {
+    "roomId": "Room_SIDE",
+    "floorMetres": [
+      14,
+      12
+    ],
+    "heightMetres": 4,
+    "footprintFields": [
+      {
+        "id": "FP_SIDE_1",
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": -1
+        },
+        "size": {
+          "x": 14,
+          "y": 0,
+          "z": 10
+        }
+      }
+    ],
+    "doorClearances": [
+      {
+        "side": "South",
+        "id": "Socket_SIDE_02",
+        "wallCutMetres": [
+          2.742,
+          5.258,
+          -0.004,
+          2.358
+        ]
+      },
+      {
+        "side": "West",
+        "id": "Socket_SIDE_01",
+        "wallCutMetres": [
+          -1.258,
+          1.258,
+          -0.004,
+          2.358
+        ]
+      }
+    ],
+    "walkSurfaceBlenderBounds": [
+      [
+        -7.0,
+        -6.0,
+        -0.14000000059604645
+      ],
+      [
+        7.0,
+        6.0,
+        0.0
+      ]
+    ],
+    "clearanceRays": 198,
+    "renderMesh": {
+      "triangles": 6888,
+      "materials": [
+        "M_FY_CarbonCedar",
+        "M_FY_DarkRidge",
+        "M_FY_EavesCedar",
+        "M_FY_IvoryLime",
+        "M_FY_WarmCedar",
+        "M_FY_WeatheredClayBase",
+        "M_FY_YardSnow",
+        "M_FY_YardSnowEdge",
+        "M_FY_YardSnowTint"
+      ],
+      "invalid": 0,
+      "boundsMetres": [
+        [
+          -7.25,
+          -6.25,
+          -0.14000044763088226
+        ],
+        [
+          7.25,
+          6.250000476837158,
+          4.000000476837158
+        ]
+      ]
+    }
+  },
+  "BYARD": {
+    "roomId": "Room_BYARD",
+    "floorMetres": [
+      16,
+      12
+    ],
+    "heightMetres": 4,
+    "footprintFields": [
+      {
+        "id": "FP_BYARD_1",
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": -1
+        },
+        "size": {
+          "x": 16,
+          "y": 0,
+          "z": 10
+        }
+      },
+      {
+        "id": "FP_BYARD_2",
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": -1
+        },
+        "size": {
+          "x": 16,
+          "y": 0,
+          "z": 10
+        }
+      }
+    ],
+    "doorClearances": [
+      {
+        "side": "South",
+        "id": "Socket_BYARD_02",
+        "wallCutMetres": [
+          3.742,
+          6.258,
+          -0.004,
+          2.358
+        ]
+      },
+      {
+        "side": "East",
+        "id": "Socket_BYARD_01",
+        "wallCutMetres": [
+          0.2419999999999999,
+          2.758,
+          -0.004,
+          2.358
+        ]
+      }
+    ],
+    "walkSurfaceBlenderBounds": [
+      [
+        -8.0,
+        -6.0,
+        -0.14000000059604645
+      ],
+      [
+        8.0,
+        6.0,
+        0.0
+      ]
+    ],
+    "clearanceRays": 198,
+    "renderMesh": {
+      "triangles": 7244,
+      "materials": [
+        "M_FY_CarbonCedar",
+        "M_FY_DarkRidge",
+        "M_FY_EavesCedar",
+        "M_FY_IvoryLime",
+        "M_FY_WarmCedar",
+        "M_FY_WeatheredClayBase",
+        "M_FY_YardSnow",
+        "M_FY_YardSnowEdge",
+        "M_FY_YardSnowTint"
+      ],
+      "invalid": 0,
+      "boundsMetres": [
+        [
+          -8.25,
+          -6.25,
+          -0.14000044763088226
+        ],
+        [
+          8.25,
+          6.250000476837158,
+          4.000000476837158
+        ]
+      ]
+    }
+  }
+}
