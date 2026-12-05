@@ -98,6 +98,11 @@ namespace NullSpace.Puzzles
         public readonly List<IReadOnlyList<string>> Traces = new List<IReadOnlyList<string>>();
         /// <summary>Room of every movable box (null = not inside any room).</summary>
         public readonly List<string> BoxRooms = new List<string>();
+        /// <summary>
+        /// Issue #74: rooms holding a box that is circling an ice loop. A looping box is never lost: the player can
+        /// re-route it out of the loop with CONNECT, so it counts as a usable box — its room is volatile.
+        /// </summary>
+        public readonly HashSet<string> LoopBoxRooms = new HashSet<string>();
 
         public StuckRoom AddRoom(string id, bool rotatable = false)
         {
@@ -157,6 +162,9 @@ namespace NullSpace.Puzzles
     /// (<see cref="StuckRoom.HasFigureBridge"/>); a shadow surface's walkable area is the union over all mirror steps —
     /// the world builder folds that into <see cref="StuckSocket.Departable"/> (<c>ShadowBridgeMath.UnionCells</c>; a box
     /// in reach fills any gap, which the solver's box rule already covers).
+    ///
+    /// Chapter 6 (Issue #74): a box circling an ice loop counts as a usable box — its room is volatile
+    /// (<see cref="StuckWorld.LoopBoxRooms"/>), so the loop itself never makes the player "stuck".
     ///
     /// Out of scope: "a box is lost forever" dead states (chapter 2). Only the player's own position is judged.
     /// </summary>
@@ -352,6 +360,10 @@ namespace NullSpace.Puzzles
             // Ch6 §1.4: ice may melt at any time (upper estimate) and opens whatever it blocked.
             foreach (StuckRoom room in world.Rooms.Values)
                 if (room.HasFrozenIce) rooms.Add(room.Id);
+            // Issue #74: a box circling an ice loop can always be re-routed out of it, so its room is volatile
+            // (which in turn makes the box usable, like any box in a volatile room).
+            foreach (string id in world.LoopBoxRooms)
+                if (world.Rooms.ContainsKey(id)) rooms.Add(id);
             // Ch5: revealing a concealed socket may happen at any time (upper estimate), and changes where light goes.
             foreach (StuckSocket s in world.Sockets.Values)
                 if (s.Concealed) Changeable(s);

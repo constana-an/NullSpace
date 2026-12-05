@@ -80,6 +80,14 @@ namespace NullSpace.Puzzles
             public Quaternion rotation;
             /// <summary>The room the box is in now; empty when it is in none.</summary>
             public string roomId;
+            /// <summary>
+            /// Issue #74 (additive, still v4): the box was circling an ice loop when saved — the lap's door pairs
+            /// ("A&gt;B,A&gt;B"). position / rotation / roomId above are then the loop's entry point, not the box's
+            /// mid-lap pose. Empty = not looping.
+            /// </summary>
+            public string loop = "";
+            /// <summary>Issue #74: the slide velocity that puts the box back on the loop on load.</summary>
+            public Vector3 loopVelocity;
         }
 
         /// <summary>
@@ -263,6 +271,17 @@ namespace NullSpace.Puzzles
                 foreach (MovableBody body in bodies)
                 {
                     if (body == null) continue;
+                    // Issue #74: a box circling an ice loop is saved "on loop L" (the lap's doors + its entry point);
+                    // the mid-lap pose is not settled state — the load resumes the loop from the entry point.
+                    if (body.TryGetLoopState(out MovableBody.LoopState loopState))
+                    {
+                        snapshot.boxes.Add(new BoxData
+                        {
+                            id = body.Id, position = loopState.EntryPosition, rotation = loopState.EntryRotation,
+                            roomId = loopState.EntryRoomId ?? "", loop = loopState.Doors, loopVelocity = loopState.EntryVelocity
+                        });
+                        continue;
+                    }
                     RoomShell room = body.Room != null ? body.Room : graph.FindRoomContaining(body.transform.position);
                     snapshot.boxes.Add(new BoxData
                     {
@@ -642,6 +661,7 @@ namespace NullSpace.Puzzles
             snapshot.figures ??= new List<string>();
             snapshot.rooms ??= new List<RoomPoseData>();
             snapshot.boxes ??= new List<BoxData>();
+            foreach (BoxData box in snapshot.boxes) if (box != null) box.loop ??= ""; // Issue #74 (additive)
             snapshot.visited ??= new List<string>();
             snapshot.time ??= "";
             snapshot.nightStars ??= new List<string>();
@@ -713,6 +733,28 @@ namespace NullSpace.Puzzles
                     throw new FormatException($"World snapshot puts box '{box.id}' in unknown room '{box.roomId}'.");
                 if (!IsFinite(box.position) || !IsFinite(box.rotation))
                     throw new FormatException($"World snapshot box '{box.id}' has a non-finite pose.");
+                // Issue #74: "on loop L" — the lap must parse, the velocity must slide, and the saved graph must
+                // connect every pair (the loop was recognised on exactly that graph).
+                if (!string.IsNullOrEmpty(box.loop))
+                {
+                    if (!MovableBodyMath.TryParseLoopDoors(box.loop, out (string source, string target)[] pairs)
+                        || pairs.Length == 0)
+                        throw new FormatException($"World snapshot box '{box.id}' has a malformed loop '{box.loop}'.");
+                    if (!IsFinite(box.loopVelocity) || box.loopVelocity.magnitude < 0.1f)
+                        throw new FormatException($"World snapshot box '{box.id}' has an invalid loop velocity.");
+                    foreach ((string loopFrom, string loopTo) in pairs)
+                    {
+                        if (graph.Graph.Socket(loopFrom) == null || graph.Graph.Socket(loopTo) == null)
+                            throw new FormatException($"World snapshot box '{box.id}' loops through unknown doors '{box.loop}'.");
+                        bool linked = false;
+                        foreach (RoomGraph.SnapshotLink link in data.links)
+                            if ((link.a == loopFrom && link.b == loopTo) || (link.a == loopTo && link.b == loopFrom))
+                            { linked = true; break; }
+                        if (!linked)
+                            throw new FormatException(
+                                $"World snapshot box '{box.id}' loops through '{loopFrom} > {loopTo}', which the saved graph does not connect.");
+                    }
+                }
                 placed[body] = (box, room);
             }
 
@@ -729,7 +771,11 @@ namespace NullSpace.Puzzles
             foreach (MovableBody body in byId.Values)
             {
                 if (placed.TryGetValue(body, out var entry))
+                {
                     body.PlaceSaved(entry.box.position, Quaternion.Normalize(entry.box.rotation), entry.room);
+                    // Issue #74: back at the loop's entry point — resume the lap (PlaceSaved cleared the slide first).
+                    if (!string.IsNullOrEmpty(entry.box.loop)) body.ResumeLoop(entry.box.loop, entry.box.loopVelocity);
+                }
                 else body.ResetToInitial();
             }
         }
@@ -817,7 +863,8 @@ namespace NullSpace.Puzzles
                     Vector3 e = box.rotation.eulerAngles;
                     lines.Add($"box {box.id} room={(string.IsNullOrEmpty(box.roomId) ? "-" : box.roomId)} " +
                               $"pos={Mm(box.position.x)},{Mm(box.position.y)},{Mm(box.position.z)} " +
-                              $"rot={Deg(e.x)},{Deg(e.y)},{Deg(e.z)}");
+                              $"rot={Deg(e.x)},{Deg(e.y)},{Deg(e.z)}" +
+                              (string.IsNullOrEmpty(box.loop) ? "" : $" loop={box.loop}")); // Issue #74
                 }
             lines.Sort(StringComparer.Ordinal);
             return string.Join("\n", lines);

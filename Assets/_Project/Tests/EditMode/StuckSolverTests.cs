@@ -164,6 +164,21 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void BoxCirclingAnIceLoop_CountsAsUsable_Issue74()
+        {
+            // Same shape as the box case above: the only box is somewhere the player cannot reach or affect.
+            StuckWorld w = Pit();
+            w.AddSocket("Pit_x", "Pit", departable: false);
+            w.AddSocket("Goal_y", "Goal");
+            w.Link("Pit_x", "Goal_y");
+            w.BoxRooms.Add("Hall");
+            Assert.IsTrue(Eval(w).Stuck, "a parked box out of reach does not help");
+
+            w.LoopBoxRooms.Add("Hall"); // ...but it is circling an ice loop: CONNECT re-routes it out (Issue #74)
+            Assert.IsFalse(Eval(w).Stuck, "a looping box counts as a usable box");
+        }
+
+        [Test]
         public void BoxThatACutCouldDropIntoReach_Helps()
         {
             // The pit has an uncut ceiling cut under a box upstairs: cutting it drops the box into the pit.
