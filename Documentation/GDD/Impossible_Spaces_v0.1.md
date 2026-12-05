@@ -6,7 +6,7 @@
 | 分支 / 工作区 | `impossible-spaces`（`~/Dev/NullSpace-impossible`）；2026-12-03 合入 main（含 §7 的 #4 / #5 沙盒和 §8 第三批设计） |
 | 目的 | 用户 2026-12-02 批准：后面几章的机制（影子、雪、水）和"房间之间不讲欧几里得"这个身份关系不大。要做 3–5 个只有这款游戏能做的时刻，每个都能当谜题，也能当预告片镜头 |
 | 范围 | 只做 Greybox 沙盒（`Data/Levels/Sandbox_Impossible_0N.json`），不改第 1–6 章关卡 JSON；不加新动词（只用走、跳、推箱、现有的门 / 重力规则） |
-| 状态 | 7 个灰盒沙盒（#1–#5、#18 = 06、#17 = 07，§9.3）能玩、有机器人测试和截图，分支全量回归通过（2026-12-03：EditMode 4295、PlayMode 808 + 10 跳过）。§6 五题已定（全部选 A）。位置以 §6.1 为准（合并后第 1 章 16 关：#1 #5 #2 #4 各自成短关，#3 在 1-05）。#5 沙盒已换成 §6.1 定的推箱进阶版（§7.2）。**还没做**：§8 第三批（#9–#16）只有设计，等用户签字 |
+| 状态 | 7 个灰盒沙盒（#1–#5、#18 = 06、#17 = 07，§9.3）能玩、有机器人测试和截图，分支全量回归通过（2026-12-03：EditMode 4295、PlayMode 808 + 10 跳过）。§6 五题已定（全部选 A）。位置以 §6.1 为准（合并后第 1 章 16 关：#1 #5 #2 #4 各自成短关，#3 在 1-05）。#5 沙盒已换成 §6.1 定的推箱进阶版（§7.2）。**第三批（2026-12-04，用户「做第三批」）**：#9–#14 做成 6 个灰盒沙盒 `Sandbox_Impossible_08`–`13`（#8 并进 #12 = 11），见 §10；#15、#16 不做（§10 开头）。新增两个缺省关的数据字段：房间 `planOffset`、剪口 `cutCover` |
 
 ---
 
@@ -485,3 +485,82 @@
 - **已知问题**：Greybox 风格的平行光是固定角度（`Euler(50, −30)`），不跟关卡 `sun`，所以天窗下地上的亮斑和光柱方向不完全一致（截图里能看到两块光）。不影响谜题（判定只看光束）；正式美术（第 4 章 School_v1）必须让平行光方向 = `sun.direction`。
 - 谜题深度：沙盒版是"两选一"，一眼就能试出来。正式关卡按 §9.1 做成 3–4 间互相转向的房间、只有一间朝阳，再配上平面图那条线索。
 
+
+---
+
+## 10. 第三批沙盒实现（2026-12-04，用户：「做第三批」）
+
+用户这句话等于签了 §8。做的是 §8 各条的「评审后修订」版本，全部灰盒。生成脚本 `Tools/LevelSolver/gen_impossible_batch3.py` 一次写出 6 份关卡 JSON（改关卡改脚本再重跑，`--check` 比对）。6 关都开 `hideFixedDoorLinks`、`objectTraversal`，并在 `Data/Styles/GreyboxThroughView.json` 里打开灰盒透视膜。测试类都在 `Tests/PlayMode/SandboxImpossibleBatch3PlayTests.cs`，几何断言在 EditMode `ImpossibleBatch3DataTests`。截图在 `Screenshots/impossible/`。
+
+**验证（2026-12-04）**：`EXHAUSTIVE='SandboxImpossible' SHARDS=1 Tools/verify.sh auto`（因改了共享运行时，自动升为 `play`）全绿：EditMode 4407/4407，PlayMode 857 项 760 通过 / 0 失败 / 97 跳过（慢档），求解器 572 项通过。新加 PlayMode 14 项（每项 < 5 s，都在快档），EditMode 新加 `ImpossibleBatch3DataTests` 8 项。机器人测试都继承 `LevelRobotFixture`，`StuckDetector` 没有误判。`check_level_json.py`：08–12 OK，13 报"只模拟 −Y 重力"（同 03，已知限制）。
+
+**没做的两条**：
+- **#15 双胞胎教室**：和 #5「回头路变了」是同一招（一样的空间，不是同一个地方），§8.7 和外部评审都定了"不单独做"，只作 #5 进阶版的第 4 章换皮。做的时候直接复用 `Sandbox_Impossible_05` 的结构。
+- **#16 每走一圈多一间教室**：要一个新系统（"第 N 次穿过某扇门 → 启用一扇门 / 改连接"的触发器），超出这一批"不加新系统"的范围；§8.8 和评审也都是延后。
+
+**运行时改动**（都是数据开关，缺省关；其他关卡场景不变，有 EditMode 测试）：
+- 房间 `planOffset`（`LevelLayout.RoomLayout`）：扫描器平面图把这间房画在"真实位置 + 偏移"处，门、玩家标记一起挪；被挪的房间不计入"共 N 层"（`FloorPlanModel.Relocate` / `BuildingStoreyCount`，`Plan.BuildingStoreys`）。字段名用 `planOffset` 而不是 §8.4 说的 `planAt`：`JsonUtility` 分不出"缺省"和"值为 0"，偏移量 0 = 不挪，正好是缺省。只有 `Sandbox_Impossible_11` 用，`PlanOffset_IsZeroInEveryOtherLevel` 守着。
+- 门 `cutCover`（只能用在剪口上、一对里最多一侧、不能是常开门洞）：这一侧在剪口前立一块挡板 `CutPanel_<socket>_Cover`（Navy，带碰撞），挡住虚线，也挡住剪的瞄准射线；对面剪开时挡板绕底边向屋里倒下 80°、碰撞关掉，Reset 复原。挡板离墙够远（近面在墙厚 + 0.05 m 之外），因为 `SocketAim` 只在这个距离以外找遮挡物。
+- #10 的"纸花点亮后重拍 A 的舱口膜"**不用改**：B 的出口门通电会改 B 里一块膜的材质，已有的"膜材质变了 → 标脏这间房"路径就会重拍 B，测试里数到了重拍次数。
+
+### 10.1 #9 格子之间 `Sandbox_Impossible_08`
+
+- 画廊 `Room_W`（12 × 4 × 8）北墙并排三扇固定门 `Socket_W_01/02/03`（x = −3.6 / 0 / 3.6），上面挂 "1" "2" "3" 标牌，分别通 `Room_P1/P2/P3`（各 6 × 4 × 8，摆在远处）。三间房同尺寸、同一扇南门（offset 1.75）、同一张贴后墙的桌子 `Desk_P{n}`；差别只有：P2 里有箱子（贴东墙，正对它的门），P3 北墙有一个门槛 1.5 m 的"洞" `Socket_P3_02` 通出口。P1 是空屋。
+- 分格**没有抬高 0.5 m**：0.5 m 的门槛 / 台子会挡箱子（箱子能上的台阶只有 0.1 m）。正式版如果要抬高，分格前要做箱子能推上去的坡，或者把画廊地面整体抬高。
+- 测试 `SandboxImpossible08PlayTests`：`ThreePanels_ThreeRooms_EachFilmShowsItsOwn`（三扇膜都有画面、各通一间房，进第 2 格无缝）、`TheHoleInPanelThree_NeedsTheBox`、`MainSolution_TheBoxOutOfPanelTwo_IntoPanelThree`（把箱子从 P2 推回画廊、沿墙推到第 3 格、推进 P3、垫脚出洞）。EditMode `BetweenThePanels_ThreeIdenticalRooms_DifferOnlyInTheirMoment`。
+- 截图：`A8Wall`（画廊里看三格：第 2 格膜里有箱子）、`A8Near`（贴近第 2、3 格）、`A8InP3`（P3 里的高洞）、`A8BackFromP2`（P2 里回看来时的门）。
+- 已知问题：灰盒自动给每扇门挂房间门牌（`W-1` `W-2` `W-3`、`P3-2`），和 §8.1 的"不挂门牌"不符；`hideFixedDoorLinks` 只藏了"→ 对面"那一行。正式版分格不挂门牌。
+- 正式关卡要加深：进阶的"P3 的洞是剪口、外面是留白"（§8.1）；三格分别在第 3 章三条翼的叙事里出现过。
+- 美术待办：漫画分格的粗墨线框、P1/P2/P3 用同一个编译房间模板（只摆差异件，否则膜里提前说破）；桌子、箱子贴后墙，靠第 3 章膜的远处薄纱盖住斜看。
+
+### 10.2 #10 从地板升起的阳光 `Sandbox_Impossible_09`
+
+- `Room_A`（8 × 4 × 8，地面 y = 4.5）天花板正中一个天窗 `Sky_A`，正下方是 FOLD 地面舱口 `Socket_A_F`；箱子 `Box_A` 开局压在这块舱口上（看得见的光段里挡光，§8.10 ①）。`Room_B` 就在 A 正下方（y = 0），没有天窗也没有窗；B 有 FOLD 地面舱口 `Socket_B_F`、FOLD 墙板 `Socket_B_W`（门槛 1.5 m，人进不去）、出口 `Socket_B_02`（`powered: false`），天花板上朝下的纸花感光板 `Sensor_B` 正对 `Socket_B_F`，给 B_02 供电。B 下面再压一间封死的爬行空间 `Room_K`，所以两块地面舱口都是只给光用的玻璃（`LightOnlyHatch`）。A_01 ↔ B_01 是普通的门，先下去看过 B（发现两块折痕板）。
+- 解法：回 A，推开箱子，FOLD A_F ↔ B_F：光从 A 的地板掉进去，从 B 的地板**往上**射出来，点亮纸花，出口通电。变体：FOLD A_F ↔ B_W，光从 B 的墙里平射过屋子，纸花不亮。
+- 测试 `SandboxImpossible09PlayTests`：`BothFloorPanelsAreLightOnly_AndTheBasementIsDark`、`MainSolution_FoldFloorToFloor_TheSunRisesOutOfTheFloor`（箱子在舱口上时不亮；推开后亮、出口通电；B 里那段光束 From→To 向上 > 3 m；点亮后 B 被重拍 ≥ 1 次）、`FloorToWall_TheSunGoesFlatAcrossTheBasement`（B 里那段光束水平）。EditMode `SunThroughTheFloor_…`。
+- 截图：`A9Spawn`、`A9Sky`（A 里抬头：天窗和往下的光柱）、`A9Hatch`（A 里低头看舱口玻璃：里面是 B 的天花板）、`A9Rise`（**最强的一张**：B 里一道光从地板的玻璃笔直往上打到天花板上亮起的感光板）、`A9Flat`（变体：光从 B 的墙里平射过屋子，感光板不亮）。
+- 已知问题：③ "B 的出口通电有提示音"没做（是共享运行时的音频改动，不在沙盒范围）；目前只有门框变色。
+- 正式关卡要加深：§8.2 的"另一束先截走光的光柱"；箱子挡光的位置要在 A 里一眼看得到。
+- 美术待办：地下室的"没有天"要靠美术讲：混凝土、管线、无窗；纸花要是第 3 章的橙色纸花模型，被照亮时有明显的亮起（发光 + 纸的透光）。
+
+### 10.3 #11 隔壁就是起点 `Sandbox_Impossible_10`
+
+- 出生房 `Room_S`（8 × 4 × 8）和 `Room_D` 物理上紧贴（S 东墙 / D 西墙之间是剪口对 `Socket_S_C` ↔ `Socket_D_C`）。S 那一侧 `cutCover: true`：开局是一块挡板（"黑板"），看不到虚线，准星对上去也剪不了。S 的出口 `Socket_S_02` 门槛 1.5 m，要箱子。
+- 去 D 的路：S_01 → `Room_R1`（4 × 12，南进北出）→ `Room_R2`（12 × 4，东西向，进门后转了 90°）→ `Room_R3`（同样转 90°）→ D 北墙的门 `Socket_D_01`。四扇都是无缝门，两次转向把"D 在 S 东边"藏起来。D 的门落在一块 0.5 m 的台子 `Dais_D` 上：人跳得下来，箱子推不上去，所以箱子走不了回头路。
+- 解法：绕到 D，剪西墙的虚线 → S 侧挡板倒下 → 把 D 里的箱子直接推过剪口进 S（真洞口，不穿门）→ 垫脚出 S_02。
+- §8.3 的"折两次"没做：沙盒用四扇转向的无缝门代替（FOLD 只改连接，转向感一样能打乱）；正式关卡在翼 C 里可以混进 FOLD。
+- 测试 `SandboxImpossible10PlayTests`：`FromS_TheBlackboardHidesTheCut_AndCannotBeCut`（S 侧有挡板渲染和碰撞、D 侧没有；从 S 瞄准剪不了）、`MainSolution_TheLongWayRound_ThenCutStraightBackIntoS`（4 次无缝穿门、剪开、挡板碰撞关闭和渲染隐藏、箱子推进 S 且穿门计数不变、出口）。EditMode `NextDoor_SAndDTouch_TheCutIsCoveredOnSOnly`、`CutCover_OnlyOnOneSideOfACutPanel`。
+- 截图：`A10Board`（S 里：东墙上一块 Navy 挡板，看不到虚线）、`A10Dais`（D 里：西墙的剪口虚线和箱子）、`A10Through`（剪开后从 D 看进 S：S 的高出口就在对面）。
+- 正式关卡要加深：路要更长（5 分钟级）、穿插 FOLD；S 里放开局那张椅子做记号。
+- 美术待办：挡板做成第 3 章的黑板 / 闸板，倒下要有动画质感（现在是 0.5 s 绕底边转 80°，灰盒 Navy 板）；剪开时 S 侧应有灰尘 / 纸屑。
+
+### 10.4 #12 不存在的六楼 + #8 地图说漏嘴 `Sandbox_Impossible_11`
+
+- 5 层教学楼：`Room_101 … Room_501`（12 × 3.5 × 10，层高 4 m），每间南墙一扇窗（从操场数得出 5 排窗）；只有 501 有门。东侧楼梯间 `Room_ST`（6 × 23.5 × 10）里是 5 层折返楼梯（每跑 8 级 × 0.25 m，休息平台在两头），西墙每层一扇门：二到四楼封死（灰色实心膜），五楼通 501，再往上一层的"屋顶门" `Socket_ST_R` 通 `Room_601`。
+- `Room_601` 和 501 同尺寸，物理上放在 60 m 外的地面上；从楼梯顶穿过去是无缝的。601 的窗外是一套"低一层的操场"：`Room_SETYARD` = 操场 `Room_YARD` 的复制品，放在 601 下面 20 m（比 501 往下看低 4 m）。只复制了操场（地面 + 台子 / 长椅 / 旗杆这些 Block），**没有复制楼的外立面**，代价：1 间房、6 个 Block，生成和渲染都可以忽略。
+- 关卡分一个区 `Z1`（有存档点），用的是第 4 章大关系统，所以"60 m 外"不会被当成掉出关卡。
+- **#8**：601 和布景操场都带 `planOffset`（−60, 20, 0）：扫描器平面图把 601 画在 501 正上方，楼层行显示 `storey 6/5`（中文是「平面图 · 第 6 层 / 共 5 层」）。在 501 里看是 `5/5`。
+- 测试 `SandboxImpossible11PlayTests`：`MainSolution_UpOntoTheRoof_IsTheSixthFloor`（从操场进楼梯、爬 5 层、穿屋顶门无缝进 601、脚下 y < 0.5、1 s 后还在 601（没被判掉出关卡）、平面图 `storey 6/5` 且 601 的矩形 = 501 的矩形、走到出口）、`FifthFloor_ThePlanCountsFive`。EditMode `SixthFloor_IsDrawnOver501_AndTheBlockCountsFiveStoreys`、`SixthFloor_TheSetIsTheYardOneStoreyFurtherDown`、`PlanOffset_IsZeroInEveryOtherLevel`、`FloorPlan_Relocate_MovesOnlyTheDrawing_AndLeavesTheBuildingCount`。
+- 教室窗是落地高窗（窗台 0.4 m、高 2.6 m）：窗台 0.9 m 的普通窗低头看不到楼下的操场。
+- 截图：`A11Yard`（操场仰看 5 排窗）、`A11Down501` / `A11Down601`（**同一个角度往窗外看**：601 看到的操场更小、更远）、`A11Stair`（楼梯顶的"屋顶门"，扫描器已显示「第 6 层 / 共 5 层」）、`A11Map`（601 里的平面图：「平面图 · 第 6 层 / 共 5 层」）。
+- 已知问题：灰盒门牌按序号自动编（楼梯顶那扇是 `ST-5`），正式版要换成"屋顶"之类的标牌；站在楼梯顶平台上（y = 20）平面图就已经是 6 / 5，进 601 之前就"说漏嘴"了，看用户是否接受。两张往下看的对比差别不大（17.6 m 对 21.6 m），靠美术补"自己学校的屋顶"才会明显。
+- **待用户确认**：沙盒的谜题很薄：出口就在 601 里，"到六楼"本身就是解。啊哈是感知上的（数窗、往下看低一层、平面图 6/5），还不是一个要用到六楼信息的谜题。§8.4 的谜题方向（只有从高处才看得到的信息、六楼的光经门照到五楼）要在第 4 章正式关卡里做。
+- 美术待办：布景要补屋顶层（女儿墙、水箱、天窗）和楼的顶面——现在 601 往下看只有操场，没有"自己学校的屋顶"；太阳和影子要和真实学校一致；用围墙挡住布景的边。第 4 章外立面一改布景就要重编（加进编译输入哈希）。
+
+### 10.5 #13 处处是北 `Sandbox_Impossible_12`
+
+- 十字厅 `Room_X`（8 × 4 × 8）东南西北四扇门，分别连院子 `Room_Y`（12 × 12，无顶）南墙并排的四扇门 `Socket_Y_1..4`（x = −4.2 / −1.4 / 1.4 / 4.2）：不管从哪扇出厅，都是从南墙走进院子、面朝北。院子里三道 0.5 m 的路缘 `Curb_0..2` 把四条门各自隔成一条"跑道"：人跳得过，箱子推不过。第 2 条跑道北端是压板 `Plate_Y`，给北墙出口 `Socket_Y_X` 供电。箱子开局在第 4 条跑道。
+- 解法：把箱子从第 4 条跑道往南推出院子 → 它从厅的西门进来往东走 → 接着推过厅、出东门 → 从院子第 2 扇门出来朝北 → 推上压板。厅把东向的推力转成北向。
+- 测试 `SandboxImpossible12PlayTests`：`MainSolution_TheHallTurnsTheBoxNorth`、`EveryDoorOfTheHall_ComesOutFacingNorth`（四扇门逐个出去，到院子都朝北、落在对应跑道）。EditMode `EveryDoorNorth_FourHallDoors_FourYardDoors_LanesHoldTheBox`。
+- 截图：`A12Hall`（厅里看北门）、`A12Yard`（院子里朝北：三道路缘、压板、出口）、`A12YardSouth`（院子里回看南墙：并排四扇门，第 2 扇的膜里是十字厅）。
+- 美术待办：§8.10 的风向标 / 校徽：厅和院子两边都看得到同一个标志；玻璃顶下两边的太阳方向一致。
+
+### 10.6 #14 侧着落的箱子 `Sandbox_Impossible_13`
+
+- B 和 A 之间留 1 m（不是墙贴墙）：箱子推进 A_N 推到一半时会撞上 B 的南墙（门洞背后的空间，Issue #43）。
+- `Room_A`（16 × 4 × 6）地面中间一道 0.6 m 的沟沿 `Curb_A`（箱子过不去，人跳得过）；北墙一扇大窗看得见后面的 `Room_B`。`Room_B`（15 × 4 × 6，重力 −X，侧躺：地板是它的西端）南墙两扇侧躺的门：`Socket_B_1`（B 坐标里离"地板" 11.5 m）连 A 东段的北门 `Socket_A_N`，`Socket_B_2`（在 B 的地板上）连 A 西段的北门 `Socket_A_W`。出口 `Socket_A_X` 在 A 西墙，门槛 1.5 m。
+- 解法：把箱子推进 A_N → 它在 B 里"往下掉"，从 A 的窗看是一只箱子**水平地往西飞**，越过沟沿那条线，落在 B 的西端 → 人跟进去（无缝）、把箱子从 B_2 推回 A 的西段 → 垫脚出 A_X。
+- 测试 `SandboxImpossible13PlayTests`：`TheCurbStopsTheBox_NotThePlayer`、`MainSolution_TheBoxFliesWestPastTheWindow`（箱子轨迹 y 变化 < 0.3 m、越过 x = 0、落在 x ≈ −7；人进 B 后 up = +X）。EditMode `SidewaysChute_TheBoxFallsAcrossTheCurbLine`。
+- 截图：`A13Window`（A 里隔窗看 B）、`A13Mid`（箱子在 B 里"往下掉"、飞到沟沿那条线正上方的一帧，隔着 A 的窗）。
+- 已知问题：`check_level_json.py` 只模拟 −Y 重力，这一关报错（和 `Sandbox_Impossible_03` 一样，已知限制）。
+- 美术待办：外部评审说"横飞显得滑稽"，同意作备选；如果用，B 要做成明显的"竖井 / 滑道"，让横飞读成"它在掉"。

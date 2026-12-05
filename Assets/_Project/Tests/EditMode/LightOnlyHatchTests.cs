@@ -12,7 +12,12 @@ namespace NullSpace.Tests.EditMode
     /// </summary>
     public class LightOnlyHatchTests
     {
-        static readonly string[] Expected = { "Level_C4_School/Socket_403_rF" };
+        static readonly string[] Expected =
+        {
+            "Level_C4_School/Socket_403_rF",
+            // Impossible #10 (Impossible_Spaces_v0.1 §10.2): A sits on B, B on a crawlspace; both fold panels carry only light.
+            "Sandbox_Impossible_09/Socket_A_F", "Sandbox_Impossible_09/Socket_B_F"
+        };
 
         [Test]
         public void OnlyChapter4s403FloorHatch_IsLightOnly()

@@ -37,6 +37,7 @@ namespace NullSpace.Rooms
                 case GreyboxPart.FoldPanel: return FoldPanel != null ? FoldPanel : Wall;
                 case GreyboxPart.FoldFrame: return FoldFrame != null ? FoldFrame : DoorFrame;
                 case GreyboxPart.CutPanel: return Wall;
+                case GreyboxPart.CutCover: return DoorFrameFixed; // a dark (Navy) board
                 case GreyboxPart.Floor: return Floor;
                 case GreyboxPart.Ceiling: return Wall;
                 case GreyboxPart.DoorFrame: return DoorFrame;

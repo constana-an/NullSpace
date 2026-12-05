@@ -1,0 +1,285 @@
+{
+  "levelId": "Sandbox_Impossible_08",
+  "hideFixedDoorLinks": true,
+  "playerSpawn": {
+    "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -2.5
+    },
+    "yawDegrees": 0.0
+  },
+  "objectTraversal": true,
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_W",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 12.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_W_01",
+          "wall": "North",
+          "offset": -3.6,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_W_02",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_W_03",
+          "wall": "North",
+          "offset": 3.6,
+          "kind": "Fixed"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_P1",
+      "position": {
+        "x": -20.0,
+        "y": 0.0,
+        "z": 24.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_P1_01",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Fixed"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Desk_P1",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 0.375,
+            "z": 3.5
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.75,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_P2",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 24.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_P2_01",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Fixed"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Desk_P2",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 0.375,
+            "z": 3.5
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.75,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_P3",
+      "position": {
+        "x": 20.0,
+        "y": 0.0,
+        "z": 24.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_P3_01",
+          "wall": "South",
+          "offset": 1.75,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_P3_02",
+          "wall": "North",
+          "offset": 1.75,
+          "kind": "Fixed",
+          "elevation": 1.5
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Desk_P3",
+          "type": "Block",
+          "center": {
+            "x": -1.5,
+            "y": 0.375,
+            "z": 3.5
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.75,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_G",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 45.0
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_G_01",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed"
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "Box_P2",
+      "type": "Box",
+      "roomId": "Room_P2",
+      "position": {
+        "x": 2.25,
+        "y": 0.0,
+        "z": 0.5
+      },
+      "size": 1.0
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_W_01",
+      "b": "Socket_P1_01"
+    },
+    {
+      "a": "Socket_W_02",
+      "b": "Socket_P2_01"
+    },
+    {
+      "a": "Socket_W_03",
+      "b": "Socket_P3_01"
+    },
+    {
+      "a": "Socket_P3_02",
+      "b": "Socket_G_01"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_G",
+    "center": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 1.0,
+      "z": 2.0
+    }
+  },
+  "signs": [
+    {
+      "text": "1",
+      "position": {
+        "x": -3.6,
+        "y": 3.4,
+        "z": 3.95
+      },
+      "yawDegrees": 0.0,
+      "letterHeight": 0.35
+    },
+    {
+      "text": "2",
+      "position": {
+        "x": 0.0,
+        "y": 3.4,
+        "z": 3.95
+      },
+      "yawDegrees": 0.0,
+      "letterHeight": 0.35
+    },
+    {
+      "text": "3",
+      "position": {
+        "x": 3.6,
+        "y": 3.4,
+        "z": 3.95
+      },
+      "yawDegrees": 0.0,
+      "letterHeight": 0.35
+    }
+  ],
+  "interactables": []
+}
