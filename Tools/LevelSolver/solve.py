@@ -594,6 +594,8 @@ class Level:
     def box_geometry(self, placements):
         boxes = []
         for bid, spot in zip(self.box_ids, placements):
+            if spot not in self.spots[bid]:  # Circulating boxes have no stationary collision body.
+                continue
             data = self.spots[bid][spot]
             # Loose boxes stay in the cell/world when the shell turns.
             c = self.rooms[data['room']].pos + v3(data['center'])
@@ -714,6 +716,8 @@ class Level:
         """Plates held down by a box in this state (sidecar spot membership; ch2: the plate faces up)."""
         active = set()
         for bid, spot in zip(self.box_ids, state.boxes):
+            if spot not in self.spots[bid]:
+                continue
             active.update(self.spots[bid][spot].get('plates', []))
             for pid, data in self.sidecar.get('plates', {}).items():
                 if f'{bid}:{spot}' in data.get('spots', []):
@@ -1087,6 +1091,8 @@ def state_json(state):
     if hasattr(state, 'time'):
         result.update(time=state.time, stars=sorted(state.stars), latched=sorted(state.latched))
     if hasattr(state, 'disarmed'):
+        from ch6_slide import IceLoop
+        result['boxes'] = tuple({'iceLoop': spot.doors()} if isinstance(spot, IceLoop) else spot for spot in state.boxes)
         result.update(disarmed=[sorted(s) for s in state.disarmed], player=state.player)
         if state.region is not None:
             result['region'] = state.region

@@ -73,6 +73,26 @@ class Ch6SlideUnitTests(unittest.TestCase):
                 self.assertTrue(result.accepted)
                 self.assertEqual(result.state.boxes, (expected,))
 
+    def test_connect_changed_loop_door_resumes_box_slide(self):
+        ra = room('A', [door('east', 'East', 'Reconfigurable'), door('west', 'West', 'Reconfigurable')],
+                  iceFloors=[dict(id='loop', center=[0, 0, 0], size=[8, 0, 2])])
+        rb = room('B', [door('b', 'West', 'Reconfigurable', discovered=True)], x=20,
+                  iceFloors=[dict(id='delivery', center=[-2, 0, 0], size=[4, 0, 2])])
+        raw = layout([ra, rb], [('east', 'west')], objectTraversal=True,
+                     objects=[dict(id='box', roomId='A', size=1, position=[-2, 0, 0])])
+        side = dict(model='ch2', boxSpots={'box': dict(start='start', spots={
+            'start': spot('A', [-2, .5, 0]), 'push': spot('A', [-1, .5, 0]),
+            'held': spot('A', [3.5, .5, 0]), 'delivery': spot('B', [.5, .5, 0]),
+        }, pushes=[{'from': 'start', 'to': 'push'}])})
+        lvl = Level(raw, side)
+        pushed = lvl.replay(lvl.initial(), ('box', 'box', 'start', 'push'))
+        self.assertTrue(pushed.accepted)
+        self.assertEqual(lvl.box_geometry(pushed.state.boxes), [])
+        self.assertIn('iceLoop', pushed.events[-1])
+        self.assertEqual(lvl.replay(pushed.state, ('connect', 'east', 'b')).state.boxes, ('delivery',))
+        self.assertEqual(lvl.replay(pushed.state, ('connect', 'west', 'b')).state.boxes, ('held',))
+
+
 
 
     def test_stop_equals_ice_edge_plus_box_length(self):

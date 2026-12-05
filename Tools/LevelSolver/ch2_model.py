@@ -8,6 +8,7 @@ from physical_model import (v3, NORMAL, object_exit_position, opening_fits,
                             distance_to_opening, exit_box)
 from pose24 import ALL24, turn
 from walk_regions import WalkRegions
+from ch6_slide import IceLoop, SlideHelper, has_ice_floors
 
 Ch2State = namedtuple('Ch2State', 'room links discovered poses folds cuts boxes disarmed player region', defaults=(None,))
 SPOT_TOLERANCE = .001
@@ -107,7 +108,6 @@ class Ch2Model:
             raise ValueError(f'Ch2 plates need a fixture face or sidecar room/normal: {sorted(memberships - self.plate_frames.keys())}')
         if self.player_start is None or set(l.doors) - self.player_arrivals.keys():
             l.warnings.append('ch2: player exit occupancy is unverified where playerStart/playerArrivals are absent; room-only player is assumed clear. Declare playerSpots for occupancy proofs.')
-        from ch6_slide import has_ice_floors, SlideHelper
         self.slide = SlideHelper(self) if has_ice_floors(l.raw) else None
 
     def validate_conditions(self, row):
@@ -278,7 +278,9 @@ class Ch2Model:
     def place(self, state, bid, spot, disarmed=None):
         i = self.l.box_ids.index(bid)
         boxes, arming = list(state.boxes), list(state.disarmed)
-        if spot != boxes[i]:
+        if isinstance(spot, IceLoop):
+            arming[i] = frozenset()
+        elif spot != boxes[i]:
             arming[i] = self.rearm(state, bid, self.position(bid, spot), arming[i] if disarmed is None else disarmed)
         elif disarmed is not None:
             arming[i] = frozenset(disarmed)
@@ -353,6 +355,8 @@ class Ch2Model:
             seen.add(state)
             previous = state
             for bid, spot in zip(self.l.box_ids, state.boxes):
+                if isinstance(spot, IceLoop):
+                    continue
                 i = self.l.box_ids.index(bid)
                 state = self.settle_box(state, bid, self.l.spots[bid][spot]['room'], self.position(bid, spot), state.disarmed[i], events)
             if state == previous:
@@ -417,6 +421,8 @@ class Ch2Model:
             if not walk.labels or (state.region is not None and self.door_region(state, move[1]) == state.region):
                 yield move
         for bid, old in zip(l.box_ids, state.boxes):
+            if isinstance(old, IceLoop):
+                continue
             if (l.spots[bid][old]['room'] == state.room
                     and (not walk.labels or (state.region is not None and walk.at(self.position(bid, old)) == state.region))):
                 for row in self.pushes[bid]:
@@ -466,6 +472,8 @@ class Ch2Model:
             poses[l.room_index[rid]] = turn(poses[l.room_index[rid]], direction[0], 1 if direction[1] == '+' else -1)
             target = state._replace(poses=tuple(poses))
             for bid, spot in zip(l.box_ids, state.boxes):
+                if isinstance(spot, IceLoop):
+                    continue
                 if l.spots[bid][spot]['room'] != rid:
                     continue
                 c, half = self.position(bid, spot), max(.005, l.objects[bid].get('size', 1) / 2 - .015)
@@ -526,6 +534,8 @@ class Ch2Model:
             state = state._replace(player=move[2])
         else:
             state = next(ns for mv, ns in l.legacy_moves(state, graph_only=True) if mv == move)
+            if verb == 'connect' and self.slide:
+                state = self.slide.after_connect(state, events)
         state = self.settle(state, events)
         for event in events:
             if 'source' in event and 'reason' not in event and forbid(('box-via', event['box'], event['source'], event['target'])):

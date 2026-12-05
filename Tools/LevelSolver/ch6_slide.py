@@ -1,4 +1,5 @@
 """Chapter 6 §2.1 / §2.6: deterministic box sliding on ice floors (active with model: ch2 + rooms[].iceFloors[])."""
+from dataclasses import dataclass
 import math
 import numpy as np
 
@@ -10,6 +11,23 @@ OVERLAP_EPSILON = 1e-4
 PLANE_TOLERANCE = 0.1
 MIN_GROUND_DOT = 0.7
 THRESHOLD_TOUCH = 1e-3
+
+
+@dataclass(frozen=True, order=True)
+class SlideLeg:
+    source: str
+    target: str
+    center: tuple
+    direction: tuple
+    disarmed: tuple
+
+
+@dataclass(frozen=True)
+class IceLoop:
+    legs: tuple[SlideLeg, ...]
+
+    def doors(self):
+        return [[leg.source, leg.target] for leg in self.legs]
 
 
 def has_ice_floors(raw):
@@ -221,13 +239,18 @@ class SlideHelper:
         start_center = center.copy()
         events = []
         doors_crossed = []
-        seen = set()
+        legs = []
+        seen = {}
 
         while True:
             key = (rid, tuple(np.round(center, 5)), tuple(np.round(direction, 3)), frozenset(disarmed))
             if key in seen:
-                raise ValueError(f'{bid}: ice slide cycle detected')
-            seen.add(key)
+                cycle = tuple(legs[seen[key]:])
+                # Anchor at a canonical rotation so either entry into the same loop gives one box spot.
+                loop = IceLoop(min(cycle[i:] + cycle[:i] for i in range(len(cycle))))
+                events.append(dict(box=bid, iceLoop=loop.doors()))
+                return self.ch2.place(state, bid, loop, ()), events
+            seen[key] = len(legs)
 
             room = self.l.rooms[rid]
             up = -room.gravity
@@ -261,6 +284,7 @@ class SlideHelper:
                 target_rid = self.l.doors[b].room.rid
                 events.append(dict(box=bid, source=sid, target=b, automatic=True, arrival=arrival.tolist()))
                 doors_crossed.append([sid, b])
+                legs.append(SlideLeg(sid, b, key[1], key[2], tuple(sorted(disarmed))))
                 disarmed = self.ch2.rearm(state, bid, arrival, set(disarmed) | {b})
                 target_pose = state.poses[self.l.room_index[target_rid]]
                 new_dir = snap_axis(rigid_rotation(fr, target) @ direction,
@@ -280,6 +304,22 @@ class SlideHelper:
         if doors_crossed or float(np.linalg.norm(final_center - start_center)) > 1e-4:
             events.append(dict(box=bid, slide={'from': start_center.tolist(), 'to': final_center.tolist(), 'doors': doors_crossed}))
         return next_state, events
+
+    def after_connect(self, state, events):
+        partners = self.l.partners(state)
+        for bid, spot in zip(self.l.box_ids, state.boxes):
+            if not isinstance(spot, IceLoop):
+                continue
+            # If one edit breaks several legs, resolve from the first changed
+            # leg in canonical order. The loop spot has no time or phase.
+            leg = next((leg for leg in spot.legs if partners.get(leg.source) != leg.target), None)
+            if leg is None:
+                continue
+            rid = self.l.doors[leg.source].room.rid
+            state, slid = self.slide_from(state, bid, rid, np.array(leg.center), np.array(leg.direction),
+                                          frozenset(leg.disarmed))
+            events.extend(slid)
+        return state
 
     def after_push(self, state, bid, old_spot, new_spot):
         rid = self.l.spots[bid][new_spot]['room']
