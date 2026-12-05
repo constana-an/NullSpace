@@ -383,6 +383,10 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Door("Socket_Q5_e", "Room_G5");
             if (Passed == false) yield break;
+            // Q5 is a 1.5 m ledge: the arrival stands on G5's west door sill, step off onto the corridor floor
+            yield return WalkTo(m_Motor.FeetPosition + Vector3.right * 1.2f, 0.15f, 4f);
+            yield return Until(() => m_Motor.IsGrounded && m_Motor.FeetPosition.y < RoomPos("Room_G5").y + 0.1f, 3f);
+            if (!Check(m_Motor.FeetPosition.y < RoomPos("Room_G5").y + 0.1f, $"dropped from the Q5 sill to G5's floor (feet {m_Motor.FeetPosition})")) yield break;
             yield return Door("Socket_G5_s4", "Room_504");
             if (Passed == false) yield break;
             yield return Nav(At("Room_504", -1.5f, 1.4f));

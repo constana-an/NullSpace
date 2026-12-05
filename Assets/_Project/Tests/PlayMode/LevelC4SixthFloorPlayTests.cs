@@ -141,7 +141,8 @@ namespace NullSpace.Tests.PlayMode
                 Motor.Teleport(RoomPos(room) + rot * new Vector3(-1.05f, 0f, -3.29f), Quaternion.LookRotation(axis));
                 yield return WaitUntil(() => Motor.IsGrounded && RoomName == room, 3f);
                 Assert.IsFalse(Sensor("Sensor_" + shortId).IsActive, $"{room}: the box plugs the vent");
-                yield return PushTo(box, axis, box.transform.position + axis * 1.5f);
+                // teleported right behind it on the push axis (the side-step approach would aim into the wall)
+                yield return PushStraight(box, axis, Vector3.Dot(box.transform.position, axis) + 1.5f);
                 yield return WaitSeconds(0.6f);
                 bool sunny = room == "Room_604";
                 Assert.AreEqual(sunny, Sensor("Sensor_" + shortId).IsActive,
