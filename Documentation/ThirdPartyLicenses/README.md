@@ -70,3 +70,18 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | 和式浴凳与木桶 | [发布原页](https://3d.freegameui.net/en/models/room-bath-stool-bucket-kit)；SHA-256 `1e58e1b81a5b4aa27c722d3d1016362072277b673fbbe79c8fd5bcfd6b5a7c80` | Free Game 3D Assets（未列个人作者） | v001 | CC0 1.0 | 无强制署名 | 室内浴场冲洗组；从素材取低凳网格、去 PBR、平滑关停并按雪宿色板重做；桶按场景需要自建 | 雪宿 C6-01 | 是 |
 | 藤编籃套件 | [发布原页](https://3d.freegameui.net/en/models/room-rattan-basket-kit)；SHA-256 `ebee1a44a1b4b61c39f38ec9dd7cba22de2ffbf0d2c9e424c5c919b10b993d00` | Free Game 3D Assets（未列个人作者） | v001 | CC0 1.0 | 无强制署名 | 浴场更衣角备选；原包未直接放进 Unity，以正式模型的 HANDOFF 为实际使用依据 | 雪宿 C6-01 | 是 |
 | 和箪笥套件 | [发布原页](https://3d.freegameui.net/en/models/room-chest-of-drawers-kit)；SHA-256 `bfd4fd96aabb436ef2124c63effd6b98ab47b43230faf0e107d7a6ed1b72c240` | Free Game 3D Assets（未列个人作者） | v001 | CC0 1.0 | 无强制署名 | 客房廊矮柜；取 TNS 变体的倒角顶板，清理重复与反向几何并重上第 6 章色板；不留 PBR，柜体、抽屉与铁件重新建模 | 雪宿 C6-01 | 是 |
+
+## C6-02 雪宿候选转正式（2026-12-04）
+
+未下载新素材。下列原件与 CC0 原文此前已随候选库归档；这次新增正式使用范围。独立模型按编译器色板重配，原贴图不带进房间。
+
+| 原件 | 来源与 SHA-256 | 授权与发布者 | 正式使用与修改 |
+|---|---|---|---|
+| 双杯 | [发布页](https://3d.freegameui.net/en/models/room-cup-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-cup/SOURCE.md)；`26b924cbf24af7aeb4b2e3ad11aef8edc33d54d1130af4fe89cb1384e1b2a40b` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 大堂茶托上双杯；改为编译器色板 |
+| 急须茶壶 | [发布页](https://3d.freegameui.net/en/models/room-teapot-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-teapot/SOURCE.md)；`097f854f3909a3931a3e6f16a79f5b40101def40972c1a2c74f7b613a6337d72` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 大堂茶托上的壶；改为编译器色板 |
+| 日式地床 | [发布页](https://3d.freegameui.net/en/models/room-futon-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-futon/SOURCE.md)；`c04087ca3104cc50d86f54896d100a1a1b7772be0906c0445f2571466839a997` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 二层回廊备用收叠织物；改几何并重配色 |
+| 棋罐 | [发布页](https://3d.freegameui.net/en/models/go-set-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-go-set-kit/SOURCE.md)；`4f1888d3e51f29c7ac6c7adfec935b8fe665ea71ec217e55d2795e8966192d54` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 二层回廊；取棋罐轮廓，棋盘与格线原创，重配雪宿色板 |
+| 传统木桶 | [发布页](https://3d.freegameui.net/en/models/period-bucket-barrel-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-period-bucket-barrel-kit/SOURCE.md)；`6b312e6f9c7ed9cbff4045407e3e9463598dee02251d9e48a8f82dbea4013ab7` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 检修通道；仅保留压石及桶尺度参考，闭盖桶重建并改色 |
+| 陶火钵 | [发布页](https://3d.freegameui.net/en/models/room-hibachi-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-room-hibachi-kit/SOURCE.md)；`83e57b700667f3530bcf5769f89e5f125334a16210944ecdcdd86c3acd4fe2e4` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 二层回廊；陶钵改灰靛，铁架原创，无火、煤与原材质 |
+| 砚台 | [发布页](https://3dassets.dev/assets/imperial-china-palace-and-garden-inkstone-and-water-dr-df828331)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-inkstone/SOURCE.md)；`23dabb2cb52bfc8e14ee0920c9fb5b7e62ac733e158d3e5856507e28408b90b9` | CC0 1.0；3D Assets（页面注明 AI 辅助） | 大堂帐场；原方石，盖、笔与笔托原创，新色板 |
+| 冬萝卜 | [发布页](https://3d.freegameui.net/en/models/food-vegetable-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-food-vegetable-kit/SOURCE.md)；`fa27410f0b6669b6ba0fdccb37df2dff8d80b85f91422ca1495807d5dac38771` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 检修通道；仅取萝卜根叶，回缩重色，板原创 |

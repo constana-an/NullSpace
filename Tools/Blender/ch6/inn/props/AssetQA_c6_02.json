@@ -1,0 +1,497 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Genkan_SugiShoeBench.fbx",
+      "pass": true,
+      "triangles": 1056,
+      "size_m": [
+        0.994,
+        0.373,
+        0.485
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Genkan_GetaPairOnMat.fbx",
+      "pass": true,
+      "triangles": 1240,
+      "size_m": [
+        0.306,
+        0.328,
+        0.133
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo",
+        "tatami",
+        "wood.001",
+        "wood_l.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Hall_AccountDesk.fbx",
+      "pass": true,
+      "triangles": 780,
+      "size_m": [
+        1.86,
+        0.65,
+        0.86
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "iron",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Reception_ClosedThreadLedger.fbx",
+      "pass": true,
+      "triangles": 728,
+      "size_m": [
+        0.255,
+        0.15,
+        0.032
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "ash_l",
+        "stone",
+        "tatami"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Reception_CoveredInkstoneAndBrush.fbx",
+      "pass": true,
+      "triangles": 372,
+      "size_m": [
+        0.212,
+        0.138,
+        0.06
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash.001",
+        "bamboo",
+        "coffer",
+        "stone.001",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_NarrowCedarTeaConsole.fbx",
+      "pass": true,
+      "triangles": 572,
+      "size_m": [
+        0.89,
+        0.362,
+        0.7
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "wood",
+        "wood_l.001",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Shelf_KyusuTeaTray.fbx",
+      "pass": true,
+      "triangles": 2160,
+      "size_m": [
+        0.49,
+        0.305,
+        0.142
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo",
+        "scroll",
+        "wood.001",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_HungStrawMino.fbx",
+      "pass": true,
+      "triangles": 2212,
+      "size_m": [
+        0.726,
+        0.067,
+        0.953
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "coffer",
+        "hinoki_d",
+        "stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_KosukiWoodSnowPaddle.fbx",
+      "pass": true,
+      "triangles": 446,
+      "size_m": [
+        0.316,
+        0.116,
+        1.332
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "coffer.001",
+        "hinoki_d.001",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_TiedCedarKindling.fbx",
+      "pass": true,
+      "triangles": 456,
+      "size_m": [
+        0.505,
+        0.303,
+        0.259
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki_d",
+        "iron",
+        "wood",
+        "wood_l.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Up_LowGameTable.fbx",
+      "pass": true,
+      "triangles": 588,
+      "size_m": [
+        0.86,
+        0.58,
+        0.402
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "wood.001",
+        "wood_l.001",
+        "wood_m.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Lounge_StoredGobanAndBowls.fbx",
+      "pass": true,
+      "triangles": 1484,
+      "size_m": [
+        0.42,
+        0.45,
+        0.155
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "coffer",
+        "hinoki_d",
+        "stone",
+        "wood_l.001",
+        "wood_m.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Lounge_ColdCeramicHibachi.fbx",
+      "pass": true,
+      "triangles": 2308,
+      "size_m": [
+        0.425,
+        0.425,
+        0.372
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo",
+        "ink",
+        "navy",
+        "stone.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_IndigoFutonFolded.fbx",
+      "pass": true,
+      "triangles": 1500,
+      "size_m": [
+        0.87,
+        0.63,
+        0.533
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo.001",
+        "scroll"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_BoundMushiroRoll.fbx",
+      "pass": true,
+      "triangles": 1124,
+      "size_m": [
+        0.779,
+        0.26,
+        0.22
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "coffer",
+        "hinoki_d",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bathg_OpenShoeRack.fbx",
+      "pass": true,
+      "triangles": 860,
+      "size_m": [
+        1.47,
+        0.405,
+        1.286
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki_d",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bathg_ChangingBench.fbx",
+      "pass": true,
+      "triangles": 588,
+      "size_m": [
+        1.72,
+        0.44,
+        0.432
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki",
+        "wood",
+        "wood_m.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Bathg_PegRail.fbx",
+      "pass": true,
+      "triangles": 732,
+      "size_m": [
+        1.42,
+        0.17,
+        0.113
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Svc_PrepShelf.fbx",
+      "pass": true,
+      "triangles": 588,
+      "size_m": [
+        1.21,
+        0.53,
+        0.742
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki_d",
+        "wood",
+        "wood_m.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_DaikonOnPrepSlab.fbx",
+      "pass": true,
+      "triangles": 2196,
+      "size_m": [
+        0.566,
+        0.256,
+        0.107
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "bamboo",
+        "coffer",
+        "tatami"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_PicklingCaskClosed.fbx",
+      "pass": true,
+      "triangles": 1092,
+      "size_m": [
+        0.431,
+        0.431,
+        0.474
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "coffer.001",
+        "indigo",
+        "stone_l",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_OpenBambooWinnowingMi.fbx",
+      "pass": true,
+      "triangles": 752,
+      "size_m": [
+        0.568,
+        0.466,
+        0.151
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "coffer",
+        "wood_l.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Service_GrassFanBroom.fbx",
+      "pass": true,
+      "triangles": 904,
+      "size_m": [
+        0.298,
+        0.05,
+        1.179
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "coffer.001",
+        "hinoki_d",
+        "indigo",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/Guest_NorthWainscot.fbx",
+      "pass": true,
+      "triangles": 908,
+      "size_m": [
+        1.78,
+        0.074,
+        0.691
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki_d.001",
+        "wood.001",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

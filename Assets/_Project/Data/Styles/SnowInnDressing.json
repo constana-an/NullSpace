@@ -158,6 +158,291 @@
             },
             "yaw": 0,
             "source": "props/Guest_CabinetZabuton.blend"
+          },
+          {
+            "id": "Guest_NorthWainscotWest",
+            "position": {
+              "x": 1.0,
+              "y": 0.082,
+              "z": 3.958
+            },
+            "yaw": 0,
+            "source": "props/Guest_NorthWainscot.blend"
+          },
+          {
+            "id": "Guest_NorthWainscotEast",
+            "position": {
+              "x": 2.965,
+              "y": 0.082,
+              "z": 3.958
+            },
+            "yaw": 0,
+            "source": "props/Guest_NorthWainscot.blend"
+          }
+        ]
+      },
+      "Room_HALL": {
+        "kind": "reception",
+        "props": [
+          {
+            "id": "Genkan_SugiShoeBench",
+            "position": {
+              "x": -4.62,
+              "y": 0,
+              "z": 2.57
+            },
+            "yaw": -90,
+            "source": "props/Genkan_SugiShoeBench.blend"
+          },
+          {
+            "id": "Genkan_GetaPairOnMat",
+            "position": {
+              "x": -4.42,
+              "y": 0,
+              "z": 3.44
+            },
+            "yaw": -90,
+            "source": "props/Genkan_GetaPairOnMat.blend"
+          },
+          {
+            "id": "Hall_AccountDesk",
+            "position": {
+              "x": -1.7,
+              "y": 0,
+              "z": 3.36
+            },
+            "yaw": 0,
+            "source": "props/Hall_AccountDesk.blend"
+          },
+          {
+            "id": "Reception_ClosedThreadLedger",
+            "position": {
+              "x": -1.99,
+              "y": 0.86,
+              "z": 3.25
+            },
+            "yaw": -12,
+            "source": "props/Reception_ClosedThreadLedger.blend"
+          },
+          {
+            "id": "Reception_CoveredInkstoneAndBrush",
+            "position": {
+              "x": -1.42,
+              "y": 0.86,
+              "z": 3.35
+            },
+            "yaw": 0,
+            "source": "props/Reception_CoveredInkstoneAndBrush.blend"
+          },
+          {
+            "id": "Service_NarrowCedarTeaConsole",
+            "position": {
+              "x": 2.75,
+              "y": 0,
+              "z": 3.55
+            },
+            "yaw": 0,
+            "source": "props/Service_NarrowCedarTeaConsole.blend"
+          },
+          {
+            "id": "Shelf_KyusuTeaTray",
+            "position": {
+              "x": 2.75,
+              "y": 0.7,
+              "z": 3.53
+            },
+            "yaw": 0,
+            "source": "props/Shelf_KyusuTeaTray.blend"
+          }
+        ]
+      },
+      "Room_LANE": {
+        "kind": "ice_gallery",
+        "props": [
+          {
+            "id": "Service_HungStrawMino",
+            "position": {
+              "x": -1.75,
+              "y": 0.925,
+              "z": 2.941
+            },
+            "yaw": 0,
+            "source": "props/Service_HungStrawMino.blend"
+          },
+          {
+            "id": "Service_KosukiWoodSnowPaddle",
+            "position": {
+              "x": -2.48,
+              "y": 0,
+              "z": 2.84
+            },
+            "yaw": 0,
+            "source": "props/Service_KosukiWoodSnowPaddle.blend"
+          },
+          {
+            "id": "Service_TiedCedarKindling",
+            "position": {
+              "x": 1.03,
+              "y": 0,
+              "z": -2.62
+            },
+            "yaw": 180,
+            "source": "props/Service_TiedCedarKindling.blend"
+          }
+        ]
+      },
+      "Room_UP": {
+        "kind": "upper_gallery",
+        "props": [
+          {
+            "id": "Up_LowGameTable",
+            "position": {
+              "x": 3.2,
+              "y": 0,
+              "z": 2.48
+            },
+            "yaw": 0,
+            "source": "props/Up_LowGameTable.blend"
+          },
+          {
+            "id": "Lounge_StoredGobanAndBowls",
+            "position": {
+              "x": 3.2,
+              "y": 0.402,
+              "z": 2.47
+            },
+            "yaw": 0,
+            "source": "props/Lounge_StoredGobanAndBowls.blend"
+          },
+          {
+            "id": "Lounge_ColdCeramicHibachi",
+            "position": {
+              "x": 4.23,
+              "y": 0,
+              "z": 2.48
+            },
+            "yaw": 0,
+            "source": "props/Lounge_ColdCeramicHibachi.blend"
+          },
+          {
+            "id": "Guest_IndigoFutonFolded",
+            "position": {
+              "x": -3.5,
+              "y": 0,
+              "z": 2.48
+            },
+            "yaw": 0,
+            "source": "props/Guest_IndigoFutonFolded.blend"
+          },
+          {
+            "id": "Service_BoundMushiroRoll",
+            "position": {
+              "x": -3.36,
+              "y": 0,
+              "z": -2.46
+            },
+            "yaw": 175,
+            "source": "props/Service_BoundMushiroRoll.blend"
+          }
+        ]
+      },
+      "Room_BATHG": {
+        "kind": "bath_entry",
+        "props": [
+          {
+            "id": "Bathg_OpenShoeRack",
+            "position": {
+              "x": -3.34,
+              "y": 0,
+              "z": 3.56
+            },
+            "yaw": 0,
+            "source": "props/Bathg_OpenShoeRack.blend"
+          },
+          {
+            "id": "Bathg_ChangingBench",
+            "position": {
+              "x": -0.98,
+              "y": 0,
+              "z": 3.4
+            },
+            "yaw": 0,
+            "source": "props/Bathg_ChangingBench.blend"
+          },
+          {
+            "id": "Bathg_PegRail",
+            "position": {
+              "x": -0.98,
+              "y": 1.54,
+              "z": 3.911
+            },
+            "yaw": 0,
+            "source": "props/Bathg_PegRail.blend"
+          }
+        ]
+      },
+      "Room_SVC": {
+        "kind": "service_gallery",
+        "props": [
+          {
+            "id": "Svc_PrepShelf",
+            "position": {
+              "x": -1.67,
+              "y": 0,
+              "z": -3.47
+            },
+            "yaw": -90,
+            "source": "props/Svc_PrepShelf.blend"
+          },
+          {
+            "id": "Service_DaikonOnPrepSlab",
+            "position": {
+              "x": -1.67,
+              "y": 0.742,
+              "z": -3.48
+            },
+            "yaw": -90,
+            "source": "props/Service_DaikonOnPrepSlab.blend"
+          },
+          {
+            "id": "Service_PicklingCaskClosed",
+            "position": {
+              "x": -1.68,
+              "y": 0,
+              "z": -2.42
+            },
+            "yaw": 0,
+            "source": "props/Service_PicklingCaskClosed.blend"
+          },
+          {
+            "id": "Service_OpenBambooWinnowingMi",
+            "position": {
+              "x": 1.66,
+              "y": 0,
+              "z": -1.2
+            },
+            "yaw": 90,
+            "source": "props/Service_OpenBambooWinnowingMi.blend"
+          },
+          {
+            "id": "Service_BoundMushiroRoll",
+            "position": {
+              "x": 1.68,
+              "y": 0,
+              "z": -0.18
+            },
+            "yaw": 90,
+            "source": "props/Service_BoundMushiroRoll.blend"
+          },
+          {
+            "id": "Service_GrassFanBroom",
+            "position": {
+              "x": -1.86,
+              "y": 0,
+              "z": 5.21
+            },
+            "yaw": -90,
+            "source": "props/Service_GrassFanBroom.blend"
           }
         ]
       }

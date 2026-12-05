@@ -31,6 +31,16 @@ V = Vector
 ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 OPEN = 2.2
 
+# C6-02: neutral diffuse bake only; time of day remains a runtime concern.
+# Headroom lights are not represented by meshes, emissive materials or Unity Lights.
+C6_MAIN_GALLERIES = {
+    "reception": (-0.23, 0.09, 168.0, 0.72),
+    "ice_gallery": (-0.16, 0.08, 124.0, 0.86),
+    "upper_gallery": (0.13, 0.07, 98.0, 0.74),
+    "bath_entry": (-0.24, 0.08, 148.0, 0.73),
+    "service_gallery": (-0.14, -0.24, 98.0, 0.86),
+}
+
 
 def vec(d, k, default=(0.0, 0.0, 0.0)):
     v = d.get(k)
@@ -44,7 +54,7 @@ class Room:
         self.level, self.room = level, room
         self.dressing = dressing or {}
         self.kind = self.dressing.get("kind", "")
-        if self.kind not in ("", "bath", "guest_corridor"):
+        if self.kind not in ("", "bath", "guest_corridor", *C6_MAIN_GALLERIES):
             raise ValueError(f"Unknown Snow Inn room dressing kind: {self.kind}")
         sx, sy, sz = vec(room, "size")
         self.W, self.H, self.D = sx, sy, sz           # Blender x, z, y extents
@@ -316,6 +326,31 @@ def wall_outer(R, B, side):
                   _size(U, Vv, N, b - a, v1 - v0, 0.1), "wood", skip=_back(N))
 
 
+def c6_work_floor(R, B):
+    """Long staggered matte timber for the three working rooms, on the original walk plane."""
+    along_z = R.kind == "service_gallery"
+    long, wide = (R.D, R.W) if along_z else (R.W, R.D)
+    origin = V((-R.W / 2, -R.D / 2, 0))
+    U, T = (V((0, 1, 0)), V((1, 0, 0))) if along_z else (V((1, 0, 0)), V((0, 1, 0)))
+    span = 2.25 if along_z else 1.95
+    n = max(1, round(wide / .245))
+    w = wide / n
+    tones = ("wood_l", "coffer", "wood_l", "wood_l", "coffer")
+    if R.kind == "bath_entry":
+        tones = ("hinoki_d", "coffer", "hinoki_d", "hinoki_d", "coffer")
+    for j in range(n):
+        o = origin + T * (j * w)
+        joints = [a for i in range(math.ceil(long / span) + 1)
+                  if .14 < (a := (i + (j % 3)*.31)*span) < long-.14]
+        cuts = [k for q in joints for k in (q-.005, q+.005)]
+        def key(u, v):
+            if v > w-.008 or any(abs(u-q) < .0050001 for q in joints):
+                return "wood_m"
+            segment = sum(u > q for q in joints)
+            return tones[(j*7+segment*3+j//4) % len(tones)]
+        G.grid(B["shell"], o, U, T, long, w, [], key, (0,0,1), cuts, (w-.008,))
+
+
 def slabs(R, B):
     W, D, H, t = R.W, R.D, R.H, R.t
     # floor (tatami painted into the plane; mats cut by a hatch turn into boards)
@@ -342,6 +377,8 @@ def slabs(R, B):
         G.grid(B["shell"], V((-W / 2, -D / 2, 0)), V((1, 0, 0)), V((0, 1, 0)), W, D, holes,
                lambda u, v: "pool_tile" if (int(u // tile) + int(v // tile)) % 2 == 0 else "pool_tile2", (0, 0, 1),
                [tile * i for i in range(1, int(W / tile) + 1)], [tile * i for i in range(1, int(D / tile) + 1)])
+    elif R.kind in ("ice_gallery", "bath_entry", "service_gallery") and not fh:
+        c6_work_floor(R, B)
     else:
         mats, _ = Pt.tatami_layout(W, D)
         if fh:
@@ -559,6 +596,14 @@ def dressing(R, B, rng, drawn):
                 y = v["y"] + .32
                 lights.append(("area", ((v["x"], v["z"]-.13,y), (v["x"]-1.2, .45, .24),
                                         430.0, 1.2, "#B9D8F2")))
+    elif R.kind in C6_MAIN_GALLERIES:
+        dx, dz, watts, span = C6_MAIN_GALLERIES[R.kind]
+        lights.append(("area", ((W*dx, D*dz, H-.41), (W*.05, D*.12, 0.0),
+                                watts, min(W,D)*span, "#FFFFFF")))
+        if R.kind in ("ice_gallery", "service_gallery"):
+            # The long aisle carries a second, weaker neutral bounce; preserve the dark corners.
+            x, z = ((W*.31, D*-.22) if R.kind == "ice_gallery" else (W*.10, D*.28))
+            lights.append(("area", ((x, z, H-.52), (x*.8,z*.8,.25), watts*.50, min(W,D)*.62, "#FFFFFF")))
     elif R.kind == "guest_corridor":
         # Keep the puzzle's movable andon as its only warm source. A low, neutral bake holds floor legibility.
         lights.append(("area", ((-1.7, 0.0, H - .45), (-.9,0.0,0.0), 82.0, min(W,D)*.78, "#FFFFFF")))
@@ -683,8 +728,9 @@ def main():
     fill = door_fillers(R)
 
     res, got = G.pack(objs, density)
-    G.dusk_world(0.0 if R.rot else (0.31 if R.kind == "guest_corridor" else 0.35 if R.yard else 0.9))
-    if not R.rot and R.kind != "guest_corridor":
+    neutral_interior = R.kind == "guest_corridor" or R.kind in C6_MAIN_GALLERIES
+    G.dusk_world(0.0 if R.rot else (0.31 if neutral_interior else 0.35 if R.yard else 0.9))
+    if not R.rot and not neutral_interior:
         G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 0.5 if R.yard else 1.4, "#C9B8F2")
     for kind, args in lights:
         if kind == "point":

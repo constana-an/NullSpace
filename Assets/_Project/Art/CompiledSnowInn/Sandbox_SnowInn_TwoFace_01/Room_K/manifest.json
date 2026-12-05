@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_TwoFace_01",
   "roomId": "Room_K",
-  "hash": "427b93ac6704747c2eb1a17cca277380c2dcd72a1ee461b79b3078565bab4cec",
+  "hash": "59c1f040006b041246e39f2f6519fdadf608aae36a1658ba31c3fc06b22994cc",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 32.3,
@@ -11,6 +11,6 @@
   "dressingKind": "",
   "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 19.1,
-  "totalSeconds": 34.3
+  "bakeSeconds": 39.6,
+  "totalSeconds": 58.5
 }

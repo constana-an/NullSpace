@@ -1,0 +1,37 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_UP",
+  "hash": "9563d01544d88c111bec480f2b02cdea352c176782c9edb4d72a42a748293770",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 25.7,
+  "triangles": 9956,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "upper_gallery",
+  "dressingAssets": {
+    "Up_LowGameTable": {
+      "source": "props/Up_LowGameTable.blend",
+      "triangles": 588
+    },
+    "Lounge_StoredGobanAndBowls": {
+      "source": "props/Lounge_StoredGobanAndBowls.blend",
+      "triangles": 1484
+    },
+    "Lounge_ColdCeramicHibachi": {
+      "source": "props/Lounge_ColdCeramicHibachi.blend",
+      "triangles": 2308
+    },
+    "Guest_IndigoFutonFolded": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "Service_BoundMushiroRoll": {
+      "source": "props/Service_BoundMushiroRoll.blend",
+      "triangles": 1124
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 34.7,
+  "totalSeconds": 51.4
+}

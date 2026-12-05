@@ -1,0 +1,45 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_HALL",
+  "hash": "cb5e0c3e32e635c2db6148d10c57eaf86abd72071516d0a41a8b099f7aad2c0f",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 24.1,
+  "triangles": 10506,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "reception",
+  "dressingAssets": {
+    "Genkan_SugiShoeBench": {
+      "source": "props/Genkan_SugiShoeBench.blend",
+      "triangles": 1056
+    },
+    "Genkan_GetaPairOnMat": {
+      "source": "props/Genkan_GetaPairOnMat.blend",
+      "triangles": 1240
+    },
+    "Hall_AccountDesk": {
+      "source": "props/Hall_AccountDesk.blend",
+      "triangles": 780
+    },
+    "Reception_ClosedThreadLedger": {
+      "source": "props/Reception_ClosedThreadLedger.blend",
+      "triangles": 728
+    },
+    "Reception_CoveredInkstoneAndBrush": {
+      "source": "props/Reception_CoveredInkstoneAndBrush.blend",
+      "triangles": 372
+    },
+    "Service_NarrowCedarTeaConsole": {
+      "source": "props/Service_NarrowCedarTeaConsole.blend",
+      "triangles": 572
+    },
+    "Shelf_KyusuTeaTray": {
+      "source": "props/Shelf_KyusuTeaTray.blend",
+      "triangles": 2160
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 22.8,
+  "totalSeconds": 29.8
+}

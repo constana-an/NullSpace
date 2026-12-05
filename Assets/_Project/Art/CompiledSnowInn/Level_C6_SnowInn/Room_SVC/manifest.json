@@ -1,0 +1,41 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_SVC",
+  "hash": "c9c4f0f0c765cf58d8672b3316c5d1521cb3db2d59652f349248c2f908cc0a30",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 28.8,
+  "triangles": 9130,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "service_gallery",
+  "dressingAssets": {
+    "Svc_PrepShelf": {
+      "source": "props/Svc_PrepShelf.blend",
+      "triangles": 588
+    },
+    "Service_DaikonOnPrepSlab": {
+      "source": "props/Service_DaikonOnPrepSlab.blend",
+      "triangles": 2196
+    },
+    "Service_PicklingCaskClosed": {
+      "source": "props/Service_PicklingCaskClosed.blend",
+      "triangles": 1092
+    },
+    "Service_OpenBambooWinnowingMi": {
+      "source": "props/Service_OpenBambooWinnowingMi.blend",
+      "triangles": 752
+    },
+    "Service_BoundMushiroRoll": {
+      "source": "props/Service_BoundMushiroRoll.blend",
+      "triangles": 1124
+    },
+    "Service_GrassFanBroom": {
+      "source": "props/Service_GrassFanBroom.blend",
+      "triangles": 904
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 30.0,
+  "totalSeconds": 37.4
+}

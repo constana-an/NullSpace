@@ -1,0 +1,157 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "status": "proposal_only_not_installed",
+  "coordinates": "Unity room-local, floor top centre, x East, z North, metres",
+  "rooms": {
+    "Room_HALL": [
+      {
+        "id": "Dressing_Genkan_SugiShoeBench",
+        "type": "Block",
+        "center": {
+          "x": -4.62,
+          "y": 0.243,
+          "z": 2.57
+        },
+        "size": {
+          "x": 0.373,
+          "y": 0.485,
+          "z": 0.994
+        }
+      },
+      {
+        "id": "Dressing_Hall_AccountDesk",
+        "type": "Block",
+        "center": {
+          "x": -1.7,
+          "y": 0.43,
+          "z": 3.36
+        },
+        "size": {
+          "x": 1.86,
+          "y": 0.86,
+          "z": 0.65
+        }
+      },
+      {
+        "id": "Dressing_Service_NarrowCedarTeaConsole",
+        "type": "Block",
+        "center": {
+          "x": 2.75,
+          "y": 0.35,
+          "z": 3.55
+        },
+        "size": {
+          "x": 0.89,
+          "y": 0.7,
+          "z": 0.362
+        }
+      }
+    ],
+    "Room_LANE": [],
+    "Room_UP": [
+      {
+        "id": "Dressing_Up_LowGameTable",
+        "type": "Block",
+        "center": {
+          "x": 3.2,
+          "y": 0.201,
+          "z": 2.48
+        },
+        "size": {
+          "x": 0.86,
+          "y": 0.402,
+          "z": 0.58
+        }
+      },
+      {
+        "id": "Dressing_Lounge_ColdCeramicHibachi",
+        "type": "Block",
+        "center": {
+          "x": 4.23,
+          "y": 0.186,
+          "z": 2.48
+        },
+        "size": {
+          "x": 0.425,
+          "y": 0.372,
+          "z": 0.425
+        }
+      },
+      {
+        "id": "Dressing_Guest_IndigoFutonFolded",
+        "type": "Block",
+        "center": {
+          "x": -3.5,
+          "y": 0.266,
+          "z": 2.48
+        },
+        "size": {
+          "x": 0.87,
+          "y": 0.533,
+          "z": 0.63
+        }
+      }
+    ],
+    "Room_BATHG": [
+      {
+        "id": "Dressing_Bathg_OpenShoeRack",
+        "type": "Block",
+        "center": {
+          "x": -3.34,
+          "y": 0.643,
+          "z": 3.558
+        },
+        "size": {
+          "x": 1.47,
+          "y": 1.286,
+          "z": 0.405
+        }
+      },
+      {
+        "id": "Dressing_Bathg_ChangingBench",
+        "type": "Block",
+        "center": {
+          "x": -0.98,
+          "y": 0.216,
+          "z": 3.4
+        },
+        "size": {
+          "x": 1.72,
+          "y": 0.432,
+          "z": 0.44
+        }
+      }
+    ],
+    "Room_SVC": [
+      {
+        "id": "Dressing_Svc_PrepShelf",
+        "type": "Block",
+        "center": {
+          "x": -1.67,
+          "y": 0.371,
+          "z": -3.47
+        },
+        "size": {
+          "x": 0.53,
+          "y": 0.742,
+          "z": 1.21
+        }
+      },
+      {
+        "id": "Dressing_Service_PicklingCaskClosed",
+        "type": "Block",
+        "center": {
+          "x": -1.68,
+          "y": 0.237,
+          "z": -2.42
+        },
+        "size": {
+          "x": 0.431,
+          "y": 0.474,
+          "z": 0.431
+        }
+      }
+    ],
+    "Room_GUESTC": []
+  }
+}

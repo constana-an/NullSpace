@@ -1,0 +1,29 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_LANE",
+  "hash": "092e4298beab9bbeb2ec2dddfef1201dd1c9b4c9848e7272b1e6bd5a2859edb1",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 24.0,
+  "triangles": 6580,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "ice_gallery",
+  "dressingAssets": {
+    "Service_HungStrawMino": {
+      "source": "props/Service_HungStrawMino.blend",
+      "triangles": 2212
+    },
+    "Service_KosukiWoodSnowPaddle": {
+      "source": "props/Service_KosukiWoodSnowPaddle.blend",
+      "triangles": 446
+    },
+    "Service_TiedCedarKindling": {
+      "source": "props/Service_TiedCedarKindling.blend",
+      "triangles": 456
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 33.9,
+  "totalSeconds": 41.4
+}
