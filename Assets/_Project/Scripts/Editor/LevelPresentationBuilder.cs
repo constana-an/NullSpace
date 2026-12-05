@@ -28,6 +28,18 @@ namespace NullSpace.EditorTools
     /// </summary>
     public static class LevelPresentationBuilder
     {
+        /// <summary>
+        /// The greybox sun: along the level's <c>sun.direction</c> when it has one (so lit floor patches agree with the
+        /// light beams, Impossible_Spaces_v0.1.md §9.3), else the old fixed angle Euler(50, −30).
+        /// </summary>
+        public static Quaternion SunRotation(LevelLayout level)
+        {
+            Vector3 d = level != null && level.sun != null ? level.sun.direction : Vector3.zero;
+            if (d.sqrMagnitude < 1e-6f) return Quaternion.Euler(50f, -30f, 0f);
+            d.Normalize();
+            return Quaternion.LookRotation(d, Mathf.Abs(Vector3.Dot(d, Vector3.up)) > 0.999f ? Vector3.forward : Vector3.up);
+        }
+
         public const string StylesPath = "Assets/_Project/Data/Styles/LevelStyles.json";
         public const string GreyboxStyleName = "Greybox";
 
@@ -228,7 +240,7 @@ namespace NullSpace.EditorTools
                 GetOrCreateShaderMaterial(RecursiveMembraneMaterial, RecursiveShaftShader), architecture: false);
 
             var lightGo = new GameObject("Directional Light");
-            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            lightGo.transform.rotation = LevelPresentationBuilder.SunRotation(ctx.Level);
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = new Color(1f, 0.93f, 0.86f);

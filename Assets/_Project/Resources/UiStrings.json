@@ -441,6 +441,8 @@
     {"key": "zone.Level_C4_School.C", "en": "2F · LECTURE THEATRE", "zh": "一二楼 · 阶梯教室"},
     {"key": "zone.Level_C4_School.L", "en": "1F · LOBBY & YARD", "zh": "一楼 · 大厅与操场"},
     {"key": "zone.Level_C4_School.D", "en": "WEST · GRAVITY SHAFT", "zh": "西端 · 重力竖井"},
+    {"key": "zone.Level_C4_School.R", "en": "EAST END · STOREROOM", "zh": "东端 · 杂物间"},
+    {"key": "zone.Level_C4_School.S", "en": "6F · CORRIDOR", "zh": "六楼 · 走廊"},
     {"key": "room.Level_C4_School.Room_LOBBY", "en": "1F LOBBY", "zh": "一楼大厅"},
     {"key": "room.Level_C4_School.Room_LT", "en": "LECTURE THEATRE", "zh": "阶梯教室"},
     {"key": "room.Level_C4_School.Room_SHAFT", "en": "WEST SHAFT", "zh": "西侧竖井"},

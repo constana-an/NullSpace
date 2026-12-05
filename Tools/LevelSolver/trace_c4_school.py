@@ -28,6 +28,9 @@ from beam_model import BeamModel, BeamWorld, trace, MAX_DOOR_HOPS, MAX_LENGTH  #
 from physical_model import LevelModel, NORMAL, v3  # noqa: E402
 from pose24 import ALL24, turn  # noqa: E402
 import c4_school  # noqa: E402
+from c4_school import sixth_floor as _SIX  # noqa: E402
+
+SIDE_APERTURES = frozenset(['Sky_601'] + [f'Vent_{t}' for t in _SIX.TWINS])
 
 LEVEL = ROOT / 'Assets/_Project/Data/Levels/Level_C4_School.json'
 LIGHT_ZONES = ('A', 'B', 'E', 'C')     # zones with an initial-state obligation, in light order (L is the end)
@@ -109,7 +112,9 @@ class Trunk:
         partners = {a: b for e in edges for a, b in (e, e[::-1])}
         extra = [('solid', bid, lo, hi, None) for bid, (lo, hi) in sorted(boxes.items())]
         world = BeamWorld(list(geo) + extra, doors, partners, sensors, {s for e in cuts for s in e})
-        emitting = self.beams.emitting(poses, edges, cuts)
+        # The sixth floor's own suns (zones R / S, impossible spaces: Sky_601, the twins' vents) are not on the trunk and
+        # can never reach it (copy space, 1 km east); their puzzles are checked by tests/test_c4_sixth_floor.py.
+        emitting = frozenset(a for a in self.beams.emitting(poses, edges, cuts) if a not in SIDE_APERTURES)
         traces = {}
         for rid, aid, origin in apertures:
             if aid in emitting:

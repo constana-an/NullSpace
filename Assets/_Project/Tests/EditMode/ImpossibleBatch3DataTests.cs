@@ -214,11 +214,32 @@ namespace NullSpace.Tests.EditMode
             foreach (string path in Directory.GetFiles(LevelsFolder, "*.json"))
             {
                 string id = Path.GetFileNameWithoutExtension(path);
-                if (id == "Sandbox_Impossible_11") continue;
+                if (id == "Sandbox_Impossible_11" || id == "Level_C4_School") continue;   // C4: the sixth floor (§11)
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 foreach (RoomLayout room in level.rooms)
                     Assert.IsFalse(room.HasPlanOffset, $"{id}/{room.roomId}");
             }
+        }
+
+        /// <summary>§11 (user 2026-12-04): a relocated room adds its storey only once visited, so chapter 4's plan says
+        /// "storey 6 / 5" in 601, never at the top of the stair before it.</summary>
+        [Test]
+        public void FloorPlan_RelocatedStorey_ShowsOnlyAfterTheVisit()
+        {
+            var fifth = new FloorPlanModel.RoomInput { RoomId = "Room_504", MinX = 21.5f, MaxX = 29.5f, MinZ = -4, MaxZ = 4, FloorY = 16f, Height = 4f };
+            var ground = new FloorPlanModel.RoomInput { RoomId = "Room_101", MinX = 0, MaxX = 8, MinZ = -4, MaxZ = 4, FloorY = 0f, Height = 3.5f };
+            FloorPlanModel.RoomInput sixth = FloorPlanModel.Relocate(
+                new FloorPlanModel.RoomInput { RoomId = "Room_601", MinX = 1021.5f, MaxX = 1029.5f, MinZ = -4, MaxZ = 4, FloorY = 20.5f, Height = 3.5f },
+                new Vector3(-1000f, 0f, 0f));
+            var rooms = new[] { ground, fifth, sixth };
+            var visited = new HashSet<string> { "Room_101", "Room_504" };
+            FloorPlanModel.Plan before = FloorPlanModel.Build(rooms, new string[0], visited, null, "Room_504", 16f, -1, new FloorPlanModel.DoorInput[0]);
+            Assert.AreEqual(2, before.Storeys.Count, "601 not visited: no sixth storey yet");
+            StringAssert.StartsWith("storey 2/2", before.Text);
+            visited.Add("Room_601");
+            FloorPlanModel.Plan after = FloorPlanModel.Build(rooms, new string[0], visited, null, "Room_601", 20.5f, -1, new FloorPlanModel.DoorInput[0]);
+            Assert.AreEqual(3, after.Storeys.Count);
+            StringAssert.StartsWith("storey 3/2", after.Text, "in 601: one storey more than the building has");
         }
 
         [Test]

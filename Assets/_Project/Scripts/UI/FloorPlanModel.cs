@@ -163,6 +163,19 @@ namespace NullSpace.UI
             return room;
         }
 
+        /// <summary>
+        /// Rooms whose floors make the plan's storeys: every room drawn where it is, and a relocated room only once the
+        /// player has been in it. Chapter 4's sixth floor (Impossible_Spaces_v0.1.md §11): the plan says "storey 6 / 5"
+        /// only after the player has walked into 601, never earlier (e.g. at the top of the stair).
+        /// </summary>
+        public static List<RoomInput> StoreyRooms(IReadOnlyList<RoomInput> rooms, ICollection<string> visited)
+        {
+            var list = new List<RoomInput>(rooms.Count);
+            foreach (RoomInput room in rooms)
+                if (!room.Relocated || (visited != null && visited.Contains(room.RoomId))) list.Add(room);
+            return list.Count > 0 ? list : new List<RoomInput>(rooms);
+        }
+
         /// <summary>Storeys counted for the building: those of the rooms drawn where they are (all rooms when every
         /// one is relocated).</summary>
         public static int BuildingStoreyCount(IReadOnlyList<RoomInput> rooms)
@@ -183,7 +196,7 @@ namespace NullSpace.UI
             IReadOnlyList<DoorInput> doors)
         {
             var plan = new Plan { CurrentRoomId = currentRoomId };
-            plan.Storeys.AddRange(Storeys(rooms));
+            plan.Storeys.AddRange(Storeys(StoreyRooms(rooms, visited)));
             plan.BuildingStoreys = BuildingStoreyCount(rooms);
             plan.PlayerStorey = StoreyAt(plan.Storeys, playerFeetY);
             plan.Storey = selectedStorey >= 0 && selectedStorey < plan.Storeys.Count ? selectedStorey : plan.PlayerStorey;

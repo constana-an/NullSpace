@@ -93,7 +93,7 @@ class GeneratorSplitTests(unittest.TestCase):
             z.door_of(S('503', 'n'))                       # lookup of an own door works
             z.add_door('502', GEN.door(S('502', 'fL'), 'East', 2.5, 'Fold'))
             z.add_door('503', GEN.door(S('503', 'fL'), 'West', 2.5, 'Fold'))
-            z.box('Box_A1', '504', (0.0, 0.0, 0.0))
+            z.box('Box_A1', '501', (2.0, 0.0, 2.0))
             z.initial_turns  # exists
         level, _ = build_with('A', content)
         r502 = next(r for r in level['rooms'] if r['roomId'] == 'Room_502')

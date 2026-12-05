@@ -472,21 +472,6 @@
             "y": 1.5,
             "z": 0.8
           }
-        },
-        {
-          "id": "DeskStack_504_S02",
-          "look": "DeskStack",
-          "faces": "South",
-          "center": {
-            "x": 2.4,
-            "y": 0.75,
-            "z": 3.6
-          },
-          "size": {
-            "x": 1.2,
-            "y": 1.5,
-            "z": 0.8
-          }
         }
       ]
     },
@@ -2930,6 +2915,642 @@
           "size": {
             "x": 2.4,
             "y": 0.85,
+            "z": 1.2
+          }
+        }
+      ]
+    },
+    "Room_601": {
+      "kind": "classroom",
+      "boardWall": "East",
+      "backWall": "West",
+      "motto": "止于至善",
+      "slogan": "更上一层楼",
+      "items": [
+        {
+          "id": "SchoolLectern_601_W01",
+          "look": "SchoolLectern",
+          "faces": "West",
+          "center": {
+            "x": 3.2,
+            "y": 0.65,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.9,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E01",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": 1.2,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E02",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": 1.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E03",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": 0.2,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E04",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -0.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E05",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -1.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E06",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -2.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        }
+      ]
+    },
+    "Room_602": {
+      "kind": "classroom",
+      "boardWall": "South",
+      "backWall": "North",
+      "motto": "止于至善",
+      "slogan": "光阴似箭",
+      "items": [
+        {
+          "id": "SchoolPodium_602_N01",
+          "look": "SchoolPodium",
+          "faces": "North",
+          "center": {
+            "x": 0.0,
+            "y": 0.1,
+            "z": -3.4
+          },
+          "size": {
+            "x": 4.0,
+            "y": 0.2,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolLectern_602_N01",
+          "look": "SchoolLectern",
+          "faces": "North",
+          "center": {
+            "x": 0.0,
+            "y": 0.65,
+            "z": -3.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.9,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S01",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": -1.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S02",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": -0.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S03",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": -0.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S04",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": 0.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S05",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": 0.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S06",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": 1.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S07",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": 1.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S08",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": 2.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S09",
+          "look": "SchoolDesk",
+          "faces": "South",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": 2.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        }
+      ]
+    },
+    "Room_603": {
+      "kind": "classroom",
+      "boardWall": "East",
+      "backWall": "West",
+      "motto": "止于至善",
+      "slogan": "光阴似箭",
+      "items": [
+        {
+          "id": "SchoolPodium_603_W01",
+          "look": "SchoolPodium",
+          "faces": "West",
+          "center": {
+            "x": 3.4,
+            "y": 0.1,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.2,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "SchoolLectern_603_W01",
+          "look": "SchoolLectern",
+          "faces": "West",
+          "center": {
+            "x": 3.2,
+            "y": 0.65,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.9,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E01",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": 1.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E02",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": 0.2,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E03",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": 0.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E04",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -0.8,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E05",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -0.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E06",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -1.8,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E07",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -1.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E08",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -2.8,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E09",
+          "look": "SchoolDesk",
+          "faces": "East",
+          "center": {
+            "x": -2.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        }
+      ]
+    },
+    "Room_604": {
+      "kind": "classroom",
+      "boardWall": "West",
+      "backWall": "East",
+      "motto": "止于至善",
+      "slogan": "光阴似箭",
+      "items": [
+        {
+          "id": "SchoolPodium_604_E01",
+          "look": "SchoolPodium",
+          "faces": "East",
+          "center": {
+            "x": -3.4,
+            "y": 0.1,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.2,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "SchoolLectern_604_E01",
+          "look": "SchoolLectern",
+          "faces": "East",
+          "center": {
+            "x": -3.2,
+            "y": 0.65,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.9,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W01",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": -1.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W02",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": -0.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W03",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": -0.2,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W04",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": 0.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W05",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": 0.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W06",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": 1.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W07",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": 1.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W08",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": 2.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W09",
+          "look": "SchoolDesk",
+          "faces": "West",
+          "center": {
+            "x": 2.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
             "z": 1.2
           }
         }

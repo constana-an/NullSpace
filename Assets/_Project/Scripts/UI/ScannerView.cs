@@ -499,7 +499,8 @@ namespace NullSpace.UI
                 if (m_Beams != null)
                     foreach (BeamTrace trace in m_Beams.Traces)
                         foreach (BeamSegment seg in trace.Segments)
-                            beams.Add((seg.From, seg.To));
+                            if (PlanOffsetOf(seg.RoomId) == Vector3.zero)   // the sixth floor's own suns are not on the section
+                                beams.Add((seg.From, seg.To));
                 Vector3? playerPos = player != null ? player.FeetPosition + drawnAt : (Vector3?)null;
                 SchoolSectionPlan.Section section = SchoolSectionPlan.Build(rooms, m_Names.Zones, visited, discoveredRooms,
                     current?.RoomId, playerPos, beams);
