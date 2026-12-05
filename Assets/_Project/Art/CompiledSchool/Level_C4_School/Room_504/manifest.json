@@ -1,17 +1,17 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_504",
- "hash": "5887d085e5c50450da116fe6dbd2a79f5f573ab4474a03168e3dbc253040d114",
+ "hash": "e5eeb3ff517e047fa9341383965f7a42bccedf4a306517917fcd6fba9d5fab0e",
  "styleVersion": "school-compiled-1",
  "scriptVersion": "ad0e4bdbe6de6f5dfd6f2acfcd94d1563294489f48c8e9d1b17c5000315ccae0",
  "lightmap": 512,
  "texelsPerMetre": 20.8,
- "triangles": 32886,
+ "triangles": 28500,
  "partTriangles": {
-  "shell": 1044,
-  "props": 15420,
-  "furniture": 13980,
-  "glow": 192,
+  "shell": 1142,
+  "props": 13796,
+  "furniture": 11184,
+  "glow": 128,
   "decal": 2250
  },
  "floor": 5,
@@ -34,19 +34,20 @@
   "DeskStack_504_E01",
   "DeskStack_504_E02",
   "DeskStack_504_E03",
-  "DeskStack_504_S01",
-  "DeskStack_504_S02"
+  "DeskStack_504_S01"
  ],
- "lamps": 6,
+ "lamps": 4,
  "blackboard": null,
  "kind": "storeroom",
  "backBoard": null,
- "plaque": "E",
+ "plaque": "W",
  "banner": null,
  "motto": null,
  "furnitureFacingFallback": [],
  "openings": [
-  "Socket_504_n"
+  "Socket_504_n",
+  "Socket_504_e",
+  "Socket_504_rC"
  ],
  "size": {
   "x": 8.0,
@@ -54,6 +55,6 @@
   "z": 8.0
  },
  "samples": 4096,
- "bakeSeconds": 74.0,
- "totalSeconds": 75.9
+ "bakeSeconds": 109.2,
+ "totalSeconds": 118.2
 }

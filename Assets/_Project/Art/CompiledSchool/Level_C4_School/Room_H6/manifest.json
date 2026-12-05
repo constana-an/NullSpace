@@ -1,0 +1,55 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_H6",
+ "hash": "0c1205a596d414b0cde482664d73c0cd64237742fe53c18dffef92f78164658d",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "ad0e4bdbe6de6f5dfd6f2acfcd94d1563294489f48c8e9d1b17c5000315ccae0",
+ "lightmap": 1024,
+ "texelsPerMetre": 35.3,
+ "triangles": 17642,
+ "partTriangles": {
+  "shell": 1334,
+  "props": 16116,
+  "glow": 192
+ },
+ "floor": 5,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_-6",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_North_0",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_North_6",
+   "look": "frosted"
+  }
+ ],
+ "furniture": [],
+ "lamps": 6,
+ "blackboard": null,
+ "kind": null,
+ "backBoard": null,
+ "plaque": null,
+ "banner": null,
+ "motto": null,
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_H6_w",
+  "Socket_H6_x",
+  "Socket_H6_s1",
+  "Socket_H6_s2",
+  "Socket_H6_s3"
+ ],
+ "size": {
+  "x": 22.0,
+  "y": 3.5,
+  "z": 3.0
+ },
+ "samples": 4096,
+ "bakeSeconds": 250.8,
+ "totalSeconds": 251.3
+}

@@ -1,14 +1,14 @@
 {
  "levelId": "Level_C4_School",
  "roomId": "Room_Q5",
- "hash": "5a126e131249b46c6333c865519c0678472bc9dd56f28d3038156bac0fa4d3d2",
+ "hash": "c736d8fa6e59ead3c6f3133f9f58c1e5a68c3fc5698f3f7bdecf9a36d0616667",
  "styleVersion": "school-compiled-1",
  "scriptVersion": "ad0e4bdbe6de6f5dfd6f2acfcd94d1563294489f48c8e9d1b17c5000315ccae0",
  "lightmap": 256,
- "texelsPerMetre": 19.2,
- "triangles": 7742,
+ "texelsPerMetre": 18.4,
+ "triangles": 7764,
  "partTriangles": {
-  "shell": 304,
+  "shell": 326,
   "props": 7246,
   "glow": 192
  },
@@ -31,7 +31,8 @@
  "furnitureFacingFallback": [],
  "openings": [
   "Socket_Q5_s",
-  "Socket_Q5_e"
+  "Socket_Q5_e",
+  "Socket_Q5_n"
  ],
  "size": {
   "x": 4.0,
@@ -39,6 +40,6 @@
   "z": 3.0
  },
  "samples": 4096,
- "bakeSeconds": 21.3,
- "totalSeconds": 22.2
+ "bakeSeconds": 25.1,
+ "totalSeconds": 26.2
 }
