@@ -48,6 +48,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
         }
 
+        [Exhaustive] // 30 s (2026-12-05)
         [UnityTest, Timeout(900000)]
         public IEnumerator ZoneB_LightOpensDoors_BoxTakesOver_LightGoesDown()
         {
