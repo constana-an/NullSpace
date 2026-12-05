@@ -45,6 +45,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
         _BakeShade ("Baked: occluded -> shadow target", Range(0, 1)) = 0
         _BakeLift ("Baked: open -> highlight", Range(0, 1)) = 0
         _BakeWarm ("Baked: warm bounce -> warm colour", Range(0, 1)) = 0
+        [NoScaleOffset] _PartDetailTex ("Part tonal detail (uv0)", 2D) = "white" {}
         [NoScaleOffset] _BakeTex ("Baked light (uv1)", 2D) = "white" {}
     }
 
@@ -88,6 +89,8 @@ Shader "NullSpace/SHD_Stylized_Flat"
             half _BakeWarm;
         CBUFFER_END
 
+        TEXTURE2D(_PartDetailTex);
+        SAMPLER(sampler_PartDetailTex);
         TEXTURE2D(_BakeTex);
         SAMPLER(sampler_BakeTex);
 
@@ -129,6 +132,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _LIGHT_LAYERS
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _PART_DETAIL
             #pragma shader_feature_local _BAKED_LIGHTMAP
             #pragma shader_feature_local _DISTANCE_HAZE
 
@@ -138,6 +142,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv0 : TEXCOORD0;
                 float2 uv1 : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -149,6 +154,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 float3 normalWS : TEXCOORD1;
                 float3 normalOS : TEXCOORD2;
                 float2 bakeUV : TEXCOORD3;
+                float2 partUV : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -163,6 +169,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.normalOS = input.normalOS;
                 o.bakeUV = input.uv1;
+                o.partUV = input.uv0;
                 return o;
             }
 
@@ -322,6 +329,11 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 float noise = ValueNoise(positionWS * _TintScale) * 2.0 - 1.0;
                 color *= 1.0 + noise * _TintStrength;
 
+                #if defined(_PART_DETAIL)
+                // Restrained texture only modulates value; preserve the chapter's palette bands and lens hues.
+                half grain = Luminance(SAMPLE_TEXTURE2D(_PartDetailTex, sampler_PartDetailTex, input.partUV).rgb);
+                color *= lerp(0.77h, 1.06h, saturate(grain));
+                #endif
                 color = lerp(color, baseColor, _EmissionStrength);
                 #if defined(_DISTANCE_HAZE)
                 {

@@ -23,6 +23,9 @@ namespace NullSpace.Tests.EditMode
                 Assert.That(File.Exists(json), $"{e.model}: no level {e.levelId}");
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(json));
                 Assert.That(level.rooms.Any(r => r.roomId == e.roomId), $"{e.levelId}: no room {e.roomId} for {e.model}");
+                if (!string.IsNullOrEmpty(e.objectId))
+                    Assert.That(level.objects.Any(o => o.id == e.objectId && o.roomId == e.roomId),
+                        $"{e.levelId}/{e.roomId}: no movable object {e.objectId} for {e.model}");
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(e.model));
                 Assert.That(model, Is.Not.Null, $"missing {ArtParts.ModelPath(e.model)}");
                 Assert.That(model.GetComponentsInChildren<Collider>(true), Is.Empty, $"{e.model} has a collider");
@@ -54,9 +57,10 @@ namespace NullSpace.Tests.EditMode
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(e.model));
                 foreach (Material m in model.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m != null).Distinct())
                 {
-                    Assert.That(maps.ContainsKey(m.name), $"{e.model}: slot {m.name} has no recipe in {e.recipes}");
-                    if (maps[m.name] != null)
-                        Assert.That(AssetDatabase.LoadAssetAtPath<Texture2D>(maps[m.name]), Is.Not.Null, $"{e.model}: base map {maps[m.name]} missing");
+                    string slot = e.RecipeSlot(m.name);
+                    Assert.That(maps.ContainsKey(slot), $"{e.model}: slot {m.name} → {slot} has no recipe in {e.recipes}");
+                    if (maps[slot] != null)
+                        Assert.That(AssetDatabase.LoadAssetAtPath<Texture2D>(maps[slot]), Is.Not.Null, $"{e.model}: base map {maps[slot]} missing");
                 }
             }
         }

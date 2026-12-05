@@ -1,20 +1,20 @@
 {
  "level": "Level_C1M_02_ShedHall",
  "room": "Room_HALL",
- "hash": "2fea60edf8698e57e6e84adfdfaa8ecb",
+ "hash": "f6e309fc90b4c30e32a8f520dfd9717a",
  "version": "art-bake-3",
  "lightmap": 2048,
  "samples": 512,
  "texelsPerMetre": 21.21,
  "mean": [
-  0.00846880953758955,
-  0.0036448382306843996,
-  0.0038124658167362213
+  0.00870063528418541,
+  0.003757229307666421,
+  0.003873225301504135
  ],
  "coverage": 0.775477409362793,
- "bakeSeconds": 345.3,
- "denoiseSeconds": 4.0,
- "totalSeconds": 368.4,
+ "bakeSeconds": 303.3,
+ "denoiseSeconds": 2.2,
+ "totalSeconds": 319.3,
  "targetTriangles": 12478,
  "occluderTriangles": 23272
 }

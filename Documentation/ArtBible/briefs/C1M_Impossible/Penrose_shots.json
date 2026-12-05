@@ -14,7 +14,7 @@
       },
       "yaw": -90,
       "pitch": 8,
-      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S3_Stairs.jpg"
     },
     {
       "name": "penrose_02_loop_film",
@@ -27,7 +27,7 @@
       },
       "yaw": 90,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E5_ThroughDoor.jpg"
     },
     {
       "name": "penrose_03_top_down",
@@ -40,7 +40,7 @@
       },
       "yaw": 90,
       "pitch": -12,
-      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S3_StairSide.jpg"
     },
     {
       "name": "penrose_04_top_exit",
@@ -53,7 +53,7 @@
       },
       "yaw": 27,
       "pitch": 2,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/D3_FramedThreshold.jpg"
     }
   ]
 }

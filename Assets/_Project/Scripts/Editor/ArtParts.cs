@@ -99,6 +99,17 @@ namespace NullSpace.EditorTools
             /// Blender handoff's <c>materialRecipes</c>): slots named there get URP Lit with the tiling base map
             /// (path relative to that file) times the recipe colour, in styles without their own part materials.</summary>
             public string recipes;
+            /// <summary>Optional recipe palettes for Art_v2: keep its shader and add low-contrast material detail.</summary>
+            public bool artDetail;
+            /// <summary>Remap FBX slots to a smaller shared Art_v2 palette, without editing the shared source model.</summary>
+            public List<SlotRemap> slotRemap = new List<SlotRemap>();
+
+            public string RecipeSlot(string importedSlot) =>
+                artDetail ? slotRemap.FirstOrDefault(r => r.from == importedSlot)?.to ?? importedSlot : importedSlot;
+            /// <summary>Swap the visual mesh of this generated movable, keeping its original renderer and physics.</summary>
+            public string objectId;
+            /// <summary>Optional room-local architectural spots; built before Art_v2 light baking.</summary>
+            public List<PartLight> lights = new List<PartLight>();
         }
 
         /// <summary>One slot of a pack's <c>materialRecipes</c> (parsed by hand: it is a JSON object keyed by slot).</summary>
@@ -109,6 +120,15 @@ namespace NullSpace.EditorTools
         /// node's first child (a presenter that reads its idle colour from the first renderer under the node, e.g. a
         /// bucket's <c>_Mark</c>, then reads the part's).</summary>
         [Serializable] public sealed class Attach { public string mesh; public string to; public bool first; }
+
+        [Serializable] public sealed class SlotRemap { public string from; public string to; }
+
+        [Serializable] public sealed class PartLight
+        {
+            public Vector3 position, euler;
+            public string hex;
+            public float intensity, range, angle;
+        }
 
         [Serializable] public sealed class PlateLight { public string mesh; public string plateId; }
 
@@ -129,6 +149,34 @@ namespace NullSpace.EditorTools
         }
 
         public static string ModelPath(string model) => $"{ModuleImportPostprocessor.PartsFolder}{model}.fbx";
+
+        public static void ApplyLights(LevelBuildContext ctx)
+        {
+            var entries = Load().parts.Where(e => e.levelId == ctx.Level.levelId && e.lights.Count > 0);
+            foreach (Entry e in entries)
+            {
+                if (!ctx.Rooms.TryGetValue(e.roomId, out Transform room))
+                    throw new InvalidDataException($"[ArtParts] no room '{e.roomId}' for lights of {e.model}");
+                for (int i = 0; i < e.lights.Count; i++)
+                {
+                    PartLight spec = e.lights[i];
+                    if (!ColorUtility.TryParseHtmlString(spec.hex, out Color color) || spec.range <= 0 ||
+                        spec.intensity <= 0 || spec.angle < 1 || spec.angle >= 179)
+                        throw new InvalidDataException($"[ArtParts] invalid spot {i + 1} of {e.model}");
+                    var go = new GameObject($"{e.name}_Spot_{i + 1}");
+                    go.transform.SetParent(room, false);
+                    go.transform.SetLocalPositionAndRotation(spec.position, Quaternion.Euler(spec.euler));
+                    Light light = go.AddComponent<Light>();
+                    light.type = LightType.Spot;
+                    light.color = color;
+                    light.intensity = spec.intensity;
+                    light.range = spec.range;
+                    light.spotAngle = spec.angle;
+                    light.innerSpotAngle = spec.angle * .6f;
+                    light.shadows = LightShadows.None;
+                }
+            }
+        }
 
         /// <summary>Places this level's parts. Returns a log line, or null when the level has none.</summary>
         public static string Apply(ILevelStyle style, LevelBuildContext ctx)
@@ -151,6 +199,12 @@ namespace NullSpace.EditorTools
                     throw new InvalidDataException($"[ArtParts] {e.levelId}: no room '{e.roomId}' for part {e.model}");
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath(e.model));
                 if (model == null) throw new FileNotFoundException($"[ArtParts] {e.levelId}/{e.roomId}: model missing", ModelPath(e.model));
+                if (!string.IsNullOrEmpty(e.objectId))
+                {
+                    SwapObjectLook(style, ctx, e, model);
+                    placed.Add($"{e.roomId}/{e.objectId} (renderer retained)");
+                    continue;
+                }
                 Transform geometry = room.Find(GreyboxRoomBuilder.GeometryName) ?? room;
                 if (!string.IsNullOrEmpty(e.parent))
                     geometry = FindUnder(room, e.parent)
@@ -161,8 +215,10 @@ namespace NullSpace.EditorTools
                 {
                     bool prefix = n.EndsWith("*", StringComparison.Ordinal);
                     string stem = prefix ? n.Substring(0, n.Length - 1) : n;
-                    Renderer[] found = room.GetComponentsInChildren<Renderer>(true)
-                        .Where(r => prefix ? r.name.StartsWith(stem, StringComparison.Ordinal) : r.name == n).ToArray();
+                    Renderer[] found = !prefix && n.Contains("/")
+                        ? room.Find(n)?.GetComponents<Renderer>() ?? Array.Empty<Renderer>()
+                        : room.GetComponentsInChildren<Renderer>(true)
+                              .Where(r => prefix ? r.name.StartsWith(stem, StringComparison.Ordinal) : r.name == n).ToArray();
                     if (found.Length == 0) throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.roomId}: no renderer '{n}' to hide for {e.model}");
                     foreach (Renderer r in found) { r.enabled = false; hidden++; }
                 }
@@ -236,6 +292,24 @@ namespace NullSpace.EditorTools
             return $"[ArtParts] {ctx.Level.levelId}: {string.Join(", ", placed)}";
         }
 
+        static void SwapObjectLook(ILevelStyle style, LevelBuildContext ctx, Entry e, GameObject model)
+        {
+            var (layout, go) = ctx.Objects.SingleOrDefault(o => o.layout.id == e.objectId && o.layout.roomId == e.roomId);
+            var source = model.GetComponentsInChildren<MeshFilter>(true);
+            if (go == null || source.Length != 1 || source[0].sharedMesh == null ||
+                !source[0].TryGetComponent(out MeshRenderer imported) ||
+                !go.TryGetComponent(out MeshFilter mesh) || !go.TryGetComponent(out MeshRenderer renderer) ||
+                model.GetComponentsInChildren<Collider>(true).Length != 0)
+                throw new InvalidDataException($"[ArtParts] {e.levelId}/{e.roomId}/{e.objectId}: expected a movable and one visual source mesh");
+            Bounds b = source[0].sharedMesh.bounds;
+            Vector3 extent = Vector3.one * layout.size;
+            if (b.center.sqrMagnitude > .000001f || (b.size - extent).sqrMagnitude > .0003f ||
+                b.size.x > extent.x + .001f || b.size.y > extent.y + .001f || b.size.z > extent.z + .001f)
+                throw new InvalidDataException($"[ArtParts] {e.model}: bounds {b} do not match the {layout.size}m movable");
+            mesh.sharedMesh = source[0].sharedMesh;
+            renderer.sharedMaterials = imported.sharedMaterials.Select(m => MaterialFor(style, e, m)).ToArray();
+        }
+
         static Transform FindUnder(Transform root, string name) =>
             root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
 
@@ -292,7 +366,21 @@ namespace NullSpace.EditorTools
 
             ComicLevelStyle comic = style is ComicCompiledStyle cc ? cc.Inner : style as ComicLevelStyle;
             if (comic != null) return ComicMaterial(comic, slot, color, emissive || e.unlit, styleInk: over == null || string.IsNullOrEmpty(over.hex));
-            if (style is ArtLevelStyle art) return art.PartMaterial(Strip(slot), color, emissive || e.unlit);
+            if (style is ArtLevelStyle art)
+            {
+                if (e.artDetail)
+                {
+                    string palette = e.RecipeSlot(slot);
+                    var recipes = Recipes(e.recipes);
+                    if (!recipes.TryGetValue(palette, out Recipe detail))
+                        throw new InvalidDataException($"[ArtParts] {e.model}: no Art_v2 recipe for {palette} ({slot})");
+                    if (over == null && !ColorUtility.TryParseHtmlString(detail.baseColorSRGB, out color))
+                        throw new InvalidDataException($"[ArtParts] {e.model}: invalid Art_v2 recipe color for {palette}");
+                    return art.PartMaterial("Detail_" + Strip(palette), color, emissive || e.unlit || detail.emissionMultiplier > .5f,
+                        RecipeMap(e.recipes, palette, detail));
+                }
+                return art.PartMaterial(Strip(slot), color, emissive || e.unlit);
+            }
             if (!string.IsNullOrEmpty(e.recipes) && Recipes(e.recipes).TryGetValue(slot, out Recipe recipe) && over == null)
                 return RecipeMaterial(e.recipes, slot, recipe);
             return LitMaterial(slot, color, emissive);
@@ -332,7 +420,7 @@ namespace NullSpace.EditorTools
         /// <summary>Slot -> base map path (asset path, null when the recipe has none) of a pack's recipes (tests).</summary>
         public static Dictionary<string, string> RecipeBaseMaps(string path) =>
             Recipes(path).ToDictionary(kv => kv.Key, kv => string.IsNullOrEmpty(kv.Value.baseMap) ? null
-                : Path.Combine(Path.GetDirectoryName(path), kv.Value.baseMap).Replace('\\', '/'));
+                : RecipeAssetPath(path, kv.Value.baseMap));
 
         /// <summary>Reads <c>{"materialRecipes": {"M_X": {...}, ...}}</c>.</summary>
         static Dictionary<string, Recipe> Recipes(string path)
@@ -366,13 +454,7 @@ namespace NullSpace.EditorTools
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"MAT_Part_{pack}_{Strip(slot)}", shader);
             if (emissive) color = Color.Lerp(color, Color.white, Mathf.Clamp01((r.emissionMultiplier - 1f) * 0.25f));
             mat.SetColor("_BaseColor", color);
-            Texture2D map = null;
-            if (!string.IsNullOrEmpty(r.baseMap))
-            {
-                string texPath = Path.Combine(Path.GetDirectoryName(recipesPath), r.baseMap).Replace('\\', '/');
-                map = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath)
-                      ?? throw new FileNotFoundException($"[ArtParts] {recipesPath}: base map for {slot} missing", texPath);
-            }
+            Texture2D map = RecipeMap(recipesPath, slot, r);
             mat.SetTexture("_BaseMap", map);
             if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", map);
             if (!emissive)
@@ -382,6 +464,23 @@ namespace NullSpace.EditorTools
             }
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        static Texture2D RecipeMap(string path, string slot, Recipe recipe)
+        {
+            if (string.IsNullOrEmpty(recipe.baseMap)) return null;
+            string texPath = RecipeAssetPath(path, recipe.baseMap);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(texPath)
+                ?? throw new FileNotFoundException($"[ArtParts] {path}: base map for {slot} missing", texPath);
+        }
+
+        static string RecipeAssetPath(string recipes, string relativeMap)
+        {
+            string file = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(recipes), relativeMap));
+            string root = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar;
+            if (!file.StartsWith(root, StringComparison.Ordinal))
+                throw new InvalidDataException($"[ArtParts] {recipes}: recipe texture leaves the project");
+            return file.Substring(root.Length).Replace('\\', '/');
         }
 
         static string Strip(string slot) => slot.StartsWith("M_", StringComparison.Ordinal) ? slot.Substring(2) : slot;

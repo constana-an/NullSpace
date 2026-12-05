@@ -14,7 +14,7 @@
       },
       "yaw": 0,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
     },
     {
       "name": "wayback_02_K_approach",
@@ -27,7 +27,7 @@
       },
       "yaw": 0,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
     },
     {
       "name": "wayback_03_K_reveal",
@@ -40,7 +40,7 @@
       },
       "yaw": 0,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
     },
     {
       "name": "wayback_04_C_reverse",
@@ -53,7 +53,7 @@
       },
       "yaw": 201,
       "pitch": -8,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
     },
     {
       "name": "wayback_05_K_reverse",
@@ -66,7 +66,7 @@
       },
       "yaw": 201,
       "pitch": -8,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
     }
   ]
 }

@@ -201,6 +201,7 @@ namespace NullSpace.EditorTools
             ArtDoorDiagram.HideReplaced(ctx);
 
             // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
+            ArtParts.ApplyLights(ctx);
             ArtBake.Apply(ctx, s, m_Mats);
 
             // Polish 2026-11-19: picture boards that replace a door's labels (Data/Styles/DoorDiagrams.json); not a bake input.
@@ -869,8 +870,20 @@ namespace NullSpace.EditorTools
         /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
         /// <summary>A hand-made part's slot (ArtParts.cs) in this style's flat look: the authored colour, the level's
         /// shading settings; emissive slots stay flat (lenses, lamps).</summary>
-        internal Material PartMaterial(string slot, Color color, bool emissive) =>
-            Flat($"Part_{slot}_{ColorUtility.ToHtmlStringRGB(color)}", color, m_Settings, emission: emissive ? 1f : 0f);
+        internal Material PartMaterial(string slot, Color color, bool emissive, Texture2D detail = null)
+        {
+            // Detail is opt-in; all existing Art_v2 materials retain the original shader variant.
+            string suffix = detail != null ? "_" + detail.name : "";
+            Material mat = Flat($"Part_{slot}_{ColorUtility.ToHtmlStringRGB(color)}{suffix}", color, m_Settings,
+                emission: emissive ? 1f : 0f);
+            if (detail != null)
+            {
+                mat.SetTexture("_PartDetailTex", detail);
+                mat.EnableKeyword("_PART_DETAIL");
+                EditorUtility.SetDirty(mat);
+            }
+            return mat;
+        }
 
         static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f,
             float shade = -1f, float ambient = -1f, bool warm = true, float ambientUp = -1f, float warmMid = -1f, float warmHigh = -1f, float warmShade = 0f)

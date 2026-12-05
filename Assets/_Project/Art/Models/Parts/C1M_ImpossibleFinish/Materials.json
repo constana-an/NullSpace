@@ -1,0 +1,124 @@
+{
+  "source": "Tools/Blender/ch1_redo/C1M_ImpossibleFinish/build_finish.py",
+  "materialRecipes": {
+    "M_SH_CourtCast": {
+      "baseColorSRGB": "#A6B5B4",
+      "metallic": 0,
+      "smoothness": 0.21,
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_CourtPaving": {
+      "baseColorSRGB": "#879D9E",
+      "metallic": 0,
+      "smoothness": 0.17,
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Terrazzo_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_CourtPavingLight": {
+      "baseColorSRGB": "#95A8A7",
+      "metallic": 0,
+      "smoothness": 0.14,
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Terrazzo_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_Graphite": {
+      "baseColorSRGB": "#404A59",
+      "metallic": 0,
+      "smoothness": 0.18,
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallAshlar": {
+      "baseColorSRGB": "#D2BE9F",
+      "metallic": 0,
+      "smoothness": 0.22,
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_HallSlat": {
+      "baseColorSRGB": "#A17E5F",
+      "metallic": 0,
+      "smoothness": 0.35,
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Timber_Base.png",
+      "emissionMultiplier": 0
+    },
+    "M_SH_MilkGlass": {
+      "baseColorSRGB": "#FFE8BE",
+      "metallic": 0,
+      "smoothness": 0.71,
+      "baseMap": null,
+      "emissionMultiplier": 2.4
+    },
+    "M_C1M_StairCast": {
+      "baseColorSRGB": "#99877B",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_StairTread": {
+      "baseColorSRGB": "#C9AF91",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Terrazzo_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_StairDark": {
+      "baseColorSRGB": "#3F495F",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_StairBrass": {
+      "baseColorSRGB": "#A47D55",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_StairIvory": {
+      "baseColorSRGB": "#E8D1AF",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_CrateGraphite": {
+      "baseColorSRGB": "#303A4C",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_CrateIvoryMineral": {
+      "baseColorSRGB": "#D0B49B",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_CrateStrap": {
+      "baseColorSRGB": "#514F59",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Timber_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_CrateGuard": {
+      "baseColorSRGB": "#667481",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    },
+    "M_C1M_CrateEmboss": {
+      "baseColorSRGB": "#967957",
+      "baseMap": "../EachInsideTheOther/Textures/T_SH_Mineral_Base.png",
+      "metallic": 0,
+      "smoothness": 0.3,
+      "emissionMultiplier": 0
+    }
+  }
+}

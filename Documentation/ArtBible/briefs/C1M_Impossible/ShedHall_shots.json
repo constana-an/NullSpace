@@ -14,7 +14,7 @@
       },
       "yaw": 0,
       "pitch": 6,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S1_DaylightForecourt.jpg"
     },
     {
       "name": "shed_02_hall_entry",
@@ -27,7 +27,7 @@
       },
       "yaw": 0,
       "pitch": 13,
-      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W1_Clerestory.jpg"
     },
     {
       "name": "shed_03_pillar_film",
@@ -40,7 +40,7 @@
       },
       "yaw": 90,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S4_Film.jpg"
     },
     {
       "name": "shed_04_garden_exit",
@@ -53,7 +53,7 @@
       },
       "yaw": 63,
       "pitch": -6,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/DayExitMat.jpg"
     }
   ]
 }

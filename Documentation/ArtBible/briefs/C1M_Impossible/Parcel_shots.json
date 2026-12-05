@@ -14,7 +14,7 @@
       },
       "yaw": 180,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E5_ThroughDoor.jpg"
     },
     {
       "name": "parcel_02_observation",
@@ -27,7 +27,7 @@
       },
       "yaw": 170,
       "pitch": 10,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/D2_GlassPlane.jpg"
     },
     {
       "name": "parcel_03_store_glass",
@@ -40,7 +40,7 @@
       },
       "yaw": -70,
       "pitch": -1,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W3_ObjectPlinth.jpg"
     }
   ]
 }

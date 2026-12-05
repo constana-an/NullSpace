@@ -14,7 +14,7 @@
       },
       "yaw": 0,
       "pitch": 6,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S1_DaylightForecourt.jpg"
     },
     {
       "level": "Level_C1M_02_ShedHall",
@@ -28,7 +28,7 @@
       },
       "yaw": 0,
       "pitch": 13,
-      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W1_Clerestory.jpg"
     },
     {
       "level": "Level_C1M_02_ShedHall",
@@ -42,7 +42,7 @@
       },
       "yaw": 90,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S4_Film.jpg"
     },
     {
       "level": "Level_C1M_02_ShedHall",
@@ -56,7 +56,7 @@
       },
       "yaw": 63,
       "pitch": -6,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/DayExitMat.jpg"
     },
     {
       "level": "Level_C1M_09_Penrose",
@@ -70,7 +70,7 @@
       },
       "yaw": -90,
       "pitch": 8,
-      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S3_Stairs.jpg"
     },
     {
       "level": "Level_C1M_09_Penrose",
@@ -84,7 +84,7 @@
       },
       "yaw": 90,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E5_ThroughDoor.jpg"
     },
     {
       "level": "Level_C1M_09_Penrose",
@@ -98,7 +98,7 @@
       },
       "yaw": 90,
       "pitch": -12,
-      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S3_StairSide.jpg"
     },
     {
       "level": "Level_C1M_09_Penrose",
@@ -112,7 +112,7 @@
       },
       "yaw": 27,
       "pitch": 2,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/D3_FramedThreshold.jpg"
     },
     {
       "level": "Level_C1M_07_WayBack",
@@ -126,7 +126,7 @@
       },
       "yaw": 0,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
     },
     {
       "level": "Level_C1M_07_WayBack",
@@ -140,7 +140,7 @@
       },
       "yaw": 0,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
     },
     {
       "level": "Level_C1M_07_WayBack",
@@ -154,7 +154,7 @@
       },
       "yaw": 0,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
     },
     {
       "level": "Level_C1M_07_WayBack",
@@ -168,7 +168,7 @@
       },
       "yaw": 201,
       "pitch": -8,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
     },
     {
       "level": "Level_C1M_07_WayBack",
@@ -182,7 +182,7 @@
       },
       "yaw": 201,
       "pitch": -8,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
     },
     {
       "level": "Level_C1M_C2_ThreeCorners",
@@ -196,7 +196,7 @@
       },
       "yaw": 90,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W2_LongHall.jpg"
     },
     {
       "level": "Level_C1M_C2_ThreeCorners",
@@ -210,7 +210,7 @@
       },
       "yaw": 174,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_TowerLandmark.jpg"
     },
     {
       "level": "Level_C1M_C2_ThreeCorners",
@@ -224,7 +224,7 @@
       },
       "yaw": 180,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S4_Film.jpg"
     },
     {
       "level": "Level_C1M_C2_ThreeCorners",
@@ -238,7 +238,7 @@
       },
       "yaw": 90,
       "pitch": 3,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
     },
     {
       "level": "Level_C1M_05_Parcel",
@@ -252,7 +252,7 @@
       },
       "yaw": 180,
       "pitch": 0,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E5_ThroughDoor.jpg"
     },
     {
       "level": "Level_C1M_05_Parcel",
@@ -266,7 +266,7 @@
       },
       "yaw": 170,
       "pitch": 10,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/D2_GlassPlane.jpg"
     },
     {
       "level": "Level_C1M_05_Parcel",
@@ -280,7 +280,7 @@
       },
       "yaw": -70,
       "pitch": -1,
-      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W3_ObjectPlinth.jpg"
     }
   ]
 }
