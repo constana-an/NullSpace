@@ -15,7 +15,7 @@ namespace NullSpace.Rendering
     /// <item>Sky (<c>SHD_SnowInn_Sky</c>: <c>_SnowInnSkyTint / _SnowInnSkyAdd</c>), ambient, fog colour and the moon
     /// light (ArtParts and gameplay objects are lit by these).</item>
     /// </list>
-    /// Dusk is the level as built (identity); levels without acts stay dusk. Everything is restored on disable, so the
+    /// Dusk keeps the scene lighting as built; levels without acts stay dusk. Everything is restored on disable, so the
     /// menu backdrop and other levels never inherit a night.
     /// </summary>
     [DefaultExecutionOrder(70)]
@@ -27,20 +27,22 @@ namespace NullSpace.Rendering
         static readonly int NeutralId = Shader.PropertyToID("_SnowInnActNeutral");
         static readonly int WarmId = Shader.PropertyToID("_SnowInnActWarm");
         static readonly int LiftId = Shader.PropertyToID("_SnowInnActLift");
+        static readonly int SnowTintId = Shader.PropertyToID("_SnowInnActSnowTint");
         static readonly int SkyTintId = Shader.PropertyToID("_SnowInnSkyTint");
         static readonly int SkyAddId = Shader.PropertyToID("_SnowInnSkyAdd");
 
         /// <summary>One act's grade. Gains multiply (1 = as built); lift / sky add are linear additions.</summary>
         public readonly struct Look
         {
-            public readonly Color CoolGain, NeutralGain, WarmGain, Lift, SkyGain, SkyAdd, AmbientGain, Fog, MoonColour;
+            public readonly Color CoolGain, NeutralGain, WarmGain, Lift, SkyGain, SkyAdd, AmbientGain, Fog, MoonColour, SnowTint;
             public readonly float MoonGain;
 
             public Look(Color cool, Color neutral, Color warm, Color lift, Color skyGain, Color skyAdd, Color ambient, Color fog,
-                        Color moon, float moonGain)
+                        Color moon, float moonGain, Color snowTint)
             {
                 CoolGain = cool; NeutralGain = neutral; WarmGain = warm; Lift = lift; SkyGain = skyGain; SkyAdd = skyAdd; AmbientGain = ambient;
                 Fog = fog; MoonColour = moon; MoonGain = moonGain;
+                SnowTint = snowTint;
             }
         }
 
@@ -50,22 +52,22 @@ namespace NullSpace.Rendering
         /// <summary>The act grades (Documentation/ArtBible/Chapter6_SnowInn_Direction.md §3): night = cold and dark - the
         /// neutral room fill drops to a fifth and goes blue, the moon patch goes a dim moonlight grey-blue (about a third), the warm lamp pools and the
         /// self-lit lamps, shoji and lanterns (emission, untouched) dominate;
-        /// dawn = pale cool-pink, soft (lamps pale out, shadows lift).</summary>
+        /// dawn = pale cool snow and softer shadows (lamps pale out).</summary>
         public static Look For(string act)
         {
             switch (act)
             {
                 case Night:
                     return new Look(cool: G(0.40f, 0.36f, 0.20f), neutral: G(0.22f, 0.26f, 0.44f), warm: G(0.90f, 0.82f, 0.74f), lift: G(0.002f, 0.003f, 0.008f),
-                        skyGain: G(0.16f, 0.17f, 0.34f), skyAdd: Color.black, ambient: G(0.30f, 0.34f, 0.58f),
-                        fog: Hex("#1C2036"), moon: Hex("#8C9CE4"), moonGain: 0.55f);
+                        skyGain: G(0.16f, 0.17f, 0.34f), skyAdd: Color.black, ambient: G(0.38f, 0.50f, 0.65f),
+                        fog: Hex("#25303D"), moon: Hex("#A5BACF"), moonGain: 0.55f, snowTint: G(0.82f, 1.025f, 1.27f));
                 case Dawn:
                     return new Look(cool: G(1.30f, 1.10f, 1.26f), neutral: G(1.12f, 1.04f, 1.14f), warm: G(0.62f, 0.58f, 0.64f), lift: G(0.060f, 0.050f, 0.068f),
-                        skyGain: G(1.10f, 1.00f, 1.12f), skyAdd: G(0.05f, 0.042f, 0.06f), ambient: G(1.25f, 1.12f, 1.30f),
-                        fog: Hex("#9A8AA6"), moon: Hex("#F0DCEC"), moonGain: 0.85f);
+                        skyGain: G(1.10f, 1.00f, 1.12f), skyAdd: G(0.05f, 0.042f, 0.06f), ambient: G(1.14f, 1.27f, 1.41f),
+                        fog: Hex("#B9C6D2"), moon: Hex("#EDF4FF"), moonGain: 0.85f, snowTint: G(0.97f, 1.004f, 1.045f));
                 default:
                     return new Look(Color.white, Color.white, Color.white, Color.black, Color.white, Color.black, Color.white,
-                        Color.clear, Color.clear, 1f);
+                        Color.clear, Color.clear, 1f, G(1.09f, 0.985f, 0.91f));
             }
         }
 
@@ -136,6 +138,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalVector(NeutralId, (Vector4)(look.NeutralGain - Color.white));
             Shader.SetGlobalVector(WarmId, (Vector4)(look.WarmGain - Color.white));
             Shader.SetGlobalVector(LiftId, (Vector4)look.Lift);
+            Shader.SetGlobalVector(SnowTintId, (Vector4)look.SnowTint);
             Shader.SetGlobalVector(SkyTintId, (Vector4)(look.SkyGain - Color.white));
             Shader.SetGlobalVector(SkyAddId, (Vector4)look.SkyAdd);
             if (m_Captured)
@@ -161,6 +164,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalVector(NeutralId, Vector4.zero);
             Shader.SetGlobalVector(WarmId, Vector4.zero);
             Shader.SetGlobalVector(LiftId, Vector4.zero);
+            Shader.SetGlobalVector(SnowTintId, Vector4.zero);
             Shader.SetGlobalVector(SkyTintId, Vector4.zero);
             Shader.SetGlobalVector(SkyAddId, Vector4.zero);
             if (!m_Captured) return;

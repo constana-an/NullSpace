@@ -50,6 +50,7 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
         half4 _SnowInnActNeutral;
         half4 _SnowInnActWarm;
         half4 _SnowInnActLift;
+        half4 _SnowInnActSnowTint;
 
         // (r - b) / luminance of the baked light: the moon / clerestory beam sits near -2, the dim room fill and its tatami
         // bounce at 0.2-0.45, lamps and lamp pools 0.7-1.1; the bands are kept wide apart so bake noise never flips a texel
@@ -167,11 +168,17 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                 float lod = min(CALCULATE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv), 2.0);
                 half3 light = SAMPLE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv, lod).rgb;
                 half3 albedo = input.albedo.rgb * Detail(input.positionM, input.normalOS, input.cls);
-                light *= SnowInnActGain(SnowInnWarmth(light));
+                half warmth = SnowInnWarmth(light);
+                light *= SnowInnActGain(warmth);
                 half3 emit = input.albedo.rgb * input.albedo.a * _EmitScale;
                 // cool glass dims with the moon band (by its luminance, so the glass keeps its own blue)
                 emit *= lerp(1 + dot(_SnowInnActCool.rgb, half3(0.2126, 0.7152, 0.0722)), 1, smoothstep(-0.6, -0.1, SnowInnWarmth(input.albedo.rgb)));
-                half3 c = albedo * (light * _Exposure * _Tint.rgb + _SnowInnActLift.rgb) + emit;
+                half3 c = albedo * (light * _Exposure * _Tint.rgb + _SnowInnActLift.rgb);
+                // Recolour baked snow's diffuse light at the same luminance, fading out in warm lamp pools.
+                if ((int)round(input.cls) == 4)
+                    c = lerp(c, Luminance(c) * _SnowInnActSnowTint.rgb,
+                             _SnowInnActSnowTint.a * (1 - smoothstep(0.50, 0.76, warmth)));
+                c += emit;
                 c = MixFog(c, input.fog);
                 return half4(c, 1);
             }
