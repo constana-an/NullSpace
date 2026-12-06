@@ -415,6 +415,9 @@ namespace NullSpace.UI
                 }
             }
 
+            // choosing a CONNECT / FOLD target: the middle block is the TARGETS list, which stays whole like the current room
+            if (connect != null && connect.Mode == ConnectMode.SelectTarget || m_Fold != null && m_Fold.Mode == FoldMode.SelectTarget)
+                middleStart = m_Rows.Count;
             int tailStart = m_Rows.Count; // CapRows: LINKS / FOLDS stay whole before the middle gets rows
             bool InZone(string socketId) => g.ZoneOf(socketId) == zone;
             var links = g.Connections.Where(c => g.Socket(c.SourceSocketId).Kind != SocketKind.Fold && g.Socket(c.SourceSocketId).Kind != SocketKind.Cut
