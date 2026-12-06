@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_LANE",
-  "hash": "24e5fccbed3242085e6fa57e5af46719f0274299ba8c1c5085d8f347bf202ac0",
+  "hash": "6dc0a869fa3469da19af806ed32c08f4e6b9743bda80ad13b727261aed2b7b20",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 21.4,
-  "triangles": 13296,
+  "texelsPerMetre": 21.2,
+  "triangles": 13336,
   "rotatable": false,
   "furniture": [],
   "dressingKind": "ice_gallery",
@@ -40,6 +40,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 22.9,
-  "totalSeconds": 29.2
+  "bakeSeconds": 21.1,
+  "totalSeconds": 29.9
 }

@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BVEST",
-  "hash": "c6480180107299780c5e58068e9245ea11e48743a7e58b6e7cd5d55576c194a3",
+  "hash": "e3eaf14d47162b86397ffe58b36e405c62fb173ce4bfb090821f21400edb1015",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 512,
-  "texelsPerMetre": 15.0,
-  "triangles": 6206,
+  "texelsPerMetre": 14.5,
+  "triangles": 6246,
   "rotatable": false,
   "furniture": [],
   "dressingKind": "ice_gallery",
@@ -24,6 +24,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 4.3,
-  "totalSeconds": 20.5
+  "bakeSeconds": 2.5,
+  "totalSeconds": 13.9
 }

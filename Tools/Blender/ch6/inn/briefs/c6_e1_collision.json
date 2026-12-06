@@ -1,0 +1,68 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "status": "proposal_only_not_installed",
+  "coordinates": "Unity 房间局部坐标，地板顶面中心，x 东，z 北，米",
+  "notes": "只提议可接触的石灯，盒尺寸为含旋转余量的简化包围盒。未装入关卡。冰道、雪墙、红门、孤门和 #73 仍用原碰撞。",
+  "rooms": {
+    "Room_COURT": [
+      {
+        "id": "Dressing_E1_CourtNorth",
+        "type": "Block",
+        "center": {
+          "x": -7.1,
+          "y": 0.54,
+          "z": 7.6
+        },
+        "size": {
+          "x": 0.75,
+          "y": 1.08,
+          "z": 0.7
+        }
+      },
+      {
+        "id": "Dressing_E1_CourtNortheast",
+        "type": "Block",
+        "center": {
+          "x": 5.8,
+          "y": 0.54,
+          "z": 5.75
+        },
+        "size": {
+          "x": 0.75,
+          "y": 1.08,
+          "z": 0.7
+        }
+      },
+      {
+        "id": "Dressing_E1_CourtSoutheast",
+        "type": "Block",
+        "center": {
+          "x": 7.9,
+          "y": 0.54,
+          "z": -8.8
+        },
+        "size": {
+          "x": 0.75,
+          "y": 1.08,
+          "z": 0.7
+        }
+      }
+    ],
+    "Room_YARD": [
+      {
+        "id": "Dressing_E1_YardSoutheast",
+        "type": "Block",
+        "center": {
+          "x": 8.1,
+          "y": 0.54,
+          "z": -7.8
+        },
+        "size": {
+          "x": 0.75,
+          "y": 1.08,
+          "z": 0.7
+        }
+      }
+    ]
+  }
+}
