@@ -740,7 +740,8 @@
             },
             "yaw": -90
           }
-        ]
+        ],
+        "windowShoji": false
       },
       "Room_STORE": {
         "kind": "ice_gallery",
@@ -826,7 +827,8 @@
             },
             "yaw": -90
           }
-        ]
+        ],
+        "windowShoji": false
       },
       "Room_STOREIN": {
         "kind": "ice_gallery",
@@ -892,7 +894,8 @@
             },
             "yaw": -90
           }
-        ]
+        ],
+        "windowShoji": false
       },
       "Room_STOREK": {
         "kind": "ice_gallery",
@@ -948,7 +951,8 @@
             },
             "yaw": 180
           }
-        ]
+        ],
+        "windowShoji": false
       },
       "Room_BVEST": {
         "kind": "ice_gallery",
@@ -1101,6 +1105,10 @@
             "yaw": -90
           }
         ]
+      },
+      "Room_BYARD": {
+        "source": "C6-B1",
+        "lanternGeometry": false
       }
     }
   }

@@ -61,3 +61,25 @@ STOREF 4、STORE 4、STOREIN 1、STOREK 3、BVEST 1、BHUT 7；按实际包围�
 6. 碰撞盒合入 `DRESSING_BLOCKS` 时会改关卡 JSON；按 C6-03 的新哈希规则 `Dressing_*` 不进室内哈希，不会让已编译房间过期。
 
 没做完整支线试玩（只做了固定机位和碰撞指纹）。
+
+## 复审修改（lead 2026-12-05，在 c15eace4 之后）
+
+1. **BYARD 双石灯**（lead 授权的最小编译器改动）：`compile_inn_room.py` 加两个房间选项，读 `SnowInnDressing.json` 的房间段，缺省都是 true：
+   - `lanternGeometry`：false 时，`yard_lantern` 照常算灯光点位和雪堆，但石灯几何画进一个丢弃的 Buf，不进 relief。随机数取值顺序不变，雪堆位置和以前相同。`Room_BYARD` 段设 false（新增段，只有这个选项）。
+   - `windowShoji`：false 时，`window_dress` 不加窗边那块拉开的障子板（见第 2 条）。
+   - 两个选项都在房间段里，Python `ihash.dressing_for_room` 和 C# `SnowInnCompiledRoom.HashOf` 本来就对整个房间段做规范化哈希（布尔值两边都输出 `true` / `false`），哈希代码不用改。Unity 生成日志 `stale compiled` = 0，说明两边一致。
+   - 查过其他带 footprints 的房间：`Sandbox_SnowInn_Footprints_01/Room_Y` 的 ArtParts 只替换铃（`hide` 只有 `_Bell`），不重叠，保持缺省；`Room_E` 没有 footprints。`Level_C6_SnowInn/Room_SIDE` 有 ArtParts 灯身，但还没编译；以后编译它时要在它的房间段里设 `lanternGeometry: false`（这间不是我的房间，没加）。
+2. **窗边格子板**：这块板是编译器 `window_dress` 给每扇窗自动加的。STOREF / STORE / STOREIN / STOREK 四段设 `windowShoji: false`，去掉，不换别的件。dot 的 7 间都没有窗，不受影响；沙盒里有窗的 Room_G / P / R / H 保持缺省，外观不变。
+3. **重编范围**：改了 `compile_inn_room.py`，所有编译房间的脚本哈希都变了，所以全部重编：第 6 章 15 间（含 dot 的 7 间）+ 沙盒 21 间。两个外景用另一套脚本，仍然 FRESH。dot 的 7 间几何和光照输入没变，只是按新脚本哈希重烘。**合并提醒**：dot 之后如果在旧编译器上重编自己的房间，合并到这个分支以后会过期，需要在合并后的分支上重编一次。
+4. **还留着、请 lead 决定**：BFRONT / BYARD 外墙那排亮格窗（`yard_wall` 画的旅馆外立面障子窗）也是格子纸面。它们是庭院模式的固定外观，`Sandbox_SnowInn_Footprints_01` 里早就有，我没改。要去掉的话，可以照第 1 条的方式再加一个房间选项。
+5. **三联图**（只拍受影响的机位；前一栏是 c15eace4 的 final）：`Screenshots/art_shots/c6_b1/fix1/`
+   - `byard_2_lantern_west`：只剩 ArtParts 一盏灯；地面暖光圈和雪堆还在。
+   - `byard_1_entry_west`：两盏石灯都只剩一套。
+   - `storef_1_spawn_north`、`store_2_west_to_southeast`、`storein_2_west_to_east`：窗边格子板没了，窗框和窗台还在。
+6. **自检**：
+   - AssetQA_c6_b1.json：0 ERROR（重跑，陈设几何没变）。
+   - art_check：ok。
+   - 碰撞指纹：77 个场景、11,417 条，与 c15eace4 逐场景比较 diff 为空。
+   - 新鲜度：全部 36 间编译房和 2 个外景 FRESH。
+   - verify：`BASE=c15eace4 SHARDS=1 Tools/verify.sh auto`，结果见下一行。
+   结果：play 档，EditMode 4361/4361；PlayMode 850 项 753 通过、0 失败、97 跳过。

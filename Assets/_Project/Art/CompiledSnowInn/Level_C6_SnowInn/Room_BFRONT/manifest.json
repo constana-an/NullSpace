@@ -1,7 +1,7 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BFRONT",
-  "hash": "2f56bbbe83f462ab64bc75b7f5fb90f75d6806ae1ac800dc11d0f4246f957a58",
+  "hash": "5cd851844047e56197371c127a415007db54107898d54d6cc91c441c8dbf5c1d",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 17.3,
@@ -11,6 +11,6 @@
   "dressingKind": "",
   "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 25.4,
-  "totalSeconds": 39.7
+  "bakeSeconds": 16.8,
+  "totalSeconds": 23.1
 }

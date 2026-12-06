@@ -667,9 +667,14 @@ def update(stats):
                                   size=vec(round(n, 3) for n in (dx, dy, dz))))
         assert tris <= 25000, (room, tris)
         rooms[room] = {"kind": kinds[room], "source": "C6-B1", "props": props}
+        if room.startswith("Room_STORE"):
+            rooms[room]["windowShoji"] = False      # lead C6-B1 review: the shoji panel by the window read as a paper door
         if boxes:
             cols["rooms"][room] = boxes
         report[room] = {"triangles": tris, "props": bb}
+    # Room_BYARD (courtyard mode, no props): its two footprint lanterns are ArtParts bodies; the shell keeps only their
+    # light and snow mounds (lead C6-B1 review).
+    rooms["Room_BYARD"] = {"source": "C6-B1", "lanternGeometry": False}
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     (INN / "briefs/c6_b1_collision.json").write_text(json.dumps(cols, ensure_ascii=False, indent=2) + "\n")
     (LOGS / "placement.json").write_text(json.dumps({"stats": stats, "rooms": report}, ensure_ascii=False, indent=2) + "\n")

@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_Water_01",
   "roomId": "Room_U",
-  "hash": "3e1c9395378756f42c0283e5ac99cc692841b3a979f432c8f0705c09e4f8795c",
+  "hash": "2d1fa888f41b6f25d45ae2b3922c8e226da812fda65d2d05d30cf518f2ca12aa",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 28.5,
@@ -11,6 +11,6 @@
   "dressingKind": "",
   "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 31.1,
-  "totalSeconds": 60.6
+  "bakeSeconds": 20.2,
+  "totalSeconds": 34.9
 }

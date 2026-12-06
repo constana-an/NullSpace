@@ -1,7 +1,7 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BHUT",
-  "hash": "a7f89d10147cb988e4b13ccdbd1d5ed211c0ddc58125aad1185ce21de513baca",
+  "hash": "1321b01be0ed510e552fe14d3618bf97c6a2be3fb9436c5d3c17f0c7a77d1080",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 24.6,
@@ -56,6 +56,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 23.9,
-  "totalSeconds": 46.9
+  "bakeSeconds": 17.4,
+  "totalSeconds": 25.7
 }

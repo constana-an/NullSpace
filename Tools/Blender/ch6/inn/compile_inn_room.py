@@ -55,6 +55,11 @@ class Room:
         self.room = room
         self.dressing = dressing or {}
         self.kind = self.dressing.get("kind", "")
+        # C6-B1 room options (SnowInnDressing.json, hashed with the room's dressing): a yard whose footprint lanterns are
+        # drawn by ArtParts keeps their light and snow mounds but not the stone geometry (two lanterns overlapped in
+        # Room_BYARD); windowShoji false leaves out the slid-aside shoji beside windows (it read as a paper door, ⑦).
+        self.lantern_geometry = bool(self.dressing.get("lanternGeometry", True))
+        self.window_shoji = bool(self.dressing.get("windowShoji", True))
         if self.kind not in ("", "bath", "guest_corridor", *C6_MAIN_GALLERIES):
             raise ValueError(f"Unknown Snow Inn room dressing kind: {self.kind}")
         sx, sy, sz = vec(room, "size")
@@ -268,9 +273,10 @@ def yard_floor(R, B, rng):
 def yard_lantern(R, B, rng):
     """The footprint trails' stone lanterns (the gameplay lantern's renderers are hidden by the style; its collider stays)."""
     lights = []
+    stone = B["relief"] if R.lantern_geometry else G.Buf("discarded_lanterns")   # same rng draws either way
     for fp in R.room.get("footprints", []):
         x, _, z = vec(fp, "lantern")
-        for k, lp in enumerate(Pt.stone_lantern(B["relief"], (x, z, 0.0), rng, h=1.3)):
+        for k, lp in enumerate(Pt.stone_lantern(stone, (x, z, 0.0), rng, h=1.3)):
             lights.append(("point", (f"FP_{fp['id']}_{k}", lp, 30.0, "#FFC27A", 0.05)))
         for k in range(3):
             a = rng.uniform(0, math.tau)
@@ -442,7 +448,7 @@ def window_dress(R, B, side):
         # shoji slid aside: on the longer free stretch of wall next to the window, below the nageshi
         left, right = a - 0.15, ulen - b - 0.15
         pw = min(1.7, max(left, right) - 0.2)
-        if pw > 0.6:
+        if pw > 0.6 and R.window_shoji:
             u0 = a - 0.15 - pw if left >= right else b + 0.15
             Pt.shoji(B["relief"], o + U * u0 + Vv * v0 + N * 0.045, U, Vv, pw, min(NAGESHI[0] - 0.05, v1) - v0, N,
                      proud=0.03)
