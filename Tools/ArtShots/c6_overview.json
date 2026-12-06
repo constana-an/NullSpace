@@ -1,0 +1,199 @@
+{
+ "level": "Level_C6_SnowInn",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "ext_gate_1",
+   "room": "Room_GATE",
+   "local": true,
+   "eye": {
+    "x": -4.5,
+    "y": 1.6,
+    "z": -4.5
+   },
+   "yaw": 45,
+   "pitch": 2
+  },
+  {
+   "name": "ext_gate_2",
+   "room": "Room_GATE",
+   "local": true,
+   "eye": {
+    "x": 4.5,
+    "y": 1.6,
+    "z": 4.5
+   },
+   "yaw": 225,
+   "pitch": 2
+  },
+  {
+   "name": "ext_yard_1",
+   "room": "Room_YARD",
+   "local": true,
+   "eye": {
+    "x": -8.5,
+    "y": 1.6,
+    "z": -8.5
+   },
+   "yaw": 45,
+   "pitch": 0
+  },
+  {
+   "name": "ext_yard_2",
+   "room": "Room_YARD",
+   "local": true,
+   "eye": {
+    "x": 8.5,
+    "y": 1.6,
+    "z": 8.5
+   },
+   "yaw": 225,
+   "pitch": 0
+  },
+  {
+   "name": "ext_yard_3_high",
+   "room": "Room_YARD",
+   "local": true,
+   "eye": {
+    "x": 0,
+    "y": 5.0,
+    "z": -9
+   },
+   "yaw": 0,
+   "pitch": -18
+  },
+  {
+   "name": "ext_ledge_1",
+   "room": "Room_LEDGE",
+   "local": true,
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "name": "ext_court_1",
+   "room": "Room_COURT",
+   "local": true,
+   "eye": {
+    "x": -8.5,
+    "y": 1.6,
+    "z": -8.5
+   },
+   "yaw": 45,
+   "pitch": 0
+  },
+  {
+   "name": "ext_court_2",
+   "room": "Room_COURT",
+   "local": true,
+   "eye": {
+    "x": 8.5,
+    "y": 1.6,
+    "z": 8.5
+   },
+   "yaw": 225,
+   "pitch": 0
+  },
+  {
+   "name": "ext_descent_1",
+   "room": "Room_DESCENT",
+   "local": true,
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": -8.5
+   },
+   "yaw": 0,
+   "pitch": -5
+  },
+  {
+   "name": "ext_descent_2",
+   "room": "Room_DESCENT",
+   "local": true,
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": 8.5
+   },
+   "yaw": 180,
+   "pitch": -10
+  },
+  {
+   "name": "int_hall",
+   "room": "Room_HALL",
+   "local": true,
+   "eye": {
+    "x": -4,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 45,
+   "pitch": 0
+  },
+  {
+   "name": "int_lane",
+   "room": "Room_LANE",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 1.6,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "name": "int_guestc",
+   "room": "Room_GUESTC",
+   "local": true,
+   "eye": {
+    "x": -3,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 45,
+   "pitch": 0
+  },
+  {
+   "name": "int_bath",
+   "room": "Room_BATH",
+   "local": true,
+   "eye": {
+    "x": -5,
+    "y": 1.6,
+    "z": -4
+   },
+   "yaw": 45,
+   "pitch": -5
+  },
+  {
+   "name": "int_attic",
+   "room": "Room_ATTIC",
+   "local": true,
+   "eye": {
+    "x": -4,
+    "y": 1.6,
+    "z": -4
+   },
+   "yaw": 45,
+   "pitch": 0
+  },
+  {
+   "name": "int_pond",
+   "room": "Room_POND",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 2.52,
+    "z": -6.3
+   },
+   "yaw": 42,
+   "pitch": -8
+  }
+ ]
+}
