@@ -1,0 +1,341 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_BootsBench.fbx",
+      "pass": true,
+      "triangles": 640,
+      "size_m": [
+        1.302,
+        0.342,
+        0.481
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bark",
+        "indigo",
+        "scroll",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_BootsBench (6 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_IronCauldron.fbx",
+      "pass": true,
+      "triangles": 988,
+      "size_m": [
+        1.009,
+        1.043,
+        0.872
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "black",
+        "iron",
+        "stone",
+        "stone_d",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_IronCauldron (11 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_Kamidana.fbx",
+      "pass": true,
+      "triangles": 940,
+      "size_m": [
+        1.311,
+        0.388,
+        0.6
+      ],
+      "lowest_z": 0.0056,
+      "materials": [
+        "hinoki",
+        "hinoki_d",
+        "needle",
+        "scroll",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_Kamidana (6 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.0056 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_LadleBoard.fbx",
+      "pass": true,
+      "triangles": 796,
+      "size_m": [
+        1.017,
+        0.281,
+        0.704
+      ],
+      "lowest_z": 0.0478,
+      "materials": [
+        "hinoki",
+        "hinoki_d",
+        "indigo",
+        "iron",
+        "scroll",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_LadleBoard (4 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.0478 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_MatRollStand.fbx",
+      "pass": true,
+      "triangles": 564,
+      "size_m": [
+        0.491,
+        0.491,
+        1.924
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "bark",
+        "tatami",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_MatRollStand (2 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_RopeHooks.fbx",
+      "pass": true,
+      "triangles": 1064,
+      "size_m": [
+        1.247,
+        0.301,
+        0.798
+      ],
+      "lowest_z": -0.0755,
+      "materials": [
+        "bamboo",
+        "bark",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0755 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_SakeBarrels.fbx",
+      "pass": true,
+      "triangles": 1360,
+      "size_m": [
+        1.364,
+        0.661,
+        0.901
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "hinoki",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_ShelfCrocks.fbx",
+      "pass": true,
+      "triangles": 1092,
+      "size_m": [
+        1.302,
+        0.362,
+        0.765
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "ash",
+        "bamboo",
+        "hinoki",
+        "hinoki_d",
+        "navy",
+        "stone",
+        "stone_l",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (10 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_ShelfCrocks (5 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_SnowGearRail.fbx",
+      "pass": true,
+      "triangles": 1048,
+      "size_m": [
+        1.34,
+        0.197,
+        0.828
+      ],
+      "lowest_z": -0.0233,
+      "materials": [
+        "bamboo",
+        "bark",
+        "tatami",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0233 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_SteamDuct.fbx",
+      "pass": true,
+      "triangles": 748,
+      "size_m": [
+        2.489,
+        0.336,
+        0.482
+      ],
+      "lowest_z": -0.2165,
+      "materials": [
+        "iron",
+        "snow_shade",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.2165 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_StoreBoards.fbx",
+      "pass": true,
+      "triangles": 236,
+      "size_m": [
+        8.0,
+        8.0,
+        0.001
+      ],
+      "lowest_z": 0.002,
+      "materials": [
+        "work_oak",
+        "work_oak_alt",
+        "work_seam"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_TallWoodpile.fbx",
+      "pass": true,
+      "triangles": 2964,
+      "size_m": [
+        1.724,
+        0.524,
+        1.843
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bark",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_TallWoodpile (18 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_TawaraStack.fbx",
+      "pass": true,
+      "triangles": 792,
+      "size_m": [
+        1.581,
+        0.407,
+        0.735
+      ],
+      "lowest_z": -0.0035,
+      "materials": [
+        "bark",
+        "tatami",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B1_TawaraStack (7 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.0035 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b1/B1_TubRack.fbx",
+      "pass": true,
+      "triangles": 2352,
+      "size_m": [
+        1.503,
+        0.465,
+        1.748
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "hinoki",
+        "hinoki_d",
+        "indigo",
+        "indigo_l",
+        "iron",
+        "scroll",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (11 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}
