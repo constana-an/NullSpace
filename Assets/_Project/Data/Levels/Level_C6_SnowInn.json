@@ -577,6 +577,62 @@
             "y": 2.2,
             "z": 0.2
           }
+        },
+        {
+          "id": "Dressing_C604_POND_NorthGarden",
+          "type": "Block",
+          "center": {
+            "x": -5.775,
+            "y": 1.784,
+            "z": 6.306
+          },
+          "size": {
+            "x": 1.726,
+            "y": 1.767,
+            "z": 0.702
+          }
+        },
+        {
+          "id": "Dressing_C604_POND_NorthRail",
+          "type": "Block",
+          "center": {
+            "x": -5.821,
+            "y": 1.402,
+            "z": 6.81
+          },
+          "size": {
+            "x": 2.016,
+            "y": 1.004,
+            "z": 0.279
+          }
+        },
+        {
+          "id": "Dressing_C604_POND_SouthGarden",
+          "type": "Block",
+          "center": {
+            "x": 5.975,
+            "y": 1.784,
+            "z": -6.316
+          },
+          "size": {
+            "x": 1.726,
+            "y": 1.767,
+            "z": 0.702
+          }
+        },
+        {
+          "id": "Dressing_C604_POND_SouthRail",
+          "type": "Block",
+          "center": {
+            "x": 6.12,
+            "y": 1.402,
+            "z": -6.8
+          },
+          "size": {
+            "x": 2.016,
+            "y": 1.004,
+            "z": 0.279
+          }
         }
       ],
       "platforms": [
