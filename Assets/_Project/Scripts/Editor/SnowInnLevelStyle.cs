@@ -26,7 +26,7 @@ namespace NullSpace.EditorTools
     /// lanterns, pines, the inn, the bath, mountains) replaces the exterior room's floor and the Blocks it draws.
     /// A room without a fresh asset keeps the Greybox look and warns.
     /// Real-time only: the moon (cool, low, from the north) and ambient for gameplay objects, the dusk sky, fog, one
-    /// Volume (ACES, bloom on amber), falling snow (world down) and bath steam (world up). Gameplay renderers keep their
+        /// Volume (Neutral, bloom on amber), falling snow (world down) and bath steam (world up). Gameplay renderers keep their
     /// names; frames turn lacquer red / navy, membranes shoji paper, the safety band a faint wash. Never a collider.
     /// </summary>
     public sealed class SnowInnLevelStyle : ILevelStyle
@@ -55,12 +55,12 @@ namespace NullSpace.EditorTools
         public const string SteamPrefix = "SnowInn_Steam_";
         public const string MaterialPrefix = "MAT_Art_SnowInn_";   // generated (MAT_Art_* is git-ignored)
         public const float Exposure = 1.0f;
-        /// <summary>The moon's travel direction (Unity): 9° above the horizon, from the north (§3) = compile_inn_*.py MOON.</summary>
+        /// <summary>The moon's travel direction (Unity): 9° above the horizon, from the north (§3).</summary>
         public static readonly Vector3 MoonDirection = new Vector3(0f, -Mathf.Sin(9f * Mathf.Deg2Rad), -Mathf.Cos(9f * Mathf.Deg2Rad));
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
-        public static readonly Color Lacquer = Hex("#C8322B"), FixedNavy = Hex("#1F2A3C"), Moon = Hex("#C9B8F2"), Amber = Hex("#FFC27A");
-        public static readonly Color Wood = Hex("#3A2A24"), Indigo = Hex("#2F3566"), FogColour = Hex("#4E3A5C");
+        public static readonly Color Lacquer = Hex("#C8322B"), FixedNavy = Hex("#1F2A3C"), Moon = Hex("#FFE0CC"), Amber = Hex("#FFC27A");
+        public static readonly Color Wood = Hex("#3A2A24"), Indigo = Hex("#2F3566"), FogColour = Hex("#8B786D");
 
         readonly ILevelStyle m_Inner;
 
@@ -700,9 +700,9 @@ namespace NullSpace.EditorTools
             RenderSettings.fogEndDistance = 420f;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Hex("#6E4478") * 0.9f;
-            RenderSettings.ambientEquatorColor = Hex("#9A5A74") * 0.7f;
-            RenderSettings.ambientGroundColor = Hex("#2C2546");
+            RenderSettings.ambientSkyColor = Hex("#EBD7C5") * 0.9f;
+            RenderSettings.ambientEquatorColor = Hex("#C8B4A6") * 0.7f;
+            RenderSettings.ambientGroundColor = Hex("#524941");
 
             GameObject sun = GameObject.Find("Directional Light");
             if (sun != null && sun.TryGetComponent(out Light moon))
