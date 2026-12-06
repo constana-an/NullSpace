@@ -8,63 +8,63 @@
       "warnings": []
     },
     {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_CornerDatumEast.fbx",
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_YardCoping.fbx",
       "pass": true,
-      "triangles": 352,
+      "triangles": 484,
       "size_m": [
-        0.212,
-        7.984,
-        0.205
+        20.045,
+        20.045,
+        0.089
       ],
-      "lowest_z": 2.679,
+      "lowest_z": 2.201,
       "materials": [
         "M_SH_CourtCast",
         "M_SH_Graphite"
       ],
       "errors": [],
       "warnings": [
-        "qa_check: hidden back-to-back faces: SM_C1M_CornerDatumEast (8 pairs) - delete to save tris",
-        "qa_check: asset lowest point z=2.679 (not resting on ground plane z=0)"
+        "qa_check: hidden back-to-back faces: SM_C1M_YardCoping (8 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=2.201 (not resting on ground plane z=0)"
       ]
     },
     {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_CornerDatumNorth.fbx",
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_YardPaving.fbx",
+      "pass": true,
+      "triangles": 2244,
+      "size_m": [
+        19.8,
+        19.8,
+        0.126
+      ],
+      "lowest_z": -0.1075,
+      "materials": [
+        "M_SH_CourtPaving"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C1M_YardPaving: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.1075 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_WayBackBench.fbx",
       "pass": true,
       "triangles": 264,
       "size_m": [
-        5.984,
-        0.212,
-        0.205
+        1.6,
+        0.6,
+        0.5
       ],
-      "lowest_z": 2.679,
+      "lowest_z": -0.0,
       "materials": [
         "M_SH_CourtCast",
-        "M_SH_Graphite"
+        "M_SH_Graphite",
+        "M_SH_HallSlat"
       ],
       "errors": [],
       "warnings": [
-        "qa_check: hidden back-to-back faces: SM_C1M_CornerDatumNorth (6 pairs) - delete to save tris",
-        "qa_check: asset lowest point z=2.679 (not resting on ground plane z=0)"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_CornerDatumWest.fbx",
-      "pass": true,
-      "triangles": 352,
-      "size_m": [
-        0.212,
-        7.984,
-        0.205
-      ],
-      "lowest_z": 2.679,
-      "materials": [
-        "M_SH_CourtCast",
-        "M_SH_Graphite"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: hidden back-to-back faces: SM_C1M_CornerDatumWest (8 pairs) - delete to save tris",
-        "qa_check: asset lowest point z=2.679 (not resting on ground plane z=0)"
+        "qa_check: SM_C1M_WayBackBench: ~99.27% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C1M_WayBackBench (2 pairs) - delete to save tris"
       ]
     },
     {
@@ -106,107 +106,6 @@
       "warnings": [
         "qa_check: SM_C1M_CornerTowerCrown: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
         "qa_check: asset lowest point z=3.8005 (not resting on ground plane z=0)"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_HallClerestory.fbx",
-      "pass": true,
-      "triangles": 3872,
-      "size_m": [
-        24.077,
-        21.82,
-        1.094
-      ],
-      "lowest_z": 6.331,
-      "materials": [
-        "M_SH_Graphite",
-        "M_SH_HallAshlar",
-        "M_SH_MilkGlass"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: hidden back-to-back faces: SM_C1M_HallClerestory (72 pairs) - delete to save tris",
-        "qa_check: asset lowest point z=6.331 (not resting on ground plane z=0)"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_HallSetout.fbx",
-      "pass": true,
-      "triangles": 4268,
-      "size_m": [
-        23.8,
-        31.8,
-        0.202
-      ],
-      "lowest_z": -0.083,
-      "materials": [
-        "M_SH_Graphite",
-        "M_SH_HallAshlar"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: SM_C1M_HallSetout: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-        "qa_check: asset lowest point z=-0.083 (not resting on ground plane z=0)"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_WayBackBench.fbx",
-      "pass": true,
-      "triangles": 264,
-      "size_m": [
-        1.6,
-        0.6,
-        0.5
-      ],
-      "lowest_z": -0.0,
-      "materials": [
-        "M_SH_CourtCast",
-        "M_SH_Graphite",
-        "M_SH_HallSlat"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: SM_C1M_WayBackBench: ~99.27% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-        "qa_check: hidden back-to-back faces: SM_C1M_WayBackBench (2 pairs) - delete to save tris"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_YardCoping.fbx",
-      "pass": true,
-      "triangles": 484,
-      "size_m": [
-        20.045,
-        20.045,
-        0.089
-      ],
-      "lowest_z": 2.201,
-      "materials": [
-        "M_SH_CourtCast",
-        "M_SH_Graphite"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: hidden back-to-back faces: SM_C1M_YardCoping (8 pairs) - delete to save tris",
-        "qa_check: asset lowest point z=2.201 (not resting on ground plane z=0)"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_YardPaving.fbx",
-      "pass": true,
-      "triangles": 2244,
-      "size_m": [
-        19.8,
-        19.8,
-        0.126
-      ],
-      "lowest_z": -0.1075,
-      "materials": [
-        "M_SH_CourtPaving"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: SM_C1M_YardPaving: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-        "qa_check: asset lowest point z=-0.1075 (not resting on ground plane z=0)"
       ]
     }
   ]

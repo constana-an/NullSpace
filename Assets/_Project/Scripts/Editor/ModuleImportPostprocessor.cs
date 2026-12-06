@@ -42,7 +42,8 @@ namespace NullSpace.EditorTools
             {
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
-                importer.isReadable = false;
+                // Opt-in art receiver / occluder geometry is used by the editor's lightmap unwrap.
+                importer.isReadable = System.IO.Path.GetFileName(assetPath).StartsWith("SM_Bake_", System.StringComparison.Ordinal);
             }
         }
     }

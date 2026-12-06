@@ -1,5 +1,11 @@
 {
   "parts": [
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealEast", "name": "ArtPart_SM_Bake_C1M_HallRevealEast", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "hide": ["Wall_East_*"]},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealWest", "name": "ArtPart_SM_Bake_C1M_HallRevealWest", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "hide": ["Wall_West_*"]},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallPaving", "name": "ArtPart_SM_Bake_C1M_HallPaving", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "receivesBakedSun": true, "hide": ["Floor"]},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_C1M_HallGlassEast", "name": "ArtPart_SM_C1M_HallGlassEast", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "unlit": true, "castShadows": false},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_C1M_HallGlassWest", "name": "ArtPart_SM_C1M_HallGlassWest", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "unlit": true, "castShadows": false},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "C1M_ImpossibleFinish/SM_C1M_TowerWindowDatum", "name": "ArtPart_SM_C1M_TowerWindowDatum", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "note": "Art_v2 Peach/Salmon/Ivory; readable body-height corners. Preserve all four center symbols."},
     {
       "levelId": "Level_C1M_02_ShedHall",
       "roomId": "Room_Y",
@@ -21,32 +27,6 @@
       "note": "Garden strip lies beyond z=7.34; EXIT pad ends at 7.20."
     },
     {
-      "levelId": "Level_C1M_02_ShedHall",
-      "roomId": "Room_HALL",
-      "model": "C1M_ImpossibleFinish/SM_C1M_HallClerestory",
-      "name": "ArtPart_C1M_HallClerestory",
-      "position": {"x": 0, "y": 0, "z": 0},
-      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
-      "artDetail": true,
-      "lights": [
-        {"position": {"x": -11.45, "y": 6.7, "z": -8}, "euler": {"x": 34, "y": 90, "z": 0}, "hex": "#FFF1D1", "intensity": 6.5, "range": 13.5, "angle": 44},
-        {"position": {"x": -11.45, "y": 6.7, "z": 3}, "euler": {"x": 34, "y": 90, "z": 0}, "hex": "#FFF1D1", "intensity": 6.5, "range": 13.5, "angle": 44},
-        {"position": {"x": 11.45, "y": 6.7, "z": -8}, "euler": {"x": 34, "y": -90, "z": 0}, "hex": "#FFF1D1", "intensity": 6.5, "range": 13.5, "angle": 44},
-        {"position": {"x": 11.45, "y": 6.7, "z": 3}, "euler": {"x": 34, "y": -90, "z": 0}, "hex": "#FFF1D1", "intensity": 6.5, "range": 13.5, "angle": 44}
-      ],
-      "note": "Closed high lights; two flush bands per side illuminate the existing Art_v2 shell."
-    },
-    {
-      "levelId": "Level_C1M_02_ShedHall",
-      "roomId": "Room_HALL",
-      "model": "C1M_ImpossibleFinish/SM_C1M_HallSetout",
-      "name": "ArtPart_C1M_HallSetout",
-      "position": {"x": 0, "y": 0, "z": 0},
-      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
-      "artDetail": true,
-      "castShadows": false
-    },
-    {
       "levelId": "Level_C1M_C2_ThreeCorners",
       "roomId": "Room_YARD",
       "model": "C1M_ImpossibleFinish/SM_C1M_CornerTowerCourt",
@@ -64,51 +44,6 @@
       "position": {"x": 0, "y": 0, "z": 0},
       "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
       "artDetail": true
-    },
-    {
-      "levelId": "Level_C1M_C2_ThreeCorners",
-      "roomId": "Room_N",
-      "model": "C1M_ImpossibleFinish/SM_C1M_CornerDatumNorth",
-      "name": "ArtPart_C1M_CornerDatumNorth",
-      "position": {"x": 0, "y": 0, "z": 0},
-      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
-      "artDetail": true
-    },
-    {
-      "levelId": "Level_C1M_C2_ThreeCorners",
-      "roomId": "Room_E",
-      "model": "C1M_ImpossibleFinish/SM_C1M_CornerDatumEast",
-      "name": "ArtPart_C1M_CornerDatumEast",
-      "position": {"x": 0, "y": 0, "z": 0},
-      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
-      "artDetail": true
-    },
-    {
-      "levelId": "Level_C1M_C2_ThreeCorners",
-      "roomId": "Room_W",
-      "model": "C1M_ImpossibleFinish/SM_C1M_CornerDatumWest",
-      "name": "ArtPart_C1M_CornerDatumWest",
-      "position": {"x": 0, "y": 0, "z": 0},
-      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
-      "artDetail": true
-    },
-    {
-      "levelId": "Level_C1M_05_Parcel",
-      "roomId": "Room_S",
-      "model": "C1M_ImpossibleFinish/SM_TR_SidewaysMoveCrate_100",
-      "name": "ArtPart_C1M_ParcelCrate",
-      "position": {"x": 0, "y": 0, "z": 0},
-      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
-      "artDetail": true,
-      "objectId": "Box_01",
-      "note": "Only the visual mesh and materials on the generated movable change.",
-      "slotRemap": [
-        {"from": "M_TRBC_Graphite", "to": "M_C1M_CrateGraphite"},
-        {"from": "M_TRBC_IvoryMineral", "to": "M_C1M_CrateIvoryMineral"},
-        {"from": "M_TRBC_Strap", "to": "M_C1M_CrateStrap"},
-        {"from": "M_TRBC_Guard", "to": "M_C1M_CrateGuard"},
-        {"from": "M_TRBC_Emboss", "to": "M_C1M_CrateEmboss"}
-      ]
     },
     {
       "levelId": "Level_C3_F3_Origami", "roomId": "Room_Q", "model": "SM_Comic_OrigamiCutNiche_220", "name": "ArtPart_CutNiche_Q_c", "blank": ["CutEdge_Socket_Q_c_"],
@@ -538,14 +473,38 @@
       "euler": { "x": 0, "y": 0, "z": 0 }
     },
     {
-      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Hall", "name": "ArtPart_IO_Hall",
-      "hide": ["Floor", "Ceiling", "Wall_North_*", "Wall_East_*", "Wall_West_*", "Fixture_Hall_*"],
+      "levelId": "Level_C1M_02_ShedHall",
+      "roomId": "Room_HALL",
+      "model": "EachInsideTheOther/SM_IO_Hall",
+      "name": "ArtPart_IO_Hall",
+      "beforeBake": true,
+      "hide": [
+        "Ceiling",
+        "Wall_North_*",
+        "Fixture_Hall_*"
+      ],
       "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
-      "position": { "x": 0, "y": 0, "z": 0 },
-      "euler": { "x": 0, "y": 0, "z": 0 }
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "drop": [
+        "H_LongWallCore",
+        "H_LongWallAshlar",
+        "H_SkirtingAndHighFrieze",
+        "H_FloorSubstrate",
+        "H_TerrazzoSlabs"
+      ]
     },
     {
       "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_SouthPortal", "name": "ArtPart_IO_SouthPortal",
+      "beforeBake": true,
       "hide": ["Wall_South_*", "DoorFrame_Socket_HALL_01_*"],
       "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
       "position": { "x": 0, "y": 0, "z": 0 },
@@ -591,9 +550,19 @@
       "roomId": "Room_C",
       "model": "C1M_ImpossibleFinish/SM_C1M_WayBackBench",
       "name": "ArtPart_WayBackBench_C",
-      "hide": ["Fixture_Bench_C", "LevelNumeral", "DoorSockets/Socket_C_01/Nameplate/Name", "DoorSockets/Socket_C_02/Nameplate/Name"],
-      "position": {"x": -3, "y": 0, "z": -6.5},
-      "euler": {"x": 0, "y": 0, "z": 0},
+      "hide": [
+        "Fixture_Bench_C"
+      ],
+      "position": {
+        "x": -3,
+        "y": 0,
+        "z": -6.5
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
       "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
       "artDetail": true,
       "note": "GDD §7.2: the bench is C's intended identity clue. Visual fit exactly 1.60 × 0.50 × 0.60 m."
@@ -610,9 +579,20 @@
       "roomId": "Room_K",
       "model": "SM_Art_WayBackDoorCasing_220",
       "name": "ArtPart_WayBackCasing_K",
-      "hide": ["DoorFrame_Socket_K_01_*", "DoorFrame_Socket_K_02_*", "DoorSockets/Socket_K_01/Nameplate/Name", "DoorSockets/Socket_K_02/Nameplate/Name"],
-      "position": {"x": 1.75, "y": 0, "z": 2.0},
-      "euler": {"x": 0, "y": 0, "z": 0}
+      "hide": [
+        "DoorFrame_Socket_K_01_*",
+        "DoorFrame_Socket_K_02_*"
+      ],
+      "position": {
+        "x": 1.75,
+        "y": 0,
+        "z": 2.0
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
     },
     {
       "levelId": "Level_C1M_07_WayBack", "roomId": "Room_K", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_KGap",

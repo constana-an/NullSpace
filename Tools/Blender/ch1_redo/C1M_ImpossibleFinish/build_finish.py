@@ -107,33 +107,6 @@ for i in range(6):
     a.append(box(6.58+i*.45,.003,7.64,.438,.031,.54,"CourtPaving"))
 asset("SM_C1M_YardPaving",a,.0018)
 
-a=[]
-for s in (-1,1):
-    for z in (-11,-5,1,8):
-        # Closed, flush clerestory panel; no aperture or protruding gray proxy.
-        # Backing reaches x=12.0385 through the authored wall; the inset face does not move.
-        a.append(box(s*11.938,6.88,z,.201,1.09,2.68,"Graphite"))
-        for j in (-1,0,1):
-            a.append(box(s*11.825,6.9,z+j*.82,.024,.743,.776,"MilkGlass"))
-        for y in (6.443,7.323):
-            a.append(box(s*11.794,y,z,.103,.071,2.73,"HallAshlar"))
-        for j in (-1.294,-.423,.423,1.294):
-            a.append(box(s*11.804,6.88,z+j,.075,.83,.046,"Graphite"))
-        a.append(box(s*11.753,6.373,z,.193,.084,2.82,"HallAshlar"))
-asset("SM_C1M_HallClerestory",a,.006)
-
-a=[box(0,-.036,0,23.8,.094,31.8,"HallAshlar")]
-for x in (-5.8,5.8):
-    for i in range(14):
-        a.append(box(x,.013,-13.35+i*1.13,.043,.014,1.111,"Graphite"))
-        for s in (-1,1):
-            a.append(box(x+s*.064,.016,-13.35+i*1.13,.021,.007,1.111,"HallAshlar"))
-for x in (-8,8):
-    for z in (-10,-2,10):
-        a.extend([box(x,.033,z,1.31,.057,1.31,"Graphite"),
-                  box(x,.091,z,1.245,.056,1.245,"HallAshlar")])
-asset("SM_C1M_HallSetout",a,.002)
-
 a=[box(0,.459,0,1.6,.082,.6,"HallSlat"),box(0,.382,0,1.54,.072,.543,"Graphite")]
 for x in (-.67,.67):
     a.extend([box(x,.190,0,.235,.364,.565,"CourtCast"),box(x,.0375,0,.25,.075,.58,"Graphite")])
@@ -149,17 +122,6 @@ for s in (-1,1):
 # A dark drip below the 4 m tower cap keeps the north and west views of the same landmark consistent.
 asset("SM_C1M_CornerTowerCourt",a,.006)
 asset("SM_C1M_CornerTowerCrown",[box(0,3.863,0,1.226,.125,1.226,"Graphite"),box(0,3.955,0,1.272,.091,1.272,"CourtCast")],.006)
-
-for name,axis,side in [("East","x",1),("West","x",-1),("North","z",1)]:
-    rows=[]
-    for i in range(4):
-        t=-3.1+2.0*i
-        if axis=="z" and t>1.6:continue # keep the existing C2 glyph's field clear
-        for y,h,k in [(2.761,.164,"Graphite"),(2.863,.041,"CourtCast")]:
-            # Recess the back into the 4 m corridor wall, instead of leaving a gap to the trim.
-            rows.append(box(side*1.9475,y,t,.212,h,1.984,k) if axis=="x"
-                        else box(t,y,side*1.9475,1.984,h,.212,k))
-    asset("SM_C1M_CornerDatum"+name,rows,.005)
 
 for index, ob in enumerate(ASSETS):
     # Separated collections make the source easy to inspect without all room-local parts overlapping.

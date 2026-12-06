@@ -34,6 +34,74 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void ObjectSkin_PreservesRendererAndPhysics()
+        {
+            const string level = "ArtParts_ObjectSkin_Test", room = "Room_Test";
+            var root = new GameObject(room);
+            try
+            {
+                var target = new GameObject("ProbeCrate");
+                target.transform.SetParent(root.transform, false);
+                var filter = target.AddComponent<MeshFilter>();
+                var renderer = target.AddComponent<MeshRenderer>();
+                var collider = target.AddComponent<BoxCollider>();
+                var body = target.AddComponent<Rigidbody>();
+                target.transform.localPosition = new Vector3(3f, 2f, 1f);
+                var at = target.transform.localPosition;
+                var ctx = new LevelBuildContext { Level = new LevelLayout { levelId = level } };
+                ctx.Rooms.Add(room, root.transform);
+                ctx.Objects.Add((new ObjectLayout { id = target.name, roomId = room, size = 1f }, target));
+                const string model = "ImpossibleTrailerKit/SM_TR_SidewaysMoveCrate_100";
+                var manifest = new ArtParts.Manifest();
+                manifest.parts.Add(new ArtParts.Entry { levelId = level, roomId = room, objectId = target.name, model = model });
+                ArtParts.Apply(new GreyboxLevelStyle(), ctx, manifest: manifest);
+                Assert.That(filter.sharedMesh, Is.SameAs(AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(model))
+                    .GetComponentInChildren<MeshFilter>(true).sharedMesh));
+                Assert.That(target.GetComponent<MeshRenderer>(), Is.SameAs(renderer));
+                Assert.That(target.GetComponent<BoxCollider>(), Is.SameAs(collider));
+                Assert.That(target.GetComponent<Rigidbody>(), Is.SameAs(body));
+                Assert.That(target.transform.localPosition, Is.EqualTo(at));
+                Assert.That(collider.size, Is.EqualTo(Vector3.one));
+                Assert.That(root.transform.childCount, Is.EqualTo(1));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void ArchitecturalLight_BindsRoomAndHonoursLocalPose()
+        {
+            const string level = "ArtParts_ArchitecturalLight_Test", room = "Room_Test";
+            var root = new GameObject(room);
+            try
+            {
+                root.transform.SetPositionAndRotation(new Vector3(4, 2, 9), Quaternion.Euler(0, 90, 0));
+                var ctx = new LevelBuildContext { Level = new LevelLayout { levelId = level } };
+                ctx.Rooms.Add(room, root.transform);
+                var other = new ArtParts.Entry { levelId = "OtherTest", roomId = "not_in_this_level", model = "Unused", name = "Other" };
+                var entry = new ArtParts.Entry { levelId = level, roomId = room, name = "ArtPart_Probe", model = "Probe" };
+                var spec = new ArtParts.PartLight { position = new Vector3(1, 5, 2), euler = new Vector3(35, 40, 0),
+                    hex = "#F0B5A4", intensity = 3f, range = 12f, angle = 44f };
+                other.lights.Add(spec);
+                entry.lights.Add(spec);
+                var manifest = new ArtParts.Manifest();
+                manifest.parts.Add(other);
+                manifest.parts.Add(entry);
+                ArtParts.ApplyLights(ctx, manifest);
+                var lights = root.GetComponentsInChildren<Light>();
+                Assert.That(lights.Length, Is.EqualTo(1));
+                var lamp = lights[0];
+                Assert.That(lamp.transform.parent, Is.SameAs(root.transform));
+                Assert.That(lamp.transform.localPosition, Is.EqualTo(spec.position));
+                Assert.That(Quaternion.Angle(lamp.transform.localRotation, Quaternion.Euler(spec.euler)), Is.LessThan(.01f));
+                Assert.That(lamp.type, Is.EqualTo(LightType.Spot));
+                Assert.That(lamp.range, Is.EqualTo(12f));
+                Assert.That(lamp.spotAngle, Is.EqualTo(44f));
+                Assert.That(lamp.intensity, Is.EqualTo(3f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Test]
         public void Swaps_ModelsResolve()
         {
             foreach (ArtParts.Swap sw in ArtParts.Load().swaps)

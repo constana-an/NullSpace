@@ -201,8 +201,11 @@ namespace NullSpace.EditorTools
             ArtDoorDiagram.HideReplaced(ctx);
 
             // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
+            var solarReceivers = new List<MeshRenderer>();
+            if (ArtParts.Apply(this, ctx, beforeBake: true, solarReceivers: solarReceivers) is string earlyParts)
+                Debug.Log(earlyParts);
             ArtParts.ApplyLights(ctx);
-            ArtBake.Apply(ctx, s, m_Mats);
+            ArtBake.Apply(ctx, s, m_Mats, solarReceivers);
 
             // Polish 2026-11-19: picture boards that replace a door's labels (Data/Styles/DoorDiagrams.json); not a bake input.
             ArtDoorDiagram.Build(ctx, m_Kit, m_Mats);

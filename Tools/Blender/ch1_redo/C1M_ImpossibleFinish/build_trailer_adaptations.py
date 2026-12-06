@@ -1,23 +1,11 @@
-"""C1M adaptations of the shared TrailerKit PenroseFlights and SidewaysMoveCrate_100.
-
-Keep the original trailer silhouettes and material slots. Fix tread seams/UVs for formal Penrose and
-lower the original crate bevel tessellation for Parcel. Never overwrite the sandbox FBX or source.
-Run Blender in the background; the single argument after -- is the FBX output folder.
+"""C1M adaptation of the shared TrailerKit PenroseFlights.
+Retain the trailer silhouette/material slots and formal deck datum. Never overwrite sandbox sources.
+Run Blender in background: one argument after -- for the FBX output folder.
 """
 import sys
 from pathlib import Path
-OUT=Path(sys.argv[sys.argv.index("--")+1]).resolve()
-SRC=Path(__file__).resolve().parent
-KIT=SRC.parent/"TrailerKit"
-# Re-execute the original crate recipe with one chamfer segment; all moulds, dimensions, slots and UV islands remain.
-crate_src=KIT/"SidewaysMoveCrate/build_sideways_crate.py"
-crate=crate_src.read_text()
-assert crate.count("bev.segments=2")==1
-crate=crate.replace("bev.segments=2","bev.segments=1").replace(
-    "str(out/'Sideways_MoveableCrate.blend')","str(SOURCE/'Sideways_MoveableCrate_C1M.blend')").replace(
-    "(out/'RoundtripQA.json').write_text","(SOURCE/'ParcelRoundtrip.json').write_text")
-exec(compile(crate,str(crate_src),"exec"),{"__file__":str(crate_src),"SOURCE":SRC})
-
+OUT = Path(sys.argv[sys.argv.index("--")+1]).resolve()
+SRC = Path(__file__).resolve().parent
 import bpy,bmesh
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)

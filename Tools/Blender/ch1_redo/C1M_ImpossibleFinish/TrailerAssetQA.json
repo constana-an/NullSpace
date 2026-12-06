@@ -48,29 +48,6 @@
       ]
     },
     {
-      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_TR_SidewaysMoveCrate_100.fbx",
-      "pass": true,
-      "triangles": 2244,
-      "size_m": [
-        0.998,
-        0.998,
-        0.998
-      ],
-      "lowest_z": -0.499,
-      "materials": [
-        "M_TRBC_Emboss",
-        "M_TRBC_Graphite",
-        "M_TRBC_Guard",
-        "M_TRBC_IvoryMineral",
-        "M_TRBC_Strap"
-      ],
-      "errors": [],
-      "warnings": [
-        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
-        "qa_check: asset lowest point z=-0.499 (not resting on ground plane z=0)"
-      ]
-    },
-    {
       "file": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque.fbx",
       "pass": true,
       "triangles": 756,

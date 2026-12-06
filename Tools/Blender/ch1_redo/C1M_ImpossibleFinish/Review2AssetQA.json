@@ -1,0 +1,138 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch1_redo/C1M_ImpossibleFinish/C1M_Review2_Finish.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_Bake_C1M_HallPaving.fbx",
+      "pass": true,
+      "triangles": 4796,
+      "size_m": [
+        24.1,
+        32.08,
+        0.109
+      ],
+      "lowest_z": -0.109,
+      "materials": [
+        "M_SH_HallStoneDark",
+        "M_SH_HallTerrazzo",
+        "M_SH_HallTerrazzoLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_Bake_C1M_HallPaving: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.109 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealEast.fbx",
+      "pass": true,
+      "triangles": 2288,
+      "size_m": [
+        0.821,
+        32.0,
+        10.0
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SH_HallAshlar",
+        "M_SH_HallStone",
+        "M_SH_HallStoneDark"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_Bake_C1M_HallRevealEast: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_Bake_C1M_HallRevealEast: duplicate verts=8 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_Bake_C1M_HallRevealEast (36 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealWest.fbx",
+      "pass": true,
+      "triangles": 2288,
+      "size_m": [
+        0.821,
+        32.0,
+        10.0
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SH_HallAshlar",
+        "M_SH_HallStone",
+        "M_SH_HallStoneDark"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_Bake_C1M_HallRevealWest: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_Bake_C1M_HallRevealWest: duplicate verts=8 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_Bake_C1M_HallRevealWest (36 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_HallGlassEast.fbx",
+      "pass": true,
+      "triangles": 108,
+      "size_m": [
+        0.022,
+        14.06,
+        1.736
+      ],
+      "lowest_z": 6.159,
+      "materials": [
+        "M_SH_ClerestoryGlassLow",
+        "M_SH_ClerestoryGlassTop"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C1M_HallGlassEast: duplicate verts=16 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C1M_HallGlassEast (8 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=6.159 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_HallGlassWest.fbx",
+      "pass": true,
+      "triangles": 108,
+      "size_m": [
+        0.022,
+        14.06,
+        1.736
+      ],
+      "lowest_z": 6.159,
+      "materials": [
+        "M_SH_ClerestoryGlassLow",
+        "M_SH_ClerestoryGlassTop"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C1M_HallGlassWest: duplicate verts=16 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C1M_HallGlassWest (8 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=6.159 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_C1M_TowerWindowDatum.fbx",
+      "pass": true,
+      "triangles": 440,
+      "size_m": [
+        2.12,
+        2.12,
+        2.749
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SH_TowerIvory",
+        "M_SH_TowerPeach",
+        "M_SH_TowerSalmon"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C1M_TowerWindowDatum: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    }
+  ]
+}

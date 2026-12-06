@@ -101,6 +101,10 @@ namespace NullSpace.EditorTools
             public string recipes;
             /// <summary>Optional recipe palettes for Art_v2: keep its shader and add low-contrast material detail.</summary>
             public bool artDetail;
+            /// <summary>Opaque shell pieces that must exist when ArtBake gathers receivers and occluders.</summary>
+            public bool beforeBake;
+            /// <summary>Opt-in baked direct sun on this entry's surface, not a deferred projected decal.</summary>
+            public bool receivesBakedSun;
             /// <summary>Remap FBX slots to a smaller shared Art_v2 palette, without editing the shared source model.</summary>
             public List<SlotRemap> slotRemap = new List<SlotRemap>();
 
@@ -145,14 +149,16 @@ namespace NullSpace.EditorTools
             foreach (Entry e in m.parts)
                 if (string.IsNullOrEmpty(e.levelId) || string.IsNullOrEmpty(e.roomId) || string.IsNullOrEmpty(e.model))
                     throw new InvalidDataException($"[ArtParts] {ManifestPath}: entry '{e.name ?? e.model}' needs levelId, roomId and model");
+                else if (e.receivesBakedSun && (!e.beforeBake || !string.IsNullOrEmpty(e.objectId)))
+                    throw new InvalidDataException($"[ArtParts] {ManifestPath}: solar receiver '{e.model}' must be a static pre-bake part.");
             return m;
         }
 
         public static string ModelPath(string model) => $"{ModuleImportPostprocessor.PartsFolder}{model}.fbx";
 
-        public static void ApplyLights(LevelBuildContext ctx)
+        public static void ApplyLights(LevelBuildContext ctx, Manifest manifest = null)
         {
-            var entries = Load().parts.Where(e => e.levelId == ctx.Level.levelId && e.lights.Count > 0);
+            var entries = (manifest ?? Load()).parts.Where(e => e.levelId == ctx.Level.levelId && e.lights.Count > 0);
             foreach (Entry e in entries)
             {
                 if (!ctx.Rooms.TryGetValue(e.roomId, out Transform room))
@@ -179,11 +185,13 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>Places this level's parts. Returns a log line, or null when the level has none.</summary>
-        public static string Apply(ILevelStyle style, LevelBuildContext ctx)
+        public static string Apply(ILevelStyle style, LevelBuildContext ctx, bool beforeBake = false,
+            ICollection<MeshRenderer> solarReceivers = null, Manifest manifest = null)
         {
-            Manifest manifest = Load();
-            List<Entry> entries = manifest.parts.Where(e => e.levelId == ctx.Level.levelId).ToList();
-            foreach (Swap sw in manifest.swaps.Where(w => w.style == style.Name)) entries.AddRange(SwapEntries(sw, ctx));
+            manifest ??= Load();
+            List<Entry> entries = manifest.parts.Where(e => e.levelId == ctx.Level.levelId && e.beforeBake == beforeBake).ToList();
+            if (!beforeBake)
+                foreach (Swap sw in manifest.swaps.Where(w => w.style == style.Name)) entries.AddRange(SwapEntries(sw, ctx));
             // Before/after captures (Tools/art_shots.sh --before <regex>): leave out the parts whose model matches.
             string skip = Environment.GetEnvironmentVariable("NULLSPACE_ARTPARTS_SKIP");
             if (!string.IsNullOrEmpty(skip))
@@ -276,6 +284,8 @@ namespace NullSpace.EditorTools
                     r.sharedMaterials = r.sharedMaterials.Select(m => MaterialFor(style, e, m)).ToArray();
                     r.shadowCastingMode = e.castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
                     r.receiveShadows = true;
+                    if (e.receivesBakedSun && solarReceivers != null && r is MeshRenderer mr)
+                        solarReceivers.Add(mr);
                 }
                 if (e.plateLight != null && !string.IsNullOrEmpty(e.plateLight.mesh))
                 {
