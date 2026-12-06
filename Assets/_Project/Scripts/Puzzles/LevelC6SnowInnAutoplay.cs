@@ -466,7 +466,7 @@ namespace NullSpace.Puzzles
 
         /// <summary>Walks toward a point beyond a door until the player is in <paramref name="room"/> (and
         /// <paramref name="arrived"/> holds, for a door into the same room), then stops.</summary>
-        IEnumerator Through(Vector3 beyond, string room, Func<bool> arrived = null)
+        protected IEnumerator Through(Vector3 beyond, string room, Func<bool> arrived = null)
         {
             int before = m_Traversal.TraversalCount;
             float end = Time.time + 12f;
