@@ -2,11 +2,11 @@
   "levelId": "Level_C1M_05_Parcel",
   "playerSpawn": {
     "position": {
-      "x": 2,
+      "x": -2,
       "y": 0,
       "z": 0.5
     },
-    "yawDegrees": 180
+    "yawDegrees": 140
   },
   "objectTraversal": true,
   "abilities": {
@@ -260,7 +260,7 @@
       "type": "Box",
       "roomId": "Room_S",
       "position": {
-        "x": -2.9,
+        "x": -2.3,
         "y": 2.2,
         "z": 1.5
       },

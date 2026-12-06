@@ -82,7 +82,7 @@ namespace NullSpace.Puzzles
 
     /// <summary>
     /// Level 2 BIGGER INSIDE (#1 shed hall + #18 each inside the other, walk only): round the shed, in at its back = the
-    /// hall's north end beyond the barrier; the hall's pillar opens onto the yard's walled garden, where the EXIT is.
+    /// hall's north end beyond the barrier; the hall's pillar opens onto the yard's garden gate, facing the shed; the EXIT is in the garden.
     /// </summary>
     public class LevelC1M02Autoplay : ImpossibleAutoplay
     {
@@ -90,6 +90,16 @@ namespace NullSpace.Puzzles
         public override string LevelId => Id;
         /// <summary>The hall sits 30 m under the yard (out of sight over the yard wall; the yard has no roof).</summary>
         public const float HallY = -30f;
+        /// <summary>The garden gate stands free in the yard's walled garden, facing west (the shed); the garden's 1.3 m
+        /// fences (west at <see cref="FenceX"/>, south at z = 0) can be seen over and not climbed (playtest v1 B1).</summary>
+        public const float GateX = 8.0f, FenceX = 5.0f;
+
+        /// <summary>Degrees between the view and the shed's centre (yard origin, 1.5 m up), flattened on the ground.</summary>
+        public static float ShedAngleFromView(Transform view)
+        {
+            Vector3 toShed = Vector3.ProjectOnPlane(new Vector3(0f, 1.5f, 0f) - view.position, Vector3.up);
+            return Vector3.Angle(Vector3.ProjectOnPlane(view.forward, Vector3.up), toShed);
+        }
 
         protected override IEnumerator Run()
         {
@@ -100,11 +110,14 @@ namespace NullSpace.Puzzles
             yield return Drive(new Vector3(0f, 0f, 3.6f));
             yield return CrossDoor(Vector3.back, "Room_HALL");
             if (!Check(m_Motor.FeetPosition.z > 10f, $"past the barrier (feet {m_Motor.FeetPosition})")) yield break;
-            Step("2. The pillar's door: out into the yard's walled garden, still walking east");
+            Step("2. The pillar's door: out of the garden gate, facing the yard and the shed over the low fence");
             yield return Drive(new Vector3(3.6f, HallY, 13f));
             yield return CrossDoor(Vector3.right, "Room_Y");
-            if (!Check(m_Motor.FeetPosition.x > 5.5f && m_Motor.transform.forward.x > 0.7f,
-                    $"out of the gate's front, facing east (feet {m_Motor.FeetPosition})")) yield break;
+            if (!Check(m_Motor.FeetPosition.x < GateX && m_Motor.FeetPosition.x > FenceX && m_Motor.transform.forward.x < -0.7f,
+                    $"out of the gate's front into the garden, facing west (feet {m_Motor.FeetPosition})")) yield break;
+            // #18's reveal (ch1 playtest v1 B1): the shed is in the picture the moment you step out, no turning round.
+            float shedAngle = ShedAngleFromView(m_Camera.transform);
+            if (!Check(shedAngle < 40f, $"the shed is in view on the way out of the gate ({shedAngle:F0} deg off the view)")) yield break;
             yield return Finish();
         }
     }
@@ -150,17 +163,24 @@ namespace NullSpace.Puzzles
     {
         public const string Id = "Level_C1M_09_Penrose";
         public override string LevelId => Id;
+        /// <summary>The exit door stands on 3F against the north wall, front to the east (the spawn); the south lane
+        /// (z below -0.55) stays clear for walking down the stair.</summary>
+        public const float ExitDoorX = -2.5f, ExitDoorZ = 0.7f;
 
         protected override IEnumerator Run()
         {
             yield return Wait(0.5f);
-            Step("1. Turn away from the exit and walk out of the bottom (east) door: in at the top ledge");
+            Step("1. Turn away from the exit and walk out of the bottom (east) door: in at the top ledge, looking down the stair");
             yield return Drive(new Vector3(10.5f, 0f, 0f));
             yield return CrossDoor(Vector3.right, "Room_S");
             if (!Check(m_Motor.FeetPosition.y > 4.3f && m_Motor.FeetPosition.x < -9f, $"on the 4F ledge (feet {m_Motor.FeetPosition})")) yield break;
-            Step("2. The exit door beside the top ledge");
-            yield return Drive(new Vector3(-9f, 4.5f, 0.6f));
-            yield return CrossDoor(Vector3.forward, "Room_G");
+            // Ch1 playtest v1 I1: the exit is a door standing on 3F facing the spawn (seen from the start, out of reach);
+            // from the top you look down the whole stair, then go down one more flight and round to its front.
+            Step("2. Down from the top onto 3F by the south lane, round to the front of the exit door standing there");
+            yield return Drive(new Vector3(-7f, 4.5f, -1.3f));
+            yield return Drive(new Vector3(-0.8f, 3f, -1.3f));
+            yield return Drive(new Vector3(-0.8f, 3f, ExitDoorZ));
+            yield return CrossDoor(Vector3.left, "Room_G");
             yield return Finish();
         }
     }

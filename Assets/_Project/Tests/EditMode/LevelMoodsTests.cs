@@ -99,6 +99,7 @@ namespace NullSpace.Tests.EditMode
             yield return new TestCaseData("skylightScale", 0.8f, 1.5f);
             yield return new TestCaseData("outlineWidth", 0.5f, 4f);
             yield return new TestCaseData("ambientUp", 0f, 1f);
+            yield return new TestCaseData("filmSee", 0f, 1f);
         }
 
         // Adjacent IEEE-754 single, including the negative subnormal immediately below zero.
@@ -153,7 +154,7 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void Ranges_ContainsExactlyTheElevenContractKeys()
+        public void Ranges_ContainsExactlyTheContractKeys()
         {
             CollectionAssert.AreEquivalent(RangeCases().Select(test => (string)test.Arguments[0]), LevelMoods.Ranges.Keys);
         }

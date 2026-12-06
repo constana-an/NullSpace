@@ -379,6 +379,25 @@ namespace NullSpace.Rooms
             }
         }
 
+        /// <summary>
+        /// A raised standing door (ch1 playtest v1 I1, 1-09: the exit stands on the 3F ledge) is allowed when its sill is the
+        /// top of a Block fixture whose footprint holds the whole frame.
+        /// </summary>
+        static bool StandsOnBlock(RoomLayout room, StandingDoorLayout sd)
+        {
+            Bounds frame = sd.FrameBounds;
+            foreach (FixtureLayout f in room.fixtures)
+            {
+                if (f == null || !f.IsBlock) continue;
+                Bounds fb = f.GetBounds(room);
+                if (Mathf.Abs(fb.max.y - sd.center.y) <= 1e-3f
+                    && frame.min.x >= fb.min.x - 1e-4f && frame.max.x <= fb.max.x + 1e-4f
+                    && frame.min.z >= fb.min.z - 1e-4f && frame.max.z <= fb.max.z + 1e-4f)
+                    return true;
+            }
+            return false;
+        }
+
         static string StandingLabel(RoomLayout room, StandingDoorLayout sd, int index) =>
             $"Room '{room.roomId}' standing door '{(sd != null && !string.IsNullOrEmpty(sd.id) ? sd.id : "#" + index)}'";
 
@@ -401,8 +420,9 @@ namespace NullSpace.Rooms
                     if (room.IsScalable) throw new FormatException($"{label}: a room with standing doors must not be scalable.");
                     if (room.GravityAxisDirection != Vector3.down)
                         throw new FormatException($"{label}: a room with standing doors needs gravity -Y.");
-                    if (Mathf.Abs(sd.center.y) > 1e-4f)
-                        throw new FormatException($"{label}: center.y must be 0 (the sill stands on the floor).");
+                    if (Mathf.Abs(sd.center.y) > 1e-4f && !StandsOnBlock(room, sd))
+                        throw new FormatException(
+                            $"{label}: center.y must be 0 (the sill stands on the floor) or the top of a Block fixture the whole frame stands on.");
                     Vector3 half = room.size * 0.5f;
                     foreach (Bounds b in sd.SpaceBounds())
                         if (b.min.x < -half.x - 1e-4f || b.max.x > half.x + 1e-4f || b.min.z < -half.z - 1e-4f

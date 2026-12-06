@@ -538,20 +538,36 @@ def check_standing_doors(level, warnings):
             fx, _, fz = facings[facing_raw.strip().lower()]
             tx, tz = abs(fz), abs(fx)
 
-            # 4. center.y must be 0 ("on the floor").
+            # 4. center.y must be 0 ("on the floor"), or the top of a Block fixture under the whole frame
+            #    (ch1 playtest v1 I1: 1-09's exit stands on the 3F ledge; mirrors LevelLayoutCh6.StandsOnBlock).
             c = v3(sd.get('center'))
             if abs(c[1]) > 1e-6:
-                raise Ch6Error(f"{where}: center.y must be 0 (on the floor), got {c[1]}.")
+                fw_x = 1.25 * tx + 0.1 * abs(fx)
+                fw_z = 1.25 * tz + 0.1 * abs(fz)
+                on_block = False
+                for f in room.get('fixtures') or []:
+                    if not isinstance(f, dict) or str(f.get('type', 'Block')).lower() != 'block':
+                        continue
+                    if f.get('center') is None or f.get('size') is None:
+                        continue
+                    fc, fs = v3(f['center']), v3(f['size'])
+                    if (abs(fc[1] + abs(fs[1]) / 2 - c[1]) <= 1e-3
+                            and c[0] - fw_x >= fc[0] - abs(fs[0]) / 2 - 1e-4 and c[0] + fw_x <= fc[0] + abs(fs[0]) / 2 + 1e-4
+                            and c[2] - fw_z >= fc[2] - abs(fs[2]) / 2 - 1e-4 and c[2] + fw_z <= fc[2] + abs(fs[2]) / 2 + 1e-4):
+                        on_block = True
+                        break
+                if not on_block:
+                    raise Ch6Error(f"{where}: center.y must be 0 (on the floor) or the top of a Block fixture under the frame, got {c[1]}.")
 
             # 5. frame (2.5 x 0.2) + clearance (2.5 x 1.5 each side) x 2.35 high inside room and non-overlapping.
             hx = 1.25 * tx + 1.6 * abs(fx)
             hz = 1.25 * tz + 1.6 * abs(fz)
-            lo = [c[0] - hx, 0.0, c[2] - hz]
-            hi = [c[0] + hx, 2.35, c[2] + hz]
+            lo = [c[0] - hx, c[1], c[2] - hz]
+            hi = [c[0] + hx, c[1] + 2.35, c[2] + hz]
             eps = 1e-4
             if (lo[0] < -rsize[0] / 2 - eps or hi[0] > rsize[0] / 2 + eps
                     or lo[2] < -rsize[2] / 2 - eps or hi[2] > rsize[2] / 2 + eps
-                    or 2.35 > rsize[1] + eps):
+                    or hi[1] > rsize[1] + eps):
                 raise Ch6Error(f"{where}: frame and clearance boxes ({lo}..{hi}) must lie inside room '{rid}' interior.")
 
             for f in room.get('fixtures') or []:

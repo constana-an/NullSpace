@@ -71,7 +71,7 @@ namespace NullSpace.EditorTools
             m_Suffix = m_Mood != null && m_Mood.ChangesSharedAssets ? "_" + m_Mood.LevelId : "";
             s_Suffix = m_Suffix;
             m_Kit.Validate();
-            m_Mats = CreateMaterials(m_Settings);
+            m_Mats = CreateMaterials(m_Settings, m_Mood?.FilmSeeOrDefault(FilmSeeDefault) ?? FilmSeeDefault);
             m_Renderer = new ArtPartRenderer(m_Kit, m_Mats);
             m_Architecture = m_Settings.architecture ? new ArtArchitecture(m_Kit, m_Mats) : null;
             m_PowerLook = new ArtPowerLook(m_Kit, m_Mats);
@@ -772,7 +772,7 @@ namespace NullSpace.EditorTools
 
         static float Or(float v, float fallback) => v >= 0f ? v : fallback;
 
-        static ArtMaterials CreateMaterials(LevelStyleSettings s)
+        static ArtMaterials CreateMaterials(LevelStyleSettings s, float filmSee)
         {
             Color ivory = NullSpacePalette.Ivory, navy = NullSpacePalette.Navy;
             Color glow = Color.Lerp(NullSpacePalette.Peach, ivory, 0.55f);
@@ -787,7 +787,7 @@ namespace NullSpace.EditorTools
                 FrameRed = Flat("Frame_SignalRed", NullSpacePalette.SignalRed, s, highlight: 0.2f, shade: s.interactiveShadowAmount, warm: false),
                 FrameNavy = Flat("Frame_Navy", navy, s, highlight: 0.12f, warm: false),
                 Membrane = Flat("Membrane_Sealed", NullSpacePalette.Membrane, s),
-                MembraneOpen = MembraneView(Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f)),
+                MembraneOpen = MembraneView(Color.Lerp(NullSpacePalette.Peach, ivory, 0.4f), filmSee),
                 MembraneOffline = GetOrCreateMaterial(MaterialPrefix + "Membrane_Offline", MembraneOfflineShader),
                 Band = Flat("Band_Ivory", ivory, s),
                 BandLine = Flat("BandLine_Navy", navy, s, highlight: 0.12f, warm: false),
@@ -853,12 +853,15 @@ namespace NullSpace.EditorTools
         /// glowing open film in <paramref name="film"/>; with one, the partner room under a Peach tint and a glowing Peach
         /// edge at a distance, clear within 1.6 m so a seamless crossing matches the room behind it.
         /// </summary>
-        static Material MembraneView(Color film)
+        /// <summary>The open film's see-through at a distance unless the level's mood says otherwise (LevelMoods filmSee).</summary>
+        public const float FilmSeeDefault = 0.72f;
+
+        static Material MembraneView(Color film, float see)
         {
             Material mat = GetOrCreateMaterial(MaterialPrefix + "Membrane_Open", MembraneViewShader);
             mat.SetColor("_BaseColor", film);
             mat.SetColor("_EdgeColor", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.25f));
-            mat.SetFloat("_See", 0.72f);
+            mat.SetFloat("_See", see);
             mat.SetFloat("_Tint", 0.3f);
             mat.SetFloat("_ClearNear", 1.6f);
             mat.SetFloat("_ClearFar", 4.5f);

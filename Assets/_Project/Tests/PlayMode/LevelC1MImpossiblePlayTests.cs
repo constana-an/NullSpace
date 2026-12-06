@@ -4,6 +4,7 @@ using NullSpace.Puzzles;
 using NullSpace.UI;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -102,20 +103,24 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TheGardenWallKeepsYouOut_TheGateIsShut()
+        public IEnumerator TheGardenFenceKeepsYouOut_ButNotYourEyes()
         {
             yield return Load();
-            // Up to the garden's south wall: 2.2 m, no way over it.
-            yield return Drive(new Vector3(7.5f, 0f, -1f));
-            yield return Drive(new Vector3(7.5f, 0f, 1.3f));
+            const float fenceX = LevelC1M02Autoplay.FenceX;
+            // Up to the garden's south fence (z = 0): 1.3 m, above the jump, so no way over it.
+            yield return Drive(new Vector3(7.5f, 0f, -1.5f));
             yield return JumpAt(Vector3.forward, 2.5f);
-            Assert.Less(Motor.FeetPosition.z, 2f, "still outside the walled garden");
-            // The gate's yard side is sealed: pushing into it goes nowhere.
-            yield return Drive(new Vector3(3.5f, 0f, 1.3f));
-            yield return Drive(new Vector3(3.5f, 0f, 6f));
-            yield return JumpAt(Vector3.right, 2f, jump: false);
-            Assert.Less(Motor.FeetPosition.x, 5.5f, "the gate's back face is a shut door");
+            Assert.Less(Motor.FeetPosition.z, 0f, "still outside the garden (south fence)");
+            Assert.Less(Motor.FeetPosition.y, 0.2f, "not standing on the fence");
+            // The west fence the same.
+            yield return Drive(new Vector3(3.4f, 0f, 1f));
+            yield return Drive(new Vector3(3.4f, 0f, 5f));
+            yield return JumpAt(Vector3.right, 2.5f);
+            Assert.Less(Motor.FeetPosition.x, fenceX, "still outside the garden (west fence)");
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
+            // Low enough to see over: from the eye, the line to the EXIT clears the fence top.
+            Camera cam = Motor.GetComponentInChildren<Camera>();
+            Assert.Greater(cam.transform.position.y, 1.3f + 0.2f, "the eye is well above the fence");
         }
     }
 
@@ -228,6 +233,21 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(captures, View.CaptureCount, "no re-capture while nothing changes");
         }
 
+        /// <summary>Ch1 playtest v1 I1: the exit is in sight from the start (a door standing on 3F facing the spawn) but
+        /// out of reach, so the goal is "get up there", and its film shows the exit room.</summary>
+        [UnityTest]
+        public IEnumerator TheExitIsInSightFromTheStart_OnAFloorYouCannotClimbTo()
+        {
+            yield return Load();
+            Camera cam = Object.FindAnyObjectByType<NullSpace.Player.PlayerCamera>().GetComponent<Camera>();
+            DoorFrame exit = Graph.FrameOf("Socket_S_03");
+            Vector3 v = cam.WorldToViewportPoint(exit.Center);
+            Assert.IsTrue(v.z > 0f && v.x > 0.2f && v.x < 0.8f && v.y > 0.5f && v.y < 0.98f, $"exit door ahead and up in the opening view ({v})");
+            Assert.AreEqual("Room_G", Graph.Graph.Socket(Graph.Graph.PartnerOf("Socket_S_03")).RoomId, "the standing door leads to the exit room");
+            Assert.IsTrue(Graph.IsMembraneSolid("Socket_S_04"), "its back is shut");
+            Assert.AreEqual(3f, exit.LowestPoint.y, 0.05f, "it stands on 3F (3 m up: two 1.5 m drops above the floor)");
+        }
+
         [UnityTest]
         public IEnumerator StepsTooHigh_EveryLapReturnsToTheTop()
         {
@@ -237,7 +257,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(Motor.FeetPosition.y, 0.3f, "1.5 m drops cannot be climbed");
             yield return WalkThrough(new Vector3(14f, 0f, 0f), n + 1, 14f);
             Assert.Greater(Motor.FeetPosition.y, 4.3f, "on the top ledge");
-            yield return WalkThrough(new Vector3(14f, 0f, 0f), n + 2, 12f);
+            // Down again by the south lane (the exit door stands on 3F against the north wall).
+            yield return WalkTo(new Vector3(-7f, 4.5f, -1.3f));
+            yield return WalkThrough(new Vector3(14f, 0f, -1.3f), n + 2, 12f);
             Assert.Greater(Motor.FeetPosition.y, 4.3f, "the loop returns to the top every time");
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
         }
