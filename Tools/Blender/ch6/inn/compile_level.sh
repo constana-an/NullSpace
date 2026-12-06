@@ -24,6 +24,11 @@ PY
 )
 fi
 for R in $TARGETS; do
+  # 先验可选编译器的源码指纹，不能让缓存掩盖过期配置。
+  ROOM_COMPILER=""
+  if [ "$R" != "Exterior" ]; then
+    ROOM_COMPILER=$(python3 Tools/Blender/ch6/inn/compile_inn_room_options.py --select "$JSON" "$R")
+  fi
   M="Assets/_Project/Art/CompiledSnowInn/$LEVEL/$R/manifest.json"
   if [ -z "${FORCE:-}" ] && [ -f "$M" ] && [ "$(python3 -c "import json;print(json.load(open('$M'))['hash'])")" = "$(python3 Tools/Blender/ch6/inn/ihash.py "$JSON" "$R")" ]; then
     echo "FRESH $R"; continue
@@ -33,7 +38,7 @@ for R in $TARGETS; do
     run Tools/Blender/ch6/inn/compile_inn_exterior.py -- "$JSON" --density "${INN_EXT_DENSITY:-12}" --samples "${INN_EXT_SAMPLES:-128}" 2>&1 \
       | grep -E "^(COMPILED|Error|Traceback)|rror:|  File " | tee "$LOG" || true
   else
-    run Tools/Blender/ch6/inn/compile_inn_room.py -- "$JSON" "$R" --density "${INN_DENSITY:-20}" --samples "${INN_SAMPLES:-256}" 2>&1 \
+    run "Tools/Blender/ch6/inn/$ROOM_COMPILER" -- "$JSON" "$R" --density "${INN_DENSITY:-20}" --samples "${INN_SAMPLES:-256}" 2>&1 \
       | grep -E "^(COMPILED|Error|Traceback)|rror:|  File " | tee "$LOG" || true
   fi
   grep -q "^COMPILED" "$LOG" || { echo "compile failed: $R"; exit 1; }

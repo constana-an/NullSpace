@@ -1,0 +1,65 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_SHED",
+  "hash": "0e0f475ba20ac25bbf1220b6735ec6a79569823fab3d4929fa8505029730b00e",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 26.2,
+  "triangles": 16254,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "service_gallery",
+  "dressingAssets": {
+    "ShedRack": {
+      "source": "props/C604_ShedRack.blend",
+      "triangles": 568
+    },
+    "ShedStock": {
+      "source": "props/C604_ShedStock.blend",
+      "triangles": 2384
+    },
+    "Hamper": {
+      "source": "props/C604_Hamper.blend",
+      "triangles": 1120
+    },
+    "SouthTools": {
+      "source": "props/C604_ToolRail.blend",
+      "triangles": 1072
+    },
+    "EastTools": {
+      "source": "props/C604_ToolRail.blend",
+      "triangles": 1072
+    },
+    "WestTools": {
+      "source": "props/C604_ToolRail.blend",
+      "triangles": 1072
+    },
+    "EntranceCarving": {
+      "source": "props/C604_Relief.blend",
+      "triangles": 220
+    },
+    "WestRainGear": {
+      "source": "props/C604_CoatRack.blend",
+      "triangles": 1128
+    },
+    "EastSnowGear": {
+      "source": "props/C604_SnowGear.blend",
+      "triangles": 868
+    },
+    "EastLongBins": {
+      "source": "props/C604_NarrowBins.blend",
+      "triangles": 660
+    },
+    "WestGrainSacks": {
+      "source": "props/C604_Sacks.blend",
+      "triangles": 732
+    },
+    "SouthReedBales": {
+      "source": "props/C604_ReedBales.blend",
+      "triangles": 1520
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 19.3,
+  "totalSeconds": 36.5
+}
