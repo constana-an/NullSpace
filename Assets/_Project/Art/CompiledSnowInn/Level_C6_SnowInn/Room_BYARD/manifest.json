@@ -1,7 +1,7 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BYARD",
-  "hash": "2894a179ea4f1b0ed12259fbeb9e55564f8f3a1a6547fe3a5270e83959e73ee7",
+  "hash": "475e2c60d4479ce18b9f10b54429250ec1124d86bf1bbbc75bdf5c214cb3acdf",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 2048,
   "texelsPerMetre": 36.0,
@@ -13,6 +13,6 @@
   "dressingKind": "",
   "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 76.6,
-  "totalSeconds": 85.5
+  "bakeSeconds": 70.5,
+  "totalSeconds": 76.9
 }

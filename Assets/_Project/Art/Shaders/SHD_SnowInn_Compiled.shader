@@ -42,6 +42,28 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
         CBUFFER_END
         TEXTURE2D(_Light);
         SAMPLER(sampler_Light);
+        // C6-L1 act look (Rendering/SnowInnActLook.cs), global, stored as gain - 1 so unset (0) = no change: the bake is
+        // split by its warmth into three bands - cool (moon through the clerestories / windows), neutral (the room fills),
+        // warm (lamps, lanterns, embers) - and each band gets its own gain; cool self-lit glass follows the cool gain
+        // (lamps keep their glow); _SnowInnActLift adds albedo x lift (dawn's soft shadows, night's blue floor).
+        half4 _SnowInnActCool;
+        half4 _SnowInnActNeutral;
+        half4 _SnowInnActWarm;
+        half4 _SnowInnActLift;
+
+        // (r - b) / luminance of the baked light: the moon / clerestory beam sits near -2, the dim room fill and its tatami
+        // bounce at 0.2-0.45, lamps and lamp pools 0.7-1.1; the bands are kept wide apart so bake noise never flips a texel
+        half SnowInnWarmth(half3 c)
+        {
+            half lum = dot(c, half3(0.2126, 0.7152, 0.0722));
+            return (c.r - c.b) / max(lum, 1e-3);
+        }
+
+        half3 SnowInnActGain(half w)
+        {
+            half3 g = lerp(_SnowInnActCool.rgb, _SnowInnActNeutral.rgb, smoothstep(-0.9, -0.2, w));
+            return 1 + lerp(g, _SnowInnActWarm.rgb, smoothstep(0.50, 0.76, w));
+        }
         TEXTURE2D(_Detail);
         SAMPLER(sampler_Detail);
         ENDHLSL
@@ -145,7 +167,11 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                 float lod = min(CALCULATE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv), 2.0);
                 half3 light = SAMPLE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv, lod).rgb;
                 half3 albedo = input.albedo.rgb * Detail(input.positionM, input.normalOS, input.cls);
-                half3 c = albedo * light * _Exposure * _Tint.rgb + input.albedo.rgb * input.albedo.a * _EmitScale;
+                light *= SnowInnActGain(SnowInnWarmth(light));
+                half3 emit = input.albedo.rgb * input.albedo.a * _EmitScale;
+                // cool glass dims with the moon band (by its luminance, so the glass keeps its own blue)
+                emit *= lerp(1 + dot(_SnowInnActCool.rgb, half3(0.2126, 0.7152, 0.0722)), 1, smoothstep(-0.6, -0.1, SnowInnWarmth(input.albedo.rgb)));
+                half3 c = albedo * (light * _Exposure * _Tint.rgb + _SnowInnActLift.rgb) + emit;
                 c = MixFog(c, input.fog);
                 return half4(c, 1);
             }

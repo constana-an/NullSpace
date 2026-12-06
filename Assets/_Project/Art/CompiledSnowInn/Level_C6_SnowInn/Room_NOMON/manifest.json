@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_NOMON",
-  "hash": "f7a45814258fb8a0281ed5a277a2db3ad42b181371c73783595acc8156627857",
+  "hash": "07ada196269d990046b0ca5264eb0e59312f17533a54c2bf6285d154e64bae41",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 29.3,
-  "triangles": 5632,
+  "triangles": 5672,
   "rotatable": false,
   "furniture": [],
   "dressingKind": "service_gallery",
@@ -40,6 +40,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 24.3,
-  "totalSeconds": 58.1
+  "bakeSeconds": 32.0,
+  "totalSeconds": 97.9
 }
