@@ -1,5 +1,58 @@
 {
   "parts": [
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealEast", "name": "ArtPart_SM_Bake_C1M_HallRevealEast", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "hide": ["Wall_East_*"]},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealWest", "name": "ArtPart_SM_Bake_C1M_HallRevealWest", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "hide": ["Wall_West_*"]},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallPaving", "name": "ArtPart_SM_Bake_C1M_HallPaving", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "receivesBakedSun": true, "bakedSunElevation": 24.0, "bakedSunScale": 1.52, "bakedRoomShade": 0.82, "colors": [{"slot":"M_SH_HallTerrazzoLight","hex":"#B7A486","shade":0.80}], "hide": ["Floor"]},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_C1M_HallGlassEast", "name": "ArtPart_SM_C1M_HallGlassEast", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "unlit": true, "castShadows": false},
+    {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_C1M_HallGlassWest", "name": "ArtPart_SM_C1M_HallGlassWest", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "unlit": true, "castShadows": false},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "C1M_ImpossibleFinish/SM_C1M_TowerWindowDatum", "name": "ArtPart_SM_C1M_TowerWindowDatum", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "colors": [{"slot":"M_SH_TowerIvory","hex":"#F5F0E7","unlit":true},{"slot":"M_SH_TowerSalmon","hex":"#F0B5A4","unlit":true},{"slot":"M_SH_TowerPeach","hex":"#E9A08E","unlit":true}], "note": "窗高 Ivory 与 Salmon 的侧翼、腰线、基座；保留原四面的中心浮雕。"},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_North", "parent": "Window_North_0_Glass", "hide": ["Window_North_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 0, "z": 0}},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_South", "parent": "Window_South_0_Glass", "hide": ["Window_South_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 0, "z": 0}},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_East", "parent": "Window_East_0_Glass", "hide": ["Window_East_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 90, "z": 0}},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_West", "parent": "Window_West_0_Glass", "hide": ["Window_West_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 90, "z": 0}},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_N", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_South", "parent": "Window_South_0_Glass", "hide": ["Window_South_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 0, "z": 0}},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_W", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_East", "parent": "Window_East_0_Glass", "hide": ["Window_East_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 90, "z": 0}},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_E", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_West", "parent": "Window_West_0_Glass", "hide": ["Window_West_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 90, "z": 0}},
+    {"levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_S", "model": "C1M_ImpossibleFinish/SM_C1M_CornerClearWindow", "name": "ArtPart_C1M_ClearWindow_North", "parent": "Window_North_0_Glass", "hide": ["Window_North_0_Glass"], "clearGlassSlot": "M_SH_TowerWindowGlass", "colors": [{"slot": "M_SH_TowerWindowBar", "hex": "#22283F"}], "castShadows": false, "euler": {"x": 0, "y": 0, "z": 0}},
+    {
+      "levelId": "Level_C1M_02_ShedHall",
+      "roomId": "Room_Y",
+      "model": "C1M_ImpossibleFinish/SM_C1M_YardCoping",
+      "name": "ArtPart_C1M_YardCoping",
+      "position": {"x": 0, "y": 0, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall",
+      "roomId": "Room_Y",
+      "model": "C1M_ImpossibleFinish/SM_C1M_YardPaving",
+      "name": "ArtPart_C1M_YardPaving",
+      "position": {"x": 0, "y": 0, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "castShadows": false,
+      "note": "Garden strip lies beyond z=7.34; EXIT pad ends at 7.20."
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners",
+      "roomId": "Room_YARD",
+      "model": "C1M_ImpossibleFinish/SM_C1M_CornerTowerCourt",
+      "name": "ArtPart_C1M_CornerTowerCourt",
+      "position": {"x": 0, "y": 0, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "castShadows": false
+    },
+    {
+      "levelId": "Level_C1M_C2_ThreeCorners",
+      "roomId": "Room_YARD",
+      "model": "C1M_ImpossibleFinish/SM_C1M_CornerTowerCrown",
+      "name": "ArtPart_C1M_CornerTowerCrown",
+      "position": {"x": 0, "y": 0, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true
+    },
     {
       "levelId": "Level_C3_F3_Origami", "roomId": "Room_Q", "model": "SM_Comic_OrigamiCutNiche_220", "name": "ArtPart_CutNiche_Q_c", "blank": ["CutEdge_Socket_Q_c_"],
       "note": "the authored 1 cm ink bead aliases into dashes under the comic outline pass from a few metres; the outline pass draws the frame edge instead",
@@ -428,14 +481,38 @@
       "euler": { "x": 0, "y": 0, "z": 0 }
     },
     {
-      "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_Hall", "name": "ArtPart_IO_Hall",
-      "hide": ["Floor", "Ceiling", "Wall_North_*", "Wall_East_*", "Wall_West_*", "Fixture_Hall_*"],
+      "levelId": "Level_C1M_02_ShedHall",
+      "roomId": "Room_HALL",
+      "model": "EachInsideTheOther/SM_IO_Hall",
+      "name": "ArtPart_IO_Hall",
+      "beforeBake": true,
+      "hide": [
+        "Ceiling",
+        "Wall_North_*",
+        "Fixture_Hall_*"
+      ],
       "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
-      "position": { "x": 0, "y": 0, "z": 0 },
-      "euler": { "x": 0, "y": 0, "z": 0 }
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "drop": [
+        "H_LongWallCore",
+        "H_LongWallAshlar",
+        "H_SkirtingAndHighFrieze",
+        "H_FloorSubstrate",
+        "H_TerrazzoSlabs"
+      ]
     },
     {
       "levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "EachInsideTheOther/SM_IO_SouthPortal", "name": "ArtPart_IO_SouthPortal",
+      "beforeBake": true,
       "hide": ["Wall_South_*", "DoorFrame_Socket_HALL_01_*"],
       "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
       "position": { "x": 0, "y": 0, "z": 0 },
@@ -477,10 +554,26 @@
       "euler": { "x": 0, "y": 0, "z": 0 }
     },
     {
-      "levelId": "Level_C1M_07_WayBack", "roomId": "Room_C", "model": "SM_Art_WayBackBench_160", "name": "ArtPart_WayBackBench_C",
-      "hide": ["Fixture_Bench_C"],
-      "position": { "x": -3, "y": 0, "z": -6.5 },
-      "euler": { "x": 0, "y": 0, "z": 0 }
+      "levelId": "Level_C1M_07_WayBack",
+      "roomId": "Room_C",
+      "model": "C1M_ImpossibleFinish/SM_C1M_WayBackBench",
+      "name": "ArtPart_WayBackBench_C",
+      "hide": [
+        "Fixture_Bench_C"
+      ],
+      "position": {
+        "x": -3,
+        "y": 0,
+        "z": -6.5
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "note": "GDD §7.2: the bench is C's intended identity clue. Visual fit exactly 1.60 × 0.50 × 0.60 m."
     },
     {
       "levelId": "Level_C1M_07_WayBack", "roomId": "Room_C", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_C",
@@ -490,10 +583,24 @@
       "euler": { "x": 0, "y": 0, "z": 0 }
     },
     {
-      "levelId": "Level_C1M_07_WayBack", "roomId": "Room_K", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_K",
-      "hide": ["DoorFrame_Socket_K_01_*", "DoorFrame_Socket_K_02_*"],
-      "position": { "x": 1.75, "y": 0, "z": 2.0 },
-      "euler": { "x": 0, "y": 0, "z": 0 }
+      "levelId": "Level_C1M_07_WayBack",
+      "roomId": "Room_K",
+      "model": "SM_Art_WayBackDoorCasing_220",
+      "name": "ArtPart_WayBackCasing_K",
+      "hide": [
+        "DoorFrame_Socket_K_01_*",
+        "DoorFrame_Socket_K_02_*"
+      ],
+      "position": {
+        "x": 1.75,
+        "y": 0,
+        "z": 2.0
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
     },
     {
       "levelId": "Level_C1M_07_WayBack", "roomId": "Room_K", "model": "SM_Art_WayBackDoorCasing_220", "name": "ArtPart_WayBackCasing_KGap",
@@ -501,41 +608,109 @@
       "euler": { "x": 0, "y": 0, "z": 0 }
     },
     {
-      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_1F", "name": "ArtPart_PenroseFloor_1F",
-      "note": "floor plaque behind the level sign (signs[] text stays in front, 2 cm clear); front faces east, down the stair",
-      "position": { "x": 8.9, "y": 2.6, "z": 0 },
-      "euler": { "x": 0, "y": -90, "z": 0 }
+      "levelId": "Level_C1M_09_Penrose",
+      "roomId": "Room_S",
+      "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque",
+      "name": "ArtPart_PenroseFloor_1F",
+      "note": "Original 1F–4F live glyph; blank trailer-kit plate behind it.",
+      "position": {"x": 8.9, "y": 2.6, "z": 0},
+      "euler": {"x": 0, "y": -90, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "castShadows": false,
+      "slotRemap": [
+        {"from": "M_PFP_Frame", "to": "M_C1M_StairDark"},
+        {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"},
+        {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"},
+        {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}
+      ],
+      "scale": {"x": 1.3, "y": 1.36, "z": 1}
     },
     {
-      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_2F", "name": "ArtPart_PenroseFloor_2F",
-      "position": { "x": 2.9, "y": 4.1, "z": 0 },
-      "euler": { "x": 0, "y": -90, "z": 0 }
+      "levelId": "Level_C1M_09_Penrose",
+      "roomId": "Room_S",
+      "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque",
+      "name": "ArtPart_PenroseFloor_2F",
+      "position": {"x": 2.9, "y": 4.1, "z": 0},
+      "euler": {"x": 0, "y": -90, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "castShadows": false,
+      "slotRemap": [
+        {"from": "M_PFP_Frame", "to": "M_C1M_StairDark"},
+        {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"},
+        {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"},
+        {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}
+      ],
+      "scale": {"x": 1.3, "y": 1.36, "z": 1},
+      "note": "Original 1F–4F live glyph; blank trailer-kit plate behind it."
     },
     {
-      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_3F", "name": "ArtPart_PenroseFloor_3F",
-      "position": { "x": -3.1, "y": 5.6, "z": 0 },
-      "euler": { "x": 0, "y": -90, "z": 0 }
+      "levelId": "Level_C1M_09_Penrose",
+      "roomId": "Room_S",
+      "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque",
+      "name": "ArtPart_PenroseFloor_3F",
+      "position": {"x": -3.1, "y": 5.6, "z": 0},
+      "euler": {"x": 0, "y": -90, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "castShadows": false,
+      "slotRemap": [
+        {"from": "M_PFP_Frame", "to": "M_C1M_StairDark"},
+        {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"},
+        {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"},
+        {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}
+      ],
+      "scale": {"x": 1.3, "y": 1.36, "z": 1},
+      "note": "Original 1F–4F live glyph; blank trailer-kit plate behind it."
     },
     {
-      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseFloor_4F", "name": "ArtPart_PenroseFloor_4F",
-      "position": { "x": -9.1, "y": 7.1, "z": 0 },
-      "euler": { "x": 0, "y": -90, "z": 0 }
+      "levelId": "Level_C1M_09_Penrose",
+      "roomId": "Room_S",
+      "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque",
+      "name": "ArtPart_PenroseFloor_4F",
+      "position": {"x": -9.1, "y": 7.1, "z": 0},
+      "euler": {"x": 0, "y": -90, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "castShadows": false,
+      "slotRemap": [
+        {"from": "M_PFP_Frame", "to": "M_C1M_StairDark"},
+        {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"},
+        {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"},
+        {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}
+      ],
+      "scale": {"x": 1.3, "y": 1.36, "z": 1},
+      "note": "Original 1F–4F live glyph; blank trailer-kit plate behind it."
     },
     {
-      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_1",
-      "note": "east (drop) face of each ledge, nosing on the tread edge; the body sits inside the ledge block, face 16 mm proud",
-      "position": { "x": 6, "y": 1.5, "z": 0 },
-      "euler": { "x": 0, "y": -90, "z": 0 }
-    },
-    {
-      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_2",
-      "position": { "x": 0, "y": 3.0, "z": 0 },
-      "euler": { "x": 0, "y": -90, "z": 0 }
-    },
-    {
-      "levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "SM_Art_PenroseStepFascia_400x150", "name": "ArtPart_PenroseFascia_3",
-      "position": { "x": -6, "y": 4.5, "z": 0 },
-      "euler": { "x": 0, "y": -90, "z": 0 }
+      "levelId": "Level_C1M_09_Penrose",
+      "roomId": "Room_S",
+      "model": "C1M_ImpossibleFinish/SM_TR_PenroseFlights",
+      "name": "ArtPart_C1M_PenroseFlights",
+      "note": "保留奶油/桃色、扶手和原天窗。只抬踏面的暗档；亮档和投影形状由原日光决定，不添加光源或光斑贴片。",
+      "colors": [
+        {"slot":"M_TR_TerrazzoWarm","hex":"#EDE0CC","shade":0.72},
+        {"slot":"M_TR_WarmMineralEdge","hex":"#EDE0CC","shade":0.72}
+      ],
+      "position": {"x": 0, "y": 0, "z": 0},
+      "euler": {"x": 0, "y": 0, "z": 0},
+      "hide": ["Floor", "Fixture_Ledge_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "slotRemap": [
+        {"from": "M_TR_ColdPrecast", "to": "M_C1M_StairCast"},
+        {"from": "M_TR_DarkPaint", "to": "M_C1M_StairDark"},
+        {"from": "M_TR_DarkTreadCore", "to": "M_C1M_StairDark"},
+        {"from": "M_TR_MutedBrass", "to": "M_C1M_StairBrass"},
+        {"from": "M_TR_PrecastSide", "to": "M_C1M_StairCast"},
+        {"from": "M_TR_ShaftMineral", "to": "M_C1M_StairCast"},
+        {"from": "M_TR_SteelBlue", "to": "M_C1M_StairDark"},
+        {"from": "M_TR_TerrazzoWarm", "to": "M_C1M_StairTread"},
+        {"from": "M_TR_WarmEnamel", "to": "M_C1M_StairIvory"},
+        {"from": "M_TR_WarmMineral", "to": "M_C1M_StairCast"},
+        {"from": "M_TR_WarmMineralEdge", "to": "M_C1M_StairTread"}
+      ]
     },
     {
       "levelId": "Level_C1M_C2_ThreeCorners", "roomId": "Room_YARD", "model": "SM_Art_CourtyardTower_120x400", "name": "ArtPart_CourtyardTower",

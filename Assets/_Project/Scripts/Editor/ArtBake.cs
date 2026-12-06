@@ -7,6 +7,7 @@ using System.Text;
 using NullSpace.Core;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
+using Unity.Collections;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,14 +18,15 @@ namespace NullSpace.EditorTools
 {
     /// <summary>
     /// Step 2A (ArtBible §18): baked indirect light for the Art styles, one Cycles lightmap per room.
-    /// The lightmap holds sky light + every bounce, WITHOUT the direct light of the sun and the lamps (those stay
-    /// real-time and banded), relative to the room's mean (1 = typical surface, neutral colour). SHD_Stylized_Flat
-    /// lays it over its bands: occluded places lean to the shadow target, warm bounce to the warm colour.
+    /// The lightmap holds sky light + every bounce relative to the room's mean (1 = typical surface, neutral colour).
+    /// Direct lamps remain realtime. Normally so does direct sun; an explicit static aperture receiver keeps
+    /// direct sun in the atlas and uses room-local occluders, without accumulating the realtime sun a second time.
+    /// SHD_Stylized_Flat layers the atlas over its bands: occluded places lean to shadow; warm bounce leans warm.
     ///
     /// Per room, at generation time:
     ///  1. chart unwrap of the room's visible wall / floor / ceiling / trim faces into uv2 (planar charts on the part
     ///     axes, uniform texel density, shelf-packed) — deterministic, so the texture drops onto regenerated meshes;
-    ///  2. the bake input (those faces + every opaque triangle of the level as occluder / bouncer + lights) is hashed;
+    ///  2. the bake input (those faces, the applicable opaque occluders / bouncers and the lights) is hashed;
     ///  3. if Art/Baked/&lt;level&gt;/&lt;room&gt;/manifest.json carries that hash, Light.exr is shown through per-room
     ///     copies of the room's materials (_BAKED_LIGHTMAP); otherwise the room keeps its unbaked look and a warning
     ///     is logged. With NULLSPACE_ART_BAKE_EXPORT=&lt;dir&gt; the input of every room without a matching bake is
@@ -63,7 +65,7 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ entry
 
-        public static void Apply(LevelBuildContext ctx, LevelStyleSettings s, ArtMaterials mats)
+        public static void Apply(LevelBuildContext ctx, LevelStyleSettings s, ArtMaterials mats, IReadOnlyCollection<MeshRenderer> solarReceivers = null)
         {
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(OffVariable))) return;
             string levelId = ctx.Level.levelId;
@@ -91,6 +93,10 @@ namespace NullSpace.EditorTools
                 .OrderBy(l => HierarchyPath(l.transform), StringComparer.Ordinal).ThenBy(l => SiblingPath(l.transform), StringComparer.Ordinal).ToList();
             var targetMats = new HashSet<Material>(new[] { mats.Floor, mats.Wall, mats.Ceiling, mats.FrameNavy }.Where(m => m != null));
 
+            var sunTuning = solarReceivers?.Count > 0
+                ? ArtParts.Load().parts.Where(e => e.levelId == levelId && e.receivesBakedSun
+                    && (e.bakedSunElevation > 0 || e.bakedSunScale > 0)).ToDictionary(e => e.roomId)
+                : new Dictionary<string, ArtParts.Entry>();
             int applied = 0, exported = 0;
             string levelSoup = null;
             using (var world = new CoverWorld(all))
@@ -98,26 +104,55 @@ namespace NullSpace.EditorTools
                 foreach (RoomLayout room in rooms)
                 {
                     Transform root = ctx.Rooms[room.roomId];
+                    var solar = new HashSet<MeshRenderer>((solarReceivers ?? Array.Empty<MeshRenderer>())
+                        .Where(r => r.transform.IsChildOf(root)));
+                    var roomTargetMats = new HashSet<Material>(targetMats);
+                    foreach (MeshRenderer mr in solar)
+                        foreach (Material m in mr.sharedMaterials)
+                            if (m != null) roomTargetMats.Add(m);
                     List<MeshFilter> targets = root.GetComponentsInChildren<MeshFilter>(false)
                         .Where(f => f.sharedMesh != null && f.sharedMesh.isReadable && f.TryGetComponent(out MeshRenderer mr) && mr.enabled
-                                    && mr.sharedMaterials.Any(targetMats.Contains) && !f.name.StartsWith("Membrane_"))
+                                    && (mr.sharedMaterials.Any(targetMats.Contains) || solar.Contains(mr)) && !f.name.StartsWith("Membrane_"))
                         .OrderBy(f => HierarchyPath(f.transform), StringComparer.Ordinal).ThenBy(f => SiblingPath(f.transform), StringComparer.Ordinal).ToList();
                     if (targets.Count == 0) continue;
 
-                    Unwrap(targets, targetMats, world, out string targetsJson, out int res, out float density, out int charts);
+                    // Imported aperture receivers share the FBX mesh. UV charts must be saved on a
+                    // scene-owned copy; in-memory edits to the imported asset disappear on runtime load.
+                    foreach (MeshFilter target in targets.Where(f => solar.Contains(f.GetComponent<MeshRenderer>())))
+                    {
+                        Mesh source = target.sharedMesh;
+                        Mesh instance = UnityEngine.Object.Instantiate(source);
+                        instance.name = source.name;
+                        target.sharedMesh = instance;
+                    }
+                    Unwrap(targets, roomTargetMats, world, solar, out string targetsJson, out int res, out float density, out int charts);
 
-                    // A rotatable shell carries its own light and nothing else reaches inside; other rooms see the level.
+                    // The scene placement of an impossible-space interior is not its physical exterior.
+                    // Explicit aperture receivers see the level's sun/sky but not geometry in other rooms
+                    // (e.g. the courtyard's distant vista plane above a hall parked below the playable map).
                     bool own = room.IsRotatable;
-                    string soup = own ? Soup(all.Where(r => r.transform.IsChildOf(root))) : levelSoup ??= Soup(all);
-                    List<Light> roomLamps = own ? lamps.Where(l => l.transform.IsChildOf(root)).ToList() : lamps;
-                    string input = InputJson(levelId, room.roomId, res, density, targetsJson, soup, s, roomLamps, own);
+                    bool localOptics = own || solar.Count > 0;
+                    string soup = localOptics
+                        ? Soup(all.Where(r => r.transform.IsChildOf(root)), includeImported: solar.Count > 0)
+                        : levelSoup ??= Soup(all);
+                    List<Light> roomLamps = localOptics ? lamps.Where(l => l.transform.IsChildOf(root)).ToList() : lamps;
+                    // Static aperture staging can tilt the rays without turning their horizontal heading.
+                    sunTuning.TryGetValue(room.roomId, out ArtParts.Entry tuning);
+                    float elevation = tuning != null && tuning.bakedSunElevation > 0 ? tuning.bakedSunElevation : s.sunElevation;
+                    float sunScale = tuning != null && tuning.bakedSunScale > 0 ? tuning.bakedSunScale : 1f;
+                    Vector3 sunDirection = ArtLevelStyle.TowardSun(s, elevation);
+                    string input = InputJson(levelId, room.roomId, res, density, targetsJson, soup, s, roomLamps, own,
+                        solar.Count > 0, sunDirection, sunScale);
+                    if (solar.Count > 0)
+                        Debug.Log($"[ArtBake] {levelId}/{room.roomId}: baked sun from {sunDirection:F4} / elevation {elevation:F1}° / scale {sunScale:F2}; {solar.Count} receivers");
                     string hash = Hash128.Compute(input).ToString();
 
                     string folder = FolderOf(levelId, room.roomId), exr = $"{folder}/Light.exr", manifest = $"{folder}/manifest.json";
                     bool match = File.Exists(exr) && File.Exists(manifest) && File.ReadAllText(manifest).Contains($"\"{hash}\"");
                     if (match)
                     {
-                        Show(levelId, room.roomId, exr, targets, targetMats, mats);
+                        float roomShade = tuning != null && tuning.bakedRoomShade > 0f ? Mathf.Clamp01(tuning.bakedRoomShade) : Shade;
+                        Show(levelId, room.roomId, exr, targets, roomTargetMats, mats, solar, roomShade);
                         applied++;
                     }
                     else if (exporting)
@@ -152,11 +187,11 @@ namespace NullSpace.EditorTools
             return sb.ToString();
         }
 
-        static bool Opaque(MeshRenderer r, out Mesh mesh, out bool film)
+        static bool Opaque(MeshRenderer r, out Mesh mesh, out bool film, bool includeImported = false)
         {
             mesh = r.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
             film = r.name.StartsWith("Membrane_");   // sealed, or showing another room: never an opening to the sky
-            if (mesh == null || !mesh.isReadable || mesh.vertexCount == 0) return false;
+            if (mesh == null || (!mesh.isReadable && !includeImported) || mesh.vertexCount == 0) return false;
             if (r.name == ArtLevelNumeral.ObjectName) return false; // paint on the wall: neither occluder nor bounce
             Material[] mats = r.sharedMaterials;
             return film || (mats.Length > 0 && !mats.Any(m => m == null || m.renderQueue >= 2450));
@@ -233,18 +268,20 @@ namespace NullSpace.EditorTools
         static Vector2 Project(Vector3 p, int axis) => axis == 0 ? new Vector2(p.z, p.y) : axis == 1 ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y);
 
         /// <summary>Writes uv2 of every target mesh (one atlas for the room) and returns the baked faces as JSON.</summary>
-        static void Unwrap(List<MeshFilter> targets, HashSet<Material> targetMats, CoverWorld world, out string targetsJson, out int res,
-            out float density, out int chartCount)
+        static void Unwrap(List<MeshFilter> targets, HashSet<Material> targetMats, CoverWorld world,
+            HashSet<MeshRenderer> preservePartUV, out string targetsJson, out int res, out float density, out int chartCount)
         {
             var charts = new List<Chart>();
-            var meshData = new List<(Vector3[] p, Vector3[] n, int[][] tris)>();
+            var meshData = new List<(Vector3[] p, Vector3[] n, Vector2[] uv0, int[][] tris)>();
             for (int mi = 0; mi < targets.Count; mi++)
             {
                 MeshFilter f = targets[mi];
                 Mesh mesh = f.sharedMesh;
-                Material[] mats = f.GetComponent<MeshRenderer>().sharedMaterials;
+                MeshRenderer renderer = f.GetComponent<MeshRenderer>();
+                Material[] mats = renderer.sharedMaterials;
                 Matrix4x4 l2w = f.transform.localToWorldMatrix;
                 Vector3[] p = mesh.vertices, n = mesh.normals;
+                Vector2[] uv0 = preservePartUV.Contains(renderer) ? mesh.uv : Array.Empty<Vector2>();
                 var tris = new int[mesh.subMeshCount][];
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
@@ -299,7 +336,7 @@ namespace NullSpace.EditorTools
                         else charts.Add(ch);
                     }
                 }
-                meshData.Add((p, n, tris));
+                meshData.Add((p, n, uv0, tris));
             }
             chartCount = charts.Count;
 
@@ -348,11 +385,12 @@ namespace NullSpace.EditorTools
             var objects = new List<string>();
             for (int mi = 0; mi < targets.Count; mi++)
             {
-                var (p, n, tris) = meshData[mi];
+                var (p, n, uv0, tris) = meshData[mi];
                 Mesh mesh = targets[mi].sharedMesh;
                 Matrix4x4 l2w = targets[mi].transform.localToWorldMatrix;
                 var np = new List<Vector3>(p);
                 var nn = new List<Vector3>(n);
+                var detail = uv0.Length == p.Length ? new List<Vector2>(uv0) : null;
                 var uv = new List<Vector2>(Enumerable.Repeat(Vector2.zero, p.Length));
                 var used = new bool[p.Length];
                 var ev = new StringBuilder();
@@ -370,7 +408,12 @@ namespace NullSpace.EditorTools
                             {
                                 Vector2 q = (Project(p[v], ch.Axis) - ch.Min + ch.Offset) / atlasSide;
                                 if (!used[v]) { nv = v; used[v] = true; }
-                                else { nv = np.Count; np.Add(p[v]); nn.Add(n[v]); uv.Add(Vector2.zero); }
+                                else
+                                {
+                                    nv = np.Count;
+                                    np.Add(p[v]); nn.Add(n[v]); uv.Add(Vector2.zero);
+                                    detail?.Add(uv0[v]);
+                                }
                                 uv[nv] = q;
                                 map[v] = nv;
                                 Vector3 wp = l2w.MultiplyPoint3x4(np[nv]);
@@ -389,6 +432,7 @@ namespace NullSpace.EditorTools
                 mesh.indexFormat = np.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
                 mesh.SetVertices(np);
                 mesh.SetNormals(nn);
+                if (detail != null) mesh.SetUVs(0, detail);
                 mesh.SetUVs(1, uv);
                 mesh.subMeshCount = subs;
                 for (int s = 0; s < subs; s++) mesh.SetTriangles(tris[s], s);
@@ -494,16 +538,42 @@ namespace NullSpace.EditorTools
         // ------------------------------------------------------------------------------------------ bake input
 
         /// <summary>Every opaque triangle of the renderers (world space), one soup per albedo, as a JSON array.</summary>
-        static string Soup(IEnumerable<MeshRenderer> renderers)
+        static string Soup(IEnumerable<MeshRenderer> renderers, bool includeImported = false)
         {
             var inv = CultureInfo.InvariantCulture;
             var soups = new SortedDictionary<string, (Color albedo, StringBuilder v)>(StringComparer.Ordinal);
             foreach (MeshRenderer r in renderers)
             {
-                if (!Opaque(r, out Mesh mesh, out bool film)) continue;
+                if (!Opaque(r, out Mesh mesh, out bool film, includeImported)) continue;
                 Material[] mats = r.sharedMaterials;
-                Vector3[] p = mesh.vertices;
                 Matrix4x4 l2w = r.transform.localToWorldMatrix;
+                // Imported ceiling and ties still cast shadows even if Read/Write is disabled.
+                // This editor-only snapshot changes neither the importer nor the level's renderers or colliders.
+                if (!mesh.isReadable)
+                {
+                    using var snapshot = MeshUtility.AcquireReadOnlyMeshData(mesh);
+                    Mesh.MeshData data = snapshot[0];
+                    using var verts = new NativeArray<Vector3>(data.vertexCount, Allocator.Temp);
+                    data.GetVertices(verts);
+                    for (int s = 0; s < data.subMeshCount; s++)
+                    {
+                        SubMeshDescriptor sub = data.GetSubMesh(s);
+                        if (sub.topology != MeshTopology.Triangles) continue;
+                        using var indices = new NativeArray<int>(sub.indexCount, Allocator.Temp);
+                        data.GetIndices(indices, s);
+                        Color albedo = film ? NullSpacePalette.Membrane.linear : AlbedoOf(mats[Mathf.Min(s, mats.Length - 1)]);
+                        string key = ColorUtility.ToHtmlStringRGB(albedo);
+                        if (!soups.TryGetValue(key, out var slot)) slot = soups[key] = (albedo, new StringBuilder());
+                        foreach (int i in indices)
+                        {
+                            Vector3 wp = l2w.MultiplyPoint3x4(verts[i]);
+                            if (slot.v.Length > 0) slot.v.Append(',');
+                            slot.v.AppendFormat(inv, "{0:0.####},{1:0.####},{2:0.####}", wp.x, wp.y, wp.z);
+                        }
+                    }
+                    continue;
+                }
+                Vector3[] p = mesh.vertices;
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
                     Color albedo = film ? NullSpacePalette.Membrane.linear : AlbedoOf(mats[Mathf.Min(s, mats.Length - 1)]);
@@ -522,18 +592,19 @@ namespace NullSpace.EditorTools
         }
 
         static string InputJson(string levelId, string roomId, int res, float density, string targetsJson, string soup,
-            LevelStyleSettings s, List<Light> lamps, bool ownLightOnly)
+            LevelStyleSettings s, List<Light> lamps, bool ownLightOnly, bool keepDirectSun, Vector3 sunDirection, float sunScale)
         {
             var inv = CultureInfo.InvariantCulture;
             string V(Vector3 v) => string.Format(inv, "[{0:0.#####},{1:0.#####},{2:0.#####}]", v.x, v.y, v.z);
             string C(Color c) => string.Format(inv, "[{0:0.#####},{1:0.#####},{2:0.#####}]", c.r, c.g, c.b);
             float sky = ownLightOnly ? 0f : SkyRadiance;
             Color sun = ownLightOnly ? Color.black
-                : Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.5f).linear * (SunIrradiance * s.sunIntensity / DefaultSunIntensity);
+                : Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.5f).linear * (SunIrradiance * s.sunIntensity / DefaultSunIntensity * sunScale);
             var sb = new StringBuilder();
             sb.Append("{\"version\":\"").Append(Version).Append("\",\"level\":\"").Append(levelId).Append("\",\"room\":\"").Append(roomId)
                 .Append("\",\"res\":").Append(res).Append(",\"texelsPerMetre\":").Append(density.ToString("0.###", inv));
-            sb.Append(",\"sun\":{\"toSun\":").Append(V(ArtLevelStyle.TowardSun(s))).Append(",\"irradiance\":").Append(C(sun)).Append('}');
+            if (keepDirectSun) sb.Append(",\"keepDirectSun\":true");
+            sb.Append(",\"sun\":{\"toSun\":").Append(V(sunDirection)).Append(",\"irradiance\":").Append(C(sun)).Append('}');
             // The sky shader's ground is Navy, but the vista ground and buildings stand in front of most of it.
             sb.Append(",\"sky\":{\"zenith\":").Append(C(NullSpacePalette.Peach.linear * sky)).Append(",\"horizon\":").Append(C(NullSpacePalette.Salmon.linear * sky))
                 .Append(",\"ground\":").Append(C(Color.Lerp(NullSpacePalette.Salmon, NullSpacePalette.NavyViolet, 0.62f).linear * sky)).Append('}');
@@ -547,7 +618,7 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ show
 
-        static void Show(string levelId, string roomId, string exr, List<MeshFilter> targets, HashSet<Material> targetMats, ArtMaterials mats)
+        static void Show(string levelId, string roomId, string exr, List<MeshFilter> targets, HashSet<Material> targetMats, ArtMaterials mats, HashSet<MeshRenderer> solar, float roomShade)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(exr);
             if (importer == null)
@@ -568,7 +639,7 @@ namespace NullSpace.EditorTools
                 importer.SaveAndReimport();
             }
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(exr);
-            var copies = new Dictionary<Material, Material>();
+            var copies = new Dictionary<(Material source, bool hasSun), Material>();
             foreach (MeshFilter f in targets)
             {
                 var mr = f.GetComponent<MeshRenderer>();
@@ -577,10 +648,12 @@ namespace NullSpace.EditorTools
                 {
                     Material src = ms[i];
                     if (!targetMats.Contains(src)) continue;
-                    if (!copies.TryGetValue(src, out Material copy))
+                    bool hasSun = solar.Contains(mr);
+                    var key = (src, hasSun);
+                    if (!copies.TryGetValue(key, out Material copy))
                     {
                         // Generated like every MAT_Art_* (gitignored); the name keeps the source's mood suffix.
-                        string path = $"{GreyboxLevelStyle.MaterialsFolder}/{src.name}_Baked_{levelId}_{roomId}.mat";
+                        string path = $"{GreyboxLevelStyle.MaterialsFolder}/{src.name}_Baked_{levelId}_{roomId}{(hasSun ? "_Sun" : "")}.mat";
                         copy = AssetDatabase.LoadAssetAtPath<Material>(path);
                         if (copy == null)
                         {
@@ -593,11 +666,12 @@ namespace NullSpace.EditorTools
                         copy.EnableKeyword("_BAKED_LIGHTMAP");
                         // Navy trim only deepens in corners; lift and warm bounce would turn it muddy.
                         bool trim = src == mats.FrameNavy;
-                        copy.SetFloat("_BakeShade", Shade);
+                        copy.SetFloat("_BakeShade", hasSun ? Shade : roomShade);
                         copy.SetFloat("_BakeLift", trim ? 0f : Lift);
                         copy.SetFloat("_BakeWarm", trim ? 0f : Warm);
+                        copy.SetFloat("_BakeSolar", hasSun ? 1f : 0f);
                         EditorUtility.SetDirty(copy);
-                        copies[src] = copy;
+                        copies[key] = copy;
                     }
                     ms[i] = copy;
                 }

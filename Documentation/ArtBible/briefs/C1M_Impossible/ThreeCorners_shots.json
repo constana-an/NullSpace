@@ -1,0 +1,59 @@
+{
+  "level": "Level_C1M_C2_ThreeCorners",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "corners_01_north",
+      "room": "Room_N",
+      "local": true,
+      "eye": {
+        "x": -4,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W2_LongHall.jpg"
+    },
+    {
+      "name": "corners_02_yard_tower",
+      "room": "Room_N",
+      "local": true,
+      "eye": {
+        "x": -1.9,
+        "y": 1.65,
+        "z": 0.85
+      },
+      "yaw": 174,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_TowerLandmark.jpg"
+    },
+    {
+      "name": "corners_03_east_loop",
+      "room": "Room_E",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -3.9
+      },
+      "yaw": 180,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S4_Film.jpg"
+    },
+    {
+      "name": "corners_04_west_window",
+      "room": "Room_W",
+      "local": true,
+      "eye": {
+        "x": -0.9,
+        "y": 1.65,
+        "z": -0.45
+      },
+      "yaw": 90,
+      "pitch": 3,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    }
+  ]
+}

@@ -45,6 +45,8 @@ Shader "NullSpace/SHD_Stylized_Flat"
         _BakeShade ("Baked: occluded -> shadow target", Range(0, 1)) = 0
         _BakeLift ("Baked: open -> highlight", Range(0, 1)) = 0
         _BakeWarm ("Baked: warm bounce -> warm colour", Range(0, 1)) = 0
+        _BakeSolar ("Baked direct sun on this static receiver", Range(0, 1)) = 0
+        [NoScaleOffset] _PartDetailTex ("Part tonal detail (uv0)", 2D) = "white" {}
         [NoScaleOffset] _BakeTex ("Baked light (uv1)", 2D) = "white" {}
     }
 
@@ -86,8 +88,11 @@ Shader "NullSpace/SHD_Stylized_Flat"
             half _BakeShade;
             half _BakeLift;
             half _BakeWarm;
+            half _BakeSolar;
         CBUFFER_END
 
+        TEXTURE2D(_PartDetailTex);
+        SAMPLER(sampler_PartDetailTex);
         TEXTURE2D(_BakeTex);
         SAMPLER(sampler_BakeTex);
 
@@ -129,6 +134,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _LIGHT_LAYERS
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _PART_DETAIL
             #pragma shader_feature_local _BAKED_LIGHTMAP
             #pragma shader_feature_local _DISTANCE_HAZE
 
@@ -138,6 +144,9 @@ Shader "NullSpace/SHD_Stylized_Flat"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                #if defined(_PART_DETAIL)
+                float2 uv0 : TEXCOORD0;
+                #endif
                 float2 uv1 : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -149,6 +158,9 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 float3 normalWS : TEXCOORD1;
                 float3 normalOS : TEXCOORD2;
                 float2 bakeUV : TEXCOORD3;
+                #if defined(_PART_DETAIL)
+                float2 partUV : TEXCOORD4;
+                #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -163,6 +175,9 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.normalOS = input.normalOS;
                 o.bakeUV = input.uv1;
+                #if defined(_PART_DETAIL)
+                o.partUV = input.uv0;
+                #endif
                 return o;
             }
 
@@ -263,7 +278,10 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 // The sun is uncapped, so shafts through windows stay the brightest thing in a room; lamps and spots are
                 // capped (_LampCap) so only the core of a lamp pool reaches the light band.
                 LightSum sun = (LightSum)0;
-                AccumulateLight(sun, LightEnergy(mainLight, n), mainLight.shadowAttenuation);
+                #if defined(_BAKED_LIGHTMAP)
+                if (_BakeSolar < 0.5h)
+                #endif
+                    AccumulateLight(sun, LightEnergy(mainLight, n), mainLight.shadowAttenuation);
                 LightSum lamps = (LightSum)0;
 
                 #if defined(_ADDITIONAL_LIGHTS)
@@ -311,7 +329,10 @@ Shader "NullSpace/SHD_Stylized_Flat"
                     half3 bakedLight = SAMPLE_TEXTURE2D(_BakeTex, sampler_BakeTex, input.bakeUV).rgb;
                     half bl = dot(bakedLight, half3(0.2126h, 0.7152h, 0.0722h));
                     color = MixPerceptual(color, _ShadeTarget.rgb, _BakeShade * saturate(1.0h - bl));
-                    color = MixPerceptual(color, _HighlightColor.rgb, _BakeLift * saturate(bl - 1.0h));
+                    // Full-sun receivers use the same baked atlas to reconstruct the aperture shape.
+                    half solarMask = _BakeSolar * smoothstep(1.35h, 4.0h, bl);
+                    half lift = max(_BakeLift * saturate(bl - 1.0h), 0.89h * solarMask);
+                    color = MixPerceptual(color, _HighlightColor.rgb, lift);
                     // Only clearly warm bounce (next to a sunlit floor) tints: a faint room-wide warmth would wash out the
                     // cool shadow side of the colour script.
                     half warmth = saturate(((bakedLight.r - bakedLight.b) / max(bl, 0.05h) - 0.15h) * 2.5h) * saturate(bl);
@@ -322,6 +343,11 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 float noise = ValueNoise(positionWS * _TintScale) * 2.0 - 1.0;
                 color *= 1.0 + noise * _TintStrength;
 
+                #if defined(_PART_DETAIL)
+                // Restrained texture only modulates value; preserve the chapter's palette bands and lens hues.
+                half grain = Luminance(SAMPLE_TEXTURE2D(_PartDetailTex, sampler_PartDetailTex, input.partUV).rgb);
+                color *= lerp(0.77h, 1.06h, saturate(grain));
+                #endif
                 color = lerp(color, baseColor, _EmissionStrength);
                 #if defined(_DISTANCE_HAZE)
                 {

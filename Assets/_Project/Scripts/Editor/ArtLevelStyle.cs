@@ -85,9 +85,11 @@ namespace NullSpace.EditorTools
         /// <summary>S7A: SYS-35 lamps, signs and the Signal Red power cable (see <see cref="ArtPowerLook"/>).</summary>
         public IPowerIndicatorLook PowerIndicatorLook => m_PowerLook;
 
-        public static Vector3 TowardSun(LevelStyleSettings s)
+        public static Vector3 TowardSun(LevelStyleSettings s) => TowardSun(s, s.sunElevation);
+
+        public static Vector3 TowardSun(LevelStyleSettings s, float elevation)
         {
-            float el = s.sunElevation * Mathf.Deg2Rad, az = s.sunAzimuthFromEast * Mathf.Deg2Rad;
+            float el = elevation * Mathf.Deg2Rad, az = s.sunAzimuthFromEast * Mathf.Deg2Rad;
             return new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), -Mathf.Cos(el) * Mathf.Sin(az)).normalized;
         }
 
@@ -201,7 +203,11 @@ namespace NullSpace.EditorTools
             ArtDoorDiagram.HideReplaced(ctx);
 
             // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
-            ArtBake.Apply(ctx, s, m_Mats);
+            var solarReceivers = new List<MeshRenderer>();
+            if (ArtParts.Apply(this, ctx, beforeBake: true, solarReceivers: solarReceivers) is string earlyParts)
+                Debug.Log(earlyParts);
+            ArtParts.ApplyLights(ctx);
+            ArtBake.Apply(ctx, s, m_Mats, solarReceivers);
 
             // Polish 2026-11-19: picture boards that replace a door's labels (Data/Styles/DoorDiagrams.json); not a bake input.
             ArtDoorDiagram.Build(ctx, m_Kit, m_Mats);
@@ -869,8 +875,34 @@ namespace NullSpace.EditorTools
         /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
         /// <summary>A hand-made part's slot (ArtParts.cs) in this style's flat look: the authored colour, the level's
         /// shading settings; emissive slots stay flat (lenses, lamps).</summary>
-        internal Material PartMaterial(string slot, Color color, bool emissive) =>
-            Flat($"Part_{slot}_{ColorUtility.ToHtmlStringRGB(color)}", color, m_Settings, emission: emissive ? 1f : 0f);
+        internal Material PartMaterial(string slot, Color color, bool emissive, Texture2D detail = null, float shade = -1f)
+        {
+            // Detail is opt-in; all existing Art_v2 materials retain the original shader variant.
+            string suffix = detail != null ? "_" + detail.name : "";
+            if (shade >= 0f) suffix += "_Sh" + Mathf.RoundToInt(shade * 1000f);
+            Material mat = Flat($"Part_{slot}_{ColorUtility.ToHtmlStringRGB(color)}{suffix}", color, m_Settings,
+                emission: emissive ? 1f : 0f, shade: shade);
+            if (detail != null)
+            {
+                mat.SetTexture("_PartDetailTex", detail);
+                mat.EnableKeyword("_PART_DETAIL");
+                EditorUtility.SetDirty(mat);
+            }
+            return mat;
+        }
+
+        internal Material ClearPartGlass()
+        {
+            var mat = GetOrCreateMaterial(MaterialPrefix + "Glass_ClearArtPart", m_Mats.Glass.shader.name);
+            mat.CopyPropertiesFromMaterial(m_Mats.Glass);
+            Color tint = mat.GetColor("_BaseColor"), rim = mat.GetColor("_RimColor"), streak = mat.GetColor("_StreakColor");
+            tint.a = 0.015f; rim.a = 0.08f; streak.a = 0f;
+            mat.SetColor("_BaseColor", tint);
+            mat.SetColor("_RimColor", rim);
+            mat.SetColor("_StreakColor", streak);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
 
         static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f,
             float shade = -1f, float ambient = -1f, bool warm = true, float ambientUp = -1f, float warmMid = -1f, float warmHigh = -1f, float warmShade = 0f)
