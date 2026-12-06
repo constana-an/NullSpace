@@ -1,0 +1,510 @@
+{
+ "level": "Level_C6_SnowInn",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "attic_dusk",
+   "room": "Room_ATTIC",
+   "local": true,
+   "eye": {
+    "x": -3.0,
+    "y": 1.6,
+    "z": -3.5
+   },
+   "yaw": 25,
+   "pitch": 6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "bath_dusk",
+   "room": "Room_BATH",
+   "local": true,
+   "eye": {
+    "x": -4.8,
+    "y": 1.6,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+  },
+  {
+   "name": "bathg_dusk",
+   "room": "Room_BATHG",
+   "local": true,
+   "eye": {
+    "x": -3.0,
+    "y": 1.6,
+    "z": -3.2
+   },
+   "yaw": 30,
+   "pitch": -5,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "bfront_dusk",
+   "room": "Room_BFRONT",
+   "local": true,
+   "eye": {
+    "x": 5.6,
+    "y": 1.6,
+    "z": -3.0
+   },
+   "yaw": 285,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+  },
+  {
+   "name": "bhut_dusk",
+   "room": "Room_BHUT",
+   "local": true,
+   "eye": {
+    "x": 0.3,
+    "y": 1.6,
+    "z": 2.4
+   },
+   "yaw": 185,
+   "pitch": -8,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "bvest_dusk",
+   "room": "Room_BVEST",
+   "local": true,
+   "eye": {
+    "x": 0.0,
+    "y": 1.6,
+    "z": 1.5
+   },
+   "yaw": 180,
+   "pitch": -8,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+  },
+  {
+   "name": "byard_dusk",
+   "room": "Room_BYARD",
+   "local": true,
+   "eye": {
+    "x": 6.8,
+    "y": 1.6,
+    "z": 1.5
+   },
+   "yaw": 255,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "closet_dusk",
+   "room": "Room_CLOSET",
+   "local": true,
+   "eye": {
+    "x": -1.45,
+    "y": 1.62,
+    "z": 2.3
+   },
+   "yaw": 144,
+   "pitch": -8,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "eaves_dusk",
+   "room": "Room_EAVES",
+   "local": true,
+   "eye": {
+    "x": -2.3,
+    "y": 1.6,
+    "z": 0.2
+   },
+   "yaw": 75,
+   "pitch": -10,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "flip_dusk",
+   "room": "Room_FLIP",
+   "local": true,
+   "eye": {
+    "x": 2.25,
+    "y": 1.62,
+    "z": -3.4
+   },
+   "yaw": 329,
+   "pitch": 4,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "guestc_dusk",
+   "room": "Room_GUESTC",
+   "local": true,
+   "eye": {
+    "x": -3,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 45,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "guestd_dusk",
+   "room": "Room_GUESTD",
+   "local": true,
+   "eye": {
+    "x": -3.0,
+    "y": 1.6,
+    "z": 0.0
+   },
+   "yaw": 75,
+   "pitch": -2,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "gueste_dusk",
+   "room": "Room_GUESTE",
+   "local": true,
+   "eye": {
+    "x": -3.0,
+    "y": 1.6,
+    "z": 0.3
+   },
+   "yaw": 100,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "hall_dusk",
+   "room": "Room_HALL",
+   "local": true,
+   "eye": {
+    "x": -4,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 45,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "hide_dusk",
+   "room": "Room_HIDE",
+   "local": true,
+   "eye": {
+    "x": 2.2,
+    "y": 1.6,
+    "z": 2.2
+   },
+   "yaw": 225,
+   "pitch": -8,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+  },
+  {
+   "name": "lane_dusk",
+   "room": "Room_LANE",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 1.6,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "loft_dusk",
+   "room": "Room_LOFT",
+   "local": true,
+   "eye": {
+    "x": -3.5,
+    "y": 1.6,
+    "z": 0
+   },
+   "yaw": 70,
+   "pitch": 2,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "nomon_dusk",
+   "room": "Room_NOMON",
+   "local": true,
+   "eye": {
+    "x": -2.45,
+    "y": 1.62,
+    "z": 0
+   },
+   "yaw": 92,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "nook_dusk",
+   "room": "Room_NOOK",
+   "local": true,
+   "eye": {
+    "x": 2.2,
+    "y": 1.6,
+    "z": 0.0
+   },
+   "yaw": 270,
+   "pitch": 2,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "pond_dusk",
+   "room": "Room_POND",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 2.52,
+    "z": -6.3
+   },
+   "yaw": 42,
+   "pitch": -8,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "shed_dusk",
+   "room": "Room_SHED",
+   "local": true,
+   "eye": {
+    "x": 0.1,
+    "y": 1.62,
+    "z": 2.48
+   },
+   "yaw": 182,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "side_dusk",
+   "room": "Room_SIDE",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 1.62,
+    "z": -0.3
+   },
+   "yaw": 103,
+   "pitch": -5,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "store_dusk",
+   "room": "Room_STORE",
+   "local": true,
+   "eye": {
+    "x": -1.6,
+    "y": 1.6,
+    "z": -3.2
+   },
+   "yaw": 25,
+   "pitch": -5,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "storef_dusk",
+   "room": "Room_STOREF",
+   "local": true,
+   "eye": {
+    "x": -0.6,
+    "y": 1.6,
+    "z": -2.5
+   },
+   "yaw": 35,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "storein_dusk",
+   "room": "Room_STOREIN",
+   "local": true,
+   "eye": {
+    "x": 2.2,
+    "y": 1.6,
+    "z": 2.6
+   },
+   "yaw": 220,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "storek_dusk",
+   "room": "Room_STOREK",
+   "local": true,
+   "eye": {
+    "x": -2.4,
+    "y": 1.6,
+    "z": -1.6
+   },
+   "yaw": 55,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "svc_dusk",
+   "room": "Room_SVC",
+   "local": true,
+   "eye": {
+    "x": 0.0,
+    "y": 1.6,
+    "z": -6.0
+   },
+   "yaw": 0,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "up_dusk",
+   "room": "Room_UP",
+   "local": true,
+   "eye": {
+    "x": 0.0,
+    "y": 1.6,
+    "z": -2.0
+   },
+   "yaw": 30,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "upper_dusk",
+   "room": "Room_UPPER",
+   "local": true,
+   "eye": {
+    "x": -3.2,
+    "y": 1.6,
+    "z": 0.0
+   },
+   "yaw": 100,
+   "pitch": 6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+  },
+  {
+   "name": "lane_night",
+   "room": "Room_LANE",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 1.6,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+   "act": "night"
+  },
+  {
+   "name": "hall_night",
+   "room": "Room_HALL",
+   "local": true,
+   "eye": {
+    "x": -4,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 45,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+   "act": "night"
+  },
+  {
+   "name": "hall_dawn",
+   "room": "Room_HALL",
+   "local": true,
+   "eye": {
+    "x": -4,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 45,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+   "act": "dawn"
+  },
+  {
+   "name": "bath_night",
+   "room": "Room_BATH",
+   "local": true,
+   "eye": {
+    "x": -4.8,
+    "y": 1.6,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg",
+   "act": "night"
+  },
+  {
+   "name": "bath_dawn",
+   "room": "Room_BATH",
+   "local": true,
+   "eye": {
+    "x": -4.8,
+    "y": 1.6,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg",
+   "act": "dawn"
+  },
+  {
+   "name": "pond_night",
+   "room": "Room_POND",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 2.52,
+    "z": -6.3
+   },
+   "yaw": 42,
+   "pitch": -8,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+   "act": "night"
+  },
+  {
+   "name": "attic_night",
+   "room": "Room_ATTIC",
+   "local": true,
+   "eye": {
+    "x": -3.0,
+    "y": 1.6,
+    "z": -3.5
+   },
+   "yaw": 25,
+   "pitch": 6,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+   "act": "night"
+  },
+  {
+   "name": "guestc_night",
+   "room": "Room_GUESTC",
+   "local": true,
+   "eye": {
+    "x": -3,
+    "y": 1.6,
+    "z": -3
+   },
+   "yaw": 45,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+   "act": "night"
+  },
+  {
+   "name": "side_night",
+   "room": "Room_SIDE",
+   "local": true,
+   "eye": {
+    "x": -6,
+    "y": 1.62,
+    "z": -0.3
+   },
+   "yaw": 103,
+   "pitch": -5,
+   "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+   "act": "night"
+  }
+ ]
+}

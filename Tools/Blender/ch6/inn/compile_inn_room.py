@@ -19,7 +19,7 @@ import sys
 import time
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -41,6 +41,27 @@ C6_MAIN_GALLERIES = {
     "service_gallery": (("West", -.28, -.05, -.23, 133, 29), ("East", .34, .03, .27, 140, 30)),
 }
 C6_KEYS = {**C6_MAIN_GALLERIES, "guest_corridor": (("North", .26, .20, -.08, 132, 29),)}
+# C6-L1 chapter lighting (the act look at runtime splits the bake by warmth: cool = moon, neutral = fills, warm =
+# lamps; see Rendering/SnowInnActLook.cs - keep the three colour families apart). Moon beam through a clerestory: a
+# collimated rectangle (crisp parallelogram), cool; a dimmer second beam from the same window lands on the opposite
+# wall; the fill is near-neutral and dim (the old 84-100 W ceiling fill made walls and ceilings as bright as the floor);
+# ice-slot ends get hard warm lamp pools.
+MOON_BEAM = "#7E97FF"
+BEAM_SPREAD = 1.2          # degrees: the patch keeps the clerestory's shape, edges crisp
+BEAM_GAIN = 0.068
+BEAM_WALL = 0.42           # the second patch (opposite wall), relative to the floor patch
+BEAM_SIZE = (1.62, .64)    # the lit rectangle (= the pane)
+FILL = "#FFEFE0"           # near-neutral (the act look's neutral band)
+FILL_W = {"main": 40.0, "guest": 34.0}
+DUSK_WORLD_C6 = 0.10       # the dusk sky through the door gaps (was 0.19)
+LAMP_POOL = "#FFD6A8"      # warm white-amber lamp pools (the act look's warm band; less orange than the lamps)
+# a lamp pool = a crisp-edged dim cone + a narrower soft-edged bright core: brightest under the lamp, fading out to a
+# clean edge (light, not a painted disc)
+LAMP_POOL_EDGE = (30.0, .06, 80.0)        # angle, blend, W
+LAMP_POOL_CORE = (24.0, .85, 150.0)
+# the clerestory pane is the moon's source: cool bright glass (the evening sky), self-lit, two dark mullions (no grid)
+G.P.HEX["moon_glass"] = "#B2C2F4"
+G.P.EMIT["moon_glass"] = 1.3
 
 
 def vec(d, k, default=(0.0, 0.0, 0.0)):
@@ -607,8 +628,9 @@ def dressing(R, B, rng, drawn):
                 lights.append(("point", (f"Lantern{side}{u:.0f}", c + N * 0.3, 110.0, "#FFDDB0", 0.25)))   # r3: 160 W washed the flat walls
     elif R.kind == "bath":
         # Neutral diffuse only in the bake; live time-of-day treatment supplies the colour.
-        lights.append(("area", ((1.9, -1.9, H - 0.24), (-1.6, -2.4, 0.0), 180.0, min(W,D)*.54, "#FFFFFF")))
-        lights.append(("area", ((3.85, 3.45, H - 0.45), (3.4,4.15,.45), 75.0, 2.4, "#FFFFFF")))
+        # C6-L1: the neutral fills halved, so the pool lanterns and the clerestory patch lead
+        lights.append(("area", ((1.9, -1.9, H - 0.24), (-1.6, -2.4, 0.0), 100.0, min(W,D)*.54, "#FFFFFF")))
+        lights.append(("area", ((3.85, 3.45, H - 0.45), (3.4,4.15,.45), 45.0, 2.4, "#FFFFFF")))
         # The sealed decorative clerestory: one directional patch from its frosted pane.
         for prop in R.dressing.get("props", []):
             if prop["id"] == "NorthClerestory":
@@ -617,28 +639,38 @@ def dressing(R, B, rng, drawn):
                 lights.append(("area", ((v["x"], v["z"]-.13,y), (v["x"]-1.2, .45, .24),
                                         430.0, 1.2, "#B9D8F2")))
     elif R.kind in C6_KEYS:
-        # 非发光磨砂高窗贴在实墙上。定向灯放在窗前内侧，绝不随 FBX 导出。
-        lights.append(("area", ((0,0,H-.58), (0,0,0), 84.0 if R.kind == "guest_corridor" else 100.0, min(W,D)*.68, "#F2F3FF")))
-        # Lower the keys' ceiling bounce rather than raising the whole world; side fill makes the story prop legible.
+        # C6-L1: one dominant light per room. The clerestory (cool self-lit glass) throws a crisp window-shaped patch of
+        # moonlight onto the floor and a dimmer one onto the opposite wall; the room itself only gets a dim
+        # near-neutral fill, so the ceiling and the upper corners fall off. Nothing here is a runtime light.
+        fill = FILL_W["guest" if R.kind == "guest_corridor" else "main"]
+        lights.append(("area", ((0, 0, H - .58), (0, 0, 0), fill, min(W, D) * .68, FILL)))
         if R.kind == "reception":
-            lights.append(("area", ((-1.0, .80, H-.86), (-1.21, 3.52, 1.45), 132.0, 2.3, "#FCF6E9")))
+            lights.append(("area", ((-1.0, .80, H-.86), (-1.21, 3.52, 1.45), 36.0, 2.3, FILL)))
         elif R.kind == "service_gallery":
-            lights.append(("area", ((.26, -.32*D, H-.90), (-1.79, -.28*D, 1.12), 48.0, 1.35, "#E7EEFC")))
+            lights.append(("area", ((.26, -.32*D, H-.90), (-1.79, -.28*D, 1.12), 18.0, 1.35, FILL)))
+        pw, ph = BEAM_SIZE
         for side, ratio, tx, tz, power, angle in C6_KEYS[R.kind]:
             o, U, Vv, N, length, _, _, _ = wall_frame(R, side, True)
-            c = o + U * (length*(.5+ratio)) + Vv * (H-.81)
-            G.box(B["relief"], c + N*.025, _size(U,Vv,N,1.28,.32,.05), "wood", skip=_back(N))
-            G.box(B["relief"], c + N*.062, _size(U,Vv,N,1.14,.22,.026), "clerestory", skip=_back(N))
-            G.box(B["relief"], c - Vv*.18 + N*.042, _size(U,Vv,N,1.35,.05,.084), "wood_l", skip=_back(N))
-            lights.append(("spot", (f"C6_Clerestory_{side}", c + N*.32, (W*tx,D*tz,.015),
-                                     power * 2.65, angle + 3, "#DBE7FF")))
+            c = o + U * (length*(.5+ratio)) + Vv * (H-.86)
+            G.box(B["relief"], c + N*.025, _size(U,Vv,N,pw+.16,ph+.14,.05), "wood", skip=_back(N))
+            G.box(B["relief"], c + N*.06, _size(U,Vv,N,pw,ph,.022), "moon_glass", skip=_back(N))
+            for k in (-1, 1):                                   # two mullions, dark (no paper grid)
+                G.box(B["relief"], c + U*(k*pw/6) + N*.072, _size(U,Vv,N,.045,ph,.03), "wood", skip=_back(N))
+            G.box(B["relief"], c - Vv*(ph/2+.08) + N*.042, _size(U,Vv,N,pw+.24,.05,.084), "wood_l", skip=_back(N))
+            src = c + N*.36
+            lights.append(("beam", (f"C6_MoonBeam_{side}", src, (W*tx, D*tz, .015), U, power * BEAM_GAIN, BEAM_SIZE, MOON_BEAM)))
+            far = c + N * (D if side in ("North", "South") else W)          # N points into the room: the opposite wall
+            wall = V((max(-W/2 + .9, min(W/2 - .9, far.x)), max(-D/2 + .9, min(D/2 - .9, far.y)), 1.15))
+            lights.append(("beam", (f"C6_MoonWall_{side}", src, wall.to_tuple(), U,
+                                    power * BEAM_GAIN * BEAM_WALL, BEAM_SIZE, MOON_BEAM)))
     elif R.bath:
-        lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 200.0, min(W, D) * 0.6, "#FFF0DC")))
+        lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 100.0, min(W, D) * 0.6, FILL)))   # C6-L1: was 200
     else:
         lamp = V((W * 0.18, D * 0.2, min(H - 0.45, 3.3) if H >= 3.6 else H - 0.4))
         Pt.andon(B["relief"], lamp, cord_top=H)
-        lights.append(("point", ("Andon", lamp, 300.0, "#FFDDB0", 0.3)))
-        lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 260.0, min(W, D) * 0.7, "#FFF0DC")))
+        # C6-L1: a small source (crisp shadows, a readable pool under the andon) and half the ceiling fill
+        lights.append(("point", ("Andon", lamp, 300.0, "#FFDDB0", 0.08)))
+        lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 120.0, min(W, D) * 0.7, FILL)))
     if R.bath:
         # a paper lantern hanging over every pool: a warm pool of light on the water and the rims (the reflection's
         # brightest thing apart from the doors), cord to the ceiling, above a jumping player's head
@@ -647,7 +679,7 @@ def dressing(R, B, rng, drawn):
             lz = H - 0.75                       # 5.25 m in a 6 m hall: clear of a jump from the raised float
             lamp = V((px, pz, lz))
             Pt.andon(B["relief"], lamp, cord_top=H)
-            lights.append(("point", (f"Pool{pool['id']}", lamp, 240.0, "#FFDDB0", 0.3)))
+            lights.append(("point", (f"Pool{pool['id']}", lamp, 240.0, "#FFDDB0", 0.1)))   # C6-L1: crisper (was r 0.3)
     for f in R.fixtures:
         if f.get("type", "Block") != "Block" or not f["id"].startswith("Irori"):
             continue
@@ -672,7 +704,7 @@ def dressing(R, B, rng, drawn):
         drawn.append(f["id"])
     # review r1 second phase: a warm pool of light at both ends of every long ice slot (a downlight just under the
     # ceiling), so where a slide starts and stops reads at a glance; the transparent ice sheet shows it through
-    if not R.rot and R.kind not in C6_KEYS:
+    if not R.rot:
         for ice in R.room.get("iceFloors", []):
             if ice.get("face", "Floor") != "Floor":
                 continue
@@ -684,7 +716,10 @@ def dressing(R, B, rng, drawn):
             half = max(sx, sz) / 2 - 0.9          # inset: a pool on the floor, not a hot spot on the end wall
             for k, sgn in enumerate((-1, 1)):
                 p = V((cx, cz, H - 0.3)) + along * (sgn * half)
-                lights.append(("area", (p.to_tuple(), (p.x, p.y, 0.0), 110.0, 0.5, "#FFD6A0")))
+                # C6-L1: a hard-edged warm pool (spot, crisp edge) instead of a soft downlight
+                for tag, (ang, blend, w) in (("Edge", LAMP_POOL_EDGE), ("Core", LAMP_POOL_CORE)):
+                    lights.append(("pool", (f"IcePool{tag}{k}_{ice.get('id', '')}", p.to_tuple(), (p.x, p.y, 0.0), w,
+                                            ang, LAMP_POOL, blend)))
     return lights
 
 
@@ -754,7 +789,7 @@ def main():
 
     res, got = G.pack(objs, density)
     neutral_interior = R.kind == "guest_corridor" or R.kind in C6_MAIN_GALLERIES
-    G.dusk_world(0.0 if R.rot else (0.19 if neutral_interior else 0.35 if R.yard else 0.9))
+    G.dusk_world(0.0 if R.rot else (DUSK_WORLD_C6 if neutral_interior else 0.35 if R.yard else 0.9))
     if not R.rot and not neutral_interior:
         G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 0.5 if R.yard else 1.4, "#C9B8F2")
     for kind, args in lights:
@@ -769,6 +804,31 @@ def main():
             bpy.context.scene.collection.objects.link(ob)
             ob.location = loc
             ob.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "Y").to_euler()
+        elif kind == "pool":
+            name, loc, target, energy, angle, colour, blend = args
+            lamp = bpy.data.lights.new(name, "SPOT")
+            lamp.energy, lamp.color = energy, G.hexlin(colour)
+            lamp.spot_size, lamp.spot_blend, lamp.shadow_soft_size = math.radians(angle), blend, .03
+            ob = bpy.data.objects.new(name, lamp)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.location = loc
+            ob.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "Y").to_euler()
+        elif kind == "beam":
+            name, loc, target, along, energy, (sx, sy), colour = args
+            lamp = bpy.data.lights.new(name, "AREA")
+            lamp.shape, lamp.size, lamp.size_y = "RECTANGLE", sx, sy
+            lamp.spread = math.radians(BEAM_SPREAD)
+            lamp.energy, lamp.color = energy, G.hexlin(colour)
+            ob = bpy.data.objects.new(name, lamp)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.location = loc
+            ob.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "X").to_euler()
+            # local X (the rectangle's long side) along the wall: roll the light about its axis until it lines up
+            fwd = (V(target) - V(loc)).normalized()
+            x_now = ob.rotation_euler.to_matrix() @ V((1, 0, 0))
+            want = (V(along) - fwd * V(along).dot(fwd)).normalized()
+            ang = math.atan2(fwd.dot(x_now.cross(want)), x_now.dot(want))
+            ob.rotation_euler = (Matrix.Rotation(ang, 3, fwd) @ ob.rotation_euler.to_matrix()).to_euler()
         else:
             G.area("Fill", *args)
     tb = time.time()

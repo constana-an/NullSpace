@@ -713,6 +713,8 @@ namespace NullSpace.EditorTools
                 moon.intensity = 0.7f;
                 moon.shadows = LightShadows.Soft;
             }
+            // C6-L1: the act look (dusk / night / dawn) follows ActDirector at runtime; dusk = everything above as built
+            new GameObject("SnowInnActLook").AddComponent<NullSpace.Rendering.SnowInnActLook>();
 
             var cameraData = ctx.PlayerCamera.GetUniversalAdditionalCameraData();
             cameraData.renderPostProcessing = true;

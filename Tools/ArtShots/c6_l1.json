@@ -1,0 +1,141 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {
+      "name": "hall_1_southwest_to_northeast",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": -4,
+        "y": 1.6,
+        "z": -3
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "hall_2_northeast_to_southwest",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": 4,
+        "y": 1.6,
+        "z": 3
+      },
+      "yaw": 225,
+      "pitch": -4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "lane_1_west_to_east",
+      "room": "Room_LANE",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 1.6,
+        "z": 0
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "lane_2_east_to_west",
+      "room": "Room_LANE",
+      "local": true,
+      "eye": {
+        "x": 6,
+        "y": 1.6,
+        "z": 1.5
+      },
+      "yaw": 260,
+      "pitch": -4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "guestc_1_southwest_to_northeast",
+      "room": "Room_GUESTC",
+      "local": true,
+      "eye": {
+        "x": -3,
+        "y": 1.6,
+        "z": -3
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "guestc_2_northeast_to_southwest",
+      "room": "Room_GUESTC",
+      "local": true,
+      "eye": {
+        "x": 3,
+        "y": 1.6,
+        "z": 3
+      },
+      "yaw": 225,
+      "pitch": -4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "hall_act_night",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": -4,
+        "y": 1.6,
+        "z": -3
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "hall_act_dawn",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": -4,
+        "y": 1.6,
+        "z": -3
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "dawn",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "lane_act_night",
+      "room": "Room_LANE",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 1.6,
+        "z": 0
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "act": "night"
+    },
+    {
+      "name": "guestc_act_night",
+      "room": "Room_GUESTC",
+      "local": true,
+      "eye": {
+        "x": 3,
+        "y": 1.6,
+        "z": 3
+      },
+      "yaw": 225,
+      "pitch": -4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg",
+      "act": "night"
+    }
+  ]
+}

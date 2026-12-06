@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_ATTIC",
-  "hash": "5c6c3a252539086694337942a416e03444d92c38b4044f6684293d2c5f744c22",
+  "hash": "5faef6fc121be8736a65b832c7b3166783163ea378b91a005833ef9d08a70f05",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 2048,
   "texelsPerMetre": 35.9,
-  "triangles": 24374,
+  "triangles": 24414,
   "rotatable": false,
   "furniture": [
     "ShelfW_ATTIC",
@@ -68,6 +68,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 69.6,
-  "totalSeconds": 76.5
+  "bakeSeconds": 94.7,
+  "totalSeconds": 111.7
 }

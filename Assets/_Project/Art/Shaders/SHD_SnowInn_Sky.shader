@@ -37,6 +37,10 @@ Shader "NullSpace/SHD_SnowInn_Sky"
                 half _Glow;
             CBUFFER_END
 
+            // C6-L1 act look (Rendering/SnowInnActLook.cs), global: gain - 1 (unset = no change) and a linear add
+            half4 _SnowInnSkyTint;
+            half4 _SnowInnSkyAdd;
+
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
 
@@ -63,7 +67,7 @@ Shader "NullSpace/SHD_SnowInn_Sky"
                 else c = lerp(L(_Mid), L(_Zenith), saturate((f - 0.78) / 0.22));
                 float glow = pow(saturate(dot(d, normalize(_GlowDir.xyz)) * 0.5 + 0.5), 6) * saturate(1 - abs(d.y) * 3);
                 c += L(_Horizon) * glow * _Glow;
-                return half4(c * _Exposure, 1);
+                return half4((c * (1 + _SnowInnSkyTint.rgb) + _SnowInnSkyAdd.rgb) * _Exposure, 1);
             }
             ENDHLSL
         }

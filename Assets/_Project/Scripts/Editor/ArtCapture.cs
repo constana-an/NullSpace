@@ -82,6 +82,7 @@ namespace NullSpace.EditorTools
         [Serializable] public sealed class ShotSpec
         {
             public string name, level, room, @ref;
+            public string act;     // optional: a chapter 6 act look for this shot (SnowInnActLook: dusk / night / dawn)
             public bool local;
             public Vector3 eye;
             public float yaw, pitch;
@@ -114,7 +115,18 @@ namespace NullSpace.EditorTools
                         yaw += shell.transform.eulerAngles.y;
                     }
                     string path = Path.Combine(folder, s.name + ".png");
-                    Render(new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room }, path, f.width, f.height);
+                    var look = string.IsNullOrEmpty(s.act) ? null
+                        : UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.SnowInnActLook>()
+                          ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no SnowInnActLook for act '{s.act}'");
+                    look?.ApplyForCapture(s.act);
+                    try
+                    {
+                        Render(new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room }, path, f.width, f.height);
+                    }
+                    finally
+                    {
+                        look?.RestoreAfterCapture();
+                    }
                     Debug.Log($"[ArtCapture] shot {s.name} {group.Key} eye={eye} yaw={yaw:0.#} pitch={s.pitch:0.#} -> {path}");
                 }
             }
