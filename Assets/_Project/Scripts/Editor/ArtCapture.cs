@@ -83,6 +83,7 @@ namespace NullSpace.EditorTools
         {
             public string name, level, room, @ref;
             public string act;     // optional: a chapter 6 act look for this shot (SnowInnActLook: dusk / night / dawn)
+            public string water;   // optional: chapter 6 pools shown calm at a level for this shot, "Pool_A:0.8[,Pool_B:0.8]"
             public bool local;
             public Vector3 eye;
             public float yaw, pitch;
@@ -119,17 +120,37 @@ namespace NullSpace.EditorTools
                         : UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.SnowInnActLook>()
                           ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no SnowInnActLook for act '{s.act}'");
                     look?.ApplyForCapture(s.act);
+                    List<(string pool, float level)> water = ParseWater(file, s.water);
+                    var presenter = water.Count == 0 ? null
+                        : UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.SnowInnWaterPresenter>()
+                          ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no SnowInnWaterPresenter for '{s.water}'");
+                    foreach ((string pool, float level) in water) presenter.Advance(pool, level, false, true, 1f);
                     try
                     {
                         Render(new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room }, path, f.width, f.height);
                     }
                     finally
                     {
+                        foreach ((string pool, float _) in water) presenter.Advance(pool, 0f, false, true, 1f);
                         look?.RestoreAfterCapture();
                     }
                     Debug.Log($"[ArtCapture] shot {s.name} {group.Key} eye={eye} yaw={yaw:0.#} pitch={s.pitch:0.#} -> {path}");
                 }
             }
+        }
+
+        static List<(string, float)> ParseWater(string file, string spec)
+        {
+            var list = new List<(string, float)>();
+            if (string.IsNullOrEmpty(spec)) return list;
+            foreach (string part in spec.Split(','))
+            {
+                string[] kv = part.Split(':');
+                if (kv.Length != 2 || !float.TryParse(kv[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float level))
+                    throw new InvalidDataException($"[ArtCapture] {file}: water '{spec}' is not 'Pool:level[,Pool:level]'");
+                list.Add((kv[0].Trim(), level));
+            }
+            return list;
         }
 
         public static string ScenePathOf(string level) =>
@@ -932,6 +953,9 @@ namespace NullSpace.EditorTools
                 var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
                 cam.targetTexture = rt;
                 cam.enabled = false;
+                // planar mirrors (ch4 washroom, ch6 water) render for the capture camera, as they do for the player's
+                foreach (var mirror in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.PlanarMirror>(FindObjectsSortMode.None))
+                    if (mirror.ShouldRender(cam)) mirror.RenderFor(cam, Mathf.Max(16, width / 2), Mathf.Max(16, height / 2));
                 // Two renders: the first warms up volume blending / shadow atlases.
                 cam.Render();
                 cam.Render();

@@ -19,7 +19,8 @@ namespace NullSpace.Rendering
     /// (<see cref="ReflectionReadable"/>) exactly when the reflection discovery can fire;</item>
     /// <item>the inlet's splash rings sit where its stream meets the water.</item>
     /// </list>
-    /// The reflection renders at half resolution in half floats while readable or settling, at a third while broken,
+    /// The reflection renders at three-quarter resolution in half floats while readable or settling (the gate's red frame
+    /// through the low window is a few pixels wide at half), at a third while broken,
     /// and not at all while the pool is dry, out of view or farther than <see cref="PlanarMirror.MaxDistance"/>.
     /// Presentation only: no collider, no gameplay state.
     /// </summary>
@@ -31,7 +32,7 @@ namespace NullSpace.Rendering
         public const float SettledDisturbance = 0.5f;
         /// <summary>Seconds from calm water to fully broken when the water starts moving / from settled to sharp when calm.</summary>
         public const float BreakSeconds = 0.25f, ClearSeconds = 0.15f;
-        public const float BrokenResolution = 0.34f, SharpResolution = 0.5f;
+        public const float BrokenResolution = 0.34f, SharpResolution = 0.75f;
 
         static readonly int DisturbId = Shader.PropertyToID("_Disturb");
         static readonly int LevelId = Shader.PropertyToID("_Level");

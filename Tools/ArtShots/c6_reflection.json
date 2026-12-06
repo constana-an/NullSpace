@@ -1,0 +1,102 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {
+      "name": "reflect_1_lookout_aim",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -2.5,
+        "y": 2.5,
+        "z": 0.5
+      },
+      "yaw": -90,
+      "pitch": -20.5,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "reflect_2_lookout_level",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -2.5,
+        "y": 2.5,
+        "z": 0.5
+      },
+      "yaw": -90,
+      "pitch": -12,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "reflect_3_close",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -3.6,
+        "y": 2.5,
+        "z": 0.5
+      },
+      "yaw": -90,
+      "pitch": -28,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "reflect_4_dusk",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -2.5,
+        "y": 2.5,
+        "z": 0.5
+      },
+      "yaw": -90,
+      "pitch": -20.5,
+      "act": "dusk",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "reflect_5_window_direct_dry",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -2.5,
+        "y": 2.5,
+        "z": 0.5
+      },
+      "yaw": -90,
+      "pitch": -8,
+      "act": "dawn"
+    },
+    {
+      "name": "gate_back_direct",
+      "room": "Room_LEDGE",
+      "local": true,
+      "eye": {
+        "x": 5.2,
+        "y": 0.6,
+        "z": 0
+      },
+      "yaw": 270,
+      "pitch": 8,
+      "act": "dawn"
+    },
+    {
+      "name": "gate_back_from_ledge",
+      "room": "Room_LEDGE",
+      "local": true,
+      "eye": {
+        "x": -1.5,
+        "y": 1.6,
+        "z": -2.5
+      },
+      "yaw": 60,
+      "pitch": 4,
+      "act": "dawn"
+    }
+  ]
+}

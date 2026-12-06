@@ -24,6 +24,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
         _FrostColor ("Rim frost", Color) = (0.9, 0.93, 1.0, 1)
         _FrostWidth ("Rim frost width (m)", Float) = 0.035
         _RippleScale ("Ripple distortion", Float) = 0.055
+        _CalmReflect ("Reflectance floor when calm", Range(0, 1)) = 0.62
         [HideInInspector] _ReflectionOn ("Reflection valid", Float) = 0
         [HideInInspector] _Disturb ("Disturbance", Range(0, 1)) = 1
         [HideInInspector] _Level ("Depth (m)", Float) = 0.8
@@ -65,6 +66,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 half4 _FrostColor;
                 float _FrostWidth;
                 float _RippleScale;
+                half _CalmReflect;
                 float _ReflectionOn;
                 float _Disturb;
                 float _Level;
@@ -141,8 +143,13 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 refl = lerp(refl, (refl + refl2) * 0.5, chop);
                 float3 r = reflect(-v, n);
                 half3 sky = lerp(_FallbackSky.rgb * 0.35, _FallbackSky.rgb, saturate(r.y * 2.0));
-                refl = lerp(sky, refl * _ReflectTint.rgb, saturate(_ReflectionOn));
+                // calm water is a mirror: the tint goes neutral and the reflectance gets a floor, so a door frame seen
+                // through a window slit keeps its colour and contrast (review v1 §2.3); broken water keeps the teal glaze
+                half calm = 1.0h - smoothstep(0.0h, 0.35h, disturb);
+                half3 tint = lerp(_ReflectTint.rgb, half3(0.97h, 0.98h, 0.98h), calm);
+                refl = lerp(sky, refl * tint, saturate(_ReflectionOn));
                 half fres = _ReflectMin + (1.0h - _ReflectMin) * pow(1.0h - ndv, 3.0h);
+                fres = lerp(fres, max(fres, _CalmReflect), calm);
 
                 // ---- body: down to the bottom and back up through level / cos metres
                 float path = max(_Level, 0.0) / max(ndvFlat, 0.18);
