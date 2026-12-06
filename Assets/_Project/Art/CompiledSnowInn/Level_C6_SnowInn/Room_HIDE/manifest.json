@@ -1,0 +1,57 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_HIDE",
+  "hash": "b032bfbd344e7196c8bf4e07d11c415f5ab5a1e3809320319f39eee1f3998baa",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 30.5,
+  "triangles": 8766,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "guest_corridor",
+  "dressingAssets": {
+    "B2_LowDesk_01": {
+      "source": "props/B2_LowDesk.blend",
+      "triangles": 300
+    },
+    "Reception_ClosedThreadLedger_02": {
+      "source": "props/Reception_ClosedThreadLedger.blend",
+      "triangles": 728
+    },
+    "Reception_CoveredInkstoneAndBrush_03": {
+      "source": "props/Reception_CoveredInkstoneAndBrush.blend",
+      "triangles": 372
+    },
+    "Guest_IndigoFutonFolded_04": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "Guest_CabinetZabuton_05": {
+      "source": "props/Guest_CabinetZabuton.blend",
+      "triangles": 332
+    },
+    "B2_Tsuzura_06": {
+      "source": "props/B2_Tsuzura.blend",
+      "triangles": 438
+    },
+    "Pass2_WinterHanging_07": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
+    },
+    "Guest_SoutheastHanging_08": {
+      "source": "props/Guest_SoutheastHanging.blend",
+      "triangles": 436
+    },
+    "B2_HangingShelf_09": {
+      "source": "props/B2_HangingShelf.blend",
+      "triangles": 568
+    },
+    "Guest_WestSouthHanging_10": {
+      "source": "props/Guest_WestSouthHanging.blend",
+      "triangles": 344
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 19.4,
+  "totalSeconds": 28.1
+}

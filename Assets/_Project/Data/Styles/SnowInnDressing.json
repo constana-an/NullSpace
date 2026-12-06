@@ -1109,6 +1109,966 @@
       "Room_BYARD": {
         "source": "C6-B1",
         "lanternGeometry": false
+      },
+      "Room_LOFT": {
+        "kind": "ice_gallery",
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_RoofSlope_LoftE_01",
+            "source": "props/B2_RoofSlope_LoftE.blend",
+            "position": {
+              "x": 4.9947,
+              "y": 3.99,
+              "z": -1.05
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_RoofSlope_LoftW_02",
+            "source": "props/B2_RoofSlope_LoftW.blend",
+            "position": {
+              "x": -4.9936,
+              "y": 3.99,
+              "z": -2.0
+            },
+            "yaw": -90
+          },
+          {
+            "id": "B2_DeckFace_Loft_03",
+            "source": "props/B2_DeckFace_Loft.blend",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 4.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_Ikou_04",
+            "source": "props/B2_Ikou.blend",
+            "position": {
+              "x": 3.55,
+              "y": 0,
+              "z": 3.78
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Guest_IndigoFutonFolded_05",
+            "source": "props/Guest_IndigoFutonFolded.blend",
+            "position": {
+              "x": 1.95,
+              "y": 0,
+              "z": 3.66
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_Tsuzura_06",
+            "source": "props/B2_Tsuzura.blend",
+            "position": {
+              "x": 0.75,
+              "y": 0,
+              "z": 3.76
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_UmbrellaStand_07",
+            "source": "props/B2_UmbrellaStand.blend",
+            "position": {
+              "x": 4.6,
+              "y": 0,
+              "z": 2.55
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_BeddingBundle_08",
+            "source": "props/B2_BeddingBundle.blend",
+            "position": {
+              "x": 1.6,
+              "y": 0,
+              "z": 2.75
+            },
+            "yaw": 15
+          },
+          {
+            "id": "B2_AtticShelf_09",
+            "source": "props/B2_AtticShelf.blend",
+            "position": {
+              "x": 4.785,
+              "y": 0,
+              "z": 0.55
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_AtticShelf_10",
+            "source": "props/B2_AtticShelf.blend",
+            "position": {
+              "x": 2.4,
+              "y": 0,
+              "z": -5.785
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B2_BeddingBundle_11",
+            "source": "props/B2_BeddingBundle.blend",
+            "position": {
+              "x": 4.2,
+              "y": 0,
+              "z": -5.68
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B1_MatRollStand_12",
+            "source": "props/B1_MatRollStand.blend",
+            "position": {
+              "x": -4.62,
+              "y": 0,
+              "z": -5.62
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B1_RopeHooks_13",
+            "source": "props/B1_RopeHooks.blend",
+            "position": {
+              "x": -4.9675,
+              "y": 1.3,
+              "z": -3.6
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Service_HungStrawMino_14",
+            "source": "props/Service_HungStrawMino.blend",
+            "position": {
+              "x": -3.9,
+              "y": 2.55,
+              "z": 5.9622
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B1_SnowGearRail_15",
+            "source": "props/B1_SnowGearRail.blend",
+            "position": {
+              "x": 0.4,
+              "y": 2.75,
+              "z": 6.0
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "Room_EAVES": {
+        "kind": "ice_gallery",
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_EavesBoards_01",
+            "source": "props/B2_EavesBoards.blend",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_RoofSlope_Eaves_02",
+            "source": "props/B2_RoofSlope_Eaves.blend",
+            "position": {
+              "x": 3.0,
+              "y": 2.99,
+              "z": 0
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_RoofSlope_Eaves_03",
+            "source": "props/B2_RoofSlope_Eaves.blend",
+            "position": {
+              "x": -3.0,
+              "y": 2.99,
+              "z": 0
+            },
+            "yaw": -90
+          },
+          {
+            "id": "B2_SnowTools_04",
+            "source": "props/B2_SnowTools.blend",
+            "position": {
+              "x": 1.5,
+              "y": 0,
+              "z": 3.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B1_BootsBench_05",
+            "source": "props/B1_BootsBench.blend",
+            "position": {
+              "x": -1.05,
+              "y": 0,
+              "z": 2.79
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B1_RopeHooks_06",
+            "source": "props/B1_RopeHooks.blend",
+            "position": {
+              "x": -1.05,
+              "y": 1.15,
+              "z": 2.9675
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Service_KosukiWoodSnowPaddle_07",
+            "source": "props/Service_KosukiWoodSnowPaddle.blend",
+            "position": {
+              "x": -2.55,
+              "y": 0,
+              "z": 2.9
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Service_HungStrawMino_08",
+            "source": "props/Service_HungStrawMino.blend",
+            "position": {
+              "x": 2.9622,
+              "y": 1.0,
+              "z": -1.6
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Service_GrassFanBroom_09",
+            "source": "props/Service_GrassFanBroom.blend",
+            "position": {
+              "x": 2.95,
+              "y": 0,
+              "z": 0.9
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B1_SnowGearRail_10",
+            "source": "props/B1_SnowGearRail.blend",
+            "position": {
+              "x": 1.9,
+              "y": 1.35,
+              "z": -3.0
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B1_RopeHooks_11",
+            "source": "props/B1_RopeHooks.blend",
+            "position": {
+              "x": -2.9675,
+              "y": 1.2,
+              "z": -2.25
+            },
+            "yaw": -90
+          }
+        ]
+      },
+      "Room_ATTIC": {
+        "kind": "bath_entry",
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_RoofSlope_AtticS_01",
+            "source": "props/B2_RoofSlope_AtticS.blend",
+            "position": {
+              "x": 1.8,
+              "y": 3.99,
+              "z": -4.9946
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B2_AtticShelf_02",
+            "source": "props/B2_AtticShelf.blend",
+            "position": {
+              "x": 3.4,
+              "y": 0,
+              "z": -4.785
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B2_Ikou_03",
+            "source": "props/B2_Ikou.blend",
+            "position": {
+              "x": 4.785,
+              "y": 0,
+              "z": -1.6
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Guest_IndigoFutonFolded_04",
+            "source": "props/Guest_IndigoFutonFolded.blend",
+            "position": {
+              "x": 4.45,
+              "y": 0,
+              "z": 0.3
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_Tsuzura_05",
+            "source": "props/B2_Tsuzura.blend",
+            "position": {
+              "x": 4.55,
+              "y": 0,
+              "z": -3.65
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_UmbrellaStand_06",
+            "source": "props/B2_UmbrellaStand.blend",
+            "position": {
+              "x": 2.75,
+              "y": 0,
+              "z": 0.55
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_ShelfFace_07",
+            "source": "props/B2_ShelfFace.blend",
+            "position": {
+              "x": -3.15,
+              "y": 0,
+              "z": 1.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_ShelfFace_08",
+            "source": "props/B2_ShelfFace.blend",
+            "position": {
+              "x": 3.15,
+              "y": 0,
+              "z": 1.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_BeddingBundle_09",
+            "source": "props/B2_BeddingBundle.blend",
+            "position": {
+              "x": -4.3,
+              "y": 2.6,
+              "z": 4.6
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_Tsuzura_10",
+            "source": "props/B2_Tsuzura.blend",
+            "position": {
+              "x": -3.15,
+              "y": 2.6,
+              "z": 4.7
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Service_HungStrawMino_11",
+            "source": "props/Service_HungStrawMino.blend",
+            "position": {
+              "x": -4.3,
+              "y": 2.85,
+              "z": 4.9622
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_WinterHanging_12",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": 3.5,
+              "y": 2.95,
+              "z": 4.9545
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B1_RopeHooks_13",
+            "source": "props/B1_RopeHooks.blend",
+            "position": {
+              "x": -4.9675,
+              "y": 1.2,
+              "z": 0.15
+            },
+            "yaw": -90
+          }
+        ]
+      },
+      "Room_UPPER": {
+        "kind": "bath_entry",
+        "windowShoji": false,
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_RoofSlope_UpperW_01",
+            "source": "props/B2_RoofSlope_UpperW.blend",
+            "position": {
+              "x": -4.0,
+              "y": 3.59,
+              "z": 0
+            },
+            "yaw": -90
+          },
+          {
+            "id": "B2_RoofSlope_UpperS_02",
+            "source": "props/B2_RoofSlope_UpperS.blend",
+            "position": {
+              "x": 2.2,
+              "y": 3.59,
+              "z": -3.9935
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B2_AtticShelf_03",
+            "source": "props/B2_AtticShelf.blend",
+            "position": {
+              "x": 2.35,
+              "y": 0,
+              "z": -3.785
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_IndigoFutonFolded_04",
+            "source": "props/Guest_IndigoFutonFolded.blend",
+            "position": {
+              "x": 3.62,
+              "y": 0,
+              "z": -2.3
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_Tsuzura_05",
+            "source": "props/B2_Tsuzura.blend",
+            "position": {
+              "x": 0.85,
+              "y": 0,
+              "z": -3.62
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B2_Ikou_06",
+            "source": "props/B2_Ikou.blend",
+            "position": {
+              "x": -2.85,
+              "y": 0,
+              "z": 3.785
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_BeddingBundle_07",
+            "source": "props/B2_BeddingBundle.blend",
+            "position": {
+              "x": -3.62,
+              "y": 0,
+              "z": 2.6
+            },
+            "yaw": -90
+          },
+          {
+            "id": "B2_UmbrellaStand_08",
+            "source": "props/B2_UmbrellaStand.blend",
+            "position": {
+              "x": -1.84,
+              "y": 0,
+              "z": 3.62
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Guest_IndigoFutonFolded_09",
+            "source": "props/Guest_IndigoFutonFolded.blend",
+            "position": {
+              "x": 3.35,
+              "y": 2.0,
+              "z": 3.5
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_DeckFace_UpperS_10",
+            "source": "props/B2_DeckFace_UpperS.blend",
+            "position": {
+              "x": 3.0,
+              "y": 0,
+              "z": -1.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_DeckFace_UpperW_11",
+            "source": "props/B2_DeckFace_UpperW.blend",
+            "position": {
+              "x": 2.0,
+              "y": 0,
+              "z": 1.5
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Pass2_NarrowHanging_12",
+            "source": "props/Pass2_NarrowHanging.blend",
+            "position": {
+              "x": 3.9545,
+              "y": 1.45,
+              "z": -1.55
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B1_MatRollStand_13",
+            "source": "props/B1_MatRollStand.blend",
+            "position": {
+              "x": -3.65,
+              "y": 0,
+              "z": -3.65
+            },
+            "yaw": 0
+          }
+        ]
+      },
+      "Room_NOOK": {
+        "kind": "service_gallery",
+        "windowShoji": false,
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_RoofSlope_Nook_01",
+            "source": "props/B2_RoofSlope_Nook.blend",
+            "position": {
+              "x": 0,
+              "y": 3.19,
+              "z": 3.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_RoofSlope_Nook_02",
+            "source": "props/B2_RoofSlope_Nook.blend",
+            "position": {
+              "x": 0,
+              "y": 3.19,
+              "z": -3.0
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B2_AtticShelf_03",
+            "source": "props/B2_AtticShelf.blend",
+            "position": {
+              "x": -1.55,
+              "y": 0,
+              "z": 2.785
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_BeddingBundle_04",
+            "source": "props/B2_BeddingBundle.blend",
+            "position": {
+              "x": 0.55,
+              "y": 0,
+              "z": 2.68
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_UmbrellaStand_05",
+            "source": "props/B2_UmbrellaStand.blend",
+            "position": {
+              "x": 2.05,
+              "y": 0,
+              "z": 2.7
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_IkouChild_06",
+            "source": "props/B2_IkouChild.blend",
+            "position": {
+              "x": 1.0,
+              "y": 0,
+              "z": -2.79
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Up_LowGameTable_07",
+            "source": "props/Up_LowGameTable.blend",
+            "position": {
+              "x": 0.85,
+              "y": 0,
+              "z": -2.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Lounge_StoredGobanAndBowls_08",
+            "source": "props/Lounge_StoredGobanAndBowls.blend",
+            "position": {
+              "x": 0.85,
+              "y": 0.402,
+              "z": -2.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B1_SnowGearRail_09",
+            "source": "props/B1_SnowGearRail.blend",
+            "position": {
+              "x": 3.0,
+              "y": 1.3,
+              "z": 2.35
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Pass2_NarrowHanging_10",
+            "source": "props/Pass2_NarrowHanging.blend",
+            "position": {
+              "x": -2.9545,
+              "y": 1.2,
+              "z": 2.25
+            },
+            "yaw": -90
+          }
+        ]
+      },
+      "Room_GUESTD": {
+        "kind": "guest_corridor",
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_TokoCorner_01",
+            "source": "props/B2_TokoCorner.blend",
+            "position": {
+              "x": 2.95,
+              "y": 0,
+              "z": 4.0
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Pass2_NarrowHanging_02",
+            "source": "props/Pass2_NarrowHanging.blend",
+            "position": {
+              "x": 3.9545,
+              "y": 1.25,
+              "z": 3.05
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_Ikou_03",
+            "source": "props/B2_Ikou.blend",
+            "position": {
+              "x": -3.785,
+              "y": 0,
+              "z": 2.85
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Guest_IndigoFutonFolded_04",
+            "source": "props/Guest_IndigoFutonFolded.blend",
+            "position": {
+              "x": -3.42,
+              "y": 0,
+              "z": -3.6
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_SouthwestLuggage_05",
+            "source": "props/Guest_SouthwestLuggage.blend",
+            "position": {
+              "x": -2.2,
+              "y": 0,
+              "z": -3.56
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Up_LowGameTable_06",
+            "source": "props/Up_LowGameTable.blend",
+            "position": {
+              "x": -3.4,
+              "y": 0,
+              "z": -2.15
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Shelf_KyusuTeaTray_07",
+            "source": "props/Shelf_KyusuTeaTray.blend",
+            "position": {
+              "x": -3.4,
+              "y": 0.402,
+              "z": -2.15
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Guest_CabinetZabuton_08",
+            "source": "props/Guest_CabinetZabuton.blend",
+            "position": {
+              "x": -2.8,
+              "y": 0,
+              "z": -2.15
+            },
+            "yaw": -90
+          },
+          {
+            "id": "B2_HangingShelf_09",
+            "source": "props/B2_HangingShelf.blend",
+            "position": {
+              "x": 2.85,
+              "y": 1.45,
+              "z": -3.9945
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_NorthWainscot_10",
+            "source": "props/Guest_NorthWainscot.blend",
+            "position": {
+              "x": 2.85,
+              "y": 0.03,
+              "z": -3.946
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_NorthWainscot_11",
+            "source": "props/Guest_NorthWainscot.blend",
+            "position": {
+              "x": -3.946,
+              "y": 0.03,
+              "z": -2.75
+            },
+            "yaw": -90
+          }
+        ]
+      },
+      "Room_GUESTE": {
+        "kind": "guest_corridor",
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_Ikou_01",
+            "source": "props/B2_Ikou.blend",
+            "position": {
+              "x": -3.0,
+              "y": 0,
+              "z": -3.785
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_SouthwestLuggage_02",
+            "source": "props/Guest_SouthwestLuggage.blend",
+            "position": {
+              "x": -1.2,
+              "y": 0,
+              "z": -3.6
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_IndigoFutonFolded_03",
+            "source": "props/Guest_IndigoFutonFolded.blend",
+            "position": {
+              "x": -3.65,
+              "y": 0,
+              "z": -2.4
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Guest_CabinetZabuton_04",
+            "source": "props/Guest_CabinetZabuton.blend",
+            "position": {
+              "x": -3.62,
+              "y": 0.53,
+              "z": -2.42
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Guest_NorthWainscot_05",
+            "source": "props/Guest_NorthWainscot.blend",
+            "position": {
+              "x": -1.25,
+              "y": 0.03,
+              "z": -3.946
+            },
+            "yaw": 180
+          },
+          {
+            "id": "B2_BlankPlaque_06",
+            "source": "props/B2_BlankPlaque.blend",
+            "position": {
+              "x": 0.0,
+              "y": 2.9,
+              "z": 3.9759
+            },
+            "yaw": 0
+          },
+          {
+            "id": "B2_BlankPlaque_07",
+            "source": "props/B2_BlankPlaque.blend",
+            "position": {
+              "x": 3.9759,
+              "y": 2.9,
+              "z": 2.0
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Guest_WestNorthHanging_08",
+            "source": "props/Guest_WestNorthHanging.blend",
+            "position": {
+              "x": -3.929,
+              "y": 1.3,
+              "z": 2.9
+            },
+            "yaw": -90
+          }
+        ]
+      },
+      "Room_HIDE": {
+        "kind": "guest_corridor",
+        "source": "C6-B2",
+        "props": [
+          {
+            "id": "B2_LowDesk_01",
+            "source": "props/B2_LowDesk.blend",
+            "position": {
+              "x": -2.78,
+              "y": 0,
+              "z": -1.6
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Reception_ClosedThreadLedger_02",
+            "source": "props/Reception_ClosedThreadLedger.blend",
+            "position": {
+              "x": -2.78,
+              "y": 0.32,
+              "z": -1.75
+            },
+            "yaw": -80
+          },
+          {
+            "id": "Reception_CoveredInkstoneAndBrush_03",
+            "source": "props/Reception_CoveredInkstoneAndBrush.blend",
+            "position": {
+              "x": -2.8,
+              "y": 0.32,
+              "z": -1.35
+            },
+            "yaw": -90
+          },
+          {
+            "id": "Guest_IndigoFutonFolded_04",
+            "source": "props/Guest_IndigoFutonFolded.blend",
+            "position": {
+              "x": -2.3,
+              "y": 0,
+              "z": -2.62
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_CabinetZabuton_05",
+            "source": "props/Guest_CabinetZabuton.blend",
+            "position": {
+              "x": -2.05,
+              "y": 0,
+              "z": -1.55
+            },
+            "yaw": -90
+          },
+          {
+            "id": "B2_Tsuzura_06",
+            "source": "props/B2_Tsuzura.blend",
+            "position": {
+              "x": -0.85,
+              "y": 0,
+              "z": -2.72
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Pass2_WinterHanging_07",
+            "source": "props/Pass2_WinterHanging.blend",
+            "position": {
+              "x": -1.5,
+              "y": 1.35,
+              "z": 2.9545
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Guest_SoutheastHanging_08",
+            "source": "props/Guest_SoutheastHanging.blend",
+            "position": {
+              "x": 2.838,
+              "y": 1.4,
+              "z": -1.6
+            },
+            "yaw": 90
+          },
+          {
+            "id": "B2_HangingShelf_09",
+            "source": "props/B2_HangingShelf.blend",
+            "position": {
+              "x": -1.5,
+              "y": 1.55,
+              "z": -2.9945
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Guest_WestSouthHanging_10",
+            "source": "props/Guest_WestSouthHanging.blend",
+            "position": {
+              "x": -2.929,
+              "y": 1.3,
+              "z": -1.6
+            },
+            "yaw": -90
+          }
+        ]
       }
     }
   }

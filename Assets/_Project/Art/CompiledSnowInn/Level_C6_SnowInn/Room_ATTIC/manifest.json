@@ -1,0 +1,73 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_ATTIC",
+  "hash": "5c6c3a252539086694337942a416e03444d92c38b4044f6684293d2c5f744c22",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 2048,
+  "texelsPerMetre": 35.9,
+  "triangles": 24374,
+  "rotatable": false,
+  "furniture": [
+    "ShelfW_ATTIC",
+    "ShelfE_ATTIC",
+    "TunnelRoof_ATTIC"
+  ],
+  "dressingKind": "bath_entry",
+  "dressingAssets": {
+    "B2_RoofSlope_AtticS_01": {
+      "source": "props/B2_RoofSlope_AtticS.blend",
+      "triangles": 456
+    },
+    "B2_AtticShelf_02": {
+      "source": "props/B2_AtticShelf.blend",
+      "triangles": 2404
+    },
+    "B2_Ikou_03": {
+      "source": "props/B2_Ikou.blend",
+      "triangles": 656
+    },
+    "Guest_IndigoFutonFolded_04": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "B2_Tsuzura_05": {
+      "source": "props/B2_Tsuzura.blend",
+      "triangles": 438
+    },
+    "B2_UmbrellaStand_06": {
+      "source": "props/B2_UmbrellaStand.blend",
+      "triangles": 426
+    },
+    "B2_ShelfFace_07": {
+      "source": "props/B2_ShelfFace.blend",
+      "triangles": 2381
+    },
+    "B2_ShelfFace_08": {
+      "source": "props/B2_ShelfFace.blend",
+      "triangles": 2381
+    },
+    "B2_BeddingBundle_09": {
+      "source": "props/B2_BeddingBundle.blend",
+      "triangles": 552
+    },
+    "B2_Tsuzura_10": {
+      "source": "props/B2_Tsuzura.blend",
+      "triangles": 438
+    },
+    "Service_HungStrawMino_11": {
+      "source": "props/Service_HungStrawMino.blend",
+      "triangles": 2212
+    },
+    "Pass2_WinterHanging_12": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
+    },
+    "B1_RopeHooks_13": {
+      "source": "props/B1_RopeHooks.blend",
+      "triangles": 1064
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 69.6,
+  "totalSeconds": 76.5
+}

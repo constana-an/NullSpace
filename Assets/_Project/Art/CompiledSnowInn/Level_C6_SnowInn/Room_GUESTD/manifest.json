@@ -1,0 +1,61 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_GUESTD",
+  "hash": "9399e504919c08029148e1d38924476cab369c87c947086d6b0a2cd6f5d2b09d",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 23.8,
+  "triangles": 13898,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "guest_corridor",
+  "dressingAssets": {
+    "B2_TokoCorner_01": {
+      "source": "props/B2_TokoCorner.blend",
+      "triangles": 636
+    },
+    "Pass2_NarrowHanging_02": {
+      "source": "props/Pass2_NarrowHanging.blend",
+      "triangles": 1716
+    },
+    "B2_Ikou_03": {
+      "source": "props/B2_Ikou.blend",
+      "triangles": 656
+    },
+    "Guest_IndigoFutonFolded_04": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "Guest_SouthwestLuggage_05": {
+      "source": "props/Guest_SouthwestLuggage.blend",
+      "triangles": 964
+    },
+    "Up_LowGameTable_06": {
+      "source": "props/Up_LowGameTable.blend",
+      "triangles": 588
+    },
+    "Shelf_KyusuTeaTray_07": {
+      "source": "props/Shelf_KyusuTeaTray.blend",
+      "triangles": 2160
+    },
+    "Guest_CabinetZabuton_08": {
+      "source": "props/Guest_CabinetZabuton.blend",
+      "triangles": 332
+    },
+    "B2_HangingShelf_09": {
+      "source": "props/B2_HangingShelf.blend",
+      "triangles": 568
+    },
+    "Guest_NorthWainscot_10": {
+      "source": "props/Guest_NorthWainscot.blend",
+      "triangles": 908
+    },
+    "Guest_NorthWainscot_11": {
+      "source": "props/Guest_NorthWainscot.blend",
+      "triangles": 908
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 21.6,
+  "totalSeconds": 26.3
+}

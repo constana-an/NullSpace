@@ -1,0 +1,49 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_GUESTE",
+  "hash": "76688b3a54b0cad0c879b7ff4f8c9a6454701d52775d6232356dc01618084706",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 25.2,
+  "triangles": 8072,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "guest_corridor",
+  "dressingAssets": {
+    "B2_Ikou_01": {
+      "source": "props/B2_Ikou.blend",
+      "triangles": 656
+    },
+    "Guest_SouthwestLuggage_02": {
+      "source": "props/Guest_SouthwestLuggage.blend",
+      "triangles": 964
+    },
+    "Guest_IndigoFutonFolded_03": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "Guest_CabinetZabuton_04": {
+      "source": "props/Guest_CabinetZabuton.blend",
+      "triangles": 332
+    },
+    "Guest_NorthWainscot_05": {
+      "source": "props/Guest_NorthWainscot.blend",
+      "triangles": 908
+    },
+    "B2_BlankPlaque_06": {
+      "source": "props/B2_BlankPlaque.blend",
+      "triangles": 200
+    },
+    "B2_BlankPlaque_07": {
+      "source": "props/B2_BlankPlaque.blend",
+      "triangles": 200
+    },
+    "Guest_WestNorthHanging_08": {
+      "source": "props/Guest_WestNorthHanging.blend",
+      "triangles": 404
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 20.4,
+  "totalSeconds": 26.7
+}

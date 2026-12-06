@@ -1,0 +1,61 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_EAVES",
+  "hash": "b6e558e2e71ceb125be6854df85d11a764419fe86503a52c5e981cd16aaded36",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 23.9,
+  "triangles": 13360,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "ice_gallery",
+  "dressingAssets": {
+    "B2_EavesBoards_01": {
+      "source": "props/B2_EavesBoards.blend",
+      "triangles": 138
+    },
+    "B2_RoofSlope_Eaves_02": {
+      "source": "props/B2_RoofSlope_Eaves.blend",
+      "triangles": 426
+    },
+    "B2_RoofSlope_Eaves_03": {
+      "source": "props/B2_RoofSlope_Eaves.blend",
+      "triangles": 426
+    },
+    "B2_SnowTools_04": {
+      "source": "props/B2_SnowTools.blend",
+      "triangles": 1102
+    },
+    "B1_BootsBench_05": {
+      "source": "props/B1_BootsBench.blend",
+      "triangles": 640
+    },
+    "B1_RopeHooks_06": {
+      "source": "props/B1_RopeHooks.blend",
+      "triangles": 1064
+    },
+    "Service_KosukiWoodSnowPaddle_07": {
+      "source": "props/Service_KosukiWoodSnowPaddle.blend",
+      "triangles": 446
+    },
+    "Service_HungStrawMino_08": {
+      "source": "props/Service_HungStrawMino.blend",
+      "triangles": 2212
+    },
+    "Service_GrassFanBroom_09": {
+      "source": "props/Service_GrassFanBroom.blend",
+      "triangles": 904
+    },
+    "B1_SnowGearRail_10": {
+      "source": "props/B1_SnowGearRail.blend",
+      "triangles": 1048
+    },
+    "B1_RopeHooks_11": {
+      "source": "props/B1_RopeHooks.blend",
+      "triangles": 1064
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 14.1,
+  "totalSeconds": 22.2
+}
