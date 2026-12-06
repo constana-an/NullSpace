@@ -1,0 +1,39 @@
+{
+  "triangle_counts": {
+    "SM_E2_Court_SnowWall": 2590,
+    "SM_E2_Court_StoneKerb": 2418,
+    "SM_E2_Court_WallFootNorth_1": 174,
+    "SM_E2_Court_WallFootNorth_2": 174,
+    "SM_E2_Court_WallFootNorth_3": 174,
+    "SM_E2_Court_WallFootNorth_4": 174,
+    "SM_E2_Court_WallFootSide_1": 174,
+    "SM_E2_Court_WallFootSide_2": 174,
+    "SM_E2_Court_WallFootSide_3": 174,
+    "SM_E2_Court_WallFootSide_4": 174,
+    "SM_E2_Yard_WallFootNorth_1": 174,
+    "SM_E2_Yard_WallFootNorth_2": 174,
+    "SM_E2_Yard_WallFootNorth_3": 174,
+    "SM_E2_Yard_WallFootSouth_1": 174,
+    "SM_E2_Yard_WallFootSouth_2": 174,
+    "SM_E2_Yard_WallFootSouth_3": 174,
+    "SM_E2_Yard_WallFootSide_1": 174,
+    "SM_E2_Yard_WallFootSide_2": 174,
+    "SM_E2_Yard_WallFootSide_3": 174,
+    "SM_E2_Gate_ForeShoulder_1": 174,
+    "SM_E2_Gate_ForeShoulder_2": 174,
+    "SM_E2_Gate_ForeShoulder_3": 174,
+    "SM_E2_Ledge_ForeShoulder_1": 174,
+    "SM_E2_Ledge_ForeShoulder_2": 174,
+    "SM_E2_Ledge_ForeShoulder_3": 174,
+    "SM_E2_Gate_MidPines": 1392,
+    "SM_E2_Ledge_MidPines": 1160,
+    "SM_E2_Pond_SnowPine": 232,
+    "SM_E2_Pond_BambooNorth": 2964,
+    "SM_E2_Pond_BambooSouth": 2964
+  },
+  "court_wall_m": {
+    "crest_min": 2.6088942538378976,
+    "crest_max": 2.8409373243093836,
+    "halfwidth": 1.0703946006922067
+  }
+}

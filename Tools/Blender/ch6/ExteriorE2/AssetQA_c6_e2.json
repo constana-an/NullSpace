@@ -1,0 +1,676 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_SnowWall.fbx",
+      "pass": true,
+      "triangles": 2590,
+      "size_m": [
+        20.3,
+        2.139,
+        2.891
+      ],
+      "lowest_z": -0.05,
+      "materials": [
+        "M_E2_CrownLift",
+        "M_E2_Snow",
+        "M_E2_SnowCap",
+        "M_E2_SnowSide"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Court_SnowWall: ~99.82% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.05 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_StoneKerb.fbx",
+      "pass": true,
+      "triangles": 2418,
+      "size_m": [
+        11.4,
+        0.3,
+        0.6
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Slate",
+        "M_E2_SlateCool",
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Court_StoneKerb: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootNorth_1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        2.333,
+        0.95,
+        0.29
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootNorth_2.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        3.4,
+        1.04,
+        0.24
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootNorth_3.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        2.56,
+        0.932,
+        0.31
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootNorth_4.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        2.728,
+        1.082,
+        0.35
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootSide_1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        0.952,
+        1.648,
+        0.19
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootSide_2.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        1.03,
+        4.056,
+        0.34
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootSide_3.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        1.032,
+        2.65,
+        0.21
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Court_WallFootSide_4.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        0.937,
+        1.232,
+        0.2
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_DistantPine_Courtyard.fbx",
+      "pass": true,
+      "triangles": 1777,
+      "size_m": [
+        2.821,
+        2.836,
+        5.947
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SIN_bark",
+        "M_SIN_needle",
+        "M_SIN_snow",
+        "M_SIN_snow_shade"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_DistantPine_Windward.fbx",
+      "pass": true,
+      "triangles": 1777,
+      "size_m": [
+        4.84,
+        5.006,
+        6.934
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SIN_bark",
+        "M_SIN_needle",
+        "M_SIN_snow",
+        "M_SIN_snow_shade"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Gate_ForeShoulder_1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        2.558,
+        7.28,
+        0.681
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Gate_ForeShoulder_2.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        7.8,
+        2.652,
+        0.641
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Gate_ForeShoulder_3.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        3.354,
+        3.15,
+        1.141
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Gate_MidPines.fbx",
+      "pass": true,
+      "triangles": 1392,
+      "size_m": [
+        18.092,
+        11.476,
+        8.638
+      ],
+      "lowest_z": 0.4289,
+      "materials": [
+        "M_E2_Bark",
+        "M_E2_LeafFill",
+        "M_E2_Needle",
+        "M_E2_SnowSide"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Gate_MidPines: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_E2_Gate_MidPines: duplicate verts=45 loose verts=0",
+        "qa_check: asset lowest point z=0.4289 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Gate_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 1280,
+      "size_m": [
+        55.562,
+        50.618,
+        8.792
+      ],
+      "lowest_z": -1.8,
+      "materials": [
+        "M_E2_Ridge_0",
+        "M_E2_Ridge_1",
+        "M_E2_Ridge_2",
+        "M_E2_Ridge_3",
+        "M_E2_Ridge_4",
+        "M_E2_Ridge_5",
+        "M_E2_Ridge_6",
+        "M_E2_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Gate_SnowRidge: unused material slot(s) ['M_E2_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-1.8 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Ledge_ForeShoulder_1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        2.722,
+        4.853,
+        0.721
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Ledge_ForeShoulder_2.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        3.5,
+        1.685,
+        0.681
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Ledge_ForeShoulder_3.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        3.654,
+        1.66,
+        0.49
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Ledge_MidPines.fbx",
+      "pass": true,
+      "triangles": 1160,
+      "size_m": [
+        9.036,
+        9.083,
+        6.285
+      ],
+      "lowest_z": 0.0505,
+      "materials": [
+        "M_E2_Bark",
+        "M_E2_LeafFill",
+        "M_E2_Needle",
+        "M_E2_SnowSide"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Ledge_MidPines: ~73.73% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_E2_Ledge_MidPines: duplicate verts=37 loose verts=0",
+        "qa_check: asset lowest point z=0.0505 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Ledge_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 926,
+      "size_m": [
+        26.325,
+        42.31,
+        9.272
+      ],
+      "lowest_z": -2.4,
+      "materials": [
+        "M_E2_Ridge_0",
+        "M_E2_Ridge_1",
+        "M_E2_Ridge_2",
+        "M_E2_Ridge_3",
+        "M_E2_Ridge_4",
+        "M_E2_Ridge_5",
+        "M_E2_Ridge_6",
+        "M_E2_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Ledge_SnowRidge: unused material slot(s) ['M_E2_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-2.4 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Pond_BambooNorth.fbx",
+      "pass": true,
+      "triangles": 2964,
+      "size_m": [
+        1.773,
+        1.635,
+        3.795
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_BambooStem",
+        "M_E2_Leaf",
+        "M_E2_LeafDark",
+        "M_E2_LeafFill",
+        "M_E2_Needle"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Pond_BambooNorth: ~78.43% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Pond_BambooSouth.fbx",
+      "pass": true,
+      "triangles": 2964,
+      "size_m": [
+        1.716,
+        1.984,
+        3.536
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_BambooStem",
+        "M_E2_Leaf",
+        "M_E2_LeafDark",
+        "M_E2_LeafFill",
+        "M_E2_Needle"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Pond_BambooSouth: ~74.82% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Pond_SnowPine.fbx",
+      "pass": true,
+      "triangles": 232,
+      "size_m": [
+        1.738,
+        1.821,
+        3.033
+      ],
+      "lowest_z": -0.0018,
+      "materials": [
+        "M_E2_Bark",
+        "M_E2_LeafFill",
+        "M_E2_Needle",
+        "M_E2_SnowSide"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Pond_SnowPine: ~64.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_E2_Pond_SnowPine: duplicate verts=7 loose verts=0"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootNorth_1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        2.404,
+        0.961,
+        0.27
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootNorth_2.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        3.12,
+        0.946,
+        0.29
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootNorth_3.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        1.197,
+        1.01,
+        0.32
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootSide_1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        0.962,
+        2.912,
+        0.26
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootSide_2.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        1.01,
+        2.132,
+        0.23
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootSide_3.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        0.981,
+        2.39,
+        0.34
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootSouth_1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        1.218,
+        1.031,
+        0.26
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootSouth_2.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        1.95,
+        0.957,
+        0.27
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Yard_WallFootSouth_3.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        2.353,
+        0.98,
+        0.27
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E2_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

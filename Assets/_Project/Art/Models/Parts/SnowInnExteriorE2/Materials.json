@@ -1,0 +1,151 @@
+{
+  "materialRecipes": {
+    "M_E2_Snow": {
+      "baseColorSRGB": "#E4EBF2",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_SnowSide": {
+      "baseColorSRGB": "#D3DFE9",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_BlueShadow": {
+      "baseColorSRGB": "#BCCFDE",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Slate": {
+      "baseColorSRGB": "#8795A2",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_SlateCool": {
+      "baseColorSRGB": "#788A9A",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_BambooStem": {
+      "baseColorSRGB": "#89A47D",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Needle": {
+      "baseColorSRGB": "#527D73",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Leaf": {
+      "baseColorSRGB": "#83B29A",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_LeafDark": {
+      "baseColorSRGB": "#6E9F87",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Bark": {
+      "baseColorSRGB": "#756559",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_SnowCap": {
+      "baseColorSRGB": "#EFF4F6",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_CrownLift": {
+      "baseColorSRGB": "#8794A8",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0.51,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_LeafFill": {
+      "baseColorSRGB": "#4B7463",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0.51,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_0": {
+      "baseColorSRGB": "#B9C9DC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_1": {
+      "baseColorSRGB": "#B9C9DC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_2": {
+      "baseColorSRGB": "#D5E1EC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_3": {
+      "baseColorSRGB": "#D5E1EC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_4": {
+      "baseColorSRGB": "#D5E1EC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_5": {
+      "baseColorSRGB": "#A5B8CC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_6": {
+      "baseColorSRGB": "#A5B8CC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    },
+    "M_E2_Ridge_7": {
+      "baseColorSRGB": "#B9C9DC",
+      "smoothness": 0.11,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "../SnowInnExteriorE1/Textures/T_E1_SnowGrain.png"
+    }
+  }
+}
