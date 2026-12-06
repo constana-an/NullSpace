@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Linq;
+using NullSpace.Core;
 using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -76,6 +78,49 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_UP", RoomName, "still on the night checkpoint");
             Assert.IsFalse(gate.PlayerInside);
             Assert.AreEqual(0, gate.RespawnCount, "no snap back to the gate steps");
+        }
+
+        /// <summary>
+        /// Ch6 phase 2 §3.3 in the last act (Act3_Dawn §5.2): the last act has no exit door, so the level's goal takes
+        /// its place. In dawn with a discovered, unfinished side quest (stood in Room_BFRONT, A3S6), standing in
+        /// Room_DESCENT far from the goal gives nothing; within <see cref="ActDirector.ExitHintDistance"/> of the goal
+        /// (outside its box) the hint fires once, and leaving and coming back does not repeat it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ExitHint_LastAct_FiresOnceNearTheGoal()
+        {
+            yield return LoadAndSettle();
+            ActDirector acts = ActDirector.Active;
+            Assert.IsNotNull(acts, "acts director");
+            Assert.IsTrue(Puzzle.RequestActSwitch(2, "Socket_BATH_01"), "straight to dawn");
+            yield return WaitUntil(() => Puzzle.ActSwitchCount == 1 && Puzzle.State == PuzzleState.Playing
+                                         && !Puzzle.ResetPending && Puzzle.FadeAlpha <= 0f, 8f);
+            Assert.AreEqual("dawn", acts.CurrentId);
+
+            RoomShell bfront = Graph.Rooms.Single(r => r.RoomId == "Room_BFRONT");
+            Motor.Teleport(bfront.transform.position + new Vector3(0f, 0f, -3f), Quaternion.identity);
+            yield return WaitUntil(() => RoomName == "Room_BFRONT", 2f);
+            yield return WaitSeconds(0.3f); // the visit discovers the A3S6 side quest
+
+            RoomShell descent = Graph.Rooms.Single(r => r.RoomId == "Room_DESCENT");
+            Vector3 landing = descent.transform.TransformPoint(new Vector3(0f, 3.06f, 8.9f)); // top of the stairs
+            Vector3 nearGoal = descent.transform.TransformPoint(new Vector3(0f, 0f, -4.5f)); // flat, outside the goal box
+            Motor.Teleport(landing, Quaternion.identity);
+            yield return WaitUntil(() => RoomName == "Room_DESCENT", 2f);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(0, acts.ExitHintCount, "same room, but far from the goal");
+
+            Motor.Teleport(nearGoal, Quaternion.identity);
+            yield return WaitUntil(() => acts.ExitHintCount > 0, 2f);
+            Assert.AreEqual(1, acts.ExitHintCount);
+            Assert.AreEqual(UiText.Get("hud.side.unfinished"), Hud.ToastText);
+            Assert.IsFalse(Puzzle.IsComplete, "outside the goal box");
+
+            Motor.Teleport(landing, Quaternion.identity);
+            yield return WaitSeconds(0.4f);
+            Motor.Teleport(nearGoal, Quaternion.identity);
+            yield return WaitSeconds(0.5f);
+            Assert.AreEqual(1, acts.ExitHintCount, "once per act");
         }
     }
 }
