@@ -152,8 +152,8 @@ def rooms():
     return main, side
 
 
-# Solid dressing in the compiled inn rooms (art proposals Tools/Blender/ch6/inn/briefs/c6_bath_guestc_collision.json
-# and c6_02_collision.json, room-local box centre / size): pieces taller than 0.3 m and wider than 0.4 x 0.4 m that the
+# Solid dressing in the compiled inn rooms (art proposals Tools/Blender/ch6/inn/briefs/c6_bath_guestc_collision.json,
+# c6_02_collision.json and c6_b1_collision.json, room-local box centre / size): pieces taller than 0.3 m and wider than 0.4 x 0.4 m that the
 # player can reach. The props are baked into Room.fbx and carry no collider, so without these the player walks through
 # the bath, the desk and the cabinets. Re-sync when the art moves (the proposals are rewritten with every art pass).
 DRESSING_BLOCKS = [
@@ -173,6 +173,41 @@ DRESSING_BLOCKS = [
     ('Room_BATHG', 'Dressing_Bathg_ChangingBench', (-0.98, 0.216, 3.4), (1.72, 0.432, 0.44)),
     ('Room_SVC', 'Dressing_Svc_PrepShelf', (-1.67, 0.371, -3.47), (0.53, 0.742, 1.21)),
     ('Room_SVC', 'Dressing_Service_PicklingCaskClosed', (-1.68, 0.237, -2.42), (0.431, 0.474, 0.431)),
+    # C6-03 second pass (c6_02_collision.json on art/c6-03, Dressing_Pass2_*: wall stock, rails, ledge).
+    ('Room_HALL', 'Dressing_Pass2_ReceptionStock_01', (-0.75, 1.63, 3.83), (1.58, 1.32, 0.285)),
+    ('Room_HALL', 'Dressing_Pass2_ClothRail_06', (4.805, 1.526, 2.48), (0.183, 0.649, 1.06)),
+    ('Room_LANE', 'Dressing_Pass2_ToolRail_01', (-3.43, 1.605, 2.79), (1.15, 0.65, 0.214)),
+    ('Room_LANE', 'Dressing_Pass2_ClothRail_02', (0.24, 1.615, -2.795), (1.06, 0.649, 0.183)),
+    ('Room_LANE', 'Dressing_Pass2_ServiceStock_03', (1.65, 1.48, -2.82), (1.11, 1.22, 0.265)),
+    ('Room_UP', 'Dressing_Pass2_LinenStock_01', (3.18, 1.59, 2.83), (1.23, 1.04, 0.28)),
+    ('Room_UP', 'Dressing_Pass2_ClothRail_04', (4.805, 1.635, -2.2), (0.183, 0.649, 1.06)),
+    ('Room_BATHG', 'Dressing_Pass2_LinenStock_01', (-1.02, 1.68, 3.82), (1.23, 1.04, 0.28)),
+    ('Room_BATHG', 'Dressing_Pass2_ClothRail_03', (4.28, 1.595, -3.835), (1.06, 0.649, 0.183)),
+    ('Room_SVC', 'Dressing_Pass2_ServiceStock_01', (-1.82, 1.52, -3.46), (0.265, 1.22, 1.11)),
+    ('Room_SVC', 'Dressing_Pass2_ToolRail_02', (1.78, 1.705, -0.96), (0.214, 0.65, 1.15)),
+    ('Room_SVC', 'Dressing_Pass2_ClothRail_03', (1.805, 1.605, 5.27), (0.183, 0.649, 1.06)),
+    ('Room_GUESTC', 'Dressing_Pass2_GuestLedge_03', (2.91, 0.737, 3.81), (1.37, 0.274, 0.29)),
+    # C6-B1 act-3 side-quest rooms (briefs/c6_b1_collision.json).
+    ('Room_STOREF', 'Dressing_B1_STOREF_TallWoodpile_01', (2.73, 0.922, 0.45), (0.524, 1.843, 1.724)),
+    ('Room_STOREF', 'Dressing_B1_STOREF_BootsBench_03', (2.18, 0.24, -2.79), (1.302, 0.48, 0.342)),
+    ('Room_STOREF', 'Dressing_B1_STOREF_MatRollStand_04', (2.62, 0.962, 2.62), (0.491, 1.924, 0.491)),
+    ('Room_STOREF', 'Dressing_B1_STOREF_ShelfCrocks_05', (1.2, 0.382, 2.79), (1.302, 0.765, 0.362)),
+    ('Room_STORE', 'Dressing_B1_STORE_TubRack_02', (3.148, 0.874, -3.741), (1.503, 1.748, 0.465)),
+    ('Room_STORE', 'Dressing_B1_STORE_SakeBarrels_03', (3.62, 0.451, -2.25), (0.661, 0.901, 1.364)),
+    ('Room_STORE', 'Dressing_B1_STORE_TawaraStack_04', (1.199, 0.364, -3.77), (1.581, 0.735, 0.407)),
+    ('Room_STORE', 'Dressing_B1_STORE_MatRollStand_05', (-3.68, 0.962, -3.68), (0.491, 1.924, 0.491)),
+    ('Room_STOREIN', 'Dressing_B1_STOREIN_ShelfCrocks_06', (-3.82, 0.382, -0.25), (0.362, 0.765, 1.302)),
+    ('Room_STOREK', 'Dressing_B1_STOREK_IronCauldron_01', (2.2, 0.436, 2.2), (1.009, 0.872, 1.043)),
+    ('Room_STOREK', 'Dressing_B1_STOREK_TubRack_02', (-0.298, 0.874, 2.741), (1.503, 1.748, 0.465)),
+    ('Room_STOREK', 'Dressing_B1_STOREK_ShelfCrocks_05', (-0.62, 0.382, -2.79), (1.302, 0.765, 0.362)),
+    ('Room_BVEST', 'Dressing_B1_BVEST_BootsBench_02', (-1.8, 0.24, 0.0), (0.342, 0.48, 1.302)),
+    ('Room_BHUT', 'Dressing_B1_BHUT_Up_LowGameTable_02', (1.85, 0.201, -2.35), (0.86, 0.402, 0.58)),
+    ('Room_BHUT', 'Dressing_B1_BHUT_TallWoodpile_04', (-2.73, 0.922, -0.5), (0.524, 1.843, 1.724)),
+    ('Room_BHUT', 'Dressing_B1_BHUT_BootsBench_06', (2.79, 0.24, 0.35), (0.342, 0.48, 1.302)),
+    ('Room_BHUT', 'Dressing_B1_BHUT_Guest_IndigoFutonFolded_07', (-2.2, 0.266, -2.35), (0.87, 0.533, 0.63)),
+    ('Room_BHUT', 'Dressing_B1_BHUT_MatRollStand_08', (-2.62, 0.962, 2.62), (0.491, 1.924, 0.491)),
+    ('Room_BHUT', 'Dressing_B1_BHUT_MatRollStand_09', (2.62, 0.962, 2.62), (0.491, 1.924, 0.491)),
+    ('Room_BHUT', 'Dressing_B1_BHUT_ShelfCrocks_10', (0.0, 0.382, -2.79), (1.302, 0.765, 0.362)),
 ]
 
 
