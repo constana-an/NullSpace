@@ -1,0 +1,319 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "gate_dusk",
+      "room": "Room_GATE",
+      "local": true,
+      "eye": {
+        "x": -4.5,
+        "y": 1.6,
+        "z": -4.5
+      },
+      "yaw": 45,
+      "pitch": 2,
+      "act": "dusk"
+    },
+    {
+      "name": "yard_dusk",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "dusk"
+    },
+    {
+      "name": "yardsky_dusk",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 22,
+      "act": "dusk"
+    },
+    {
+      "name": "court_dusk",
+      "room": "Room_COURT",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "dusk"
+    },
+    {
+      "name": "guestc_dusk",
+      "room": "Room_GUESTC",
+      "local": true,
+      "eye": {
+        "x": -3,
+        "y": 1.6,
+        "z": -3
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "dusk"
+    },
+    {
+      "name": "attic_dusk",
+      "room": "Room_ATTIC",
+      "local": true,
+      "eye": {
+        "x": -3.0,
+        "y": 1.6,
+        "z": -3.5
+      },
+      "yaw": 25,
+      "pitch": 6,
+      "act": "dusk"
+    },
+    {
+      "name": "loft_dusk",
+      "room": "Room_LOFT",
+      "local": true,
+      "eye": {
+        "x": -3.5,
+        "y": 1.6,
+        "z": 0
+      },
+      "yaw": 70,
+      "pitch": 2,
+      "act": "dusk"
+    },
+    {
+      "name": "side_dusk",
+      "room": "Room_SIDE",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 1.62,
+        "z": -0.3
+      },
+      "yaw": 103,
+      "pitch": -5,
+      "act": "dusk"
+    },
+    {
+      "name": "gate_night",
+      "room": "Room_GATE",
+      "local": true,
+      "eye": {
+        "x": -4.5,
+        "y": 1.6,
+        "z": -4.5
+      },
+      "yaw": 45,
+      "pitch": 2,
+      "act": "night"
+    },
+    {
+      "name": "yard_night",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "night"
+    },
+    {
+      "name": "yardsky_night",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 22,
+      "act": "night"
+    },
+    {
+      "name": "court_night",
+      "room": "Room_COURT",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "night"
+    },
+    {
+      "name": "guestc_night",
+      "room": "Room_GUESTC",
+      "local": true,
+      "eye": {
+        "x": -3,
+        "y": 1.6,
+        "z": -3
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "night"
+    },
+    {
+      "name": "attic_night",
+      "room": "Room_ATTIC",
+      "local": true,
+      "eye": {
+        "x": -3.0,
+        "y": 1.6,
+        "z": -3.5
+      },
+      "yaw": 25,
+      "pitch": 6,
+      "act": "night"
+    },
+    {
+      "name": "loft_night",
+      "room": "Room_LOFT",
+      "local": true,
+      "eye": {
+        "x": -3.5,
+        "y": 1.6,
+        "z": 0
+      },
+      "yaw": 70,
+      "pitch": 2,
+      "act": "night"
+    },
+    {
+      "name": "side_night",
+      "room": "Room_SIDE",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 1.62,
+        "z": -0.3
+      },
+      "yaw": 103,
+      "pitch": -5,
+      "act": "night"
+    },
+    {
+      "name": "gate_dawn",
+      "room": "Room_GATE",
+      "local": true,
+      "eye": {
+        "x": -4.5,
+        "y": 1.6,
+        "z": -4.5
+      },
+      "yaw": 45,
+      "pitch": 2,
+      "act": "dawn"
+    },
+    {
+      "name": "yard_dawn",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "dawn"
+    },
+    {
+      "name": "yardsky_dawn",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 22,
+      "act": "dawn"
+    },
+    {
+      "name": "court_dawn",
+      "room": "Room_COURT",
+      "local": true,
+      "eye": {
+        "x": -8.5,
+        "y": 1.6,
+        "z": -8.5
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "dawn"
+    },
+    {
+      "name": "guestc_dawn",
+      "room": "Room_GUESTC",
+      "local": true,
+      "eye": {
+        "x": -3,
+        "y": 1.6,
+        "z": -3
+      },
+      "yaw": 45,
+      "pitch": 0,
+      "act": "dawn"
+    },
+    {
+      "name": "attic_dawn",
+      "room": "Room_ATTIC",
+      "local": true,
+      "eye": {
+        "x": -3.0,
+        "y": 1.6,
+        "z": -3.5
+      },
+      "yaw": 25,
+      "pitch": 6,
+      "act": "dawn"
+    },
+    {
+      "name": "loft_dawn",
+      "room": "Room_LOFT",
+      "local": true,
+      "eye": {
+        "x": -3.5,
+        "y": 1.6,
+        "z": 0
+      },
+      "yaw": 70,
+      "pitch": 2,
+      "act": "dawn"
+    },
+    {
+      "name": "side_dawn",
+      "room": "Room_SIDE",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 1.62,
+        "z": -0.3
+      },
+      "yaw": 103,
+      "pitch": -5,
+      "act": "dawn"
+    }
+  ]
+}

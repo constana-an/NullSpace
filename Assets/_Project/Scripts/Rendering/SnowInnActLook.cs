@@ -30,6 +30,37 @@ namespace NullSpace.Rendering
         static readonly int SnowTintId = Shader.PropertyToID("_SnowInnActSnowTint");
         static readonly int SkyTintId = Shader.PropertyToID("_SnowInnSkyTint");
         static readonly int SkyAddId = Shader.PropertyToID("_SnowInnSkyAdd");
+        static readonly int SkyHorizonId = Shader.PropertyToID("_SnowInnSkyActHorizon");
+        static readonly int SkyLowId = Shader.PropertyToID("_SnowInnSkyActLow");
+        static readonly int SkyZenithId = Shader.PropertyToID("_SnowInnSkyActZenith");
+        static readonly int SkyBandId = Shader.PropertyToID("_SnowInnSkyActBand");
+        static readonly int SkyStarsId = Shader.PropertyToID("_SnowInnSkyStars");
+
+        /// <summary>An act's own sky ramp (SHD_SnowInn_Sky), replacing the authored dusk ramp: colours sRGB, band = a thin
+        /// glow hugging the horizon (stronger toward the sunset side), stars = HDR strength of the point stars. Dusk = none.</summary>
+        public readonly struct Sky
+        {
+            public readonly Color Horizon, Low, Zenith, Band;
+            public readonly float Stars;
+            public readonly bool On;
+
+            public Sky(string horizon, string low, string zenith, Color band, float stars)
+            {
+                Horizon = Hex(horizon); Low = Hex(low); Zenith = Hex(zenith); Band = band; Stars = stars; On = true;
+            }
+        }
+
+        /// <summary>Night = deep blue going to near black overhead, with stars (no red / violet left); dawn = pale blue-white,
+        /// a little warmth only on the horizon. Dusk keeps the authored rose / mauve ramp.</summary>
+        public static Sky SkyFor(string act)
+        {
+            switch (act)
+            {
+                case Night: return new Sky("#1B2A40", "#0E1A2E", "#03060E", G(0.010f, 0.016f, 0.030f), 1.6f);
+                case Dawn: return new Sky("#E4EAEE", "#BFD3E4", "#7FA6CC", G(0.80f, 0.44f, 0.22f), 0f);
+                default: return default;
+            }
+        }
 
         /// <summary>One act's grade. Gains multiply (1 = as built); lift / sky add are linear additions.</summary>
         public readonly struct Look
@@ -50,7 +81,8 @@ namespace NullSpace.Rendering
         static Color G(float r, float g, float b) => new Color(r, g, b, 1f);
 
         /// <summary>The act grades (Documentation/ArtBible/Chapter6_SnowInn_Direction.md §3): night = cold and dark - the
-        /// neutral room fill drops to a fifth and goes blue, the moon patch goes a dim moonlight grey-blue (about a third), the warm lamp pools and the
+        /// neutral room fill drops to under half and goes blue, plus a blue lift so paper doors, frames and props stay readable
+        /// (playtest review v1 §2.6), the moon patch goes a dim moonlight grey-blue (about half), the warm lamp pools and the
         /// self-lit lamps, shoji and lanterns (emission, untouched) dominate;
         /// dawn = pale cool snow and softer shadows (lamps pale out).</summary>
         public static Look For(string act)
@@ -58,16 +90,16 @@ namespace NullSpace.Rendering
             switch (act)
             {
                 case Night:
-                    return new Look(cool: G(0.40f, 0.36f, 0.20f), neutral: G(0.22f, 0.26f, 0.44f), warm: G(0.90f, 0.82f, 0.74f), lift: G(0.002f, 0.003f, 0.008f),
-                        skyGain: G(0.16f, 0.17f, 0.34f), skyAdd: Color.black, ambient: G(0.38f, 0.50f, 0.65f),
+                    return new Look(cool: G(0.50f, 0.48f, 0.40f), neutral: G(0.42f, 0.47f, 0.66f), warm: G(0.90f, 0.82f, 0.74f), lift: G(0.012f, 0.015f, 0.028f),
+                        skyGain: Color.white, skyAdd: Color.black, ambient: G(0.38f, 0.50f, 0.65f),
                         fog: Hex("#25303D"), moon: Hex("#A5BACF"), moonGain: 0.55f, snowTint: G(0.82f, 1.025f, 1.27f));
                 case Dawn:
                     return new Look(cool: G(1.30f, 1.10f, 1.26f), neutral: G(1.12f, 1.04f, 1.14f), warm: G(0.62f, 0.58f, 0.64f), lift: G(0.060f, 0.050f, 0.068f),
-                        skyGain: G(1.10f, 1.00f, 1.12f), skyAdd: G(0.05f, 0.042f, 0.06f), ambient: G(1.14f, 1.27f, 1.41f),
+                        skyGain: Color.white, skyAdd: Color.black, ambient: G(1.14f, 1.27f, 1.41f),
                         fog: Hex("#B9C6D2"), moon: Hex("#EDF4FF"), moonGain: 0.85f, snowTint: G(0.97f, 1.004f, 1.045f));
                 default:
                     return new Look(Color.white, Color.white, Color.white, Color.black, Color.white, Color.black, Color.white,
-                        Color.clear, Color.clear, 1f, G(1.09f, 0.985f, 0.91f));
+                        Color.clear, Color.clear, 1f, G(1.13f, 0.975f, 0.87f));
             }
         }
 
@@ -141,6 +173,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalVector(SnowTintId, (Vector4)look.SnowTint);
             Shader.SetGlobalVector(SkyTintId, (Vector4)(look.SkyGain - Color.white));
             Shader.SetGlobalVector(SkyAddId, (Vector4)look.SkyAdd);
+            SetSky(SkyFor(a));
             if (m_Captured)
             {
                 RenderSettings.ambientSkyColor = m_Sky * look.AmbientGain;
@@ -158,6 +191,16 @@ namespace NullSpace.Rendering
             ApplyCount++;
         }
 
+        static void SetSky(Sky sky)
+        {
+            Color z = sky.On ? sky.Zenith.linear : Color.black;
+            Shader.SetGlobalVector(SkyHorizonId, sky.On ? (Vector4)sky.Horizon.linear : Vector4.zero);
+            Shader.SetGlobalVector(SkyLowId, sky.On ? (Vector4)sky.Low.linear : Vector4.zero);
+            Shader.SetGlobalVector(SkyZenithId, new Vector4(z.r, z.g, z.b, sky.On ? 1f : 0f));
+            Shader.SetGlobalVector(SkyBandId, sky.On ? (Vector4)sky.Band : Vector4.zero);
+            Shader.SetGlobalFloat(SkyStarsId, sky.On ? sky.Stars : 0f);
+        }
+
         void Restore()
         {
             Shader.SetGlobalVector(CoolId, Vector4.zero);
@@ -167,6 +210,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalVector(SnowTintId, Vector4.zero);
             Shader.SetGlobalVector(SkyTintId, Vector4.zero);
             Shader.SetGlobalVector(SkyAddId, Vector4.zero);
+            SetSky(default);
             if (!m_Captured) return;
             RenderSettings.ambientSkyColor = m_Sky;
             RenderSettings.ambientEquatorColor = m_Equator;
