@@ -654,6 +654,7 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        [Exhaustive] // 30 s (2026-12-06), full-matrix pose check
         [UnityTest, Timeout(900000)]
         public IEnumerator All24Poses_NoGazeShortcut_Only22And23Observe_AndSmallFloorHolesSupportPlayer()
         {
