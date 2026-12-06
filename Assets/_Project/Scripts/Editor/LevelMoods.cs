@@ -17,22 +17,28 @@ namespace NullSpace.EditorTools
     {
         public string LevelId;
         public float? SunElevation, SunAzimuthFromEast, SunIntensity, WarmMid, WarmHigh, RoomLampIntensity, SkylightIntensity,
-            VistaDensity, SkylightScale, OutlineWidth, AmbientUp;
+            VistaDensity, SkylightScale, OutlineWidth, AmbientUp, FilmSee;
 
         /// <summary>Overrides that feed generated materials, the sky or the volume profile (need per-level copies of them).</summary>
         public bool ChangesSharedAssets =>
             SunElevation != null || SunAzimuthFromEast != null || WarmMid != null || WarmHigh != null || AmbientUp != null
-            || OutlineWidth != null;
+            || OutlineWidth != null || FilmSee != null;
 
         public bool IsEmpty =>
             SunElevation == null && SunAzimuthFromEast == null && SunIntensity == null && WarmMid == null && WarmHigh == null
             && RoomLampIntensity == null && SkylightIntensity == null && VistaDensity == null && SkylightScale == null
-            && OutlineWidth == null && AmbientUp == null;
+            && OutlineWidth == null && AmbientUp == null && FilmSee == null;
 
         /// <summary>Vista block-count multiplier (1 = unchanged).</summary>
         public float VistaDensityOrDefault => VistaDensity ?? 1f;
         /// <summary>Decorative skylight area multiplier (1 = unchanged).</summary>
         public float SkylightScaleOrDefault => SkylightScale ?? 1f;
+        /// <summary>
+        /// How much of the partner room an open film shows from a distance (SHD_MembraneView _See; the style's 0.72 when
+        /// null). Within 1.6 m of the film it is always clear glass. Ch1 playtest v1 I4: the shed's doors gave the hall away
+        /// from across the yard, so 1-02 shows only a faint hint until you are at the door.
+        /// </summary>
+        public float FilmSeeOrDefault(float styleDefault) => FilmSee ?? styleDefault;
 
         /// <summary>
         /// A copy of <paramref name="baseline"/> with this mood's overrides (not an asset; generator use only). warmMid /
@@ -99,6 +105,7 @@ namespace NullSpace.EditorTools
             { "skylightScale", new Vector2(0.8f, 1.5f) },
             { "outlineWidth", new Vector2(0.5f, 4f) },
             { "ambientUp", new Vector2(0f, 1f) },
+            { "filmSee", new Vector2(0f, 1f) },
         };
 
         /// <summary>Reads and validates <paramref name="path"/> (default <see cref="DefaultPath"/>); a missing file = no moods.</summary>
@@ -165,6 +172,7 @@ namespace NullSpace.EditorTools
                 case "skylightScale": m.SkylightScale = v; break;
                 case "outlineWidth": m.OutlineWidth = v; break;
                 case "ambientUp": m.AmbientUp = v; break;
+                case "filmSee": m.FilmSee = v; break;
                 default: throw new FormatException($"unknown key '{key}'");
             }
         }

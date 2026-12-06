@@ -75,7 +75,7 @@ namespace NullSpace.UI
                 return;
             }
             string name = LevelSequence.DisplayName(info.LevelId);
-            string chapterLine = $"{UiText.Get("chapter.cardKicker", Chapters.NumberOf(chapter))}  ·  {UiText.Get(chapter.TitleKey)}";
+            string chapterLine = ChapterLine(chapter, info.LevelId);
             m_Number = number;
             m_ChapterLine = chapterLine;
             SetText("level-card-number", number);
@@ -92,6 +92,27 @@ namespace NullSpace.UI
             m_Card.style.opacity = 0f;
             m_Card.AddToClassList(VisibleClass);
             Apply(0f);
+        }
+
+        /// <summary>
+        /// The card's second line. Teaching levels: "CHAPTER 1 · THE TUTORIAL". In a structured chapter a wing level
+        /// names its wing ("CHAPTER 1 · WING A · DOOR RULES") and the finale says so ("CHAPTER 1 · FINALE"), so the
+        /// wings and the finale no longer read as tutorial levels (ch1 playtest review v1, I3).
+        /// </summary>
+        public static string ChapterLine(ChapterInfo chapter, string levelId)
+        {
+            string kicker = UiText.Get("chapter.cardKicker", Chapters.NumberOf(chapter));
+            switch (Chapters.RoleOf(levelId))
+            {
+                case LevelRole.Wing:
+                    WingInfo wing = Chapters.WingOf(levelId);
+                    if (wing != null)
+                        return $"{kicker}  ·  {UiText.Get("levelcard.wing", wing.Letter, UiText.Get(wing.TitleKey))}";
+                    break;
+                case LevelRole.Finale:
+                    return $"{kicker}  ·  {UiText.Get("wingselect.finale")}";
+            }
+            return $"{kicker}  ·  {UiText.Get(chapter.TitleKey)}";
         }
 
         void SetText(string name, string text)

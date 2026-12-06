@@ -48,13 +48,6 @@
           "offset": 0.0,
           "elevation": 4.65,
           "kind": "Fixed"
-        },
-        {
-          "socketId": "Socket_S_03",
-          "wall": "North",
-          "offset": -9.0,
-          "elevation": 4.65,
-          "kind": "Fixed"
         }
       ],
       "fixtures": [
@@ -98,6 +91,25 @@
             "x": 6.0,
             "y": 1.5,
             "z": 4.0
+          }
+        }
+      ],
+      "standingDoors": [
+        {
+          "id": "EXIT_DOOR",
+          "center": {
+            "x": -2.5,
+            "y": 3.0,
+            "z": 0.7
+          },
+          "facing": "East",
+          "front": {
+            "socketId": "Socket_S_03",
+            "kind": "Fixed"
+          },
+          "back": {
+            "socketId": "Socket_S_04",
+            "kind": "Fixed"
           }
         }
       ]
@@ -188,6 +200,46 @@
         "z": 0.0
       },
       "yawDegrees": -90,
+      "letterHeight": 0.55
+    },
+    {
+      "text": "4F",
+      "position": {
+        "x": -9.3,
+        "y": 7.1,
+        "z": 0.0
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.55
+    },
+    {
+      "text": "3F",
+      "position": {
+        "x": -3.3,
+        "y": 5.6,
+        "z": 0.0
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.55
+    },
+    {
+      "text": "2F",
+      "position": {
+        "x": 2.7,
+        "y": 4.1,
+        "z": 0.0
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.55
+    },
+    {
+      "text": "1F",
+      "position": {
+        "x": 8.7,
+        "y": 2.6,
+        "z": 0.0
+      },
+      "yawDegrees": 90,
       "letterHeight": 0.55
     }
   ],

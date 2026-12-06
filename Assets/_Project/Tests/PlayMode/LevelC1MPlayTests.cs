@@ -114,6 +114,30 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(-5.5f, Motor.FeetPosition.z, 0.05f, "standing on the glass floor");
         }
 
+        /// <summary>
+        /// Ch1 playtest v1 B2: #3's first beat has to be in the opening picture. From the spawn, H's south window shows
+        /// the box side-on against S's glass (only window glass on the line of sight) and the door, whose film shows the
+        /// same box on a floor, is in the same view.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SpawnView_BoxOnTheGlassAndTheDoorInOnePicture()
+        {
+            yield return LoadAndSettle();
+            MovableBody box = Body("Box_01");
+            yield return WaitUntil(() => box.IsGrounded, 3f);
+            UnityEngine.Camera cam = Camera.GetComponent<UnityEngine.Camera>();
+            Vector3 eye = cam.transform.position;
+            Vector3 boxSide = box.transform.position + Vector3.left * 0.45f; // the box's west face, turned to the spawn
+            Vector3 v = cam.WorldToViewportPoint(boxSide);
+            Assert.IsTrue(v.z > 0f && v.x > 0.05f && v.x < 0.95f && v.y > 0.05f && v.y < 0.95f, $"box in the opening view ({v})");
+            Vector3 door = Graph.FrameOf("Socket_H_store").Center;
+            Vector3 d = cam.WorldToViewportPoint(door);
+            Assert.IsTrue(d.z > 0f && d.x > 0.05f && d.x < 0.95f, $"the door in the same view ({d})");
+            Vector3 to = boxSide - eye;
+            foreach (RaycastHit hit in Physics.RaycastAll(eye, to.normalized, to.magnitude - 0.1f, ~0, QueryTriggerInteraction.Ignore))
+                Assert.IsNotNull(hit.collider.GetComponentInParent<WindowGlass>(), $"only window glass between the eye and the box, hit {hit.collider.name}");
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator WrongRoute_ConnectHubToExitBeforePlate_ExitOffline_ResetRestoresBoxInStore()
         {

@@ -92,8 +92,10 @@ a=[]
 for s in (-1,1):
     for y,w,h,k in [(2.217,.315,.032,"Graphite"),(2.251,.365,.035,"CourtCast")]:
         a.extend([box(0,y,s*9.84,19.985,h,w,k),box(s*9.84,y,0,w,h,19.34,k)])
-for x,z,w,l in [(7.667,2.1,4.23,.245),(5.5,3.375,.245,2.75),(5.5,8.47,.245,2.44)]:
-    a.append(box(x,2.253,z,w,.073,l,"CourtCast"))
+# Garden fences (ch1 playtest v1 B1, 2026-12-06): the gate stands free in the garden facing the shed; the garden is
+# closed by two 1.3 m fences (low enough to see the shed over, too high to climb). Was: 2.2 m gate walls.
+for x,z,w,l in [(5.0,4.845,.245,9.69),(7.395,0.0,4.59,.245)]:
+    a.append(box(x,1.353,z,w,.073,l,"CourtCast"))
 asset("SM_C1M_YardCoping",a,.011)
 
 a=[box(0,-.058,0,19.8,.099,19.8,"CourtPaving")]
