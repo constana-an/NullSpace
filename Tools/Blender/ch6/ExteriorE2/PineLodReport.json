@@ -1,0 +1,54 @@
+{
+  "SM_E2_DistantPine_Windward": {
+    "before": 4470,
+    "after": 1832,
+    "bounds_before": [
+      -2.43636,
+      2.40384,
+      -2.29843,
+      2.708,
+      -0.0,
+      6.92523
+    ],
+    "bounds_after": [
+      -2.43636,
+      2.40384,
+      -2.29843,
+      2.708,
+      -0.0,
+      6.93401
+    ],
+    "materials": [
+      "M_SIN_bark",
+      "M_SIN_needle",
+      "M_SIN_snow",
+      "M_SIN_snow_shade"
+    ]
+  },
+  "SM_E2_DistantPine_Courtyard": {
+    "before": 4470,
+    "after": 1832,
+    "bounds_before": [
+      -1.21362,
+      1.58726,
+      -1.39814,
+      1.43094,
+      -0.0,
+      5.9573
+    ],
+    "bounds_after": [
+      -1.22523,
+      1.59592,
+      -1.4047,
+      1.43094,
+      -0.0,
+      5.94713
+    ],
+    "materials": [
+      "M_SIN_bark",
+      "M_SIN_needle",
+      "M_SIN_snow",
+      "M_SIN_snow_shade"
+    ]
+  }
+}

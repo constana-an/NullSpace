@@ -1,0 +1,7 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "status": "proposal_only_not_installed",
+  "coordinates": "Unity 房间局部坐标，米",
+  "notes": "无新增碰撞提案。COURT 雪墙和石路缘沿用原碰撞，非可达区域的雪肩、植被和既存远松弱化件不加碰撞。",
+  "rooms": {}
+}
