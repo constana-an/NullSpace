@@ -251,6 +251,13 @@ DRESSING_BLOCKS = [
     ('Room_HIDE', 'Dressing_B2_HIDE_LowDesk_01', (-2.78, 0.168, -1.601), (0.427, 0.335, 0.937)),
     ('Room_HIDE', 'Dressing_B2_HIDE_IndigoFutonFolded_04', (-2.3, 0.266, -2.62), (0.87, 0.533, 0.63)),
     ('Room_HIDE', 'Dressing_B2_HIDE_Tsuzura_06', (-0.85, 0.402, -2.72), (0.624, 0.817, 0.444)),
+    # C6-04 SHED / NOMON (briefs/c6_04_collision.json; the POND boxes wait for C6-05, CLOSET has no player door).
+    ('Room_SHED', 'Dressing_C604_SHED_ShedRack', (0.12, 0.957, -2.767), (2.141, 1.914, 0.511)),
+    ('Room_SHED', 'Dressing_C604_SHED_Hamper', (-1.756, 0.246, -2.395), (0.855, 0.491, 0.463)),
+    ('Room_SHED', 'Dressing_C604_SHED_EastLongBins', (2.455, 0.496, -1.417), (0.687, 0.993, 1.404)),
+    ('Room_SHED', 'Dressing_C604_SHED_WestGrainSacks', (-2.474, 0.447, -0.24), (0.777, 0.893, 1.107)),
+    ('Room_SHED', 'Dressing_C604_SHED_SouthReedBales', (1.861, 0.363, -2.405), (1.451, 0.74, 0.502)),
+    ('Room_NOMON', 'Dressing_C604_NOMON_QuietBench', (2.615, 0.191, -0.62), (0.477, 0.382, 1.447)),
 ]
 
 
