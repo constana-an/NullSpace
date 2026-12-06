@@ -1,20 +1,20 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_E1@Night",
- "hash": "a01aa706643412365aa1a1afc385fc68f9d28eff9fefd00fb2e3311739d7bd29",
+ "hash": "1529603696bf4150229e6ae290d6e5770a5edff86df664317025ffa16a02b57f",
  "styleVersion": "boullee-compiled-1",
- "scriptVersion": "8c775c58a2757728b8e5120c4071279848e780f771268163c9a24a141964731b",
+ "scriptVersion": "f594629188387b25d4a7b4ca3d0d4bd9b420418e1e9e221b3cf6cdd54287bff9",
  "form": "vaultGallery",
  "lightmap": 512,
  "texelsPerMetre": 16.0,
  "charts": 7,
  "lightMappedArea": 595,
- "vertexLitArea": 5839,
- "triangles": 27310,
+ "vertexLitArea": 13569,
+ "triangles": 50034,
  "partTriangles": {
   "lm": 358,
-  "vx": 26938,
-  "fx": 14
+  "vx": 48076,
+  "fx": 1600
  },
  "hiddenFixtures": [],
  "hiddenParts": [
@@ -83,7 +83,7 @@
     0.642
    ]
   ],
-  "court": 2,
+  "court": 3,
   "wallApertures": [
    "Moon_E1"
   ],
@@ -97,25 +97,25 @@
   "night": true,
   "stoneFixtures": 0,
   "nightLamps": 8,
-  "skylightStars": 80
+  "skylightStars": 758
  },
  "bakeStats": {
-  "max": 1.2302368879318237,
-  "p10": 0.04944505915045738,
-  "p50": 0.08515966683626175,
-  "p90": 0.18045566976070404,
-  "p99": 0.6004297733306885,
-  "invalid": 2835
+  "max": 0.6246474385261536,
+  "p10": 0.04775971919298172,
+  "p50": 0.08172804117202759,
+  "p90": 0.17060977220535278,
+  "p99": 0.2957122325897217,
+  "invalid": 2882
  },
  "samples": 512,
- "bakeSeconds": 19.3,
- "totalSeconds": 20.2,
+ "bakeSeconds": 39.1,
+ "totalSeconds": 43.1,
  "night": true,
  "starStats": {
-  "count": 80,
-  "fluxMedian": 0.00466,
-  "fluxMax": 0.118,
-  "brighterThanMag2": 0,
+  "count": 758,
+  "fluxMedian": 0.00735,
+  "fluxMax": 0.559,
+  "brighterThanMag2": 12,
   "band": 0,
   "clusters": 0
  },

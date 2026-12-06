@@ -1,0 +1,17 @@
+{
+  "level": "Level_C5_Monument",
+  "width": 1600, "height": 900,
+  "shots": [
+    { "name": "E_win_a", "room": "Room_E1", "local": true, "eye": {"x": 8.6, "y": 1.6, "z": -2.4}, "yaw": 90, "pitch": 0, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "E_win_a_left", "room": "Room_E1", "local": true, "eye": {"x": 8.0, "y": 1.6, "z": -2.4}, "yaw": 49, "pitch": 2, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "E_win_b_right", "room": "Room_E1", "local": true, "eye": {"x": 8.0, "y": 1.6, "z": 2.4}, "yaw": 136, "pitch": 2, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "N_win_mid", "room": "Room_E1", "local": true, "eye": {"x": 4.0, "y": 1.6, "z": 3.2}, "yaw": 0, "pitch": 4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "N_win_west", "room": "Room_E1", "local": true, "eye": {"x": 5.8, "y": 1.6, "z": 3.0}, "yaw": -49, "pitch": 4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "N_win_east", "room": "Room_E1", "local": true, "eye": {"x": 2.2, "y": 1.6, "z": 3.0}, "yaw": 52, "pitch": 4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "N_win_up", "room": "Room_E1", "local": true, "eye": {"x": 4.0, "y": 1.6, "z": 3.7}, "yaw": -15, "pitch": 28, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "S_win_mid", "room": "Room_E1", "local": true, "eye": {"x": 4.0, "y": 1.6, "z": -3.2}, "yaw": 180, "pitch": 4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "S_win_west", "room": "Room_E1", "local": true, "eye": {"x": 5.8, "y": 1.6, "z": -3.0}, "yaw": 229, "pitch": 4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "S_win_east", "room": "Room_E1", "local": true, "eye": {"x": 2.2, "y": 1.6, "z": -3.0}, "yaw": 128, "pitch": 4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" },
+    { "name": "S_win_up", "room": "Room_E1", "local": true, "eye": {"x": 4.0, "y": 1.6, "z": -3.7}, "yaw": 195, "pitch": 28, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg" }
+  ]
+}
