@@ -149,7 +149,57 @@ def rooms():
         if r.get('type') == 'Exterior':
             r['departableDoors'] = True
     dress_blocks(main + side)
+    bound_blocks(main + side)
     return main, side
+
+
+# Exterior edges that the art draws as a wall (expert review v1 §2-1, 2026-12-06): an Exterior room gets only a floor
+# (GreyboxRoomSolver.SolveExterior), so the yard / courtyard plaster walls, the gate's boulder row and the wings of the
+# ledge's mountain gate had no collision and the player walked through them (and fell off the facade).
+# Audit (Editor probe: art-mesh height along each edge + eye-level shots, Screenshots/c6_walls/): YARD and COURT have a
+# 3.5 m wall on all four sides; GATE's north edge is the boulder row either side of the gate (2.3-3.2 m); LEDGE's east
+# edge either side of the mountain gate drops into the gap in front of the pond building. Left open on purpose (open
+# snow, cliff drops, the trail; ExteriorBounds catches the player): GATE E / S / W, LEDGE N / S / W, all of DESCENT
+# (its stair banks are DescentBank_*). Each wall is a thin Block on the inner face (fixtures must lie inside the room),
+# split around every door's cut (opening + frame) with BOUND_DOOR_MARGIN to spare, so no door trigger zone is touched
+# and boxes / ice lanes pass through the openings as before; a box stops BOUND_T short of the old room bound.
+BOUND_T = 0.05
+BOUND_DOOR_MARGIN = 0.3
+BOUND_WALLS = [  # (room, wall, height)
+    ('Room_YARD', 'North', 3.5), ('Room_YARD', 'South', 3.5), ('Room_YARD', 'East', 3.5), ('Room_YARD', 'West', 3.5),
+    ('Room_COURT', 'North', 3.5), ('Room_COURT', 'South', 3.5), ('Room_COURT', 'East', 3.5), ('Room_COURT', 'West', 3.5),
+    ('Room_GATE', 'North', 3.2),
+    ('Room_LEDGE', 'East', 3.1),
+]
+
+
+def bound_blocks(rooms_):
+    for room_id, wall, height in BOUND_WALLS:
+        room = find_room(rooms_, room_id)
+        hx, hz = room['size']['x'] / 2, room['size']['z'] / 2
+        along_x = wall in ('North', 'South')
+        # North / South run the full width; East / West stop at their faces so the corners do not overlap.
+        lo, hi = (-hx, hx) if along_x else (-hz + BOUND_T, hz - BOUND_T)
+        cuts = []
+        for d in room.get('doors', []):
+            if d.get('wall') == wall:
+                half = d.get('width', 2.2) / 2 + d.get('frameThickness', 0.15) + BOUND_DOOR_MARGIN
+                cuts.append((d.get('offset', 0) - half, d.get('offset', 0) + half))
+        segs, a = [], lo
+        for c0, c1 in sorted(cuts):
+            if c0 > a:
+                segs.append((a, min(c0, hi)))
+            a = max(a, c1)
+        if a < hi:
+            segs.append((a, hi))
+        side = {'North': hz, 'South': -hz, 'East': hx, 'West': -hx}[wall]
+        n = round(side - BOUND_T / 2 if side > 0 else side + BOUND_T / 2, 4)
+        for i, (s0, s1) in enumerate(s for s in segs if s[1] - s[0] >= 0.1):
+            m, length = round((s0 + s1) / 2, 4), round(s1 - s0, 4)
+            c = V(m, round(height / 2, 4), n) if along_x else V(n, round(height / 2, 4), m)
+            size = V(length, height, BOUND_T) if along_x else V(BOUND_T, height, length)
+            room.setdefault('fixtures', []).append(
+                {'id': f'Bound_{room_id[5:]}_{wall[0]}_{i + 1}', 'type': 'Block', 'center': c, 'size': size})
 
 
 # Solid dressing in the compiled inn rooms (art proposals Tools/Blender/ch6/inn/briefs/c6_bath_guestc_collision.json,
