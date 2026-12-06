@@ -106,7 +106,8 @@ namespace NullSpace.Tests.PlayMode
                     Assert.AreEqual(ScannerView.MaxRows, Scanner.RowCount, $"{room.roomId}: a full level overflows the scanner");
                     string more = Scanner.Text.Split('\n').Last();
                     StringAssert.StartsWith(language == UiLanguage.Chinese ? "…… 还有" : "…", more);
-                    // Other zones collapse to one count line each, so the hidden rows are only this zone's.
+                    // Other zones collapse to one count line each; a 15-door corridor leaves room for only the
+                    // first link rows. A classroom keeps every link row: FullScanner_KeepsEveryLinkRow.
                 }
             }
             UiText.Language = UiLanguage.Chinese;
@@ -114,6 +115,40 @@ namespace NullSpace.Tests.PlayMode
             StringAssert.StartsWith("三楼 · 三楼走廊", Scanner.Text);
             UiText.Language = UiLanguage.English;
             Debug.Log($"[ScaleScanner] {rooms.Count} route rooms, {truncated} with the 'more' line before full discovery");
+        }
+
+        /// <summary>
+        /// Over the row cap the current room's block and the LINKS section survive whole (the cap cuts the
+        /// discovered-elsewhere block first): a fully discovered level overflows the scanner even in a classroom, yet
+        /// every link of the zone is listed right under the LINKS header, and the last row is the "more" line.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FullScanner_KeepsEveryLinkRow()
+        {
+            yield return LoadAndSettle();
+            UiText.Language = UiLanguage.English;
+            foreach (DoorSocketInfo socket in G.Sockets.ToList()) G.Discover(socket.SocketId);
+            LevelLayout layout = Layout;
+            Scanner.Open = true;
+            yield return Visit(layout.Room("Room_F1C1"));
+
+            Assert.AreEqual(ScannerView.MaxRows, Scanner.RowCount, $"a full level overflows the scanner:\n{Scanner.Text}");
+            string[] lines = Scanner.Text.Split('\n');
+            StringAssert.StartsWith("…", lines[lines.Length - 1], "the last row says how many rows were cut");
+            StringAssert.Contains(UiText.Get("scanner.thisRoom"), Scanner.Text, "the current room's block is kept");
+
+            string zone = G.ZoneOf("Socket_F1_C1_r");
+            var expected = G.Connections
+                .Where(c => G.Socket(c.SourceSocketId).Kind != SocketKind.Fold && G.Socket(c.SourceSocketId).Kind != SocketKind.Cut
+                    && G.Socket(c.SourceSocketId).IsDiscovered && G.Socket(c.TargetSocketId).IsDiscovered
+                    && (G.ZoneOf(c.SourceSocketId) == zone || G.ZoneOf(c.TargetSocketId) == zone))
+                .Select(c => (a: RoomGraphManager.ShortName(c.SourceSocketId), b: RoomGraphManager.ShortName(c.TargetSocketId)))
+                .OrderBy(l => l.a).Select(l => $"  {l.a} <-> {l.b}").ToList();
+            Assert.Greater(expected.Count, 5, "the zone has links worth keeping");
+            int header = Array.IndexOf(lines, UiText.Get("scanner.links"));
+            Assert.GreaterOrEqual(header, 0, "the LINKS header is shown");
+            CollectionAssert.AreEqual(expected, lines.Skip(header + 1).Take(expected.Count).ToArray(),
+                $"every link row, whole and in order:\n{Scanner.Text}");
         }
 
         [UnityTest]

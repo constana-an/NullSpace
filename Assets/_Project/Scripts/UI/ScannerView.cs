@@ -31,7 +31,11 @@ namespace NullSpace.UI
         FoldController m_Fold;
         [SerializeField] PlayerInputController input;
 
-        /// <summary>Ch4 §3.2: rows shown at most in a level with zones; the last one then reads "… N more".</summary>
+        /// <summary>
+        /// Ch4 §3.2: rows shown at most in a level with zones; the last one then reads "… N more". Over the cap the
+        /// current room's block and the LINKS / FOLDS block stay whole (they are what CONNECT needs); the
+        /// discovered-elsewhere block between them is cut first.
+        /// </summary>
         public const int MaxRows = 24;
 
         /// <summary>Toggled by the Scan action.</summary>
@@ -362,6 +366,7 @@ namespace NullSpace.UI
                         string.Join(", ", sensor.Powers.Select(Short))), "scanner-cell--note");
             }
 
+            int middleStart = m_Rows.Count; // CapRows: the discovered-elsewhere block is cut first
             if (connect != null && connect.Mode == ConnectMode.SelectTarget)
             {
                 Gap();
@@ -389,7 +394,8 @@ namespace NullSpace.UI
             else
             {
                 // This zone's discovered sockets elsewhere, grouped by room (level order); other zones: one count line.
-                var elsewhere = g.Sockets.Where(s => s.IsDiscovered && (room == null || s.RoomId != room.RoomId)).ToList();
+                // A snowed-in (enabled: false) door is wall this act (Ch6 acts): it is not listed, and not counted.
+                var elsewhere = g.Sockets.Where(s => s.IsDiscovered && s.IsEnabled && (room == null || s.RoomId != room.RoomId)).ToList();
                 var mine = elsewhere.Where(s => g.ZoneOf(s.SocketId) == zone).ToList();
                 var others = m_Names.Zones.Where(z => z != zone)
                     .Select(z => (zone: z, count: elsewhere.Count(s => g.ZoneOf(s.SocketId) == z))).Where(z => z.count > 0).ToList();
@@ -409,6 +415,7 @@ namespace NullSpace.UI
                 }
             }
 
+            int tailStart = m_Rows.Count; // CapRows: LINKS / FOLDS stay whole before the middle gets rows
             bool InZone(string socketId) => g.ZoneOf(socketId) == zone;
             var links = g.Connections.Where(c => g.Socket(c.SourceSocketId).Kind != SocketKind.Fold && g.Socket(c.SourceSocketId).Kind != SocketKind.Cut
                 && g.Socket(c.SourceSocketId).IsDiscovered && g.Socket(c.TargetSocketId).IsDiscovered
@@ -432,16 +439,33 @@ namespace NullSpace.UI
                 foreach (DoorConnection edge in folds)
                     Line(UiText.Get("scanner.foldPair", Short(edge.SourceSocketId), Short(edge.TargetSocketId)), "scanner-cell--note");
             }
-            CapRows();
+            CapRows(middleStart, tailStart);
         }
 
-        /// <summary>At most <see cref="MaxRows"/> rows: the last one says how many non-empty rows were cut.</summary>
-        void CapRows()
+        /// <summary>
+        /// At most <see cref="MaxRows"/> rows: the current room's block (before <paramref name="middleStart"/>) is kept,
+        /// then the LINKS / FOLDS block (from <paramref name="tailStart"/>), and the discovered-elsewhere block between
+        /// them gets the rows left; the last row says how many non-empty rows were cut.
+        /// </summary>
+        void CapRows(int middleStart, int tailStart)
         {
             if (m_Rows.Count <= MaxRows) return;
+            int total = m_Rows.Count;
+            int head = Mathf.Min(middleStart, MaxRows - 1);
+            int avail = MaxRows - 1 - head; // the last row is the "more" line
+            int tail = Mathf.Min(total - tailStart, avail);
+            int middle = Mathf.Min(tailStart - middleStart, Mathf.Max(0, avail - tail));
             int hidden = 0;
-            for (int i = MaxRows - 1; i < m_Rows.Count; i++) if (m_Rows[i].Cells.Length > 0) hidden++;
-            m_Rows.RemoveRange(MaxRows - 1, m_Rows.Count - (MaxRows - 1));
+            for (int i = head; i < total; i++)
+            {
+                bool kept = i >= middleStart && i < middleStart + middle || i >= tailStart && i < tailStart + tail;
+                if (!kept && m_Rows[i].Cells.Length > 0) hidden++;
+            }
+            var keptRows = new List<Row>(m_Rows.GetRange(0, head));
+            if (middle > 0) keptRows.AddRange(m_Rows.GetRange(middleStart, middle));
+            if (tail > 0) keptRows.AddRange(m_Rows.GetRange(tailStart, tail));
+            m_Rows.Clear();
+            m_Rows.AddRange(keptRows);
             Line(UiText.Get("scanner.more", hidden), "scanner-cell--note");
         }
 
