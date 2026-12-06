@@ -1,0 +1,79 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_LOFT",
+  "hash": "34c8a1b34a51a2271fbd0e3d1416a96d38d01a5e889e2c033b4158433f05787f",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 2048,
+  "texelsPerMetre": 34.6,
+  "triangles": 23614,
+  "rotatable": false,
+  "furniture": [
+    "Attic_LOFT"
+  ],
+  "dressingKind": "ice_gallery",
+  "dressingAssets": {
+    "B2_RoofSlope_LoftE_01": {
+      "source": "props/B2_RoofSlope_LoftE.blend",
+      "triangles": 660
+    },
+    "B2_RoofSlope_LoftW_02": {
+      "source": "props/B2_RoofSlope_LoftW.blend",
+      "triangles": 552
+    },
+    "B2_DeckFace_Loft_03": {
+      "source": "props/B2_DeckFace_Loft.blend",
+      "triangles": 222
+    },
+    "B2_Ikou_04": {
+      "source": "props/B2_Ikou.blend",
+      "triangles": 656
+    },
+    "Guest_IndigoFutonFolded_05": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "B2_Tsuzura_06": {
+      "source": "props/B2_Tsuzura.blend",
+      "triangles": 438
+    },
+    "B2_UmbrellaStand_07": {
+      "source": "props/B2_UmbrellaStand.blend",
+      "triangles": 426
+    },
+    "B2_BeddingBundle_08": {
+      "source": "props/B2_BeddingBundle.blend",
+      "triangles": 552
+    },
+    "B2_AtticShelf_09": {
+      "source": "props/B2_AtticShelf.blend",
+      "triangles": 2404
+    },
+    "B2_AtticShelf_10": {
+      "source": "props/B2_AtticShelf.blend",
+      "triangles": 2404
+    },
+    "B2_BeddingBundle_11": {
+      "source": "props/B2_BeddingBundle.blend",
+      "triangles": 552
+    },
+    "B1_MatRollStand_12": {
+      "source": "props/B1_MatRollStand.blend",
+      "triangles": 564
+    },
+    "B1_RopeHooks_13": {
+      "source": "props/B1_RopeHooks.blend",
+      "triangles": 1064
+    },
+    "Service_HungStrawMino_14": {
+      "source": "props/Service_HungStrawMino.blend",
+      "triangles": 2212
+    },
+    "B1_SnowGearRail_15": {
+      "source": "props/B1_SnowGearRail.blend",
+      "triangles": 1048
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 99.0,
+  "totalSeconds": 109.6
+}

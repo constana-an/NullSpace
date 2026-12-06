@@ -319,8 +319,8 @@
       "windowSleeves": ["North", "South"],
       "sleeveDepth": 0.7,
       "sleeveSplay": 0.12, "palette": {"court_podium": "#2C2A27", "court_riser": "#4A4743", "court_line": "#ECE7DC"},
-      "court": {"ground": [10.4, 58.0, -36.0, 36.0], "groundY": -0.65, "pavilions": [[28.0, 0.0], [28.0, 24.0]], "size": 8.0, "wall": 0.47, "tiers": [[10.5, -0.35], [9.5, -0.05]], "line": 0.22, "kerb": 0.14},
-      "accentLights": [{"pos": [4.0, 5.4, 1.6], "aim": [4.0, 2.4, 4.6], "size": 0.8, "spread": 60.0, "power": 170.0, "colour": [1.0, 0.93, 0.8]}, {"pos": [4.0, 5.4, -1.6], "aim": [4.0, 2.4, -4.6], "size": 0.8, "spread": 60.0, "power": 170.0, "colour": [1.0, 0.93, 0.8]}]
+      "court": {"ground": [-11.7, 65.5, -36.5, 36.5], "groundY": -0.65, "pavilions": [[28.0, 0.0], [28.0, 24.0], [28.0, -24.0]], "size": 8.0, "wall": 0.47, "tiers": [[10.5, -0.35], [9.5, -0.05]], "line": 0.22, "kerb": 0.14, "walks": [[10.25, 17.5, -1.6, 1.6], [26.4, 29.6, 10.5, 13.5], [26.4, 29.6, -13.5, -10.5], [38.5, 46.45, -24.9, -23.1]], "steps": [[45.15, 46.45, -24.85, -23.15, -0.17], [45.8, 46.45, -24.85, -23.15, 0.28]], "shells": [{"box": [46.45, 57.55, -29.55, -18.45], "top": 6.9, "reveal": 0.3, "doors": [["West", 5.0, 6.1, 0.3, 1.4]]}], "enclosure": {"inner": [-10.2, 64.0, -35.0, 35.0], "top": 12.0, "plinth": 1.25, "string": 8.4, "cornice": 1.4, "corniceDepth": 0.8, "niche": {"width": 2.6, "spacing": 6.4, "top": 7.6, "depth": 0.32}, "skip": [["West", 29.0, 41.0]]}, "sky": {"box": [-11.7, 65.5, -36.5, 36.5], "from": 11.9, "height": 80.0, "eye": [6.0, 0.0, 1.6], "cell": 6.0}, "lightScale": 1.0, "lightScaleUp": 0.45, "sleeveLightScale": 0.5},
+      "accentLights": [{"pos": [4.0, 5.4, 1.6], "aim": [4.0, 2.4, 4.6], "size": 0.8, "spread": 60.0, "power": 100.0, "colour": [1.0, 0.93, 0.8]}, {"pos": [4.0, 5.4, -1.6], "aim": [4.0, 2.4, -4.6], "size": 0.8, "spread": 60.0, "power": 100.0, "colour": [1.0, 0.93, 0.8]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -632,8 +632,8 @@
       "windowSleeves": ["North", "South"],
       "sleeveDepth": 0.7,
       "sleeveSplay": 0.12, "palette": {"court_podium": "#2C2A27", "court_riser": "#4A4743", "court_line": "#ECE7DC"},
-      "court": {"ground": [10.4, 58.0, -36.0, 36.0], "groundY": -0.65, "pavilions": [[28.0, 0.0], [28.0, 24.0]], "size": 8.0, "wall": 0.47, "tiers": [[10.5, -0.35], [9.5, -0.05]], "line": 0.22, "kerb": 0.14},
-      "accentLights": [{"pos": [4.0, 5.4, 1.6], "aim": [4.0, 2.4, 4.6], "size": 0.8, "spread": 60.0, "power": 60.0, "colour": [0.62, 0.74, 1.0]}, {"pos": [4.0, 5.4, -1.6], "aim": [4.0, 2.4, -4.6], "size": 0.8, "spread": 60.0, "power": 60.0, "colour": [0.62, 0.74, 1.0]}]
+      "court": {"ground": [-11.7, 65.5, -36.5, 36.5], "groundY": -0.65, "pavilions": [[28.0, 0.0], [28.0, 24.0], [28.0, -24.0]], "size": 8.0, "wall": 0.47, "tiers": [[10.5, -0.35], [9.5, -0.05]], "line": 0.22, "kerb": 0.14, "walks": [[10.25, 17.5, -1.6, 1.6], [26.4, 29.6, 10.5, 13.5], [26.4, 29.6, -13.5, -10.5], [38.5, 46.45, -24.9, -23.1]], "steps": [[45.15, 46.45, -24.85, -23.15, -0.17], [45.8, 46.45, -24.85, -23.15, 0.28]], "shells": [{"box": [46.45, 57.55, -29.55, -18.45], "top": 6.9, "reveal": 0.3, "doors": [["West", 5.0, 6.1, 0.3, 1.4]]}], "enclosure": {"inner": [-10.2, 64.0, -35.0, 35.0], "top": 12.0, "plinth": 1.25, "string": 8.4, "cornice": 1.4, "corniceDepth": 0.8, "niche": {"width": 2.6, "spacing": 6.4, "top": 7.6, "depth": 0.32}, "skip": [["West", 29.0, 41.0]]}, "sky": {"box": [-11.7, 65.5, -36.5, 36.5], "from": 11.9, "height": 80.0, "eye": [6.0, 0.0, 1.6], "cell": 6.0}, "lightScale": 1.0, "lightScaleUp": 0.45, "sleeveLightScale": 0.5},
+      "accentLights": [{"pos": [4.0, 5.4, 1.6], "aim": [4.0, 2.4, 4.6], "size": 0.8, "spread": 60.0, "power": 24.0, "colour": [0.62, 0.74, 1.0]}, {"pos": [4.0, 5.4, -1.6], "aim": [4.0, 2.4, -4.6], "size": 0.8, "spread": 60.0, "power": 24.0, "colour": [0.62, 0.74, 1.0]}]
     },
     {
       "levelId": "Level_C5_Monument",
@@ -862,7 +862,7 @@
       "doorLampIntensity": 0.7,
       "ambient": [0.016, 0.017, 0.022],
       "motif": {"kind": "graze", "fixture": "E2_Ledge", "intensity": 10.0, "nightIntensity": 5.5, "soft": 1.0, "out": 1.2},
-      "exterior": {"motif": "graze", "nightSun": [0.45, 0.42, -0.79], "nightSunColour": [0.05, 0.06, 0.09], "nightSky": [0.018, 0.021, 0.03]}
+      "exterior": {"motif": "graze", "nightSun": [0.45, 0.42, -0.79], "nightSunColour": [0.11, 0.13, 0.19], "nightSky": [0.018, 0.021, 0.03]}
     },
     {
       "levelId": "Level_C5_Monument",
@@ -888,7 +888,7 @@
       "doorLampIntensity": 0.7,
       "ambient": [0.016, 0.017, 0.022],
       "motif": {"kind": "slab", "socket": "Socket_E3_R", "margin": 1.15, "height": 3.2, "proud": 0.05, "intensity": 1.3, "nightIntensity": 0.9},
-      "exterior": {"motif": "slab", "panelWalls": ["West"], "nightSun": [0.45, 0.42, -0.79], "nightSunColour": [0.05, 0.06, 0.09], "nightSky": [0.018, 0.021, 0.03]}
+      "exterior": {"motif": "slab", "panelWalls": ["West"], "nightSun": [0.45, 0.42, -0.79], "nightSunColour": [0.11, 0.13, 0.19], "nightSky": [0.018, 0.021, 0.03]}
     },
     {
       "levelId": "Level_C5_Monument",
@@ -914,7 +914,7 @@
       "doorLampIntensity": 0.7,
       "ambient": [0.016, 0.017, 0.022],
       "motif": {"kind": "path", "from": "Socket_E4_R", "to": "Socket_E4_E", "width": 2.2, "intensity": 1.4, "nightIntensity": 1.0},
-      "exterior": {"motif": "path", "nightSun": [0.45, 0.42, -0.79], "nightSunColour": [0.05, 0.06, 0.09], "nightSky": [0.018, 0.021, 0.03]}
+      "exterior": {"motif": "path", "nightSun": [0.45, 0.42, -0.79], "nightSunColour": [0.11, 0.13, 0.19], "nightSky": [0.018, 0.021, 0.03]}
     },
     {
       "levelId": "Level_C5_Monument",

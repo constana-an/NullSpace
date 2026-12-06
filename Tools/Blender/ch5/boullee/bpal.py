@@ -125,6 +125,17 @@ KEYS = {
     "court_podium": (TEX["Ashlar"], "#8E897F", ASHLAR_MODULE),
     "court_riser": (TEX["Ashlar"], "#7E7A73", ASHLAR_MODULE),
     "court_line": (TEX["Dark"], "#141312", 1.2),
+    # C5M E-zone courtyard (2026-12-05, brief C5_E_Courtyard.md): the enclosure (A4 mid stone for the coursed body, a
+    # step darker plinth and niche backs, a step lighter string course and cornice), the walks and their kerbs, E5's
+    # outer shell door stone
+    "court_wall": (TEX["Ashlar"], "#A39F97", ASHLAR_MODULE),
+    "court_niche": (TEX["Ashlar"], "#8F8B83", ASHLAR_MODULE),
+    "court_plinth": (TEX["Ashlar"], "#7F7B74", ASHLAR_MODULE),
+    "court_string": (TEX["Smooth"], "#B9B5AC", 2.0),
+    "court_cornice": (TEX["Smooth"], "#BDB9B0", 3.0),
+    "court_walk": (TEX["Slab"], "#B4AFA5", SLAB_TILE),
+    "court_kerb": (TEX["Dark"], "#3A3936", 1.2),
+    "court_door": (TEX["Dark"], "#383735", 1.2),
     "bore": (TEX["Smooth"], "#1E1C1B", 1.0),
     "brass_dark": (TEX["Smooth"], "#4A3A22", 0.8),
     "brass_bright": (TEX["Smooth"], "#B58F4E", 0.8),

@@ -1,0 +1,529 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_AtticShelf.fbx",
+      "pass": true,
+      "triangles": 2404,
+      "size_m": [
+        1.402,
+        0.423,
+        1.993
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "bark",
+        "black",
+        "indigo",
+        "indigo_l",
+        "navy",
+        "scroll",
+        "stone_d",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (12 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_AtticShelf (3 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_BeddingBundle.fbx",
+      "pass": true,
+      "triangles": 552,
+      "size_m": [
+        0.999,
+        0.625,
+        0.663
+      ],
+      "lowest_z": -0.0026,
+      "materials": [
+        "indigo",
+        "indigo_l",
+        "scroll",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0026 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_BlankPlaque.fbx",
+      "pass": true,
+      "triangles": 200,
+      "size_m": [
+        1.502,
+        0.092,
+        0.685
+      ],
+      "lowest_z": -0.0053,
+      "materials": [
+        "bark",
+        "brass",
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0053 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_DeckFace_Loft.fbx",
+      "pass": true,
+      "triangles": 222,
+      "size_m": [
+        10.002,
+        0.024,
+        1.991
+      ],
+      "lowest_z": -0.0002,
+      "materials": [
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_DeckFace_UpperS.fbx",
+      "pass": true,
+      "triangles": 172,
+      "size_m": [
+        1.982,
+        0.02,
+        1.991
+      ],
+      "lowest_z": -0.0002,
+      "materials": [
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_DeckFace_UpperW.fbx",
+      "pass": true,
+      "triangles": 172,
+      "size_m": [
+        4.982,
+        0.02,
+        1.991
+      ],
+      "lowest_z": -0.0002,
+      "materials": [
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_EavesBoards.fbx",
+      "pass": true,
+      "triangles": 138,
+      "size_m": [
+        6.0,
+        6.0,
+        0.001
+      ],
+      "lowest_z": 0.002,
+      "materials": [
+        "work_oak",
+        "work_oak_alt",
+        "work_seam"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_HangingShelf.fbx",
+      "pass": true,
+      "triangles": 568,
+      "size_m": [
+        1.044,
+        0.285,
+        0.339
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "ash",
+        "black",
+        "indigo",
+        "indigo_l",
+        "navy",
+        "scroll",
+        "stone_l",
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_Ikou.fbx",
+      "pass": true,
+      "triangles": 656,
+      "size_m": [
+        1.8,
+        0.427,
+        1.787
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo",
+        "scroll",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_IkouChild.fbx",
+      "pass": true,
+      "triangles": 656,
+      "size_m": [
+        1.39,
+        0.427,
+        1.287
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "indigo_l",
+        "scroll",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_LowDesk.fbx",
+      "pass": true,
+      "triangles": 300,
+      "size_m": [
+        0.937,
+        0.427,
+        0.335
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_RoofSlope_AtticS.fbx",
+      "pass": true,
+      "triangles": 456,
+      "size_m": [
+        6.419,
+        1.278,
+        1.213
+      ],
+      "lowest_z": -0.2094,
+      "materials": [
+        "coffer",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_RoofSlope_AtticS (78 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2094 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_RoofSlope_Eaves.fbx",
+      "pass": true,
+      "triangles": 426,
+      "size_m": [
+        6.002,
+        1.276,
+        1.208
+      ],
+      "lowest_z": -0.2072,
+      "materials": [
+        "coffer",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_RoofSlope_Eaves (73 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2072 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_RoofSlope_LoftE.fbx",
+      "pass": true,
+      "triangles": 660,
+      "size_m": [
+        9.919,
+        1.278,
+        1.214
+      ],
+      "lowest_z": -0.2083,
+      "materials": [
+        "coffer",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_RoofSlope_LoftE (120 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2083 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_RoofSlope_LoftW.fbx",
+      "pass": true,
+      "triangles": 552,
+      "size_m": [
+        8.02,
+        1.279,
+        1.216
+      ],
+      "lowest_z": -0.2094,
+      "materials": [
+        "coffer",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_RoofSlope_LoftW (96 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2094 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_RoofSlope_Nook.fbx",
+      "pass": true,
+      "triangles": 426,
+      "size_m": [
+        6.002,
+        1.074,
+        1.008
+      ],
+      "lowest_z": -0.2072,
+      "materials": [
+        "coffer",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_RoofSlope_Nook (73 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2072 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_RoofSlope_UpperS.fbx",
+      "pass": true,
+      "triangles": 288,
+      "size_m": [
+        3.618,
+        1.083,
+        1.115
+      ],
+      "lowest_z": -0.2105,
+      "materials": [
+        "coffer",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_RoofSlope_UpperS (45 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2105 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_RoofSlope_UpperW.fbx",
+      "pass": true,
+      "triangles": 546,
+      "size_m": [
+        8.002,
+        1.08,
+        1.108
+      ],
+      "lowest_z": -0.2072,
+      "materials": [
+        "coffer",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_RoofSlope_UpperW (96 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2072 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_ShelfFace.fbx",
+      "pass": true,
+      "triangles": 2381,
+      "size_m": [
+        3.602,
+        0.362,
+        2.587
+      ],
+      "lowest_z": -0.0015,
+      "materials": [
+        "bamboo",
+        "bark",
+        "black",
+        "hinoki",
+        "hinoki_d",
+        "indigo",
+        "indigo_l",
+        "iron",
+        "navy",
+        "scroll",
+        "stone_l",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (15 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_SnowTools.fbx",
+      "pass": true,
+      "triangles": 1102,
+      "size_m": [
+        1.458,
+        0.276,
+        1.854
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "hinoki",
+        "hinoki_d",
+        "tatami",
+        "wood",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_TokoCorner.fbx",
+      "pass": true,
+      "triangles": 636,
+      "size_m": [
+        1.93,
+        0.628,
+        2.375
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "bark",
+        "black",
+        "ink",
+        "navy",
+        "needle",
+        "scroll",
+        "tatami",
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: B2_TokoCorner (11 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_Tsuzura.fbx",
+      "pass": true,
+      "triangles": 438,
+      "size_m": [
+        0.624,
+        0.444,
+        0.817
+      ],
+      "lowest_z": -0.0069,
+      "materials": [
+        "indigo",
+        "scroll",
+        "wood",
+        "wood_l"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0069 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/b2/B2_UmbrellaStand.fbx",
+      "pass": true,
+      "triangles": 426,
+      "size_m": [
+        0.461,
+        0.419,
+        1.291
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "indigo",
+        "indigo_l",
+        "tatami",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

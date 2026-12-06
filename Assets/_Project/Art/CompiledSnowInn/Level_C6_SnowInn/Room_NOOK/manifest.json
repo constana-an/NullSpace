@@ -1,0 +1,57 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_NOOK",
+  "hash": "83ac710cb4d97c4d9cfecd802b558d13a48be237a46afd24e70d86933cf0c8db",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 22.8,
+  "triangles": 13802,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "service_gallery",
+  "dressingAssets": {
+    "B2_RoofSlope_Nook_01": {
+      "source": "props/B2_RoofSlope_Nook.blend",
+      "triangles": 426
+    },
+    "B2_RoofSlope_Nook_02": {
+      "source": "props/B2_RoofSlope_Nook.blend",
+      "triangles": 426
+    },
+    "B2_AtticShelf_03": {
+      "source": "props/B2_AtticShelf.blend",
+      "triangles": 2404
+    },
+    "B2_BeddingBundle_04": {
+      "source": "props/B2_BeddingBundle.blend",
+      "triangles": 552
+    },
+    "B2_UmbrellaStand_05": {
+      "source": "props/B2_UmbrellaStand.blend",
+      "triangles": 426
+    },
+    "B2_IkouChild_06": {
+      "source": "props/B2_IkouChild.blend",
+      "triangles": 656
+    },
+    "Up_LowGameTable_07": {
+      "source": "props/Up_LowGameTable.blend",
+      "triangles": 588
+    },
+    "Lounge_StoredGobanAndBowls_08": {
+      "source": "props/Lounge_StoredGobanAndBowls.blend",
+      "triangles": 1484
+    },
+    "B1_SnowGearRail_09": {
+      "source": "props/B1_SnowGearRail.blend",
+      "triangles": 1048
+    },
+    "Pass2_NarrowHanging_10": {
+      "source": "props/Pass2_NarrowHanging.blend",
+      "triangles": 1716
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 16.4,
+  "totalSeconds": 22.3
+}

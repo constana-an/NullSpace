@@ -292,6 +292,26 @@ def bake_vertex_light(vobjs):
         print(f"BAKE vertex {o.name}: corners {n} mean {float(c.mean()):.4f} max {float(c.max()):.3f}")
 
 
+def court_light_scale(vx_obj, face_range, s, s_up=None):
+    """C5M courtyard: multiply the baked light (UV "Light" xy + UV "VL".x) of the court's faces [a, b) of the
+    vertex-lit object by s, faces looking up (normal z > 0.7: the paving, walks, podium tops, in the near-vertical
+    noon sun) by s_up (default s): the court sits in E1's full-sun bake, the pavilions' outsides are lit at run time
+    far dimmer. Returns the corners changed."""
+    me = vx_obj.data
+    lt, vl = me.uv_layers["Light"].data, me.uv_layers["VL"].data
+    a, b = face_range
+    n = 0
+    for p in me.polygons[a:b]:
+        k = s_up if (s_up is not None and p.normal.z > 0.7) else s
+        for li in p.loop_indices:
+            u = lt[li].uv
+            lt[li].uv = (u[0] * k, u[1] * k)
+            w = vl[li].uv
+            vl[li].uv = (w[0] * k, w[1])
+            n += 1
+    return n
+
+
 def book_light_floor(vx_obj, groups, ratio):
     """C5M (W2 review): each book-row face corner gets at least `ratio` x the baked light of the nearest front-face
     corner of its own bookcase (the frame flush with the gameplay plane). groups: [(front face ranges, book face
@@ -685,6 +705,15 @@ def main():
         bpy.data.objects.remove(objs.pop("occ"))
     stars = build_stars(rig["stars"]) if rig.get("stars") else None
     sky_stars = build_stars(rig["sky_stars"], "SkyStars") if rig.get("sky_stars") else None
+    cr = getattr(B["vx"], "_court_range", None)
+    ls = (cfg.get("court") or {}).get("lightScale", 1.0)
+    lu = (cfg.get("court") or {}).get("lightScaleUp", ls)
+    if cr and (abs(ls - 1.0) > 1e-6 or abs(lu - 1.0) > 1e-6) and "vx" in objs:
+        print(f"BAKE court light x{ls} (up x{lu}): {court_light_scale(objs['vx'], cr, ls, lu)} corners")
+    sl = (cfg.get("court") or {}).get("sleeveLightScale", 1.0)
+    if abs(sl - 1.0) > 1e-6 and "vx" in objs:
+        n_ = sum(court_light_scale(objs["vx"], r_, sl) for r_ in getattr(B["vx"], "_sleeve_ranges", []))
+        print(f"BAKE window sleeve light x{sl}: {n_} corners")
     blf = cfg.get("bookLightFloor", 0.0)
     if getattr(B["vx"], "_book_groups", None) and (max(blf[:2]) if isinstance(blf, list) else blf) > 0:
         tot, up = book_light_floor(objs["vx"], B["vx"]._book_groups, blf)
