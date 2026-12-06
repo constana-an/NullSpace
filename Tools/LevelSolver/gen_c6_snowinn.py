@@ -262,6 +262,11 @@ DRESSING_BLOCKS = [
     ('Room_POND', 'Dressing_C604_POND_NorthRail', (-5.821, 1.402, 6.81), (2.016, 1.004, 0.279)),
     ('Room_POND', 'Dressing_C604_POND_SouthGarden', (5.975, 1.784, -6.316), (1.726, 1.767, 0.702)),
     ('Room_POND', 'Dressing_C604_POND_SouthRail', (6.12, 1.402, -6.8), (2.016, 1.004, 0.279)),
+    # C6-E1 exterior stone lanterns (briefs/c6_e1_collision.json).
+    ('Room_COURT', 'Dressing_E1_CourtNorth', (-7.1, 0.54, 7.6), (0.75, 1.08, 0.7)),
+    ('Room_COURT', 'Dressing_E1_CourtNortheast', (5.8, 0.54, 5.75), (0.75, 1.08, 0.7)),
+    ('Room_COURT', 'Dressing_E1_CourtSoutheast', (7.9, 0.54, -8.8), (0.75, 1.08, 0.7)),
+    ('Room_YARD', 'Dressing_E1_YardSoutheast', (8.1, 0.54, -7.8), (0.75, 1.08, 0.7)),
 ]
 
 

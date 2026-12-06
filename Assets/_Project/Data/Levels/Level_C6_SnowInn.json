@@ -184,6 +184,20 @@
             "y": 0.6,
             "z": 0.3
           }
+        },
+        {
+          "id": "Dressing_E1_YardSoutheast",
+          "type": "Block",
+          "center": {
+            "x": 8.1,
+            "y": 0.5405,
+            "z": -7.8
+          },
+          "size": {
+            "x": 0.75,
+            "y": 1.079,
+            "z": 0.7
+          }
         }
       ],
       "iceFloors": [
@@ -1019,6 +1033,48 @@
             "x": 11.4,
             "y": 0.6,
             "z": 0.3
+          }
+        },
+        {
+          "id": "Dressing_E1_CourtNorth",
+          "type": "Block",
+          "center": {
+            "x": -7.1,
+            "y": 0.5405,
+            "z": 7.6
+          },
+          "size": {
+            "x": 0.75,
+            "y": 1.079,
+            "z": 0.7
+          }
+        },
+        {
+          "id": "Dressing_E1_CourtNortheast",
+          "type": "Block",
+          "center": {
+            "x": 5.8,
+            "y": 0.5405,
+            "z": 5.75
+          },
+          "size": {
+            "x": 0.75,
+            "y": 1.079,
+            "z": 0.7
+          }
+        },
+        {
+          "id": "Dressing_E1_CourtSoutheast",
+          "type": "Block",
+          "center": {
+            "x": 7.9,
+            "y": 0.5405,
+            "z": -8.8
+          },
+          "size": {
+            "x": 0.75,
+            "y": 1.079,
+            "z": 0.7
           }
         }
       ],
