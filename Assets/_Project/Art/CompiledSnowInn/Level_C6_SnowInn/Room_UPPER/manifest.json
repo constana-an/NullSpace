@@ -1,0 +1,71 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_UPPER",
+  "hash": "e73cd8f874346f513e9ec29e913ce2dfd48c6af0838ed8d19d792b953846a1af",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 17.3,
+  "triangles": 16670,
+  "rotatable": false,
+  "furniture": [
+    "HighShelf_UPPER"
+  ],
+  "dressingKind": "bath_entry",
+  "dressingAssets": {
+    "B2_RoofSlope_UpperW_01": {
+      "source": "props/B2_RoofSlope_UpperW.blend",
+      "triangles": 546
+    },
+    "B2_RoofSlope_UpperS_02": {
+      "source": "props/B2_RoofSlope_UpperS.blend",
+      "triangles": 288
+    },
+    "B2_AtticShelf_03": {
+      "source": "props/B2_AtticShelf.blend",
+      "triangles": 2404
+    },
+    "Guest_IndigoFutonFolded_04": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "B2_Tsuzura_05": {
+      "source": "props/B2_Tsuzura.blend",
+      "triangles": 438
+    },
+    "B2_Ikou_06": {
+      "source": "props/B2_Ikou.blend",
+      "triangles": 656
+    },
+    "B2_BeddingBundle_07": {
+      "source": "props/B2_BeddingBundle.blend",
+      "triangles": 552
+    },
+    "B2_UmbrellaStand_08": {
+      "source": "props/B2_UmbrellaStand.blend",
+      "triangles": 426
+    },
+    "Guest_IndigoFutonFolded_09": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "B2_DeckFace_UpperS_10": {
+      "source": "props/B2_DeckFace_UpperS.blend",
+      "triangles": 172
+    },
+    "B2_DeckFace_UpperW_11": {
+      "source": "props/B2_DeckFace_UpperW.blend",
+      "triangles": 172
+    },
+    "Pass2_NarrowHanging_12": {
+      "source": "props/Pass2_NarrowHanging.blend",
+      "triangles": 1716
+    },
+    "B1_MatRollStand_13": {
+      "source": "props/B1_MatRollStand.blend",
+      "triangles": 564
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 15.7,
+  "totalSeconds": 24.7
+}
