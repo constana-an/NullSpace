@@ -1,0 +1,49 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_STORE",
+  "hash": "7469d68bc2237d5faf855d05a5ff40d57225d5c36a4f4021d2e6e38b8960e41e",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 20.5,
+  "triangles": 13888,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "ice_gallery",
+  "dressingAssets": {
+    "B1_StoreBoards_01": {
+      "source": "props/B1_StoreBoards.blend",
+      "triangles": 236
+    },
+    "B1_TubRack_02": {
+      "source": "props/B1_TubRack.blend",
+      "triangles": 2352
+    },
+    "B1_SakeBarrels_03": {
+      "source": "props/B1_SakeBarrels.blend",
+      "triangles": 1360
+    },
+    "B1_TawaraStack_04": {
+      "source": "props/B1_TawaraStack.blend",
+      "triangles": 792
+    },
+    "B1_MatRollStand_05": {
+      "source": "props/B1_MatRollStand.blend",
+      "triangles": 564
+    },
+    "B1_SteamDuct_06": {
+      "source": "props/B1_SteamDuct.blend",
+      "triangles": 748
+    },
+    "B1_RopeHooks_07": {
+      "source": "props/B1_RopeHooks.blend",
+      "triangles": 1064
+    },
+    "B1_LadleBoard_08": {
+      "source": "props/B1_LadleBoard.blend",
+      "triangles": 796
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 21.8,
+  "totalSeconds": 27.2
+}

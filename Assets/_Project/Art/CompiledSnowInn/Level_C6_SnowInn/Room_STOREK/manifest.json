@@ -1,0 +1,37 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_STOREK",
+  "hash": "826463e3a1fffde5c05e87b94d5bfe1b8e2b7209135dcaa4cd273f368f307c44",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 28.5,
+  "triangles": 9790,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "ice_gallery",
+  "dressingAssets": {
+    "B1_IronCauldron_01": {
+      "source": "props/B1_IronCauldron.blend",
+      "triangles": 988
+    },
+    "B1_TubRack_02": {
+      "source": "props/B1_TubRack.blend",
+      "triangles": 2352
+    },
+    "B1_LadleBoard_03": {
+      "source": "props/B1_LadleBoard.blend",
+      "triangles": 796
+    },
+    "B1_SteamDuct_04": {
+      "source": "props/B1_SteamDuct.blend",
+      "triangles": 748
+    },
+    "B1_ShelfCrocks_05": {
+      "source": "props/B1_ShelfCrocks.blend",
+      "triangles": 1092
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 22.3,
+  "totalSeconds": 32.5
+}

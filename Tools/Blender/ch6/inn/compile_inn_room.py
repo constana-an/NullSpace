@@ -31,15 +31,16 @@ V = Vector
 ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 OPEN = 2.2
 
-# C6-02: neutral diffuse bake only; time of day remains a runtime concern.
-# Headroom lights are not represented by meshes, emissive materials or Unity Lights.
+# C6-03：高窗和光池是烘焙外观，无开口、运行时灯具和自发光材质。
+# side, wall offset (ratio), landing (x,z ratios), watts, opening angle.
 C6_MAIN_GALLERIES = {
-    "reception": (-0.23, 0.09, 168.0, 0.72),
-    "ice_gallery": (-0.16, 0.08, 124.0, 0.86),
-    "upper_gallery": (0.13, 0.07, 98.0, 0.74),
-    "bath_entry": (-0.24, 0.08, 148.0, 0.73),
-    "service_gallery": (-0.14, -0.24, 98.0, 0.86),
+    "reception": (("North", -.25, -.17, .03, 230, 30), ("West", -.29, -.31, -.19, 88, 27)),
+    "ice_gallery": (("North", -.23, -.24, .03, 154, 29), ("South", .27, .27, -.10, 137, 28)),
+    "upper_gallery": (("North", .27, .25, .14, 150, 29), ("South", -.27, -.24, -.10, 105, 25)),
+    "bath_entry": (("North", -.28, -.18, .06, 205, 31), ("East", -.32, .20, -.19, 104, 26)),
+    "service_gallery": (("West", -.28, -.05, -.23, 133, 29), ("East", .34, .03, .27, 140, 30)),
 }
+C6_KEYS = {**C6_MAIN_GALLERIES, "guest_corridor": (("North", .26, .20, -.08, 132, 29),)}
 
 
 def vec(d, k, default=(0.0, 0.0, 0.0)):
@@ -50,10 +51,15 @@ def vec(d, k, default=(0.0, 0.0, 0.0)):
 # ------------------------------------------------------------------------------------------------ room model
 
 class Room:
-    def __init__(self, level, room, dressing=None):
-        self.level, self.room = level, room
+    def __init__(self, room, dressing=None):
+        self.room = room
         self.dressing = dressing or {}
         self.kind = self.dressing.get("kind", "")
+        # C6-B1 room options (SnowInnDressing.json, hashed with the room's dressing): a yard whose footprint lanterns are
+        # drawn by ArtParts keeps their light and snow mounds but not the stone geometry (two lanterns overlapped in
+        # Room_BYARD); windowShoji false leaves out the slid-aside shoji beside windows (it read as a paper door, ⑦).
+        self.lantern_geometry = bool(self.dressing.get("lanternGeometry", True))
+        self.window_shoji = bool(self.dressing.get("windowShoji", True))
         if self.kind not in ("", "bath", "guest_corridor", *C6_MAIN_GALLERIES):
             raise ValueError(f"Unknown Snow Inn room dressing kind: {self.kind}")
         sx, sy, sz = vec(room, "size")
@@ -66,7 +72,6 @@ class Room:
         self.doors = room.get("doors", [])
         self.windows = room.get("windows", [])
         self.fixtures = room.get("fixtures", [])
-        self.goal = level.get("goal") if (level.get("goal") or {}).get("roomId") == room["roomId"] else None
         # Ch6 P2 footprints: a room with a footprint trail is a walled snow courtyard (snow floor, open to the sky,
         # the inn's facades with eaves all round); its ceiling stays collision only
         self.yard = bool(room.get("footprints")) and not self.rot
@@ -158,6 +163,9 @@ def wall_inner(R, B, side):
 
     # a flat face (it carries a rotatable room's safety band) gets the same posts / nageshi / skirting PAINTED flush
     # into the plaster (lead r3 cube_before: the blank face read as an empty washed-out panel); no relief, no proud parts
+    layer = R.kind in C6_MAIN_GALLERIES and not flat
+    courses = (.37, .69, 1.01)
+    blocks = sorted({.59 + i * 1.03 + o for i in range(math.ceil(ulen / 1.03)) for o in (0, .515)})
     def key(u, v):
         if v < SKIRT:
             return "wood"
@@ -165,10 +173,19 @@ def wall_inner(R, B, side):
             return "wood"
         if any(abs(u - p) <= 0.07 for p in posts):
             return "wood"
+        if layer and v < 1.05:
+            band = sum(v > h for h in courses)
+            if any(abs(v-h) < .0051 for h in courses) or any(
+                    abs(u-x) < .0041 and i%2 == band%2 for i,x in enumerate(blocks)):
+                return "dado_seam"
+            return "dado"
         return "plaster"
 
     ucuts = {c for p in posts for c in (p - 0.07, p + 0.07)}
     vcuts = {SKIRT} | (set(nag) if nag else set())
+    if layer:
+        ucuts.update(c for x in blocks for c in (x-.004,x+.004))
+        vcuts.update({1.05} | {c for h in courses for c in (h-.005,h+.005)})
     G.grid(B["shell"], o, U, Vv, ulen, vlen, holes, key, N, ucuts, vcuts)
     # reveals: wall thickness inside every hole (door frames cover theirs; windows show wood)
     for (a, b, v0, v1, kind, _) in R.wall_holes(side):
@@ -185,7 +202,11 @@ def wall_inner(R, B, side):
         for (a, b) in spans:
             G.box(B["relief"], o + U * p + Vv * ((a + b) / 2) + N * 0.03, _size(U, Vv, N, 0.14, b - a, 0.06), "wood",
                   skip=_back(N))
-    for (v0, v1, proud, k) in ([(NAGESHI[0], NAGESHI[1], 0.08, "wood")] if nag else []) + [(0.0, SKIRT, 0.02, "wood")]:
+    bands = ([(NAGESHI[0], NAGESHI[1], .08, "wood")] if nag else []) + [(0.0, SKIRT, .02, "wood")]
+    if layer:
+        bands += [(1.035, 1.09, .037, "wood_l"), (R.H-.34, R.H-.26, .105, "wood_m"),
+                  (R.H-.26, R.H-.15, .16, "wood"), (R.H-.15, R.H, .22, "roof_edge")]
+    for (v0, v1, proud, k) in bands:
         for (a, b) in runs(ulen, [(u0, u1) for (u0, u1, hv0, hv1) in holes if hv0 < v1 and hv1 > v0]):
             G.box(B["relief"], o + U * ((a + b) / 2) + Vv * ((v0 + v1) / 2) + N * (proud / 2),
                   _size(U, Vv, N, b - a, v1 - v0, proud), k, skip=_back(N))
@@ -252,9 +273,10 @@ def yard_floor(R, B, rng):
 def yard_lantern(R, B, rng):
     """The footprint trails' stone lanterns (the gameplay lantern's renderers are hidden by the style; its collider stays)."""
     lights = []
+    stone = B["relief"] if R.lantern_geometry else G.Buf("discarded_lanterns")   # same rng draws either way
     for fp in R.room.get("footprints", []):
         x, _, z = vec(fp, "lantern")
-        for k, lp in enumerate(Pt.stone_lantern(B["relief"], (x, z, 0.0), rng, h=1.3)):
+        for k, lp in enumerate(Pt.stone_lantern(stone, (x, z, 0.0), rng, h=1.3)):
             lights.append(("point", (f"FP_{fp['id']}_{k}", lp, 30.0, "#FFC27A", 0.05)))
         for k in range(3):
             a = rng.uniform(0, math.tau)
@@ -332,23 +354,21 @@ def c6_work_floor(R, B):
     long, wide = (R.D, R.W) if along_z else (R.W, R.D)
     origin = V((-R.W / 2, -R.D / 2, 0))
     U, T = (V((0, 1, 0)), V((1, 0, 0))) if along_z else (V((1, 0, 0)), V((0, 1, 0)))
-    span = 2.25 if along_z else 1.95
+    span = 4.4 if along_z else 4.0
     n = max(1, round(wide / .245))
     w = wide / n
-    tones = ("wood_l", "coffer", "wood_l", "wood_l", "coffer")
-    if R.kind == "bath_entry":
-        tones = ("hinoki_d", "coffer", "hinoki_d", "hinoki_d", "coffer")
+    tones = ("work_oak", "work_oak_alt")
     for j in range(n):
         o = origin + T * (j * w)
         joints = [a for i in range(math.ceil(long / span) + 1)
                   if .14 < (a := (i + (j % 3)*.31)*span) < long-.14]
-        cuts = [k for q in joints for k in (q-.005, q+.005)]
+        cuts = [k for q in joints for k in (q-.002, q+.002)]
         def key(u, v):
-            if v > w-.008 or any(abs(u-q) < .0050001 for q in joints):
-                return "wood_m"
+            if v > w-.004 or any(abs(u-q) < .0020001 for q in joints):
+                return "work_seam"
             segment = sum(u > q for q in joints)
             return tones[(j*7+segment*3+j//4) % len(tones)]
-        G.grid(B["shell"], o, U, T, long, w, [], key, (0,0,1), cuts, (w-.008,))
+        G.grid(B["shell"], o, U, T, long, w, [], key, (0,0,1), cuts, (w-.004,))
 
 
 def slabs(R, B):
@@ -428,7 +448,7 @@ def window_dress(R, B, side):
         # shoji slid aside: on the longer free stretch of wall next to the window, below the nageshi
         left, right = a - 0.15, ulen - b - 0.15
         pw = min(1.7, max(left, right) - 0.2)
-        if pw > 0.6:
+        if pw > 0.6 and R.window_shoji:
             u0 = a - 0.15 - pw if left >= right else b + 0.15
             Pt.shoji(B["relief"], o + U * u0 + Vv * v0 + N * 0.045, U, Vv, pw, min(NAGESHI[0] - 0.05, v1) - v0, N,
                      proud=0.03)
@@ -596,17 +616,22 @@ def dressing(R, B, rng, drawn):
                 y = v["y"] + .32
                 lights.append(("area", ((v["x"], v["z"]-.13,y), (v["x"]-1.2, .45, .24),
                                         430.0, 1.2, "#B9D8F2")))
-    elif R.kind in C6_MAIN_GALLERIES:
-        dx, dz, watts, span = C6_MAIN_GALLERIES[R.kind]
-        lights.append(("area", ((W*dx, D*dz, H-.41), (W*.05, D*.12, 0.0),
-                                watts, min(W,D)*span, "#FFFFFF")))
-        if R.kind in ("ice_gallery", "service_gallery"):
-            # The long aisle carries a second, weaker neutral bounce; preserve the dark corners.
-            x, z = ((W*.31, D*-.22) if R.kind == "ice_gallery" else (W*.10, D*.28))
-            lights.append(("area", ((x, z, H-.52), (x*.8,z*.8,.25), watts*.50, min(W,D)*.62, "#FFFFFF")))
-    elif R.kind == "guest_corridor":
-        # Keep the puzzle's movable andon as its only warm source. A low, neutral bake holds floor legibility.
-        lights.append(("area", ((-1.7, 0.0, H - .45), (-.9,0.0,0.0), 82.0, min(W,D)*.78, "#FFFFFF")))
+    elif R.kind in C6_KEYS:
+        # 非发光磨砂高窗贴在实墙上。定向灯放在窗前内侧，绝不随 FBX 导出。
+        lights.append(("area", ((0,0,H-.58), (0,0,0), 84.0 if R.kind == "guest_corridor" else 100.0, min(W,D)*.68, "#F2F3FF")))
+        # Lower the keys' ceiling bounce rather than raising the whole world; side fill makes the story prop legible.
+        if R.kind == "reception":
+            lights.append(("area", ((-1.0, .80, H-.86), (-1.21, 3.52, 1.45), 132.0, 2.3, "#FCF6E9")))
+        elif R.kind == "service_gallery":
+            lights.append(("area", ((.26, -.32*D, H-.90), (-1.79, -.28*D, 1.12), 48.0, 1.35, "#E7EEFC")))
+        for side, ratio, tx, tz, power, angle in C6_KEYS[R.kind]:
+            o, U, Vv, N, length, _, _, _ = wall_frame(R, side, True)
+            c = o + U * (length*(.5+ratio)) + Vv * (H-.81)
+            G.box(B["relief"], c + N*.025, _size(U,Vv,N,1.28,.32,.05), "wood", skip=_back(N))
+            G.box(B["relief"], c + N*.062, _size(U,Vv,N,1.14,.22,.026), "clerestory", skip=_back(N))
+            G.box(B["relief"], c - Vv*.18 + N*.042, _size(U,Vv,N,1.35,.05,.084), "wood_l", skip=_back(N))
+            lights.append(("spot", (f"C6_Clerestory_{side}", c + N*.32, (W*tx,D*tz,.015),
+                                     power * 2.65, angle + 3, "#DBE7FF")))
     elif R.bath:
         lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 200.0, min(W, D) * 0.6, "#FFF0DC")))
     else:
@@ -647,7 +672,7 @@ def dressing(R, B, rng, drawn):
         drawn.append(f["id"])
     # review r1 second phase: a warm pool of light at both ends of every long ice slot (a downlight just under the
     # ceiling), so where a slide starts and stops reads at a glance; the transparent ice sheet shows it through
-    if not R.rot:
+    if not R.rot and R.kind not in C6_KEYS:
         for ice in R.room.get("iceFloors", []):
             if ice.get("face", "Floor") != "Floor":
                 continue
@@ -686,7 +711,7 @@ def main():
     density, samples = opt("--density", 20.0), opt("--samples", 256)
     t0 = time.time()
     level = json.load(open(level_json))
-    room = next(r for r in level["rooms"] if r["roomId"] == room_id)
+    room = ihash.level_inputs(level, room_id)
     if room.get("type", "Room").lower() == "exterior":
         raise SystemExit("exterior rooms are compiled by compile_inn_exterior.py")
     out = os.path.abspath(opt("--out", os.path.join(ROOT, "Assets/_Project/Art/CompiledSnowInn", level["levelId"], room_id)))
@@ -694,7 +719,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     with open(os.path.join(HERE, ihash.DRESSING_FILE), encoding="utf-8-sig") as f:
         options = json.load(f).get("levels", {}).get(level["levelId"], {}).get(room_id, {})
-    R = Room(level, room, options)
+    R = Room(room, options)
     rng = G.rng(sum(map(ord, room_id)))
     B = {"shell": G.Buf("shell"), "relief": G.Buf("relief")}
     lights = []
@@ -729,12 +754,21 @@ def main():
 
     res, got = G.pack(objs, density)
     neutral_interior = R.kind == "guest_corridor" or R.kind in C6_MAIN_GALLERIES
-    G.dusk_world(0.0 if R.rot else (0.31 if neutral_interior else 0.35 if R.yard else 0.9))
+    G.dusk_world(0.0 if R.rot else (0.19 if neutral_interior else 0.35 if R.yard else 0.9))
     if not R.rot and not neutral_interior:
         G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 0.5 if R.yard else 1.4, "#C9B8F2")
     for kind, args in lights:
         if kind == "point":
             G.point(*args)
+        elif kind == "spot":
+            name, loc, target, energy, angle, colour = args
+            lamp = bpy.data.lights.new(name, "SPOT")
+            lamp.energy, lamp.color = energy, G.hexlin(colour)
+            lamp.spot_size, lamp.spot_blend, lamp.shadow_soft_size = math.radians(angle), .42, .19
+            ob = bpy.data.objects.new(name, lamp)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.location = loc
+            ob.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "Y").to_euler()
         else:
             G.area("Fill", *args)
     tb = time.time()

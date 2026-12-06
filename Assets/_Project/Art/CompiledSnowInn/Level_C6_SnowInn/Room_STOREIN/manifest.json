@@ -1,0 +1,44 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_STOREIN",
+  "hash": "b59fe75716fca3ae12e76b47e1be31e912097b3254b8b8b27c8bf5637f20afb4",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 24.0,
+  "triangles": 11072,
+  "rotatable": false,
+  "furniture": [
+    "TunnelRoof_STOREIN",
+    "TunnelWall_STOREIN"
+  ],
+  "dressingKind": "ice_gallery",
+  "dressingAssets": {
+    "B1_TawaraStack_01": {
+      "source": "props/B1_TawaraStack.blend",
+      "triangles": 792
+    },
+    "B1_SakeBarrels_02": {
+      "source": "props/B1_SakeBarrels.blend",
+      "triangles": 1360
+    },
+    "B1_SteamDuct_03": {
+      "source": "props/B1_SteamDuct.blend",
+      "triangles": 748
+    },
+    "B1_RopeHooks_04": {
+      "source": "props/B1_RopeHooks.blend",
+      "triangles": 1064
+    },
+    "B1_LadleBoard_05": {
+      "source": "props/B1_LadleBoard.blend",
+      "triangles": 796
+    },
+    "B1_ShelfCrocks_06": {
+      "source": "props/B1_ShelfCrocks.blend",
+      "triangles": 1092
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 22.4,
+  "totalSeconds": 28.5
+}

@@ -1,17 +1,13 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_UP",
-  "hash": "cb554272556d9b74bdeca6c331004537800c9411d1a533deca240ad155567dab",
+  "hash": "a84e5895e60ae7378cf0fb2d01f25c3e15bb50c5d717ee3d50a9553f9d2fa8dd",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 25.6,
-  "triangles": 9986,
+  "texelsPerMetre": 23.1,
+  "triangles": 17276,
   "rotatable": false,
-  "furniture": [
-    "Dressing_Up_LowGameTable",
-    "Dressing_Lounge_ColdCeramicHibachi",
-    "Dressing_Guest_IndigoFutonFolded"
-  ],
+  "furniture": [],
   "dressingKind": "upper_gallery",
   "dressingAssets": {
     "Up_LowGameTable": {
@@ -33,9 +29,25 @@
     "Service_BoundMushiroRoll": {
       "source": "props/Service_BoundMushiroRoll.blend",
       "triangles": 1124
+    },
+    "Pass2_LinenStock_01": {
+      "source": "props/Pass2_LinenStock.blend",
+      "triangles": 704
+    },
+    "Pass2_WinterHanging_02": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
+    },
+    "Pass2_WinterHanging_03": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
+    },
+    "Pass2_ClothRail_04": {
+      "source": "props/Pass2_ClothRail.blend",
+      "triangles": 484
     }
   },
   "samples": 256,
-  "bakeSeconds": 25.7,
-  "totalSeconds": 69.1
+  "bakeSeconds": 26.0,
+  "totalSeconds": 37.8
 }

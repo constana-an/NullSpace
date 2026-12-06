@@ -290,6 +290,34 @@
             "y": 0.699,
             "z": 0.362
           }
+        },
+        {
+          "id": "Dressing_Pass2_ReceptionStock_01",
+          "type": "Block",
+          "center": {
+            "x": -0.75,
+            "y": 1.63,
+            "z": 3.83
+          },
+          "size": {
+            "x": 1.58,
+            "y": 1.32,
+            "z": 0.285
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ClothRail_06",
+          "type": "Block",
+          "center": {
+            "x": 4.805,
+            "y": 1.526,
+            "z": 2.48
+          },
+          "size": {
+            "x": 0.183,
+            "y": 0.649,
+            "z": 1.06
+          }
         }
       ]
     },
@@ -340,6 +368,48 @@
               "Socket_POND_UP",
               "Socket_UP_01"
             ]
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ToolRail_01",
+          "type": "Block",
+          "center": {
+            "x": -3.43,
+            "y": 1.605,
+            "z": 2.79
+          },
+          "size": {
+            "x": 1.15,
+            "y": 0.65,
+            "z": 0.214
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ClothRail_02",
+          "type": "Block",
+          "center": {
+            "x": 0.24,
+            "y": 1.615,
+            "z": -2.795
+          },
+          "size": {
+            "x": 1.06,
+            "y": 0.649,
+            "z": 0.183
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ServiceStock_03",
+          "type": "Block",
+          "center": {
+            "x": 1.65,
+            "y": 1.48,
+            "z": -2.82
+          },
+          "size": {
+            "x": 1.11,
+            "y": 1.22,
+            "z": 0.265
           }
         }
       ],
@@ -689,6 +759,34 @@
             "x": 0.87,
             "y": 0.5315,
             "z": 0.63
+          }
+        },
+        {
+          "id": "Dressing_Pass2_LinenStock_01",
+          "type": "Block",
+          "center": {
+            "x": 3.18,
+            "y": 1.59,
+            "z": 2.83
+          },
+          "size": {
+            "x": 1.23,
+            "y": 1.04,
+            "z": 0.28
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ClothRail_04",
+          "type": "Block",
+          "center": {
+            "x": 4.805,
+            "y": 1.635,
+            "z": -2.2
+          },
+          "size": {
+            "x": 0.183,
+            "y": 0.649,
+            "z": 1.06
           }
         }
       ]
@@ -1060,6 +1158,34 @@
             "y": 0.431,
             "z": 0.44
           }
+        },
+        {
+          "id": "Dressing_Pass2_LinenStock_01",
+          "type": "Block",
+          "center": {
+            "x": -1.02,
+            "y": 1.68,
+            "z": 3.82
+          },
+          "size": {
+            "x": 1.23,
+            "y": 1.04,
+            "z": 0.28
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ClothRail_03",
+          "type": "Block",
+          "center": {
+            "x": 4.28,
+            "y": 1.595,
+            "z": -3.835
+          },
+          "size": {
+            "x": 1.06,
+            "y": 0.649,
+            "z": 0.183
+          }
         }
       ],
       "iceFloors": [
@@ -1234,6 +1360,48 @@
             "x": 0.431,
             "y": 0.473,
             "z": 0.431
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ServiceStock_01",
+          "type": "Block",
+          "center": {
+            "x": -1.82,
+            "y": 1.52,
+            "z": -3.46
+          },
+          "size": {
+            "x": 0.265,
+            "y": 1.22,
+            "z": 1.11
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ToolRail_02",
+          "type": "Block",
+          "center": {
+            "x": 1.78,
+            "y": 1.705,
+            "z": -0.96
+          },
+          "size": {
+            "x": 0.214,
+            "y": 0.65,
+            "z": 1.15
+          }
+        },
+        {
+          "id": "Dressing_Pass2_ClothRail_03",
+          "type": "Block",
+          "center": {
+            "x": 1.805,
+            "y": 1.605,
+            "z": 5.27
+          },
+          "size": {
+            "x": 0.183,
+            "y": 0.649,
+            "z": 1.06
           }
         }
       ]
@@ -1779,6 +1947,20 @@
             "x": 0.648,
             "y": 0.669,
             "z": 1.445
+          }
+        },
+        {
+          "id": "Dressing_Pass2_GuestLedge_03",
+          "type": "Block",
+          "center": {
+            "x": 2.91,
+            "y": 0.737,
+            "z": 3.81
+          },
+          "size": {
+            "x": 1.37,
+            "y": 0.274,
+            "z": 0.29
           }
         }
       ]
@@ -2514,6 +2696,64 @@
           "kind": "Fixed",
           "passes": "PlayerOnly"
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_B1_STOREF_TallWoodpile_01",
+          "type": "Block",
+          "center": {
+            "x": 2.73,
+            "y": 0.9223,
+            "z": 0.45
+          },
+          "size": {
+            "x": 0.524,
+            "y": 1.8425,
+            "z": 1.724
+          }
+        },
+        {
+          "id": "Dressing_B1_STOREF_BootsBench_03",
+          "type": "Block",
+          "center": {
+            "x": 2.18,
+            "y": 0.2405,
+            "z": -2.79
+          },
+          "size": {
+            "x": 1.302,
+            "y": 0.479,
+            "z": 0.342
+          }
+        },
+        {
+          "id": "Dressing_B1_STOREF_MatRollStand_04",
+          "type": "Block",
+          "center": {
+            "x": 2.62,
+            "y": 0.9625,
+            "z": 2.62
+          },
+          "size": {
+            "x": 0.491,
+            "y": 1.923,
+            "z": 0.491
+          }
+        },
+        {
+          "id": "Dressing_B1_STOREF_ShelfCrocks_05",
+          "type": "Block",
+          "center": {
+            "x": 1.2,
+            "y": 0.3827,
+            "z": 2.79
+          },
+          "size": {
+            "x": 1.302,
+            "y": 0.7635,
+            "z": 0.362
+          }
+        }
       ]
     },
     {
@@ -2585,6 +2825,62 @@
             "powers": [
               "Socket_STORE_02"
             ]
+          }
+        },
+        {
+          "id": "Dressing_B1_STORE_TubRack_02",
+          "type": "Block",
+          "center": {
+            "x": 3.148,
+            "y": 0.8745,
+            "z": -3.741
+          },
+          "size": {
+            "x": 1.503,
+            "y": 1.747,
+            "z": 0.465
+          }
+        },
+        {
+          "id": "Dressing_B1_STORE_SakeBarrels_03",
+          "type": "Block",
+          "center": {
+            "x": 3.62,
+            "y": 0.4512,
+            "z": -2.25
+          },
+          "size": {
+            "x": 0.661,
+            "y": 0.9005,
+            "z": 1.364
+          }
+        },
+        {
+          "id": "Dressing_B1_STORE_TawaraStack_04",
+          "type": "Block",
+          "center": {
+            "x": 1.199,
+            "y": 0.3663,
+            "z": -3.77
+          },
+          "size": {
+            "x": 1.581,
+            "y": 0.7305,
+            "z": 0.407
+          }
+        },
+        {
+          "id": "Dressing_B1_STORE_MatRollStand_05",
+          "type": "Block",
+          "center": {
+            "x": -3.68,
+            "y": 0.9625,
+            "z": -3.68
+          },
+          "size": {
+            "x": 0.491,
+            "y": 1.923,
+            "z": 0.491
           }
         }
       ],
@@ -2715,6 +3011,20 @@
             "y": 1.6,
             "z": 0.3
           }
+        },
+        {
+          "id": "Dressing_B1_STOREIN_ShelfCrocks_06",
+          "type": "Block",
+          "center": {
+            "x": -3.819,
+            "y": 0.3827,
+            "z": -0.25
+          },
+          "size": {
+            "x": 0.36,
+            "y": 0.7635,
+            "z": 1.302
+          }
         }
       ],
       "ice": [
@@ -2814,6 +3124,48 @@
             "powers": [
               "Socket_STOREIN_04"
             ]
+          }
+        },
+        {
+          "id": "Dressing_B1_STOREK_IronCauldron_01",
+          "type": "Block",
+          "center": {
+            "x": 2.2,
+            "y": 0.4365,
+            "z": 2.2
+          },
+          "size": {
+            "x": 1.009,
+            "y": 0.871,
+            "z": 1.043
+          }
+        },
+        {
+          "id": "Dressing_B1_STOREK_TubRack_02",
+          "type": "Block",
+          "center": {
+            "x": -0.298,
+            "y": 0.8745,
+            "z": 2.741
+          },
+          "size": {
+            "x": 1.503,
+            "y": 1.747,
+            "z": 0.465
+          }
+        },
+        {
+          "id": "Dressing_B1_STOREK_ShelfCrocks_05",
+          "type": "Block",
+          "center": {
+            "x": -0.62,
+            "y": 0.3827,
+            "z": -2.79
+          },
+          "size": {
+            "x": 1.302,
+            "y": 0.7635,
+            "z": 0.362
           }
         }
       ]
@@ -3054,6 +3406,22 @@
           "kind": "Fixed",
           "powered": false
         }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_B1_BVEST_BootsBench_02",
+          "type": "Block",
+          "center": {
+            "x": -1.8,
+            "y": 0.2405,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.342,
+            "y": 0.479,
+            "z": 1.302
+          }
+        }
       ]
     },
     {
@@ -3076,6 +3444,106 @@
           "offset": 0,
           "kind": "Fixed",
           "powered": false
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Dressing_B1_BHUT_Up_LowGameTable_02",
+          "type": "Block",
+          "center": {
+            "x": 1.85,
+            "y": 0.2015,
+            "z": -2.35
+          },
+          "size": {
+            "x": 0.86,
+            "y": 0.401,
+            "z": 0.58
+          }
+        },
+        {
+          "id": "Dressing_B1_BHUT_TallWoodpile_04",
+          "type": "Block",
+          "center": {
+            "x": -2.73,
+            "y": 0.9223,
+            "z": -0.5
+          },
+          "size": {
+            "x": 0.524,
+            "y": 1.8425,
+            "z": 1.724
+          }
+        },
+        {
+          "id": "Dressing_B1_BHUT_BootsBench_06",
+          "type": "Block",
+          "center": {
+            "x": 2.79,
+            "y": 0.2405,
+            "z": 0.35
+          },
+          "size": {
+            "x": 0.342,
+            "y": 0.479,
+            "z": 1.302
+          }
+        },
+        {
+          "id": "Dressing_B1_BHUT_Guest_IndigoFutonFolded_07",
+          "type": "Block",
+          "center": {
+            "x": -2.2,
+            "y": 0.2667,
+            "z": -2.35
+          },
+          "size": {
+            "x": 0.87,
+            "y": 0.5315,
+            "z": 0.63
+          }
+        },
+        {
+          "id": "Dressing_B1_BHUT_MatRollStand_08",
+          "type": "Block",
+          "center": {
+            "x": -2.62,
+            "y": 0.9625,
+            "z": 2.62
+          },
+          "size": {
+            "x": 0.491,
+            "y": 1.923,
+            "z": 0.491
+          }
+        },
+        {
+          "id": "Dressing_B1_BHUT_MatRollStand_09",
+          "type": "Block",
+          "center": {
+            "x": 2.62,
+            "y": 0.9625,
+            "z": 2.62
+          },
+          "size": {
+            "x": 0.491,
+            "y": 1.923,
+            "z": 0.491
+          }
+        },
+        {
+          "id": "Dressing_B1_BHUT_ShelfCrocks_10",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.3827,
+            "z": -2.79
+          },
+          "size": {
+            "x": 1.302,
+            "y": 0.7635,
+            "z": 0.362
+          }
         }
       ]
     }

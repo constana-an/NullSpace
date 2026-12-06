@@ -1,0 +1,61 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_BHUT",
+  "hash": "1321b01be0ed510e552fe14d3618bf97c6a2be3fb9436c5d3c17f0c7a77d1080",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 24.6,
+  "triangles": 16962,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "bath_entry",
+  "dressingAssets": {
+    "B1_Kamidana_01": {
+      "source": "props/B1_Kamidana.blend",
+      "triangles": 940
+    },
+    "Up_LowGameTable_02": {
+      "source": "props/Up_LowGameTable.blend",
+      "triangles": 588
+    },
+    "Shelf_KyusuTeaTray_03": {
+      "source": "props/Shelf_KyusuTeaTray.blend",
+      "triangles": 2160
+    },
+    "B1_TallWoodpile_04": {
+      "source": "props/B1_TallWoodpile.blend",
+      "triangles": 2964
+    },
+    "B1_SnowGearRail_05": {
+      "source": "props/B1_SnowGearRail.blend",
+      "triangles": 1048
+    },
+    "B1_BootsBench_06": {
+      "source": "props/B1_BootsBench.blend",
+      "triangles": 640
+    },
+    "Guest_IndigoFutonFolded_07": {
+      "source": "props/Guest_IndigoFutonFolded.blend",
+      "triangles": 1500
+    },
+    "B1_MatRollStand_08": {
+      "source": "props/B1_MatRollStand.blend",
+      "triangles": 564
+    },
+    "B1_MatRollStand_09": {
+      "source": "props/B1_MatRollStand.blend",
+      "triangles": 564
+    },
+    "B1_ShelfCrocks_10": {
+      "source": "props/B1_ShelfCrocks.blend",
+      "triangles": 1092
+    },
+    "B1_RopeHooks_11": {
+      "source": "props/B1_RopeHooks.blend",
+      "triangles": 1064
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 17.4,
+  "totalSeconds": 25.7
+}

@@ -56,6 +56,7 @@ def main():
     t0 = time.time()
     level = json.load(open(level_json))
     out = os.path.abspath(opt("--out", os.path.join(ROOT, "Assets/_Project/Art/CompiledSnowInn", level["levelId"], "Exterior")))
+    level = dict(ihash.level_inputs(level, "Exterior"), levelId=level["levelId"])
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     rng = G.rng(6)

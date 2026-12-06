@@ -127,7 +127,9 @@ namespace NullSpace.EditorTools
             }
             int hidden = 0;
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
-                if (r.gameObject != go && Replaced(r)) { r.enabled = false; hidden++; }
+                if (r.gameObject != go && (Replaced(r) ||
+                    r.transform.parent == geometry && r.name.StartsWith("Fixture_Dressing_", StringComparison.Ordinal)))
+                { r.enabled = false; hidden++; } // Dressing Blocks are physics-only proxies for the baked props.
             foreach (string id in asset.Manifest.furniture ?? Array.Empty<string>())
             {
                 Transform block = geometry.Find($"Fixture_{id}");
@@ -1112,17 +1114,22 @@ namespace NullSpace.EditorTools
 
         static byte[] Lf(string path) => Encoding.UTF8.GetBytes(File.ReadAllText(path).Replace("\r\n", "\n"));
 
-        /// <summary>= ihash.py input_hash: sha256(level JSON (LF) \n roomId \n style \n script version).</summary>
+        /// <summary>Matches ihash.py: canonical level projection, script version and room dressing sources.</summary>
         public static string HashOf(string levelJsonPath, string roomId)
         {
             bool exterior = roomId == SnowInnLevelStyle.ExteriorId;
             string[] scripts = exterior ? SnowInnLevelStyle.ExteriorScripts : SnowInnLevelStyle.RoomScripts;
             using var sha = SHA256.Create();
-            var data = new List<byte>(Lf(levelJsonPath));
+            JObject level;
+            using (var file = File.OpenText(levelJsonPath))
+            using (var reader = new JsonTextReader(file) { FloatParseHandling = FloatParseHandling.Decimal,
+                                                         DateParseHandling = DateParseHandling.None })
+                level = JObject.Load(reader);
+            var data = new List<byte>(Encoding.UTF8.GetBytes(CanonicalDressing(LevelInputs(level, roomId))));
             data.AddRange(Encoding.UTF8.GetBytes($"\n{roomId}\n{SnowInnLevelStyle.StyleVersion}\n{ScriptVersion(scripts)}"));
             if (!exterior)
             {
-                string levelId = (string)JObject.Parse(Encoding.UTF8.GetString(Lf(levelJsonPath)))["levelId"];
+                string levelId = (string)level["levelId"];
                 JToken room = null;
                 if (File.Exists(SnowInnLevelStyle.DressingInput))
                 {
@@ -1147,6 +1154,69 @@ namespace NullSpace.EditorTools
                 }
             }
             return Hex(sha.ComputeHash(data.ToArray()));
+        }
+
+        // Keep in sync with ihash.py; list order is significant to geometry and its seeded dressing.
+        static JObject LevelInputs(JObject level, string roomId)
+        {
+            static JObject Pick(JToken obj, string keys)
+            {
+                var output = new JObject();
+                foreach (string key in keys.Split(' '))
+                    if (obj?[key] is JToken value) output.Add(key, value.DeepClone());
+                return output;
+            }
+            static IEnumerable<JObject> Objects(JToken obj, string key) =>
+                (obj?[key] as JArray)?.OfType<JObject>() ?? Enumerable.Empty<JObject>();
+            static JArray Items(JToken obj, string key, string fields) =>
+                new JArray(Objects(obj, key).Select(x => Pick(x, fields)));
+            static JArray Blocks(JToken obj, bool exterior)
+            {
+                string[] prefixes = { "Yard_Wall", "Yard_Fence", "Lantern", "Pine", "Rock", "Onsen" };
+                return new JArray(Objects(obj, "fixtures").Where(x =>
+                {
+                    string id = (string)x["id"];
+                    return ((string)x["type"] ?? "Block") == "Block" && (exterior
+                        ? prefixes.Any(p => id.StartsWith(p, StringComparison.Ordinal))
+                        : !id.StartsWith("Dressing_", StringComparison.Ordinal));
+                }).Select(x => Pick(x, "id center size")));
+            }
+
+            var rooms = Objects(level, "rooms");
+            if (roomId != SnowInnLevelStyle.ExteriorId)
+            {
+                var r = rooms.First(x => (string)x["roomId"] == roomId);
+                var output = Pick(r, "roomId type size position wallThickness");
+                output["rotation"] = Pick(r["rotation"] as JObject, "allowedAxes");
+                output["doors"] = Items(r, "doors", "wall width height frameThickness elevation up offset offsetZ socketId");
+                output["windows"] = Items(r, "windows", "wall width height frameThickness elevation offset");
+                output["shoji"] = Items(r, "shoji", "wall offset width elevation height");
+                output["pools"] = Items(r, "pools", "id center");
+                output["footprints"] = Items(r, "footprints", "id lantern");
+                output["iceFloors"] = Items(r, "iceFloors", "face center size");
+                output["fixtures"] = Blocks(r, false);
+                return output;
+            }
+
+            var selected = new JArray();
+            foreach (var r in rooms)
+            {
+                var entry = Pick(r, "type position size wallThickness");
+                if (string.Equals((string)r["type"], "Exterior", StringComparison.OrdinalIgnoreCase))
+                {
+                    entry["roomId"] = r["roomId"].DeepClone();
+                    entry["fixtures"] = Blocks(r, true);
+                    entry["standingDoors"] = Items(r, "standingDoors", "center facing");
+                }
+                else
+                {
+                    decimal y = (decimal?)r["position"]?["y"] ?? 0;
+                    if (y > -0.5m && y < 4m)
+                        entry["windows"] = Items(r, "windows", "wall offset elevation height width");
+                }
+                selected.Add(entry);
+            }
+            return new JObject { ["rooms"] = selected, ["playerSpawn"] = Pick(level["playerSpawn"], "position") };
         }
 
         static string CanonicalDressing(JToken selected)

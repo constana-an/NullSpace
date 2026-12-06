@@ -1,0 +1,300 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "status": "proposal_only_not_installed",
+  "coordinates": "Unity room-local, floor top centre, x East, z North, metres",
+  "notes": "C6-B1 陈设的碰撞提案（Dressing_B1_*），按实际包围盒；只覆盖玩家走得到的落地件。lead 合并时加进 gen_c6_snowinn.py 的 DRESSING_BLOCKS。",
+  "rooms": {
+    "Room_STOREF": [
+      {
+        "id": "Dressing_B1_STOREF_TallWoodpile_01",
+        "type": "Block",
+        "center": {
+          "x": 2.73,
+          "y": 0.922,
+          "z": 0.45
+        },
+        "size": {
+          "x": 0.524,
+          "y": 1.843,
+          "z": 1.724
+        }
+      },
+      {
+        "id": "Dressing_B1_STOREF_BootsBench_03",
+        "type": "Block",
+        "center": {
+          "x": 2.18,
+          "y": 0.24,
+          "z": -2.79
+        },
+        "size": {
+          "x": 1.302,
+          "y": 0.48,
+          "z": 0.342
+        }
+      },
+      {
+        "id": "Dressing_B1_STOREF_MatRollStand_04",
+        "type": "Block",
+        "center": {
+          "x": 2.62,
+          "y": 0.962,
+          "z": 2.62
+        },
+        "size": {
+          "x": 0.491,
+          "y": 1.924,
+          "z": 0.491
+        }
+      },
+      {
+        "id": "Dressing_B1_STOREF_ShelfCrocks_05",
+        "type": "Block",
+        "center": {
+          "x": 1.2,
+          "y": 0.382,
+          "z": 2.79
+        },
+        "size": {
+          "x": 1.302,
+          "y": 0.765,
+          "z": 0.362
+        }
+      }
+    ],
+    "Room_STORE": [
+      {
+        "id": "Dressing_B1_STORE_TubRack_02",
+        "type": "Block",
+        "center": {
+          "x": 3.148,
+          "y": 0.874,
+          "z": -3.741
+        },
+        "size": {
+          "x": 1.503,
+          "y": 1.748,
+          "z": 0.465
+        }
+      },
+      {
+        "id": "Dressing_B1_STORE_SakeBarrels_03",
+        "type": "Block",
+        "center": {
+          "x": 3.62,
+          "y": 0.451,
+          "z": -2.25
+        },
+        "size": {
+          "x": 0.661,
+          "y": 0.901,
+          "z": 1.364
+        }
+      },
+      {
+        "id": "Dressing_B1_STORE_TawaraStack_04",
+        "type": "Block",
+        "center": {
+          "x": 1.199,
+          "y": 0.364,
+          "z": -3.77
+        },
+        "size": {
+          "x": 1.581,
+          "y": 0.735,
+          "z": 0.407
+        }
+      },
+      {
+        "id": "Dressing_B1_STORE_MatRollStand_05",
+        "type": "Block",
+        "center": {
+          "x": -3.68,
+          "y": 0.962,
+          "z": -3.68
+        },
+        "size": {
+          "x": 0.491,
+          "y": 1.924,
+          "z": 0.491
+        }
+      }
+    ],
+    "Room_STOREIN": [
+      {
+        "id": "Dressing_B1_STOREIN_ShelfCrocks_06",
+        "type": "Block",
+        "center": {
+          "x": -3.82,
+          "y": 0.382,
+          "z": -0.25
+        },
+        "size": {
+          "x": 0.362,
+          "y": 0.765,
+          "z": 1.302
+        }
+      }
+    ],
+    "Room_STOREK": [
+      {
+        "id": "Dressing_B1_STOREK_IronCauldron_01",
+        "type": "Block",
+        "center": {
+          "x": 2.2,
+          "y": 0.436,
+          "z": 2.2
+        },
+        "size": {
+          "x": 1.009,
+          "y": 0.872,
+          "z": 1.043
+        }
+      },
+      {
+        "id": "Dressing_B1_STOREK_TubRack_02",
+        "type": "Block",
+        "center": {
+          "x": -0.298,
+          "y": 0.874,
+          "z": 2.741
+        },
+        "size": {
+          "x": 1.503,
+          "y": 1.748,
+          "z": 0.465
+        }
+      },
+      {
+        "id": "Dressing_B1_STOREK_ShelfCrocks_05",
+        "type": "Block",
+        "center": {
+          "x": -0.62,
+          "y": 0.382,
+          "z": -2.79
+        },
+        "size": {
+          "x": 1.302,
+          "y": 0.765,
+          "z": 0.362
+        }
+      }
+    ],
+    "Room_BVEST": [
+      {
+        "id": "Dressing_B1_BVEST_BootsBench_02",
+        "type": "Block",
+        "center": {
+          "x": -1.8,
+          "y": 0.24,
+          "z": 0.0
+        },
+        "size": {
+          "x": 0.342,
+          "y": 0.48,
+          "z": 1.302
+        }
+      }
+    ],
+    "Room_BHUT": [
+      {
+        "id": "Dressing_B1_BHUT_Up_LowGameTable_02",
+        "type": "Block",
+        "center": {
+          "x": 1.85,
+          "y": 0.201,
+          "z": -2.35
+        },
+        "size": {
+          "x": 0.86,
+          "y": 0.402,
+          "z": 0.58
+        }
+      },
+      {
+        "id": "Dressing_B1_BHUT_TallWoodpile_04",
+        "type": "Block",
+        "center": {
+          "x": -2.73,
+          "y": 0.922,
+          "z": -0.5
+        },
+        "size": {
+          "x": 0.524,
+          "y": 1.843,
+          "z": 1.724
+        }
+      },
+      {
+        "id": "Dressing_B1_BHUT_BootsBench_06",
+        "type": "Block",
+        "center": {
+          "x": 2.79,
+          "y": 0.24,
+          "z": 0.35
+        },
+        "size": {
+          "x": 0.342,
+          "y": 0.48,
+          "z": 1.302
+        }
+      },
+      {
+        "id": "Dressing_B1_BHUT_Guest_IndigoFutonFolded_07",
+        "type": "Block",
+        "center": {
+          "x": -2.2,
+          "y": 0.266,
+          "z": -2.35
+        },
+        "size": {
+          "x": 0.87,
+          "y": 0.533,
+          "z": 0.63
+        }
+      },
+      {
+        "id": "Dressing_B1_BHUT_MatRollStand_08",
+        "type": "Block",
+        "center": {
+          "x": -2.62,
+          "y": 0.962,
+          "z": 2.62
+        },
+        "size": {
+          "x": 0.491,
+          "y": 1.924,
+          "z": 0.491
+        }
+      },
+      {
+        "id": "Dressing_B1_BHUT_MatRollStand_09",
+        "type": "Block",
+        "center": {
+          "x": 2.62,
+          "y": 0.962,
+          "z": 2.62
+        },
+        "size": {
+          "x": 0.491,
+          "y": 1.924,
+          "z": 0.491
+        }
+      },
+      {
+        "id": "Dressing_B1_BHUT_ShelfCrocks_10",
+        "type": "Block",
+        "center": {
+          "x": 0.0,
+          "y": 0.382,
+          "z": -2.79
+        },
+        "size": {
+          "x": 1.302,
+          "y": 0.765,
+          "z": 0.362
+        }
+      }
+    ]
+  }
+}

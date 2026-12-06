@@ -1,6 +1,6 @@
 """Input hash of a compiled SnowInn_v1 room / exterior (pure Python; = SnowInnCompiledRoom.HashOf in Unity).
 
-hash = sha256(level JSON (CRLF -> LF) + "\\n" + roomId + "\\n" + STYLE_VERSION + "\\n" + script version), script version
+hash = sha256(canonical projected level inputs + "\\n" + roomId + "\\n" + STYLE_VERSION + "\\n" + script version), script version
 = sha256 over the scripts (file name + "\\n" + text (LF) + "\\n"). The exterior uses roomId "Exterior".
 
 CLI:  python3 Tools/Blender/ch6/inn/ihash.py <level.json> <roomId>
@@ -72,13 +72,53 @@ def prop_hashes(dressing):
         yield rel, digest.hexdigest()
 
 
+# Keep this projection in sync with SnowInnCompiledRoom.LevelInputs.
+# The compilers consume these same projected records, not gameplay metadata.
+def level_inputs(level, room_id):
+    def pick(obj, keys):
+        return {k: obj[k] for k in keys.split() if k in obj}
+
+    def items(obj, name, keys):
+        return [pick(x, keys) for x in obj.get(name, [])]
+
+    def blocks(obj, exterior=False):
+        prefixes = ("Yard_Wall", "Yard_Fence", "Lantern", "Pine", "Rock", "Onsen")
+        return [pick(x, "id center size") for x in obj.get("fixtures", [])
+                if x.get("type", "Block") == "Block"
+                and (x["id"].startswith(prefixes) if exterior else not x["id"].startswith("Dressing_"))]
+
+    if room_id != "Exterior":
+        r = next(r for r in level["rooms"] if r["roomId"] == room_id)
+        return dict(pick(r, "roomId type size position wallThickness"),
+                    rotation=pick(r.get("rotation") or {}, "allowedAxes"),
+                    doors=items(r, "doors", "wall width height frameThickness elevation up offset offsetZ socketId"),
+                    windows=items(r, "windows", "wall width height frameThickness elevation offset"),
+                    shoji=items(r, "shoji", "wall offset width elevation height"),
+                    pools=items(r, "pools", "id center"),
+                    footprints=items(r, "footprints", "id lantern"),
+                    iceFloors=items(r, "iceFloors", "face center size"),
+                    fixtures=blocks(r))
+    rooms = []
+    for r in level["rooms"]:
+        entry = pick(r, "type position size wallThickness")
+        if r.get("type", "").lower() == "exterior":
+            entry["roomId"] = r["roomId"]  # 写入编译器摘要
+            entry["fixtures"] = blocks(r, exterior=True)
+            entry["standingDoors"] = items(r, "standingDoors", "center facing")
+        elif -0.5 < (r.get("position") or {}).get("y", 0) < 4:
+            entry["windows"] = items(r, "windows", "wall offset elevation height width")
+        rooms.append(entry)
+    return {"rooms": rooms, "playerSpawn": pick(level["playerSpawn"], "position")}
+
+
 def input_hash(level_json, room_id):
     scripts = EXTERIOR_SCRIPTS if room_id == "Exterior" else ROOM_SCRIPTS
     h = hashlib.sha256()
-    h.update(lf(level_json) + b"\n" + room_id.encode() + b"\n" + STYLE_VERSION.encode() + b"\n" +
+    level = json.loads(lf(level_json), parse_float=Decimal)
+    h.update(canonical_json(level_inputs(level, room_id)).encode("ascii") + b"\n" + room_id.encode() + b"\n" + STYLE_VERSION.encode() + b"\n" +
              script_version(scripts).encode())
     if room_id != "Exterior":
-        level_id = json.loads(lf(level_json))["levelId"]
+        level_id = level["levelId"]
         dressing = dressing_for_room(level_id, room_id)
         h.update(b"\n" + canonical_json(dressing).encode("ascii"))
         for prop, digest in prop_hashes(dressing):

@@ -1,7 +1,7 @@
 {
   "levelId": "Sandbox_SnowInn_Shoji_01",
   "roomId": "Room_C",
-  "hash": "a0a9d94758657383467dd8b4ae8865f36989a779d695d73c194bde5618738ccf",
+  "hash": "6841aba96e2bb5b8dc3d2f24dbc2c2c505069fb49314c11f05c647fe42b2b6e3",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 33.1,
@@ -11,6 +11,6 @@
   "dressingKind": "",
   "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 65.6,
-  "totalSeconds": 104.6
+  "bakeSeconds": 32.0,
+  "totalSeconds": 55.0
 }

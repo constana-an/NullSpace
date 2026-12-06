@@ -1,17 +1,13 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_HALL",
-  "hash": "a491a9b54055b1ac628c05242b13054257c521bcfb1d6c187a5ac48cbc4b5b5e",
+  "hash": "bfc87c02ac3e631bb9526de6b5872186e0ac454b61d891425cd6581e0faa5beb",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 24.1,
-  "triangles": 10536,
+  "texelsPerMetre": 21.3,
+  "triangles": 21966,
   "rotatable": false,
-  "furniture": [
-    "Dressing_Genkan_SugiShoeBench",
-    "Dressing_Hall_AccountDesk",
-    "Dressing_Service_NarrowCedarTeaConsole"
-  ],
+  "furniture": [],
   "dressingKind": "reception",
   "dressingAssets": {
     "Genkan_SugiShoeBench": {
@@ -41,9 +37,33 @@
     "Shelf_KyusuTeaTray": {
       "source": "props/Shelf_KyusuTeaTray.blend",
       "triangles": 2160
+    },
+    "Pass2_ReceptionStock_01": {
+      "source": "props/Pass2_ReceptionStock.blend",
+      "triangles": 1012
+    },
+    "Pass2_CounterAbacus_02": {
+      "source": "props/Pass2_CounterAbacus.blend",
+      "triangles": 1356
+    },
+    "Pass2_RidgeHanging_03": {
+      "source": "props/Pass2_RidgeHanging.blend",
+      "triangles": 1716
+    },
+    "Pass2_WinterHanging_04": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
+    },
+    "Pass2_WinterHanging_05": {
+      "source": "props/Pass2_WinterHanging.blend",
+      "triangles": 1716
+    },
+    "Pass2_ClothRail_06": {
+      "source": "props/Pass2_ClothRail.blend",
+      "triangles": 484
     }
   },
   "samples": 256,
   "bakeSeconds": 29.1,
-  "totalSeconds": 70.3
+  "totalSeconds": 38.0
 }

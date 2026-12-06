@@ -1,16 +1,13 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_GUESTC",
-  "hash": "fbb6ade291af52b9287328936d3ee49ef4e020e1800086d7503fb6cde664e046",
+  "hash": "8a3e09f49e3d8191f07ff3dc110250acceeb76bb8d9ecafb245c809bee1f1537",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 24.1,
-  "triangles": 9758,
+  "texelsPerMetre": 23.8,
+  "triangles": 11120,
   "rotatable": false,
-  "furniture": [
-    "Dressing_SouthwestLuggage",
-    "Dressing_NorthwestCabinet"
-  ],
+  "furniture": [],
   "dressingKind": "guest_corridor",
   "dressingAssets": {
     "SouthwestLuggage": {
@@ -41,16 +38,20 @@
       "source": "props/Guest_CabinetZabuton.blend",
       "triangles": 332
     },
-    "Guest_NorthWainscotWest": {
-      "source": "props/Guest_NorthWainscot.blend",
-      "triangles": 908
+    "Pass2_GuestWainscot_01": {
+      "source": "props/Pass2_GuestWainscot.blend",
+      "triangles": 1012
     },
-    "Guest_NorthWainscotEast": {
-      "source": "props/Guest_NorthWainscot.blend",
-      "triangles": 908
+    "Pass2_RidgeHanging_02": {
+      "source": "props/Pass2_RidgeHanging.blend",
+      "triangles": 1716
+    },
+    "Pass2_GuestLedge_03": {
+      "source": "props/Pass2_GuestLedge.blend",
+      "triangles": 440
     }
   },
   "samples": 256,
-  "bakeSeconds": 26.6,
-  "totalSeconds": 55.7
+  "bakeSeconds": 25.9,
+  "totalSeconds": 34.7
 }

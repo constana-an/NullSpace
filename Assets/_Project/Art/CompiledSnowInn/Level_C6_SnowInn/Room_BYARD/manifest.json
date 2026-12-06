@@ -1,0 +1,18 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_BYARD",
+  "hash": "2894a179ea4f1b0ed12259fbeb9e55564f8f3a1a6547fe3a5270e83959e73ee7",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 2048,
+  "texelsPerMetre": 36.0,
+  "triangles": 4350,
+  "rotatable": false,
+  "furniture": [
+    "Veranda_BYARD"
+  ],
+  "dressingKind": "",
+  "dressingAssets": {},
+  "samples": 256,
+  "bakeSeconds": 76.6,
+  "totalSeconds": 85.5
+}
