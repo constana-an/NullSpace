@@ -103,6 +103,11 @@ namespace NullSpace.Puzzles
         /// re-route it out of the loop with CONNECT, so it counts as a usable box — its room is volatile.
         /// </summary>
         public readonly HashSet<string> LoopBoxRooms = new HashSet<string>();
+        /// <summary>
+        /// Issue #73: boxes at rest in an authored box trap (<c>boxTraps</c>), as "Box_1 in TRAP_ID". Any entry = stuck:
+        /// the level's data says the box can never be pushed out, so nothing the player does finishes the level.
+        /// </summary>
+        public readonly List<string> LostBoxes = new List<string>();
 
         public StuckRoom AddRoom(string id, bool rotatable = false)
         {
@@ -166,7 +171,9 @@ namespace NullSpace.Puzzles
     /// Chapter 6 (Issue #74): a box circling an ice loop counts as a usable box — its room is volatile
     /// (<see cref="StuckWorld.LoopBoxRooms"/>), so the loop itself never makes the player "stuck".
     ///
-    /// Out of scope: "a box is lost forever" dead states (chapter 2). Only the player's own position is judged.
+    /// Lost boxes: only the authored ones (Issue #73, <see cref="StuckWorld.LostBoxes"/>): a box at rest in a level's
+    /// <c>boxTraps</c> box is stuck wherever the player is (rooms that cannot be judged included: the trap is a proved
+    /// fact, not an estimate). Other "a box is lost forever" dead states (chapter 2) are out of scope.
     /// </summary>
     public static class StuckSolver
     {
@@ -174,6 +181,13 @@ namespace NullSpace.Puzzles
         {
             var verdict = new StuckVerdict();
             if (world.Unjudgeable != null) return NotStuck(verdict, world.Unjudgeable);
+            if (world.LostBoxes.Count > 0)
+            {
+                verdict.Stuck = true;
+                verdict.Reason = "box lost: " + string.Join(", ", world.LostBoxes);
+                if (world.PlayerRoom != null) verdict.Reachable.Add(world.PlayerRoom);
+                return verdict;
+            }
             if (string.IsNullOrEmpty(world.GoalRoom) && string.IsNullOrEmpty(world.NightGoalRoom))
                 return NotStuck(verdict, "level has no goal");
             if (world.PlayerRoom == null || !world.Rooms.ContainsKey(world.PlayerRoom)) return NotStuck(verdict, "player outside every room");

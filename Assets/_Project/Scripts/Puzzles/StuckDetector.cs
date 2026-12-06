@@ -67,6 +67,10 @@ namespace NullSpace.Puzzles
         string m_LevelId;
         readonly Dictionary<string, float> m_Stand = new Dictionary<string, float>();
         readonly HashSet<string> m_Unjudgeable = new HashSet<string>();
+        /// <summary>Issue #73: the level's box traps, and room positions to make box centres room-local.</summary>
+        readonly List<BoxTrapLayout> m_BoxTraps = new List<BoxTrapLayout>();
+        readonly Dictionary<string, Vector3> m_RoomOrigins = new Dictionary<string, Vector3>();
+        int m_LastTrapped;
         /// <summary>Ch5 §2.3: rooms where an anamorph bridge figure lies (see <see cref="StuckRoom.HasFigureBridge"/>).</summary>
         readonly HashSet<string> m_FigureBridgeRooms = new HashSet<string>();
         readonly Dictionary<string, int> m_Openings = new Dictionary<string, int>();
@@ -124,6 +128,11 @@ namespace NullSpace.Puzzles
                 if (room.IsExterior || !room.ceiling || sideways) m_Unjudgeable.Add(room.roomId);
                 m_Openings[room.roomId] = (room.windows?.Count ?? 0) + (room.apertures?.Count ?? 0);
                 m_Stand[room.roomId] = StandHeight(room, sideways);
+            }
+            if (layout.HasBoxTraps)
+            {
+                m_BoxTraps.AddRange(layout.boxTraps);
+                foreach (RoomLayout room in layout.rooms) m_RoomOrigins[room.roomId] = room.position;
             }
             foreach ((RoomLayout _, DoorLayout door) in LightOnlyHatch.Find(layout))
                 m_LightOnlySockets.Add(door.socketId);
@@ -318,6 +327,12 @@ namespace NullSpace.Puzzles
                 m_LastRoom = room;
                 MarkDirty();
             }
+            // Issue #73: a box coming to rest in (or leaving) a box trap is an event, even without a door crossing.
+            if (m_BoxTraps.Count > 0)
+            {
+                int trapped = LostBoxes().Count;
+                if (trapped != m_LastTrapped) { m_LastTrapped = trapped; MarkDirty(); }
+            }
             if (Busy) return;
             if (m_Dirty && Time.time >= m_DueTime) Evaluate();
             if (IsStuck && !PromptVisible && Time.time - m_StuckSince >= PromptDelaySeconds)
@@ -469,7 +484,30 @@ namespace NullSpace.Puzzles
                 // Issue #74: a box circling an ice loop can be re-routed out of it (CONNECT on a loop door).
                 if (body.OnLoop && room != null) world.LoopBoxRooms.Add(room.RoomId);
             }
+            world.LostBoxes.AddRange(LostBoxes());
             return world;
+        }
+
+        /// <summary>
+        /// Issue #73: boxes at rest (not sliding, grounded, not being pushed onward) whose centre is inside one of the
+        /// level's box traps. Box traps are in fixed rooms (validated), so room-local = world − room position.
+        /// </summary>
+        List<string> LostBoxes()
+        {
+            var lost = new List<string>();
+            if (m_BoxTraps.Count == 0) return lost;
+            foreach (MovableBody body in MovableBody.All)
+            {
+                if (body == null || body.IsSliding || !body.IsGrounded) continue;
+                foreach (BoxTrapLayout trap in m_BoxTraps)
+                    if (m_RoomOrigins.TryGetValue(trap.roomId, out Vector3 origin)
+                        && trap.Contains(body.transform.position - origin))
+                    {
+                        lost.Add($"{body.Id} in {trap.id}");
+                        break;
+                    }
+            }
+            return lost;
         }
 
         /// <summary>

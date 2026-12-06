@@ -445,6 +445,12 @@ def level():
         'zones': zones(),
         'acts': act_tables(),
         'sideQuests': side_quests(),
+        # Issue #73 (user, 2026-12-06): wrong route E2 parks Box_1 against TF_YARD's front (x ~0.53) with its west edge
+        # inside the door frame, held between the posts at z 0.9 / 3.1; no push frees it (LevelC6YardE2PlayTests).
+        # A box at rest in this box is lost -> the stuck hint ("reset this area"). Main line: the box only slides
+        # through here (back face -> LANE), never rests.
+        'boxTraps': [{'id': 'E2_TF_YARD_FRONT', 'roomId': 'Room_YARD',
+                      'center': V(0.6, 0, a1.YARD_ZC), 'size': V(0.6, 1.2, 2.0)}],
         'goal': {'roomId': 'Room_DESCENT', 'center': V(0, 0, -7.5), 'size': V(4, 2, 3), 'outro': 'walk'},
     }
 

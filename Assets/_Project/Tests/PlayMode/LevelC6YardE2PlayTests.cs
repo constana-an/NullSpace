@@ -1,4 +1,5 @@
 using System.Collections;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
 using NUnit.Framework;
@@ -53,8 +54,9 @@ namespace NullSpace.Tests.PlayMode
     }
 
     /// <summary>
-    /// Issue #73 (user, 2026-12-06): wrong route E2 cannot be pushed back, the way out is the zone reset. The reset
-    /// must put the box back on its start in the hall with HALL_02 unlinked from YARD_E, so the main line runs again.
+    /// Issue #73 (user, 2026-12-06): wrong route E2 cannot be pushed back, the way out is the zone reset. The level's box
+    /// trap makes the stuck hint say so; the reset must put the box back on its start in the hall with HALL_02 unlinked
+    /// from YARD_E, so the main line runs again, and clear the hint.
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class LevelC6YardE2PlayTests : LevelRobotFixture
@@ -76,7 +78,8 @@ namespace NullSpace.Tests.PlayMode
 
         [UnityTest, Timeout(300000)]
         [Exhaustive] // 14 s (2026-12-06); wrong route (CLAUDE.md 测试分级: wrong routes go to the slow tier)
-        public IEnumerator WrongRouteE2_BoxParkedAtTheStandingDoor_ZoneResetRestoresIt()
+        [AllowStuck("E2 is a box trap (boxTraps E2_TF_YARD_FRONT): the stuck hint is the expected outcome")]
+        public IEnumerator WrongRouteE2_BoxTrapped_StuckHint_ZoneResetRestoresIt()
         {
             yield return LoadAndSettle();
             MovableBody box = null;
@@ -94,7 +97,15 @@ namespace NullSpace.Tests.PlayMode
             Object.Destroy(m_Robot.gameObject);
             m_Robot = null;
             Motor.GetComponent<PlayerInputController>().enabled = true;
-            yield return WaitSeconds(0.3f);
+            // Issue #73: the box at rest in the trap is a lost box -> stuck hint ("reset this area") within the
+            // settle + prompt delay, naming the trap, wherever the player stands (the yard cannot be judged otherwise).
+            yield return WaitUntil(() => Hud.StuckPromptVisible, StuckDetector.SettleSeconds + StuckDetector.PromptDelaySeconds + 2f);
+            StuckDetector detector = StuckDetector.Active;
+            Assert.IsTrue(Hud.StuckPromptVisible, $"stuck hint after E2 (stuck={detector.IsStuck}, verdict: {detector.LastVerdict?.Reason})");
+            StringAssert.Contains("box lost: Box_1 in E2_TF_YARD_FRONT", detector.LastVerdict.Reason);
+            string key = Motor.GetComponent<PlayerInputController>().BindingLabel("ResetPuzzle");
+            Assert.AreEqual(UiText.Get("hud.stuckZone", key), Hud.StuckPromptText, "zoned level: reset this area");
+            Assert.AreEqual(1, detector.PromptCount);
 
             int zoneResets = Puzzle.ZoneResetCount;
             yield return HoldReset();
@@ -106,6 +117,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(Vector3.Distance(start, box.transform.position), 0.05f, $"box back on its start ({box.transform.position} vs {start})");
             Assert.IsFalse(box.IsSliding);
             Assert.IsNull(G.PartnerOf("Socket_HALL_02"), "the wrong link HALL_02 -> YARD_E is undone (HALL_02 starts unlinked)");
+            Assert.IsFalse(Hud.StuckPromptVisible, "hint cleared by the zone reset");
+            yield return WaitSeconds(StuckDetector.SettleSeconds + 0.5f);
+            Assert.IsFalse(detector.IsStuck, $"not stuck after the reset ({detector.LastVerdict?.Reason})");
         }
     }
 }

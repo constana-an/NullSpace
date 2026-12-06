@@ -25,7 +25,8 @@ namespace NullSpace.Rooms
             "\"lamps\"", "\"lampSockets\"", "\"shoji\"", "\"platforms\"",
             "\"snowSources\"", "\"snowBuckets\"",
             "\"pools\"", "\"poolValves\"", "\"poolInlets\"",
-            "\"acts\"", "\"sideQuests\"" }; // Ch6 phase 2 §1 / §3
+            "\"acts\"", "\"sideQuests\"", // Ch6 phase 2 §1 / §3
+            "\"boxTraps\"" }; // Issue #73
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -53,6 +54,7 @@ namespace NullSpace.Rooms
         static readonly string[] IceFloorKeys = { "id", "face", "center", "size" };
         static readonly string[] StandingDoorKeys = { "id", "center", "facing", "front", "back" };
         // Ch6 P2 §6.3 footprints in the snow
+        static readonly string[] BoxTrapKeys = { "id", "roomId", "center", "size" }; // Issue #73
         static readonly string[] FootprintKeys = { "id", "lantern", "plate", "snow" };
         static readonly string[] FootprintSnowKeys = { "center", "size" };
         // Ch6 P2 §7.3 warm-lit shoji
@@ -217,6 +219,11 @@ namespace NullSpace.Rooms
                         Vec(b, "center", $"{where} {box}");
                         Vec(b, "size", $"{where} {box}");
                     }
+            });
+            Each(root, "boxTraps", level, "box trap", BoxTrapKeys, (o, where) =>
+            {
+                Vec(o, "center", where);
+                Vec(o, "size", where);
             });
             if (root.Get("nightGoal") is Obj nightGoal)
             {

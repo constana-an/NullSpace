@@ -5199,6 +5199,22 @@
       }
     }
   ],
+  "boxTraps": [
+    {
+      "id": "E2_TF_YARD_FRONT",
+      "roomId": "Room_YARD",
+      "center": {
+        "x": 0.6,
+        "y": 0,
+        "z": 2.0
+      },
+      "size": {
+        "x": 0.6,
+        "y": 1.2,
+        "z": 2.0
+      }
+    }
+  ],
   "goal": {
     "roomId": "Room_DESCENT",
     "center": {
