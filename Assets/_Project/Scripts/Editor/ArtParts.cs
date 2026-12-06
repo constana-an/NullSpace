@@ -105,6 +105,14 @@ namespace NullSpace.EditorTools
             public bool beforeBake;
             /// <summary>Opt-in baked direct sun on this entry's surface, not a deferred projected decal.</summary>
             public bool receivesBakedSun;
+            /// <summary>Optional aperture bake altitude, in degrees. The room keeps the level sun's azimuth.</summary>
+            public float bakedSunElevation;
+            /// <summary>Optional transmittance scale for the static aperture sun; 0 keeps the level setting.</summary>
+            public float bakedSunScale;
+            /// <summary>Optional baked occlusion strength on non-solar surfaces in this aperture room.</summary>
+            public float bakedRoomShade;
+            /// <summary>Optional slot drawn as low-reflection Art_v2 glazing.</summary>
+            public string clearGlassSlot;
             /// <summary>Remap FBX slots to a smaller shared Art_v2 palette, without editing the shared source model.</summary>
             public List<SlotRemap> slotRemap = new List<SlotRemap>();
 
@@ -140,7 +148,13 @@ namespace NullSpace.EditorTools
 
         [Serializable] public sealed class Rename { public string from; public string to; }
 
-        [Serializable] public sealed class ColorOverride { public string slot; public string hex; public bool unlit; }
+        [Serializable] public sealed class ColorOverride
+        {
+            public string slot, hex;
+            public bool unlit;
+            /// <summary>Art_v2 only: optional nonzero shadow-band mix without changing direct sunlight.</summary>
+            public float shade;
+        }
 
         public static Manifest Load()
         {
@@ -151,6 +165,9 @@ namespace NullSpace.EditorTools
                     throw new InvalidDataException($"[ArtParts] {ManifestPath}: entry '{e.name ?? e.model}' needs levelId, roomId and model");
                 else if (e.receivesBakedSun && (!e.beforeBake || !string.IsNullOrEmpty(e.objectId)))
                     throw new InvalidDataException($"[ArtParts] {ManifestPath}: solar receiver '{e.model}' must be a static pre-bake part.");
+                else if ((e.bakedSunElevation != 0 || e.bakedSunScale != 0) &&
+                         (!e.receivesBakedSun || e.bakedSunElevation < 0 || e.bakedSunElevation >= 90 || e.bakedSunScale < 0))
+                    throw new InvalidDataException($"[ArtParts] {ManifestPath}: invalid aperture sun for '{e.model}'.");
             return m;
         }
 
@@ -378,6 +395,8 @@ namespace NullSpace.EditorTools
             if (comic != null) return ComicMaterial(comic, slot, color, emissive || e.unlit, styleInk: over == null || string.IsNullOrEmpty(over.hex));
             if (style is ArtLevelStyle art)
             {
+                if (slot == e.clearGlassSlot)
+                    return art.ClearPartGlass();
                 if (e.artDetail)
                 {
                     string palette = e.RecipeSlot(slot);
@@ -387,7 +406,7 @@ namespace NullSpace.EditorTools
                     if (over == null && !ColorUtility.TryParseHtmlString(detail.baseColorSRGB, out color))
                         throw new InvalidDataException($"[ArtParts] {e.model}: invalid Art_v2 recipe color for {palette}");
                     return art.PartMaterial("Detail_" + Strip(palette), color, emissive || e.unlit || detail.emissionMultiplier > .5f,
-                        RecipeMap(e.recipes, palette, detail));
+                        RecipeMap(e.recipes, palette, detail), shade: over != null && over.shade > 0f ? Mathf.Clamp01(over.shade) : -1f);
                 }
                 return art.PartMaterial(Strip(slot), color, emissive || e.unlit);
             }

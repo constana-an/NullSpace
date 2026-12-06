@@ -93,6 +93,10 @@ namespace NullSpace.EditorTools
                 .OrderBy(l => HierarchyPath(l.transform), StringComparer.Ordinal).ThenBy(l => SiblingPath(l.transform), StringComparer.Ordinal).ToList();
             var targetMats = new HashSet<Material>(new[] { mats.Floor, mats.Wall, mats.Ceiling, mats.FrameNavy }.Where(m => m != null));
 
+            var sunTuning = solarReceivers?.Count > 0
+                ? ArtParts.Load().parts.Where(e => e.levelId == levelId && e.receivesBakedSun
+                    && (e.bakedSunElevation > 0 || e.bakedSunScale > 0)).ToDictionary(e => e.roomId)
+                : new Dictionary<string, ArtParts.Entry>();
             int applied = 0, exported = 0;
             string levelSoup = null;
             using (var world = new CoverWorld(all))
@@ -132,17 +136,23 @@ namespace NullSpace.EditorTools
                         ? Soup(all.Where(r => r.transform.IsChildOf(root)), includeImported: solar.Count > 0)
                         : levelSoup ??= Soup(all);
                     List<Light> roomLamps = localOptics ? lamps.Where(l => l.transform.IsChildOf(root)).ToList() : lamps;
-                    // The optical direction is exactly the shared level sun, not a separately aimed hall spotlight.
-                    string input = InputJson(levelId, room.roomId, res, density, targetsJson, soup, s, roomLamps, own, solar.Count > 0);
+                    // Static aperture staging can tilt the rays without turning their horizontal heading.
+                    sunTuning.TryGetValue(room.roomId, out ArtParts.Entry tuning);
+                    float elevation = tuning != null && tuning.bakedSunElevation > 0 ? tuning.bakedSunElevation : s.sunElevation;
+                    float sunScale = tuning != null && tuning.bakedSunScale > 0 ? tuning.bakedSunScale : 1f;
+                    Vector3 sunDirection = ArtLevelStyle.TowardSun(s, elevation);
+                    string input = InputJson(levelId, room.roomId, res, density, targetsJson, soup, s, roomLamps, own,
+                        solar.Count > 0, sunDirection, sunScale);
                     if (solar.Count > 0)
-                        Debug.Log($"[ArtBake] {levelId}/{room.roomId}: baked sun from {ArtLevelStyle.TowardSun(s):F4}; {solar.Count} receivers");
+                        Debug.Log($"[ArtBake] {levelId}/{room.roomId}: baked sun from {sunDirection:F4} / elevation {elevation:F1}° / scale {sunScale:F2}; {solar.Count} receivers");
                     string hash = Hash128.Compute(input).ToString();
 
                     string folder = FolderOf(levelId, room.roomId), exr = $"{folder}/Light.exr", manifest = $"{folder}/manifest.json";
                     bool match = File.Exists(exr) && File.Exists(manifest) && File.ReadAllText(manifest).Contains($"\"{hash}\"");
                     if (match)
                     {
-                        Show(levelId, room.roomId, exr, targets, roomTargetMats, mats, solar);
+                        float roomShade = tuning != null && tuning.bakedRoomShade > 0f ? Mathf.Clamp01(tuning.bakedRoomShade) : Shade;
+                        Show(levelId, room.roomId, exr, targets, roomTargetMats, mats, solar, roomShade);
                         applied++;
                     }
                     else if (exporting)
@@ -582,19 +592,19 @@ namespace NullSpace.EditorTools
         }
 
         static string InputJson(string levelId, string roomId, int res, float density, string targetsJson, string soup,
-            LevelStyleSettings s, List<Light> lamps, bool ownLightOnly, bool keepDirectSun)
+            LevelStyleSettings s, List<Light> lamps, bool ownLightOnly, bool keepDirectSun, Vector3 sunDirection, float sunScale)
         {
             var inv = CultureInfo.InvariantCulture;
             string V(Vector3 v) => string.Format(inv, "[{0:0.#####},{1:0.#####},{2:0.#####}]", v.x, v.y, v.z);
             string C(Color c) => string.Format(inv, "[{0:0.#####},{1:0.#####},{2:0.#####}]", c.r, c.g, c.b);
             float sky = ownLightOnly ? 0f : SkyRadiance;
             Color sun = ownLightOnly ? Color.black
-                : Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.5f).linear * (SunIrradiance * s.sunIntensity / DefaultSunIntensity);
+                : Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.5f).linear * (SunIrradiance * s.sunIntensity / DefaultSunIntensity * sunScale);
             var sb = new StringBuilder();
             sb.Append("{\"version\":\"").Append(Version).Append("\",\"level\":\"").Append(levelId).Append("\",\"room\":\"").Append(roomId)
                 .Append("\",\"res\":").Append(res).Append(",\"texelsPerMetre\":").Append(density.ToString("0.###", inv));
             if (keepDirectSun) sb.Append(",\"keepDirectSun\":true");
-            sb.Append(",\"sun\":{\"toSun\":").Append(V(ArtLevelStyle.TowardSun(s))).Append(",\"irradiance\":").Append(C(sun)).Append('}');
+            sb.Append(",\"sun\":{\"toSun\":").Append(V(sunDirection)).Append(",\"irradiance\":").Append(C(sun)).Append('}');
             // The sky shader's ground is Navy, but the vista ground and buildings stand in front of most of it.
             sb.Append(",\"sky\":{\"zenith\":").Append(C(NullSpacePalette.Peach.linear * sky)).Append(",\"horizon\":").Append(C(NullSpacePalette.Salmon.linear * sky))
                 .Append(",\"ground\":").Append(C(Color.Lerp(NullSpacePalette.Salmon, NullSpacePalette.NavyViolet, 0.62f).linear * sky)).Append('}');
@@ -608,7 +618,7 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ show
 
-        static void Show(string levelId, string roomId, string exr, List<MeshFilter> targets, HashSet<Material> targetMats, ArtMaterials mats, HashSet<MeshRenderer> solar)
+        static void Show(string levelId, string roomId, string exr, List<MeshFilter> targets, HashSet<Material> targetMats, ArtMaterials mats, HashSet<MeshRenderer> solar, float roomShade)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(exr);
             if (importer == null)
@@ -656,7 +666,7 @@ namespace NullSpace.EditorTools
                         copy.EnableKeyword("_BAKED_LIGHTMAP");
                         // Navy trim only deepens in corners; lift and warm bounce would turn it muddy.
                         bool trim = src == mats.FrameNavy;
-                        copy.SetFloat("_BakeShade", Shade);
+                        copy.SetFloat("_BakeShade", hasSun ? Shade : roomShade);
                         copy.SetFloat("_BakeLift", trim ? 0f : Lift);
                         copy.SetFloat("_BakeWarm", trim ? 0f : Warm);
                         copy.SetFloat("_BakeSolar", hasSun ? 1f : 0f);
