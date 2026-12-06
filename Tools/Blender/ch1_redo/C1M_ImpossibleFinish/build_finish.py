@@ -93,9 +93,17 @@ for s in (-1,1):
     for y,w,h,k in [(2.217,.315,.032,"Graphite"),(2.251,.365,.035,"CourtCast")]:
         a.extend([box(0,y,s*9.84,19.985,h,w,k),box(s*9.84,y,0,w,h,19.34,k)])
 # Garden fences (ch1 playtest v1 B1, 2026-12-06): the gate stands free in the garden facing the shed; the garden is
-# closed by two 1.3 m fences (low enough to see the shed over, too high to climb). Was: 2.2 m gate walls.
+# closed by two fences: a 1.0 m wall with an open railing on top to 1.7 m (seen through, not climbed; the player gets
+# up ~1.4 m, so blocking needs >= 1.6 m). The railing's collider is the level fixture Garden_Rail_* (renderer Fixture_Garden_Rail_* hidden
+# by ArtParts); the posts and handrail here show where it is. Was: 2.2 m gate walls, then a 1.3 m fence (climbable).
 for x,z,w,l in [(5.0,4.845,.245,9.69),(7.395,0.0,4.59,.245)]:
-    a.append(box(x,1.353,z,w,.073,l,"CourtCast"))
+    a.append(box(x,1.036,z,w,.073,l,"CourtCast"))
+    a.append(box(x,1.685,z,min(w,.07) if w<l else w,.05,min(l,.07) if l<w else l,"Graphite"))
+    n=max(2,round(max(w,l)/1.2)+1)
+    for i in range(n):
+        u=-max(w,l)/2+0.04+(max(w,l)-0.08)*i/(n-1)
+        px,pz=(x,z+u) if l>w else (x+u,z)
+        a.append(box(px,1.385,pz,.05,.65,.05,"Graphite"))
 asset("SM_C1M_YardCoping",a,.011)
 
 a=[box(0,-.058,0,19.8,.099,19.8,"CourtPaving")]

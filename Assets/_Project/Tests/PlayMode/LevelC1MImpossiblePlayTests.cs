@@ -259,7 +259,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.Greater(Motor.FeetPosition.y, 4.3f, "on the top ledge");
             // Down again by the south lane (the exit door stands on 3F against the north wall).
             yield return WalkTo(new Vector3(-7f, 4.5f, -1.3f));
-            yield return WalkThrough(new Vector3(14f, 0f, -1.3f), n + 2, 12f);
+            yield return WalkTo(new Vector3(-0.8f, 3f, -1.3f));
+            // Past the exit door, back to the middle: the self-connected door at the bottom is 2.2 m wide round z = 0.
+            yield return WalkThrough(new Vector3(14f, 0f, 0f), n + 2, 12f);
             Assert.Greater(Motor.FeetPosition.y, 4.3f, "the loop returns to the top every time");
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
         }

@@ -20,6 +20,7 @@
       "model": "C1M_ImpossibleFinish/SM_C1M_YardCoping",
       "name": "ArtPart_C1M_YardCoping",
       "position": {"x": 0, "y": 0, "z": 0},
+      "hide": ["Fixture_Garden_Rail_W", "Fixture_Garden_Rail_S"],
       "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
       "artDetail": true
     },

@@ -135,7 +135,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(d.z > 0f && d.x > 0.05f && d.x < 0.95f, $"the door in the same view ({d})");
             Vector3 to = boxSide - eye;
             foreach (RaycastHit hit in Physics.RaycastAll(eye, to.normalized, to.magnitude - 0.1f, ~0, QueryTriggerInteraction.Ignore))
-                Assert.IsNotNull(hit.collider.GetComponentInParent<WindowGlass>(), $"only window glass between the eye and the box, hit {hit.collider.name}");
+                if (!hit.collider.transform.IsChildOf(box.transform)) // reaching the box's near face first is fine
+                    Assert.IsNotNull(hit.collider.GetComponentInParent<WindowGlass>(), $"only window glass between the eye and the box, hit {hit.collider.name}");
         }
 
         [UnityTest, Timeout(900000)]
