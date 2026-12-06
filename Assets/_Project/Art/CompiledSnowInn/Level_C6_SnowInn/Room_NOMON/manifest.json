@@ -1,0 +1,45 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_NOMON",
+  "hash": "f7a45814258fb8a0281ed5a277a2db3ad42b181371c73783595acc8156627857",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 29.3,
+  "triangles": 5632,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "service_gallery",
+  "dressingAssets": {
+    "EastQuietRail": {
+      "source": "props/C604_QuietRail.blend",
+      "triangles": 308
+    },
+    "QuietBench": {
+      "source": "props/C604_QuietBench.blend",
+      "triangles": 176
+    },
+    "Ceramic": {
+      "source": "props/C604_Ceramic.blend",
+      "triangles": 324
+    },
+    "EastCarving": {
+      "source": "props/C604_Relief.blend",
+      "triangles": 220
+    },
+    "NorthCarving": {
+      "source": "props/C604_Relief.blend",
+      "triangles": 220
+    },
+    "SouthQuietRail": {
+      "source": "props/C604_QuietRail.blend",
+      "triangles": 308
+    },
+    "WestCarving": {
+      "source": "props/C604_Relief.blend",
+      "triangles": 220
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 24.3,
+  "totalSeconds": 58.1
+}

@@ -1,0 +1,45 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_CLOSET",
+  "hash": "e8020e9133afb633749d0311c8fe5249120296b8af9ca3467b2e0488c0fa32f5",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 27.9,
+  "triangles": 7050,
+  "rotatable": false,
+  "furniture": [],
+  "dressingKind": "ice_gallery",
+  "dressingAssets": {
+    "ShedRack": {
+      "source": "props/C604_ShedRack.blend",
+      "triangles": 568
+    },
+    "LowerFuton": {
+      "source": "props/C604_Futon.blend",
+      "triangles": 264
+    },
+    "UpperFuton": {
+      "source": "props/C604_Futon.blend",
+      "triangles": 264
+    },
+    "Hamper": {
+      "source": "props/C604_Hamper.blend",
+      "triangles": 1120
+    },
+    "EastQuietRail": {
+      "source": "props/C604_QuietRail.blend",
+      "triangles": 308
+    },
+    "WestWoodTrim": {
+      "source": "props/C604_Relief.blend",
+      "triangles": 220
+    },
+    "SouthWoodTrim": {
+      "source": "props/C604_Relief.blend",
+      "triangles": 220
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 25.1,
+  "totalSeconds": 51.0
+}

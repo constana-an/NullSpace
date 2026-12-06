@@ -1,0 +1,54 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "status": "proposal_only_not_installed",
+  "coordinates": "Unity 房间局部坐标，地板顶面中心，x 东，z 北，单位米",
+  "notes": "只提议玩家能走到的实体陈设；押入当前无玩家可通行的门，没有提议盒。合入前由 lead 复核。",
+  "rooms": {
+    "Room_SHED": [
+      {
+        "id": "Dressing_C604_SHED_ShedRack",
+        "type": "Block",
+        "center": {
+          "x": 0.12,
+          "y": 0.9572,
+          "z": -2.6771
+        },
+        "size": {
+          "x": 2.141,
+          "y": 1.9144,
+          "z": 0.5113
+        }
+      },
+      {
+        "id": "Dressing_C604_SHED_Hamper",
+        "type": "Block",
+        "center": {
+          "x": -1.7562,
+          "y": 0.2456,
+          "z": -2.395
+        },
+        "size": {
+          "x": 0.8552,
+          "y": 0.4913,
+          "z": 0.4628
+        }
+      }
+    ],
+    "Room_NOMON": [
+      {
+        "id": "Dressing_C604_NOMON_QuietBench",
+        "type": "Block",
+        "center": {
+          "x": 2.615,
+          "y": 0.1912,
+          "z": -0.62
+        },
+        "size": {
+          "x": 0.4766,
+          "y": 0.3823,
+          "z": 1.4466
+        }
+      }
+    ]
+  }
+}

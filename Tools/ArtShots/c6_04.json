@@ -1,0 +1,189 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {
+      "name": "pond_1_south_entry",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 2.52,
+        "z": -6.3
+      },
+      "yaw": 42,
+      "pitch": -8,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "pond_2_gallery_to_pools",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": 6.7,
+        "y": 4.1,
+        "z": 6.15
+      },
+      "yaw": 217,
+      "pitch": -17,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "pond_3_central_deck",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -0.9,
+        "y": 2.52,
+        "z": 3.7
+      },
+      "yaw": 133,
+      "pitch": -14,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "flip_1_south_entry",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": 2.25,
+        "y": 1.62,
+        "z": -3.4
+      },
+      "yaw": 329,
+      "pitch": 4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "flip_2_ice_and_axle",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": 2.7,
+        "y": 1.62,
+        "z": -1.1
+      },
+      "yaw": 309,
+      "pitch": 12,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "flip_3_ceiling_hatch",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": -2.2,
+        "y": 1.62,
+        "z": 0.2
+      },
+      "yaw": 38,
+      "pitch": 33,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "side_1_west_entry",
+      "room": "Room_SIDE",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 1.62,
+        "z": -0.3
+      },
+      "yaw": 103,
+      "pitch": -5,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "side_2_veranda_to_lantern",
+      "room": "Room_SIDE",
+      "local": true,
+      "eye": {
+        "x": -1.5,
+        "y": 1.7,
+        "z": 4.45
+      },
+      "yaw": 205,
+      "pitch": -9,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "shed_1_threshold",
+      "room": "Room_SHED",
+      "local": true,
+      "eye": {
+        "x": 0.1,
+        "y": 1.62,
+        "z": 2.48
+      },
+      "yaw": 182,
+      "pitch": -6,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "shed_2_opposite_diagonal",
+      "room": "Room_SHED",
+      "local": true,
+      "eye": {
+        "x": -1.8,
+        "y": 1.62,
+        "z": -1.7
+      },
+      "yaw": 47,
+      "pitch": -5,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "nomon_1_west_entry",
+      "room": "Room_NOMON",
+      "local": true,
+      "eye": {
+        "x": -2.45,
+        "y": 1.62,
+        "z": 0
+      },
+      "yaw": 92,
+      "pitch": -6,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "nomon_2_quiet_corner",
+      "room": "Room_NOMON",
+      "local": true,
+      "eye": {
+        "x": 1.64,
+        "y": 1.62,
+        "z": -1.65
+      },
+      "yaw": 311,
+      "pitch": -6,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "closet_1_view_from_north",
+      "room": "Room_CLOSET",
+      "local": true,
+      "eye": {
+        "x": -1.45,
+        "y": 1.62,
+        "z": 2.3
+      },
+      "yaw": 144,
+      "pitch": -8,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "closet_2_view_from_south",
+      "room": "Room_CLOSET",
+      "local": true,
+      "eye": {
+        "x": 1.5,
+        "y": 1.62,
+        "z": -2.25
+      },
+      "yaw": 327,
+      "pitch": -7,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    }
+  ]
+}

@@ -1,6 +1,242 @@
 {
   "levels": {
     "Level_C6_SnowInn": {
+      "Room_SHED": {
+        "source": "C6-04",
+        "windowShoji": false,
+        "kind": "service_gallery",
+        "props": [
+          {
+            "id": "ShedRack",
+            "position": {
+              "x": 0.12,
+              "y": 0,
+              "z": -2.68
+            },
+            "yaw": 180,
+            "source": "props/C604_ShedRack.blend"
+          },
+          {
+            "id": "ShedStock",
+            "position": {
+              "x": 0.12,
+              "y": 0,
+              "z": -2.68
+            },
+            "yaw": 180,
+            "source": "props/C604_ShedStock.blend"
+          },
+          {
+            "id": "Hamper",
+            "position": {
+              "x": -1.78,
+              "y": 0,
+              "z": -2.37
+            },
+            "yaw": 180,
+            "source": "props/C604_Hamper.blend"
+          },
+          {
+            "id": "SouthTools",
+            "position": {
+              "x": -0.9,
+              "y": 0,
+              "z": -2.951
+            },
+            "yaw": 180,
+            "source": "props/C604_ToolRail.blend"
+          },
+          {
+            "id": "EastTools",
+            "position": {
+              "x": 2.958,
+              "y": 0,
+              "z": -1.28
+            },
+            "yaw": 90,
+            "source": "props/C604_ToolRail.blend"
+          },
+          {
+            "id": "WestTools",
+            "position": {
+              "x": -2.958,
+              "y": 0,
+              "z": -0.45
+            },
+            "yaw": 270,
+            "source": "props/C604_ToolRail.blend"
+          },
+          {
+            "id": "EntranceCarving",
+            "position": {
+              "x": -2.18,
+              "y": 1.62,
+              "z": 2.947
+            },
+            "yaw": 0,
+            "source": "props/C604_Relief.blend"
+          }
+        ]
+      },
+      "Room_NOMON": {
+        "source": "C6-04",
+        "windowShoji": false,
+        "kind": "service_gallery",
+        "props": [
+          {
+            "id": "EastQuietRail",
+            "position": {
+              "x": 2.946,
+              "y": 0,
+              "z": 0.55
+            },
+            "yaw": 90,
+            "source": "props/C604_QuietRail.blend"
+          },
+          {
+            "id": "QuietBench",
+            "position": {
+              "x": 2.615,
+              "y": 0,
+              "z": -0.62
+            },
+            "yaw": 90,
+            "source": "props/C604_QuietBench.blend"
+          },
+          {
+            "id": "Ceramic",
+            "position": {
+              "x": 2.58,
+              "y": 0.382,
+              "z": -0.9
+            },
+            "yaw": 90,
+            "source": "props/C604_Ceramic.blend"
+          },
+          {
+            "id": "EastCarving",
+            "position": {
+              "x": 2.93,
+              "y": 1.66,
+              "z": -1.52
+            },
+            "yaw": 90,
+            "source": "props/C604_Relief.blend"
+          },
+          {
+            "id": "NorthCarving",
+            "position": {
+              "x": -0.58,
+              "y": 1.63,
+              "z": 2.948
+            },
+            "yaw": 0,
+            "source": "props/C604_Relief.blend"
+          },
+          {
+            "id": "SouthQuietRail",
+            "position": {
+              "x": 0.39,
+              "y": 0,
+              "z": -2.94
+            },
+            "yaw": 180,
+            "source": "props/C604_QuietRail.blend"
+          },
+          {
+            "id": "WestCarving",
+            "position": {
+              "x": -2.931,
+              "y": 1.71,
+              "z": 2.12
+            },
+            "yaw": 270,
+            "source": "props/C604_Relief.blend"
+          }
+        ]
+      },
+      "Room_CLOSET": {
+        "source": "C6-04",
+        "windowShoji": false,
+        "kind": "ice_gallery",
+        "props": [
+          {
+            "id": "ShedRack",
+            "position": {
+              "x": 1.1,
+              "y": 0,
+              "z": 2.67
+            },
+            "yaw": 0,
+            "source": "props/C604_ShedRack.blend"
+          },
+          {
+            "id": "LowerFuton",
+            "position": {
+              "x": 1.16,
+              "y": 0.23,
+              "z": 2.65
+            },
+            "yaw": 0,
+            "source": "props/C604_Futon.blend"
+          },
+          {
+            "id": "UpperFuton",
+            "position": {
+              "x": 1.31,
+              "y": 0.74,
+              "z": 2.66
+            },
+            "yaw": 0,
+            "source": "props/C604_Futon.blend"
+          },
+          {
+            "id": "Hamper",
+            "position": {
+              "x": 2.34,
+              "y": 0,
+              "z": 1.6
+            },
+            "yaw": 90,
+            "source": "props/C604_Hamper.blend"
+          },
+          {
+            "id": "EastQuietRail",
+            "position": {
+              "x": 2.943,
+              "y": 0,
+              "z": -0.97
+            },
+            "yaw": 90,
+            "source": "props/C604_QuietRail.blend"
+          },
+          {
+            "id": "WestWoodTrim",
+            "position": {
+              "x": -2.934,
+              "y": 1.65,
+              "z": 0.26
+            },
+            "yaw": 270,
+            "source": "props/C604_Relief.blend"
+          },
+          {
+            "id": "SouthWoodTrim",
+            "position": {
+              "x": -1.48,
+              "y": 1.63,
+              "z": -2.94
+            },
+            "yaw": 180,
+            "source": "props/C604_Relief.blend"
+          }
+        ]
+      },
+      "Room_SIDE": {
+        "source": "C6-04",
+        "windowShoji": false,
+        "lanternGeometry": false
+      },
       "Room_BATH": {
         "kind": "bath",
         "props": [
