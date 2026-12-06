@@ -2,6 +2,8 @@
 
 第 6 章室内美术分两头做：dot 从前往后，lead 的子代理从后往前（第三幕两条支线 8 间已经做完，C6-B1）。这一批给 dot：主线的 POND、FLIP，第一幕支线的 SIDE、SHED，第二幕支线「无门之间」的 NOMON、CLOSET。子代理同时在做「屋根裏」（LOFT / EAVES / ATTIC / UPPER / NOOK）和 GUESTD / GUESTE / HIDE，两边互不碰对方的房间。
 
+lead 在 main 合入 art/c6-b1 之后，在 dot 的 worktree 里切好分支 art/c6-04（`git -C ~/Dev/NullSpace-art-c6-bath switch -c art/c6-04 main`），再运行：
+
 ```bash
 cd ~/Dev/NullSpace-art-c6-bath
 codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-approvals-and-sandbox \
@@ -14,7 +16,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
 你是 NULL SPACE 的美术代理（dot）。任务 C6-04：给第 6 章「雪宿」关卡 Level_C6_SnowInn 的六间灰盒房间做正式美术：Room_POND、Room_FLIP、Room_SIDE、Room_SHED、Room_NOMON、Room_CLOSET。流程和标准沿用你做过的 C6-02 / C6-03。所有文档用中文写。中途不用停下等批准：做完、自检通过、提交、写 HANDOFF 后停止。
 
 ==================== 0. 位置和前置检查 ====================
-cd ~/Dev/NullSpace-art-c6-bath，分支 art/c6-04（从本地 main 切出）。开工前先确认：git log main --oneline 里有 "Merge art/c6-b1"（子代理的第三幕美术，带编译器改动和 33 个新的陈设碰撞盒）。如果没有，停下，告诉 lead，不要在旧编译器上开工；否则合并后你的房间会全部过期。
+cd ~/Dev/NullSpace-art-c6-bath，分支 art/c6-04（lead 已从本地 main 切好）。开工前先确认：git log main --oneline 里有 "Merge art/c6-b1"（子代理的第三幕美术，带编译器改动和 33 个新的陈设碰撞盒）。如果没有，停下，告诉 lead，不要在旧编译器上开工；否则合并后你的房间会全部过期。
 只在这里读写和提交；不碰主工作区，不碰子代理的 ~/Dev/NullSpace-art-c6-back，不切换分支，不合并，不推送。看状态用 git status --short -uall。
 
 ==================== 1. 沿用的规则 ====================
