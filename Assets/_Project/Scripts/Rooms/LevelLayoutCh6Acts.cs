@@ -15,9 +15,15 @@ namespace NullSpace.Rooms
         public List<ActLayout> acts = new List<ActLayout>();
         /// <summary>§3.1: side quests, each with an egg (a stable save id).</summary>
         public List<SideQuestLayout> sideQuests = new List<SideQuestLayout>();
+        /// <summary>
+        /// Issue #73: authored box dead ends. A box at rest inside one can never be pushed out (proved by a robot test),
+        /// so the stuck hint fires (<c>StuckSolver</c>, <see cref="StuckWorld.LostBoxes"/>).
+        /// </summary>
+        public List<BoxTrapLayout> boxTraps = new List<BoxTrapLayout>();
 
         public bool HasActs => acts != null && acts.Count > 0;
         public bool HasSideQuests => sideQuests != null && sideQuests.Count > 0;
+        public bool HasBoxTraps => boxTraps != null && boxTraps.Count > 0;
 
         /// <summary>Index of act <paramref name="id"/>; empty / null = 0 (older saves); -1 = unknown.</summary>
         public int ActIndex(string id)
@@ -82,6 +88,21 @@ namespace NullSpace.Rooms
                                 throw new FormatException($"Checkpoint '{c.id}' in zone '{zone.id}' names unknown act '{c.act}'.");
             if (HasActs) ValidateActList(sockets);
             if (HasSideQuests) ValidateSideQuests();
+            if (HasBoxTraps) ValidateBoxTraps();
+        }
+
+        /// <summary>Issue #73: ids unique, each box inside a fixed room (the same rule as a side quest's egg).</summary>
+        void ValidateBoxTraps()
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (BoxTrapLayout trap in boxTraps)
+            {
+                if (trap == null || string.IsNullOrEmpty(trap.id))
+                    throw new FormatException("A box trap is missing 'id'.");
+                if (!ids.Add(trap.id))
+                    throw new FormatException($"Duplicate box trap id '{trap.id}'.");
+                ValidateQuestBox(trap, $"Box trap '{trap.id}'", requireSize: true);
+            }
         }
 
         /// <summary>Act ids first (checkpoints and side quests name them).</summary>
@@ -284,6 +305,21 @@ namespace NullSpace.Rooms
                 if (!(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9')) return false;
             return id.Length > 0;
         }
+    }
+
+    /// <summary>
+    /// Issue #73: a box dead end, <c>{id, roomId, center, size}</c>; <c>center</c> is room-local, the bottom centre of the
+    /// box (like the goal). A box whose centre rests inside it is lost.
+    /// </summary>
+    [Serializable]
+    public class BoxTrapLayout : RoomBoxLayout
+    {
+        public string id;
+
+        /// <summary>Is the room-local point <paramref name="local"/> inside?</summary>
+        public bool Contains(Vector3 local) =>
+            Mathf.Abs(local.x - center.x) <= size.x * 0.5f && Mathf.Abs(local.z - center.z) <= size.z * 0.5f
+            && local.y >= center.y && local.y <= center.y + size.y;
     }
 
     /// <summary>Ch6 phase 2 §1.1: one act and (from the second act on) the table it starts with.</summary>
