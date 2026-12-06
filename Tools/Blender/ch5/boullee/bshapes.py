@@ -839,11 +839,20 @@ def box_room(B, R, cfg):
         for wh in whs:
             portals.append(window_reveal(B, R, o, U, N, wh))
             if wall in cfg.get("windowSleeves", ()):
+                a_ = len(B["vx"].faces)
                 window_sleeve(B, R, o, U, N, wh, cfg.get("sleeveDepth", 0.7), cfg.get("sleeveSplay", 0.12), portals[-1])
+                # C5M courtyard: the sleeve stands outside the wall in the noon sun; court sleeveLightScale tames it
+                B["vx"].__dict__.setdefault("_sleeve_ranges", []).append((a_, len(B["vx"].faces)))
             wins += 1
         for ah in ahs:
             portals.append(window_reveal(B, R, o, U, N, ah, frame=False))
-    n_court = court(B, R, cfg["court"]) if cfg.get("court") else 0
+    n_court = 0
+    if cfg.get("court"):
+        a_ = len(B["vx"].faces)
+        n_court = court(B, R, dict(cfg["court"], _night=bool(cfg.get("night"))))
+        # C5M courtyard: the court's faces as a range of the vertex-lit object, so the compiler can scale their baked
+        # light (court lightScale) to sit with the pavilions' run-time-lit outsides
+        B["vx"]._court_range = (a_, len(B["vx"].faces))
     bp = cfg.get("backPanel")
     if bp:
         # C5M look pass (E5): a low pale panel behind the plate on a set-back dark foot; the light under its edge is the
@@ -1067,7 +1076,194 @@ def court(B, R, c):
             o_, i_ = (size / 2 + wall) * k, (size / 2 + wall) * k - lw
             for (a0, a1, b0, b1) in ((-o_, o_, -o_, -i_), (-o_, o_, i_, o_), (-o_, -i_, -i_, i_), (i_, o_, -i_, i_)):
                 _vbox(vx, (px + a0, pz + b0, top), (px + a1, pz + b1, top + kerb), "court_line", skip=("-z",), step=2.0)
+    for (wx0, wx1, wz0, wz1) in c.get("walks", ()):
+        _court_walk(vx, wx0, wx1, wz0, wz1, gy, c.get("walkRise", 0.04))
+    for st in c.get("steps", ()):
+        _vbox(vx, (st[0], st[2], gy), (st[1], st[3], st[4]), "court_walk", skip=("-z",), step=1.0)
+    for sh in c.get("shells", ()):
+        _court_shell(vx, sh, gy)
+    if c.get("enclosure"):
+        _court_enclosure(vx, c["enclosure"], gy)
+    if c.get("sky"):
+        _court_sky(B, c, gy, bool(c.get("_night")))
     return len(c["pavilions"])
+
+
+# C5M E-zone courtyard (brief Documentation/ArtBible/briefs/C5_E_Courtyard.md, user approved the blockout 2026-12-05):
+# what E1's four windows look out on. All in E1's frame (Unity room-local x, z -> Blender x, y), vertex-lit with E1's
+# own bake (sun + sky), never a collider; the sky box is unlit fx (out of the bake).
+
+def _court_walk(vx, x0, x1, z0, z1, gy, rise):
+    """A pale walk between two fixed things (a podium's edge, a door): a slab `rise` proud of the paving with a dark
+    kerb line along both long sides (reads at 10-40 m from E1's eye where a flat change of tone would not)."""
+    _vbox(vx, (x0, z0, gy), (x1, z1, gy + rise), "court_walk", skip=("-z",), step=1.5)
+    kw = 0.16
+    if x1 - x0 >= z1 - z0:
+        for (a, b) in ((z0 - kw, z0), (z1, z1 + kw)):
+            _vbox(vx, (x0, a, gy), (x1, b, gy + rise + 0.02), "court_kerb", skip=("-z",), step=1.5)
+    else:
+        for (a, b) in ((x0 - kw, x0), (x1, x1 + kw)):
+            _vbox(vx, (a, z0, gy), (b, z1, gy + rise + 0.02), "court_kerb", skip=("-z",), step=1.5)
+
+
+def _court_wall_face(vx, p0, U, N, L, z0, z1, holes, key, step):
+    """The face of a court wall: [0, L] along U x [z0, z1] up, minus holes (u0, u1, v0, v1 absolute heights), cut into
+    the fewest rectangles (_uncovered) and then into vertex-lit cells."""
+    Z = V((0, 0, 1))
+    for (a, b, c, d) in _uncovered(0.0, L, z0, z1, holes):
+        _vq(vx, [p0 + U * a + Z * c, p0 + U * b + Z * c, p0 + U * b + Z * d, p0 + U * a + Z * d], key, N, step=step)
+
+
+def _court_recess(vx, p0, U, N, u0, u1, v0, v1, depth, key, back_key):
+    """A rectangular recess (blind niche) `depth` into the face at p0 + U u + Z v: back, sides, head (soffit), sill."""
+    Z = V((0, 0, 1))
+    P_ = lambda u, v, d: p0 + U * u + Z * v - N * d
+    _vq(vx, [P_(u0, v0, depth), P_(u1, v0, depth), P_(u1, v1, depth), P_(u0, v1, depth)], back_key, N, step=1.2)
+    _vq(vx, [P_(u0, v0, 0), P_(u0, v0, depth), P_(u0, v1, depth), P_(u0, v1, 0)], key, U, step=0.6)
+    _vq(vx, [P_(u1, v0, depth), P_(u1, v0, 0), P_(u1, v1, 0), P_(u1, v1, depth)], key, -U, step=0.6)
+    _vq(vx, [P_(u0, v1, 0), P_(u0, v1, depth), P_(u1, v1, depth), P_(u1, v1, 0)], key, -Z, step=0.6)
+    _vq(vx, [P_(u0, v0, depth), P_(u0, v0, 0), P_(u1, v0, 0), P_(u1, v0, depth)], key, Z, step=0.6)
+
+
+def _court_enclosure(vx, e, gy):
+    """The 12 m wall round the court, inner faces only (nobody stands outside it): a dark plinth with a wash, the
+    coursed body with a row of tall blind niches (the long, unbroken Boullee wall given a slow rhythm and the sun's
+    shadow lines), a proud string course, a plain frieze and a deep crown cornice. enclosure {"inner": [x0, x1, z0, z1]
+    Unity room-local, "top", "plinth", "string", "cornice", "corniceDepth", "niche": {"width", "spacing", "top",
+    "depth"}, "skip": [[wall, u0, u1], ...] spans with no niche (e.g. behind E1)}."""
+    x0, x1, z0, z1 = e["inner"]
+    ox, oy, hx, hy = (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2
+    top = e.get("top", 12.0)
+    ph = e.get("plinth", 1.25)
+    zs, sh = e.get("string", 8.4), 0.38
+    ch = e.get("cornice", 1.4)
+    zc = top - ch
+    zp = gy + ph + 0.1
+    ring_sweep(vx, hx, hy, gy, [(0.16, 0.0), (0.16, ph), (0.0, ph + 0.1)], "court_plinth", step=1.0, ox=ox, oy=oy)
+    ring_sweep(vx, hx, hy, zs, [(0.0, 0.0), (0.12, 0.0), (0.12, 0.30), (0.0, sh)], "court_string", step=1.0, ox=ox, oy=oy)
+    ring_sweep(vx, hx, hy, zc, cornice_profile(ch, e.get("corniceDepth", 0.8)), "court_cornice", step=1.0, ox=ox, oy=oy)
+    nc = e.get("niche", {})
+    nw, sp, nt, nd = nc.get("width", 2.6), nc.get("spacing", 6.4), nc.get("top", 7.6), nc.get("depth", 0.32)
+    walls = {"North": (V((x0, z1, 0)), V((1, 0, 0)), V((0, -1, 0)), x1 - x0),
+             "South": (V((x1, z0, 0)), V((-1, 0, 0)), V((0, 1, 0)), x1 - x0),
+             "East": (V((x1, z1, 0)), V((0, -1, 0)), V((-1, 0, 0)), z1 - z0),
+             "West": (V((x0, z0, 0)), V((0, 1, 0)), V((1, 0, 0)), z1 - z0)}
+    skips = e.get("skip", [])
+    n_niches = 0
+    for wall, (p0, U, N, L) in walls.items():
+        n = max(0, int((L - 2 * sp) // sp) + 1)
+        first = (L - (n - 1) * sp) / 2
+        niches = []
+        for k in range(n):
+            u = first + k * sp
+            a, b = u - nw / 2, u + nw / 2
+            if any(s[0] == wall and a < s[2] and b > s[1] for s in skips):
+                continue
+            niches.append((a, b, zp + 0.25, nt))
+        _court_wall_face(vx, p0, U, N, L, zp, zs, niches, "court_wall", 1.5)
+        _court_wall_face(vx, p0, U, N, L, zs + sh, zc, [], "court_wall", 1.5)
+        for (a, b, c_, d) in niches:
+            _court_recess(vx, p0, U, N, a, b, c_, d, nd, "court_wall", "court_niche")
+        n_niches += len(niches)
+    return n_niches
+
+
+def _court_shell(vx, s, gy):
+    """The outside of a room the compiler draws only from within (E5): four coursed walls just outside its own, a dark
+    plinth, a cornice and a roof cap, the door cut through with a dark stone surround and reveals back to the room's
+    wall. s {"box": [x0, x1, z0, z1] Unity room-local outer faces, "top": roof height, "reveal": m, "doors": [[wall,
+    u0, u1, v0, v1], ...] (u along the face as walls run below, v absolute height)}."""
+    x0, x1, z0, z1 = s["box"]
+    top = s.get("top", 6.9)
+    reveal = s.get("reveal", 0.3)
+    walls = {"North": (V((x1, z1, 0)), V((-1, 0, 0)), V((0, 1, 0)), x1 - x0),
+             "South": (V((x0, z0, 0)), V((1, 0, 0)), V((0, -1, 0)), x1 - x0),
+             "East": (V((x1, z0, 0)), V((0, 1, 0)), V((1, 0, 0)), z1 - z0),
+             "West": (V((x0, z1, 0)), V((0, -1, 0)), V((-1, 0, 0)), z1 - z0)}
+    zp, zk = gy + 1.0, top - 0.55
+    Z = V((0, 0, 1))
+    for wall, (p0, U, N, L) in walls.items():
+        doors = [tuple(d[1:]) for d in s.get("doors", ()) if d[0] == wall]
+        surrounds = [(a - 0.55, b + 0.55, gy, d + 0.6) for (a, b, c, d) in doors]
+        _court_wall_face(vx, p0, U, N, L, gy, zp, surrounds, "court_plinth", 1.0)
+        _court_wall_face(vx, p0, U, N, L, zp, zk, surrounds, "court_wall", 1.0)
+        for (sa, sb, sc, sd), (a, b, c, d) in zip(surrounds, doors):
+            for (ra, rb, rc, rd) in _uncovered(sa, sb, sc, sd, [(a, b, c, d)]):
+                _vq(vx, [p0 + U * ra + Z * rc, p0 + U * rb + Z * rc, p0 + U * rb + Z * rd, p0 + U * ra + Z * rd], "court_door", N, step=0.6)
+            P_ = lambda u, v, dd: p0 + U * u + Z * v - N * dd
+            _vq(vx, [P_(a, c, 0), P_(a, c, reveal), P_(a, d, reveal), P_(a, d, 0)], "court_door", U, step=0.6)
+            _vq(vx, [P_(b, c, reveal), P_(b, c, 0), P_(b, d, 0), P_(b, d, reveal)], "court_door", -U, step=0.6)
+            _vq(vx, [P_(a, d, 0), P_(a, d, reveal), P_(b, d, reveal), P_(b, d, 0)], "court_door", -Z, step=0.6)
+            _vq(vx, [P_(a, c, reveal), P_(a, c, 0), P_(b, c, 0), P_(b, c, reveal)], "court_door", Z, step=0.6)
+    _ring_out(vx, x0, x1, z0, z1, zk, [(0.0, 0.0), (0.12, 0.08), (0.12, 0.25), (0.35, 0.33), (0.35, 0.55)], "court_cornice")
+    _vq(vx, [V((x0 - 0.35, z0 - 0.35, top)), V((x1 + 0.35, z0 - 0.35, top)), V((x1 + 0.35, z1 + 0.35, top)), V((x0 - 0.35, z1 + 0.35, top))],
+        "court_cornice", (0, 0, 1), step=2.0)
+
+
+def _ring_out(vx, x0, x1, z0, z1, zb, profile, key, step=0.8):
+    """ring_sweep's mirror for a free-standing block: a profile [(d, z)] with d OUT from the faces of the box
+    [x0, x1] x [z0, z1] (Blender x, y), swept round it from height zb, mitred, faces looking out."""
+    for (d0, h0), (d1, h1) in zip(profile[:-1], profile[1:]):
+        dd, dz = d1 - d0, h1 - h0
+        L = math.hypot(dd, dz)
+        if L < 1e-6:
+            continue
+        nd, nz = dz / L, -dd / L          # out for a rising face, down for an overhang
+        for (wx, wy) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            def corner(d, h, side):
+                if wy != 0:
+                    x = (x0 - d) if side < 0 else (x1 + d)
+                    return V((x, (z1 + d) if wy > 0 else (z0 - d), zb + h))
+                y = (z0 - d) if side < 0 else (z1 + d)
+                return V(((x1 + d) if wx > 0 else (x0 - d), y, zb + h))
+            q = [corner(d0, h0, -1), corner(d0, h0, 1), corner(d1, h1, 1), corner(d1, h1, -1)]
+            _vq(vx, q, key, V((wx * nd, wy * nd, nz)), step)
+
+
+def _court_sky(B, c, gy, night):
+    """An unlit box of sky fitted over the court walls (what the windows see instead of S1's 160 m dome or the
+    camera's black): walls from just under the cornice top up to `height`, and a lid; each cell takes the sky band of
+    its elevation seen from `eye` (E1's windows), so the box reads as a dome. Night: the moonlit bands and field stars
+    (bshapes.court_stars, moved onto the box). sky {"box": [x0, x1, z0, z1], "from", "height", "eye": [x, z, y],
+    "cell", "stars", "starFloorDeg"}."""
+    s = c["sky"]
+    x0, x1, z0, z1 = s["box"]
+    y0, y1 = s.get("from", 11.9), s.get("height", 80.0)
+    ex, ez, ey = s.get("eye", [6.0, 0.0, 1.6])
+    eye = V((ex, ez, ey))
+    pre = "nsky_g" if night else "sky_g"
+    cell = s.get("cell", 6.0)
+
+    def band(p):
+        d = p - eye
+        el = math.degrees(math.atan2(d.z, math.hypot(d.x, d.y)))
+        return f"{pre}{max(0, min(31, int(32 * el / 90.0)))}"
+
+    def grid(p0, du, dv, nrm):
+        nu, nv = max(1, math.ceil(du.length / cell)), max(1, math.ceil(dv.length / cell))
+        for i in range(nu):
+            for j in range(nv):
+                q = [p0 + du * (i / nu) + dv * (j / nv), p0 + du * ((i + 1) / nu) + dv * (j / nv),
+                     p0 + du * ((i + 1) / nu) + dv * ((j + 1) / nv), p0 + du * (i / nu) + dv * ((j + 1) / nv)]
+                B["fx"].poly(q, band(sum(q, V()) / 4), [(0, 0)] * 4, nrm, P.UNLIT)
+
+    up = V((0, 0, y1 - y0))
+    grid(V((x0, z1, y0)), V((x1 - x0, 0, 0)), up, (0, -1, 0))
+    grid(V((x1, z0, y0)), V((x0 - x1, 0, 0)), up, (0, 1, 0))
+    grid(V((x1, z1, y0)), V((0, z0 - z1, 0)), up, (-1, 0, 0))
+    grid(V((x0, z0, y0)), V((0, z1 - z0, 0)), up, (1, 0, 0))
+    grid(V((x0, z0, y1)), V((x1 - x0, 0, 0)), V((0, z1 - z0, 0)), (0, 0, -1))
+    if night and s.get("stars", True):
+        lo, hi = V((x0, z0, y0)), V((x1, z1, y1))
+        out = []
+        for (p, flux, col, ph, kind, rv) in court_stars(c, 1.0):
+            d = V(p)
+            if d.z < math.sin(math.radians(s.get("starFloorDeg", 18.0))):
+                continue                     # under the wall tops from the windows: hidden anyway
+            ts = [((hi[k] if d[k] > 0 else lo[k]) - eye[k]) / d[k] for k in range(3) if abs(d[k]) > 1e-6]
+            t = min(x for x in ts if x > 0) * 0.985
+            out.append((tuple(eye + d * t), flux, col, ph, kind, rv))
+        B.setdefault("skylight_stars", []).extend(out)
 
 
 def window_sleeve(B, R, o, U, N, wh, depth, splay, portal):

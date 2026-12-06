@@ -84,6 +84,32 @@ namespace NullSpace.EditorTools
             return false;
         }
 
+        public const string GlassMaterial = MaterialPrefix + "WindowGlass";
+
+        /// <summary>
+        /// C5M E-zone courtyard (2026-12-05): a compiled room's window panes get a far fainter glass than the greybox
+        /// one. The greybox tint (8 % ivory, 45 % rim) is unlit, so under the night look's exposure it laid a milky grey
+        /// veil over the moonlit court and the stars (Screenshots c5_court/night, with and without the panes). Only the
+        /// look changes: the pane's collider (WindowGlass) and the gaze rays through it are untouched.
+        /// </summary>
+        static void StyleWindowGlass(Transform root)
+        {
+            Material mat = null;
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.name.StartsWith("Window_", StringComparison.Ordinal) || !r.name.EndsWith("_Glass", StringComparison.Ordinal)) continue;
+                if (mat == null)
+                {
+                    mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(GlassMaterial, GreyboxLevelStyle.GlassShader);
+                    mat.SetColor("_BaseColor", new Color(0.96f, 0.94f, 0.91f, 0.012f));
+                    mat.SetColor("_RimColor", new Color(0.96f, 0.94f, 0.91f, 0.10f));
+                    mat.SetColor("_StreakColor", new Color(0.96f, 0.94f, 0.91f, 0f));
+                    EditorUtility.SetDirty(mat);
+                }
+                r.sharedMaterial = mat;
+            }
+        }
+
         public void Decorate(LevelBuildContext ctx)
         {
             m_Inner.Decorate(ctx);
@@ -100,6 +126,7 @@ namespace NullSpace.EditorTools
                     continue;
                 }
                 if (!Apply(root, room, asset)) continue;
+                StyleWindowGlass(root);
                 compiled.Add(room.roomId);
                 compiledRooms[room.roomId] = asset;
                 // C5M: a night look of the same room (H1: entered from the crypt), switched by the entry door
