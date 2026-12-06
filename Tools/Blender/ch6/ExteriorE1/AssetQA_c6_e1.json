@@ -1,0 +1,848 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_DriftWall.fbx",
+      "pass": true,
+      "triangles": 912,
+      "size_m": [
+        20.882,
+        1.098,
+        2.803
+      ],
+      "lowest_z": -0.003,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_DriftWall: ~99.54% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.003 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_SnowField.fbx",
+      "pass": true,
+      "triangles": 968,
+      "size_m": [
+        20.36,
+        20.36,
+        0.046
+      ],
+      "lowest_z": -0.0448,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0448 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_SnowHeaps_Drift0.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.435,
+        2.847,
+        0.313
+      ],
+      "lowest_z": -0.0731,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0731 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_SnowHeaps_Drift1.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        2.402,
+        1.133,
+        0.23
+      ],
+      "lowest_z": -0.0698,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0698 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_SnowHeaps_Drift2.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.33,
+        3.383,
+        0.321
+      ],
+      "lowest_z": -0.0745,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0745 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_SnowHeaps_Drift3.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.514,
+        2.617,
+        0.258
+      ],
+      "lowest_z": -0.07,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.07 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_SnowHeaps_Drift4.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.538,
+        1.743,
+        0.237
+      ],
+      "lowest_z": -0.0686,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0686 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 960,
+      "size_m": [
+        61.279,
+        58.219,
+        8.494
+      ],
+      "lowest_z": -1.5,
+      "materials": [
+        "M_E1_Ridge_0",
+        "M_E1_Ridge_1",
+        "M_E1_Ridge_2",
+        "M_E1_Ridge_3",
+        "M_E1_Ridge_4",
+        "M_E1_Ridge_5",
+        "M_E1_Ridge_6",
+        "M_E1_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_SnowRidge: unused material slot(s) ['M_E1_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-1.5 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_StoneShoulder_Flag0.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        0.966,
+        0.524,
+        0.134
+      ],
+      "lowest_z": -0.0602,
+      "materials": [
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_StoneShoulder_Flag0: ~10.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.0602 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_StoneShoulder_Flag1.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.346,
+        0.634,
+        0.133
+      ],
+      "lowest_z": -0.0609,
+      "materials": [
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0609 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_StoneShoulder_Flag2.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.67,
+        0.51,
+        0.135
+      ],
+      "lowest_z": -0.0607,
+      "materials": [
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0607 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_StoneShoulder_Flag3.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        0.928,
+        0.564,
+        0.134
+      ],
+      "lowest_z": -0.0604,
+      "materials": [
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0604 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_StoneShoulder_Flag4.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.44,
+        0.705,
+        0.133
+      ],
+      "lowest_z": -0.0596,
+      "materials": [
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_StoneShoulder_Flag4: ~72.58% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.0596 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_WallEast.fbx",
+      "pass": true,
+      "triangles": 972,
+      "size_m": [
+        0.78,
+        19.966,
+        3.539
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_WallEast: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_WallNorth.fbx",
+      "pass": true,
+      "triangles": 996,
+      "size_m": [
+        20.623,
+        0.78,
+        3.539
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_WallNorth: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_WallSouth.fbx",
+      "pass": true,
+      "triangles": 1068,
+      "size_m": [
+        20.623,
+        0.78,
+        3.539
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_WallSouth: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Court_WallWest.fbx",
+      "pass": true,
+      "triangles": 1020,
+      "size_m": [
+        0.78,
+        19.966,
+        3.539
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Court_WallWest: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Descent_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 960,
+      "size_m": [
+        63.413,
+        60.148,
+        12.735
+      ],
+      "lowest_z": -3.35,
+      "materials": [
+        "M_E1_Ridge_0",
+        "M_E1_Ridge_1",
+        "M_E1_Ridge_2",
+        "M_E1_Ridge_3",
+        "M_E1_Ridge_4",
+        "M_E1_Ridge_5",
+        "M_E1_Ridge_6",
+        "M_E1_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Descent_SnowRidge: unused material slot(s) ['M_E1_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-3.35 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Gate_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 960,
+      "size_m": [
+        55.562,
+        50.569,
+        8.671
+      ],
+      "lowest_z": -1.8,
+      "materials": [
+        "M_E1_Ridge_0",
+        "M_E1_Ridge_1",
+        "M_E1_Ridge_2",
+        "M_E1_Ridge_3",
+        "M_E1_Ridge_4",
+        "M_E1_Ridge_5",
+        "M_E1_Ridge_6",
+        "M_E1_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Gate_SnowRidge: unused material slot(s) ['M_E1_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-1.8 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Ledge_CrestShoulder.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        2.39,
+        3.498,
+        6.777
+      ],
+      "lowest_z": -1.8267,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Ledge_CrestShoulder: ~99.07% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.8267 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Ledge_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 692,
+      "size_m": [
+        26.295,
+        42.323,
+        9.316
+      ],
+      "lowest_z": -2.4,
+      "materials": [
+        "M_E1_Ridge_0",
+        "M_E1_Ridge_1",
+        "M_E1_Ridge_2",
+        "M_E1_Ridge_3",
+        "M_E1_Ridge_4",
+        "M_E1_Ridge_5",
+        "M_E1_Ridge_6",
+        "M_E1_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Ledge_SnowRidge: unused material slot(s) ['M_E1_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-2.4 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Pond_BambooCrown.fbx",
+      "pass": true,
+      "triangles": 126,
+      "size_m": [
+        1.571,
+        0.368,
+        1.593
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E1_Leaf",
+        "M_E1_PineTip",
+        "M_E1_Stem"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Pond_BambooCrown: ~66.16% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Pond_PlatedEaves.fbx",
+      "pass": true,
+      "triangles": 936,
+      "size_m": [
+        16.71,
+        14.95,
+        0.227
+      ],
+      "lowest_z": 6.082,
+      "materials": [
+        "M_E1_Snow",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=6.082 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_SnowHeaps_Drift0.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.406,
+        2.651,
+        0.28
+      ],
+      "lowest_z": -0.0718,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0718 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_SnowHeaps_Drift1.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.952,
+        1.342,
+        0.23
+      ],
+      "lowest_z": -0.0698,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0698 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_SnowHeaps_Drift2.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.472,
+        2.415,
+        0.289
+      ],
+      "lowest_z": -0.0731,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0731 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_SnowHeaps_Drift3.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.236,
+        1.904,
+        0.247
+      ],
+      "lowest_z": -0.0695,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0695 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_SnowHeaps_Drift4.fbx",
+      "pass": true,
+      "triangles": 60,
+      "size_m": [
+        1.886,
+        1.403,
+        0.173
+      ],
+      "lowest_z": -0.0662,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0662 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 960,
+      "size_m": [
+        63.132,
+        58.877,
+        7.801
+      ],
+      "lowest_z": -1.2,
+      "materials": [
+        "M_E1_Ridge_0",
+        "M_E1_Ridge_1",
+        "M_E1_Ridge_2",
+        "M_E1_Ridge_3",
+        "M_E1_Ridge_4",
+        "M_E1_Ridge_5",
+        "M_E1_Ridge_6",
+        "M_E1_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Yard_SnowRidge: unused material slot(s) ['M_E1_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-1.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_SweptTrack.fbx",
+      "pass": true,
+      "triangles": 32,
+      "size_m": [
+        1.693,
+        4.24,
+        0.012
+      ],
+      "lowest_z": 0.024,
+      "materials": [
+        "M_E1_Frost",
+        "M_E1_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=0.024 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_WallEast.fbx",
+      "pass": true,
+      "triangles": 996,
+      "size_m": [
+        0.78,
+        19.966,
+        3.539
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Yard_WallEast: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_WallNorth.fbx",
+      "pass": true,
+      "triangles": 1020,
+      "size_m": [
+        20.623,
+        0.78,
+        3.539
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Yard_WallNorth: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_WallSouth.fbx",
+      "pass": true,
+      "triangles": 1044,
+      "size_m": [
+        20.623,
+        0.78,
+        3.539
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Yard_WallSouth: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_Yard_WallWest.fbx",
+      "pass": true,
+      "triangles": 996,
+      "size_m": [
+        0.78,
+        19.966,
+        3.539
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_E1_Cedar",
+        "M_E1_Ivory",
+        "M_E1_Plaster",
+        "M_E1_Rafter",
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_Tile",
+        "M_E1_TileBright"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_Yard_WallWest: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE1/FBX/SM_E1_YukiIshi.fbx",
+      "pass": true,
+      "triangles": 124,
+      "size_m": [
+        0.68,
+        0.57,
+        1.08
+      ],
+      "lowest_z": 0.005,
+      "materials": [
+        "M_E1_Snow",
+        "M_E1_Stone",
+        "M_E1_StoneDark",
+        "M_E1_StoneLight",
+        "M_E1_Warm"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E1_YukiIshi: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_E1_YukiIshi (3 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.005 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}
