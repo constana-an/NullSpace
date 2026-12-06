@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_SIDE",
-  "hash": "e76ff0a048033741903f90e7f2486e9c1052159d402e3b2bd59bb52f4d3d9b34",
+  "hash": "475c463a1c7a20082baa40996aa1bbc96678ba8f5bec226bd86627206dda4e94",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 17.5,
-  "triangles": 4018,
+  "texelsPerMetre": 15.8,
+  "triangles": 4142,
   "rotatable": false,
   "furniture": [
     "Veranda_SIDE"
@@ -13,6 +13,6 @@
   "dressingKind": "",
   "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 28.9,
-  "totalSeconds": 44.1
+  "bakeSeconds": 21.0,
+  "totalSeconds": 39.4
 }

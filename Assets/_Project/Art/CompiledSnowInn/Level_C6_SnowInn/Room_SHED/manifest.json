@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_SHED",
-  "hash": "f127dd5efca4b5e63024df9914c3ebda931cdc5da310e540b1aba8161c1d5bc6",
+  "hash": "0e0f475ba20ac25bbf1220b6735ec6a79569823fab3d4929fa8505029730b00e",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 28.7,
-  "triangles": 11346,
+  "texelsPerMetre": 26.2,
+  "triangles": 16254,
   "rotatable": false,
   "furniture": [],
   "dressingKind": "service_gallery",
@@ -37,9 +37,29 @@
     "EntranceCarving": {
       "source": "props/C604_Relief.blend",
       "triangles": 220
+    },
+    "WestRainGear": {
+      "source": "props/C604_CoatRack.blend",
+      "triangles": 1128
+    },
+    "EastSnowGear": {
+      "source": "props/C604_SnowGear.blend",
+      "triangles": 868
+    },
+    "EastLongBins": {
+      "source": "props/C604_NarrowBins.blend",
+      "triangles": 660
+    },
+    "WestGrainSacks": {
+      "source": "props/C604_Sacks.blend",
+      "triangles": 732
+    },
+    "SouthReedBales": {
+      "source": "props/C604_ReedBales.blend",
+      "triangles": 1520
     }
   },
   "samples": 256,
-  "bakeSeconds": 20.9,
-  "totalSeconds": 38.3
+  "bakeSeconds": 19.3,
+  "totalSeconds": 36.5
 }

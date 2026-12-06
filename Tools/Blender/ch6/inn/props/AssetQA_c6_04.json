@@ -22,6 +22,50 @@
       ]
     },
     {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_CoatRack.fbx",
+      "pass": true,
+      "triangles": 1128,
+      "size_m": [
+        1.669,
+        0.299,
+        1.01
+      ],
+      "lowest_z": 1.0584,
+      "materials": [
+        "bamboo",
+        "wood",
+        "wood_l",
+        "wood_m",
+        "work_oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=1.0584 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_FlipCrest.fbx",
+      "pass": true,
+      "triangles": 444,
+      "size_m": [
+        2.402,
+        0.121,
+        0.292
+      ],
+      "lowest_z": -0.1461,
+      "materials": [
+        "iron",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.1461 (not resting on ground plane z=0)"
+      ]
+    },
+    {
       "file": "Tools/Blender/ch6/inn/props/qa/c6_04/C604_Futon.fbx",
       "pass": true,
       "triangles": 264,
@@ -71,6 +115,70 @@
       ]
     },
     {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_NarrowBins.fbx",
+      "pass": true,
+      "triangles": 660,
+      "size_m": [
+        1.404,
+        0.687,
+        0.993
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "iron",
+        "wood",
+        "wood_l",
+        "wood_m",
+        "work_oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_PondGarden.fbx",
+      "pass": true,
+      "triangles": 1452,
+      "size_m": [
+        1.726,
+        0.702,
+        1.767
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "bath_stone",
+        "needle",
+        "snow_shade",
+        "stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_PondRail.fbx",
+      "pass": true,
+      "triangles": 616,
+      "size_m": [
+        2.016,
+        0.279,
+        1.004
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "wood_l",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
       "file": "Tools/Blender/ch6/inn/props/qa/c6_04/C604_QuietBench.fbx",
       "pass": true,
       "triangles": 176,
@@ -113,6 +221,29 @@
       ]
     },
     {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_ReedBales.fbx",
+      "pass": true,
+      "triangles": 1520,
+      "size_m": [
+        1.451,
+        0.502,
+        0.739
+      ],
+      "lowest_z": -0.0065,
+      "materials": [
+        "ash_l",
+        "bamboo",
+        "wood_l",
+        "wood_m",
+        "work_oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0065 (not resting on ground plane z=0)"
+      ]
+    },
+    {
       "file": "Tools/Blender/ch6/inn/props/qa/c6_04/C604_Relief.fbx",
       "pass": true,
       "triangles": 220,
@@ -130,6 +261,27 @@
       "warnings": [
         "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
         "qa_check: asset lowest point z=0.0512 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_Sacks.fbx",
+      "pass": true,
+      "triangles": 732,
+      "size_m": [
+        1.107,
+        0.777,
+        0.893
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "wood_l",
+        "wood_m",
+        "work_oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
       ]
     },
     {
@@ -175,6 +327,31 @@
       "warnings": [
         "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
         "qa_check: asset lowest point z=0.2075 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/inn/props/qa/c6_04b/C604_SnowGear.fbx",
+      "pass": true,
+      "triangles": 868,
+      "size_m": [
+        1.475,
+        0.201,
+        1.917
+      ],
+      "lowest_z": 0.2541,
+      "materials": [
+        "bamboo",
+        "iron",
+        "wood",
+        "wood_l",
+        "wood_m",
+        "work_oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: C604_SnowGear (6 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.2541 (not resting on ground plane z=0)"
       ]
     },
     {

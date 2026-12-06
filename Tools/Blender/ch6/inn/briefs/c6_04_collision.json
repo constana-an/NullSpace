@@ -11,7 +11,7 @@
         "center": {
           "x": 0.12,
           "y": 0.9572,
-          "z": -2.6771
+          "z": -2.7671
         },
         "size": {
           "x": 2.141,
@@ -32,6 +32,48 @@
           "y": 0.4913,
           "z": 0.4628
         }
+      },
+      {
+        "id": "Dressing_C604_SHED_EastLongBins",
+        "type": "Block",
+        "center": {
+          "x": 2.4554,
+          "y": 0.4964,
+          "z": -1.4175
+        },
+        "size": {
+          "x": 0.6867,
+          "y": 0.9927,
+          "z": 1.4044
+        }
+      },
+      {
+        "id": "Dressing_C604_SHED_WestGrainSacks",
+        "type": "Block",
+        "center": {
+          "x": -2.4735,
+          "y": 0.4466,
+          "z": -0.2397
+        },
+        "size": {
+          "x": 0.7766,
+          "y": 0.8932,
+          "z": 1.1072
+        }
+      },
+      {
+        "id": "Dressing_C604_SHED_SouthReedBales",
+        "type": "Block",
+        "center": {
+          "x": 1.8608,
+          "y": 0.3633,
+          "z": -2.4055
+        },
+        "size": {
+          "x": 1.4506,
+          "y": 0.7395,
+          "z": 0.5016
+        }
       }
     ],
     "Room_NOMON": [
@@ -47,6 +89,64 @@
           "x": 0.4766,
           "y": 0.3823,
           "z": 1.4466
+        }
+      }
+    ],
+    "Room_POND": [
+      {
+        "id": "Dressing_C604_POND_NorthGarden",
+        "type": "Block",
+        "center": {
+          "x": -5.7746,
+          "y": 1.7836,
+          "z": 6.3061
+        },
+        "size": {
+          "x": 1.7264,
+          "y": 1.7673,
+          "z": 0.7021
+        }
+      },
+      {
+        "id": "Dressing_C604_POND_NorthRail",
+        "type": "Block",
+        "center": {
+          "x": -5.8206,
+          "y": 1.4022,
+          "z": 6.81
+        },
+        "size": {
+          "x": 2.0163,
+          "y": 1.0044,
+          "z": 0.2788
+        }
+      },
+      {
+        "id": "Dressing_C604_POND_SouthGarden",
+        "type": "Block",
+        "center": {
+          "x": 5.9746,
+          "y": 1.7836,
+          "z": -6.3162
+        },
+        "size": {
+          "x": 1.7264,
+          "y": 1.7673,
+          "z": 0.7021
+        }
+      },
+      {
+        "id": "Dressing_C604_POND_SouthRail",
+        "type": "Block",
+        "center": {
+          "x": 6.1205,
+          "y": 1.4022,
+          "z": -6.8
+        },
+        "size": {
+          "x": 2.0163,
+          "y": 1.0044,
+          "z": 0.2788
         }
       }
     ]

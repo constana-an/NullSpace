@@ -1,6 +1,114 @@
 {
   "levels": {
     "Level_C6_SnowInn": {
+      "Room_POND": {
+        "source": "C6-04b",
+        "windowShoji": false,
+        "openSky": true,
+        "ownedSurfaces": "artPartsBasinWallsGallery",
+        "compilerOptionsDigest": "81759115994ad0f606175013014f1954907f7557c845c69f25858525132c7145",
+        "props": [
+          {
+            "id": "NorthGarden",
+            "source": "props/C604_PondGarden.blend",
+            "position": {
+              "x": -5.82,
+              "y": 0.9,
+              "z": 6.31
+            },
+            "yaw": 0
+          },
+          {
+            "id": "NorthRail",
+            "source": "props/C604_PondRail.blend",
+            "position": {
+              "x": -5.82,
+              "y": 0.9,
+              "z": 6.81
+            },
+            "yaw": 0
+          },
+          {
+            "id": "SouthGarden",
+            "source": "props/C604_PondGarden.blend",
+            "position": {
+              "x": 6.02,
+              "y": 0.9,
+              "z": -6.32
+            },
+            "yaw": 180
+          },
+          {
+            "id": "SouthRail",
+            "source": "props/C604_PondRail.blend",
+            "position": {
+              "x": 6.12,
+              "y": 0.9,
+              "z": -6.8
+            },
+            "yaw": 180
+          }
+        ]
+      },
+      "Room_FLIP": {
+        "source": "C6-04b",
+        "windowShoji": false,
+        "axisWallPanels": false,
+        "lampPanels": false,
+        "compilerOptionsDigest": "81759115994ad0f606175013014f1954907f7557c845c69f25858525132c7145",
+        "props": [
+          {
+            "id": "NorthEastCrest",
+            "source": "props/C604_FlipCrest.blend",
+            "position": {
+              "x": 2.37,
+              "y": 5.4,
+              "z": 3.973
+            },
+            "yaw": 0
+          },
+          {
+            "id": "NorthWestCrest",
+            "source": "props/C604_FlipCrest.blend",
+            "position": {
+              "x": -2.37,
+              "y": 5.4,
+              "z": 3.973
+            },
+            "yaw": 0
+          },
+          {
+            "id": "SouthWestCrest",
+            "source": "props/C604_FlipCrest.blend",
+            "position": {
+              "x": -2.1,
+              "y": 4.8,
+              "z": -3.969
+            },
+            "yaw": 180
+          },
+          {
+            "id": "EastCrest",
+            "source": "props/C604_FlipCrest.blend",
+            "position": {
+              "x": 3.971,
+              "y": 5.8,
+              "z": 1.54
+            },
+            "yaw": 90
+          },
+          {
+            "id": "WestCrest",
+            "source": "props/C604_FlipCrest.blend",
+            "position": {
+              "x": -3.971,
+              "y": 5.8,
+              "z": -1.54
+            },
+            "yaw": 270
+          }
+        ]
+      },
       "Room_SHED": {
         "source": "C6-04",
         "windowShoji": false,
@@ -11,7 +119,7 @@
             "position": {
               "x": 0.12,
               "y": 0,
-              "z": -2.68
+              "z": -2.77
             },
             "yaw": 180,
             "source": "props/C604_ShedRack.blend"
@@ -21,7 +129,7 @@
             "position": {
               "x": 0.12,
               "y": 0,
-              "z": -2.68
+              "z": -2.77
             },
             "yaw": 180,
             "source": "props/C604_ShedStock.blend"
@@ -75,6 +183,56 @@
             },
             "yaw": 0,
             "source": "props/C604_Relief.blend"
+          },
+          {
+            "id": "WestRainGear",
+            "source": "props/C604_CoatRack.blend",
+            "position": {
+              "x": -2.947,
+              "y": 0,
+              "z": 1.38
+            },
+            "yaw": 270
+          },
+          {
+            "id": "EastSnowGear",
+            "source": "props/C604_SnowGear.blend",
+            "position": {
+              "x": 2.952,
+              "y": 0,
+              "z": 0.89
+            },
+            "yaw": 90
+          },
+          {
+            "id": "EastLongBins",
+            "source": "props/C604_NarrowBins.blend",
+            "position": {
+              "x": 2.43,
+              "y": 0,
+              "z": -1.48
+            },
+            "yaw": 90
+          },
+          {
+            "id": "WestGrainSacks",
+            "source": "props/C604_Sacks.blend",
+            "position": {
+              "x": -2.41,
+              "y": 0,
+              "z": -0.22
+            },
+            "yaw": 270
+          },
+          {
+            "id": "SouthReedBales",
+            "source": "props/C604_ReedBales.blend",
+            "position": {
+              "x": 1.89,
+              "y": 0,
+              "z": -2.44
+            },
+            "yaw": 180
           }
         ]
       },
@@ -235,7 +393,9 @@
       "Room_SIDE": {
         "source": "C6-04",
         "windowShoji": false,
-        "lanternGeometry": false
+        "lanternGeometry": false,
+        "courtyardWindows": "darkGlazing",
+        "compilerOptionsDigest": "81759115994ad0f606175013014f1954907f7557c845c69f25858525132c7145"
       },
       "Room_BATH": {
         "kind": "bath",

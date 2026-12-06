@@ -1,0 +1,37 @@
+{
+  "levelId": "Level_C6_SnowInn",
+  "roomId": "Room_FLIP",
+  "hash": "539d5ced5dd9ce7eaed777e865f6675da1393fd9bc2e808b6d14d8d6352604a6",
+  "styleVersion": "snowinn-compiled-1",
+  "lightmap": 1024,
+  "texelsPerMetre": 27.8,
+  "triangles": 6574,
+  "rotatable": true,
+  "furniture": [],
+  "dressingKind": "",
+  "dressingAssets": {
+    "NorthEastCrest": {
+      "source": "props/C604_FlipCrest.blend",
+      "triangles": 444
+    },
+    "NorthWestCrest": {
+      "source": "props/C604_FlipCrest.blend",
+      "triangles": 444
+    },
+    "SouthWestCrest": {
+      "source": "props/C604_FlipCrest.blend",
+      "triangles": 444
+    },
+    "EastCrest": {
+      "source": "props/C604_FlipCrest.blend",
+      "triangles": 444
+    },
+    "WestCrest": {
+      "source": "props/C604_FlipCrest.blend",
+      "triangles": 444
+    }
+  },
+  "samples": 256,
+  "bakeSeconds": 23.4,
+  "totalSeconds": 70.3
+}
