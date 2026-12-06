@@ -203,6 +203,32 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest, Timeout(900000)]
         public IEnumerator Main_ChuteDropsBoxOntoPlateE_ThenTumbler_GoalCompletes() { yield return MainRun(); }
 
+        const float CurbX = LevelC1MB1Autoplay.CurbX;
+
+        IEnumerator HopTheCurb()
+        {
+            yield return WalkTo(new Vector3(CurbX + 1f, 8f, -7.5f), 0.15f);
+            yield return PushAgainst(new Vector3(CurbX - 6f, 8f, -7.5f), 0.6f, jump: true);
+            Assert.Less(Motor.FeetPosition.x, CurbX - 0.3f, "the player hops the 0.6 m curb");
+        }
+
+        [UnityTest]
+        public IEnumerator TheCurbStopsTheBox_NotThePlayer()
+        {
+            yield return LoadAndSettle();
+            MovableBody box = Body("Box_01");
+            Vector3 b = box.transform.position;
+            yield return WalkTo(new Vector3(Motor.FeetPosition.x, 8f, -12f), 0.15f); // round the box's south side
+            yield return WalkTo(new Vector3(b.x + 1.2f, 8f, -12f), 0.15f);
+            yield return WalkTo(new Vector3(b.x + 1.2f, 8f, b.z), 0.1f);
+            yield return PushAgainst(new Vector3(CurbX - 6f, 8f, box.transform.position.z), 5f, jump: false);
+            Assert.Greater(box.transform.position.x, CurbX + 0.5f, $"the curb stops the box ({box.transform.position})");
+            Assert.AreEqual("Room_U", box.Room.RoomId);
+            yield return WalkTo(new Vector3(CurbX + 1f, 8f, -7.5f), 0.15f);
+            yield return PushAgainst(new Vector3(CurbX - 6f, 8f, -7.5f), 0.6f, jump: true);
+            Assert.Less(Motor.FeetPosition.x, CurbX - 0.3f, "the player hops it");
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator PlayerDropsFirst_E01Offline_ReturnDoorLeadsBackToU_BoxStillThere()
         {
@@ -211,10 +237,11 @@ namespace NullSpace.Tests.PlayMode
             Vector3 boxStart = box.transform.position;
             Assert.AreEqual("Room_U", box.Room.RoomId);
             Assert.IsFalse(G.IsPowered("Socket_E_01"));
-            // Around the box (it sits between the spawn and the hatch) and onto the hatch.
-            yield return WalkTo(new Vector3(10.5f, 8f, -5.9f), 0.15f);
+            // Over the curb (the box cannot follow) and onto the hatch in U's west half.
+            yield return HopTheCurb();
+            yield return WalkTo(new Vector3(11f, 8f, -7.5f), 0.15f);
             int count = Traversal.TraversalCount;
-            yield return WalkThrough(new Vector3(8.5f, 8f, -5.9f), count + 1, 10f);
+            yield return WalkThrough(new Vector3(9f, 8f, -7.5f), count + 1, 10f);
             yield return WaitUntil(() => !Traversal.IsTransitioning && Motor.IsGrounded, 4f);
             Assert.AreEqual("Room_E", RoomName, "dropped through U_h1 into E");
             // The hatch is above Tray_E, so the player lands on Plate_E and holds it down; stepping off releases it.
