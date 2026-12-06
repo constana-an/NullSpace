@@ -113,8 +113,13 @@ class ZoneA(unittest.TestCase):
 
     def test_every_departable_teleport_door_of_zone_a_can_be_left(self):
         rows = Z.clearance_rows(self.data)
-        self.assertEqual(sorted(r['socket'] for r in rows), ['Socket_502_fL', 'Socket_503_fL'])
+        self.assertEqual(sorted(r['socket'] for r in rows), ['Socket_502_fL', 'Socket_503_fL', 'Socket_G5_s4'])
         for r in rows:
+            if r['socket'] == 'Socket_G5_s4':
+                # The doorway into 504 (zone R since the sixth floor) is a fixed pair onto the room right behind the
+                # wall: identity mapping, so the 0.2 m is the wall thickness, not a dead end.
+                self.assertGreater(r['clearance'], 0, r['socket'])
+                continue
             self.assertGreater(r['clearance'], 0.5, r['socket'])   # 0.64 m: nothing behind an exterior wall
 
     def test_v02_party_wall_panels_could_not_be_left(self):
@@ -177,7 +182,7 @@ class ZoneA(unittest.TestCase):
     # ---------------------------------------------------------------- dead ends and recovery
     def test_dead_states_are_only_drops_without_the_light(self):
         r = self.base
-        self.assertEqual(r['dead_state_count'], 36)
+        self.assertEqual(r['dead_state_count'], 18)   # 36 while 504 was in zone A
         self.assertTrue(all(d['room'] == 'Room_403' for d in r['dead_states']))
         self.assertEqual({row['move'] for row in r['death_frontier']}, {'traverse 503_cF->403_cC'})
 

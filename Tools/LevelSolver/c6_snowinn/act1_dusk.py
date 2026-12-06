@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Chapter 6 · Act 1 (dusk) solver DRAFT — `Documentation/GDD/c6/zones/Act1_Dusk_v0.1.md` §6.
 
-Builds the act-1 rooms as in-memory level dicts (no JSON is written into Assets; the real `Level_C6_SnowInn.json` does
-not exist yet) and runs `solve.analyze`. The solver cannot put ch2 boxes (needed for ice sliding) and chapter-6 water /
-footprints in one model, so act 1 is proved as three variants, each assuming the other lines done (doc §6):
+Builds the act-1 proof variants in memory and runs solve.analyze. The solver cannot put ch2 boxes (needed for ice
+sliding) and chapter-6 water / footprints in one model, so each variant assumes the other lines are done (doc §6):
 
   * box   — box on Plate_LANE opens the exit (water assumed solved);
-  * water — valve -> Float_B -> gallery (plate assumed held);
+  * water — valve -> Float_B -> POND_UP (plate assumed held);
   * side  — the side quest zone A1S on its own.
 
 For each: the baseline, each key action forbidden (independent experiments, wide height bound — ch6_model.set_bound),
@@ -28,57 +27,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 import solve  # noqa: E402
-import ch6_slide  # noqa: E402
-
-# Solver gap found by this draft (doc §6.4 #1): ch6_slide._thresholds_for_floor iterates every door of the room, and the
-# solver lists standing-door faces as doors with wall 'Standing' -> KeyError. C# IceFloorLayout.Thresholds only walks
-# room.doors (standing doors live in room.standingDoors), so a standing door never gets an ice threshold patch there.
-# Until ch6_slide is fixed, skip those faces here (local patch, the shared module is untouched).
-_orig_thresholds = ch6_slide._thresholds_for_floor
-
-
-class _WallDoorsOnly:
-    def __init__(self, room):
-        self._room = room
-        self.doors = [d for d in room.doors if d.wall in ch6_slide.NORMAL]
-
-    def __getattr__(self, name):
-        return getattr(self._room, name)
-
-
-ch6_slide._thresholds_for_floor = lambda room, c, s: _orig_thresholds(_WallDoorsOnly(room), c, s)
-
-# Solver gap (doc §6.4 #2): the ch2 model lists BOTH faces' membranes of a standing door as colliders for a box. The
-# runtime (Ch6 contract §3.4) lets every body collide only with the face on its own side, so a box entering the back face
-# is stopped by the front face's (PlayerOnly / sealed) membrane in the solver but not in the game. Local patch: drop the
-# membrane of a standing-door face the box is behind (judged from the slide's current centre).
-import numpy as _np  # noqa: E402
-import ch2_model  # noqa: E402
-
-_orig_slide_from = ch6_slide.SlideHelper.slide_from
-_orig_collider_distance = ch6_slide.SlideHelper._collider_distance
-
-
-def _slide_from(self, state, *args, **kw):
-    self._act1_state = state
-    return _orig_slide_from(self, state, *args, **kw)
-
-
-def _collider_distance(self, colliders, center, half, direction, up):
-    st = getattr(self, '_act1_state', None)
-    kept = []
-    for item in colliders:
-        kind, sid = item[0], item[4]
-        if st is not None and kind == 'membrane' and sid and self.l.doors[sid].wall == 'Standing':
-            fr = self.l.frame(st, sid)
-            if float(_np.dot(center - fr['center'], fr['normal'])) > 0:
-                continue  # the box is behind this face: it only meets the other face's membrane
-        kept.append(item)
-    return _orig_collider_distance(self, kept, center, half, direction, up)
-
-
-ch6_slide.SlideHelper.slide_from = _slide_from
-ch6_slide.SlideHelper._collider_distance = _collider_distance
 
 V = lambda x, y, z: {'x': x, 'y': y, 'z': z}  # noqa: E731
 
@@ -220,12 +168,7 @@ def level(variant='box'):
     goal = 'Room_UP'
     if variant == 'box':
         pond = _strip_water(POND)
-        for d in pond['doors']:
-            if d['socketId'] == 'Socket_POND_UP':
-                d['elevation'] = 0.9  # water line assumed solved: the exit is level with the deck
-        for f in pond['fixtures']:
-            if f['id'] == 'Gallery':
-                f['center'], f['size'] = V(5.5, 0.45, 5.75), V(5, 0.9, 2.5)
+        pond['fixtures'].append(block('Float_B_raised', (4.5, 1.15, 3.15), (2.6, 0.9, 2.5)))
         rooms = json.loads(json.dumps([GATE, YARD, HALL, LANE, pond, UP, LEDGE, SIDE, SHED]))
     elif variant == 'water':
         objects = []
@@ -265,10 +208,6 @@ def level(variant='box'):
         ],
         'goal': {'roomId': goal, 'center': V(0, 0, 0), 'size': V(2, 2, 2)},
     }
-    if variant == 'water':
-        # Solver gap #3 (doc §6.4): a wall door whose sill is 2.5 m up counts as HighWall = never enterable, even from
-        # the gallery. Goal = standing on the gallery in front of the exit door instead.
-        lv['goal'] = {'roomId': 'Room_POND', 'center': V(5.5, 2.5, 5.75), 'size': V(2, 2, 2)}
     if variant != 'box':  # 'passes' needs objectTraversal (no boxes in these variants)
         for r in lv['rooms']:
             for d in r.get('doors', []):

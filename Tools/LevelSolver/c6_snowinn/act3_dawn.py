@@ -170,13 +170,13 @@ BOX_SIDECAR = {
             'BATHG_plate': spot('Room_BATHG', 2.0, -2.0),
             'BATHG_on_ice': spot('Room_BATHG', 0.0, -2.0),  # clear of the tray rim
             'POND_arr': {'room': 'Room_POND', 'center': [1.5, 1.4, 6.49]},
-            'POND_s1': {'room': 'Room_POND', 'center': [1.5, 1.4, 5.5]},
-            'POND_step': {'room': 'Room_POND', 'center': [2.5, 1.4, 5.5], 'plates': ['Plate_STEP']},
+            # Issue #87: POND_R drops the box against the north wall (0.01 m), so nobody can stand north of it to
+            # push it south. One push east from the deck west of it runs it into the gallery's west face instead.
+            'POND_step': {'room': 'Room_POND', 'center': [2.5, 1.4, 6.49], 'plates': ['Plate_STEP']},
         },
         'pushes': [
             {'from': 'BATHG_plate', 'to': 'BATHG_on_ice'},
-            {'from': 'POND_arr', 'to': 'POND_s1'},
-            {'from': 'POND_s1', 'to': 'POND_step'},
+            {'from': 'POND_arr', 'to': 'POND_step'},
         ],
     }},
 }

@@ -281,6 +281,10 @@ namespace NullSpace.Rooms
                 Vector3 outerB = cb + nb * (b.room.wallThickness * 0.5f);
                 if ((outerA - outerB).magnitude > tolerance)
                     throw new FormatException($"{label}: outer wall surfaces must touch.");
+                if (a.door.cutCover && b.door.cutCover)
+                    throw new FormatException($"{label}: at most one side can start behind a cover (cutCover).");
+                if (pair.open && (a.door.cutCover || b.door.cutCover))
+                    throw new FormatException($"{label}: an open doorway has no cover (cutCover).");
                 a.door.m_OpenDoorway = pair.open;
                 b.door.m_OpenDoorway = pair.open;
             }
@@ -866,6 +870,16 @@ namespace NullSpace.Rooms
         public List<PoolValveLayout> poolValves = new List<PoolValveLayout>();
         /// <summary>Ch6 P2 §9.3 inlet switches of this room's pools. Empty / missing = none.</summary>
         public List<PoolInletLayout> poolInlets = new List<PoolInletLayout>();
+        /// <summary>
+        /// Impossible spaces #8 / #12 (Impossible_Spaces_v0.1.md §8.4): where the scanner's floor plan draws this room,
+        /// as an offset from its real position (world metres). Missing / zero = drawn where it is (every level before
+        /// 2026-12-04). A room drawn elsewhere is placed on the plan's storeys by its drawn floor height but does not
+        /// count toward the building's storeys ("6 / 5": the sixth floor of a five-storey school). Plan only: the room,
+        /// its doors and the player are never moved.
+        /// </summary>
+        public Vector3 planOffset;
+        /// <summary>The scanner plan draws the room away from where it is (<see cref="planOffset"/> is not zero).</summary>
+        public bool HasPlanOffset => planOffset != Vector3.zero;
 
         /// <summary>Ch5 §1: the room lists scale levels (SCALE mode works in it).</summary>
         public bool IsScalable => scale != null && scale.IsPresent;
@@ -1141,6 +1155,13 @@ namespace NullSpace.Rooms
         /// <summary>Ch2 §1: largest object edge in metres that may pass; 0 (default) = no limit. Valid range (0, 2.2].</summary>
         public float maxObjectSize;
         /// <summary>
+        /// Impossible spaces #11 (Impossible_Spaces_v0.1.md §8.3), Cut panels only: this side starts behind a cover
+        /// board (<c>CutPanel_&lt;socketId&gt;_Cover</c>: a renderer plus a collider standing just inside the room), so
+        /// the dashed line cannot be seen and the panel cannot be aimed at from here. Cutting from the other side
+        /// knocks the board down with the panel; Reset puts it back. The cut rules are unchanged. Default false.
+        /// </summary>
+        public bool cutCover;
+        /// <summary>
         /// Ch5 §2.2: the socket starts concealed (reads as wall: not traversable, not connectable, not discovered by gaze,
         /// not listed) until its anamorph door figure becomes real. Default false. Fixed / Reconfigurable doors only;
         /// exactly one Door figure must name it.
@@ -1289,6 +1310,10 @@ namespace NullSpace.Rooms
             if ((IsFold || IsCut) && (!Mathf.Approximately(width, StandardOpening)
                 || !Mathf.Approximately(height, StandardOpening) || !powered || PassRule != DoorPasses.Both || maxObjectSize != 0f))
                 throw new FormatException($"Door '{socketId}': Fold / Cut panels must be 2.2 m square, powered, passes Both, maxObjectSize 0.");
+            if (cutCover && !IsCut)
+                throw new FormatException($"Door '{socketId}' in room '{room.roomId}': cutCover is only for Cut panels.");
+            if (cutCover && IsHatch)
+                throw new FormatException($"Door '{socketId}' in room '{room.roomId}': cutCover is only for wall cut panels.");
             if (concealed && (IsFold || IsCut))
                 throw new FormatException($"Door '{socketId}': only Fixed / Reconfigurable doors can be concealed.");
             if (maxObjectSize < 0f || maxObjectSize > StandardOpening)

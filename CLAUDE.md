@@ -189,7 +189,7 @@ t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }   # 用法：t 60 unit
 - 任意关卡 JSON：便宜的全关检查（`test_solver / zones / portal_clearance / ch2 / ch*_check …`）。
 - 第 4 / 5 / 6 章关卡：再加该章的模块。
 - 改了某个测试模块：只跑它。改了求解器代码：全部。
-- `test_c5_night_zone_d`、`test_c5_night_crosstime` 两个巨型模块只在 `SOLVER=1` 时跑。`SOLVER=0` 一个也不跑。
+- `test_c5_night_zone_d`、`test_c5_night_crosstime`、`test_c4_sixth_floor_light`（六楼光照，约 400–650 s，2026-12-05 拆出）三个巨型模块只在 `SOLVER=1` 时跑（`test_impact.py` 的 `GIANT`）。`SOLVER=0` 一个也不跑。
 - 手动跑一部分：`cd Tools/LevelSolver && python3 run_tests.py -m '<模块正则>'`。
 
 **6. 何时跑什么。**

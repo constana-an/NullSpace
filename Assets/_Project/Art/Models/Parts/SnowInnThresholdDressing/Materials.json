@@ -1,0 +1,117 @@
+{
+  "source": "Snow Inn / Inn Threshold Dressing",
+  "materialRecipes": {
+    "M_ITD_Snow": {
+      "baseColorSRGB": "#D9DAEF",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_SnowShade": {
+      "baseColorSRGB": "#AEB4D4",
+      "smoothness": 0.17,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_Basalt": {
+      "baseColorSRGB": "#484D63",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_BasaltFace": {
+      "baseColorSRGB": "#656A80",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_Cedar": {
+      "baseColorSRGB": "#6B4B38",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_DarkCedar": {
+      "baseColorSRGB": "#3A2A24",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_Indigo": {
+      "baseColorSRGB": "#2F3566",
+      "smoothness": 0.34,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_Hemp": {
+      "baseColorSRGB": "#A28D6C",
+      "smoothness": 0.26,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_IvoryPaint": {
+      "baseColorSRGB": "#E6D8C3",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_Pine": {
+      "baseColorSRGB": "#354A4A",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_PineShadow": {
+      "baseColorSRGB": "#28383F",
+      "smoothness": 0.17,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_BasinWater": {
+      "baseColorSRGB": "#506A7F",
+      "smoothness": 0.58,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_FreshCut": {
+      "baseColorSRGB": "#B08762",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_CutRing": {
+      "baseColorSRGB": "#785742",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_Linen": {
+      "baseColorSRGB": "#CBC0AA",
+      "smoothness": 0.08,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_ITD_WoodGrain": {
+      "baseColorSRGB": "#82604B",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

@@ -542,6 +542,16 @@ namespace NullSpace.EditorTools
             // warm floor: the tag stays dark wood brown under the cool moon (URP Lit turned it navy)
             Material wood = Shaded("TagWood", LacquerShader, Hex("#4A3226"), Hex("#8C7A6C"), 0.12f);
             Material cap = Shaded("TagCap", LacquerShader, Hex("#2A1E18"), Hex("#8C7A6C"), 0.1f);
+            var timber = AssetDatabase.LoadAssetAtPath<GameObject>(
+                ArtParts.ModelPath("WayfindingAndArtV2/SM_NSW_C6_CedarTag"));
+            var timberMesh = timber != null ? timber.GetComponentInChildren<MeshFilter>(true) : null;
+            var timberRenderer = timberMesh != null ? timberMesh.GetComponent<MeshRenderer>() : null;
+            bool crafted = Environment.GetEnvironmentVariable("NULLSPACE_CEDAR_TAGS_OFF") != "1" &&
+                timberRenderer != null && timberMesh.sharedMesh != null && timberMesh.sharedMesh.bounds.size.z > .001f;
+            Material endgrain = crafted ? Shaded("TagEndgrain", LacquerShader, Hex("#725441"), Hex("#9A8172"), 0.1f) : null;
+            const float safeTextWidth = 0.384f;
+            var linkSamples = crafted ? DoorLabels.DisplayNames(ctx.Level).Values
+                .Select(DoorNameplate.LinkText).Append(DoorNameplate.Unlinked).Distinct().ToArray() : Array.Empty<string>();
             int n = 0;
             foreach (NullSpace.Rooms.DoorNameplate plate in UnityEngine.Object.FindObjectsByType<NullSpace.Rooms.DoorNameplate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
@@ -571,6 +581,16 @@ namespace NullSpace.EditorTools
                     t.characterSize = size / 6.4f;
                     t.color = NullSpacePalette.Ivory;
                 }
+                // Shift the rendered stack, not the socket's nameplate transform (runtime layout contract).
+                float tagStandOff = !crafted || door.IsStandingFace ? 0f
+                    : room.roomId == "Room_YARD" ? 0.15f : room.roomId == "Room_GATE" ? 0.33f : 0f;
+                if (crafted)
+                {
+                    nameLine.localPosition -= new Vector3(0f, 0f, tagStandOff);
+                    linkLine.localPosition -= new Vector3(0f, 0f, tagStandOff);
+                    FitTagLine(nameLine.GetComponent<TextMesh>(), safeTextWidth, Array.Empty<string>());
+                    FitTagLine(linkLine.GetComponent<TextMesh>(), safeTextWidth, linkSamples);
+                }
                 // named as Greybox's board: NameplateDecor (runs later) adds none, and the board contract (Ivory letters
                 // on a board) still holds
                 var tag = new GameObject(NameplateDecor.BoardName);
@@ -581,10 +601,21 @@ namespace NullSpace.EditorTools
                 var r = tag.AddComponent<MeshRenderer>();
                 r.sharedMaterial = wood;
                 r.shadowCastingMode = ShadowCastingMode.Off;
-                // a little roof board on top (a tag, not a sign board)
+                if (crafted)
+                {
+                    var mb = timberMesh.sharedMesh.bounds;
+                    // Preserve precisely the old volume for the label collision / occlusion solver.
+                    var sc = new Vector3(TagWidth / mb.size.x, TagHeight / mb.size.y, 0.02f / mb.size.z);
+                    tag.transform.localScale = sc;
+                    tag.transform.localPosition = new Vector3(-mb.center.x * sc.x, -mb.center.y * sc.y, 0.002f - mb.min.z * sc.z - tagStandOff);
+                    tag.GetComponent<MeshFilter>().sharedMesh = timberMesh.sharedMesh;
+                    r.sharedMaterials = timberRenderer.sharedMaterials.Select(m =>
+                        m != null && m.name.IndexOf("Endgrain", StringComparison.OrdinalIgnoreCase) >= 0 ? endgrain : wood).ToArray();
+                }
+                // Retain the old cap dimensions, keeping layout and board extent stable.
                 var top = new GameObject(TagName + "_Cap");
                 top.transform.SetParent(pt, false);
-                top.transform.localPosition = new Vector3(0f, TagHeight * 0.5f + 0.015f, 0.0f);
+                top.transform.localPosition = new Vector3(0f, TagHeight * 0.5f + 0.015f, -tagStandOff);
                 top.transform.localScale = new Vector3(TagWidth + 0.06f, 0.03f, 0.05f);
                 top.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
                 var tr = top.AddComponent<MeshRenderer>();
@@ -593,6 +624,26 @@ namespace NullSpace.EditorTools
                 n++;
             }
             return n;
+        }
+
+        // Narrow the line, not its glyph height. Reconnects use the same live TextMesh and any destination fits.
+        static void FitTagLine(TextMesh text, float maxWidth, string[] samples)
+        {
+            if (!text.TryGetComponent(out MeshRenderer r)) return;
+            string kept = text.text;
+            float measured = r.localBounds.size.x;
+            foreach (string sample in samples)
+            {
+                text.text = sample;
+                measured = Mathf.Max(measured, r.localBounds.size.x);
+            }
+            text.text = kept;
+            Vector3 sc = text.transform.localScale;
+            if (measured * sc.x > maxWidth)
+            {
+                sc.x = maxWidth / measured;
+                text.transform.localScale = sc;
+            }
         }
 
         /// <summary>The jamb side (socket-local x = +-<paramref name="jamb"/>) that keeps the tag on the wall: inside the

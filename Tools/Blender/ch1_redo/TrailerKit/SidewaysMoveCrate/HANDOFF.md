@@ -1,0 +1,4 @@
+# Sideways-gravity crate shell
+Original Box_B only in Sandbox_Impossible_03. A graphite shell, warm mineral panels and neutral protective corners replace the dark visual cube. Same root renderer and 1 m BoxCollider; the rendered shape is a 0.998 m cube. No new colliders, materials stay compatible with runtime color overrides, and no red accent is baked in.
+Unity EditMode compares all 58 collider records. Play Mode repeats Room_A → Room_B, same sideways player basis, and identical grounded 0.2000 m crate push and pose. Original phase tint restores its material property block; blocked flash also passes. Direct capture before/after in Screenshots/impossible/sideways_crate_2026-12-04.
+Blender source includes 5,508 triangles and 5 material slots. No mesh errors; center pivot gives the expected -0.499 m ground offset. This is a hero crate, not a bulk replacement for other puzzle boxes.

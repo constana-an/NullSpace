@@ -1,16 +1,33 @@
 """Chapter 6 §2.1 / §2.6: deterministic box sliding on ice floors (active with model: ch2 + rooms[].iceFloors[])."""
+from dataclasses import dataclass
 import math
 import numpy as np
 
 from beam_model import rigid_rotation
-from physical_model import NORMAL, object_exit_position, opening_fits, v3
+from physical_model import NORMAL, object_exit_position, v3
 from pose24 import ALL24
 
 OVERLAP_EPSILON = 1e-4
 PLANE_TOLERANCE = 0.1
 MIN_GROUND_DOT = 0.7
-MAX_STEP_OVER = 0.1
 THRESHOLD_TOUCH = 1e-3
+
+
+@dataclass(frozen=True, order=True)
+class SlideLeg:
+    source: str
+    target: str
+    center: tuple
+    direction: tuple
+    disarmed: tuple
+
+
+@dataclass(frozen=True)
+class IceLoop:
+    legs: tuple[SlideLeg, ...]
+
+    def doors(self):
+        return [[leg.source, leg.target] for leg in self.legs]
 
 
 def has_ice_floors(raw):
@@ -81,7 +98,7 @@ def _thresholds_for_floor(room, c_local, sz_local):
     x0, x1 = c_local[0] - sz_local[0] * 0.5, c_local[0] + sz_local[0] * 0.5
     z0, z1 = c_local[2] - sz_local[2] * 0.5, c_local[2] + sz_local[2] * 0.5
     for door in room.doors:
-        if not door.upright_floor() or door.kind.lower() in ('cut', 'fold'):
+        if door.standing or not door.upright_floor() or door.kind.lower() in ('cut', 'fold'):
             continue
         side = door.wall
         n = np.array(NORMAL[side], float)
@@ -150,7 +167,7 @@ class SlideHelper:
         return any(footprint_overlaps(c2, (half, half), r) for r in rects)
 
     def _collider_distance(self, colliders, center, half, direction, up):
-        from ch2_model import cast_distance, overlaps
+        from ch2_model import MAX_STEP_OVER, cast_distance, overlaps
         up_idx = int(np.argmax(np.abs(up)))
         up_sign = 1.0 if up[up_idx] > 0 else -1.0
         bottom_up = float(center[up_idx] * up_sign) - half
@@ -198,10 +215,12 @@ class SlideHelper:
             d_cross = float(np.dot(fr['center'] - center, fr['normal']))
             if d_cross <= 0.0:
                 continue
-            crossing = center + direction * d_cross
-            if not opening_fits(fr, crossing, size):
+            if not self.ch2.on_door_side(state, sid, center):
                 continue
             if not self.ch2.open_for_box(state, bid, sid, disarmed):
+                continue
+            crossing = self.ch2.box_crossing(state, sid, center, size)
+            if crossing is None:
                 continue
             b = partners.get(sid)
             if not b:
@@ -220,13 +239,18 @@ class SlideHelper:
         start_center = center.copy()
         events = []
         doors_crossed = []
-        seen = set()
+        legs = []
+        seen = {}
 
         while True:
             key = (rid, tuple(np.round(center, 5)), tuple(np.round(direction, 3)), frozenset(disarmed))
             if key in seen:
-                raise ValueError(f'{bid}: ice slide cycle detected')
-            seen.add(key)
+                cycle = tuple(legs[seen[key]:])
+                # Anchor at a canonical rotation so either entry into the same loop gives one box spot.
+                loop = IceLoop(min(cycle[i:] + cycle[:i] for i in range(len(cycle))))
+                events.append(dict(box=bid, iceLoop=loop.doors()))
+                return self.ch2.place(state, bid, loop, ()), events
+            seen[key] = len(legs)
 
             room = self.l.rooms[rid]
             up = -room.gravity
@@ -237,7 +261,7 @@ class SlideHelper:
             if d_ice <= 0.0:
                 break
 
-            colliders = list(self.ch2.colliders(state, rid, bid, player=False, disarmed=disarmed))
+            colliders = list(self.ch2.colliders(state, rid, bid, player=False, disarmed=disarmed, center=center))
             d_col = self._collider_distance(colliders, center, half, direction, up)
             d_sup = self._support_distance(colliders, center, half, direction, up, u_idx, w_idx)
             d_stop = min(d_ice, d_col, d_sup)
@@ -260,6 +284,7 @@ class SlideHelper:
                 target_rid = self.l.doors[b].room.rid
                 events.append(dict(box=bid, source=sid, target=b, automatic=True, arrival=arrival.tolist()))
                 doors_crossed.append([sid, b])
+                legs.append(SlideLeg(sid, b, key[1], key[2], tuple(sorted(disarmed))))
                 disarmed = self.ch2.rearm(state, bid, arrival, set(disarmed) | {b})
                 target_pose = state.poses[self.l.room_index[target_rid]]
                 new_dir = snap_axis(rigid_rotation(fr, target) @ direction,
@@ -279,6 +304,22 @@ class SlideHelper:
         if doors_crossed or float(np.linalg.norm(final_center - start_center)) > 1e-4:
             events.append(dict(box=bid, slide={'from': start_center.tolist(), 'to': final_center.tolist(), 'doors': doors_crossed}))
         return next_state, events
+
+    def after_connect(self, state, events):
+        partners = self.l.partners(state)
+        for bid, spot in zip(self.l.box_ids, state.boxes):
+            if not isinstance(spot, IceLoop):
+                continue
+            # If one edit breaks several legs, resolve from the first changed
+            # leg in canonical order. The loop spot has no time or phase.
+            leg = next((leg for leg in spot.legs if partners.get(leg.source) != leg.target), None)
+            if leg is None:
+                continue
+            rid = self.l.doors[leg.source].room.rid
+            state, slid = self.slide_from(state, bid, rid, np.array(leg.center), np.array(leg.direction),
+                                          frozenset(leg.disarmed))
+            events.extend(slid)
+        return state
 
     def after_push(self, state, bid, old_spot, new_spot):
         rid = self.l.spots[bid][new_spot]['room']

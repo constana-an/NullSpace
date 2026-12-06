@@ -20,7 +20,9 @@ namespace NullSpace.Tests.EditMode
     {
         const string LevelsFolder = "Assets/_Project/Data/Levels/";
         const string TuningPath = "Assets/_Project/ScriptableObjects/SO_Player_Default.asset";
-        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03", "Sandbox_Impossible_04", "Sandbox_Impossible_05", "Sandbox_Impossible_06", "Sandbox_Impossible_07" };
+        static readonly string[] Levels = { "Sandbox_Impossible_01", "Sandbox_Impossible_02", "Sandbox_Impossible_03", "Sandbox_Impossible_04", "Sandbox_Impossible_05", "Sandbox_Impossible_06", "Sandbox_Impossible_07",
+            "Sandbox_Impossible_08", "Sandbox_Impossible_09", "Sandbox_Impossible_10", "Sandbox_Impossible_11",
+            "Sandbox_Impossible_12", "Sandbox_Impossible_13" };
 
         static LevelLayout Load(string id) => LevelLayout.FromJson(File.ReadAllText(LevelsFolder + id + ".json"));
 
@@ -47,6 +49,7 @@ namespace NullSpace.Tests.EditMode
         {
             var tuning = AssetDatabase.LoadAssetAtPath<PlayerTuning>(TuningPath);
             LevelLayout level = Load(id);
+            if (level.HasZones) Assert.Pass($"{id} has zones: CheckpointDirector measures falling out against the level's box");
             Vector3 spawn = level.playerSpawn.position;
             foreach (RoomLayout room in level.rooms)
             {
@@ -209,13 +212,24 @@ namespace NullSpace.Tests.EditMode
             CollectionAssert.DoesNotContain(hidden, "Socket_A_02", "red doors keep their link line");
         }
 
+        static readonly string[] ImpossibleLevels =
+            { "Level_C1M_02_ShedHall", "Level_C1M_07_WayBack", "Level_C1M_09_Penrose", "Level_C1M_C2_ThreeCorners" };
+
+        [Test]
+        public void HideFixedDoorLinks_OnForTheChapterOneImpossibleLevels()
+        {
+            foreach (string id in ImpossibleLevels)
+                Assert.IsTrue(LevelLayout.FromJson(File.ReadAllText(Path.Combine(LevelsFolder, id + ".json"))).hideFixedDoorLinks,
+                    id + ": the scanner must not give the trick away");
+        }
+
         [Test]
         public void HideFixedDoorLinks_DefaultsOff_ForEveryOtherLevel()
         {
             foreach (string path in Directory.GetFiles(LevelsFolder, "*.json"))
             {
                 string id = Path.GetFileNameWithoutExtension(path);
-                if (id.StartsWith("Sandbox_Impossible_")) continue;
+                if (id.StartsWith("Sandbox_Impossible_") || System.Array.IndexOf(ImpossibleLevels, id) >= 0) continue; // the impossible-space levels of chapter 1 (2026-12-04)
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.hideFixedDoorLinks, id);
                 Assert.IsEmpty(DoorNameplate.HiddenLinkSockets(level), id);

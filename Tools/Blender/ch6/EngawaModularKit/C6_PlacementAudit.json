@@ -1,0 +1,1112 @@
+{
+  "fittedVerandas": [
+    {
+      "name": "SIDE",
+      "room": "Room_SIDE",
+      "fixture": "Veranda_SIDE",
+      "length": 14,
+      "depth": 2,
+      "height": 0.1,
+      "thick": 0.1,
+      "center": [
+        0,
+        5
+      ],
+      "bays": 8,
+      "pitch": 1.75,
+      "walkBoundsBlenderLocal": [
+        [
+          -7.0,
+          -1.0,
+          -0.10000000149011612
+        ],
+        [
+          7.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "file": "SM_EF_SIDE.fbx",
+      "qa": {
+        "tris": 23140,
+        "bounds": [
+          [
+            -7.015592575073242,
+            -1.385411262512207,
+            -0.10000000149011612
+          ],
+          [
+            7.015591621398926,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 23140,
+        "bounds": [
+          [
+            -7.015592575073242,
+            -1.3854111433029175,
+            -0.10000007599592209
+          ],
+          [
+            7.015591621398926,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    },
+    {
+      "name": "BYARD",
+      "room": "Room_BYARD",
+      "fixture": "Veranda_BYARD",
+      "length": 16,
+      "depth": 2,
+      "height": 0.1,
+      "thick": 0.1,
+      "center": [
+        0,
+        5
+      ],
+      "bays": 9,
+      "pitch": 1.7777777777777777,
+      "walkBoundsBlenderLocal": [
+        [
+          -8.0,
+          -1.0,
+          -0.10000000149011612
+        ],
+        [
+          8.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "file": "SM_EF_BYARD.fbx",
+      "qa": {
+        "tris": 25928,
+        "bounds": [
+          [
+            -8.015592575073242,
+            -1.3797872066497803,
+            -0.10000000149011612
+          ],
+          [
+            8.01559066772461,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 25928,
+        "bounds": [
+          [
+            -8.015592575073242,
+            -1.3797870874404907,
+            -0.10000007599592209
+          ],
+          [
+            8.01559066772461,
+            1.0,
+            3.548551082611084
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_ShojiPaper",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WarmPlaster",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    },
+    {
+      "name": "POND",
+      "room": "Room_POND",
+      "fixture": "Gallery",
+      "length": 5,
+      "depth": 2.5,
+      "height": 2.5,
+      "thick": 2.5,
+      "center": [
+        5.5,
+        5.75
+      ],
+      "bays": 3,
+      "pitch": 1.6666666666666667,
+      "walkBoundsBlenderLocal": [
+        [
+          -2.5,
+          -1.25,
+          -0.18000000715255737
+        ],
+        [
+          2.5,
+          1.25,
+          0.0
+        ]
+      ],
+      "file": "SM_EF_POND.fbx",
+      "qa": {
+        "tris": 4408,
+        "bounds": [
+          [
+            -2.5,
+            -1.3398617506027222,
+            -2.5
+          ],
+          [
+            2.5151216983795166,
+            1.25,
+            3.299583911895752
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_BasaltMasonry",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_GalleryStone",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 4408,
+        "bounds": [
+          [
+            -2.5,
+            -1.339861512184143,
+            -2.5
+          ],
+          [
+            2.5151216983795166,
+            1.25,
+            3.299583911895752
+          ]
+        ],
+        "slots": [
+          "M_EF_AmberCedar",
+          "M_EF_Basalt",
+          "M_EF_BasaltFace",
+          "M_EF_BasaltMasonry",
+          "M_EF_Cedar",
+          "M_EF_CounterBatten",
+          "M_EF_DarkCedar",
+          "M_EF_GalleryStone",
+          "M_EF_Hinoki",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    },
+    {
+      "name": "POND_WestEaves",
+      "room": "Room_POND",
+      "fixture": "ExistingCanopyVisual",
+      "length": 10.32,
+      "depth": 2.5,
+      "height": 2.5,
+      "thick": 0,
+      "center": [
+        -2.16,
+        5.75
+      ],
+      "bays": 6,
+      "pitch": 1.72,
+      "file": "SM_EF_POND_WestEaves.fbx",
+      "qa": {
+        "tris": 6960,
+        "bounds": [
+          [
+            -5.175121307373047,
+            -1.3575423955917358,
+            2.407693862915039
+          ],
+          [
+            5.159999847412109,
+            1.187999963760376,
+            3.299583673477173
+          ]
+        ],
+        "slots": [
+          "M_EF_Cedar",
+          "M_EF_DarkCedar",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      },
+      "roundTrip": {
+        "tris": 6960,
+        "bounds": [
+          [
+            -5.175121307373047,
+            -1.3575421571731567,
+            2.407693862915039
+          ],
+          [
+            5.159999847412109,
+            1.188000202178955,
+            3.299583673477173
+          ]
+        ],
+        "slots": [
+          "M_EF_Cedar",
+          "M_EF_DarkCedar",
+          "M_EF_RafterCutEnd",
+          "M_EF_RoofWood",
+          "M_EF_SnowBlueShade",
+          "M_EF_SnowSoft",
+          "M_EF_WoodGrain"
+        ],
+        "invalid": 0
+      }
+    }
+  ],
+  "placementAudit": [
+    {
+      "asset": "SM_TD_DescentCairn",
+      "room": "Room_DESCENT",
+      "groundY": 0,
+      "boundsXZ": [
+        2.074832132458687,
+        -8.115956681072712,
+        2.8651678675413135,
+        -7.604043318927288
+      ],
+      "scale": 0.79,
+      "expectedHeightMetres": 0.5209420931339264,
+      "note": "Outside village exit trigger and the stairs.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_ITD_GenkanBench",
+      "room": "Room_BATH",
+      "groundY": 0,
+      "boundsXZ": [
+        2.7499999141693117,
+        -4.49199999332428,
+        4.070000085830689,
+        -4.02800000667572
+      ],
+      "scale": 1,
+      "expectedHeightMetres": 0.5799999833106995,
+      "note": "South wall outside all door approaches.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_ITD_CedarFirewoodRack",
+      "room": "Room_STOREF",
+      "groundY": 0,
+      "boundsXZ": [
+        1.4936500066518783,
+        -2.3145649984478953,
+        2.786349993348122,
+        -1.6254350015521049
+      ],
+      "scale": 0.93,
+      "expectedHeightMetres": 1.2301110219955445,
+      "note": "Southeast corner clear of the Steam door and south path.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_ITD_TsukubaiBasin",
+      "room": "Room_BATH",
+      "groundY": 0,
+      "boundsXZ": [
+        -3.6309526705741884,
+        -4.493518282175064,
+        -2.7090473294258115,
+        -3.6864817178249356
+      ],
+      "scale": 0.92,
+      "expectedHeightMetres": 0.6265199947357178,
+      "note": "Quiet southwest corner.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_PoolsideLinenStand",
+      "room": "Room_BATH",
+      "groundY": 0,
+      "boundsXZ": [
+        2.2815000224113464,
+        3.9510000032186507,
+        3.1784999775886535,
+        4.388999996781349
+      ],
+      "scale": 1,
+      "expectedHeightMetres": 1.059999942779541,
+      "note": "North wall east of the north doorway.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_RinseStationSet",
+      "room": "Room_BATH",
+      "groundY": 0,
+      "boundsXZ": [
+        -1.3712799835205076,
+        3.0209600162506103,
+        -0.08872001647949224,
+        3.6190399837493894
+      ],
+      "scale": 0.96,
+      "expectedHeightMetres": 0.30624000549316405,
+      "note": "Beside the bath wall, apart from the north doorway.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_BathAmenityTray",
+      "room": "Room_BATH",
+      "groundY": 0,
+      "boundsXZ": [
+        -1.1609999966621398,
+        4.273500002026558,
+        -0.17900000333786015,
+        4.646499997973442
+      ],
+      "scale": 1,
+      "expectedHeightMetres": 0.504069983959198,
+      "note": "Floor tray below the north wall.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_HinokiPrivacyScreen",
+      "room": "Room_BATH",
+      "groundY": 0,
+      "boundsXZ": [
+        3.3049599885940553,
+        2.3520800036191942,
+        4.615040011405945,
+        2.767919996380806
+      ],
+      "scale": 0.92,
+      "expectedHeightMetres": 1.468319959640503,
+      "note": "Quiet niche; not across a puzzle transition.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_TatamiFuton",
+      "room": "Room_GUESTC",
+      "groundY": 0,
+      "boundsXZ": [
+        2.7611199343204498,
+        1.8263050055503847,
+        3.7388800656795502,
+        3.7536949944496154
+      ],
+      "scale": 0.97,
+      "expectedHeightMetres": 0.28808999121189116,
+      "note": "Northeast corner clear of the two shoji.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_ChabudaiTeaSet",
+      "room": "Room_GUESTC",
+      "groundY": 0,
+      "boundsXZ": [
+        0.6647749733924865,
+        0.4868199953436852,
+        1.6552250266075133,
+        1.093180004656315
+      ],
+      "scale": 0.93,
+      "expectedHeightMetres": 0.5905499911308288,
+      "note": "Beyond the approach to the south door and west door.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_TansuLatticeCabinet",
+      "room": "Room_GUESTC",
+      "groundY": 0,
+      "boundsXZ": [
+        -3.708080024719238,
+        3.1489599990844725,
+        -2.3919199752807616,
+        3.7710400009155274
+      ],
+      "scale": 0.96,
+      "expectedHeightMetres": 1.099199981689453,
+      "note": "Northwest wall clear of the lamp socket.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_OG_TokonomaPanel",
+      "room": "Room_GUESTC",
+      "groundY": 0,
+      "boundsXZ": [
+        -3.5011999702453616,
+        -3.6212799978256225,
+        -2.2388000297546387,
+        -3.1787200021743773
+      ],
+      "scale": 0.96,
+      "expectedHeightMetres": 1.7481599807739256,
+      "note": "Southwest display, away from the red door.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_RF_WinterBambooPlanter",
+      "room": "Room_SIDE",
+      "groundY": 0.1,
+      "boundsXZ": [
+        -6.5008000189065935,
+        5.309435254335403,
+        -5.679199981093406,
+        5.690564745664597
+      ],
+      "scale": 0.65,
+      "expectedHeightMetres": 1.2509238302707673,
+      "note": "End of veranda, off the snow footprint plane.",
+      "decision": "placed",
+      "conflicts": []
+    },
+    {
+      "asset": "SM_TD_CedarWaymarker",
+      "decision": "deferred",
+      "conflicts": [
+        "No non-conflicting anchor; avoid adding unmarked obstacles, duplicate scenery or false directional cues."
+      ],
+      "sourceDimensionsMetres": [
+        0.6940000057220459,
+        1.3140490055084229,
+        0.3673779219388962
+      ]
+    },
+    {
+      "asset": "SM_TD_SnowRopeFence",
+      "decision": "deferred",
+      "conflicts": [
+        "No non-conflicting anchor; avoid adding unmarked obstacles, duplicate scenery or false directional cues."
+      ],
+      "sourceDimensionsMetres": [
+        2.0900274515151978,
+        0.8464524149894714,
+        0.33172422647476196
+      ]
+    },
+    {
+      "asset": "SM_ITD_TrailMapBoard",
+      "decision": "deferred",
+      "conflicts": [
+        "No non-conflicting anchor; avoid adding unmarked obstacles, duplicate scenery or false directional cues."
+      ],
+      "sourceDimensionsMetres": [
+        1.350000023841858,
+        1.7955000400543213,
+        0.5626392960548401
+      ]
+    },
+    {
+      "asset": "SM_ITD_WindBentPine",
+      "decision": "deferred",
+      "conflicts": [
+        "No non-conflicting anchor; avoid adding unmarked obstacles, duplicate scenery or false directional cues."
+      ],
+      "sourceDimensionsMetres": [
+        1.8816776871681213,
+        2.5628936290740967,
+        1.1283998489379883
+      ]
+    },
+    {
+      "asset": "SM_ITD_SplitBasaltCluster",
+      "decision": "deferred",
+      "conflicts": [
+        "No non-conflicting anchor; avoid adding unmarked obstacles, duplicate scenery or false directional cues."
+      ],
+      "sourceDimensionsMetres": [
+        1.5000861287117004,
+        1.0094901323318481,
+        0.9098616540431976
+      ]
+    },
+    {
+      "asset": "SM_RF_BasaltSoakBasin",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        3.836663842201233,
+        0.804322998970747,
+        2.936699867248535
+      ]
+    },
+    {
+      "asset": "SM_RF_MineralWaterInsert",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        2.9183753728866577,
+        0.03300000727176666,
+        2.1716822385787964
+      ]
+    },
+    {
+      "asset": "SM_RF_SoakInwardSteps",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        0.9000000059604645,
+        0.6322000026702881,
+        0.7559999823570251
+      ]
+    },
+    {
+      "asset": "SM_RF_PavingBay_180",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        1.800000011920929,
+        0.15300000179558992,
+        1.7999998927116394
+      ]
+    },
+    {
+      "asset": "SM_RF_DrainCourse_180",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        1.7999999523162842,
+        0.19249999523162842,
+        0.4869999885559082
+      ]
+    },
+    {
+      "asset": "SM_RF_SnowBankStraight_180",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        1.7999999523162842,
+        0.6159999966621399,
+        0.8581213653087616
+      ]
+    },
+    {
+      "asset": "SM_RF_SnowBankCorner_90",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        1.3006279170513153,
+        0.6159999966621399,
+        1.3287824392318726
+      ]
+    },
+    {
+      "asset": "SM_RF_WindbreakLattice_180",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        1.7999999523162842,
+        1.9219200611114502,
+        0.3330000042915344
+      ]
+    },
+    {
+      "asset": "SM_RF_WindbreakJunctionPier",
+      "decision": "deferred",
+      "conflicts": [
+        "Independent display bath set; current A/B water, approach and level fixtures do not match."
+      ],
+      "sourceDimensionsMetres": [
+        0.4373091161251068,
+        1.9626462757587433,
+        0.462567076086998
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_SIDE",
+      "model": "SnowInnEngawaFitted/SM_EF_SIDE",
+      "name": "ArtPart_C6Fit_SM_EF_SIDE",
+      "position": {
+        "x": 0,
+        "y": 0.1,
+        "z": 5
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json",
+      "hide": [
+        "Fixture_Veranda_SIDE"
+      ],
+      "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_BYARD",
+      "model": "SnowInnEngawaFitted/SM_EF_BYARD",
+      "name": "ArtPart_C6Fit_SM_EF_BYARD",
+      "position": {
+        "x": 0,
+        "y": 0.1,
+        "z": 5
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json",
+      "hide": [
+        "Fixture_Veranda_BYARD"
+      ],
+      "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_POND",
+      "model": "SnowInnEngawaFitted/SM_EF_POND",
+      "name": "ArtPart_C6Fit_SM_EF_POND",
+      "position": {
+        "x": 5.5,
+        "y": 2.5,
+        "z": 5.75
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json",
+      "hide": [
+        "Fixture_Gallery",
+        "FixtureEdge_Gallery*",
+        "POND_Gallery_Hinoki",
+        "POND_Gallery_Stone",
+        "POND_GalleryEave",
+        "POND_EaveRafters",
+        "POND_EaveSnowBanks"
+      ],
+      "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_POND",
+      "model": "SnowInnEngawaFitted/SM_EF_POND_WestEaves",
+      "name": "ArtPart_C6Fit_SM_EF_POND_WestEaves",
+      "position": {
+        "x": -2.16,
+        "y": 2.5,
+        "z": 5.75
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnEngawaFitted/Materials.json",
+      "note": "Veranda visual only, precise existing fixture top. Keep all door frames, collision, membranes, float, floor and screen."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_DESCENT",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnTrailDressing/SM_TD_DescentCairn",
+      "name": "ArtPart_C6Fit_SM_TD_DescentCairn",
+      "position": {
+        "x": 2.47,
+        "y": 0.0,
+        "z": -7.86
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnTrailDressing/Materials.json",
+      "scale": {
+        "x": 0.79,
+        "y": 0.79,
+        "z": 0.79
+      },
+      "note": "C6 size audit: Outside village exit trigger and the stairs."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_BATH",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnThresholdDressing/SM_ITD_GenkanBench",
+      "name": "ArtPart_C6Fit_SM_ITD_GenkanBench",
+      "position": {
+        "x": 3.41,
+        "y": 0.0,
+        "z": -4.26
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnThresholdDressing/Materials.json",
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "note": "C6 size audit: South wall outside all door approaches."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_STOREF",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnThresholdDressing/SM_ITD_CedarFirewoodRack",
+      "name": "ArtPart_C6Fit_SM_ITD_CedarFirewoodRack",
+      "position": {
+        "x": 2.14,
+        "y": 0.0,
+        "z": -1.97
+      },
+      "euler": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnThresholdDressing/Materials.json",
+      "scale": {
+        "x": 0.93,
+        "y": 0.93,
+        "z": 0.93
+      },
+      "note": "C6 size audit: Southeast corner clear of the Steam door and south path."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_BATH",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnThresholdDressing/SM_ITD_TsukubaiBasin",
+      "name": "ArtPart_C6Fit_SM_ITD_TsukubaiBasin",
+      "position": {
+        "x": -3.17,
+        "y": 0.0,
+        "z": -4.09
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnThresholdDressing/Materials.json",
+      "scale": {
+        "x": 0.92,
+        "y": 0.92,
+        "z": 0.92
+      },
+      "note": "C6 size audit: Quiet southwest corner."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_BATH",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_PoolsideLinenStand",
+      "name": "ArtPart_C6Fit_SM_OG_PoolsideLinenStand",
+      "position": {
+        "x": 2.73,
+        "y": 0.0,
+        "z": 4.17
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "note": "C6 size audit: North wall east of the north doorway."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_BATH",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_RinseStationSet",
+      "name": "ArtPart_C6Fit_SM_OG_RinseStationSet",
+      "position": {
+        "x": -0.73,
+        "y": 0.0,
+        "z": 3.32
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 0.96,
+        "y": 0.96,
+        "z": 0.96
+      },
+      "note": "C6 size audit: Beside the bath wall, apart from the north doorway."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_BATH",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_BathAmenityTray",
+      "name": "ArtPart_C6Fit_SM_OG_BathAmenityTray",
+      "position": {
+        "x": -0.67,
+        "y": 0.0,
+        "z": 4.46
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "note": "C6 size audit: Floor tray below the north wall."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_BATH",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_HinokiPrivacyScreen",
+      "name": "ArtPart_C6Fit_SM_OG_HinokiPrivacyScreen",
+      "position": {
+        "x": 3.96,
+        "y": 0.0,
+        "z": 2.56
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 0.92,
+        "y": 0.92,
+        "z": 0.92
+      },
+      "note": "C6 size audit: Quiet niche; not across a puzzle transition."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_GUESTC",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_TatamiFuton",
+      "name": "ArtPart_C6Fit_SM_OG_TatamiFuton",
+      "position": {
+        "x": 3.25,
+        "y": 0.0,
+        "z": 2.79
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 0.97,
+        "y": 0.97,
+        "z": 0.97
+      },
+      "note": "C6 size audit: Northeast corner clear of the two shoji."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_GUESTC",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_ChabudaiTeaSet",
+      "name": "ArtPart_C6Fit_SM_OG_ChabudaiTeaSet",
+      "position": {
+        "x": 1.16,
+        "y": 0.0,
+        "z": 0.79
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 0.93,
+        "y": 0.93,
+        "z": 0.93
+      },
+      "note": "C6 size audit: Beyond the approach to the south door and west door."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_GUESTC",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_TansuLatticeCabinet",
+      "name": "ArtPart_C6Fit_SM_OG_TansuLatticeCabinet",
+      "position": {
+        "x": -3.05,
+        "y": 0.0,
+        "z": 3.46
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 0.96,
+        "y": 0.96,
+        "z": 0.96
+      },
+      "note": "C6 size audit: Northwest wall clear of the lamp socket."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_GUESTC",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnOnsenGuestroom/SM_OG_TokonomaPanel",
+      "name": "ArtPart_C6Fit_SM_OG_TokonomaPanel",
+      "position": {
+        "x": -2.87,
+        "y": 0.0,
+        "z": -3.4
+      },
+      "euler": {
+        "x": 0,
+        "y": 180,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnOnsenGuestroom/Materials.json",
+      "scale": {
+        "x": 0.96,
+        "y": 0.96,
+        "z": 0.96
+      },
+      "note": "C6 size audit: Southwest display, away from the red door."
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "roomId": "Room_SIDE",
+      "model": "SnowInnEngawaFitted/Normalized/SnowInnRotenburoKit/SM_RF_WinterBambooPlanter",
+      "name": "ArtPart_C6Fit_SM_RF_WinterBambooPlanter",
+      "position": {
+        "x": -6.09,
+        "y": 0.1,
+        "z": 5.5
+      },
+      "euler": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "recipes": "Assets/_Project/Art/Models/Parts/SnowInnRotenburoKit/Materials.json",
+      "scale": {
+        "x": 0.65,
+        "y": 0.65,
+        "z": 0.65
+      },
+      "note": "C6 size audit: End of veranda, off the snow footprint plane."
+    }
+  ]
+}

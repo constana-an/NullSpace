@@ -1,0 +1,16 @@
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch1_redo/SteamCapsule/LibraryAssets/Hero/NULL_SPACE_Library_Hero_3840x1240.png
+  pixelWidth: 3840
+  pixelHeight: 1240
+  hasAlpha: no
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch1_redo/SteamCapsule/LibraryAssets/Logo/NULL_SPACE_Library_Logo_1280x146.png
+  pixelWidth: 1280
+  pixelHeight: 146
+  hasAlpha: yes
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch1_redo/SteamCapsule/LibraryAssets/LibraryCapsule/NULL_SPACE_LibraryCapsule_600x900.png
+  pixelWidth: 600
+  pixelHeight: 900
+  hasAlpha: no
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch1_redo/SteamCapsule/LibraryAssets/Header/NULL_SPACE_Library_Header_920x430.png
+  pixelWidth: 920
+  pixelHeight: 430
+  hasAlpha: no

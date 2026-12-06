@@ -238,6 +238,23 @@ namespace NullSpace.EditorTools
                 board.localPosition = new Vector3(0f, centre - 0.01f, 0.012f);
                 board.localScale = new Vector3(Mathf.Max(0.8f, w + 0.32f), 0.62f, PlateDepth);
                 board.GetComponent<Renderer>().sharedMaterial = plate;
+                if (ctx.Level.levelId == "Level_C3_T1_FirstCrease" &&
+                    Environment.GetEnvironmentVariable("NULLSPACE_CH3_BOARDS_OFF") != "1")
+                    ChapterBoardSurface.Fit(board, "SM_NSW_C3_FoldedPaperPlate", (source, i) =>
+                    {
+                        string n=source!=null?source.name:"";
+                        Color tint = n.Contains("Paper") ? new Color32(230,217,198,255) :
+                                     n.Contains("Ivory") ? new Color32(247,233,209,255) :
+                                     n.Contains("Concrete") ? new Color32(164,141,131,255) :
+                                     new Color32(110,91,85,255);
+                        var res=GreyboxLevelStyle.GetOrCreateShaderMaterial(
+                            ComicLevelStyle.MaterialPrefix+"FoldedBoard_"+i,ComicLevelStyle.ToonShader);
+                        res.CopyPropertiesFromMaterial(plate);
+                        res.SetColor("_BaseColor",tint);
+                        res.SetColor("_AltColor",tint);
+                        EditorUtility.SetDirty(res);
+                        return res;
+                    });
             }
             foreach (var (_, _, zone) in ctx.Goals)
             {

@@ -64,6 +64,38 @@ def nudge_case(size=1):
 
 
 class Ch2TransferTests(unittest.TestCase):
+    def test_snow_wall_splits_player_region_but_not_door_discovery(self):
+        a = room('A', [door('north', kind='Reconfigurable'), door('goal', 'East', offset=2)],
+                 standingDoors=[dict(id='panel', center=[0, 0, -2], facing='South',
+                                     front={'socketId': 'front', 'kind': 'Reconfigurable'},
+                                     back={'socketId': 'back'})],
+                 fixtures=[dict(id='wall', type='Block', center=[0, 1.3, 0], size=[8, 2.6, 1])])
+        raw = layout([a, room('B', [door('b', 'West')], x=20)], [('goal', 'b')])
+        raw['playerSpawn']['position'] = [0, 0, -3]
+        side = dict(model='ch2', boxSpots={})
+        level = Level(raw, side)
+        self.assertIn('north', level.initial().discovered)
+        self.assertFalse(analyze(level, forbid='connect:front:north')['solvable'])
+        self.assertEqual(analyze(level)['shortest_length'], 3)
+        for width, height in ((6, 2.6), (8, 1.0)):
+            with self.subTest(width=width, height=height):
+                a['fixtures'][0].update(center=[0, height / 2, 0], size=[width, height, 1])
+                self.assertEqual(analyze(Level(raw, side), forbid='connect')['shortest_length'], 1)
+
+    def test_high_wall_door_requires_reachable_surface_at_opening(self):
+        raw = layout([room('A', [door('a', elevation=2.5)], fixtures=[
+            dict(type='Block', id='first', center=[0, .625, 0], size=[2, 1.25, 2]),
+            dict(type='Block', id='landing', center=[0, 1.15, 3], size=[3, 2.3, 2]),
+        ]), room('B', [door('b', 'South')], x=20)], [('a', 'b')])
+        side = dict(model='ch2', boxSpots={})
+        self.assertFalse(analyze(Level(raw, side))['solvable'])
+        self.assertTrue(analyze(Level(raw, side), forbid='connect')['solvable'])
+        raw['rooms'][0]['fixtures'][0].update(center=[0, .5, 0], size=[2, 1, 2])
+        raw['rooms'][0]['fixtures'].insert(1, dict(type='Block', id='middle', center=[0, .9, 1.5], size=[2, 1.8, 1]))
+        self.assertTrue(analyze(Level(raw, side))['solvable'])
+        raw['rooms'][0]['fixtures'][-1]['center'][2] = 2.9
+        self.assertFalse(analyze(Level(raw, side), forbid='connect')['solvable'])
+
     def test_objectonly_independent_player_stays(self):
         l = Level(*wall_case(passes='ObjectOnly'))
         s = l.initial()
@@ -145,6 +177,29 @@ class Ch2TransferTests(unittest.TestCase):
         entry['pushes'].append({'from': 'start', 'to': 'occupied'})
         l = Level(raw, side)
         self.assertEqual(l.replay(l.initial(), ('box', 'box', 'start', 'occupied')).reason, 'ExitBlocked')
+
+    def test_push_away_from_wall_has_no_standing_room(self):
+        raw, side = wall_case()
+        entry = side['boxSpots']['box']
+        entry['spots']['inward'] = spot('A', [-2.25, .5, 2])
+        entry['pushes'] = [{'from': 'start', 'to': 'inward'}]
+        move = ('box', 'box', 'start', 'inward')
+        for x, reason in ((-3.49, 'NoStandingRoom'), (-2.75, None)):
+            with self.subTest(x=x):
+                entry['spots']['start']['center'][0] = x
+                l = Level(raw, side)
+                s = l.initial()
+                result = l.replay(s, move)
+                self.assertEqual(result.reason, reason)
+                if reason:
+                    self.assertEqual(result.state, s)
+                    self.assertNotIn(move, dict(l.moves(s)))
+
+    def test_push_through_door_requires_standing_room(self):
+        raw, side = wall_case()
+        raw['rooms'][0]['fixtures'] = [dict(id='screen', type='Block', center=[0, 1, 1], size=[2, 2, .4])]
+        l = Level(raw, side)
+        self.assertEqual(l.replay(l.initial(), ('box-via', 'box', 'a', 'b')).reason, 'NoStandingRoom')
 
     def test_exit_occupied_by_box_or_fixed_geometry(self):
         for blocker in ('box', 'fixture'):
@@ -364,9 +419,11 @@ class Ch2RotationArmingTests(unittest.TestCase):
         self.assertEqual(s.disarmed[i], frozenset({'Socket_E_03'}))
         self.assertEqual(l.replay(s, ('box-via', 'Box_Loop', 'Socket_E_03', 'Socket_E_02')).reason, 'Disarmed')
         self.assertTrue(l.ch2.open_for_box(s, 'Box_Big', 'Socket_E_03'))
-        s = l.replay(s, ('box', 'Box_Loop', 'E_exit', 'E_clear')).state
+        # E_exit sits against the west wall: nobody can stand behind it to push it east (#87), so move it directly.
+        self.assertEqual(l.replay(s, ('box', 'Box_Loop', 'E_exit', 'E_clear')).reason, 'NoStandingRoom')
+        s = l.ch2.place(s, 'Box_Loop', 'E_clear')
         self.assertFalse(s.disarmed[i])
-        s = l.replay(s, ('box', 'Box_Loop', 'E_clear', 'E_exit')).state
+        s = l.ch2.place(s, 'Box_Loop', 'E_exit')
         r = l.replay(s, ('box-via', 'Box_Loop', 'Socket_E_03', 'Socket_E_02'))
         self.assertTrue(r.accepted)
         self.assertEqual(r.state.boxes[i], 'E_return')

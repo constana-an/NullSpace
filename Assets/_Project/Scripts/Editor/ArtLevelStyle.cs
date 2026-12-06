@@ -85,9 +85,11 @@ namespace NullSpace.EditorTools
         /// <summary>S7A: SYS-35 lamps, signs and the Signal Red power cable (see <see cref="ArtPowerLook"/>).</summary>
         public IPowerIndicatorLook PowerIndicatorLook => m_PowerLook;
 
-        public static Vector3 TowardSun(LevelStyleSettings s)
+        public static Vector3 TowardSun(LevelStyleSettings s) => TowardSun(s, s.sunElevation);
+
+        public static Vector3 TowardSun(LevelStyleSettings s, float elevation)
         {
-            float el = s.sunElevation * Mathf.Deg2Rad, az = s.sunAzimuthFromEast * Mathf.Deg2Rad;
+            float el = elevation * Mathf.Deg2Rad, az = s.sunAzimuthFromEast * Mathf.Deg2Rad;
             return new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), -Mathf.Cos(el) * Mathf.Sin(az)).normalized;
         }
 
@@ -116,7 +118,7 @@ namespace NullSpace.EditorTools
                 if (!room.IsExterior)
                 {
                     m_Architecture?.Build(root, room, ctx.Level.signs, skylit ? hole : (Rect?)null);
-                    AddRoomPlates(root, room);
+                    AddRoomPlates(root, room, ctx.Level.levelId);
                 }
                 // S7A: tray bars need the tray's orientation, so they are re-meshed here; an exterior cell's slab is a facade.
                 ArtObjects.DecorateTrays(root, room, m_Kit, m_Mats);
@@ -164,6 +166,12 @@ namespace NullSpace.EditorTools
             throughView.Graph = ctx.Graph;
             throughView.Mode = MembraneThroughView.CaptureMode.PartnerDoor;
             throughView.CubeSize = ThroughViewCubeSize;
+            // Impossible spaces in chapter 1 (Penrose stairs): a corridor joined to itself shows itself, a few layers deep.
+            if (ArtSameRoomFilms.TryGet(ctx.Level.levelId, out int sameRoomDepth))
+            {
+                throughView.AllowSameRoom = true;
+                throughView.SameRoomDepth = sameRoomDepth;
+            }
             // SYS-22: self-loop film (endless shaft). Same shader as greybox, Art palette variant.
             ctx.Graph.MembraneRecursive = GreyboxLevelStyle.ConfigureRecursiveShaft(
                 GetOrCreateMaterial(MaterialPrefix + "Membrane_Recursive", GreyboxLevelStyle.RecursiveShaftShader), s.architecture);
@@ -195,7 +203,11 @@ namespace NullSpace.EditorTools
             ArtDoorDiagram.HideReplaced(ctx);
 
             // Step 2A trial: baked indirect light for the rooms named in NULLSPACE_ART_BAKE_ROOMS (off by default).
-            ArtBake.Apply(ctx, s, m_Mats);
+            var solarReceivers = new List<MeshRenderer>();
+            if (ArtParts.Apply(this, ctx, beforeBake: true, solarReceivers: solarReceivers) is string earlyParts)
+                Debug.Log(earlyParts);
+            ArtParts.ApplyLights(ctx);
+            ArtBake.Apply(ctx, s, m_Mats, solarReceivers);
 
             // Polish 2026-11-19: picture boards that replace a door's labels (Data/Styles/DoorDiagrams.json); not a bake input.
             ArtDoorDiagram.Build(ctx, m_Kit, m_Mats);
@@ -354,7 +366,7 @@ namespace NullSpace.EditorTools
                     AddBaseboards(root, room);
                 }
                 m_Architecture?.Build(root, room, level.signs, skylit ? hole : (Rect?)null);
-                AddRoomPlates(root, room);
+                AddRoomPlates(root, room, level.levelId);
                 ArtObjects.FixRotatedDoorFrames(root, room, m_Kit);
             }
             BuildSunAndSky(camera).transform.SetParent(parent, true);
@@ -660,7 +672,7 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>Room-ID plate ("A-01") above every wall door, inside, readable from the room (Issue #5).</summary>
-        void AddRoomPlates(Transform roomRoot, RoomLayout room)
+        void AddRoomPlates(Transform roomRoot, RoomLayout room, string levelId)
         {
             Transform geometry = roomRoot.Find(GreyboxRoomBuilder.GeometryName);
             Transform sockets = roomRoot.Find(GreyboxRoomBuilder.DoorSocketsName);
@@ -693,8 +705,53 @@ namespace NullSpace.EditorTools
                 // Plate +Z = away from the viewer (into the wall): viewer looks along +Z, i.e. outwards.
                 go.transform.localPosition = pos;
                 go.transform.localRotation = Quaternion.LookRotation(-inward, Vector3.up);
-                BuildPlate(go, text, letters);
+                if (!TryBuildChapterPlate(go, text, letters, levelId)) BuildPlate(go, text, letters);
             }
+        }
+
+        // Keep the existing glyph mesh, letter size and plate envelope. Only replace the sign face.
+        bool TryBuildChapterPlate(GameObject go, string text, float letters, string levelId)
+        {
+            if (Name != StyleNameV2 || Environment.GetEnvironmentVariable("NULLSPACE_CHAPTER_PLATES_OFF") == "1")
+                return false;
+            bool logistics = levelId == "Level_C1M_05_Parcel"; // was Level_C2_T1_Parcel (replaced by 1-05 in the chapter table)
+            if (!logistics && levelId != "Level_01_Entry") return false;
+            string modelName = logistics ? "SM_NSW_C2_PressedUtilityPlate" : "SM_NSW_C1_ArchitecturalPlate";
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath("WayfindingAndArtV2/" + modelName));
+            var source = asset != null ? asset.GetComponentInChildren<MeshFilter>(true) : null;
+            var renderer = source != null ? source.GetComponent<MeshRenderer>() : null;
+            if (source == null || source.sharedMesh == null || renderer == null) return false;
+            Bounds m = source.sharedMesh.bounds;
+            var old = m_Kit.Get("SM_SignPlate");
+            float d = old.Bounds.max.z;
+            if (m.size.x <= .01f || m.size.y <= .01f || m.size.z <= .001f || d <= .001f) return false;
+            float margin = letters * .7f;
+            var size = new Vector3(GlyphText.Width(text, letters) + 2f*margin,
+                                   GlyphText.Height(text, letters) + 2f*margin, d);
+            Vector3 scale = new Vector3(size.x/m.size.x, size.y/m.size.y, size.z/m.size.z);
+            var face = new GameObject("ChapterPlateFace");
+            face.transform.SetParent(go.transform,false);
+            face.transform.localScale = scale;
+            face.transform.localPosition = new Vector3(-m.center.x*scale.x,-m.center.y*scale.y,-d-m.min.z*scale.z);
+            face.AddComponent<MeshFilter>().sharedMesh=source.sharedMesh;
+            var fr=face.AddComponent<MeshRenderer>();
+            fr.shadowCastingMode=ShadowCastingMode.Off;
+            fr.sharedMaterials=renderer.sharedMaterials.Select(m0=>{
+                string n=m0!=null?m0.name:"";
+                string hex = n.Contains("Ivory") ? "#E5D8C6" :
+                             n.Contains("Bronze") ? "#8C6344" :
+                             n.Contains("Iron") ? "#505263" :
+                             n.Contains("WarmConcrete") ? "#AD9A94" : "#242B42";
+                ColorUtility.TryParseHtmlString(hex,out Color tint);
+                return PartMaterial("ChapterPlate_"+n,tint,true);
+            }).ToArray();
+            var b=new PartMeshBuilder();
+            GlyphText.Add(b,m_Kit,text,Vector3.back*(d+.002f),Vector3.right,Vector3.up,Vector3.back,letters,0);
+            go.AddComponent<MeshFilter>().sharedMesh=b.Bake(go.name);
+            var r=go.AddComponent<MeshRenderer>();
+            r.shadowCastingMode=ShadowCastingMode.Off;
+            r.sharedMaterial=logistics ? m_Mats.SignLetters : PartMaterial("C1PlaqueInk", NullSpacePalette.Navy, true);
+            return true;
         }
 
         static int CountTriangles(Transform root) =>
@@ -818,8 +875,34 @@ namespace NullSpace.EditorTools
         /// <summary>A SHD_Stylized_Flat material; shadow = palette colour pulled towards the shadow target.</summary>
         /// <summary>A hand-made part's slot (ArtParts.cs) in this style's flat look: the authored colour, the level's
         /// shading settings; emissive slots stay flat (lenses, lamps).</summary>
-        internal Material PartMaterial(string slot, Color color, bool emissive) =>
-            Flat($"Part_{slot}_{ColorUtility.ToHtmlStringRGB(color)}", color, m_Settings, emission: emissive ? 1f : 0f);
+        internal Material PartMaterial(string slot, Color color, bool emissive, Texture2D detail = null, float shade = -1f)
+        {
+            // Detail is opt-in; all existing Art_v2 materials retain the original shader variant.
+            string suffix = detail != null ? "_" + detail.name : "";
+            if (shade >= 0f) suffix += "_Sh" + Mathf.RoundToInt(shade * 1000f);
+            Material mat = Flat($"Part_{slot}_{ColorUtility.ToHtmlStringRGB(color)}{suffix}", color, m_Settings,
+                emission: emissive ? 1f : 0f, shade: shade);
+            if (detail != null)
+            {
+                mat.SetTexture("_PartDetailTex", detail);
+                mat.EnableKeyword("_PART_DETAIL");
+                EditorUtility.SetDirty(mat);
+            }
+            return mat;
+        }
+
+        internal Material ClearPartGlass()
+        {
+            var mat = GetOrCreateMaterial(MaterialPrefix + "Glass_ClearArtPart", m_Mats.Glass.shader.name);
+            mat.CopyPropertiesFromMaterial(m_Mats.Glass);
+            Color tint = mat.GetColor("_BaseColor"), rim = mat.GetColor("_RimColor"), streak = mat.GetColor("_StreakColor");
+            tint.a = 0.015f; rim.a = 0.08f; streak.a = 0f;
+            mat.SetColor("_BaseColor", tint);
+            mat.SetColor("_RimColor", rim);
+            mat.SetColor("_StreakColor", streak);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
 
         static Material Flat(string role, Color baseColor, LevelStyleSettings s, float highlight = -1f, float emission = 0f,
             float shade = -1f, float ambient = -1f, bool warm = true, float ambientUp = -1f, float warmMid = -1f, float warmHigh = -1f, float warmShade = 0f)

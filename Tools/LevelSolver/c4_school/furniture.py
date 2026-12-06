@@ -99,6 +99,25 @@ PLANS = {
     'N302': dict(kind='specimen', board=None, back=None, slogan='标本请勿触摸'),
 }
 
+
+def _sixth_floor_plans():
+    """601 (a classroom, blackboard east, front door north-east) and the three twins of zone S (identical in their own
+    frame: blackboard on the left of the entry, desks; nothing within the box track along the window wall)."""
+    from . import sixth_floor as SIX
+
+    def rot_box(short, x, z):
+        pts = [SIX.twin_point(short, a, b) for a in x for b in z]
+        return ((min(p[0] for p in pts), max(p[0] for p in pts)), (min(p[1] for p in pts), max(p[1] for p in pts)))
+
+    plans = {'601': dict(kind='classroom', board='East', back='West', slogan='更上一层楼')}
+    for short in SIX.TWINS:
+        plans[short] = dict(kind='classroom', board=SIX.twin_wall(short, 'West'), back=SIX.twin_wall(short, 'East'),
+                            slogan='光阴似箭', keepout=[rot_box(short, (-4.0, 4.0), (-4.0, -2.2))])
+    return plans
+
+
+PLANS.update(_sixth_floor_plans())
+
 # Extra items (look, facing wall, (x0, x1), (z0, z1), y0) for the non-generic rooms (room-local, before keep-outs).
 EXTRA = {
     '503': [('DeskStack', 'West', (3.45, 4.0), (2.3, 3.5), 0.0)],

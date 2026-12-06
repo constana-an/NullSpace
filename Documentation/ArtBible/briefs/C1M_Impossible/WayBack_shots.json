@@ -1,0 +1,72 @@
+{
+  "level": "Level_C1M_07_WayBack",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "wayback_01_C_approach",
+      "room": "Room_C",
+      "local": true,
+      "eye": {
+        "x": 1.75,
+        "y": 1.65,
+        "z": -3.2
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
+    },
+    {
+      "name": "wayback_02_K_approach",
+      "room": "Room_K",
+      "local": true,
+      "eye": {
+        "x": 1.75,
+        "y": 1.65,
+        "z": -3.2
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
+    },
+    {
+      "name": "wayback_03_K_reveal",
+      "room": "Room_K",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -4
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "wayback_04_C_reverse",
+      "room": "Room_C",
+      "local": true,
+      "eye": {
+        "x": -0.9,
+        "y": 1.65,
+        "z": -2.5
+      },
+      "yaw": 201,
+      "pitch": -8,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
+    },
+    {
+      "name": "wayback_05_K_reverse",
+      "room": "Room_K",
+      "local": true,
+      "eye": {
+        "x": -0.9,
+        "y": 1.65,
+        "z": -2.5
+      },
+      "yaw": 201,
+      "pitch": -8,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
+    }
+  ]
+}

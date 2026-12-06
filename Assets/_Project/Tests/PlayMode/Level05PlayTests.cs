@@ -246,24 +246,12 @@ namespace NullSpace.Tests.PlayMode
             AssertLaunch(8f, 0.05f);
             yield return ExpectLanding(platform: true);
             yield return WalkOntoGoal();
-            yield return WaitUntil(() => Object.FindAnyObjectByType<WingSelectView>()?.Visible == true, 6f);
-            var wings = Object.FindAnyObjectByType<WingSelectView>();
-            Assert.IsNotNull(wings);
-            Assert.IsTrue(wings.Visible, "teaching ends at wing selection");
-            Assert.AreEqual(SceneName, ActiveScene, "05 stays loaded until a wing is chosen");
-            Assert.IsFalse(Menu.CompleteScreenVisible);
-            ChapterInfo chapter = Chapters.Of(SceneName);
-            WingInfo wingB = chapter.Wings.Single(w => w.Id == "w_b");
+            // 16-level chapter (2026-12-04): 05 is no longer the teaching end; 1-09 PENROSE STAIRS follows
+            // (wing selection after the teaching end is covered by LevelC1M09PlayTests).
+            yield return ExpectAdvanceTo("Level_C1M_09_Penrose");
             GameProgress.Reload();
-            Assert.IsTrue(GameProgress.Current.IsCompleted(SceneName));
-            Assert.AreEqual(SceneName, GameProgress.Current.CurrentLevel, "Continue waits for a wing choice");
-            Assert.IsTrue(GameProgress.Current.IsUnlocked(wingB.Levels[0]));
-            Assert.IsFalse(GameProgress.Current.IsUnlocked(chapter.Finale), "required wing is unfinished");
-            Assert.IsTrue(wings.ChooseWing(wingB.Id));
-            yield return ExpectAdvanceTo(wingB.Levels[0]);
-            GameProgress.Reload();
-            Assert.AreEqual(wingB.Levels[0], GameProgress.Current.CurrentLevel);
-            Assert.IsFalse(GameProgress.Current.IsCompleted(wingB.Levels[0]));
+            Assert.IsTrue(GameProgress.Current.IsCompleted("Level_05_Recursion"));
+            Assert.AreEqual("Level_C1M_09_Penrose", GameProgress.Current.CurrentLevel);
         }
 
         [UnityTest]

@@ -36,7 +36,7 @@ namespace NullSpace.Rendering
             if (string.IsNullOrEmpty(levelId)) return null;
             ChapterInfo chapter = Chapters.Of(levelId);
             if (chapter == null) return null;
-            int number = Chapters.NumberOf(chapter);
+            int number = Chapters.LookNumberOf(chapter); // keyed by id, not position (ch1 + ch2 merge)
             if (c5NightEnding && number == 5 && Application.CanStreamedLevelBeLoaded(SceneName(number, night: true)))
                 return SceneName(number, night: true);
             string scene = SceneName(number);

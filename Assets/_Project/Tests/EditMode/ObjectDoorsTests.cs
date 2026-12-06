@@ -98,7 +98,7 @@ namespace NullSpace.Tests.EditMode
         [TestCase("Level_03_Connection")]
         [TestCase("Level_04_Gravity")]
         [TestCase("Level_05_Recursion")]
-        [TestCase("Level_06_Outside")]
+        // Level_06_Outside left this list 2026-12-02: the merged chapter's finale sends a box through a door (Level06DataTests)
         [TestCase("Prototype_01")]
         public void LegacyLevel_LoadedManagerKeepsTraversalDisabled(string id)
         {

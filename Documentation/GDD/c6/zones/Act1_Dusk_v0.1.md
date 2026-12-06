@@ -228,51 +228,53 @@
 
 | 变体 | 模型 | 假设 | 终点 |
 |---|---|---|---|
-| `box` | ch2 + 冰滑（`ch6_slide`） | 庭池已解：出口门搬到甲板高度，平台降成甲板 | `Room_UP` |
-| `water` | ch6（水、浮台） | 压板已压：出口门通电；去掉冰和箱子 | 站上平台（见 §6.4 #3） |
+| `box` | ch2 + 冰滑（`ch6_slide`） | 庭池已解：浮台固定在高位，保留平台和出口门原高度 | `Room_UP` |
+| `water` | ch6（水、浮台） | 压板已压：出口门通电；去掉冰和箱子 | 经 POND_UP 到 Room_UP |
 | `side` | ch6（脚印） | 同 `water` | `Room_SHED` |
 
-### 6.1 主线（2026-12-02 运行）
+### 6.1 主线（2026-12-05 运行）
 
 ```
 -- BOX LINE
-solvable=True shortest=7 shortest-solutions=2
+solvable=True shortest=7 shortest-solutions=2 states=573
   #1: traverse GATE_01->YARD_S | traverse YARD_TFF->HALL_01 | connect HALL_02 YARD_W | box Box_1 HALL_start->HALL_on_ice
       | traverse HALL_01->YARD_TFF | traverse YARD_N->POND_S | traverse POND_UP->UP_01
   #2: 同上，第 5 步走 HALL_02->YARD_W
   death frontier: box-via HALL_02->YARD_E（= 错误路线 E2，见 §6.3）
 -- WATER LINE
-solvable=True shortest=3   #1: traverse GATE_01->YARD_S | traverse YARD_N->POND_S | valve Valve_POND
+solvable=True shortest=4 states=337
+  #1: traverse GATE_01->YARD_S | traverse YARD_N->POND_S | valve Valve_POND | traverse POND_UP->UP_01
 -- SIDE QUEST
-solvable=True shortest=4   #1: traverse GATE_01->YARD_S | traverse YARD_SW->SIDE_01 | ring FP_SIDE_1 | traverse SIDE_02->SHED_01
+solvable=True shortest=4 states=931
+  #1: traverse GATE_01->YARD_S | traverse YARD_SW->SIDE_01 | ring FP_SIDE_1 | traverse SIDE_02->SHED_01
 ```
 
 ### 6.2 必需性与隔离（每行一次独立的 `--forbid`；第 6 章模型在 forbid 时自动用宽界）
 
 | 禁止 | 结果 | 说明 |
 |---|---|---|
-| `connect`（box） | 不可解 | 箱子出大堂必须用红门：偏差 #2 起作用了 |
-| `box` | 不可解 | |
-| `connect:HALL_02:YARD_W` | 不可解 | 这一幕的转折：只有从西边进孤门背面才行 |
-| `box-via:YARD_TFB` | 不可解 | 箱子必须穿过孤门背面 |
-| `traverse:YARD_TFB` | **可解**，7 步 | 玩家自己不用走背面；箱子自己滑过去。玩家第一次通常会走（§3），但它不是必需的 |
-| `valve`（water，宽界） | 不可解 | 甲板和低位浮台到平台都差 1.6 m > 1.45 m |
-| `ring`（side） | 不可解 | 支线必须让脚印替你按住压板 |
-| `traverse:YARD_SW`（box / water） | **可解**，主线不变 | 主线不依赖支线 |
+| `connect`（box） | 不可解，101 个状态 | 箱子出大堂必须用红门：偏差 #2 起作用了 |
+| `box` | 不可解，201 个状态 | |
+| `connect:HALL_02:YARD_W` | 不可解，345 个状态 | 这一幕的转折：只有从西边进孤门背面才行 |
+| `box-via:YARD_TFB` | 不可解，453 个状态 | 箱子必须穿过孤门背面 |
+| `traverse:YARD_TFB` | **可解**，7 步，255 个状态 | 玩家自己不用走背面；箱子自己滑过去。玩家第一次通常会走（§3），但它不是必需的 |
+| `valve`（water，宽界） | 不可解，201 个状态 | 甲板和低位浮台到平台都差 1.6 m > 1.45 m |
+| `ring`（side） | 不可解，561 个状态 | 支线必须让脚印替你按住压板 |
+| `traverse:YARD_SW`（box / water） | **可解**，箱线 7 步、255 个状态，水线 4 步、151 个状态 | 主线不依赖支线 |
 
-### 6.3 草案没证明的事（要 PlayMode 机器人或下一版求解器）
+### 6.3 证明范围
 
 1. **E2 能不能推回来**：箱子停在孤门正面以后，沿雪地推到西侧再推进背面。求解器的 ch2 模型只认手写的箱位和推法，雪地上的自由推箱没有建模，所以把这里算成死局（death frontier 那一行）。机器人测试要证明：从 x = 0.52 推下冰道、绕到西侧、推回冰道、推进背面，每一步都有站人的位置。中间要用人当止挡，因为从侧面推上冰道，箱子会横着滑过冰道。如果做不到，就加一处回收路线，或者接受「选错 → 区域重置」。
-2. **浮台、平台和出口门在同一个模型里**：`water` 变体的终点是「站上平台」，没有走出口门（§6.4 #3）。
+2. **浮台、平台和出口门**：水线已在同一变体里验证。起点假设压板已压下，开阀后可经浮台上平台，再穿 `POND_UP` 到二层回廊。
 3. **两条线合在一起的状态数**：拆开证明假设了两条线互不影响。从数据上看这一点成立：两条线只在出口门汇合，没有共享的门、箱子或池。
 
 ### 6.4 草案发现的问题
 
 | # | 问题 | 处理 |
 |---|---|---|
-| 1 | `ch6_slide._thresholds_for_floor` 遇到双面门崩溃（`KeyError: 'Standing'`）：求解器把双面门的两面也列进 `room.doors`。C# 的 `IceFloorLayout.Thresholds` 只遍历 `room.doors`，双面门在 `standingDoors` 里，不受影响 | 草案在本地跳过双面门那两面（脚本开头的补丁），共享模块没改。要在 `ch6_slide.py` 里修 |
-| 2 | ch2 模型里，箱子会撞上双面门**另一面**的膜。运行时（契约 §3.4）每个物体只和自己这一侧那一面的膜碰撞，所以从西边来的箱子在求解器里被正面（PlayerOnly）的膜挡住，在游戏里不会 | 草案在本地按箱子所在的一侧过滤膜（补丁 `_collider_distance`）。要在 `ch2_model` / `ch6_slide` 里修，并加测试 |
-| 3 | 门槛在 2.5 m 的墙门，求解器按 `HighWall` 一律当作进不去，即使玩家站在 2.5 m 的平台上 | 草案把 `water` 的终点改成「站上平台」。要么修求解器（门槛高度和站立面的高度比较），要么关卡里把出口做成平台上一间小屋的地面门（门槛 0） |
+| 1 | `ch6_slide._thresholds_for_floor` 遇到双面门崩溃（`KeyError: 'Standing'`）：求解器把双面门的两面也列进 `room.doors`。C# 的 `IceFloorLayout.Thresholds` 只遍历 `room.doors`，双面门在 `standingDoors` 里，不受影响 | #70 已修。共享冰面模型跳过双面门两面的冰面门槛补片。 |
+| 2 | ch2 模型里，箱子会撞上双面门**另一面**的膜。运行时（契约 §3.4）每个物体只和自己这一侧那一面的膜碰撞，所以从西边来的箱子在求解器里被正面（PlayerOnly）的膜挡住，在游戏里不会 | #71 已修。箱子只与所在一侧的门膜碰撞。 |
+| 3 | 门槛在 2.5 m 的墙门，求解器按 `HighWall` 一律当作进不去，即使玩家站在 2.5 m 的平台上 | #72 已修。平台可达且贴住门洞时，可从平台穿过 POND_UP。 |
 | 4 | **设计问题**：山门如果做成双面门，背面开局就会被自动发现 | 改成两扇墙门、分属两个房间（偏差 #1） |
 | 5 | **设计问题**：冰道路沿贴着墙放，挡住了 `YARD_W / YARD_E` 的出口盒，箱子和人都过不来；侧院入口放在北墙，和木回廊重叠 | 路沿离墙 1.2 m；侧院入口改到西墙 |
 | 6 | **设计问题**：如果大堂红门能接庭池东墙门，箱子到那里会贴墙停下，以后只能沿墙推（推不离墙），是死局 | 去掉这个目标（偏差 #3） |

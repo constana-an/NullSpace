@@ -73,6 +73,39 @@
         "z": 1.375
       },
       "size": 1.0
+    },
+    {
+      "id": "Box_S602",
+      "type": "Box",
+      "roomId": "Room_602",
+      "position": {
+        "x": 3.29,
+        "y": 0.0,
+        "z": 0.5
+      },
+      "size": 1.4
+    },
+    {
+      "id": "Box_S603",
+      "type": "Box",
+      "roomId": "Room_603",
+      "position": {
+        "x": -0.5,
+        "y": 0.0,
+        "z": 3.29
+      },
+      "size": 1.4
+    },
+    {
+      "id": "Box_S604",
+      "type": "Box",
+      "roomId": "Room_604",
+      "position": {
+        "x": 0.5,
+        "y": 0.0,
+        "z": -3.29
+      },
+      "size": 1.4
     }
   ],
   "signs": [
@@ -207,6 +240,72 @@
       },
       "yawDegrees": 90.0,
       "letterHeight": 0.16
+    },
+    {
+      "roomId": "Room_504",
+      "text": "本门由感光板供电\nPOWERED BY THE SUN SENSOR",
+      "position": {
+        "x": 29.45,
+        "y": 18.85,
+        "z": 2.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.12
+    },
+    {
+      "roomId": "Room_601",
+      "text": "601",
+      "position": {
+        "x": 1029.45,
+        "y": 23.45,
+        "z": 0.0
+      },
+      "yawDegrees": 90.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_H6",
+      "text": "602",
+      "position": {
+        "x": 1097.0,
+        "y": 152.75,
+        "z": 38.55
+      },
+      "yawDegrees": 180.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_H6",
+      "text": "603",
+      "position": {
+        "x": 1103.0,
+        "y": 152.75,
+        "z": 38.55
+      },
+      "yawDegrees": 180.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_H6",
+      "text": "604",
+      "position": {
+        "x": 1109.0,
+        "y": 152.75,
+        "z": 38.55
+      },
+      "yawDegrees": 180.0,
+      "letterHeight": 0.2
+    },
+    {
+      "roomId": "Room_H6",
+      "text": "六楼  6F",
+      "position": {
+        "x": 1089.05,
+        "y": 152.75,
+        "z": 40.9
+      },
+      "yawDegrees": -90.0,
+      "letterHeight": 0.2
     }
   ],
   "rooms": [
@@ -867,7 +966,8 @@
         {
           "socketId": "Socket_G1_w",
           "wall": "West",
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "powered": false
         },
         {
           "socketId": "Socket_G1_e",
@@ -1764,7 +1864,8 @@
         {
           "socketId": "Socket_G2_w",
           "wall": "West",
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "powered": false
         },
         {
           "socketId": "Socket_G2_lt",
@@ -4059,7 +4160,22 @@
           "socketId": "Socket_504_n",
           "wall": "North",
           "offset": -2.5,
-          "kind": "Cut"
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_504_e",
+          "wall": "East",
+          "offset": 2.0,
+          "kind": "Fixed",
+          "powered": false
+        },
+        {
+          "socketId": "Socket_504_rC",
+          "wall": "Ceiling",
+          "offset": -1.5,
+          "kind": "Reconfigurable",
+          "offsetZ": -0.5,
+          "up": "North"
         }
       ],
       "windows": [
@@ -4086,6 +4202,20 @@
         }
       ],
       "fixtures": [
+        {
+          "id": "Sensor_504",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": 0.625,
+            "y": 0.0,
+            "z": 1.625
+          },
+          "powers": [
+            "Socket_504_e",
+            "Socket_H6_w"
+          ]
+        },
         {
           "id": "Crates_504",
           "type": "Block",
@@ -4156,20 +4286,6 @@
             "y": 1.5,
             "z": 0.8
           }
-        },
-        {
-          "id": "DeskStack_504_S02",
-          "type": "Block",
-          "center": {
-            "x": 2.4,
-            "y": 0.75,
-            "z": 3.6
-          },
-          "size": {
-            "x": 1.2,
-            "y": 1.5,
-            "z": 0.8
-          }
         }
       ]
     },
@@ -4210,7 +4326,7 @@
           "socketId": "Socket_G5_s4",
           "wall": "South",
           "offset": 10.25,
-          "kind": "Cut"
+          "kind": "Fixed"
         },
         {
           "socketId": "Socket_G5_e",
@@ -4400,6 +4516,13 @@
           "up": "East"
         },
         {
+          "socketId": "Socket_SHAFT_6",
+          "wall": "Ceiling",
+          "offset": -0.7,
+          "kind": "Fixed",
+          "up": "East"
+        },
+        {
           "socketId": "Socket_SHAFT_r2",
           "wall": "South",
           "offset": -0.7,
@@ -4456,7 +4579,8 @@
         {
           "socketId": "Socket_Q1_e",
           "wall": "East",
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "powered": false
         },
         {
           "socketId": "Socket_Q1_r",
@@ -4499,7 +4623,8 @@
         {
           "socketId": "Socket_Q2_e",
           "wall": "East",
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "powered": false
         },
         {
           "socketId": "Socket_Q2_r",
@@ -4623,6 +4748,12 @@
           "socketId": "Socket_Q5_e",
           "wall": "East",
           "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_Q5_n",
+          "wall": "North",
+          "kind": "Fixed",
+          "powered": false
         }
       ],
       "windows": [
@@ -4633,7 +4764,936 @@
           "width": 1.6,
           "height": 1.2
         }
-      ]
+      ],
+      "planOffset": {
+        "x": 0.0,
+        "y": -1.5,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_601",
+      "position": {
+        "x": 1025.5,
+        "y": 20.5,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_601_n",
+          "wall": "North",
+          "offset": 2.5,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_601_rF",
+          "wall": "Floor",
+          "offset": -1.0,
+          "kind": "Reconfigurable",
+          "offsetZ": -1.0,
+          "up": "North"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "South",
+          "offset": 2.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        },
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 3.0,
+          "height": 2.0
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Sky_601",
+          "wall": "Ceiling",
+          "offset": -2.8125,
+          "offsetZ": -2.8125,
+          "size": 0.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "SchoolLectern_601_W01",
+          "type": "Block",
+          "center": {
+            "x": 3.2,
+            "y": 0.65,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.9,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E01",
+          "type": "Block",
+          "center": {
+            "x": 1.2,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E02",
+          "type": "Block",
+          "center": {
+            "x": 1.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E03",
+          "type": "Block",
+          "center": {
+            "x": 0.2,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E04",
+          "type": "Block",
+          "center": {
+            "x": -0.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E05",
+          "type": "Block",
+          "center": {
+            "x": -1.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_601_E06",
+          "type": "Block",
+          "center": {
+            "x": -2.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        }
+      ],
+      "planOffset": {
+        "x": -1000.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_H6",
+      "position": {
+        "x": 1100.0,
+        "y": 150.0,
+        "z": 40.0
+      },
+      "size": {
+        "x": 22.0,
+        "y": 3.5,
+        "z": 3.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_H6_w",
+          "wall": "West",
+          "kind": "Fixed",
+          "powered": false
+        },
+        {
+          "socketId": "Socket_H6_x",
+          "wall": "East",
+          "kind": "Fixed",
+          "powered": false
+        },
+        {
+          "socketId": "Socket_H6_s1",
+          "wall": "South",
+          "offset": -3.0,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_H6_s2",
+          "wall": "South",
+          "offset": 3.0,
+          "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_H6_s3",
+          "wall": "South",
+          "offset": 9.0,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -6.0,
+          "elevation": 2.0,
+          "width": 3.0,
+          "height": 1.2
+        },
+        {
+          "wall": "North",
+          "offset": 0.0,
+          "elevation": 2.0,
+          "width": 3.0,
+          "height": 1.2
+        },
+        {
+          "wall": "North",
+          "offset": 6.0,
+          "elevation": 2.0,
+          "width": 3.0,
+          "height": 1.2
+        }
+      ],
+      "planOffset": {
+        "x": -1087.25,
+        "y": -129.5,
+        "z": -34.0
+      }
+    },
+    {
+      "roomId": "Room_602",
+      "position": {
+        "x": 1100.0,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_602_d",
+          "wall": "West",
+          "offset": -2.5,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": -2.25,
+          "elevation": 2.0,
+          "width": 2.5,
+          "height": 1.2
+        },
+        {
+          "wall": "East",
+          "offset": 2.25,
+          "elevation": 2.0,
+          "width": 2.5,
+          "height": 1.2
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Vent_602",
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "size": 0.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_602",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": 3.45,
+            "y": 0.0,
+            "z": 0.5
+          },
+          "powers": [
+            "Socket_H6_x",
+            "Socket_Q5_n",
+            "Socket_Q1_e",
+            "Socket_G1_w",
+            "Socket_Q2_e",
+            "Socket_G2_w"
+          ]
+        },
+        {
+          "id": "SchoolPodium_602_N01",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.1,
+            "z": -3.4
+          },
+          "size": {
+            "x": 4.0,
+            "y": 0.2,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolLectern_602_N01",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.65,
+            "z": -3.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.9,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S01",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": -1.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S02",
+          "type": "Block",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": -0.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S03",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": -0.2
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S04",
+          "type": "Block",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": 0.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S05",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": 0.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S06",
+          "type": "Block",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": 1.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S07",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": 1.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S08",
+          "type": "Block",
+          "center": {
+            "x": -2.3,
+            "y": 0.375,
+            "z": 2.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "SchoolDesk_602_S09",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.375,
+            "z": 2.8
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.75,
+            "z": 0.8
+          }
+        }
+      ],
+      "planOffset": {
+        "x": -1100.0,
+        "y": -159.5,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_603",
+      "position": {
+        "x": 1100.0,
+        "y": 210.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_603_d",
+          "wall": "South",
+          "offset": 2.5,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": 2.25,
+          "elevation": 2.0,
+          "width": 2.5,
+          "height": 1.2
+        },
+        {
+          "wall": "North",
+          "offset": -2.25,
+          "elevation": 2.0,
+          "width": 2.5,
+          "height": 1.2
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Vent_603",
+          "wall": "North",
+          "offset": -0.0,
+          "elevation": 1.0,
+          "size": 0.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_603",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": -0.5,
+            "y": 0.0,
+            "z": 3.45
+          },
+          "powers": [
+            "Socket_H6_x",
+            "Socket_Q5_n",
+            "Socket_Q1_e",
+            "Socket_G1_w",
+            "Socket_Q2_e",
+            "Socket_G2_w"
+          ]
+        },
+        {
+          "id": "SchoolPodium_603_W01",
+          "type": "Block",
+          "center": {
+            "x": 3.4,
+            "y": 0.1,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.2,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "SchoolLectern_603_W01",
+          "type": "Block",
+          "center": {
+            "x": 3.2,
+            "y": 0.65,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.9,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E01",
+          "type": "Block",
+          "center": {
+            "x": 1.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E02",
+          "type": "Block",
+          "center": {
+            "x": 0.2,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E03",
+          "type": "Block",
+          "center": {
+            "x": 0.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E04",
+          "type": "Block",
+          "center": {
+            "x": -0.8,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E05",
+          "type": "Block",
+          "center": {
+            "x": -0.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E06",
+          "type": "Block",
+          "center": {
+            "x": -1.8,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E07",
+          "type": "Block",
+          "center": {
+            "x": -1.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E08",
+          "type": "Block",
+          "center": {
+            "x": -2.8,
+            "y": 0.375,
+            "z": -2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_603_E09",
+          "type": "Block",
+          "center": {
+            "x": -2.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        }
+      ],
+      "planOffset": {
+        "x": -1091.5,
+        "y": -189.5,
+        "z": 0.0
+      }
+    },
+    {
+      "roomId": "Room_604",
+      "position": {
+        "x": 1100.0,
+        "y": 240.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 3.5,
+        "z": 8.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_604_d",
+          "wall": "North",
+          "offset": -2.5,
+          "kind": "Fixed"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "South",
+          "offset": -2.25,
+          "elevation": 2.0,
+          "width": 2.5,
+          "height": 1.2
+        },
+        {
+          "wall": "South",
+          "offset": 2.25,
+          "elevation": 2.0,
+          "width": 2.5,
+          "height": 1.2
+        }
+      ],
+      "apertures": [
+        {
+          "id": "Vent_604",
+          "wall": "South",
+          "offset": 0.0,
+          "elevation": 1.0,
+          "size": 0.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_604",
+          "type": "Sensor",
+          "face": "Floor",
+          "center": {
+            "x": 0.5,
+            "y": 0.0,
+            "z": -3.45
+          },
+          "powers": [
+            "Socket_H6_x",
+            "Socket_Q5_n",
+            "Socket_Q1_e",
+            "Socket_G1_w",
+            "Socket_Q2_e",
+            "Socket_G2_w"
+          ]
+        },
+        {
+          "id": "SchoolPodium_604_E01",
+          "type": "Block",
+          "center": {
+            "x": -3.4,
+            "y": 0.1,
+            "z": 0.0
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.2,
+            "z": 4.0
+          }
+        },
+        {
+          "id": "SchoolLectern_604_E01",
+          "type": "Block",
+          "center": {
+            "x": -3.2,
+            "y": 0.65,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 0.9,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W01",
+          "type": "Block",
+          "center": {
+            "x": -1.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W02",
+          "type": "Block",
+          "center": {
+            "x": -0.2,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W03",
+          "type": "Block",
+          "center": {
+            "x": -0.2,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W04",
+          "type": "Block",
+          "center": {
+            "x": 0.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W05",
+          "type": "Block",
+          "center": {
+            "x": 0.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W06",
+          "type": "Block",
+          "center": {
+            "x": 1.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W07",
+          "type": "Block",
+          "center": {
+            "x": 1.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W08",
+          "type": "Block",
+          "center": {
+            "x": 2.8,
+            "y": 0.375,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "SchoolDesk_604_W09",
+          "type": "Block",
+          "center": {
+            "x": 2.8,
+            "y": 0.375,
+            "z": 2.3
+          },
+          "size": {
+            "x": 0.8,
+            "y": 0.75,
+            "z": 1.2
+          }
+        }
+      ],
+      "planOffset": {
+        "x": -1083.0,
+        "y": -219.5,
+        "z": 0.0
+      }
     },
     {
       "roomId": "Room_LT",
@@ -5786,6 +6846,10 @@
   ],
   "connections": [
     {
+      "a": "Socket_504_n",
+      "b": "Socket_G5_s4"
+    },
+    {
       "a": "Socket_Q1_e",
       "b": "Socket_G1_w"
     },
@@ -5818,6 +6882,18 @@
       "b": "Socket_G5_w"
     },
     {
+      "a": "Socket_SHAFT_6",
+      "b": "Socket_601_n"
+    },
+    {
+      "a": "Socket_504_e",
+      "b": "Socket_H6_w"
+    },
+    {
+      "a": "Socket_H6_x",
+      "b": "Socket_Q5_n"
+    },
+    {
       "a": "Socket_403_n",
       "b": "Socket_G4_s3"
     },
@@ -5840,6 +6916,18 @@
     {
       "a": "Socket_SHAFT_c1",
       "b": "Socket_Q1_r"
+    },
+    {
+      "a": "Socket_H6_s1",
+      "b": "Socket_602_d"
+    },
+    {
+      "a": "Socket_H6_s2",
+      "b": "Socket_603_d"
+    },
+    {
+      "a": "Socket_H6_s3",
+      "b": "Socket_604_d"
     },
     {
       "a": "Socket_LT_f",
@@ -5909,11 +6997,6 @@
     {
       "a": "Socket_502_n",
       "b": "Socket_G5_s2",
-      "open": true
-    },
-    {
-      "a": "Socket_504_n",
-      "b": "Socket_G5_s4",
       "open": true
     },
     {
@@ -5991,7 +7074,6 @@
         "Room_501",
         "Room_502",
         "Room_503",
-        "Room_504",
         "Room_G5",
         "Room_T5"
       ],
@@ -6188,6 +7270,68 @@
           },
           "spawn": {
             "x": 0.5,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "R",
+      "rooms": [
+        "Room_504",
+        "Room_601"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_r",
+          "roomId": "Room_601",
+          "center": {
+            "x": 2.5,
+            "y": 0.0,
+            "z": 1.75
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.5,
+            "z": 2.0
+          },
+          "spawn": {
+            "x": 2.5,
+            "y": 0.0,
+            "z": 1.75
+          },
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "rooms": [
+        "Room_H6",
+        "Room_602",
+        "Room_603",
+        "Room_604"
+      ],
+      "maxActiveFolds": 1,
+      "checkpoints": [
+        {
+          "id": "cp_s",
+          "roomId": "Room_H6",
+          "center": {
+            "x": -8.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.5,
+            "z": 2.0
+          },
+          "spawn": {
+            "x": -8.0,
             "y": 0.0,
             "z": 0.0
           },

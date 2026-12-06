@@ -124,34 +124,46 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void ShippedChapter_WingB_HasTeachingThenB1B2ThenFinale_InBothSequenceApis()
+        public void ShippedChapter_MergedWings_TeachingThenTwoOfThreeWingsThenFinale_InBothSequenceApis()
         {
+            // 2026-12-02 (Ch1_Redo_Proposal §1.2): chapters 1 + 2 merged; BURN THE BRIDGE opens wing A, THE RELAY left the table.
+            const string A2 = "Level_C1M_A2_BoxOnly";
             Chapters.OverrideForTests(null);
             try
             {
                 ChapterInfo chapter = Chapters.ById("ch1");
                 Assert.IsTrue(chapter.HasStructure);
-                CollectionAssert.AreEqual(new[] { "Level_01_Entry", "Level_02_Rotation", "Level_03_Connection",
-                    "Level_04_Gravity", "Level_05_Recursion" }, chapter.Teaching);
-                WingInfo wing = chapter.Wings.Single(w => w.Id == "w_b");
-                Assert.AreEqual("B", wing.Letter);
-                Assert.AreEqual("wing.ch1.b.title", wing.TitleKey);
-                Assert.AreEqual("wing.ch1.b.subtitle", wing.SubtitleKey);
-                CollectionAssert.AreEqual(new[] { B1, B2 }, wing.Levels);
-                Assert.AreEqual(1, chapter.WingsRequired);
+                CollectionAssert.AreEqual(new[] { "Level_01_Entry", "Level_C1M_02_ShedHall", "Level_02_Rotation", "Level_03_Connection",
+                    "Level_04_Gravity", "Level_C1M_05_Parcel", "Level_C1M_07_WayBack", "Level_05_Recursion",
+                    "Level_C1M_09_Penrose" }, chapter.Teaching);
+                CollectionAssert.AreEqual(new[] { "w_a", "w_b", "w_c" }, chapter.Wings.Select(w => w.Id));
+                WingInfo wing = chapter.Wings.Single(w => w.Id == "w_a");
+                Assert.AreEqual("A", wing.Letter);
+                Assert.AreEqual("wing.ch1.a.title", wing.TitleKey);
+                Assert.AreEqual("wing.ch1.a.subtitle", wing.SubtitleKey);
+                CollectionAssert.AreEqual(new[] { B1, A2 }, wing.Levels);
+                CollectionAssert.AreEqual(new[] { "Level_C1M_B1_Dump", "Level_C2_B2_TwoTurns" }, chapter.Wings[1].Levels);
+                CollectionAssert.AreEqual(new[] { "Level_C1M_C1_Conveyor", "Level_C1M_C2_ThreeCorners" }, chapter.Wings[2].Levels);
+                Assert.AreEqual(2, chapter.WingsRequired);
                 Assert.AreEqual("Level_06_Outside", chapter.Finale);
+                Assert.IsNull(Chapters.Of(B2), "THE RELAY left the chapter table (file kept)");
                 var flattened = chapter.Teaching.Concat(chapter.Wings.SelectMany(w => w.Levels)).Concat(new[] { chapter.Finale }).ToArray();
                 CollectionAssert.AreEqual(flattened, chapter.Levels);
                 CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
                 Assert.AreEqual(B1, LevelSequence.Next(chapter.Teaching.Last()));
                 Assert.IsNull(Chapters.NextLevel(chapter.Teaching.Last()));
                 Assert.IsTrue(Chapters.NeedsWingSelect(chapter.Teaching.Last()));
-                Assert.AreEqual(B2, Chapters.NextLevel(B1));
-                Assert.IsNull(Chapters.NextLevel(B2));
-                Assert.IsTrue(Chapters.NeedsWingSelect(B2));
-                Assert.AreEqual(chapter.Finale, LevelSequence.Next(B2));
-                Assert.AreEqual("1-B1", LevelSequence.DisplayNumber(B1));
-                Assert.AreEqual("1-B2", LevelSequence.DisplayNumber(B2));
+                Assert.AreEqual(A2, Chapters.NextLevel(B1));
+                Assert.IsNull(Chapters.NextLevel(A2));
+                Assert.IsTrue(Chapters.NeedsWingSelect(A2));
+                Assert.AreEqual("1-02", LevelSequence.DisplayNumber("Level_C1M_02_ShedHall"));
+                Assert.AreEqual("1-06", LevelSequence.DisplayNumber("Level_C1M_05_Parcel"));
+                Assert.AreEqual("1-08", LevelSequence.DisplayNumber("Level_05_Recursion"));
+                Assert.AreEqual("1-09", LevelSequence.DisplayNumber("Level_C1M_09_Penrose"));
+                Assert.AreEqual("1-C2", LevelSequence.DisplayNumber("Level_C1M_C2_ThreeCorners"));
+                Assert.AreEqual("1-A1", LevelSequence.DisplayNumber(B1));
+                Assert.AreEqual("1-A2", LevelSequence.DisplayNumber(A2));
+                Assert.AreEqual("1-C1", LevelSequence.DisplayNumber("Level_C1M_C1_Conveyor"));
                 Assert.AreEqual("1-F", LevelSequence.DisplayNumber(chapter.Finale));
                 foreach (string id in wing.Levels)
                 {
@@ -170,7 +182,10 @@ namespace NullSpace.Tests.EditMode
         public void LevelAndWingCopy_HasEnglishAndChineseRows_WithoutFallback()
         {
             var copy = JsonUtility.FromJson<CopyTable>(File.ReadAllText(ChaptersValidation.UiStringsPath));
-            foreach (string key in new[] { "level." + B1, "level." + B2, "wing.ch1.b.title", "wing.ch1.b.subtitle" })
+            foreach (string key in new[] { "level." + B1, "level." + B2, "level.Level_C1M_05_Parcel", "level.Level_C1M_A2_BoxOnly",
+                         "level.Level_C1M_B1_Dump", "level.Level_C1M_C1_Conveyor",
+                         "wing.ch1.a.title", "wing.ch1.a.subtitle", "wing.ch1.b.title", "wing.ch1.b.subtitle",
+                         "wing.ch1.c.title", "wing.ch1.c.subtitle" })
             {
                 CopyEntry[] rows = copy.entries.Where(e => e.key == key).ToArray();
                 Assert.AreEqual(1, rows.Length, key);

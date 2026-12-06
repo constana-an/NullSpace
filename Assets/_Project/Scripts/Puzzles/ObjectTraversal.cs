@@ -332,6 +332,7 @@ namespace NullSpace.Puzzles
                 traversed = true;
                 heldAt = arrival;
                 Traversed?.Invoke(m_Body, door.socketId, partner);
+                m_Body.NoteDoorCrossing(door.socketId, partner); // Issue #74: ice-loop watch
                 return true;
             }
             return false;

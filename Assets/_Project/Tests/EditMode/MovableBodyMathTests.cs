@@ -104,5 +104,85 @@ namespace NullSpace.Tests.EditMode
         {
             Assert.AreEqual(speed, MovableBodyMath.StepFallSpeed(speed, 0f), Eps);
         }
+
+        // ------------------------------------------------------------------ Issue #74: ice-loop detection
+
+        static System.Collections.Generic.List<MovableBodyMath.LoopCrossing> Crossings(
+            params (string source, string target)[] doors)
+        {
+            var list = new System.Collections.Generic.List<MovableBodyMath.LoopCrossing>();
+            foreach ((string source, string target) in doors)
+                list.Add(new MovableBodyMath.LoopCrossing(source, target, 3f));
+            return list;
+        }
+
+        [Test]
+        public void FindLoopPeriod_TwoIdenticalLaps_IsOnLoop()
+        {
+            // The atrium loop (Act2 §3.2): the same door pair twice = two laps.
+            Assert.AreEqual(1, MovableBodyMath.FindLoopPeriod(Crossings(
+                ("Socket_COURT_TFF", "Socket_COURT_W"), ("Socket_COURT_TFF", "Socket_COURT_W"))));
+            // A two-door lap, twice.
+            Assert.AreEqual(2, MovableBodyMath.FindLoopPeriod(Crossings(
+                ("A", "B"), ("C", "D"), ("A", "B"), ("C", "D"))));
+            // An entry crossing before the loop does not hide it.
+            Assert.AreEqual(1, MovableBodyMath.FindLoopPeriod(Crossings(
+                ("X", "Y"), ("A", "B"), ("A", "B"))));
+        }
+
+        [Test]
+        public void FindLoopPeriod_OneLapOnly_IsNotOnLoop()
+        {
+            Assert.AreEqual(0, MovableBodyMath.FindLoopPeriod(Crossings(("A", "B"))));
+            Assert.AreEqual(0, MovableBodyMath.FindLoopPeriod(Crossings(("A", "B"), ("C", "D"))));
+            Assert.AreEqual(0, MovableBodyMath.FindLoopPeriod(null));
+        }
+
+        [Test]
+        public void FindLoopPeriod_ChangedDoorsOrSpeed_IsNotOnLoop()
+        {
+            // The second passage took another door (re-routed): no loop.
+            Assert.AreEqual(0, MovableBodyMath.FindLoopPeriod(Crossings(("A", "B"), ("A", "C"))));
+            // The speed changed between the laps: not the same state.
+            var history = Crossings(("A", "B"), ("A", "B"));
+            history[1] = new MovableBodyMath.LoopCrossing("A", "B", 2.5f);
+            Assert.AreEqual(0, MovableBodyMath.FindLoopPeriod(history));
+            // A tiny float wobble still counts as unchanged.
+            history[1] = new MovableBodyMath.LoopCrossing("A", "B", 3f + 0.005f);
+            Assert.AreEqual(1, MovableBodyMath.FindLoopPeriod(history));
+        }
+
+        [Test]
+        public void FindLoopPeriod_LongerThanMax_IsNotOnLoop()
+        {
+            var history = new System.Collections.Generic.List<MovableBodyMath.LoopCrossing>();
+            for (int lap = 0; lap < 2; lap++)
+                for (int i = 0; i <= MovableBodyMath.MaxLoopPeriod; i++)
+                    history.Add(new MovableBodyMath.LoopCrossing("S" + i, "T" + i, 3f));
+            Assert.AreEqual(0, MovableBodyMath.FindLoopPeriod(history),
+                "a lap of MaxLoopPeriod + 1 doors is not recognised (conservative: stays Busy)");
+        }
+
+        [Test]
+        public void LoopDoors_FormatParse_RoundTrip()
+        {
+            var lap = new[] { new MovableBodyMath.LoopCrossing("A", "B", 3f), new MovableBodyMath.LoopCrossing("C", "D", 3f) };
+            string text = MovableBodyMath.FormatLoopDoors(lap);
+            Assert.AreEqual("A>B,C>D", text);
+            Assert.IsTrue(MovableBodyMath.TryParseLoopDoors(text, out (string source, string target)[] pairs));
+            Assert.AreEqual(new[] { ("A", "B"), ("C", "D") }, pairs);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("A")]
+        [TestCase("A>")]
+        [TestCase(">B")]
+        [TestCase("A>B>C")]
+        [TestCase("A>B,")]
+        public void LoopDoors_TryParse_Malformed(string text)
+        {
+            Assert.IsFalse(MovableBodyMath.TryParseLoopDoors(text, out _));
+        }
     }
 }

@@ -1,0 +1,73 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/SM_TR_PenroseFlights.fbx",
+      "pass": true,
+      "triangles": 1884,
+      "size_m": [
+        24.0,
+        3.99,
+        5.733
+      ],
+      "lowest_z": -0.175,
+      "materials": [
+        "M_TR_MutedBrass",
+        "M_TR_SteelBlue",
+        "M_TR_TerrazzoWarm",
+        "M_TR_WarmEnamel",
+        "M_TR_WarmMineral"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: Bottom register.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Bottom register.002: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Burnished step edge.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Burnished step edge.002: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Continuous flight core: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser grain insert.009: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser grain insert.010: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser grain insert.011: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser grain insert.015: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser grain insert.016: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser grain insert.017: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser mineral inset.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Riser mineral inset.002: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tapered wall shoe.015: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tapered wall shoe.018: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.016: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.017: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.018: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.019: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.020: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.021: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.022: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Tread band.023: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.175 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque.fbx",
+      "pass": true,
+      "triangles": 756,
+      "size_m": [
+        0.96,
+        0.046,
+        0.54
+      ],
+      "lowest_z": -0.27,
+      "materials": [
+        "M_PFP_Bronze",
+        "M_PFP_Enamel",
+        "M_PFP_Fastener",
+        "M_PFP_Frame"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.27 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

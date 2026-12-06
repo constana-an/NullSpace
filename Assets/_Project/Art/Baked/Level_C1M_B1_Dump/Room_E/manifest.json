@@ -1,0 +1,20 @@
+{
+ "level": "Level_C1M_B1_Dump",
+ "room": "Room_E",
+ "hash": "4e8cf6143beda64d68b50a5e3e26e95f",
+ "version": "art-bake-3",
+ "lightmap": 512,
+ "samples": 512,
+ "texelsPerMetre": 15.34,
+ "mean": [
+  0.018812669441103935,
+  0.0062880804762244225,
+  0.005041513126343489
+ ],
+ "coverage": 0.8240699768066406,
+ "bakeSeconds": 34.7,
+ "denoiseSeconds": 4.3,
+ "totalSeconds": 46.4,
+ "targetTriangles": 3872,
+ "occluderTriangles": 25094
+}

@@ -1,0 +1,89 @@
+{
+  "source": "Snow Inn / Engawa Kit",
+  "materialRecipes": {
+    "M_EN_Basalt": {
+      "baseColorSRGB": "#484D63",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_BasaltFace": {
+      "baseColorSRGB": "#656A80",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_Cedar": {
+      "baseColorSRGB": "#6B4B38",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_DarkCedar": {
+      "baseColorSRGB": "#3A2A24",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_Indigo": {
+      "baseColorSRGB": "#2F3566",
+      "smoothness": 0.34,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_WoodGrain": {
+      "baseColorSRGB": "#82604B",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_WarmPlaster": {
+      "baseColorSRGB": "#DED0BA",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_ShojiPaper": {
+      "baseColorSRGB": "#EAD8BA",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_Hinoki": {
+      "baseColorSRGB": "#A8815E",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_RoofWood": {
+      "baseColorSRGB": "#4A4051",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_SnowLit": {
+      "baseColorSRGB": "#E4E6F2",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_EN_MutedBrass": {
+      "baseColorSRGB": "#8E7452",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

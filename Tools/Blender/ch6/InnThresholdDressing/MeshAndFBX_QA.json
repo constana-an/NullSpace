@@ -1,0 +1,306 @@
+{
+  "SM_ITD_TrailMapBoard": {
+    "source": {
+      "triangles": 780,
+      "boundsMetres": [
+        [
+          -0.675000011920929,
+          -0.26213929057121277,
+          0.0
+        ],
+        [
+          0.675000011920929,
+          0.3005000054836273,
+          1.7955000400543213
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Basalt",
+        "M_ITD_Cedar",
+        "M_ITD_DarkCedar",
+        "M_ITD_Indigo",
+        "M_ITD_IvoryPaint",
+        "M_ITD_Snow",
+        "M_ITD_SnowShade",
+        "M_ITD_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 780,
+      "boundsMetres": [
+        [
+          -0.675000011920929,
+          -0.26213905215263367,
+          -2.3425606343607797e-08
+        ],
+        [
+          0.675000011920929,
+          0.3005003035068512,
+          1.7955000400543213
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Basalt.001",
+        "M_ITD_Cedar.001",
+        "M_ITD_DarkCedar.001",
+        "M_ITD_Indigo.001",
+        "M_ITD_IvoryPaint.001",
+        "M_ITD_Snow.001",
+        "M_ITD_SnowShade.001",
+        "M_ITD_WoodGrain.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 42668
+  },
+  "SM_ITD_WindBentPine": {
+    "source": {
+      "triangles": 996,
+      "boundsMetres": [
+        [
+          -0.8563500046730042,
+          -0.5766034126281738,
+          0.0
+        ],
+        [
+          1.0253276824951172,
+          0.5517964363098145,
+          2.5628936290740967
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_DarkCedar",
+        "M_ITD_Pine",
+        "M_ITD_PineShadow",
+        "M_ITD_Snow",
+        "M_ITD_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 996,
+      "boundsMetres": [
+        [
+          -0.8563500046730042,
+          -0.5766032934188843,
+          -7.608433882921872e-09
+        ],
+        [
+          1.0253276824951172,
+          0.5517966747283936,
+          2.5628936290740967
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_DarkCedar.002",
+        "M_ITD_Pine.001",
+        "M_ITD_PineShadow.001",
+        "M_ITD_Snow.002",
+        "M_ITD_SnowShade.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 47484
+  },
+  "SM_ITD_SplitBasaltCluster": {
+    "source": {
+      "triangles": 696,
+      "boundsMetres": [
+        [
+          -0.6692175269126892,
+          -0.5063539147377014,
+          0.0
+        ],
+        [
+          0.8308686017990112,
+          0.4035077393054962,
+          1.0094901323318481
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Basalt",
+        "M_ITD_BasaltFace",
+        "M_ITD_Snow",
+        "M_ITD_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 696,
+      "boundsMetres": [
+        [
+          -0.6692175269126892,
+          -0.5063539147377014,
+          -5.5121791575629686e-08
+        ],
+        [
+          0.8308686017990112,
+          0.4035077691078186,
+          1.0094901323318481
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Basalt.002",
+        "M_ITD_BasaltFace.001",
+        "M_ITD_Snow.003",
+        "M_ITD_SnowShade.003"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 37724
+  },
+  "SM_ITD_GenkanBench": {
+    "source": {
+      "triangles": 924,
+      "boundsMetres": [
+        [
+          -0.6600000858306885,
+          -0.23199999332427979,
+          0.0
+        ],
+        [
+          0.6600000858306885,
+          0.2160000205039978,
+          0.5799999833106995
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Cedar",
+        "M_ITD_DarkCedar",
+        "M_ITD_Indigo",
+        "M_ITD_Linen",
+        "M_ITD_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 924,
+      "boundsMetres": [
+        [
+          -0.6600000858306885,
+          -0.23199991881847382,
+          -2.9280268876163973e-08
+        ],
+        [
+          0.6600000858306885,
+          0.21600009500980377,
+          0.5799999833106995
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Cedar.002",
+        "M_ITD_DarkCedar.003",
+        "M_ITD_Indigo.002",
+        "M_ITD_Linen.001",
+        "M_ITD_WoodGrain.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 43052
+  },
+  "SM_ITD_CedarFirewoodRack": {
+    "source": {
+      "triangles": 1540,
+      "boundsMetres": [
+        [
+          -0.6949999928474426,
+          -0.3425000011920929,
+          0.0
+        ],
+        [
+          0.6949999928474426,
+          0.37049999833106995,
+          1.322700023651123
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Cedar",
+        "M_ITD_CutRing",
+        "M_ITD_DarkCedar",
+        "M_ITD_FreshCut",
+        "M_ITD_Snow",
+        "M_ITD_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1540,
+      "boundsMetres": [
+        [
+          -0.6949999928474426,
+          -0.34249985218048096,
+          -4.5780709001519426e-08
+        ],
+        [
+          0.6949999928474426,
+          0.37050020694732666,
+          1.322700023651123
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Cedar.003",
+        "M_ITD_CutRing.001",
+        "M_ITD_DarkCedar.004",
+        "M_ITD_FreshCut.001",
+        "M_ITD_Snow.004",
+        "M_ITD_SnowShade.004"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 55980
+  },
+  "SM_ITD_TsukubaiBasin": {
+    "source": {
+      "triangles": 834,
+      "boundsMetres": [
+        [
+          -0.4507949650287628,
+          -0.42691925168037415,
+          0.0
+        ],
+        [
+          0.5010355114936829,
+          0.4386068284511566,
+          0.6809999942779541
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Basalt",
+        "M_ITD_BasaltFace",
+        "M_ITD_BasinWater",
+        "M_ITD_DarkCedar",
+        "M_ITD_Hemp",
+        "M_ITD_Snow",
+        "M_ITD_SnowShade"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 834,
+      "boundsMetres": [
+        [
+          -0.4507949650287628,
+          -0.426919162273407,
+          -5.135690273050386e-08
+        ],
+        [
+          0.5010355114936829,
+          0.4386069178581238,
+          0.6809999942779541
+        ]
+      ],
+      "materialSlots": [
+        "M_ITD_Basalt.003",
+        "M_ITD_BasaltFace.002",
+        "M_ITD_BasinWater.001",
+        "M_ITD_DarkCedar.005",
+        "M_ITD_Hemp.001",
+        "M_ITD_Snow.005",
+        "M_ITD_SnowShade.005"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 44284
+  }
+}

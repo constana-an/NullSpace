@@ -1,0 +1,130 @@
+{
+  "SM_NSW_C1_ArchitecturalPlate": {
+    "dimensions_WDH_m": [
+      1.0399999618530273,
+      0.05000000074505806,
+      0.4000000059604645
+    ],
+    "triangles": 480,
+    "material_slots": 4,
+    "use": "C1, engraved architectural tag; live navy text",
+    "text_window_m": [
+      0.75,
+      0.21
+    ]
+  },
+  "SM_NSW_C2_PressedUtilityPlate": {
+    "dimensions_WDH_m": [
+      0.9399999976158142,
+      0.061000000685453415,
+      0.4300000071525574
+    ],
+    "triangles": 696,
+    "material_slots": 4,
+    "use": "C2, parcel and service route plates; live ivory text",
+    "text_window_m": [
+      0.68,
+      0.205
+    ]
+  },
+  "SM_NSW_C3_FoldedPaperPlate": {
+    "dimensions_WDH_m": [
+      0.7599999904632568,
+      0.03999999910593033,
+      0.4399999976158142
+    ],
+    "triangles": 432,
+    "material_slots": 4,
+    "use": "C3 Paper; live charcoal text",
+    "text_window_m": [
+      0.54,
+      0.21
+    ]
+  },
+  "SM_NSW_C4_EnamelWayfinding": {
+    "dimensions_WDH_m": [
+      0.8799999952316284,
+      0.036000002175569534,
+      0.38999998569488525
+    ],
+    "triangles": 264,
+    "material_slots": 3,
+    "use": "C4 secondary directional sign; keep existing classroom system and exit signs",
+    "text_window_m": [
+      0.68,
+      0.19
+    ]
+  },
+  "SM_NSW_C5_StoneAndBronzePlaque": {
+    "dimensions_WDH_m": [
+      1.2200000286102295,
+      0.050999999046325684,
+      0.4399999976158142
+    ],
+    "triangles": 432,
+    "material_slots": 3,
+    "use": "C5, monument secondary gallery and utility entrances; live ivory text",
+    "text_window_m": [
+      0.94,
+      0.25
+    ]
+  },
+  "SM_NSW_C6_CedarTag": {
+    "dimensions_WDH_m": [
+      0.4399999976158142,
+      0.0429999977350235,
+      0.6000000238418579
+    ],
+    "triangles": 324,
+    "material_slots": 2,
+    "use": "C6 existing side-jamb footprint (0.44 x 0.60 m); live ivory name and link text",
+    "text_window_m": [
+      0.38,
+      0.45
+    ]
+  },
+  "SM_NSW_ArtV2_RecessedWallLamp": {
+    "dimensions_WDH_m": [
+      1.4500000476837158,
+      0.12299999594688416,
+      0.23000000417232513
+    ],
+    "triangles": 272,
+    "material_slots": 3,
+    "use": "Mount above eye line, 0.123 m projection. Add engine light only if needed.",
+    "text_window_m": null
+  },
+  "SM_NSW_ArtV2_ReturnVent": {
+    "dimensions_WDH_m": [
+      0.6800000071525574,
+      0.05000000074505806,
+      0.2800000011920929
+    ],
+    "triangles": 804,
+    "material_slots": 3,
+    "use": "Mount flush above eye line, 0.048 m projection; no collision.",
+    "text_window_m": null
+  },
+  "SM_NSW_ArtV2_ServiceConduit": {
+    "dimensions_WDH_m": [
+      1.7999999523162842,
+      0.05000000074505806,
+      0.09799999743700027
+    ],
+    "triangles": 648,
+    "material_slots": 3,
+    "use": "Repeat by 1.80 m on inactive walls. Never use Signal Red and never cross doors.",
+    "text_window_m": null
+  },
+  "SM_NSW_ArtV2_FloorJoint": {
+    "dimensions_WDH_m": [
+      1.7999999523162842,
+      0.007000000216066837,
+      0.03099999949336052
+    ],
+    "triangles": 216,
+    "material_slots": 2,
+    "use": "Rotate 90 degrees onto floor. Maximum thickness 7 mm, visual only; do not cross puzzle markings.",
+    "text_window_m": null
+  }
+}

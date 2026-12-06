@@ -1,0 +1,138 @@
+{
+  "source": "NULL SPACE first-priority impossible-space production trim",
+  "materialRecipes": {
+    "M_TR_MutedBrass": {
+      "baseColorSRGB": "#8E7452",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_OutdoorZinc": {
+      "baseColorSRGB": "#687F87",
+      "smoothness": 0.42,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_OvercastZinc": {
+      "baseColorSRGB": "#526970",
+      "smoothness": 0.4,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_NewZinc": {
+      "baseColorSRGB": "#82959A",
+      "smoothness": 0.45,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_SteelBlue": {
+      "baseColorSRGB": "#344D5A",
+      "smoothness": 0.43,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_DarkPaint": {
+      "baseColorSRGB": "#223744",
+      "smoothness": 0.43,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_Gasket": {
+      "baseColorSRGB": "#232C38",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_ColdPrecast": {
+      "baseColorSRGB": "#A5B3B5",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_PrecastSide": {
+      "baseColorSRGB": "#85999D",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_WarmMineral": {
+      "baseColorSRGB": "#BCA280",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_WarmMineralEdge": {
+      "baseColorSRGB": "#A58D72",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_TerrazzoWarm": {
+      "baseColorSRGB": "#B6A289",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_WarmEnamel": {
+      "baseColorSRGB": "#EFE2C7",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_DarkTreadCore": {
+      "baseColorSRGB": "#515760",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_GlassEdge": {
+      "baseColorSRGB": "#6292A2",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_ShaftSeal": {
+      "baseColorSRGB": "#2D4557",
+      "smoothness": 0.35,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_ShaftMineral": {
+      "baseColorSRGB": "#A0B7C1",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_ShaftWhite": {
+      "baseColorSRGB": "#BEC9CB",
+      "smoothness": 0.32,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_TR_ColdDiffuser": {
+      "baseColorSRGB": "#C4D7DE",
+      "smoothness": 0.48,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

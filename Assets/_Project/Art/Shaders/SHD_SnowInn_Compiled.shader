@@ -54,7 +54,9 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
             ZWrite On
 
             HLSLPROGRAM
-            #pragma target 3.5
+            // 4.5, not 3.5: CALCULATE_TEXTURE2D_LOD (Frag) is CalculateLevelOfDetail on D3D11, which ps_4_0 cannot map
+            // (the Windows build failed: "cannot map expression to ps_4_0 instruction set", 2026-12-05)
+            #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fog

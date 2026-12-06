@@ -1,0 +1,66 @@
+{
+ "levelId": "Level_C4_School",
+ "roomId": "Room_603",
+ "hash": "c7fc113c7ff918b1b789c8f01cbe07430946a1536aee80d857f31ac309d9d564",
+ "styleVersion": "school-compiled-1",
+ "scriptVersion": "ad0e4bdbe6de6f5dfd6f2acfcd94d1563294489f48c8e9d1b17c5000315ccae0",
+ "lightmap": 512,
+ "texelsPerMetre": 20.0,
+ "triangles": 55653,
+ "partTriangles": {
+  "shell": 1134,
+  "props": 15624,
+  "furniture": 22342,
+  "glow": 192,
+  "decal": 16361
+ },
+ "floor": 5,
+ "dadoSet": "A",
+ "windows": [
+  {
+   "name": "Window_North_2.25",
+   "look": "frosted"
+  },
+  {
+   "name": "Window_North_-2.25",
+   "look": "frosted"
+  }
+ ],
+ "furniture": [
+  "SchoolPodium_603_W01",
+  "SchoolLectern_603_W01",
+  "SchoolDesk_603_E01",
+  "SchoolDesk_603_E02",
+  "SchoolDesk_603_E03",
+  "SchoolDesk_603_E04",
+  "SchoolDesk_603_E05",
+  "SchoolDesk_603_E06",
+  "SchoolDesk_603_E07",
+  "SchoolDesk_603_E08",
+  "SchoolDesk_603_E09"
+ ],
+ "lamps": 6,
+ "blackboard": "E",
+ "kind": "classroom",
+ "backBoard": "W",
+ "plaque": null,
+ "banner": null,
+ "motto": {
+  "text": "止於至善",
+  "source": "SEU_Motto/motto_horizontal.svg",
+  "paths": 17,
+  "width": 1.11
+ },
+ "furnitureFacingFallback": [],
+ "openings": [
+  "Socket_603_d"
+ ],
+ "size": {
+  "x": 8.0,
+  "y": 3.5,
+  "z": 8.0
+ },
+ "samples": 4096,
+ "bakeSeconds": 101.4,
+ "totalSeconds": 109.0
+}

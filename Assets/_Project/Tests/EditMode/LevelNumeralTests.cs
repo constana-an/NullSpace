@@ -37,6 +37,22 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void MergedChapterOverrides_ReplaceByLevelId_AndLeaveTheComicHashInputAlone()
+        {
+            // 2026-12-02: LevelNumerals.json is a chapter-3 compiled-room hash input, so the merged chapter 1 rows live apart
+            List<ArtLevelNumeral.Entry> baseTable = ArtLevelNumeral.Load(ArtLevelNumeral.DataPath);
+            List<ArtLevelNumeral.Entry> overrides = ArtLevelNumeral.Load(ArtLevelNumeral.OverridesPath);
+            List<ArtLevelNumeral.Entry> table = ArtLevelNumeral.Load();
+            Assert.IsNotEmpty(overrides);
+            Assert.AreEqual("05", baseTable.Single(e => e.levelId == "Level_05_Recursion").text);
+            Assert.AreEqual("08", table.Single(e => e.levelId == "Level_05_Recursion").text, "05 RECURSION is shown as 1-08 (16-level chapter)");
+            Assert.AreEqual("F", table.Single(e => e.levelId == "Level_06_Outside").text);
+            Assert.IsTrue(table.Any(e => e.levelId == "Level_C1M_05_Parcel"));
+            Assert.AreEqual(table.Count, table.Select(e => e.levelId).Distinct().Count());
+            Assert.IsFalse(baseTable.Any(e => e.levelId.StartsWith("Level_C1M_")), "merged-chapter rows stay out of the hashed file");
+        }
+
+        [Test]
         public void Mesh_FacesTheViewer_AndStaysInsideItsBox()
         {
             foreach (char ch in ArtLevelNumeral.Glyphs.Keys)

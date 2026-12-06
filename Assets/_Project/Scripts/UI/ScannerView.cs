@@ -329,7 +329,7 @@ namespace NullSpace.UI
                     if (Plan.Storey != Plan.PlayerStorey)
                         Line(UiText.Get("monument.showing", MonumentLevel(Plan.Storey)), "scanner-cell--note");
                 }
-                else Line(UiText.Get("scanner.map.storey", Plan.Storey + 1, Plan.Storeys.Count), "scanner-cell--section");
+                else Line(UiText.Get("scanner.map.storey", Plan.Storey + 1, Plan.BuildingStoreys), "scanner-cell--section");
                 Line(UiText.Get("scanner.map.hint", Key("Scan"), Key("RotateCycle")), "scanner-cell--note");
                 return;
             }
@@ -450,13 +450,13 @@ namespace NullSpace.UI
             RoomGraph g = graph.Graph;
             var rooms = new List<FloorPlanModel.RoomInput>();
             foreach (RoomLayout r in m_Layout.rooms)
-                rooms.Add(new FloorPlanModel.RoomInput
+                rooms.Add(FloorPlanModel.Relocate(new FloorPlanModel.RoomInput
                 {
                     RoomId = r.roomId, Label = LevelNames.ShortRoomId(r.roomId), ZoneId = m_Names.ZoneOf(r.roomId),
                     MinX = r.position.x - r.size.x * 0.5f, MaxX = r.position.x + r.size.x * 0.5f,
                     MinZ = r.position.z - r.size.z * 0.5f, MaxZ = r.position.z + r.size.z * 0.5f,
                     FloorY = r.position.y, Height = r.size.y
-                });
+                }, r.planOffset));
             var discoveredRooms = new HashSet<string>(g.Sockets.Where(s => s.IsDiscovered).Select(s => s.RoomId));
             var visited = m_Visits != null ? new HashSet<string>(m_Visits.Visited) : new HashSet<string>();
             if (current != null) visited.Add(current.RoomId);
@@ -468,13 +468,15 @@ namespace NullSpace.UI
                     if (partner == null || g.IsConcealed(door.socketId) || g.IsConcealed(partner)) continue;
                     DoorFrame frame = current.GetDoorFrame(door.socketId);
                     RoomShell partnerRoom = graph.RoomOf(partner);
+                    Vector3 here = PlanOffsetOf(current.RoomId);
                     doors.Add(new FloorPlanModel.DoorInput
                     {
-                        Label = Short(door.socketId), RoomId = current.RoomId, Position = frame.Center, Outward = frame.Normal,
+                        Label = Short(door.socketId), RoomId = current.RoomId, Position = frame.Center + here, Outward = frame.Normal,
                         PartnerLabel = g.Socket(partner).IsDiscovered ? Short(partner) : "?",
                         PartnerRoomId = partnerRoom != null ? partnerRoom.RoomId : null,
-                        PartnerPosition = partnerRoom != null ? partnerRoom.GetDoorFrame(partner).Center : Vector3.zero,
-                        LevelY = frame.LowestPoint.y
+                        PartnerPosition = partnerRoom != null
+                            ? partnerRoom.GetDoorFrame(partner).Center + PlanOffsetOf(partnerRoom.RoomId) : Vector3.zero,
+                        LevelY = frame.LowestPoint.y + here.y
                     });
                 }
             PlayerMotor player = graph.Player;
@@ -485,7 +487,9 @@ namespace NullSpace.UI
                 BuildMonument(rooms, visited, discoveredRooms, current, player, doors);
                 return;
             }
-            float feet = player != null ? player.FeetPosition.y : 0f;
+            // Impossible spaces #8: in a room drawn elsewhere (planOffset) the player is drawn there too.
+            Vector3 drawnAt = PlanOffsetOf(current?.RoomId);
+            float feet = (player != null ? player.FeetPosition.y : 0f) + drawnAt.y;
             int playerStorey = FloorPlanModel.StoreyAt(FloorPlanModel.Storeys(rooms), feet);
             if (playerStorey != m_LastPlayerStorey) { m_LastPlayerStorey = playerStorey; m_SelectedStorey = -1; }
             Plan = FloorPlanModel.Build(rooms, m_Names.Zones, visited, discoveredRooms, current?.RoomId, feet, m_SelectedStorey, doors);
@@ -495,14 +499,15 @@ namespace NullSpace.UI
                 if (m_Beams != null)
                     foreach (BeamTrace trace in m_Beams.Traces)
                         foreach (BeamSegment seg in trace.Segments)
-                            beams.Add((seg.From, seg.To));
-                Vector3? playerPos = player != null ? player.FeetPosition : (Vector3?)null;
+                            if (PlanOffsetOf(seg.RoomId) == Vector3.zero)   // the sixth floor's own suns are not on the section
+                                beams.Add((seg.From, seg.To));
+                Vector3? playerPos = player != null ? player.FeetPosition + drawnAt : (Vector3?)null;
                 SchoolSectionPlan.Section section = SchoolSectionPlan.Build(rooms, m_Names.Zones, visited, discoveredRooms,
                     current?.RoomId, playerPos, beams);
                 var marks = PlanDoorMarks(current, rooms);
                 DoorMarks = marks;
                 MapText = Plan.Text + "\n" + section.Text;
-                m_Map?.Show(Plan, section, player != null && Plan.Storey == Plan.PlayerStorey ? FloorPlanModel.ToMap(player.FeetPosition) : (Vector2?)null, marks);
+                m_Map?.Show(Plan, section, player != null && Plan.Storey == Plan.PlayerStorey ? FloorPlanModel.ToMap(player.FeetPosition + drawnAt) : (Vector2?)null, marks);
                 return;
             }
             MapText = Plan.Text;
@@ -530,13 +535,22 @@ namespace NullSpace.UI
             {
                 if (g.IsConcealed(door.socketId)) continue;
                 DoorFrame frame = current.GetDoorFrame(door.socketId);
-                if (FloorPlanModel.DoorStorey(Plan.Storeys, rooms[at], frame.LowestPoint.y) != Plan.Storey) continue;
+                Vector3 drawnAt = PlanOffsetOf(current.RoomId);
+                if (FloorPlanModel.DoorStorey(Plan.Storeys, rooms[at], frame.LowestPoint.y + drawnAt.y) != Plan.Storey) continue;
                 marks.Add(new FloorPlanView.DoorMark
                 {
-                    SocketId = door.socketId, At = FloorPlanModel.ToMap(frame.Center), Open = g.IsTraversable(door.socketId)
+                    SocketId = door.socketId, At = FloorPlanModel.ToMap(frame.Center + drawnAt), Open = g.IsTraversable(door.socketId)
                 });
             }
             return marks;
+        }
+
+        /// <summary>Where the plan draws a room relative to where it is (room <c>planOffset</c>; zero for almost all).</summary>
+        Vector3 PlanOffsetOf(string roomId)
+        {
+            if (roomId == null || m_Layout == null) return Vector3.zero;
+            RoomLayout room = m_Layout.rooms.Find(r => r.roomId == roomId);
+            return room != null ? room.planOffset : Vector3.zero;
         }
 
         static string MonumentLevel(int level) => UiText.Get("monument.level." + level);

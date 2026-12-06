@@ -594,6 +594,8 @@ class Level:
     def box_geometry(self, placements):
         boxes = []
         for bid, spot in zip(self.box_ids, placements):
+            if spot not in self.spots[bid]:  # Circulating boxes have no stationary collision body.
+                continue
             data = self.spots[bid][spot]
             # Loose boxes stay in the cell/world when the shell turns.
             c = self.rooms[data['room']].pos + v3(data['center'])
@@ -652,7 +654,7 @@ class Level:
         if self.ch2:
             from ch2_model import Ch2State
             state = Ch2State(*state, tuple(frozenset() for _ in self.box_ids), self.ch2.player_start)
-            state = self.ch2.settle(state, [])
+            state = self.ch2.initial(state)
         if self.ch5:
             state = self.ch5.initial(state)
             if self.scope_latched:
@@ -714,6 +716,8 @@ class Level:
         """Plates held down by a box in this state (sidecar spot membership; ch2: the plate faces up)."""
         active = set()
         for bid, spot in zip(self.box_ids, state.boxes):
+            if spot not in self.spots[bid]:
+                continue
             active.update(self.spots[bid][spot].get('plates', []))
             for pid, data in self.sidecar.get('plates', {}).items():
                 if f'{bid}:{spot}' in data.get('spots', []):
@@ -735,7 +739,7 @@ class Level:
             return False
         d = self.doors[a]
         pose = state.poses[self.room_index[d.room.rid]]
-        if not d.departable(pose):
+        if not (self.ch6.departable(state, a) if self.ch6 and body == 'player' else d.departable(pose)):
             return False
         for sid in (a, b):
             raw = self.doors[sid].raw
@@ -963,14 +967,14 @@ def manual_flags(level, solution):
 
 def analyze(level, max_solutions=None, cap=None, forbid=None):
     """Chapter 6 heights (ch6_model.set_bound): the main solution with the sure bound, a --forbid proof with the wide one."""
-    ch6 = getattr(level, 'ch6', None)
-    if ch6 is None:
+    bounded = getattr(level, 'ch6', None) or getattr(level, 'ch2', None)
+    if bounded is None:
         return _analyze(level, max_solutions, cap, forbid)
-    ch6.set_bound(forbid is not None)
+    bounded.set_bound(forbid is not None)
     try:
         return _analyze(level, max_solutions, cap, forbid)
     finally:
-        ch6.set_bound(False)
+        bounded.set_bound(False)
 
 
 def _analyze(level, max_solutions=None, cap=None, forbid=None):
@@ -1087,7 +1091,11 @@ def state_json(state):
     if hasattr(state, 'time'):
         result.update(time=state.time, stars=sorted(state.stars), latched=sorted(state.latched))
     if hasattr(state, 'disarmed'):
+        from ch6_slide import IceLoop
+        result['boxes'] = tuple({'iceLoop': spot.doors()} if isinstance(spot, IceLoop) else spot for spot in state.boxes)
         result.update(disarmed=[sorted(s) for s in state.disarmed], player=state.player)
+        if state.region is not None:
+            result['region'] = state.region
     if hasattr(state, 'melted'):
         result['melted'] = sorted(state.melted)
     return result

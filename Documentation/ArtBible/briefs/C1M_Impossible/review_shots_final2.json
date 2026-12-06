@@ -1,0 +1,314 @@
+{
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "level": "Level_C1M_02_ShedHall",
+      "name": "shed_01_spawn",
+      "room": "Room_Y",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -7
+      },
+      "yaw": 0,
+      "pitch": 6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S1_DaylightForecourt.jpg"
+    },
+    {
+      "level": "Level_C1M_02_ShedHall",
+      "name": "shed_02_hall_entry",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 2.15,
+        "z": -14.5
+      },
+      "yaw": 0,
+      "pitch": 13,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W1_Clerestory.jpg"
+    },
+    {
+      "level": "Level_C1M_02_ShedHall",
+      "name": "shed_03_pillar_film",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": 3.35,
+        "y": 1.65,
+        "z": 13
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S4_Film.jpg"
+    },
+    {
+      "level": "Level_C1M_02_ShedHall",
+      "name": "shed_04_garden_exit",
+      "room": "Room_Y",
+      "local": true,
+      "eye": {
+        "x": 6.45,
+        "y": 1.65,
+        "z": 5.15
+      },
+      "yaw": 63,
+      "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/DayExitMat.jpg"
+    },
+    {
+      "level": "Level_C1M_09_Penrose",
+      "name": "penrose_01_spawn",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": 9,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": -90,
+      "pitch": 8,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S3_Stairs.jpg"
+    },
+    {
+      "level": "Level_C1M_09_Penrose",
+      "name": "penrose_02_loop_film",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": 10.65,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E5_ThroughDoor.jpg"
+    },
+    {
+      "level": "Level_C1M_09_Penrose",
+      "name": "penrose_03_top_down",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": -9.5,
+        "y": 6.15,
+        "z": 0.1
+      },
+      "yaw": 90,
+      "pitch": -12,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S3_StairSide.jpg"
+    },
+    {
+      "level": "Level_C1M_09_Penrose",
+      "name": "penrose_04_top_exit",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": -10.4,
+        "y": 6.15,
+        "z": -0.72
+      },
+      "yaw": 27,
+      "pitch": 2,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/D3_FramedThreshold.jpg"
+    },
+    {
+      "level": "Level_C1M_07_WayBack",
+      "name": "wayback_01_C_approach",
+      "room": "Room_C",
+      "local": true,
+      "eye": {
+        "x": 1.75,
+        "y": 1.65,
+        "z": -3.2
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
+    },
+    {
+      "level": "Level_C1M_07_WayBack",
+      "name": "wayback_02_K_approach",
+      "room": "Room_K",
+      "local": true,
+      "eye": {
+        "x": 1.75,
+        "y": 1.65,
+        "z": -3.2
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E4_Door.jpg"
+    },
+    {
+      "level": "Level_C1M_07_WayBack",
+      "name": "wayback_03_K_reveal",
+      "room": "Room_K",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -4
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "level": "Level_C1M_07_WayBack",
+      "name": "wayback_04_C_reverse",
+      "room": "Room_C",
+      "local": true,
+      "eye": {
+        "x": -0.9,
+        "y": 1.65,
+        "z": -2.5
+      },
+      "yaw": 201,
+      "pitch": -8,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
+    },
+    {
+      "level": "Level_C1M_07_WayBack",
+      "name": "wayback_05_K_reverse",
+      "room": "Room_K",
+      "local": true,
+      "eye": {
+        "x": -0.9,
+        "y": 1.65,
+        "z": -2.5
+      },
+      "yaw": 201,
+      "pitch": -8,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E3_Reverse.jpg"
+    },
+    {
+      "level": "Level_C1M_C2_ThreeCorners",
+      "name": "corners_01_north",
+      "room": "Room_N",
+      "local": true,
+      "eye": {
+        "x": -4,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": 90,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W2_LongHall.jpg"
+    },
+    {
+      "level": "Level_C1M_C2_ThreeCorners",
+      "name": "corners_02_yard_tower",
+      "room": "Room_N",
+      "local": true,
+      "eye": {
+        "x": -1.9,
+        "y": 1.65,
+        "z": 0.85
+      },
+      "yaw": 174,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_TowerLandmark.jpg"
+    },
+    {
+      "level": "Level_C1M_C2_ThreeCorners",
+      "name": "corners_03_east_loop",
+      "room": "Room_E",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -3.9
+      },
+      "yaw": 180,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/S4_Film.jpg"
+    },
+    {
+      "level": "Level_C1M_C2_ThreeCorners",
+      "name": "corners_04_west_window",
+      "room": "Room_W",
+      "local": true,
+      "eye": {
+        "x": -0.9,
+        "y": 1.65,
+        "z": -0.45
+      },
+      "yaw": 90,
+      "pitch": 3,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "level": "Level_C1M_05_Parcel",
+      "name": "parcel_01_spawn",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 2,
+        "y": 1.65,
+        "z": 0.5
+      },
+      "yaw": 180,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/E5_ThroughDoor.jpg"
+    },
+    {
+      "level": "Level_C1M_05_Parcel",
+      "name": "parcel_02_observation",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 2.06,
+        "y": 1.85,
+        "z": -2.35
+      },
+      "yaw": 170,
+      "pitch": 10,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/D2_GlassPlane.jpg"
+    },
+    {
+      "level": "Level_C1M_05_Parcel",
+      "name": "parcel_03_store_glass",
+      "room": "Room_S",
+      "local": true,
+      "eye": {
+        "x": -0.8,
+        "y": 2.25,
+        "z": 0.35
+      },
+      "yaw": -70,
+      "pitch": -1,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W3_ObjectPlinth.jpg"
+    },
+    {
+      "level": "Level_C1M_C2_ThreeCorners",
+      "room": "Room_E",
+      "name": "corners_05_east_window",
+      "local": true,
+      "eye": {
+        "x": 1.1,
+        "y": 1.65,
+        "z": 0.15
+      },
+      "yaw": 270,
+      "pitch": 3,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_TowerLandmark.jpg"
+    },
+    {
+      "level": "Level_C1M_C2_ThreeCorners",
+      "room": "Room_S",
+      "name": "corners_06_south_window",
+      "local": true,
+      "eye": {
+        "x": 1.75,
+        "y": 1.65,
+        "z": 0.88
+      },
+      "yaw": 344,
+      "pitch": 1,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    }
+  ]
+}

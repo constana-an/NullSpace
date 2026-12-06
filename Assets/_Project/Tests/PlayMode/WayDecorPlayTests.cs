@@ -78,9 +78,14 @@ namespace NullSpace.Tests.PlayMode
             Assert.Greater(Vector3.Angle(before, exit.transform.forward), 80f, "the spill turns with the shell");
         }
 
-        [UnityTest]
+        [UnityTest, Exhaustive] // F1 left the chapter table in the ch1 + ch2 merge (2026-12-02)
         public IEnumerator C2F1_DropSlotShowsOnePictureBoard_InPlaceOfItsLabels()
         {
+            // Out of the table the level falls back to Greybox (its Art_v2 came from ch2's chapter style), so the
+            // Art_v2 picture board is not built. Kept until the user decides whether the test (and the
+            // DoorDiagrams.json entry) go or move to the merged drop-slot level.
+            if (!LevelSequence.Contains("Level_C2_F1_Tipping"))
+                Assert.Ignore("Level_C2_F1_Tipping is not in Chapters.json (Greybox): no Art_v2 picture board");
             yield return SceneManager.LoadSceneAsync("Level_C2_F1_Tipping", LoadSceneMode.Single);
             yield return Wait(0.3f);
             MeshRenderer board = Named<MeshRenderer>("Sign_Diagram_" + "Socket_A_box");

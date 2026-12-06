@@ -202,7 +202,10 @@ def main():
     tb = time.time()
     full = run(True, True)
     bg.inputs["Strength"].default_value = 0.0
-    direct = run(True, False)          # sun + lamps, direct only
+    if data.get("keepDirectSun", False):
+        # Subtract direct lamps only: retain physical sunlight cast through the modeled embrasure.
+        so.data.energy = 0.0
+    direct = run(True, False)
     bake_s = time.time() - tb
     light = np.maximum(full[..., :3] - direct[..., :3], 0.0)
     cover = full[..., 3] > 0.5

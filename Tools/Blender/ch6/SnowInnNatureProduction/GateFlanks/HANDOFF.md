@@ -1,0 +1,4 @@
+# Snow Inn Gate: paired near-horizon ridges
+In actual first-person playback, unrelated Shed and Hall shells drew flat rectangles behind the gate. Two low, non-colliding slate flanks break up that silhouette, while the gate, aubergine boulders, warm inn sightline and the central sky opening stay readable. Room visibility, membranes, routes, gameplay and collisions are unchanged. A little unrelated far silhouette still shows at the far left edge.
+Unity generated both scenes with all 625 collider records byte-identical. Each terrain mesh is outside the expanded bounds of every playable room. Play Mode ray diagnostics confirmed the ridge covers the Shed and Hall at the main samples and does not hide either room globally.
+Blender: 444 triangles per flank, manifold with no mesh errors; buried footer is below its mounted horizon reference by design. Both FBX files round-trip at matching dimensions and materials.

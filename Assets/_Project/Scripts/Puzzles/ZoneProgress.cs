@@ -51,7 +51,16 @@ namespace NullSpace.Puzzles
             if (m_Graph != null && m_Graph.LevelJson != null)
             {
                 LevelLayout layout = LevelLayout.FromJson(m_Graph.LevelJson.text);
-                if (layout.HasZones) foreach (ZoneLayout zone in layout.zones) m_Zones.Add(zone.id);
+                // Zones no progress lamp shows are not tracked (light there is not "progress"): chapter 4's sixth floor
+                // (zones R / S, impossible spaces) has suns of its own, which must not show up as reached zones in the
+                // scanner's sun line (a spoiler) nor in the music's progress count. Without lamps every zone counts.
+                var shown = new HashSet<string>(StringComparer.Ordinal);
+                if (layout.progressLamps != null)
+                    foreach (ProgressLampLayout lamp in layout.progressLamps)
+                        if (lamp.zones != null) shown.UnionWith(lamp.zones);
+                if (layout.HasZones)
+                    foreach (ZoneLayout zone in layout.zones)
+                        if (shown.Count == 0 || shown.Contains(zone.id)) m_Zones.Add(zone.id);
             }
             m_Beams = FindAnyObjectByType<LightBeamSystem>();
             if (m_Beams != null) m_Beams.Recomputed += Recompute;
@@ -101,6 +110,7 @@ namespace NullSpace.Puzzles
                 foreach (BeamTrace trace in m_Beams.Traces)
                     foreach (BeamSegment segment in trace.Segments)
                         AddZonesAlong(segment, RoomAt, m_Graph.ZoneOfRoom, m_Scratch);
+            m_Scratch.IntersectWith(m_Zones);
             if (m_Scratch.SetEquals(m_Reached)) return;
             (m_Reached, m_Scratch) = (m_Scratch, m_Reached);
             ChangeCount++;

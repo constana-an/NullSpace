@@ -1,0 +1,408 @@
+{
+  "SM_OG_HinokiPrivacyScreen": {
+    "source": {
+      "triangles": 1224,
+      "boundsMetres": [
+        [
+          -0.7120000123977661,
+          -0.19599999487400055,
+          0.0
+        ],
+        [
+          0.7120000123977661,
+          0.22599999606609344,
+          1.5959999561309814
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar",
+        "M_OG_DarkCedar",
+        "M_OG_MutedBrass",
+        "M_OG_WoodGrain",
+        "M_OG_WovenReed"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1224,
+      "boundsMetres": [
+        [
+          -0.7120000123977661,
+          -0.19599999487400055,
+          -3.4213343269584584e-08
+        ],
+        [
+          0.7120000123977661,
+          0.22600001096725464,
+          1.5959999561309814
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar.001",
+        "M_OG_DarkCedar.001",
+        "M_OG_MutedBrass.001",
+        "M_OG_WoodGrain.001",
+        "M_OG_WovenReed.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 44044
+  },
+  "SM_OG_PoolsideLinenStand": {
+    "source": {
+      "triangles": 1556,
+      "boundsMetres": [
+        [
+          -0.44849997758865356,
+          -0.21899999678134918,
+          0.0
+        ],
+        [
+          0.44849997758865356,
+          0.21699999272823334,
+          1.059999942779541
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar",
+        "M_OG_DarkCedar",
+        "M_OG_IvoryLinen",
+        "M_OG_LinenSeam",
+        "M_OG_QuiltLining",
+        "M_OG_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1556,
+      "boundsMetres": [
+        [
+          -0.44849997758865356,
+          -0.2189999669790268,
+          -3.2747060174642684e-08
+        ],
+        [
+          0.44849997758865356,
+          0.21700014173984528,
+          1.059999942779541
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar.002",
+        "M_OG_DarkCedar.002",
+        "M_OG_IvoryLinen.001",
+        "M_OG_LinenSeam.001",
+        "M_OG_QuiltLining.001",
+        "M_OG_WoodGrain.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 49628
+  },
+  "SM_OG_RinseStationSet": {
+    "source": {
+      "triangles": 1208,
+      "boundsMetres": [
+        [
+          -0.25,
+          -0.25600001215934753,
+          0.0
+        ],
+        [
+          0.6679999828338623,
+          0.3114999830722809,
+          0.3190000057220459
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar",
+        "M_OG_Celadon",
+        "M_OG_CeramicIndigo",
+        "M_OG_DarkCedar",
+        "M_OG_WoodGrain",
+        "M_OG_WovenReed"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1208,
+      "boundsMetres": [
+        [
+          -0.25,
+          -0.25599998235702515,
+          -4.130039243932515e-08
+        ],
+        [
+          0.6679999828338623,
+          0.31150001287460327,
+          0.3190000057220459
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar.003",
+        "M_OG_Celadon.001",
+        "M_OG_CeramicIndigo.001",
+        "M_OG_DarkCedar.003",
+        "M_OG_WoodGrain.003",
+        "M_OG_WovenReed.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 48060
+  },
+  "SM_OG_BathAmenityTray": {
+    "source": {
+      "triangles": 1848,
+      "boundsMetres": [
+        [
+          -0.4909999966621399,
+          -0.18649999797344208,
+          0.0
+        ],
+        [
+          0.4909999966621399,
+          0.18649999797344208,
+          0.504069983959198
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar",
+        "M_OG_Celadon",
+        "M_OG_CeramicIndigo",
+        "M_OG_DarkCedar",
+        "M_OG_IvoryLinen",
+        "M_OG_Stoneware",
+        "M_OG_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1848,
+      "boundsMetres": [
+        [
+          -0.4909999966621399,
+          -0.18649999797344208,
+          -2.7452136563965723e-08
+        ],
+        [
+          0.4909999966621399,
+          0.18650001287460327,
+          0.504069983959198
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar.004",
+        "M_OG_Celadon.002",
+        "M_OG_CeramicIndigo.002",
+        "M_OG_DarkCedar.004",
+        "M_OG_IvoryLinen.002",
+        "M_OG_Stoneware.001",
+        "M_OG_WoodGrain.004"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 64988
+  },
+  "SM_OG_TatamiFuton": {
+    "source": {
+      "triangles": 748,
+      "boundsMetres": [
+        [
+          -0.5040000677108765,
+          -0.9934999942779541,
+          0.0
+        ],
+        [
+          0.5040000081062317,
+          0.9909999966621399,
+          0.296999990940094
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Indigo",
+        "M_OG_IvoryLinen",
+        "M_OG_LinenSeam",
+        "M_OG_QuiltLining"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 748,
+      "boundsMetres": [
+        [
+          -0.5040000677108765,
+          -0.9934999942779541,
+          -1.5151623244946677e-07
+        ],
+        [
+          0.5040000081062317,
+          0.9909999966621399,
+          0.2969999313354492
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Indigo.001",
+        "M_OG_IvoryLinen.003",
+        "M_OG_LinenSeam.002",
+        "M_OG_QuiltLining.002"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 33628
+  },
+  "SM_OG_ChabudaiTeaSet": {
+    "source": {
+      "triangles": 1664,
+      "boundsMetres": [
+        [
+          -0.5325000286102295,
+          -0.32600000500679016,
+          0.0
+        ],
+        [
+          0.5325000286102295,
+          0.32600000500679016,
+          0.6349999904632568
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar",
+        "M_OG_Celadon",
+        "M_OG_CeramicIndigo",
+        "M_OG_DarkCedar",
+        "M_OG_Tea",
+        "M_OG_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1664,
+      "boundsMetres": [
+        [
+          -0.5325000286102295,
+          -0.3259999454021454,
+          -3.8775123556433755e-08
+        ],
+        [
+          0.5325000286102295,
+          0.32600006461143494,
+          0.6349999904632568
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar.005",
+        "M_OG_Celadon.003",
+        "M_OG_CeramicIndigo.003",
+        "M_OG_DarkCedar.005",
+        "M_OG_Tea.001",
+        "M_OG_WoodGrain.005"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 60828
+  },
+  "SM_OG_TansuLatticeCabinet": {
+    "source": {
+      "triangles": 1936,
+      "boundsMetres": [
+        [
+          -0.6855000257492065,
+          -0.3240000009536743,
+          0.0
+        ],
+        [
+          0.6855000257492065,
+          0.27799999713897705,
+          1.1449999809265137
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar",
+        "M_OG_DarkCedar",
+        "M_OG_Indigo",
+        "M_OG_Iron",
+        "M_OG_WoodGrain"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 1936,
+      "boundsMetres": [
+        [
+          -0.6855000257492065,
+          -0.32399994134902954,
+          -3.820490235284524e-08
+        ],
+        [
+          0.6855000257492065,
+          0.2780001759529114,
+          1.1449999809265137
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar.006",
+        "M_OG_DarkCedar.006",
+        "M_OG_Indigo.002",
+        "M_OG_Iron.001",
+        "M_OG_WoodGrain.006"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 57212
+  },
+  "SM_OG_TokonomaPanel": {
+    "source": {
+      "triangles": 900,
+      "boundsMetres": [
+        [
+          -0.6574999690055847,
+          -0.2304999977350235,
+          0.0
+        ],
+        [
+          0.6574999690055847,
+          0.2304999977350235,
+          1.8209999799728394
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar",
+        "M_OG_Celadon",
+        "M_OG_DarkCedar",
+        "M_OG_Indigo",
+        "M_OG_IvoryLinen",
+        "M_OG_LinenSeam",
+        "M_OG_MutedBrass",
+        "M_OG_ScreenInk"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "roundTrip": {
+      "triangles": 900,
+      "boundsMetres": [
+        [
+          -0.6574999690055847,
+          -0.2304999977350235,
+          -3.413188309764337e-08
+        ],
+        [
+          0.6574999690055847,
+          0.2305000126361847,
+          1.8209999799728394
+        ]
+      ],
+      "materialSlots": [
+        "M_OG_Cedar.007",
+        "M_OG_Celadon.004",
+        "M_OG_DarkCedar.007",
+        "M_OG_Indigo.003",
+        "M_OG_IvoryLinen.004",
+        "M_OG_LinenSeam.003",
+        "M_OG_MutedBrass.002",
+        "M_OG_ScreenInk.001"
+      ],
+      "invalidOrOpenEdgesAndFaces": 0
+    },
+    "fileBytes": 45756
+  }
+}

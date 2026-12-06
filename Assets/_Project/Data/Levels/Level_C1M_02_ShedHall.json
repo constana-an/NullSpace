@@ -1,0 +1,569 @@
+{
+  "levelId": "Level_C1M_02_ShedHall",
+  "hideFixedDoorLinks": true,
+  "playerSpawn": {
+    "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -7.0
+    },
+    "yawDegrees": 0.0
+  },
+  "abilities": {
+    "scan": true,
+    "rotate": false,
+    "connect": false
+  },
+  "hints": [
+    {
+      "on": "LevelStart",
+      "show": "Move"
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "Room_Y",
+      "type": "Exterior",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 20.0,
+        "y": 6.0,
+        "z": 20.0
+      },
+      "wallThickness": 0.2,
+      "ceiling": false,
+      "doors": [],
+      "standingDoors": [
+        {
+          "id": "SHED_S",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.7
+          },
+          "facing": "South",
+          "front": {
+            "socketId": "Socket_Y_01",
+            "kind": "Fixed"
+          },
+          "back": {
+            "socketId": "Socket_Y_02",
+            "kind": "Fixed"
+          }
+        },
+        {
+          "id": "SHED_N",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.7
+          },
+          "facing": "North",
+          "front": {
+            "socketId": "Socket_Y_03",
+            "kind": "Fixed"
+          },
+          "back": {
+            "socketId": "Socket_Y_04",
+            "kind": "Fixed"
+          }
+        },
+        {
+          "id": "GATE",
+          "center": {
+            "x": 5.5,
+            "y": 0.0,
+            "z": 6.0
+          },
+          "facing": "East",
+          "front": {
+            "socketId": "Socket_Y_05",
+            "kind": "Fixed"
+          },
+          "back": {
+            "socketId": "Socket_Y_06",
+            "kind": "Fixed"
+          }
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Shed_S_L",
+          "type": "Block",
+          "center": {
+            "x": -1.525,
+            "y": 1.5,
+            "z": -1.7
+          },
+          "size": {
+            "x": 0.55,
+            "y": 3.0,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Shed_S_R",
+          "type": "Block",
+          "center": {
+            "x": 1.525,
+            "y": 1.5,
+            "z": -1.7
+          },
+          "size": {
+            "x": 0.55,
+            "y": 3.0,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Shed_S_Roof",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.675,
+            "z": -1.7
+          },
+          "size": {
+            "x": 2.5,
+            "y": 0.65,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Shed_N_L",
+          "type": "Block",
+          "center": {
+            "x": -1.525,
+            "y": 1.5,
+            "z": 1.7
+          },
+          "size": {
+            "x": 0.55,
+            "y": 3.0,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Shed_N_R",
+          "type": "Block",
+          "center": {
+            "x": 1.525,
+            "y": 1.5,
+            "z": 1.7
+          },
+          "size": {
+            "x": 0.55,
+            "y": 3.0,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Shed_N_Roof",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.675,
+            "z": 1.7
+          },
+          "size": {
+            "x": 2.5,
+            "y": 0.65,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Shed_E",
+          "type": "Block",
+          "center": {
+            "x": 1.7,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.2,
+            "y": 3.0,
+            "z": 3.2
+          }
+        },
+        {
+          "id": "Shed_W",
+          "type": "Block",
+          "center": {
+            "x": -1.7,
+            "y": 1.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.2,
+            "y": 3.0,
+            "z": 3.2
+          }
+        },
+        {
+          "id": "Shed_Roof",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 3.1,
+            "z": 0.0
+          },
+          "size": {
+            "x": 3.6,
+            "y": 0.2,
+            "z": 3.6
+          }
+        },
+        {
+          "id": "Yard_Wall_N",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.1,
+            "z": 9.84
+          },
+          "size": {
+            "x": 19.98,
+            "y": 2.2,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "Yard_Wall_S",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.1,
+            "z": -9.84
+          },
+          "size": {
+            "x": 19.98,
+            "y": 2.2,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "Yard_Wall_E",
+          "type": "Block",
+          "center": {
+            "x": 9.84,
+            "y": 1.1,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.3,
+            "y": 2.2,
+            "z": 19.36
+          }
+        },
+        {
+          "id": "Yard_Wall_W",
+          "type": "Block",
+          "center": {
+            "x": -9.84,
+            "y": 1.1,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.3,
+            "y": 2.2,
+            "z": 19.36
+          }
+        },
+        {
+          "id": "Gate_Wall_N",
+          "type": "Block",
+          "center": {
+            "x": 5.5,
+            "y": 1.1,
+            "z": 8.47
+          },
+          "size": {
+            "x": 0.2,
+            "y": 2.2,
+            "z": 2.44
+          }
+        },
+        {
+          "id": "Gate_Wall_S",
+          "type": "Block",
+          "center": {
+            "x": 5.5,
+            "y": 1.1,
+            "z": 3.375
+          },
+          "size": {
+            "x": 0.2,
+            "y": 2.2,
+            "z": 2.75
+          }
+        },
+        {
+          "id": "Gate_Wall_E",
+          "type": "Block",
+          "center": {
+            "x": 7.645,
+            "y": 1.1,
+            "z": 2.1
+          },
+          "size": {
+            "x": 4.09,
+            "y": 2.2,
+            "z": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_HALL",
+      "position": {
+        "x": 0.0,
+        "y": -30.0,
+        "z": 0.0
+      },
+      "size": {
+        "x": 24.0,
+        "y": 10.0,
+        "z": 32.0
+      },
+      "wallThickness": 0.25,
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_HALL_01",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "elevation": 0.65
+        },
+        {
+          "socketId": "Socket_HALL_02",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Hall_Barrier",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.75,
+            "z": 4.0
+          },
+          "size": {
+            "x": 24.0,
+            "y": 3.5,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "Hall_Col_W1",
+          "type": "Block",
+          "center": {
+            "x": -8.0,
+            "y": 5.0,
+            "z": -10.0
+          },
+          "size": {
+            "x": 1.0,
+            "y": 10.0,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "Hall_Col_E1",
+          "type": "Block",
+          "center": {
+            "x": 8.0,
+            "y": 5.0,
+            "z": -10.0
+          },
+          "size": {
+            "x": 1.0,
+            "y": 10.0,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "Hall_Col_W2",
+          "type": "Block",
+          "center": {
+            "x": -8.0,
+            "y": 5.0,
+            "z": -2.0
+          },
+          "size": {
+            "x": 1.0,
+            "y": 10.0,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "Hall_Col_E2",
+          "type": "Block",
+          "center": {
+            "x": 8.0,
+            "y": 5.0,
+            "z": -2.0
+          },
+          "size": {
+            "x": 1.0,
+            "y": 10.0,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "Hall_Col_W3",
+          "type": "Block",
+          "center": {
+            "x": -8.0,
+            "y": 5.0,
+            "z": 10.0
+          },
+          "size": {
+            "x": 1.0,
+            "y": 10.0,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "Hall_Col_E3",
+          "type": "Block",
+          "center": {
+            "x": 8.0,
+            "y": 5.0,
+            "z": 10.0
+          },
+          "size": {
+            "x": 1.0,
+            "y": 10.0,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "Dais_S",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.25,
+            "z": -15.0
+          },
+          "size": {
+            "x": 4.0,
+            "y": 0.5,
+            "z": 2.0
+          }
+        },
+        {
+          "id": "Pillar_N",
+          "type": "Block",
+          "center": {
+            "x": 7.0,
+            "y": 5.0,
+            "z": 14.4
+          },
+          "size": {
+            "x": 2.2,
+            "y": 10.0,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "Pillar_S",
+          "type": "Block",
+          "center": {
+            "x": 7.0,
+            "y": 5.0,
+            "z": 11.6
+          },
+          "size": {
+            "x": 2.2,
+            "y": 10.0,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "Pillar_E",
+          "type": "Block",
+          "center": {
+            "x": 7.85,
+            "y": 5.0,
+            "z": 13.0
+          },
+          "size": {
+            "x": 0.5,
+            "y": 10.0,
+            "z": 2.5
+          }
+        },
+        {
+          "id": "Pillar_Cap",
+          "type": "Block",
+          "center": {
+            "x": 6.0,
+            "y": 6.175,
+            "z": 13.0
+          },
+          "size": {
+            "x": 0.2,
+            "y": 7.65,
+            "z": 2.5
+          }
+        }
+      ],
+      "standingDoors": [
+        {
+          "id": "PILLAR",
+          "center": {
+            "x": 6.0,
+            "y": 0.0,
+            "z": 13.0
+          },
+          "facing": "West",
+          "front": {
+            "socketId": "Socket_HALL_03",
+            "kind": "Fixed"
+          },
+          "back": {
+            "socketId": "Socket_HALL_04",
+            "kind": "Fixed"
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "a": "Socket_Y_01",
+      "b": "Socket_HALL_01"
+    },
+    {
+      "a": "Socket_Y_03",
+      "b": "Socket_HALL_02"
+    },
+    {
+      "a": "Socket_HALL_03",
+      "b": "Socket_Y_05"
+    }
+  ],
+  "goal": {
+    "roomId": "Room_Y",
+    "center": {
+      "x": 8.2,
+      "y": 0.0,
+      "z": 6.0
+    },
+    "size": {
+      "x": 2.0,
+      "y": 1.0,
+      "z": 2.4
+    }
+  },
+  "signs": [],
+  "interactables": []
+}

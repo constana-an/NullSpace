@@ -432,7 +432,7 @@ namespace NullSpace.UI
         {
             ChapterInfo chapter = Chapters.Of(level.LevelId);
             if (chapter == null) return;
-            m_ChapterComplete?.EnableInClassList(LowerThirdClass, LowerThird(Chapters.NumberOf(chapter)));
+            m_ChapterComplete?.EnableInClassList(LowerThirdClass, LowerThird(Chapters.LookNumberOf(chapter)));
             bool night = puzzle != null && puzzle.NightEnding; // Ch5 night §4.6: the night ending's title and extra line
             if (m_ChapterTitle != null)
                 m_ChapterTitle.text = night ? UiText.Get("ending.night.title") : UiText.Get("chapter.complete", Chapters.NumberOf(chapter));
@@ -467,7 +467,7 @@ namespace NullSpace.UI
         void AnimateChapterComplete(ChapterInfo chapter)
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-            Color accent = ChapterView.Accent(Chapters.NumberOf(chapter));
+            Color accent = ChapterView.Accent(Chapters.LookNumberOf(chapter));
             m_ChapterCompleteShown += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(m_ChapterCompleteShown / 1.1f);
             float ease = 1f - (1f - t) * (1f - t) * (1f - t);

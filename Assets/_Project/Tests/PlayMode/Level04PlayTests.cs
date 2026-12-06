@@ -15,14 +15,14 @@ namespace NullSpace.Tests.PlayMode
 
         IEnumerator AssertLevel04CompleteAndAdvance()
         {
-            yield return ExpectAdvanceTo("Level_05_Recursion");
-            Assert.IsFalse(Menu.CompleteScreenVisible, "05 starts playing after 04 completes");
+            yield return ExpectAdvanceTo("Level_C1M_05_Parcel");
+            Assert.IsFalse(Menu.CompleteScreenVisible, "1-06 PARCEL starts playing after 04 completes");
             Assert.AreEqual(LevelSequence.Next(ActiveScene), Object.FindAnyObjectByType<LevelFlowDirector>().NextLevel);
             GameProgress.Reload();
             Assert.IsTrue(GameProgress.Current.IsCompleted("Level_04_Gravity"));
-            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_05_Recursion"));
-            Assert.IsFalse(GameProgress.Current.IsCompleted("Level_05_Recursion"));
-            Assert.AreEqual("Level_05_Recursion", GameProgress.Current.CurrentLevel);
+            Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_C1M_05_Parcel"));
+            Assert.IsFalse(GameProgress.Current.IsCompleted("Level_C1M_05_Parcel"));
+            Assert.AreEqual("Level_C1M_05_Parcel", GameProgress.Current.CurrentLevel);
         }
 
         [UnityTest]

@@ -638,6 +638,7 @@ namespace NullSpace.Tests.PlayMode
             yield return RunMain();
         }
 
+        [Exhaustive] // 31 s (2026-12-05)
         [UnityTest, Timeout(900000)]
         public IEnumerator Sightlines_HAndRCannotDiscoverVFold_DecoyAndRedDoorVisibleFromR()
         {
