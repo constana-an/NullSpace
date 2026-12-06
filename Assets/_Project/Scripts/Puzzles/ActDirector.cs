@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using NullSpace.Player;
 using NullSpace.Rooms;
-using NullSpace.Spatial;
 using UnityEngine;
 
 namespace NullSpace.Puzzles
@@ -16,7 +15,8 @@ namespace NullSpace.Puzzles
     /// seamless and veiled alike) while the previous act is current. It asks <see cref="PuzzleDirector.RequestActSwitch"/>,
     /// which applies the act start on its black frame and calls <see cref="EnterAct"/>.</item>
     /// <item>The exit hint (§3.3): once per act, near the open exit door while the act has a discovered side quest whose
-    /// egg is not found.</item>
+    /// egg is not found. The last act has no exit door: the level's goal takes its place (Act3_Dawn §5.2 — the walk-down
+    /// outro starts at the goal, Ch6 phase 2 §4), and the log's <c>exit=</c> field reads <c>goal</c>.</item>
     /// </list>
     /// </summary>
     [DefaultExecutionOrder(66)]
@@ -27,7 +27,7 @@ namespace NullSpace.Puzzles
         public const float ReducedFadeSeconds = 0.25f;
         /// <summary>§1.3: how long the act card stays up.</summary>
         public const float CardSeconds = 2.5f;
-        /// <summary>§3.3: the exit hint fires within this distance (m) of the exit door's opening.</summary>
+        /// <summary>§3.3: the exit hint fires within this distance (m) of the exit door's opening (the goal's centre in the last act).</summary>
         public const float ExitHintDistance = 4f;
 
         /// <summary>The director of the loaded level; null in levels without acts.</summary>
@@ -124,18 +124,43 @@ namespace NullSpace.Puzzles
             }
         }
 
+        /// <summary>
+        /// What the player leaves the current act through, for the exit hint: the exit door's opening, or in the last
+        /// act (no exit door) the level's goal. The log label is the socket id, or "goal" in the last act.
+        /// </summary>
+        bool TryGetExit(out RoomShell room, out Vector3 centre, out string label)
+        {
+            room = null;
+            centre = default;
+            label = null;
+            if (m_Graph == null) return false;
+            if (Current + 1 < Count)
+            {
+                string exit = ExitDoor;
+                if (exit == null || !m_Graph.IsTraversable(exit)) return false;
+                room = m_Graph.RoomOf(exit);
+                if (room == null) return false;
+                centre = m_Graph.FrameOf(exit).Center;
+                label = exit;
+                return true;
+            }
+            if (!Layout.HasGoal) return false;
+            foreach (RoomShell shell in m_Graph.Rooms)
+                if (shell.RoomId == Layout.goal.roomId) { room = shell; break; }
+            if (room == null) return false;
+            centre = room.transform.TransformPoint(Layout.goal.center);
+            label = "goal";
+            return true;
+        }
+
         void Update()
         {
             if (Layout == null || m_Player == null || m_Hinted.Contains(Current)) return;
             if (m_Puzzle.State != PuzzleState.Playing || m_Puzzle.ResetPending) return;
             if (m_Side == null) m_Side = SideQuestDirector.Active;
             if (m_Side == null || !m_Side.HasUnfinishedDiscovered(CurrentId)) return;
-            string exit = ExitDoor;
-            if (exit == null || !m_Graph.IsTraversable(exit)) return;
-            RoomShell room = m_Graph.RoomOf(exit);
-            if (room == null || m_Graph.PlayerRoom != room) return;
-            DoorFrame frame = m_Graph.FrameOf(exit);
-            Vector3 centre = frame.Center;
+            if (!TryGetExit(out RoomShell room, out Vector3 centre, out string exit)) return;
+            if (m_Graph.PlayerRoom != room) return;
             if ((m_Player.transform.position - centre).sqrMagnitude > ExitHintDistance * ExitHintDistance) return;
             m_Hinted.Add(Current);
             ExitHintCount++;
