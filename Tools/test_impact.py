@@ -99,6 +99,10 @@ def test_classes():
                 continue
             # the class's own text (up to the next top-level class): several fixtures often share one file
             body = src[m.start():decls[i + 1].start() if i + 1 < len(decls) else len(src)]
+            # a helper next to a fixture (e.g. IceLoopRobot in IceLoopBusyPlayTests.cs) holds no tests: picking it
+            # makes the run "ran no test class" (exit 4)
+            if not m.group(1).endswith("Tests") and not re.search(r"\[(UnityTest|Test)\b", body):
+                continue
             out[m.group(1)] = (body, src)
     return out
 
