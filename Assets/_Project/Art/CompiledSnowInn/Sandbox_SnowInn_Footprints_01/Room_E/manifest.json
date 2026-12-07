@@ -1,16 +1,18 @@
 {
   "levelId": "Sandbox_SnowInn_Footprints_01",
   "roomId": "Room_E",
-  "hash": "9e30ff91cd08a705eb271f763d3319a30f9fc948c40b850e743cb47d6a005da1",
+  "hash": "569c2b6f31259b285abc33c8dbff563de20d79d5e92e7f465c899e131ab48657",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 33.1,
   "triangles": 2118,
   "rotatable": false,
+  "lightLayers": "sun,sky,lamp",
+  "shafts": 0,
   "furniture": [],
   "dressingKind": "",
   "dressingAssets": {},
   "samples": 256,
-  "bakeSeconds": 17.2,
-  "totalSeconds": 27.8
+  "bakeSeconds": 92.2,
+  "totalSeconds": 127.0
 }

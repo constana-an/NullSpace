@@ -1,0 +1,110 @@
+[
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_POND",
+    "model": "SnowInnPondE3/SM_E3_PondBasin",
+    "name": "ArtPart_SM_PG_PondBasin",
+    "note": "[C6-E3] 保留池口、舱口与甲板顶；上层台体改木柱格栅，补石沿。",
+    "hide": [
+      "Floor*",
+      "Fixture_Deck_*",
+      "FixtureEdge_Deck_*"
+    ],
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnPondE3/Materials.json",
+    "position": {
+      "x": 0,
+      "y": 0.0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_POND",
+    "model": "SnowInnPondE3/SM_E3_PondWalls",
+    "name": "ArtPart_SM_PG_PondWalls",
+    "hide": [
+      "Wall_*"
+    ],
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnPondE3/Materials.json",
+    "position": {
+      "x": 0,
+      "y": 0.0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "note": "[C6-E3] 灰泥 1024 px/m；退让原木牌；门洞、西低窗保持。"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_POND",
+    "model": "SnowInnPondE3/SM_E3_PondGallery",
+    "name": "ArtPart_SM_PG_PondGallery",
+    "hide": [
+      "Fixture_Gallery",
+      "FixtureEdge_Gallery*",
+      "Fixture_Screen",
+      "FixtureEdge_Screen*"
+    ],
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnPondE3/Materials.json",
+    "position": {
+      "x": 0,
+      "y": 0.0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "note": "[C6-E3] 北回廊、开口雪边、格栅挡板与分层行灯。"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_POND",
+    "model": "SnowInnPondE3/SM_E3_PondFloatB",
+    "name": "ArtPart_FloatB",
+    "note": "[C6-E3] 浮台仍挂原平台，亮桧木顶面及角箍。",
+    "hide": [
+      "Platform_Float_B_*"
+    ],
+    "parent": "Platform_Float_B",
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnPondE3/Materials.json",
+    "position": {
+      "x": 0,
+      "y": -0.45,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_POND",
+    "model": "SnowInnPondE3/SM_E3_PondControls",
+    "name": "ArtPart_E3_PondControls",
+    "note": "[C6-E3] 保留原活动轮与进水杆，仅增加靠墙木铜背板。",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnPondE3/Materials.json"
+  }
+]

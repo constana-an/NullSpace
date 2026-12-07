@@ -63,6 +63,142 @@ LAMP_POOL_CORE = (24.0, .85, 150.0)
 G.P.HEX["moon_glass"] = "#B2C2F4"
 G.P.EMIT["moon_glass"] = 1.3
 
+# C6-L2 light layers. The bake is no longer one mixed atlas: every bake light belongs to one of three layers, each layer
+# is baked on its own (white light, OIDN), reduced to luminance and packed into one channel of Light.exr -
+#   R = sun   low dusk sun through windows and clerestories (crisp collimated beams) + the open-air low sun
+#   G = sky   soft daylight: window / clerestory panes as area lights, the room fills, the sky through door gaps
+#   B = lamp  paper wall lanterns, andon, ice-slot lamp pools, pool lanterns, embers, lit shoji of a yard
+# SHD_SnowInn_Compiled mixes them per act (Rendering/SnowInnActLook.cs): dusk = warm sun beams + mauve sky + dim lamps,
+# night = no sun, a dim blue sky (moon), the lamps lead; dawn = bright cool white sky, lamps out. Same size as before
+# (one RGB atlas). Layer colours come from the act look, so a bake light's own colour no longer matters (luminance).
+LAYERS = ("sun", "sky", "lamp")
+LAYER_VERSION = "sun,sky,lamp"
+SUN_STRETCH = 1.3          # dusk: the clerestory beam lands 1.3x farther from its wall (lower sun, longer patch)
+WINDOW_SUN_ELEV = 27.0     # dusk sun through a real window: elevation (deg) of the collimated beam
+WINDOW_SUN_W = 11.0        # W per m^2 of window
+PANE_SKY_W = 26.0          # soft sky from a clerestory pane (area light at the glass)
+LANTERN_W = 95.0           # paper wall lantern (lamp layer)
+LANTERN_SIZE = (.34, .48)  # box; paper .26 x .40, 3 cm proud, centre 2.0 m (under the nageshi)
+LANTERN_V = 2.0
+
+
+def layer_of(kind, args):
+    if kind in ("beam", "sunarea"):
+        return "sun"
+    if kind in ("point", "pool", "spot"):
+        return "lamp"
+    if kind == "rect":
+        return "sky"
+    c = args[-1].lstrip("#")
+    return "lamp" if int(c[0:2], 16) - int(c[4:6], 16) > 0x40 else "sky"   # warm area (lit yard shoji) = lamp
+
+
+def wall_lanterns(R, B, count, avoid=()):
+    """Flush paper lanterns on free wall (lamp layer): the night's main light. Collision free, 3 cm proud, below the
+    nageshi, never on doors / windows / shoji, nor near a prop or a Block standing against the wall. Greedy: each pick is
+    as far as possible from `avoid` (the sun patches) and from earlier picks. Returns bake lights."""
+    props = [vec(p, "position") for p in R.dressing.get("props", [])]
+    blocks = [(vec(f, "center"), vec(f, "size")) for f in R.fixtures if f.get("type", "Block") == "Block"]
+    cands = []
+    for side in ("North", "South", "East", "West"):
+        o, U, Vv, N, ulen, ush, _, _ = wall_frame(R, side, True)
+        holes = [(a + ush, b + ush) for (a, b, v0, v1, _, _) in R.wall_holes(side)
+                 if v0 < LANTERN_V + .4 and v1 > LANTERN_V - .4]
+        holes += [(a + ush, b + ush) for (a, b, v0, v1) in R.shoji_rects(side)]
+        u = 0.9
+        while u <= ulen - 0.9:
+            p = o + U * u + Vv * LANTERN_V
+            ok = all(not (a - .45 < u < b + .45) for a, b in holes)
+            for (px, py, pz) in props:
+                q = V((px, pz, py))
+                if (q - p).dot(N) < 1.3 and abs((q - p).dot(U)) < 1.0:
+                    ok = False
+            for (c, s) in blocks:
+                q = V((c[0], c[2], c[1]))
+                ext_n = (abs(N.x) * s[0] + abs(N.y) * s[2]) / 2
+                ext_u = (abs(U.x) * s[0] + abs(U.y) * s[2]) / 2
+                if (q - p).dot(N) - ext_n < .6 and abs((q - p).dot(U)) < ext_u + .5 and c[1] + s[1] / 2 > 1.2:
+                    ok = False
+            if ok:
+                cands.append((side, u, p, U, Vv, N))
+            u += 0.25
+    picks = []
+    for _ in range(count):
+        best, score = None, -1.0
+        for cd in cands:
+            d = min([(cd[2] - q).length for q in avoid] + [(cd[2] - k[2]).length for k in picks] + [99.0])
+            if d > score:
+                best, score = cd, d
+        if best is None:
+            break
+        picks.append(best)
+    lights = []
+    for side, u, p, U, Vv, N in picks:
+        bw, bh = LANTERN_SIZE
+        G.box(B["relief"], p + N * 0.015, _size(U, Vv, N, bw, bh, 0.03), "wood", skip=_back(N))
+        G.box(B["relief"], p + N * 0.032, _size(U, Vv, N, bw - .08, bh - .08, 0.006), "shoji_out", skip=_back(N))
+        G.box(B["relief"], p + Vv * (bh / 2 + .03) + N * .03, _size(U, Vv, N, bw + .06, .04, .06), "wood_m", skip=_back(N))
+        lights.append(("point", (f"Lantern_{side}_{u:.2f}", (p + N * 0.26).to_tuple(), LANTERN_W, "#FFFFFF", 0.07)))
+    return lights
+
+
+def window_sun(R):
+    """Dusk sun through every real window: a collimated window-shaped beam, low (WINDOW_SUN_ELEV), landing deep in the
+    room (sun layer). Returns (bake lights, shaft specs (pane centre, floor target, along, up, width, height))."""
+    lights, shafts = [], []
+    W, D = R.W, R.D
+    for wdw in R.windows:
+        side = wdw["wall"]
+        n = {"South": V((0, -1, 0)), "North": V((0, 1, 0)), "East": V((1, 0, 0)), "West": V((-1, 0, 0))}[side]
+        along = V((1, 0, 0)) if side in ("North", "South") else V((0, 1, 0))
+        off, e, h, w = wdw.get("offset", 0.0), wdw.get("elevation", 1.0), wdw["height"], wdw["width"]
+        half = D / 2 if side in ("North", "South") else W / 2
+        c = along * off + n * half + V((0, 0, e + h / 2))           # pane centre on the inner face
+        reach = min((e + h / 2) / math.tan(math.radians(WINDOW_SUN_ELEV)), 2 * half - .6)
+        tgt = c - n * reach
+        tgt.z = 0.0
+        src = c + (c - tgt).normalized() * .5
+        lights.append(("beam", (f"SunWindow_{side}_{off:.1f}", src, tgt.to_tuple(), along.to_tuple(),
+                                WINDOW_SUN_W * w * h, (w, h), "#FFFFFF")))
+        shafts.append((c.copy(), tgt.copy(), along.copy(), w * .85, h * .85))
+    return lights, shafts
+
+
+SHAFTS = []   # (pane centre, floor target, along, width, height): filled by dressing(), drawn by shaft_mesh()
+
+
+def shaft_mesh(shafts):
+    """Light shafts (SHD_SnowInn_Shaft, never baked, never a collider): per beam, crossed parallelogram slices from the pane
+    to the floor patch - SLICES along the pane's width and SLICES across it. UV0 = (across 0..1, along 0..1),
+    UV1 = (beam length m, slice width m) for the shader's soft edges and fades. Returns None without beams."""
+    if not shafts:
+        return None
+    import bmesh
+    me = bpy.data.meshes.new("LightShafts")
+    bm = bmesh.new()
+    uv0 = bm.loops.layers.uv.new("UVMap")
+    uv1 = bm.loops.layers.uv.new("UVLen")
+    for (c, tgt, along, w, h) in shafts:
+        d = tgt - c
+        length = d.length
+        dn = d.normalized()
+        a = (along - dn * along.dot(dn)).normalized()
+        b = dn.cross(a).normalized()
+        for axis, other, ext, oext in ((a, b, w, h), (b, a, h, w)):
+            for k in range(3):
+                o = other * (oext * (k - 1) / 3.0)
+                p0, p1 = c + o - axis * ext / 2, c + o + axis * ext / 2
+                vs = [bm.verts.new(p) for p in (p0, p1, p1 + d, p0 + d)]
+                f = bm.faces.new(vs)
+                for loop, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                    loop[uv0].uv = (u, v)
+                    loop[uv1].uv = (length, ext)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("LightShafts", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
 
 def vec(d, k, default=(0.0, 0.0, 0.0)):
     v = d.get(k)
@@ -606,6 +742,10 @@ def dressing(R, B, rng, drawn):
         c = (V((off, 0, 0)) if side in ("North", "South") else V((0, off, 0))) + n * (half + R.t + 0.6) + V((0, 0, e + h + 0.5))
         lights.append(("area", ((c.x, c.y, c.z), (c - n * 3.0 - V((0, 0, e + h + 0.5))).to_tuple(), 60.0 * wdw["width"],
                                 wdw["width"], "#B4B0EE")))
+    if not R.rot:                                   # C6-L2: the dusk sun through the same windows (sun layer) + shafts
+        sun, shafts = window_sun(R)
+        lights += sun
+        SHAFTS.extend(shafts)
     if R.rot:
         cool = ("area", ((-W * 0.25, -D * 0.3, H - 0.6), (W * 0.1, D * 0.2, 0.0), 90.0, 3.0, "#9C9AD8"))   # review r1 P1-5: halved
         lights.append(cool)
@@ -636,8 +776,9 @@ def dressing(R, B, rng, drawn):
             if prop["id"] == "NorthClerestory":
                 v = prop["position"]
                 y = v["y"] + .32
-                lights.append(("area", ((v["x"], v["z"]-.13,y), (v["x"]-1.2, .45, .24),
-                                        430.0, 1.2, "#B9D8F2")))
+                lights.append(("sunarea", ((v["x"], v["z"]-.13,y), (v["x"]-1.2, .45, .24),
+                                           430.0, 1.2, "#B9D8F2")))   # C6-L2: a sun patch (sun layer)
+        lights += wall_lanterns(R, B, 3)            # C6-L2: the bath had no lamp of its own (dark at night)
     elif R.kind in C6_KEYS:
         # C6-L1: one dominant light per room. The clerestory (cool self-lit glass) throws a crisp window-shaped patch of
         # moonlight onto the floor and a dimmer one onto the opposite wall; the room itself only gets a dim
@@ -649,6 +790,7 @@ def dressing(R, B, rng, drawn):
         elif R.kind == "service_gallery":
             lights.append(("area", ((.26, -.32*D, H-.90), (-1.79, -.28*D, 1.12), 18.0, 1.35, FILL)))
         pw, ph = BEAM_SIZE
+        sun_spots = []
         for side, ratio, tx, tz, power, angle in C6_KEYS[R.kind]:
             o, U, Vv, N, length, _, _, _ = wall_frame(R, side, True)
             c = o + U * (length*(.5+ratio)) + Vv * (H-.86)
@@ -658,11 +800,22 @@ def dressing(R, B, rng, drawn):
                 G.box(B["relief"], c + U*(k*pw/6) + N*.072, _size(U,Vv,N,.045,ph,.03), "wood", skip=_back(N))
             G.box(B["relief"], c - Vv*(ph/2+.08) + N*.042, _size(U,Vv,N,pw+.24,.05,.084), "wood_l", skip=_back(N))
             src = c + N*.36
-            lights.append(("beam", (f"C6_MoonBeam_{side}", src, (W*tx, D*tz, .015), U, power * BEAM_GAIN, BEAM_SIZE, MOON_BEAM)))
+            # C6-L2: the clerestory beam is the dusk sun (sun layer), lower than L1's moon: the patch lands SUN_STRETCH
+            # times farther from the wall (longer); the pane itself is also a soft sky source (sky layer); a shaft joins
+            # the pane to the patch
+            foot = V((c.x, c.y, 0.0))
+            land = foot + (V((W*tx, D*tz, 0.0)) - foot) * SUN_STRETCH
+            land = V((max(-W/2 + .5, min(W/2 - .5, land.x)), max(-D/2 + .5, min(D/2 - .5, land.y)), .015))
+            lights.append(("beam", (f"C6_SunBeam_{side}", src, land.to_tuple(), U, power * BEAM_GAIN, BEAM_SIZE, MOON_BEAM)))
+            lights.append(("rect", (f"C6_PaneSky_{side}", c + N*.09, (c + N*3.0 - Vv*1.4).to_tuple(), U, PANE_SKY_W, BEAM_SIZE)))
+            SHAFTS.append((c + N*.07, land.copy(), U.copy(), pw*.85, ph*.85))
+            sun_spots.append(land)
             far = c + N * (D if side in ("North", "South") else W)          # N points into the room: the opposite wall
             wall = V((max(-W/2 + .9, min(W/2 - .9, far.x)), max(-D/2 + .9, min(D/2 - .9, far.y)), 1.15))
             lights.append(("beam", (f"C6_MoonWall_{side}", src, wall.to_tuple(), U,
                                     power * BEAM_GAIN * BEAM_WALL, BEAM_SIZE, MOON_BEAM)))
+        # C6-L2: the night's main light - paper wall lanterns away from the sun patches (lamp layer)
+        lights += wall_lanterns(R, B, 1 if W * D <= 40 else 2, avoid=sun_spots)
     elif R.bath:
         lights.append(("area", ((0.0, 0.0, H - 0.3), (0.0, 0.0, 0.0), 100.0, min(W, D) * 0.6, FILL)))   # C6-L1: was 200
     else:
@@ -716,7 +869,7 @@ def dressing(R, B, rng, drawn):
             half = max(sx, sz) / 2 - 0.9          # inset: a pool on the floor, not a hot spot on the end wall
             for k, sgn in enumerate((-1, 1)):
                 p = V((cx, cz, H - 0.3)) + along * (sgn * half)
-                # C6-L1: a hard-edged warm pool (spot, crisp edge) instead of a soft downlight
+                # C6-L1: two stacked spots - a crisp-edged dim cone + a soft bright core (lamp layer)
                 for tag, (ang, blend, w) in (("Edge", LAMP_POOL_EDGE), ("Core", LAMP_POOL_CORE)):
                     lights.append(("pool", (f"IcePool{tag}{k}_{ice.get('id', '')}", p.to_tuple(), (p.x, p.y, 0.0), w,
                                             ang, LAMP_POOL, blend)))
@@ -737,6 +890,42 @@ def door_fillers(R):
         if h:
             b.quad((h[0], h[2], z), (h[1] - h[0], 0, 0), (0, h[3] - h[2], 0), "plaster", (0, 0, 1 if side == "Floor" else -1))
     return b.build() if not b.empty() else None
+
+
+def bake_layers(objs, occluders, res, samples, made, world, path):
+    """C6-L2: bake each light layer on its own (OIDN-denoised), reduce it to luminance and pack sun / sky / lamp into the
+    R / G / B of one half-float EXR at `path`. The sky layer also carries the world (the sky through the door gaps)."""
+    import tempfile
+    import numpy as np
+    bg = world.node_tree.nodes["Background"].inputs["Strength"]
+    world_strength = bg.default_value
+    tmp = tempfile.mkdtemp(prefix="inn_layers_")
+    packed = np.zeros((res * res, 4), dtype=np.float32)
+    packed[:, 3] = 1.0
+    for ch, name in enumerate(LAYERS):
+        for ob in objs + list(occluders):
+            ob.hide_render = False
+        for ob, layer in made:
+            ob.hide_render = layer != name
+        bg.default_value = world_strength if name == "sky" else 0.0
+        if not any(layer == name for _, layer in made) and bg.default_value == 0.0:
+            print(f"LAYER {name}: no lights")
+            continue
+        img = G.bake(objs, occluders, res, samples)
+        lp = os.path.join(tmp, f"{name}.exr")
+        G.save_exr(img, lp)                      # OIDN; hides every object afterwards (restored above next round)
+        den = bpy.data.images.load(lp)
+        px = np.empty(res * res * 4, dtype=np.float32)
+        den.pixels.foreach_get(px)
+        px = px.reshape(-1, 4)
+        packed[:, ch] = np.maximum(px[:, 0] * .2126 + px[:, 1] * .7152 + px[:, 2] * .0722, 0.0)
+        print(f"LAYER {name}: mean {packed[:, ch].mean():.4f} p99 {np.percentile(packed[:, ch], 99):.3f}")
+    for ob in objs + list(occluders):
+        ob.hide_render = False
+    out = bpy.data.images.new("LightLayers", res, res, alpha=False, float_buffer=True)
+    out.pixels.foreach_set(packed.ravel())
+    G.save_exr(out, path, denoise=False)
+    return out
 
 
 def main():
@@ -789,35 +978,39 @@ def main():
 
     res, got = G.pack(objs, density)
     neutral_interior = R.kind == "guest_corridor" or R.kind in C6_MAIN_GALLERIES
-    G.dusk_world(0.0 if R.rot else (DUSK_WORLD_C6 if neutral_interior else 0.35 if R.yard else 0.9))
+    world = G.dusk_world(0.0 if R.rot else (DUSK_WORLD_C6 if neutral_interior else 0.35 if R.yard else 0.9))
+    made = []                                    # (light object, layer)
     if not R.rot and not neutral_interior:
-        G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 0.5 if R.yard else 1.4, "#C9B8F2")
+        made.append((G.sun(V((0, -math.cos(math.radians(9)), -math.sin(math.radians(9)))), 0.5 if R.yard else 1.4,
+                           "#C9B8F2"), "sun"))
     for kind, args in lights:
+        layer = layer_of(kind, args)
         if kind == "point":
-            G.point(*args)
-        elif kind == "spot":
-            name, loc, target, energy, angle, colour = args
+            ob = G.point(*args)
+        elif kind in ("spot", "pool"):
+            if kind == "spot":
+                name, loc, target, energy, angle, colour = args
+                blend, soft = .42, .19
+            else:
+                name, loc, target, energy, angle, colour, blend = args
+                soft = .03
             lamp = bpy.data.lights.new(name, "SPOT")
             lamp.energy, lamp.color = energy, G.hexlin(colour)
-            lamp.spot_size, lamp.spot_blend, lamp.shadow_soft_size = math.radians(angle), .42, .19
+            lamp.spot_size, lamp.spot_blend, lamp.shadow_soft_size = math.radians(angle), blend, soft
             ob = bpy.data.objects.new(name, lamp)
             bpy.context.scene.collection.objects.link(ob)
             ob.location = loc
             ob.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "Y").to_euler()
-        elif kind == "pool":
-            name, loc, target, energy, angle, colour, blend = args
-            lamp = bpy.data.lights.new(name, "SPOT")
-            lamp.energy, lamp.color = energy, G.hexlin(colour)
-            lamp.spot_size, lamp.spot_blend, lamp.shadow_soft_size = math.radians(angle), blend, .03
-            ob = bpy.data.objects.new(name, lamp)
-            bpy.context.scene.collection.objects.link(ob)
-            ob.location = loc
-            ob.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "Y").to_euler()
-        elif kind == "beam":
-            name, loc, target, along, energy, (sx, sy), colour = args
+        elif kind in ("beam", "rect"):
+            if kind == "beam":
+                name, loc, target, along, energy, (sx, sy), colour = args
+            else:
+                name, loc, target, along, energy, (sx, sy) = args
+                colour = "#FFFFFF"
             lamp = bpy.data.lights.new(name, "AREA")
             lamp.shape, lamp.size, lamp.size_y = "RECTANGLE", sx, sy
-            lamp.spread = math.radians(BEAM_SPREAD)
+            if kind == "beam":
+                lamp.spread = math.radians(BEAM_SPREAD)
             lamp.energy, lamp.color = energy, G.hexlin(colour)
             ob = bpy.data.objects.new(name, lamp)
             bpy.context.scene.collection.objects.link(ob)
@@ -829,21 +1022,22 @@ def main():
             want = (V(along) - fwd * V(along).dot(fwd)).normalized()
             ang = math.atan2(fwd.dot(x_now.cross(want)), x_now.dot(want))
             ob.rotation_euler = (Matrix.Rotation(ang, 3, fwd) @ ob.rotation_euler.to_matrix()).to_euler()
-        else:
-            G.area("Fill", *args)
+        else:                                    # "area" / "sunarea"
+            ob = G.area("Fill", *args)
+        made.append((ob, layer))
     tb = time.time()
-    img = G.bake(objs, [fill] if fill else [], res, samples)
+    img = bake_layers(objs, [fill] if fill else [], res, samples, made, world, os.path.join(out, "Light.exr"))
     bake_s = time.time() - tb
-    G.save_exr(img, os.path.join(out, "Light.exr"))
     if fill:
         bpy.data.objects.remove(fill)
+    shafts = shaft_mesh(SHAFTS)
     shell = G.join(objs, "Shell")
     tris = sum(len(p.vertices) - 2 for p in shell.data.polygons)
     markers = G.axis_markers()
-    G.export_fbx(os.path.join(out, "Room.fbx"), [shell] + markers)
+    G.export_fbx(os.path.join(out, "Room.fbx"), [shell] + markers + ([shafts] if shafts else []))
     manifest = dict(levelId=level["levelId"], roomId=room_id, hash=ihash.input_hash(level_json, room_id),
                     styleVersion=ihash.STYLE_VERSION, lightmap=res, texelsPerMetre=round(got, 1), triangles=tris,
-                    rotatable=R.rot, furniture=drawn, dressingKind=R.kind, dressingAssets=dressing_audit, samples=samples, bakeSeconds=round(bake_s, 1),
+                    rotatable=R.rot, lightLayers=LAYER_VERSION, shafts=len(SHAFTS), furniture=drawn, dressingKind=R.kind, dressingAssets=dressing_audit, samples=samples, bakeSeconds=round(bake_s, 1),
                     totalSeconds=round(time.time() - t0, 1))
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=2)

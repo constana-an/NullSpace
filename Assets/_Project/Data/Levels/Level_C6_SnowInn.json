@@ -2226,6 +2226,20 @@
               "Socket_SHED_01"
             ]
           }
+        },
+        {
+          "id": "Dressing_E3_SideLanternGalleryStand",
+          "type": "Block",
+          "center": {
+            "x": -2.16,
+            "y": 1.29,
+            "z": 5.52
+          },
+          "size": {
+            "x": 4.92,
+            "y": 2.38,
+            "z": 0.31
+          }
         }
       ],
       "footprints": [
@@ -4436,6 +4450,20 @@
               "Socket_BVEST_02",
               "Socket_BHUT_01"
             ]
+          }
+        },
+        {
+          "id": "Dressing_E3_ByardFirewoodRack",
+          "type": "Block",
+          "center": {
+            "x": -0.53,
+            "y": 1.24,
+            "z": 5.3
+          },
+          "size": {
+            "x": 4.63,
+            "y": 2.28,
+            "z": 0.81
           }
         }
       ],

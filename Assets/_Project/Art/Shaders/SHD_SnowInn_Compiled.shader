@@ -22,6 +22,7 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
         _Tint ("Light tint (grade)", Color) = (1, 1, 1, 1)
         _Detail ("Detail (R mottle, G weave, B grain, A swell)", 2D) = "gray" {}
         _DetailStrength ("Detail strength", Float) = 1
+        _Layered ("Light layers (C6-L2: R sun, G sky, B lamp)", Float) = 0
     }
 
     SubShader
@@ -39,6 +40,7 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
             half4 _Tint;
             float4 _Detail_ST;
             half _DetailStrength;
+            half _Layered;
         CBUFFER_END
         TEXTURE2D(_Light);
         SAMPLER(sampler_Light);
@@ -59,6 +61,22 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
             half lum = dot(c, half3(0.2126, 0.7152, 0.0722));
             return (c.r - c.b) / max(lum, 1e-3);
         }
+
+        // C6-L2 light layers (rooms compiled with lightLayers "sun,sky,lamp"; the exterior keeps the warmth bands above):
+        // Light.exr R / G / B = luminance of the sun / sky / lamp bakes; each act gives each layer a linear colour
+        // (_SnowInnLayerSun / Sky / Lamp, w = 1 when set; unset = the dusk defaults below, so menus and captures without
+        // the act look show dusk). _SnowInnLampEmit = gain - 1 on warm emission (lantern paper), _SnowInnGlassEmit = gain - 1
+        // on cool emission (clerestory glass).
+        half4 _SnowInnLayerSun;
+        half4 _SnowInnLayerSky;
+        half4 _SnowInnLayerLamp;
+        half4 _SnowInnGlassEmit;
+        half _SnowInnLampEmit;
+        static const half3 SnowInnDuskSun = half3(1.55, 0.92, 0.52);
+        static const half3 SnowInnDuskSky = half3(0.80, 0.74, 0.80);
+        static const half3 SnowInnDuskLamp = half3(0.13, 0.08, 0.04);
+
+        half3 SnowInnLayerCol(half4 g, half3 dusk) { return g.w > 0.5 ? g.rgb : dusk; }
 
         half3 SnowInnActGain(half w)
         {
@@ -168,16 +186,31 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                 float lod = min(CALCULATE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv), 2.0);
                 half3 light = SAMPLE_TEXTURE2D_LOD(_Light, sampler_Light, input.uv, lod).rgb;
                 half3 albedo = input.albedo.rgb * Detail(input.positionM, input.normalOS, input.cls);
-                half warmth = SnowInnWarmth(light);
-                light *= SnowInnActGain(warmth);
                 half3 emit = input.albedo.rgb * input.albedo.a * _EmitScale;
-                // cool glass dims with the moon band (by its luminance, so the glass keeps its own blue)
-                emit *= lerp(1 + dot(_SnowInnActCool.rgb, half3(0.2126, 0.7152, 0.0722)), 1, smoothstep(-0.6, -0.1, SnowInnWarmth(input.albedo.rgb)));
+                half glassW = 1 - smoothstep(-0.6, -0.1, SnowInnWarmth(input.albedo.rgb));   // 1 = cool glass
+                half lampShare;
+                if (_Layered > 0.5)
+                {
+                    half3 sun = SnowInnLayerCol(_SnowInnLayerSun, SnowInnDuskSun);
+                    half3 sky = SnowInnLayerCol(_SnowInnLayerSky, SnowInnDuskSky);
+                    half3 lamp = SnowInnLayerCol(_SnowInnLayerLamp, SnowInnDuskLamp);
+                    half3 lit = light.r * sun + light.g * sky + light.b * lamp;
+                    lampShare = Luminance(light.b * lamp) / max(Luminance(lit), 1e-4);
+                    light = lit;
+                    emit *= lerp(1 + _SnowInnLampEmit, 1 + _SnowInnGlassEmit.rgb, glassW);
+                }
+                else
+                {
+                    half warmth = SnowInnWarmth(light);
+                    light *= SnowInnActGain(warmth);
+                    lampShare = smoothstep(0.50, 0.76, warmth);
+                    // cool glass dims with the moon band (by its luminance, so the glass keeps its own blue)
+                    emit *= lerp(1, 1 + dot(_SnowInnActCool.rgb, half3(0.2126, 0.7152, 0.0722)), glassW);
+                }
                 half3 c = albedo * (light * _Exposure * _Tint.rgb + _SnowInnActLift.rgb);
                 // Recolour baked snow's diffuse light at the same luminance, fading out in warm lamp pools.
                 if ((int)round(input.cls) == 4)
-                    c = lerp(c, Luminance(c) * _SnowInnActSnowTint.rgb,
-                             _SnowInnActSnowTint.a * (1 - smoothstep(0.50, 0.76, warmth)));
+                    c = lerp(c, Luminance(c) * _SnowInnActSnowTint.rgb, _SnowInnActSnowTint.a * (1 - lampShare));
                 c += emit;
                 c = MixFog(c, input.fog);
                 return half4(c, 1);

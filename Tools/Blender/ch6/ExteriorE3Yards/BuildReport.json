@@ -1,0 +1,227 @@
+{
+  "SM_E3_SideLanternGallery": {
+    "triangles": 3624,
+    "boundsUnity": [
+      [
+        -4.9599,
+        0.0642,
+        4.8462
+      ],
+      [
+        0.48,
+        2.6907,
+        5.7524
+      ]
+    ],
+    "materials": [
+      "Cedar",
+      "Stone",
+      "WoodEdge",
+      "Snow",
+      "Iron",
+      "Paper",
+      "PineDark",
+      "SnowSide",
+      "Pine",
+      "StoneCool",
+      "BambooNode",
+      "Bamboo",
+      "Rope"
+    ]
+  },
+  "SM_E3_SideEastBank": {
+    "triangles": 2576,
+    "boundsUnity": [
+      [
+        3.0967,
+        0.0716,
+        5.0105
+      ],
+      [
+        5.7811,
+        0.5786,
+        5.8221
+      ]
+    ],
+    "materials": [
+      "Stone",
+      "SnowSide",
+      "StoneCool",
+      "Cedar",
+      "PineDark",
+      "Pine",
+      "Snow"
+    ]
+  },
+  "SM_E3_BfrontWinterTools": {
+    "triangles": 1078,
+    "boundsUnity": [
+      [
+        -2.8,
+        1.537,
+        5.508
+      ],
+      [
+        1.2,
+        3.287,
+        5.9695
+      ]
+    ],
+    "materials": [
+      "Cedar",
+      "Stone",
+      "WoodEdge",
+      "BambooNode",
+      "Snow",
+      "Iron",
+      "WoodEnd",
+      "Rope"
+    ]
+  },
+  "SM_E3_ByardFirewood": {
+    "triangles": 3982,
+    "boundsUnity": [
+      [
+        -3.0839,
+        0.084,
+        4.885
+      ],
+      [
+        2.0129,
+        2.4124,
+        5.8081
+      ]
+    ],
+    "materials": [
+      "Cedar",
+      "Stone",
+      "WoodEdge",
+      "Snow",
+      "WoodEnd",
+      "Iron"
+    ]
+  },
+  "SM_E3_ByardSnowRack": {
+    "triangles": 1978,
+    "boundsUnity": [
+      [
+        3.27,
+        0.0678,
+        4.9633
+      ],
+      [
+        6.0534,
+        0.5694,
+        5.7208
+      ]
+    ],
+    "materials": [
+      "BambooNode",
+      "Bamboo",
+      "Rope",
+      "Cedar",
+      "PineDark",
+      "SnowSide",
+      "Pine",
+      "Snow",
+      "Stone",
+      "StoneCool"
+    ]
+  },
+  "SM_E3_YardWestShrubBank": {
+    "triangles": 3654,
+    "boundsUnity": [
+      [
+        -9.9879,
+        -0.0317,
+        -6.0927
+      ],
+      [
+        -8.512,
+        0.6031,
+        -2.7844
+      ]
+    ],
+    "materials": [
+      "Cedar",
+      "PineDark",
+      "SnowSide",
+      "Pine",
+      "Snow",
+      "Stone",
+      "StoneCool"
+    ]
+  },
+  "SM_E3_YardNorthPebbles": {
+    "triangles": 2576,
+    "boundsUnity": [
+      [
+        -7.44,
+        -0.036,
+        8.77
+      ],
+      [
+        -4.5223,
+        0.5371,
+        9.6963
+      ]
+    ],
+    "materials": [
+      "Stone",
+      "SnowSide",
+      "StoneCool",
+      "Cedar",
+      "PineDark",
+      "Pine",
+      "Snow"
+    ]
+  },
+  "SM_E3_CourtEastShrubBank": {
+    "triangles": 3654,
+    "boundsUnity": [
+      [
+        8.6167,
+        -0.0296,
+        3.9636
+      ],
+      [
+        9.7762,
+        0.6369,
+        6.9608
+      ]
+    ],
+    "materials": [
+      "Cedar",
+      "PineDark",
+      "SnowSide",
+      "Pine",
+      "Snow",
+      "Stone",
+      "StoneCool"
+    ]
+  },
+  "SM_E3_CourtNorthPebbles": {
+    "triangles": 2576,
+    "boundsUnity": [
+      [
+        5.0525,
+        -0.0392,
+        8.7959
+      ],
+      [
+        8.1875,
+        0.5309,
+        9.6571
+      ]
+    ],
+    "materials": [
+      "Stone",
+      "SnowSide",
+      "StoneCool",
+      "Cedar",
+      "PineDark",
+      "Pine",
+      "Snow"
+    ]
+  }
+}

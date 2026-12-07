@@ -1,0 +1,181 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/PondE3/C6_E3_Pond.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/ch6/PondE3/FBX/SM_E3_PondBasin.fbx",
+      "pass": true,
+      "triangles": 23540,
+      "size_m": [
+        16.5,
+        14.5,
+        2.752
+      ],
+      "lowest_z": -0.248,
+      "materials": [
+        "M_PG_Basalt",
+        "M_PG_BasaltBlue",
+        "M_PG_BasinSlate",
+        "M_PG_BasinSlateLight",
+        "M_PG_Bronze",
+        "M_PG_Cedar",
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_DeckPale",
+        "M_PG_DeckWarm",
+        "M_PG_DeckWet",
+        "M_PG_GraniteWarm",
+        "M_PG_R2StoneA",
+        "M_PG_R2StoneB",
+        "M_PG_R2StoneC",
+        "M_PG_StoneEdge"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (16 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: E3b_DressedStone_A_E: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: E3b_DressedStone_B_S: ~99.79% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: E3b_DressedStone_B_W: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_Deck_C_Hinoki: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_Deck_C_Stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_Deck_E_Stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_Deck_S_Stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_Substrate: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: E3_A_Waterline_-1<->POND_Deck_S_Stone (24 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: E3_A_Waterline_1<->E3b_DressedStone_A_N (5 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: E3_A_Waterline_1<->POND_Deck_N_Stone (4 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.248 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/PondE3/FBX/SM_E3_PondControls.fbx",
+      "pass": true,
+      "triangles": 396,
+      "size_m": [
+        8.328,
+        13.989,
+        2.712
+      ],
+      "lowest_z": 1.37,
+      "materials": [
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_CopperDark"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=1.37 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/PondE3/FBX/SM_E3_PondFloatB.fbx",
+      "pass": true,
+      "triangles": 812,
+      "size_m": [
+        2.592,
+        2.494,
+        0.9
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_CopperDark",
+        "M_PG_DeckPale"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: E3_FloatPaleSlats: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: E3_FloatStoneShadowHull: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: E3_FloatPaleSlats<->E3_FloatStoneShadowHull (40 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/PondE3/FBX/SM_E3_PondGallery.fbx",
+      "pass": true,
+      "triangles": 7560,
+      "size_m": [
+        16.021,
+        13.626,
+        4.738
+      ],
+      "lowest_z": 0.9025,
+      "materials": [
+        "M_PG_Bronze",
+        "M_PG_Cedar",
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_DeckPale",
+        "M_PG_DeepSnow",
+        "M_PG_GraniteWarm",
+        "M_PG_Lamp",
+        "M_PG_R2CreamSnow",
+        "M_PG_R2EcruLinen",
+        "M_PG_R2Hoop",
+        "M_PG_R2WarmLinen",
+        "M_PG_Ridge",
+        "M_PG_Snow"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (14 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: E3_GalleryAndon (20 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: POND_GalleryAndon (16 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: POND_GalleryEave (4 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.9025 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/PondE3/FBX/SM_E3_PondWalls.fbx",
+      "pass": true,
+      "triangles": 23088,
+      "size_m": [
+        16.865,
+        14.605,
+        6.181
+      ],
+      "lowest_z": -0.01,
+      "materials": [
+        "M_PG_Basalt",
+        "M_PG_BasaltBlue",
+        "M_PG_CedarDark",
+        "M_PG_CedarHoney",
+        "M_PG_DeckWarm",
+        "M_PG_Plaster",
+        "M_PG_R2CreamSnow",
+        "M_PG_R2Wainscot",
+        "M_PG_SillBlack",
+        "M_PG_Snow",
+        "M_PG_WallIndigo",
+        "M_SnowInn_Bronze",
+        "M_SnowInn_Cedar",
+        "M_SnowInn_DarkWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (14 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: E3b_East_HinokiWainscot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: E3b_North_HinokiWainscot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: E3b_South_HinokiWainscot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_East_FacingPanels: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_East_WallCore: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_LowWindowStoneReveals: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_North_FacingPanels: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_North_WallCore: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_South_FacingPanels: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_South_TimberBays: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_South_WallCore: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_West_FacingPanels: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: POND_West_WallCore: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.01 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

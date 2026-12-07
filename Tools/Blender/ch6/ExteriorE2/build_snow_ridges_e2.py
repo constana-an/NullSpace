@@ -2,6 +2,11 @@
 import bpy
 import math
 import random
+import json
+import sys
+from collections import Counter
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from pathlib import Path
 
 P=Path(__file__).resolve().parent
@@ -58,7 +63,7 @@ def mk(room, data, seed):
         if room=="GATE":
             # Gate forward vista is already framed by tall flanks; preserve the portal silhouette.
             sky-=1.55*max(0,dz)**8
-            # 南偏东有离 GATE 较近的后院屋檐；在檐前抬雪脊而不是遮整个场景。
+            # 保留已验收的 GATE 南偏东主脊；E3b 只在完工后裁掉脊背，不重算峰顶。
             bump=math.exp(-((math.degrees(a)-168)/22)**2)
             peak-=2.9*bump
             sky+=.55*bump
@@ -148,11 +153,235 @@ def mk(room, data, seed):
     assert all(p.normal.z>0 for p in me.polygons)
     return obj
 
+# Gate-local Blender X/Y match the Unity room-local X/Z at the ArtParts identity placement.
+# BYARD occupies x=2..18, y=-26..-14 in that space. Clip its corridor through the
+# back slope with a 0.5 m lateral / north buffer, not through the approved crest.
+BAYARD_EXPOSED_BACKSIDE = range(51, 67)  # 143.4–188.4° sectors; only behind the crest.
+BAYARD_CUT = ((0, 1.5, 1), (0, 18.5, -1), (1, -13.5, -1), (1, -26.5, 1))
+
+
+def clip_poly(poly, axis, edge, sense):
+    if not poly:
+        return []
+    clipped = []
+    a = poly[-1]
+    for b in poly:
+        u, v = (a[0][axis] - edge) * sense, (b[0][axis] - edge) * sense
+        if (u >= 0) != (v >= 0):
+            t = u / (u - v)
+            p = a[0].lerp(b[0], t)
+            p[axis] = edge
+            clipped.append((p, a[1].lerp(b[1], t)))
+        if v >= 0:
+            clipped.append(b)
+        a = b
+    return clipped
+
+
+def clip_gate_back_slope(obj):
+    original = obj.data
+    before_coords = [v.co.copy() for v in original.vertices]
+    before_faces = [tuple(p.vertices) for p in original.polygons]
+    before = BVHTree.FromPolygons(before_coords, before_faces, all_triangles=True)
+    coords, faces, colors, normals, shared, created = [], [], [], [], {}, []
+    original_keys = {tuple(round(v, 5) for v in co) for co in before_coords}
+
+    def id_of(pt):
+        key = tuple(round(v, 5) for v in pt)
+        if key in shared:
+            return shared[key]
+        # Blender's float32 interpolation may reach the same edge from either
+        # direction with a difference of a few millionths of a metre.
+        for i in created:
+            if (coords[i] - pt).length_squared < 1e-10:
+                shared[key] = i
+                return i
+        shared[key] = len(coords)
+        if key not in original_keys:
+            created.append(len(coords))
+        coords.append(pt)
+        return shared[key]
+
+    def add(poly, material_index):
+        for i in range(1, len(poly)-1):
+            tri = [poly[0], poly[i], poly[i+1]]
+            if (tri[1][0]-tri[0][0]).cross(tri[2][0]-tri[0][0]).length_squared < 1e-14:
+                continue
+            ids = tuple(id_of(pt) for pt, _ in tri)
+            if len(set(ids)) != 3:
+                continue
+            faces.append(ids)
+            colors.append(material_index)
+            normals.extend(n.normalized() for _, n in tri)
+
+    skirt_faces = {
+        p.index for p in original.polygons
+        if p.index // 10 in BAYARD_EXPOSED_BACKSIDE and p.index % 10 >= 6
+    }
+    skirt_edges = count_edges([before_faces[i] for i in sorted(skirt_faces)])
+    skirt_lines = [(before_coords[a], before_coords[b])
+                   for (a,b), n in skirt_edges.items() if n == 1]
+    for p in original.polygons:
+        if p.index in skirt_faces:
+            continue
+        poly = [(original.vertices[original.loops[l].vertex_index].co.copy(),
+                 original.corner_normals[l].vector.copy()) for l in p.loop_indices]
+        region = poly
+        for bound in BAYARD_CUT:
+            region = clip_poly(region, *bound)
+        if not region:
+            add(poly, p.material_index)
+            continue
+        region = poly
+        for axis, edge, sense in BAYARD_CUT:
+            add(clip_poly(region, axis, edge, -sense), p.material_index)
+            region = clip_poly(region, axis, edge, sense)
+            if not region:
+                break
+
+    # Split surviving neighbouring faces along the cut's new edge points.
+    # This avoids T-junctions without moving the original surface or its silhouette.
+    edge_count = count_edges(faces)
+    split_candidates = set(i for edge, n in edge_count.items() if n == 1 for i in edge)
+    final_faces, final_colors, final_normals = [], [], []
+
+    def stitch(ids, ns, color):
+        for i in range(3):
+            a, b, c = ids[i], ids[(i+1)%3], ids[(i+2)%3]
+            pa, pb = coords[a], coords[b]
+            v = pb-pa
+            for j in sorted(split_candidates):
+                if j in ids:
+                    continue
+                q = coords[j]-pa
+                t = q.dot(v)/v.length_squared
+                if 1e-5 < t < 1-1e-5 and (q - t*v).length_squared < 4e-11:
+                    nm = ns[i].lerp(ns[(i+1)%3], t).normalized()
+                    stitch((a, j, c), (ns[i], nm, ns[(i+2)%3]), color)
+                    stitch((j, b, c), (nm, ns[(i+1)%3], ns[(i+2)%3]), color)
+                    return
+        final_faces.append(ids)
+        final_colors.append(color)
+        final_normals.extend(ns)
+
+    for i, ids in enumerate(faces):
+        stitch(ids, normals[3*i:3*i+3], colors[i])
+    faces, colors, normals = final_faces, final_colors, final_normals
+    topology = validate_boundary(coords, faces, before_coords, before_faces, skirt_lines)
+
+    me = bpy.data.meshes.new("GateRidge_E3b")
+    me.from_pydata(coords, [], faces)
+    me.update()
+    for m in mats:
+        me.materials.append(m)
+    uv = me.uv_layers.new(name="UVMap")
+    vc = me.color_attributes.new(name="SurfaceTints", type="BYTE_COLOR", domain="CORNER")
+    for p, material_index in zip(me.polygons, colors):
+        p.material_index = material_index
+        p.use_smooth = True
+        for l in p.loop_indices:
+            v = me.vertices[me.loops[l].vertex_index].co
+            uv.data[l].uv = (v.x*.066, v.y*.066)
+            vc.data[l].color = (*mats[p.material_index].diffuse_color[:3],1)
+    # Keep the exact original shading on surviving, uncut triangles.
+    me.normals_split_custom_set(normals)
+    obj.data = me
+    bpy.data.meshes.remove(original)
+    assert all(p.normal.z > 0 for p in me.polygons)
+    assert not any(
+        len(poly) > 2 and abs(sum(
+            poly[i-1][0].x*poly[i][0].y - poly[i][0].x*poly[i-1][0].y
+            for i in range(len(poly))
+        )) > 1e-7
+        for p in me.polygons
+        for poly in [clip_to_byard_core([(me.vertices[i].co, Vector()) for i in p.vertices])]
+    ), "Gate ridge still projects into BYARD"
+    after = BVHTree.FromPolygons(coords, faces, all_triangles=True)
+    gate_camera_proof(before, after, len(before_faces), len(faces), topology)
+
+
+def count_edges(faces):
+    return Counter(tuple(sorted((f[i-1],f[i]))) for f in faces for i in range(3))
+
+
+def validate_boundary(coords, faces, before_coords, before_faces, skirt_lines):
+    old = count_edges(before_faces)
+    old_lines = [(before_coords[a], before_coords[b]) for (a,b), n in old.items() if n == 1]
+    original, new, skirt = 0, 0, 0
+
+    def on_line(pt, a, b):
+        ab = b-a
+        t = (pt-a).dot(ab)/ab.length_squared
+        return -1e-5 <= t <= 1+1e-5 and (pt-a-t*ab).length_squared < 1e-10
+
+    for (a,b), n in count_edges(faces).items():
+        assert n <= 2, "Ridge has a nonmanifold edge"
+        if n == 2:
+            continue
+        pa, pb = coords[a], coords[b]
+        if any(on_line(pa,c,d) and on_line(pb,c,d) for c,d in old_lines):
+            original += 1
+            continue
+        if any(on_line(pa,c,d) and on_line(pb,c,d) for c,d in skirt_lines):
+            skirt += 1
+            continue
+        assert any(abs(pa[axis]-edge)<1e-5 and abs(pb[axis]-edge)<1e-5
+                   for axis, edge, _ in BAYARD_CUT), f"Unexpected opening: {pa}, {pb}"
+        assert all((pa[axis]-edge)*sense >= -1e-5 and (pb[axis]-edge)*sense >= -1e-5
+                   for axis, edge, sense in BAYARD_CUT), f"Opening extends outside cut: {pa}, {pb}"
+        new += 1
+    return {"originalProfileBoundaryEdges": original, "behindByardCutEdges":new, "aboveByardEaveEdges":skirt,
+            "unexpectedBoundaryEdges":0, "nonManifoldJunctionEdges":0}
+
+
+def clip_to_byard_core(poly):
+    for bound in ((0, 1.51, 1), (0, 18.49, -1), (1, -13.51, -1), (1, -26.49, 1)):
+        poly = clip_poly(poly, *bound)
+    return poly
+
+
+def gate_camera_proof(before, after, before_n, after_n, topology):
+    # Conservative geometry-only check with an 80° vertical FOV. No foreground props
+    # are counted as occluders, so a changed first intersection would still be flagged.
+    shot_data = json.loads((P.parents[2]/"ArtShots/c6_e2.json").read_text())
+    accepted = ("ext_gate_1", "e1_gate_n", "e1_gate_e", "e1_gate_s", "e1_gate_w")
+    result = {"trianglesBefore": before_n, "trianglesAfter": after_n,
+              "cutBlenderXY": [1.5, 18.5, -26.5, -13.5], "topology":topology, "cameras": {}}
+    width, height = 640, 360
+    dy = math.tan(math.radians(40))
+    dx = (width/height)*dy
+    for s in shot_data["shots"]:
+        if s["name"] not in accepted:
+            continue
+        yaw, pitch = map(math.radians, (s["yaw"], s["pitch"]))
+        origin = Vector((s["eye"]["x"], s["eye"]["z"], s["eye"]["y"]))
+        forward = Vector((math.sin(yaw)*math.cos(pitch), math.cos(yaw)*math.cos(pitch), math.sin(pitch)))
+        right = Vector((math.cos(yaw), -math.sin(yaw), 0))
+        up = right.cross(forward)
+        changed = 0
+        for y in range(height):
+            v = (2*(y+.5)/height-1)*dy
+            for x in range(width):
+                u = (2*(x+.5)/width-1)*dx
+                direction = (forward+right*u+up*v).normalized()
+                a = before.ray_cast(origin, direction)[3]
+                b = after.ray_cast(origin, direction)[3]
+                changed += (a is None) != (b is None) or (a is not None and abs(a-b) > .0001)
+        result["cameras"][s["name"]] = {"testedRays":width*height,"alteredFirstHits":changed}
+    (P/"GateBackSlope_E3b.json").write_text(json.dumps(result,indent=2)+"\n")
+    print("E3b camera ray QA:", result, flush=True)
+    assert len(result["cameras"]) == len(accepted)
+    assert all(not a["alteredFirstHits"] for a in result["cameras"].values())
+
 objects=[]
 for i,(room,data) in enumerate(spec.items()):
     if room not in {"GATE","LEDGE"}: continue
     ob=mk(room,data,113+i*11)
     objects.append(ob)
+    if room == "GATE":
+        clip_gate_back_slope(ob)
+    elif "--gate-only" in sys.argv:
+        continue  # E3b leaves the existing LEDGE FBX byte-for-byte unchanged.
     bpy.ops.object.select_all(action="DESELECT");ob.select_set(True)
     bpy.context.view_layer.objects.active=ob
     bpy.ops.export_scene.fbx(filepath=str(OUT/(ob.name+".fbx")),use_selection=True,object_types={"MESH"},use_triangles=True,

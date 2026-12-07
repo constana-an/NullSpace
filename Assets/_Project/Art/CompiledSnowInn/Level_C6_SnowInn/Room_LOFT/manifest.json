@@ -1,12 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_LOFT",
-  "hash": "564fbe0e377c0d2a22aaebb7eb64694b7bd5523f1c33aa11bf5828c6fb38d4aa",
+  "hash": "df4839b78e3e0c06d2d5a85b6542aaa9faea9dc9c939ed0af2c1e6494b777073",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 2048,
   "texelsPerMetre": 34.5,
-  "triangles": 23654,
+  "triangles": 23714,
   "rotatable": false,
+  "lightLayers": "sun,sky,lamp",
+  "shafts": 2,
   "furniture": [
     "Attic_LOFT"
   ],
@@ -74,6 +76,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 105.6,
-  "totalSeconds": 121.7
+  "bakeSeconds": 233.5,
+  "totalSeconds": 242.0
 }

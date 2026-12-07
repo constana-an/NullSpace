@@ -1,0 +1,122 @@
+{
+ "parts": {
+  "SM_SnowInnMech_Crate_100": {
+   "tris": 1244,
+   "extent_m": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "SM_SnowInnMech_PowerPlaque": {
+   "tris": 332
+  },
+  "SM_SnowInnMech_Shoji_300x260": {
+   "tris": 448
+  },
+  "SM_SnowInnMech_Shoji_700x260": {
+   "tris": 704
+  },
+  "SM_SnowInnMech_Gate": {
+   "tris": 1688,
+   "sub": {
+    "Gate_Main": 1424,
+    "Gate_PostFront": 132,
+    "Gate_Backing": 132
+   }
+  }
+ },
+ "rails": [
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_HALL",
+   "ice": "IceF_HALL_1",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_HALL_1",
+   "tris": 472
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_LANE",
+   "ice": "IceF_LANE_1",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_LANE_1",
+   "tris": 520
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_FLIP",
+   "ice": "IceF_FLIP_N",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_FLIP_N",
+   "tris": 496
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_FLIP",
+   "ice": "IceF_FLIP_W",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_FLIP_W",
+   "tris": 400
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_BATHG",
+   "ice": "IceF_BATHG_1",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_BATHG_1",
+   "tris": 448
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_GUESTE",
+   "ice": "IceF_GUESTE_1",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_GUESTE_1",
+   "tris": 400
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_HIDE",
+   "ice": "IceF_HIDE_1",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_HIDE_1",
+   "tris": 400
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_HIDE",
+   "ice": "IceF_HIDE_2",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_HIDE_2",
+   "tris": 400
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_STOREIN",
+   "ice": "IceF_STOREIN_1",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_STOREIN_1",
+   "tris": 472
+  },
+  {
+   "level": "Level_C6_SnowInn",
+   "room": "Room_STOREK",
+   "ice": "IceF_STOREK_1",
+   "model": "SM_SnowInnMech_IceRail_C6_IceF_STOREK_1",
+   "tris": 376
+  },
+  {
+   "level": "Sandbox_SnowInn_Ice_01",
+   "room": "Room_A",
+   "ice": "IceF_A_1",
+   "model": "SM_SnowInnMech_IceRail_SbIce_IceF_A_1",
+   "tris": 472
+  },
+  {
+   "level": "Sandbox_SnowInn_Ice_01",
+   "room": "Room_B",
+   "ice": "IceF_B_1",
+   "model": "SM_SnowInnMech_IceRail_SbIce_IceF_B_1",
+   "tris": 400
+  },
+  {
+   "level": "Sandbox_SnowInn_Ice_01",
+   "room": "Room_R",
+   "ice": "IceF_R_1",
+   "model": "SM_SnowInnMech_IceRail_SbIce_IceF_R_1",
+   "tris": 448
+  }
+ ]
+}

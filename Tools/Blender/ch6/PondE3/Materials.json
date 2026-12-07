@@ -1,0 +1,228 @@
+{
+  "materialRecipes": {
+    "M_PG_Basalt": {
+      "baseColorSRGB": "#393E4A",
+      "smoothness": 0.25,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_BasaltBlue": {
+      "baseColorSRGB": "#535C67",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_BasinSlate": {
+      "baseColorSRGB": "#394D55",
+      "smoothness": 0.4,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_BasinSlateLight": {
+      "baseColorSRGB": "#56686C",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_Bronze": {
+      "baseColorSRGB": "#B89665",
+      "smoothness": 0.62,
+      "metallic": 1,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_PG_Cedar": {
+      "baseColorSRGB": "#996945",
+      "smoothness": 0.43,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_CedarDark": {
+      "baseColorSRGB": "#573926",
+      "smoothness": 0.37,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_CedarHoney": {
+      "baseColorSRGB": "#AD8052",
+      "smoothness": 0.46,
+      "metallic": 0,
+      "emissionMultiplier": 0.1,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_CopperDark": {
+      "baseColorSRGB": "#8C642D",
+      "smoothness": 0.56,
+      "metallic": 0.6,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_PG_DeckPale": {
+      "baseColorSRGB": "#B58E66",
+      "smoothness": 0.45,
+      "metallic": 0,
+      "emissionMultiplier": 0.18,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_DeckWarm": {
+      "baseColorSRGB": "#72543D",
+      "smoothness": 0.41,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_DeckWet": {
+      "baseColorSRGB": "#664E3C",
+      "smoothness": 0.53,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_DeepSnow": {
+      "baseColorSRGB": "#B8C9D2",
+      "smoothness": 0.1,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_GraniteWarm": {
+      "baseColorSRGB": "#88939A",
+      "smoothness": 0.42,
+      "metallic": 0,
+      "emissionMultiplier": 0.08,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_Lamp": {
+      "baseColorSRGB": "#FFD79A",
+      "smoothness": 0.54,
+      "metallic": 0,
+      "emissionMultiplier": 0.95,
+      "baseMap": null
+    },
+    "M_PG_Plaster": {
+      "baseColorSRGB": "#FFFDF6",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_E3_Lime_512.png"
+    },
+    "M_PG_R2CreamSnow": {
+      "baseColorSRGB": "#E9EDF0",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_R2EcruLinen": {
+      "baseColorSRGB": "#DCD2BA",
+      "smoothness": 0.15,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_R2Hoop": {
+      "baseColorSRGB": "#615447",
+      "smoothness": 0.64,
+      "metallic": 0.23,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_PG_R2StoneA": {
+      "baseColorSRGB": "#7C8586",
+      "smoothness": 0.47,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_R2StoneB": {
+      "baseColorSRGB": "#929590",
+      "smoothness": 0.42,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_R2StoneC": {
+      "baseColorSRGB": "#8B8D88",
+      "smoothness": 0.43,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_R2Wainscot": {
+      "baseColorSRGB": "#775A40",
+      "smoothness": 0.36,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_R2WarmLinen": {
+      "baseColorSRGB": "#BA785A",
+      "smoothness": 0.16,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_Ridge": {
+      "baseColorSRGB": "#353949",
+      "smoothness": 0.33,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_SillBlack": {
+      "baseColorSRGB": "#282F34",
+      "smoothness": 0.24,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_PG_Snow": {
+      "baseColorSRGB": "#E0E7EE",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_StoneEdge": {
+      "baseColorSRGB": "#75818A",
+      "smoothness": 0.42,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_WallIndigo": {
+      "baseColorSRGB": "#454C5C",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_SnowInn_Bronze": {
+      "baseColorSRGB": "#AC8054",
+      "smoothness": 0.56,
+      "metallic": 0.5199999809265137,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_Cedar": {
+      "baseColorSRGB": "#66483A",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_SnowInn_DarkWood": {
+      "baseColorSRGB": "#392B2A",
+      "smoothness": 0.28,
+      "metallic": 0.0,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    }
+  }
+}

@@ -1,12 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_FLIP",
-  "hash": "6674c1d86e75b5a77ce01586a3eb624a45fc4e61064c1df6e82a6edfd490f6bf",
+  "hash": "5d60b378addf7036629b5573a017576e91eb3cae3b3acfcf41a7580c9a45165f",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 27.8,
   "triangles": 6574,
   "rotatable": true,
+  "lightLayers": "sun,sky,lamp",
+  "shafts": 0,
   "furniture": [],
   "dressingKind": "",
   "dressingAssets": {
@@ -32,6 +34,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 26.7,
-  "totalSeconds": 47.6
+  "bakeSeconds": 54.5,
+  "totalSeconds": 94.2
 }

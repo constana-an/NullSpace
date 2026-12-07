@@ -1,0 +1,68 @@
+{
+ "source": "Tools/Blender/ch6/mech/build_mech.py",
+ "materialRecipes": {
+  "M_SnowInnMech_Crate": {
+   "baseColorSRGB": "#FFFFFF",
+   "smoothness": 0.22,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_SnowInnMech_Crate.png"
+  },
+  "M_SnowInnMech_Gate": {
+   "baseColorSRGB": "#FFFFFF",
+   "smoothness": 0.22,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_SnowInnMech_Gate.png"
+  },
+  "M_SnowInnMech_PowerPlaque": {
+   "baseColorSRGB": "#FFFFFF",
+   "smoothness": 0.22,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_SnowInnMech_PowerPlaque.png"
+  },
+  "M_SnowInnMech_RailFrost": {
+   "baseColorSRGB": "#DDE6F2",
+   "smoothness": 0.6,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": null
+  },
+  "M_SnowInnMech_RailIron": {
+   "baseColorSRGB": "#2A292F",
+   "smoothness": 0.45,
+   "metallic": 0.3,
+   "emissionMultiplier": 0,
+   "baseMap": null
+  },
+  "M_SnowInnMech_RailWood": {
+   "baseColorSRGB": "#FFFFFF",
+   "smoothness": 0.25,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_SnowInnMech_RailWood.png"
+  },
+  "M_SnowInnMech_ShojiCue": {
+   "baseColorSRGB": "#3A2A24",
+   "smoothness": 0.3,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": null
+  },
+  "M_SnowInnMech_Shoji_300": {
+   "baseColorSRGB": "#FFFFFF",
+   "smoothness": 0.22,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_SnowInnMech_Shoji_300.png"
+  },
+  "M_SnowInnMech_Shoji_700": {
+   "baseColorSRGB": "#FFFFFF",
+   "smoothness": 0.22,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_SnowInnMech_Shoji_700.png"
+  }
+ }
+}

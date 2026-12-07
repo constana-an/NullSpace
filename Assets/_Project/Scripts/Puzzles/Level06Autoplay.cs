@@ -135,6 +135,11 @@ namespace NullSpace.Puzzles
                     Step($"   feet {m_Motor.FeetPosition} grounded {m_Motor.IsGrounded} v {m_Motor.Velocity} room {PlayerRoomId}");
                 }
                 bool inYard = m_Traversal.TraversalCount > beforeTop;
+                if (inYard && shedAngle < 0f && !m_Traversal.IsTransitioning && m_Graph.PlayerRoom == null)
+                {
+                    // The frame of the crossing can leave the player between rooms (no PlayerRoom yet): look next frame.
+                    m_Motor.MoveInput = Vector2.zero; yield return null; continue;
+                }
                 if (inYard && shedAngle < 0f && !m_Traversal.IsTransitioning)
                 {
                     // Playtest v2 #1: out of the gate the shed is in the picture (1-02's #18 frame), no turning round.

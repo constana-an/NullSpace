@@ -317,6 +317,9 @@ DRESSING_BLOCKS = [
     ('Room_COURT', 'Dressing_E1_CourtNortheast', (5.8, 0.54, 5.75), (0.75, 1.08, 0.7)),
     ('Room_COURT', 'Dressing_E1_CourtSoutheast', (7.9, 0.54, -8.8), (0.75, 1.08, 0.7)),
     ('Room_YARD', 'Dressing_E1_YardSoutheast', (8.1, 0.54, -7.8), (0.75, 1.08, 0.7)),
+    # C6-E3 (dot, briefs/c6_e3_collision.json): SIDE lantern gallery stand, BYARD firewood rack.
+    ('Room_SIDE', 'Dressing_E3_SideLanternGalleryStand', (-2.16, 1.29, 5.52), (4.92, 2.38, 0.31)),
+    ('Room_BYARD', 'Dressing_E3_ByardFirewoodRack', (-0.53, 1.24, 5.3), (4.63, 2.28, 0.81)),
 ]
 
 
