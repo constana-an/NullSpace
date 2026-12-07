@@ -6,7 +6,7 @@
         "windowShoji": false,
         "openSky": true,
         "ownedSurfaces": "artPartsBasinWallsGallery",
-        "pondNightE4": {"digest": "4fb153c230218deb9a66b2dbf5eb66ad1abf6f5cac8f225ddb0b8a3b316fd976", "paperEmission": 1.72, "lanterns": [["North", -3.53, 2.64, 145], ["North", -0.76, 2.62, 128], ["East", -5.01, 2.68, 145], ["East", -0.25, 2.65, 120], ["South", -0.18, 2.68, 118], ["West", 3.28, 2.72, 126]]},
+        "pondNightE4": {"digest": "3d9fa27a39ea45e53f30ecfe9b2f05edce233a8d7e81a31e689239adeaf0f054", "paperEmission": 2.05, "receiverInputs": {"Walls": "6f6d63f6c58beb1327a211a4c8d28df9891505665272162518fee2da90106df7", "Basin": "a0986489f24e27c40b85d96c902673b79a2ee91ca703e77aaad3b16173da69fc", "Gallery": "a63b34bc9a5118872c7cd98b67ad5caa9d828bf40bd20d3174698037b80eba31"}, "lanterns": [["North", -3.53, 2.64, 155], ["North", -0.76, 2.62, 143], ["East", -5.01, 2.68, 150], ["East", -0.25, 2.65, 126], ["South", -0.18, 2.68, 68], ["West", 3.28, 2.72, 109]], "eaves": [["North", -3.18, 4.59, 75], ["East", -3.52, 4.77, 78], ["West", -2.42, 4.69, 50]], "canopyWash": [["North", -5.3, 4.93, 57], ["North", -1.7, 4.93, 57], ["North", 2.0, 4.93, 57], ["North", 5.8, 4.93, 57], ["East", -4.3, 4.88, 47], ["East", -0.2, 4.88, 47], ["East", 4.0, 4.88, 47], ["South", -4.0, 4.92, 24], ["South", 0.5, 4.92, 24], ["South", 4.9, 4.92, 24], ["West", -4.7, 4.92, 37], ["West", -0.6, 4.92, 37], ["West", 4.3, 4.92, 37]]},
         "compilerOptionsDigest": "81759115994ad0f606175013014f1954907f7557c845c69f25858525132c7145",
         "props": [
           {
