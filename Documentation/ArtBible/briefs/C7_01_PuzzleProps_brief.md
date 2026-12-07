@@ -55,7 +55,7 @@
 |---|---|
 | `SM_C7_StageManagerDesk` 舞台监督台 | 3–5 根拉杆 `_Lever_<n>`、一排提示灯 `_Cue_<n>`（材质槽可以单独亮）、对讲话筒 |
 | `SM_C7_PinRail` 拉绳栏 | 一排木栓，每根带绳 `_Line_<n>`（可上下 0.5 m） |
-| `SM_C7_FlyBar` 吊杆 + 配重 | 杆长做成可拼接；配重块 `_Weight` 沿导轨走 |
+| ~~`SM_C7_FlyBar` 吊杆 + 配重~~ | 已由 dot 的 `Tools/Blender/ch7/OperaPuzzleKit`（`C7_02_MoonDrop` + `C7_03_FlyControl`）覆盖，本批不再做 |
 | `SM_C7_FollowSpot` 追光灯 | 灯头 `_Head`（绕两轴转）、色片插口、三脚架 |
 | `SM_C7_SceneryWagon` 景片车 | 外形按现有箱子的推动规格（方形底、无倾斜）；景片面可以换贴图 |
 
