@@ -85,3 +85,22 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | 陶火钵 | [发布页](https://3d.freegameui.net/en/models/room-hibachi-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-room-hibachi-kit/SOURCE.md)；`83e57b700667f3530bcf5769f89e5f125334a16210944ecdcdd86c3acd4fe2e4` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 二层回廊；陶钵改灰靛，铁架原创，无火、煤与原材质 |
 | 砚台 | [发布页](https://3dassets.dev/assets/imperial-china-palace-and-garden-inkstone-and-water-dr-df828331)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-inkstone/SOURCE.md)；`23dabb2cb52bfc8e14ee0920c9fb5b7e62ac733e158d3e5856507e28408b90b9` | CC0 1.0；3D Assets（页面注明 AI 辅助） | 大堂帐场；原方石，盖、笔与笔托原创，新色板 |
 | 冬萝卜 | [发布页](https://3d.freegameui.net/en/models/food-vegetable-kit)；[原件档案](../../Tools/Blender/third_party/snowinn-ref-food-vegetable-kit/SOURCE.md)；`fa27410f0b6669b6ba0fdccb37df2dff8d80b85f91422ca1495807d5dac38771` | CC0 1.0；Yu-Rin-Chi Game Studio（Free Game 3D Assets） | 检修通道；仅取萝卜根叶，回缩重色，板原创 |
+
+
+## C7 歌剧院参考视频取材（2026-12-06 登记）
+
+参考视频 `Tools/Blender/ch7/References/OperaHouse_Rednote_Reference.mp4`（小红书；SHA-256 `2cf1e7dbaf14be86249a3113895834fe011116e749773843fb1777b8200cb7a4`），作者 **Sandra**。**2026-12-05 书面授权**：允许商用、允许修改。授权原件在用户的另一个邮箱里，不入仓库。抽帧时间和每帧的 SHA-256 记在 `Tools/Blender/ch7/OperaReference/Reference_Evidence.json`。
+
+下面 7 张贴图从视频画面截取，部分有补绘（见表），其余贴图由脚本程序生成，不算第三方素材。全部由 `build_reference_opera.py` 以 attachments 方式打包进 Blender，用在第 7 章 `Level_C7_OperaReference`。
+
+| 贴图 | 内容 | SHA-256（`Assets/_Project/Art/Chapter7/OperaReference/Textures/`） | 修改 |
+|---|---|---|---|
+| T_Opera_Backdrop | 舞台月景布景 | `34bbeae25f4329d0117ac144b085c359313862b3c3faf8911e276bd963b2a604` | 截取 |
+| T_Opera_Fresco | 前厅顶画 | `d1f97b767ea5c874cadba8ea4c3a3adf71a98af05ac9e4b5321e2164a614116b` | 截取 |
+| T_Opera_DomeFresco | 观众厅穹顶彩绘 | `1b54a54a7fa5f25ee90448e7c205d872a1abda3ba50166950237fd51e56c5c82` | 按曲面校正；吊灯遮挡处和画面外的外圈按相邻纹样补绘 |
+| T_Opera_Painting | 绿休息室挂画（大提琴松鼠） | `fd2e3f8e243ebb741096ff6a212a4dc902abc74ee556645a2fb33454fd40d6b0` | 截取 |
+| T_Opera_GreenWall | 绿休息室墙纸 | `f135f0fae5490b4c8f97ace0fc9df71ca6df20c7e9935aa20af7f33048ab5f07` | 做成可平铺 |
+| T_Opera_Damask | 包厢红色墙布（0:52.2） | `72d2e6a7e41a554f5928d97b8c97b76e0fb36656f798c35f367f2b54fc0fa1f6` | 做成可平铺 |
+| T_Opera_ScenicGlass | 舞台灯柜玻璃亮斑（2:04.9） | `b02ece3d37efb8cf2796eb5ebdf5c93f70ffe0f9adb383181806ee62a79746c3` | 被栏杆遮住的下部用邻近色补齐 |
+
+可进公开仓库：贴图可以（授权含商用）。原视频按 `.gitattributes` 走 LFS，要不要入库待用户决定。
