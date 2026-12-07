@@ -1,0 +1,95 @@
+{
+  "materialRecipes": {
+    "M_EarlyR1_ArtNavy": {
+      "baseColorSRGB": "#20243A",
+      "smoothness": 0.21,
+      "metallic": 0
+    },
+    "M_EarlyR1_ArtIvory": {
+      "baseColorSRGB": "#F5F0E7",
+      "smoothness": 0.18,
+      "metallic": 0
+    },
+    "M_EarlyR1_ArtSalmon": {
+      "baseColorSRGB": "#F0B5A4",
+      "smoothness": 0.18,
+      "metallic": 0
+    },
+    "M_EarlyR1_ArtMid": {
+      "baseColorSRGB": "#20243A",
+      "smoothness": 0.18,
+      "metallic": 0
+    },
+    "M_EarlyR1_ArtPeach": {
+      "baseColorSRGB": "#E9A08E",
+      "smoothness": 0.18,
+      "metallic": 0
+    },
+    "M_EarlyR1_ComicInk": {
+      "baseColorSRGB": "#1D1B20",
+      "smoothness": 0.04,
+      "metallic": 0
+    },
+    "M_EarlyR1_ComicOchre": {
+      "baseColorSRGB": "#E3A94B",
+      "smoothness": 0.04,
+      "metallic": 0
+    },
+    "M_EarlyR1_ComicNavy": {
+      "baseColorSRGB": "#27406F",
+      "smoothness": 0.05,
+      "metallic": 0
+    },
+    "M_EarlyR1_ComicLeafShade": {
+      "baseColorSRGB": "#588B49",
+      "smoothness": 0.04,
+      "metallic": 0
+    },
+    "M_EarlyR1_ComicLeaf": {
+      "baseColorSRGB": "#6FAE4E",
+      "smoothness": 0.04,
+      "metallic": 0
+    },
+    "M_EarlyR1_ComicCream": {
+      "baseColorSRGB": "#F3E6C4",
+      "smoothness": 0.05,
+      "metallic": 0
+    },
+    "M_EarlyR1_SchoolRubber": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR1_SchoolRubber_Color.png"
+    },
+    "M_EarlyR1_SchoolAlu": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.57,
+      "metallic": 1,
+      "baseMap": "Textures/T_EarlyR1_SchoolAlu_Color.png"
+    },
+    "M_EarlyR1_SchoolSteel": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.56,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR1_SchoolSteel_Color.png"
+    },
+    "M_EarlyR1_SchoolEnamel": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.65,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR1_SchoolEnamel_Color.png"
+    },
+    "M_EarlyR1_StoneDark": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.53,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR1_StoneDark_Color.png"
+    },
+    "M_EarlyR1_StoneLight": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.36,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR1_StoneLight_Color.png"
+    }
+  }
+}

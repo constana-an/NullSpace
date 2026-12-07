@@ -1,0 +1,296 @@
+{
+  "pass": true,
+  "assets": [
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails/Early_C1_ServiceVent.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early_C1_ServiceVent.fbx",
+          "pass": true,
+          "triangles": 880,
+          "size_m": [
+            0.449,
+            0.033,
+            0.224
+          ],
+          "lowest_z": -0.112,
+          "materials": [
+            "M_EarlyR1_ArtIvory",
+            "M_EarlyR1_ArtNavy",
+            "M_EarlyR1_ArtSalmon"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: asset lowest point z=-0.112 (not resting on ground plane z=0)"
+          ]
+        }
+      ],
+      "asset": "Early_C1_ServiceVent",
+      "max_tris": 900,
+      "external_maps": []
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails/Early_C2_ConveyorCableRack.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early_C2_ConveyorCableRack.fbx",
+          "pass": true,
+          "triangles": 1582,
+          "size_m": [
+            0.394,
+            0.118,
+            0.31
+          ],
+          "lowest_z": -0.155,
+          "materials": [
+            "M_EarlyR1_ArtIvory",
+            "M_EarlyR1_ArtMid",
+            "M_EarlyR1_ArtNavy",
+            "M_EarlyR1_ArtPeach",
+            "M_EarlyR1_ArtSalmon"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: asset lowest point z=-0.155 (not resting on ground plane z=0)"
+          ]
+        }
+      ],
+      "asset": "Early_C2_ConveyorCableRack",
+      "max_tris": 2100,
+      "external_maps": []
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails/Early_C3_ComicPricklyPear.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early_C3_ComicPricklyPear.fbx",
+          "pass": true,
+          "triangles": 2464,
+          "size_m": [
+            0.324,
+            0.31,
+            0.476
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_EarlyR1_ComicCream",
+            "M_EarlyR1_ComicInk",
+            "M_EarlyR1_ComicLeaf",
+            "M_EarlyR1_ComicLeafShade",
+            "M_EarlyR1_ComicNavy",
+            "M_EarlyR1_ComicOchre"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+          ]
+        }
+      ],
+      "asset": "Early_C3_ComicPricklyPear",
+      "max_tris": 2600,
+      "external_maps": []
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails/Early_C4_TeacherFlask.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early_C4_TeacherFlask.fbx",
+          "pass": true,
+          "triangles": 1600,
+          "size_m": [
+            0.306,
+            0.159,
+            0.33
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_EarlyR1_SchoolAlu",
+            "M_EarlyR1_SchoolEnamel",
+            "M_EarlyR1_SchoolRubber",
+            "M_EarlyR1_SchoolSteel"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: SM_Early_C4_TeacherFlask: ~84.35% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+          ]
+        }
+      ],
+      "asset": "Early_C4_TeacherFlask",
+      "max_tris": 2200,
+      "uv2": {
+        "area": 0.596,
+        "density_area_weighted_p95_p5": 1.23,
+        "pack_margin_px_at_1024": 5,
+        "overlapping_triangle_pairs": 0,
+        "overlap_area": 0.0
+      },
+      "external_maps": [
+        {
+          "file": "T_EarlyR1_SchoolAlu_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_EarlyR1_SchoolAlu_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_EarlyR1_SchoolEnamel_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_EarlyR1_SchoolEnamel_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_EarlyR1_SchoolRubber_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_EarlyR1_SchoolRubber_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_EarlyR1_SchoolSteel_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_EarlyR1_SchoolSteel_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails/Early_C5_FlutedStoneSample.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early_C5_FlutedStoneSample.fbx",
+          "pass": true,
+          "triangles": 264,
+          "size_m": [
+            0.379,
+            0.279,
+            0.217
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_EarlyR1_StoneDark",
+            "M_EarlyR1_StoneLight"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: SM_Early_C5_FlutedStoneSample: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+          ]
+        }
+      ],
+      "asset": "Early_C5_FlutedStoneSample",
+      "max_tris": 2000,
+      "uv2": {
+        "area": 0.6948,
+        "density_area_weighted_p95_p5": 1.189,
+        "pack_margin_px_at_1024": 5,
+        "overlapping_triangle_pairs": 0,
+        "overlap_area": 0.0
+      },
+      "external_maps": [
+        {
+          "file": "T_EarlyR1_StoneDark_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_EarlyR1_StoneDark_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_EarlyR1_StoneLight_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_EarlyR1_StoneLight_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        }
+      ]
+    }
+  ]
+}

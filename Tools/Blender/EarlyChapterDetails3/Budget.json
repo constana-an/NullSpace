@@ -1,0 +1,59 @@
+{
+  "C1_ParapetScupper": {
+    "tris": 276,
+    "m": [
+      0.327,
+      0.1275,
+      0.2195
+    ],
+    "materials": [
+      "M_Early3R1_ArtIvory",
+      "M_Early3R1_ArtNavy",
+      "M_Early3R1_ArtSalmon",
+      "M_Early3R1_ArtMid"
+    ]
+  },
+  "C3_CeramicBird": {
+    "tris": 900,
+    "m": [
+      0.16,
+      0.2575,
+      0.194
+    ],
+    "materials": [
+      "M_Early3R1_ComicCream",
+      "M_Early3R1_ComicTeal",
+      "M_Early3R1_ComicNavy",
+      "M_Early3R1_ComicOchre",
+      "M_Early3R1_ComicInk"
+    ]
+  },
+  "C4_BroomAndPan": {
+    "tris": 680,
+    "m": [
+      0.674,
+      0.4122,
+      1.2104
+    ],
+    "materials": [
+      "M_Early3R1_SchoolFibre",
+      "M_Early3R1_SchoolBinding",
+      "M_Early3R1_SchoolDesk",
+      "M_Early3R1_SchoolSteel",
+      "M_Early3R1_SchoolAlu",
+      "M_Early3R1_SchoolRubber"
+    ]
+  },
+  "C5_LimestoneAmphora": {
+    "tris": 2616,
+    "m": [
+      0.524,
+      0.472,
+      0.6685
+    ],
+    "materials": [
+      "M_Early3R1_StoneMid",
+      "M_Early3R1_StoneLight"
+    ]
+  }
+}

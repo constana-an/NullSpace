@@ -1,0 +1,293 @@
+{
+  "pass": true,
+  "assets": [
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails3/Early3_C1_ParapetScupper.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early3_C1_ParapetScupper.fbx",
+          "pass": true,
+          "triangles": 276,
+          "size_m": [
+            0.327,
+            0.128,
+            0.22
+          ],
+          "lowest_z": -0.1098,
+          "materials": [
+            "M_Early3R1_ArtIvory",
+            "M_Early3R1_ArtMid",
+            "M_Early3R1_ArtNavy",
+            "M_Early3R1_ArtSalmon"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: asset lowest point z=-0.1098 (not resting on ground plane z=0)"
+          ]
+        }
+      ],
+      "asset": "Early3_C1_ParapetScupper",
+      "max_tris": 650,
+      "external_maps": []
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails3/Early3_C3_CeramicBird.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early3_C3_CeramicBird.fbx",
+          "pass": true,
+          "triangles": 900,
+          "size_m": [
+            0.16,
+            0.257,
+            0.194
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_Early3R1_ComicCream",
+            "M_Early3R1_ComicInk",
+            "M_Early3R1_ComicNavy",
+            "M_Early3R1_ComicOchre",
+            "M_Early3R1_ComicTeal"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+          ]
+        }
+      ],
+      "asset": "Early3_C3_CeramicBird",
+      "max_tris": 1200,
+      "external_maps": []
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails3/Early3_C4_BroomAndPan.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early3_C4_BroomAndPan.fbx",
+          "pass": true,
+          "triangles": 680,
+          "size_m": [
+            0.674,
+            0.412,
+            1.21
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_Early3R1_SchoolAlu",
+            "M_Early3R1_SchoolBinding",
+            "M_Early3R1_SchoolDesk",
+            "M_Early3R1_SchoolFibre",
+            "M_Early3R1_SchoolRubber",
+            "M_Early3R1_SchoolSteel"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: SM_Early3_C4_BroomAndPan: ~78.63% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+          ]
+        }
+      ],
+      "asset": "Early3_C4_BroomAndPan",
+      "max_tris": 2600,
+      "uv2": {
+        "area": 0.3674,
+        "density_area_weighted_p95_p5": 1.196,
+        "pack_margin_px_at_1024": 5,
+        "overlapping_triangle_pairs": 0,
+        "overlap_area": 0.0
+      },
+      "external_maps": [
+        {
+          "file": "T_Early3R1_SchoolAlu_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_SchoolAlu_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early3R1_SchoolBinding_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_SchoolBinding_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early3R1_SchoolDesk_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_SchoolDesk_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early3R1_SchoolFibre_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_SchoolFibre_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early3R1_SchoolRubber_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_SchoolRubber_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early3R1_SchoolSteel_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_SchoolSteel_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails3/Early3_C5_LimestoneAmphora.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early3_C5_LimestoneAmphora.fbx",
+          "pass": true,
+          "triangles": 2616,
+          "size_m": [
+            0.524,
+            0.472,
+            0.669
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_Early3R1_StoneLight",
+            "M_Early3R1_StoneMid"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: SM_Early3_C5_LimestoneAmphora: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+          ]
+        }
+      ],
+      "asset": "Early3_C5_LimestoneAmphora",
+      "max_tris": 3500,
+      "uv2": {
+        "area": 0.5638,
+        "density_area_weighted_p95_p5": 1.234,
+        "pack_margin_px_at_1024": 5,
+        "overlapping_triangle_pairs": 0,
+        "overlap_area": 0.0
+      },
+      "external_maps": [
+        {
+          "file": "T_Early3R1_StoneLight_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_StoneLight_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early3R1_StoneMid_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early3R1_StoneMid_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        }
+      ]
+    }
+  ]
+}

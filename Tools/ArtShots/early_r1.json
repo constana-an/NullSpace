@@ -1,0 +1,384 @@
+{
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "Early_C1_ServiceVent_near",
+      "level": "Level_01_Entry",
+      "room": "Room_A",
+      "local": true,
+      "eye": {
+        "x": -0.449,
+        "y": 1.6,
+        "z": -5.0
+      },
+      "yaw": -90.0,
+      "pitch": -30.417,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early_C1_ServiceVent_far",
+      "level": "Level_01_Entry",
+      "room": "Room_A",
+      "local": true,
+      "eye": {
+        "x": 0.892,
+        "y": 1.6,
+        "z": -0.616
+      },
+      "yaw": -146.628,
+      "pitch": -13.082,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early_C2_ConveyorCableRack_near",
+      "level": "Level_C1M_C1_Conveyor",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": -4.449,
+        "y": 1.6,
+        "z": -3.85
+      },
+      "yaw": -90.0,
+      "pitch": -20.516,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early_C2_ConveyorCableRack_far",
+      "level": "Level_C1M_C1_Conveyor",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": -0.749,
+        "y": 1.6,
+        "z": -3.85
+      },
+      "yaw": -90.0,
+      "pitch": -6.304,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early2_C1_BenchBooklets_near",
+      "level": "Level_C1M_07_WayBack",
+      "room": "Room_C",
+      "local": true,
+      "eye": {
+        "x": -1.855,
+        "y": 1.6,
+        "z": -5.68
+      },
+      "yaw": -121.945,
+      "pitch": -34.618,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early2_C1_BenchBooklets_far",
+      "level": "Level_C1M_07_WayBack",
+      "room": "Room_C",
+      "local": true,
+      "eye": {
+        "x": 1.285,
+        "y": 1.6,
+        "z": -3.722
+      },
+      "yaw": -121.945,
+      "pitch": -11.52,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early3_C1_ParapetScupper_near",
+      "level": "Level_06_Outside",
+      "room": "Room_FY",
+      "local": true,
+      "eye": {
+        "x": -5.3,
+        "y": 1.6,
+        "z": 8.138
+      },
+      "yaw": 0.0,
+      "pitch": -43.715,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early3_C1_ParapetScupper_far",
+      "level": "Level_06_Outside",
+      "room": "Room_FY",
+      "local": true,
+      "eye": {
+        "x": -5.3,
+        "y": 1.6,
+        "z": 4.438
+      },
+      "yaw": 0.0,
+      "pitch": -15.764,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/H1_LandmarkBase.jpg"
+    },
+    {
+      "name": "Early_C3_ComicPricklyPear_near",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 1.915,
+        "y": 1.6,
+        "z": 0.596
+      },
+      "yaw": 85.426,
+      "pitch": -31.772,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg"
+    },
+    {
+      "name": "Early_C3_ComicPricklyPear_far",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": -1.773,
+        "y": 1.6,
+        "z": 0.301
+      },
+      "yaw": 85.426,
+      "pitch": -10.362,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg"
+    },
+    {
+      "name": "Early2_C3_ComicFruitDish_near",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_P",
+      "local": true,
+      "eye": {
+        "x": 1.637,
+        "y": 1.6,
+        "z": -2.176
+      },
+      "yaw": 167.593,
+      "pitch": -35.851,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg"
+    },
+    {
+      "name": "Early2_C3_ComicFruitDish_far",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_P",
+      "local": true,
+      "eye": {
+        "x": 0.842,
+        "y": 1.6,
+        "z": 1.437
+      },
+      "yaw": 167.593,
+      "pitch": -12.043,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg"
+    },
+    {
+      "name": "Early3_C3_CeramicBird_near",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 1.919,
+        "y": 1.6,
+        "z": -0.805
+      },
+      "yaw": 80.91,
+      "pitch": -35.362,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg"
+    },
+    {
+      "name": "Early3_C3_CeramicBird_far",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": -1.734,
+        "y": 1.6,
+        "z": -1.389
+      },
+      "yaw": 80.91,
+      "pitch": -11.834,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg"
+    },
+    {
+      "name": "Early3_C3_CeramicBird_check_3m",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 0.488,
+        "y": 1.6,
+        "z": -1.034
+      },
+      "yaw": 80.91,
+      "pitch": -20.136,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg"
+    },
+    {
+      "name": "Early_C4_TeacherFlask_near",
+      "level": "Level_C4_School",
+      "room": "Room_301",
+      "local": true,
+      "eye": {
+        "x": -1.716,
+        "y": 1.6,
+        "z": 0.081
+      },
+      "yaw": -108.072,
+      "pitch": -12.372,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    },
+    {
+      "name": "Early_C4_TeacherFlask_far",
+      "level": "Level_C4_School",
+      "room": "Room_301",
+      "local": true,
+      "eye": {
+        "x": 1.801,
+        "y": 1.6,
+        "z": 1.229
+      },
+      "yaw": -108.072,
+      "pitch": -3.705,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+    },
+    {
+      "name": "Early2_C4_CanvasSatchel_near",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": -0.488,
+        "y": 1.6,
+        "z": -0.903
+      },
+      "yaw": -152.668,
+      "pitch": -24.916,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    },
+    {
+      "name": "Early2_C4_CanvasSatchel_far",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": 1.211,
+        "y": 1.6,
+        "z": 2.384
+      },
+      "yaw": -152.668,
+      "pitch": -7.809,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+    },
+    {
+      "name": "Early3_C4_BroomAndPan_near",
+      "level": "Level_C4_School",
+      "room": "Room_503",
+      "local": true,
+      "eye": {
+        "x": 2.181,
+        "y": 1.6,
+        "z": -2.181
+      },
+      "yaw": 95.143,
+      "pitch": -33.605,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    },
+    {
+      "name": "Early3_C4_BroomAndPan_far",
+      "level": "Level_C4_School",
+      "room": "Room_503",
+      "local": true,
+      "eye": {
+        "x": -1.504,
+        "y": 1.6,
+        "z": -1.849
+      },
+      "yaw": 95.143,
+      "pitch": -11.1,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+    },
+    {
+      "name": "Early_C5_FlutedStoneSample_near",
+      "level": "Level_C5_Monument",
+      "room": "Room_W1",
+      "local": true,
+      "eye": {
+        "x": -5.382,
+        "y": 1.6,
+        "z": 2.759
+      },
+      "yaw": -23.499,
+      "pitch": -41.473,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    },
+    {
+      "name": "Early_C5_FlutedStoneSample_far",
+      "level": "Level_C5_Monument",
+      "room": "Room_W1",
+      "local": true,
+      "eye": {
+        "x": -3.907,
+        "y": 1.6,
+        "z": -0.635
+      },
+      "yaw": -23.499,
+      "pitch": -14.625,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+    },
+    {
+      "name": "Early2_C5_ArchiveFolio_near",
+      "level": "Level_C5_Monument",
+      "room": "Room_W1",
+      "local": true,
+      "eye": {
+        "x": -5.572,
+        "y": 1.6,
+        "z": 2.593
+      },
+      "yaw": 7.481,
+      "pitch": -24.305,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    },
+    {
+      "name": "Early2_C5_ArchiveFolio_far",
+      "level": "Level_C5_Monument",
+      "room": "Room_W1",
+      "local": true,
+      "eye": {
+        "x": -6.054,
+        "y": 1.6,
+        "z": -1.075
+      },
+      "yaw": 7.481,
+      "pitch": -7.595,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+    },
+    {
+      "name": "Early3_C5_LimestoneAmphora_near",
+      "level": "Level_C5_Monument",
+      "room": "Room_W1",
+      "local": true,
+      "eye": {
+        "x": -5.808,
+        "y": 1.6,
+        "z": 2.766
+      },
+      "yaw": -29.887,
+      "pitch": -38.206,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+    },
+    {
+      "name": "Early3_C5_LimestoneAmphora_far",
+      "level": "Level_C5_Monument",
+      "room": "Room_W1",
+      "local": true,
+      "eye": {
+        "x": -3.964,
+        "y": 1.6,
+        "z": -0.442
+      },
+      "yaw": -29.887,
+      "pitch": -13.082,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+    }
+  ]
+}

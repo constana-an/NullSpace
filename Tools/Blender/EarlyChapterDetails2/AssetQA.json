@@ -1,0 +1,327 @@
+{
+  "pass": true,
+  "assets": [
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails2/Early2_C1_BenchBooklets.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early2_C1_BenchBooklets.fbx",
+          "pass": true,
+          "triangles": 176,
+          "size_m": [
+            0.301,
+            0.258,
+            0.064
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_Early2R1_ArtIvory",
+            "M_Early2R1_ArtNavy",
+            "M_Early2R1_ArtPeach",
+            "M_Early2R1_ArtSalmon"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+          ]
+        }
+      ],
+      "asset": "Early2_C1_BenchBooklets",
+      "max_tris": 750,
+      "external_maps": []
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails2/Early2_C3_ComicFruitDish.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early2_C3_ComicFruitDish.fbx",
+          "pass": true,
+          "triangles": 2090,
+          "size_m": [
+            0.326,
+            0.326,
+            0.2
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_Early2R1_ComicCream",
+            "M_Early2R1_ComicInk",
+            "M_Early2R1_ComicLeaf",
+            "M_Early2R1_ComicLeafShade",
+            "M_Early2R1_ComicNavy",
+            "M_Early2R1_ComicOchre"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+          ]
+        }
+      ],
+      "asset": "Early2_C3_ComicFruitDish",
+      "max_tris": 2200,
+      "external_maps": []
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails2/Early2_C4_CanvasSatchel.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early2_C4_CanvasSatchel.fbx",
+          "pass": true,
+          "triangles": 860,
+          "size_m": [
+            0.409,
+            0.221,
+            0.282
+          ],
+          "lowest_z": 0.0,
+          "materials": [
+            "M_Early2R1_SchoolAlu",
+            "M_Early2R1_SchoolDesk",
+            "M_Early2R1_SchoolRubber",
+            "M_Early2R1_SchoolSage"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: SM_Early2_C4_CanvasSatchel: ~92.46% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+          ]
+        }
+      ],
+      "asset": "Early2_C4_CanvasSatchel",
+      "max_tris": 2400,
+      "uv2": {
+        "area": 0.5062,
+        "density_area_weighted_p95_p5": 1.219,
+        "pack_margin_px_at_1024": 5,
+        "overlapping_triangle_pairs": 0,
+        "overlap_area": 0.0
+      },
+      "external_maps": [
+        {
+          "file": "T_Early2R1_SchoolAlu_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_SchoolAlu_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_SchoolDesk_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_SchoolDesk_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_SchoolRubber_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_SchoolRubber_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_SchoolSage_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_SchoolSage_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "results": [
+        {
+          "file": "Tools/Blender/EarlyChapterDetails2/Early2_C5_ArchiveFolio.blend",
+          "pass": true,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR1/SM_Early2_C5_ArchiveFolio.fbx",
+          "pass": true,
+          "triangles": 572,
+          "size_m": [
+            0.514,
+            0.405,
+            0.882
+          ],
+          "lowest_z": -0.0,
+          "materials": [
+            "M_Early2R1_ArchiveCover",
+            "M_Early2R1_ArchiveDrawing",
+            "M_Early2R1_ArchivePaper",
+            "M_Early2R1_StoneDark",
+            "M_Early2R1_StoneLight",
+            "M_Early2R1_StoneMid"
+          ],
+          "errors": [],
+          "warnings": [
+            "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+            "qa_check: SM_Early2_C5_ArchiveFolio: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+          ]
+        }
+      ],
+      "asset": "Early2_C5_ArchiveFolio",
+      "max_tris": 2000,
+      "uv2": {
+        "area": 0.6258,
+        "density_area_weighted_p95_p5": 1.116,
+        "pack_margin_px_at_1024": 5,
+        "overlapping_triangle_pairs": 0,
+        "overlap_area": 0.0
+      },
+      "external_maps": [
+        {
+          "file": "T_Early2R1_ArchiveCover_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_ArchiveCover_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_ArchiveDrawing_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_ArchiveDrawing_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_ArchivePaper_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_ArchivePaper_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_StoneDark_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_StoneDark_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_StoneLight_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_StoneLight_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        },
+        {
+          "file": "T_Early2R1_StoneMid_Color.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "sRGB"
+        },
+        {
+          "file": "T_Early2R1_StoneMid_Roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "color_space": "Non-Color"
+        }
+      ]
+    }
+  ]
+}

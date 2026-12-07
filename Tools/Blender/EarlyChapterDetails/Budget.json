@@ -1,0 +1,72 @@
+{
+  "C1_ServiceVent": {
+    "tris": 880,
+    "m": [
+      0.449,
+      0.0325,
+      0.224
+    ],
+    "materials": [
+      "M_EarlyR1_ArtNavy",
+      "M_EarlyR1_ArtIvory",
+      "M_EarlyR1_ArtSalmon"
+    ]
+  },
+  "C2_ConveyorCableRack": {
+    "tris": 1582,
+    "m": [
+      0.394,
+      0.1183,
+      0.31
+    ],
+    "materials": [
+      "M_EarlyR1_ArtIvory",
+      "M_EarlyR1_ArtMid",
+      "M_EarlyR1_ArtSalmon",
+      "M_EarlyR1_ArtNavy",
+      "M_EarlyR1_ArtPeach"
+    ]
+  },
+  "C3_ComicPricklyPear": {
+    "tris": 2464,
+    "m": [
+      0.3245,
+      0.3097,
+      0.4763
+    ],
+    "materials": [
+      "M_EarlyR1_ComicInk",
+      "M_EarlyR1_ComicOchre",
+      "M_EarlyR1_ComicNavy",
+      "M_EarlyR1_ComicLeafShade",
+      "M_EarlyR1_ComicLeaf",
+      "M_EarlyR1_ComicCream"
+    ]
+  },
+  "C4_TeacherFlask": {
+    "tris": 1600,
+    "m": [
+      0.3059,
+      0.1593,
+      0.33
+    ],
+    "materials": [
+      "M_EarlyR1_SchoolRubber",
+      "M_EarlyR1_SchoolAlu",
+      "M_EarlyR1_SchoolSteel",
+      "M_EarlyR1_SchoolEnamel"
+    ]
+  },
+  "C5_FlutedStoneSample": {
+    "tris": 264,
+    "m": [
+      0.379,
+      0.279,
+      0.217
+    ],
+    "materials": [
+      "M_EarlyR1_StoneDark",
+      "M_EarlyR1_StoneLight"
+    ]
+  }
+}
