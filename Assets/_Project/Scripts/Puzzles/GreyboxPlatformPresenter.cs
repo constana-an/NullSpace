@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NullSpace.Audio;
 using NullSpace.Core;
 using UnityEngine;
 
@@ -46,8 +47,18 @@ namespace NullSpace.Puzzles
             hum.spatialBlend = 1f;
             hum.minDistance = 2f;
             hum.maxDistance = 18f;
-            hum.volume = 0.22f;
+            hum.priority = ChamberEngine.DecorLoopPriority;
+            AudioBus.Register(hum, AudioBusId.Sfx, 0.22f);
             m_Looks[platform.Id] = new Look { Platform = platform, Renderers = renderers, Colors = colors, Hum = hum };
+        }
+
+        void OnDestroy()
+        {
+            foreach (Look look in m_Looks.Values)
+            {
+                if (look.Hum != null) AudioBus.Unregister(look.Hum);
+            }
+            m_Looks.Clear();
         }
 
         public void SetMoving(string platformId, bool moving)

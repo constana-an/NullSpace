@@ -30,6 +30,7 @@ namespace NullSpace.Audio
         const int LoopCrossfade = SampleRate / 2; // 0.5 s synthesised past the loop end, crossfaded into the head
         const float EndingDuckSeconds = 2f;
         const float MenuSceneGainScale = 0.7f; // "main menu has a light ambient layer, quieter"
+        const float PausedGainScale = 0.4f;
         /// <summary>The drone under a ch1–3 chamber score: kept as atmosphere, quieter than the drone-only mix.</summary>
         public const float ChamberDroneScale = 0.45f;
 
@@ -96,6 +97,7 @@ namespace NullSpace.Audio
         bool m_IsSchool;
         bool m_IsSnowInn;
         bool m_MenuBackdropCh5;
+        bool m_IsMainMenu;
         bool m_ReverbBuilt;
         float m_EndingDuckT = -1f;          // seconds since the ending started; -1 = no ending
         float m_FindCooldown;
@@ -105,6 +107,19 @@ namespace NullSpace.Audio
         float m_ZoneDrone = 1f;
         float m_ZoneWind = 1f;
         float m_ZoneWindCutoff = 22000f;
+        float m_PauseScale = 1f;
+        float m_WindGustGain = 1f;
+        float m_WindGustFrom = 1f;
+        float m_WindGustTo = 1f;
+        float m_WindGustCutoffScale = 1f;
+        float m_WindGustCutoffFrom = 1f;
+        float m_WindGustCutoffTo = 1f;
+        float m_WindGustElapsed;
+        float m_WindGustDuration;
+
+        public float PauseScale => m_PauseScale;
+        public float WindGustGain => m_WindGustGain;
+        public float WindGustDuration => m_WindGustDuration;
 
         void Awake()
         {
@@ -114,6 +129,8 @@ namespace NullSpace.Audio
             m_WindFilter.cutoffFrequency = 22000f;
             LevelTime.LevelChanged += OnTimeChanged;
             m_IsNight = LevelTime.LevelCurrent == TimeOfDay.Night;
+            m_IsMainMenu = SceneManager.GetActiveScene().name == LevelSequence.MainMenuScene;
+            PickNextWindGust();
             ApplyMood(); // the scene this director was created in
             PlayLayers();
         }
@@ -159,7 +176,9 @@ namespace NullSpace.Audio
             m_Graph = null;
             m_ReverbBuilt = false;
             m_MenuBackdropCh5 = false;
+            m_IsMainMenu = scene.name == LevelSequence.MainMenuScene;
             m_EndingDuckT = -1f;
+            m_PauseScale = 1f;
             m_IsNight = LevelTime.LevelCurrent == TimeOfDay.Night;
             ApplyMood();
             Resume();
@@ -338,13 +357,21 @@ namespace NullSpace.Audio
 
             // --- per-frame levels ---------------------------------------------------------------------------------
             m_Gain = AdvanceFade(m_Gain, dt, m_Mood.FadeInSeconds);
-            float sceneScale = SceneManager.GetActiveScene().name == LevelSequence.MainMenuScene
+            bool paused = GamePause.IsPaused || Time.timeScale <= 0f;
+            m_PauseScale = Mathf.MoveTowards(m_PauseScale, paused ? PausedGainScale : 1f, dt * 8f);
+            float sceneScale = m_IsMainMenu
                 ? MenuSceneGainScale
                 : 1f;
-            float level = m_Gain * sceneScale;
+            float level = m_Gain * sceneScale * m_PauseScale;
             UpdateMonumentSoundscape(dt);
             UpdateSchoolSoundscape(dt);
             UpdateSnowInnSoundscape(dt);
+            UpdateWindGust(dt);
+            if (m_WindFilter != null)
+            {
+                float baseCutoff = m_ZoneWindCutoff < 20000f ? m_ZoneWindCutoff : m_Mood.WindCutoffHz;
+                m_WindFilter.cutoffFrequency = Mathf.Clamp(baseCutoff * m_WindGustCutoffScale, 180f, 22000f);
+            }
             float targetPitch = m_MenuBackdropCh5
                 ? (m_IsNight ? 0.798f : 0.846f) // match Ch5 Monument D/A pitch on MainMenu backdrop
                 : (m_IsNight ? 0.944f : 1f);
@@ -367,7 +394,28 @@ namespace NullSpace.Audio
                 m_Music.volume = m_Mood.DroneGain * m_ZoneDrone * monumentSubScale * level * m_MusicFade * AudioBus.Effective(AudioBusId.Music);
             }
             if (m_Wind != null)
-                m_Wind.volume = m_Mood.WindGain * m_ZoneWind * level * m_TimeWind * AudioBus.Effective(AudioBusId.Ambient);
+                m_Wind.volume = m_Mood.WindGain * m_ZoneWind * level * m_TimeWind * m_WindGustGain * AudioBus.Effective(AudioBusId.Ambient);
+        }
+
+        void PickNextWindGust()
+        {
+            m_WindGustDuration = UnityEngine.Random.Range(5f, 11f);
+            m_WindGustElapsed = 0f;
+            m_WindGustFrom = m_WindGustGain;
+            m_WindGustTo = UnityEngine.Random.Range(0.72f, 1.22f);
+            m_WindGustCutoffFrom = m_WindGustCutoffScale;
+            m_WindGustCutoffTo = UnityEngine.Random.Range(0.78f, 1.28f);
+        }
+
+        void UpdateWindGust(float dt)
+        {
+            if (m_WindGustDuration <= 0f) PickNextWindGust();
+            m_WindGustElapsed += dt;
+            if (m_WindGustElapsed >= m_WindGustDuration) PickNextWindGust();
+            float t = Mathf.Clamp01(m_WindGustElapsed / Mathf.Max(0.01f, m_WindGustDuration));
+            float smooth = t * t * (3f - 2f * t);
+            m_WindGustGain = Mathf.Lerp(m_WindGustFrom, m_WindGustTo, smooth);
+            m_WindGustCutoffScale = Mathf.Lerp(m_WindGustCutoffFrom, m_WindGustCutoffTo, smooth);
         }
 
         void UpdateMonumentSoundscape(float dt)
@@ -618,8 +666,8 @@ namespace NullSpace.Audio
         static AudioClip SynthesizeWindBed() => SynthesizeWindBedAt(LevelAudioMoods.DefaultWindCutoffHz);
 
         /// <summary>
-        /// Soft air bed: loop-periodic gusts over brown noise, low-passed around <paramref name="cutoffHz"/> with a
-        /// ±43 % loop-periodic wander (the baseline 420 ± 180 Hz), same recipe as the other wind loops.
+        /// Soft stationary air bed around <paramref name="cutoffHz"/> (no fixed periodic gust cycle; runtime modulation
+        /// handles randomized 5–11 s swells).
         /// </summary>
         static AudioClip SynthesizeWindBedAt(float cutoffHz)
         {
@@ -627,17 +675,13 @@ namespace NullSpace.Audio
             var data = new float[count];
             var random = new System.Random(4433);
             float brown = 0f, low = 0f;
+            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * cutoffHz / SampleRate);
             for (int i = 0; i < count; i++)
             {
-                float t = i / (float)SampleRate;
-                float gust = 0.6f + 0.26f * Mathf.Sin(2f * Mathf.PI * 0.25f * t)
-                           + 0.14f * Mathf.Sin(2f * Mathf.PI * 0.5f * t + 1.7f);
-                float cutoff = cutoffHz * (1f + 0.43f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.6f));
-                float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * cutoff / SampleRate);
                 float white = (float)(random.NextDouble() * 2.0 - 1.0);
                 brown += 0.02f * (white - brown);
                 low += alpha * (brown - low);
-                data[i] = gust * low * 6f;
+                data[i] = low * 6f;
             }
             return FinishLoop("AmbientWind", data);
         }

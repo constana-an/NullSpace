@@ -229,6 +229,7 @@ namespace NullSpace.Audio
         readonly List<MovingPlatform> m_SnowPlatforms = new List<MovingPlatform>();
         readonly HashSet<string> m_FullBuckets = new HashSet<string>(StringComparer.Ordinal);
         readonly HashSet<string> m_KnownSnowExits = new HashSet<string>(StringComparer.Ordinal);
+        readonly List<string> m_SnowPruneBuf = new List<string>();
         readonly HashSet<string> m_DiscoveredEggs = new HashSet<string>(StringComparer.Ordinal);
 
         bool m_HookedStatic;
@@ -576,24 +577,25 @@ namespace NullSpace.Audio
         bool UpdateSnowState(float dt)
         {
             if (m_SnowOnsetHoldLeft > 0f) m_SnowOnsetHoldLeft = Mathf.Max(0f, m_SnowOnsetHoldLeft - dt);
-            if (m_Snow == null || m_Snow.FallingExits == null) return false;
+            HashSet<string> falling = m_Snow != null ? m_Snow.FallingExitsSet : null;
+            if (falling == null) return false;
 
-            bool any = m_Snow.FallingExits.Count > 0;
+            bool any = falling.Count > 0;
             bool newOnset = false;
-            foreach (string exit in m_Snow.FallingExits)
+            foreach (string exit in falling)
             {
                 if (m_KnownSnowExits.Add(exit)) newOnset = true;
             }
-            m_KnownSnowExits.RemoveWhere(e => !Contains(m_Snow.FallingExits, e));
+            m_SnowPruneBuf.Clear();
+            foreach (string known in m_KnownSnowExits)
+            {
+                if (!falling.Contains(known)) m_SnowPruneBuf.Add(known);
+            }
+            for (int i = 0; i < m_SnowPruneBuf.Count; i++)
+                m_KnownSnowExits.Remove(m_SnowPruneBuf[i]);
+
             if (newOnset) m_SnowOnsetHoldLeft = SnowOnsetHoldSeconds;
             return any;
-        }
-
-        static bool Contains(IReadOnlyCollection<string> set, string value)
-        {
-            foreach (string item in set)
-                if (string.Equals(item, value, StringComparison.Ordinal)) return true;
-            return false;
         }
 
         bool UpdateWaterState(string act, string roomId, bool playing)

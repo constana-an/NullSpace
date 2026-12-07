@@ -36,6 +36,8 @@ namespace NullSpace.Audio
         MonumentBrass,
         MonumentLatch,
         MonumentCreak,
+        // Shared CC0 VSCO-2-CE chamber instruments across Chapters 1-6 (named Monument* when first introduced in Ch5;
+        // kept unrenamed so serialized SO_SoundBank enum bindings remain compatible).
         MonumentPianoA3,
         MonumentPianoA4,
         MonumentHarpD4,

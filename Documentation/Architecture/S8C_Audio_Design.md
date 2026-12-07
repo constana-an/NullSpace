@@ -87,6 +87,8 @@ public static class SoundBank {
 - 玩家重力方向 / 房间不同时可轻微改变滤波（可选）；**不得产生旋律或节奏**。
 - `EndingDirector` 进入 `Detaching` 时 AmbientDirector 在 2 s 内把 Music / Ambient 压到 0（`AudioBus.SetDuck`）；结尾自己的风声（原 0.35，1.5 s 淡入）保留并注册到 `Ambient` 之外的独立源，不被压低。`ResetDucks` 在关卡 / 场景开始时调用。
 - 公开：`AmbientDirector.IsPlaying`、`MusicLayerActive`（Music 总线上有声）、`StopMusicLayer(float fadeSeconds)`、`Resume()`。06 结尾后进入主菜单时主菜单自己的 AmbientDirector 重新淡入（主菜单有轻环境层，音量低）。
+- **暂停规则**：暂停（`GamePause.IsPaused || Time.timeScale <= 0`）时，底噪与风声均压低至 `×0.4`（平滑过渡），在暂停菜单内保留轻微空气感而不完全切哑；恢复游玩后回到正常音量。
+- **风声调制**：`AmbientWind` 为 8 s 无缝平稳底层，叠加运行时 `5–11 s` 随机周期与随机强度的实时阵风包络与低通微调，长关（如 20 分钟体验）中不出现固定 4 s 节拍。
 - 减少运动 / 淡出分支同样停止音乐层。
 
 ## 5. 播放器与池

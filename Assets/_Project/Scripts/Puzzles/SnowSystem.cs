@@ -67,6 +67,7 @@ namespace NullSpace.Puzzles
 
         public SnowRules Rules { get { EnsureReady(); return m_Rules; } }
         public IReadOnlyCollection<string> FallingExits => m_Falling;
+        public HashSet<string> FallingExitsSet => m_Falling;
         public IEnumerable<string> BucketIds { get { EnsureReady(); return m_Buckets.Keys; } }
         public int DumpCount { get; private set; }
         public float Fill(string bucketId) { EnsureReady(); return m_Rules?.Fill(bucketId) ?? 0f; }
