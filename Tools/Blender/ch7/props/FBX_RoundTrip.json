@@ -1,0 +1,2212 @@
+{
+  "SM_C7_Item_Tag": {
+    "通过": true,
+    "误差米": 6.752088665962219e-09,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.029999999329447746,
+          -0.004699994344264269,
+          -8.455765948545135e-11
+        ],
+        [
+          0.029999999329447746,
+          0.0020000068470835686,
+          0.10598881542682648
+        ]
+      ],
+      "triangles": 308,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Ivory"
+      ],
+      "meshes": [
+        "Tag_BrassBody",
+        "Tag_Eyelet",
+        "Tag_Inset",
+        "Tag_TiedCord"
+      ],
+      "nodes": [
+        "ANCHOR_RuntimeCopy",
+        "Tag_BrassBody",
+        "Tag_Eyelet",
+        "Tag_Inset",
+        "Tag_TiedCord",
+        "ROOT_Item_Tag"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.029999999329447746,
+          -0.004699999932199717,
+          0.0
+        ],
+        [
+          0.029999999329447746,
+          0.0020000000949949026,
+          0.10598881542682648
+        ]
+      ],
+      "triangles": 308,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Ivory"
+      ],
+      "meshes": [
+        "Tag_BrassBody",
+        "Tag_Inset",
+        "Tag_TiedCord",
+        "Tag_Eyelet"
+      ],
+      "nodes": [
+        "ROOT_Item_Tag",
+        "ANCHOR_RuntimeCopy",
+        "Tag_BrassBody",
+        "Tag_Inset",
+        "Tag_TiedCord",
+        "Tag_Eyelet"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_Item_Programme": {
+    "通过": true,
+    "误差米": 1.5832483768463135e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.07400000095367432,
+          -0.0015999925090000033,
+          -1.0380961645850562e-09
+        ],
+        [
+          0.0729999989271164,
+          0.013750015757977962,
+          0.2070000022649765
+        ]
+      ],
+      "triangles": 260,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Programme_CoverRule",
+        "Programme_CoverRule_02",
+        "Programme_EmptyCartouche",
+        "Programme_Fold",
+        "Programme_Folio",
+        "Programme_Folio_02",
+        "Programme_Folio_03"
+      ],
+      "nodes": [
+        "ANCHOR_RuntimeCopy_V001",
+        "Programme_CoverRule",
+        "Programme_CoverRule_02",
+        "Programme_EmptyCartouche",
+        "Programme_Fold",
+        "Programme_Folio",
+        "Programme_Folio_02",
+        "Programme_Folio_03",
+        "ROOT_Item_Programme"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.07400000095367432,
+          -0.0015999999595806003,
+          0.0
+        ],
+        [
+          0.0729999989271164,
+          0.013749999925494194,
+          0.2070000022649765
+        ]
+      ],
+      "triangles": 260,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Programme_Folio",
+        "Programme_Folio_02",
+        "Programme_Folio_03",
+        "Programme_Fold",
+        "Programme_CoverRule",
+        "Programme_CoverRule_02",
+        "Programme_EmptyCartouche"
+      ],
+      "nodes": [
+        "ROOT_Item_Programme",
+        "ANCHOR_RuntimeCopy_V001",
+        "Programme_Folio",
+        "Programme_Folio_02",
+        "Programme_Folio_03",
+        "Programme_Fold",
+        "Programme_CoverRule",
+        "Programme_CoverRule_02",
+        "Programme_EmptyCartouche"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_Item_Score": {
+    "通过": true,
+    "误差米": 2.1420419216156006e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.10400000214576721,
+          -0.0008999999845400453,
+          -7.474292296194562e-10
+        ],
+        [
+          0.10400000214576721,
+          0.009900021366775036,
+          0.27900001406669617
+        ]
+      ],
+      "triangles": 100,
+      "materials": [
+        "M_C7Puzzle_Paper"
+      ],
+      "meshes": [
+        "Score_CurledSheet"
+      ],
+      "nodes": [
+        "ANCHOR_RuntimeCopy_V002",
+        "Score_CurledSheet",
+        "ROOT_Item_Score"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.10400000214576721,
+          -0.0008999999845400453,
+          0.0
+        ],
+        [
+          0.10400000214576721,
+          0.00989999994635582,
+          0.27900001406669617
+        ]
+      ],
+      "triangles": 100,
+      "materials": [
+        "M_C7Puzzle_Paper"
+      ],
+      "meshes": [
+        "Score_CurledSheet"
+      ],
+      "nodes": [
+        "ROOT_Item_Score",
+        "ANCHOR_RuntimeCopy_V002",
+        "Score_CurledSheet"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_Item_Mask": {
+    "通过": true,
+    "误差米": 3.725290298461914e-09,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.0885000005364418,
+          -0.023499997332692146,
+          0.008878530003130436
+        ],
+        [
+          0.0885000005364418,
+          0.013253443874418736,
+          0.09696926176548004
+        ]
+      ],
+      "triangles": 1232,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Paper"
+      ],
+      "meshes": [
+        "Mask_CurvedShell",
+        "Mask_CurvedShell_02",
+        "Mask_GiltEyeRim",
+        "Mask_GiltEyeRim_02",
+        "Mask_NoseBridge",
+        "Mask_RibbonPin",
+        "Mask_RibbonPin_02",
+        "Mask_Ties",
+        "Mask_Ties_02"
+      ],
+      "nodes": [
+        "Mask_CurvedShell",
+        "Mask_CurvedShell_02",
+        "Mask_GiltEyeRim",
+        "Mask_GiltEyeRim_02",
+        "Mask_NoseBridge",
+        "Mask_RibbonPin",
+        "Mask_RibbonPin_02",
+        "Mask_Ties",
+        "Mask_Ties_02",
+        "ROOT_Item_Mask"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.0885000005364418,
+          -0.023499999195337296,
+          0.008878530003130436
+        ],
+        [
+          0.0885000005364418,
+          0.013253440149128437,
+          0.09696926176548004
+        ]
+      ],
+      "triangles": 1232,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Paper"
+      ],
+      "meshes": [
+        "Mask_CurvedShell",
+        "Mask_GiltEyeRim",
+        "Mask_CurvedShell_02",
+        "Mask_GiltEyeRim_02",
+        "Mask_NoseBridge",
+        "Mask_RibbonPin",
+        "Mask_Ties",
+        "Mask_RibbonPin_02",
+        "Mask_Ties_02"
+      ],
+      "nodes": [
+        "ROOT_Item_Mask",
+        "Mask_CurvedShell",
+        "Mask_GiltEyeRim",
+        "Mask_CurvedShell_02",
+        "Mask_GiltEyeRim_02",
+        "Mask_NoseBridge",
+        "Mask_RibbonPin",
+        "Mask_Ties",
+        "Mask_RibbonPin_02",
+        "Mask_Ties_02"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_Item_Sword": {
+    "通过": true,
+    "误差米": 3.725290298461914e-09,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.10730595141649246,
+          -0.024000000208616257,
+          -1.8119497013913133e-09
+        ],
+        [
+          0.10730595141649246,
+          0.024000003933906555,
+          0.8990676403045654
+        ]
+      ],
+      "triangles": 476,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Sword_BluntPaintedWood",
+        "Sword_GripRib",
+        "Sword_GripRib_02",
+        "Sword_GripRib_03",
+        "Sword_GripRib_04",
+        "Sword_GripRib_05",
+        "Sword_GripRib_06",
+        "Sword_RoundedPommel",
+        "Sword_SilverPaintFacet",
+        "Sword_WalnutGrip",
+        "Sword_WornCrosspiece"
+      ],
+      "nodes": [
+        "Sword_BluntPaintedWood",
+        "Sword_GripRib",
+        "Sword_GripRib_02",
+        "Sword_GripRib_03",
+        "Sword_GripRib_04",
+        "Sword_GripRib_05",
+        "Sword_GripRib_06",
+        "Sword_RoundedPommel",
+        "Sword_SilverPaintFacet",
+        "Sword_WalnutGrip",
+        "Sword_WornCrosspiece",
+        "ROOT_Item_Sword"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.10730595141649246,
+          -0.024000000208616257,
+          0.0
+        ],
+        [
+          0.10730595141649246,
+          0.024000000208616257,
+          0.8990676403045654
+        ]
+      ],
+      "triangles": 476,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Sword_RoundedPommel",
+        "Sword_WalnutGrip",
+        "Sword_GripRib",
+        "Sword_GripRib_02",
+        "Sword_GripRib_03",
+        "Sword_GripRib_04",
+        "Sword_GripRib_05",
+        "Sword_GripRib_06",
+        "Sword_WornCrosspiece",
+        "Sword_BluntPaintedWood",
+        "Sword_SilverPaintFacet"
+      ],
+      "nodes": [
+        "ROOT_Item_Sword",
+        "Sword_RoundedPommel",
+        "Sword_WalnutGrip",
+        "Sword_GripRib",
+        "Sword_GripRib_02",
+        "Sword_GripRib_03",
+        "Sword_GripRib_04",
+        "Sword_GripRib_05",
+        "Sword_GripRib_06",
+        "Sword_WornCrosspiece",
+        "Sword_BluntPaintedWood",
+        "Sword_SilverPaintFacet"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_Item_Ticket": {
+    "通过": true,
+    "误差米": 1.1350493878126144e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.03500000014901161,
+          -0.0009599949698895216,
+          -4.529874392256161e-11
+        ],
+        [
+          0.03500000014901161,
+          0.0006000113789923489,
+          0.15000000596046448
+        ]
+      ],
+      "triangles": 176,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Ticket_BlankAreaRule",
+        "Ticket_BlankAreaRule_02",
+        "Ticket_PerforationDash",
+        "Ticket_PerforationDash_02",
+        "Ticket_PerforationDash_03",
+        "Ticket_PerforationDash_04",
+        "Ticket_PerforationDash_05",
+        "Ticket_PerforationDash_06",
+        "Ticket_PerforationDash_07",
+        "Ticket_PerforationDash_08",
+        "Ticket_PerforationDash_09",
+        "Ticket_Stock"
+      ],
+      "nodes": [
+        "ANCHOR_RuntimeCopy_V003",
+        "Ticket_BlankAreaRule",
+        "Ticket_BlankAreaRule_02",
+        "Ticket_PerforationDash",
+        "Ticket_PerforationDash_02",
+        "Ticket_PerforationDash_03",
+        "Ticket_PerforationDash_04",
+        "Ticket_PerforationDash_05",
+        "Ticket_PerforationDash_06",
+        "Ticket_PerforationDash_07",
+        "Ticket_PerforationDash_08",
+        "Ticket_PerforationDash_09",
+        "Ticket_Stock",
+        "ROOT_Item_Ticket"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.03500000014901161,
+          -0.0009600000339560211,
+          0.0
+        ],
+        [
+          0.03500000014901161,
+          0.0006000000284984708,
+          0.15000000596046448
+        ]
+      ],
+      "triangles": 176,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Ticket_Stock",
+        "Ticket_PerforationDash",
+        "Ticket_PerforationDash_02",
+        "Ticket_PerforationDash_03",
+        "Ticket_PerforationDash_04",
+        "Ticket_PerforationDash_05",
+        "Ticket_PerforationDash_06",
+        "Ticket_PerforationDash_07",
+        "Ticket_PerforationDash_08",
+        "Ticket_PerforationDash_09",
+        "Ticket_BlankAreaRule",
+        "Ticket_BlankAreaRule_02"
+      ],
+      "nodes": [
+        "ROOT_Item_Ticket",
+        "ANCHOR_RuntimeCopy_V003",
+        "Ticket_Stock",
+        "Ticket_PerforationDash",
+        "Ticket_PerforationDash_02",
+        "Ticket_PerforationDash_03",
+        "Ticket_PerforationDash_04",
+        "Ticket_PerforationDash_05",
+        "Ticket_PerforationDash_06",
+        "Ticket_PerforationDash_07",
+        "Ticket_PerforationDash_08",
+        "Ticket_PerforationDash_09",
+        "Ticket_BlankAreaRule",
+        "Ticket_BlankAreaRule_02"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_Item_Gel": {
+    "通过": true,
+    "误差米": 1.862645149230957e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.125,
+          -0.006549999117851257,
+          -3.397405412552956e-10
+        ],
+        [
+          0.125,
+          0.00550001859664917,
+          0.25
+        ]
+      ],
+      "triangles": 300,
+      "materials": [
+        "Gel",
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron"
+      ],
+      "meshes": [
+        "Gel_FrameRail",
+        "Gel_FrameRail_02",
+        "Gel_FrameSide",
+        "Gel_FrameSide_02",
+        "Gel_Rivet",
+        "Gel_Rivet_02",
+        "Gel_Rivet_03",
+        "Gel_Rivet_04",
+        "Gel_RuntimePane"
+      ],
+      "nodes": [
+        "Gel_FrameRail",
+        "Gel_FrameRail_02",
+        "Gel_FrameSide",
+        "Gel_FrameSide_02",
+        "Gel_Rivet",
+        "Gel_Rivet_02",
+        "Gel_Rivet_03",
+        "Gel_Rivet_04",
+        "Gel_RuntimePane",
+        "ROOT_Item_Gel"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.125,
+          -0.006550000049173832,
+          0.0
+        ],
+        [
+          0.125,
+          0.005499999970197678,
+          0.25
+        ]
+      ],
+      "triangles": 300,
+      "materials": [
+        "Gel",
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron"
+      ],
+      "meshes": [
+        "Gel_FrameSide",
+        "Gel_FrameSide_02",
+        "Gel_FrameRail",
+        "Gel_FrameRail_02",
+        "Gel_RuntimePane",
+        "Gel_Rivet",
+        "Gel_Rivet_02",
+        "Gel_Rivet_03",
+        "Gel_Rivet_04"
+      ],
+      "nodes": [
+        "ROOT_Item_Gel",
+        "Gel_FrameSide",
+        "Gel_FrameSide_02",
+        "Gel_FrameRail",
+        "Gel_FrameRail_02",
+        "Gel_RuntimePane",
+        "Gel_Rivet",
+        "Gel_Rivet_02",
+        "Gel_Rivet_03",
+        "Gel_Rivet_04"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_Item_Baton": {
+    "通过": true,
+    "误差米": 5.587935447692871e-09,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.012500000186264515,
+          -0.012186598964035511,
+          -9.200626371885789e-10
+        ],
+        [
+          0.012500000186264515,
+          0.012186604551970959,
+          0.4000000059604645
+        ]
+      ],
+      "triangles": 196,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Baton_BrassFerrule",
+        "Baton_CorkHandle",
+        "Baton_WhiteTaper"
+      ],
+      "nodes": [
+        "Baton_BrassFerrule",
+        "Baton_CorkHandle",
+        "Baton_WhiteTaper",
+        "ROOT_Item_Baton"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.012500000186264515,
+          -0.012186598964035511,
+          0.0
+        ],
+        [
+          0.012500000186264515,
+          0.012186598964035511,
+          0.4000000059604645
+        ]
+      ],
+      "triangles": 196,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Ivory",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Baton_CorkHandle",
+        "Baton_BrassFerrule",
+        "Baton_WhiteTaper"
+      ],
+      "nodes": [
+        "ROOT_Item_Baton",
+        "Baton_CorkHandle",
+        "Baton_BrassFerrule",
+        "Baton_WhiteTaper"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_LockerWall": {
+    "通过": true,
+    "误差米": 8.940696716308594e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -1.1325000524520874,
+          -0.13246406614780426,
+          -1.1702175228833767e-08
+        ],
+        [
+          1.1325000524520874,
+          0.2665000855922699,
+          1.0
+        ]
+      ],
+      "triangles": 2576,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Locker_Back",
+        "Locker_Cap",
+        "Locker_Cap_02",
+        "Locker_Divider",
+        "Locker_Divider_02",
+        "Locker_Divider_03",
+        "Locker_Divider_04",
+        "Locker_BlankPlate",
+        "Locker_DoorInset",
+        "Locker_Door_1_Move",
+        "Locker_Hinge",
+        "Locker_Hinge_02",
+        "Locker_HookBoss",
+        "Locker_LiveSlot_Emit",
+        "Locker_TagHook",
+        "Locker_BlankPlate_02",
+        "Locker_DoorInset_02",
+        "Locker_Door_2_Move",
+        "Locker_Hinge_03",
+        "Locker_Hinge_04",
+        "Locker_HookBoss_02",
+        "Locker_LiveSlot_Emit_02",
+        "Locker_TagHook_02",
+        "Locker_BlankPlate_03",
+        "Locker_DoorInset_03",
+        "Locker_Door_3_Move",
+        "Locker_Hinge_05",
+        "Locker_Hinge_06",
+        "Locker_HookBoss_03",
+        "Locker_LiveSlot_Emit_03",
+        "Locker_TagHook_03",
+        "Locker_BlankPlate_04",
+        "Locker_DoorInset_04",
+        "Locker_Door_4_Move",
+        "Locker_Hinge_07",
+        "Locker_Hinge_08",
+        "Locker_HookBoss_04",
+        "Locker_LiveSlot_Emit_04",
+        "Locker_TagHook_04",
+        "Locker_BlankPlate_05",
+        "Locker_DoorInset_05",
+        "Locker_Door_5_Move",
+        "Locker_Hinge_09",
+        "Locker_Hinge_10",
+        "Locker_HookBoss_05",
+        "Locker_LiveSlot_Emit_05",
+        "Locker_TagHook_05",
+        "Locker_Side",
+        "Locker_Side_02"
+      ],
+      "nodes": [
+        "ANCHOR_Locker_Tag_1",
+        "ANCHOR_Locker_Tag_2",
+        "ANCHOR_Locker_Tag_3",
+        "ANCHOR_Locker_Tag_4",
+        "ANCHOR_Locker_Tag_5",
+        "Locker_Back",
+        "Locker_Cap",
+        "Locker_Cap_02",
+        "Locker_Divider",
+        "Locker_Divider_02",
+        "Locker_Divider_03",
+        "Locker_Divider_04",
+        "ANCHOR_RuntimeCopy_V004",
+        "Locker_BlankPlate",
+        "Locker_DoorInset",
+        "Locker_Door_1_Move",
+        "Locker_Hinge",
+        "Locker_Hinge_02",
+        "Locker_HookBoss",
+        "Locker_LiveSlot_Emit",
+        "Locker_TagHook",
+        "Locker_Door_1_Pivot",
+        "ANCHOR_RuntimeCopy_V005",
+        "Locker_BlankPlate_02",
+        "Locker_DoorInset_02",
+        "Locker_Door_2_Move",
+        "Locker_Hinge_03",
+        "Locker_Hinge_04",
+        "Locker_HookBoss_02",
+        "Locker_LiveSlot_Emit_02",
+        "Locker_TagHook_02",
+        "Locker_Door_2_Pivot",
+        "ANCHOR_RuntimeCopy_V006",
+        "Locker_BlankPlate_03",
+        "Locker_DoorInset_03",
+        "Locker_Door_3_Move",
+        "Locker_Hinge_05",
+        "Locker_Hinge_06",
+        "Locker_HookBoss_03",
+        "Locker_LiveSlot_Emit_03",
+        "Locker_TagHook_03",
+        "Locker_Door_3_Pivot",
+        "ANCHOR_RuntimeCopy_V007",
+        "Locker_BlankPlate_04",
+        "Locker_DoorInset_04",
+        "Locker_Door_4_Move",
+        "Locker_Hinge_07",
+        "Locker_Hinge_08",
+        "Locker_HookBoss_04",
+        "Locker_LiveSlot_Emit_04",
+        "Locker_TagHook_04",
+        "Locker_Door_4_Pivot",
+        "ANCHOR_RuntimeCopy_V008",
+        "Locker_BlankPlate_05",
+        "Locker_DoorInset_05",
+        "Locker_Door_5_Move",
+        "Locker_Hinge_09",
+        "Locker_Hinge_10",
+        "Locker_HookBoss_05",
+        "Locker_LiveSlot_Emit_05",
+        "Locker_TagHook_05",
+        "Locker_Door_5_Pivot",
+        "Locker_Side",
+        "Locker_Side_02",
+        "ROOT_LockerWall"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -1.1325000524520874,
+          -0.13246409595012665,
+          0.0
+        ],
+        [
+          1.1325000524520874,
+          0.26649999618530273,
+          1.0
+        ]
+      ],
+      "triangles": 2576,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "Locker_Side",
+        "Locker_Side_02",
+        "Locker_Back",
+        "Locker_Cap",
+        "Locker_Cap_02",
+        "Locker_Divider",
+        "Locker_Divider_02",
+        "Locker_Divider_03",
+        "Locker_Divider_04",
+        "Locker_Door_1_Move",
+        "Locker_DoorInset",
+        "Locker_BlankPlate",
+        "Locker_Hinge",
+        "Locker_Hinge_02",
+        "Locker_TagHook",
+        "Locker_HookBoss",
+        "Locker_LiveSlot_Emit",
+        "Locker_Door_2_Move",
+        "Locker_DoorInset_02",
+        "Locker_BlankPlate_02",
+        "Locker_Hinge_03",
+        "Locker_Hinge_04",
+        "Locker_TagHook_02",
+        "Locker_HookBoss_02",
+        "Locker_LiveSlot_Emit_02",
+        "Locker_Door_3_Move",
+        "Locker_DoorInset_03",
+        "Locker_BlankPlate_03",
+        "Locker_Hinge_05",
+        "Locker_Hinge_06",
+        "Locker_TagHook_03",
+        "Locker_HookBoss_03",
+        "Locker_LiveSlot_Emit_03",
+        "Locker_Door_4_Move",
+        "Locker_DoorInset_04",
+        "Locker_BlankPlate_04",
+        "Locker_Hinge_07",
+        "Locker_Hinge_08",
+        "Locker_TagHook_04",
+        "Locker_HookBoss_04",
+        "Locker_LiveSlot_Emit_04",
+        "Locker_Door_5_Move",
+        "Locker_DoorInset_05",
+        "Locker_BlankPlate_05",
+        "Locker_Hinge_09",
+        "Locker_Hinge_10",
+        "Locker_TagHook_05",
+        "Locker_HookBoss_05",
+        "Locker_LiveSlot_Emit_05"
+      ],
+      "nodes": [
+        "ROOT_LockerWall",
+        "Locker_Side",
+        "Locker_Side_02",
+        "Locker_Back",
+        "Locker_Cap",
+        "Locker_Cap_02",
+        "Locker_Divider",
+        "Locker_Divider_02",
+        "Locker_Divider_03",
+        "Locker_Divider_04",
+        "Locker_Door_1_Pivot",
+        "Locker_Door_1_Move",
+        "Locker_DoorInset",
+        "Locker_BlankPlate",
+        "ANCHOR_RuntimeCopy_V004",
+        "Locker_Hinge",
+        "Locker_Hinge_02",
+        "Locker_TagHook",
+        "Locker_HookBoss",
+        "Locker_LiveSlot_Emit",
+        "ANCHOR_Locker_Tag_1",
+        "Locker_Door_2_Pivot",
+        "Locker_Door_2_Move",
+        "Locker_DoorInset_02",
+        "Locker_BlankPlate_02",
+        "ANCHOR_RuntimeCopy_V005",
+        "Locker_Hinge_03",
+        "Locker_Hinge_04",
+        "Locker_TagHook_02",
+        "Locker_HookBoss_02",
+        "Locker_LiveSlot_Emit_02",
+        "ANCHOR_Locker_Tag_2",
+        "Locker_Door_3_Pivot",
+        "Locker_Door_3_Move",
+        "Locker_DoorInset_03",
+        "Locker_BlankPlate_03",
+        "ANCHOR_RuntimeCopy_V006",
+        "Locker_Hinge_05",
+        "Locker_Hinge_06",
+        "Locker_TagHook_03",
+        "Locker_HookBoss_03",
+        "Locker_LiveSlot_Emit_03",
+        "ANCHOR_Locker_Tag_3",
+        "Locker_Door_4_Pivot",
+        "Locker_Door_4_Move",
+        "Locker_DoorInset_04",
+        "Locker_BlankPlate_04",
+        "ANCHOR_RuntimeCopy_V007",
+        "Locker_Hinge_07",
+        "Locker_Hinge_08",
+        "Locker_TagHook_04",
+        "Locker_HookBoss_04",
+        "Locker_LiveSlot_Emit_04",
+        "ANCHOR_Locker_Tag_4",
+        "Locker_Door_5_Pivot",
+        "Locker_Door_5_Move",
+        "Locker_DoorInset_05",
+        "Locker_BlankPlate_05",
+        "ANCHOR_RuntimeCopy_V008",
+        "Locker_Hinge_09",
+        "Locker_Hinge_10",
+        "Locker_TagHook_05",
+        "Locker_HookBoss_05",
+        "Locker_LiveSlot_Emit_05",
+        "ANCHOR_Locker_Tag_5"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_TicketGate": {
+    "通过": true,
+    "误差米": 4.470348358154297e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.6100000143051147,
+          -0.18999995291233063,
+          -1.6182443829393378e-08
+        ],
+        [
+          0.6100000143051147,
+          0.1980000138282776,
+          1.0575000047683716
+        ]
+      ],
+      "triangles": 1828,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Glass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "TicketGate_Accepted_Emit",
+        "TicketGate_BrassPost",
+        "TicketGate_BrassPost_02",
+        "TicketGate_DropBoxRear",
+        "TicketGate_DropBoxSide",
+        "TicketGate_DropBoxSide_02",
+        "TicketGate_Handrail",
+        "TicketGate_OpeningLip",
+        "TicketGate_OpeningLip_02",
+        "TicketGate_OpeningStop",
+        "TicketGate_OpeningStop_02",
+        "TicketGate_PlatformFoot",
+        "TicketGate_PlatformFoot_02",
+        "TicketGate_PostCap",
+        "TicketGate_PostCap_02",
+        "TicketGate_SafetyRail",
+        "TicketGate_SafetyRail_02",
+        "TicketGate_SlotFoot",
+        "TicketGate_Window"
+      ],
+      "nodes": [
+        "ANCHOR_TicketVisibleInWindow",
+        "TicketGate_Accepted_Emit",
+        "TicketGate_BrassPost",
+        "TicketGate_BrassPost_02",
+        "TicketGate_DropBoxRear",
+        "TicketGate_DropBoxSide",
+        "TicketGate_DropBoxSide_02",
+        "TicketGate_Handrail",
+        "TicketGate_OpeningLip",
+        "TicketGate_OpeningLip_02",
+        "TicketGate_OpeningStop",
+        "TicketGate_OpeningStop_02",
+        "TicketGate_PlatformFoot",
+        "TicketGate_PlatformFoot_02",
+        "TicketGate_PostCap",
+        "TicketGate_PostCap_02",
+        "TicketGate_SafetyRail",
+        "TicketGate_SafetyRail_02",
+        "TicketGate_SlotFoot",
+        "TicketGate_Window",
+        "ROOT_TicketGate"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.6100000143051147,
+          -0.1899999976158142,
+          0.0
+        ],
+        [
+          0.6100000143051147,
+          0.1979999989271164,
+          1.0575000047683716
+        ]
+      ],
+      "triangles": 1828,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Glass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "TicketGate_PlatformFoot",
+        "TicketGate_BrassPost",
+        "TicketGate_PostCap",
+        "TicketGate_PlatformFoot_02",
+        "TicketGate_BrassPost_02",
+        "TicketGate_PostCap_02",
+        "TicketGate_Handrail",
+        "TicketGate_SafetyRail",
+        "TicketGate_SafetyRail_02",
+        "TicketGate_SlotFoot",
+        "TicketGate_DropBoxRear",
+        "TicketGate_DropBoxSide",
+        "TicketGate_DropBoxSide_02",
+        "TicketGate_Window",
+        "TicketGate_OpeningLip",
+        "TicketGate_OpeningLip_02",
+        "TicketGate_OpeningStop",
+        "TicketGate_OpeningStop_02",
+        "TicketGate_Accepted_Emit"
+      ],
+      "nodes": [
+        "ROOT_TicketGate",
+        "TicketGate_PlatformFoot",
+        "TicketGate_BrassPost",
+        "TicketGate_PostCap",
+        "TicketGate_PlatformFoot_02",
+        "TicketGate_BrassPost_02",
+        "TicketGate_PostCap_02",
+        "TicketGate_Handrail",
+        "TicketGate_SafetyRail",
+        "TicketGate_SafetyRail_02",
+        "TicketGate_SlotFoot",
+        "TicketGate_DropBoxRear",
+        "TicketGate_DropBoxSide",
+        "TicketGate_DropBoxSide_02",
+        "TicketGate_Window",
+        "TicketGate_OpeningLip",
+        "TicketGate_OpeningLip_02",
+        "TicketGate_OpeningStop",
+        "TicketGate_OpeningStop_02",
+        "TicketGate_Accepted_Emit",
+        "ANCHOR_TicketVisibleInWindow"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_ConductorDesk": {
+    "通过": true,
+    "误差米": 8.940696716308594e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.5199999809265137,
+          -0.29499998688697815,
+          -2.189439030075846e-08
+        ],
+        [
+          0.5199999809265137,
+          0.3185000717639923,
+          1.3103947639465332
+        ]
+      ],
+      "triangles": 1188,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "ConductorDesk_BatonCradle",
+        "ConductorDesk_BatonCradle_02",
+        "ConductorDesk_BatonDock_Emit",
+        "ConductorDesk_Foot",
+        "ConductorDesk_Foot_02",
+        "ConductorDesk_LowerStretcher",
+        "ConductorDesk_ReadingShelf",
+        "ConductorDesk_BrassClampingLedge",
+        "ConductorDesk_ScorePanel_Move",
+        "ConductorDesk_Trestle",
+        "ConductorDesk_Trestle_02"
+      ],
+      "nodes": [
+        "ANCHOR_BatonTray",
+        "ConductorDesk_BatonCradle",
+        "ConductorDesk_BatonCradle_02",
+        "ConductorDesk_BatonDock_Emit",
+        "ConductorDesk_Foot",
+        "ConductorDesk_Foot_02",
+        "ConductorDesk_LowerStretcher",
+        "ConductorDesk_ReadingShelf",
+        "ANCHOR_ScoreRest",
+        "ConductorDesk_BrassClampingLedge",
+        "ConductorDesk_ScorePanel_Move",
+        "ConductorDesk_ScoreSupport_Pivot",
+        "ConductorDesk_Trestle",
+        "ConductorDesk_Trestle_02",
+        "ROOT_ConductorDesk"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.5199999809265137,
+          -0.29499998688697815,
+          0.0
+        ],
+        [
+          0.5199999809265137,
+          0.31849998235702515,
+          1.3103947639465332
+        ]
+      ],
+      "triangles": 1188,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "ConductorDesk_Foot",
+        "ConductorDesk_Trestle",
+        "ConductorDesk_Foot_02",
+        "ConductorDesk_Trestle_02",
+        "ConductorDesk_LowerStretcher",
+        "ConductorDesk_ReadingShelf",
+        "ConductorDesk_ScorePanel_Move",
+        "ConductorDesk_BrassClampingLedge",
+        "ConductorDesk_BatonCradle",
+        "ConductorDesk_BatonCradle_02",
+        "ConductorDesk_BatonDock_Emit"
+      ],
+      "nodes": [
+        "ROOT_ConductorDesk",
+        "ConductorDesk_Foot",
+        "ConductorDesk_Trestle",
+        "ConductorDesk_Foot_02",
+        "ConductorDesk_Trestle_02",
+        "ConductorDesk_LowerStretcher",
+        "ConductorDesk_ReadingShelf",
+        "ConductorDesk_ScoreSupport_Pivot",
+        "ConductorDesk_ScorePanel_Move",
+        "ConductorDesk_BrassClampingLedge",
+        "ConductorDesk_BatonCradle",
+        "ConductorDesk_BatonCradle_02",
+        "ConductorDesk_BatonDock_Emit",
+        "ANCHOR_BatonTray",
+        "ANCHOR_ScoreRest"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_PropTable": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.7749999761581421,
+          -0.3374999463558197,
+          0.0069999657571315765
+        ],
+        [
+          0.7749999761581421,
+          0.33750006556510925,
+          0.9484999775886536
+        ]
+      ],
+      "triangles": 1548,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "PropTable_CornerStud",
+        "PropTable_CornerStud_02",
+        "PropTable_CornerStud_03",
+        "PropTable_CornerStud_04",
+        "PropTable_EndApron",
+        "PropTable_EndApron_02",
+        "PropTable_IronCap",
+        "PropTable_IronCap_02",
+        "PropTable_IronCap_03",
+        "PropTable_IronCap_04",
+        "PropTable_LongApron",
+        "PropTable_LongApron_02",
+        "PropTable_OutlineMapped",
+        "PropTable_TaperFoot",
+        "PropTable_TaperFoot_02",
+        "PropTable_TaperFoot_03",
+        "PropTable_TaperFoot_04"
+      ],
+      "nodes": [
+        "ANCHOR_PropMask",
+        "ANCHOR_PropSword",
+        "PropTable_CornerStud",
+        "PropTable_CornerStud_02",
+        "PropTable_CornerStud_03",
+        "PropTable_CornerStud_04",
+        "PropTable_EndApron",
+        "PropTable_EndApron_02",
+        "PropTable_IronCap",
+        "PropTable_IronCap_02",
+        "PropTable_IronCap_03",
+        "PropTable_IronCap_04",
+        "PropTable_LongApron",
+        "PropTable_LongApron_02",
+        "PropTable_OutlineMapped",
+        "PropTable_TaperFoot",
+        "PropTable_TaperFoot_02",
+        "PropTable_TaperFoot_03",
+        "PropTable_TaperFoot_04",
+        "ROOT_PropTable"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.7749999761581421,
+          -0.3375000059604645,
+          0.006999999284744263
+        ],
+        [
+          0.7749999761581421,
+          0.3375000059604645,
+          0.9484999775886536
+        ]
+      ],
+      "triangles": 1548,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "PropTable_TaperFoot",
+        "PropTable_IronCap",
+        "PropTable_TaperFoot_02",
+        "PropTable_IronCap_02",
+        "PropTable_TaperFoot_03",
+        "PropTable_IronCap_03",
+        "PropTable_TaperFoot_04",
+        "PropTable_IronCap_04",
+        "PropTable_LongApron",
+        "PropTable_LongApron_02",
+        "PropTable_EndApron",
+        "PropTable_EndApron_02",
+        "PropTable_OutlineMapped",
+        "PropTable_CornerStud",
+        "PropTable_CornerStud_02",
+        "PropTable_CornerStud_03",
+        "PropTable_CornerStud_04"
+      ],
+      "nodes": [
+        "ROOT_PropTable",
+        "PropTable_TaperFoot",
+        "PropTable_IronCap",
+        "PropTable_TaperFoot_02",
+        "PropTable_IronCap_02",
+        "PropTable_TaperFoot_03",
+        "PropTable_IronCap_03",
+        "PropTable_TaperFoot_04",
+        "PropTable_IronCap_04",
+        "PropTable_LongApron",
+        "PropTable_LongApron_02",
+        "PropTable_EndApron",
+        "PropTable_EndApron_02",
+        "PropTable_OutlineMapped",
+        "PropTable_CornerStud",
+        "PropTable_CornerStud_02",
+        "PropTable_CornerStud_03",
+        "PropTable_CornerStud_04",
+        "ANCHOR_PropMask",
+        "ANCHOR_PropSword"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_StageManagerDesk": {
+    "通过": true,
+    "误差米": 8.940696716308594e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.6175000071525574,
+          -0.2939999997615814,
+          -2.2573871660824807e-08
+        ],
+        [
+          0.6175000071525574,
+          0.3475000858306885,
+          1.5270472764968872
+        ]
+      ],
+      "triangles": 4304,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "NotchedCrescent",
+        "StageDesk_BurnishedControlField",
+        "StageDesk_CueBezel",
+        "StageDesk_CueBezel_02",
+        "StageDesk_CueBezel_03",
+        "StageDesk_CueBezel_04",
+        "StageDesk_Cue_1",
+        "StageDesk_Cue_2",
+        "StageDesk_Cue_3",
+        "StageDesk_Cue_4",
+        "StageDesk_EmptyLegend",
+        "StageDesk_EmptyLegend_02",
+        "StageDesk_EmptyLegend_03",
+        "StageDesk_EmptyLegend_04",
+        "StageDesk_Gusset",
+        "StageDesk_Gusset_02",
+        "StageDesk_IronFoot",
+        "StageDesk_IronFoot_02",
+        "StageDesk_Lever_1_Grip_Move",
+        "StageDesk_Lever_1_Move",
+        "StageDesk_Lever_2_Grip_Move",
+        "StageDesk_Lever_2_Move",
+        "StageDesk_Lever_3_Grip_Move",
+        "StageDesk_Lever_3_Move",
+        "StageDesk_Lever_4_Grip_Move",
+        "StageDesk_Lever_4_Move",
+        "StageDesk_LowerShelf",
+        "StageDesk_Recess",
+        "StageDesk_Recess_02",
+        "StageDesk_Recess_03",
+        "StageDesk_Recess_04",
+        "StageDesk_SwitchGate",
+        "StageDesk_SwitchGate_02",
+        "StageDesk_SwitchGate_03",
+        "StageDesk_SwitchGate_04",
+        "StageDesk_TalkbackBase",
+        "StageDesk_TalkbackHead",
+        "StageDesk_TalkbackRim",
+        "StageDesk_TalkbackStem",
+        "StageDesk_TalkbackStem_02",
+        "StageDesk_TalkbackStem_03",
+        "StageDesk_WalnutCase",
+        "StageDesk_WalnutSide",
+        "StageDesk_WalnutSide_02"
+      ],
+      "nodes": [
+        "ANCHOR_RuntimeCopy_V009",
+        "ANCHOR_RuntimeCopy_V010",
+        "ANCHOR_RuntimeCopy_V011",
+        "ANCHOR_RuntimeCopy_V012",
+        "NotchedCrescent",
+        "StageDesk_BurnishedControlField",
+        "StageDesk_CueBezel",
+        "StageDesk_CueBezel_02",
+        "StageDesk_CueBezel_03",
+        "StageDesk_CueBezel_04",
+        "StageDesk_Cue_1",
+        "StageDesk_Cue_2",
+        "StageDesk_Cue_3",
+        "StageDesk_Cue_4",
+        "StageDesk_EmptyLegend",
+        "StageDesk_EmptyLegend_02",
+        "StageDesk_EmptyLegend_03",
+        "StageDesk_EmptyLegend_04",
+        "StageDesk_Gusset",
+        "StageDesk_Gusset_02",
+        "StageDesk_IronFoot",
+        "StageDesk_IronFoot_02",
+        "StageDesk_Lever_1_Grip_Move",
+        "StageDesk_Lever_1_Move",
+        "StageDesk_Lever_1_Pivot",
+        "StageDesk_Lever_2_Grip_Move",
+        "StageDesk_Lever_2_Move",
+        "StageDesk_Lever_2_Pivot",
+        "StageDesk_Lever_3_Grip_Move",
+        "StageDesk_Lever_3_Move",
+        "StageDesk_Lever_3_Pivot",
+        "StageDesk_Lever_4_Grip_Move",
+        "StageDesk_Lever_4_Move",
+        "StageDesk_Lever_4_Pivot",
+        "StageDesk_LowerShelf",
+        "StageDesk_Recess",
+        "StageDesk_Recess_02",
+        "StageDesk_Recess_03",
+        "StageDesk_Recess_04",
+        "StageDesk_SwitchGate",
+        "StageDesk_SwitchGate_02",
+        "StageDesk_SwitchGate_03",
+        "StageDesk_SwitchGate_04",
+        "StageDesk_TalkbackBase",
+        "StageDesk_TalkbackHead",
+        "StageDesk_TalkbackRim",
+        "StageDesk_TalkbackStem",
+        "StageDesk_TalkbackStem_02",
+        "StageDesk_TalkbackStem_03",
+        "StageDesk_WalnutCase",
+        "StageDesk_WalnutSide",
+        "StageDesk_WalnutSide_02",
+        "ROOT_StageManagerDesk"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.6175000071525574,
+          -0.2939999997615814,
+          0.0
+        ],
+        [
+          0.6175000071525574,
+          0.3474999964237213,
+          1.5270472764968872
+        ]
+      ],
+      "triangles": 4304,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "StageDesk_IronFoot",
+        "StageDesk_WalnutSide",
+        "StageDesk_Gusset",
+        "StageDesk_IronFoot_02",
+        "StageDesk_WalnutSide_02",
+        "StageDesk_Gusset_02",
+        "StageDesk_LowerShelf",
+        "StageDesk_WalnutCase",
+        "StageDesk_BurnishedControlField",
+        "StageDesk_SwitchGate",
+        "StageDesk_Recess",
+        "StageDesk_Lever_1_Move",
+        "StageDesk_Lever_1_Grip_Move",
+        "StageDesk_CueBezel",
+        "StageDesk_Cue_1",
+        "StageDesk_EmptyLegend",
+        "StageDesk_SwitchGate_02",
+        "StageDesk_Recess_02",
+        "StageDesk_Lever_2_Move",
+        "StageDesk_Lever_2_Grip_Move",
+        "StageDesk_CueBezel_02",
+        "StageDesk_Cue_2",
+        "StageDesk_EmptyLegend_02",
+        "StageDesk_SwitchGate_03",
+        "StageDesk_Recess_03",
+        "StageDesk_Lever_3_Move",
+        "StageDesk_Lever_3_Grip_Move",
+        "StageDesk_CueBezel_03",
+        "StageDesk_Cue_3",
+        "StageDesk_EmptyLegend_03",
+        "StageDesk_SwitchGate_04",
+        "StageDesk_Recess_04",
+        "StageDesk_Lever_4_Move",
+        "StageDesk_Lever_4_Grip_Move",
+        "StageDesk_CueBezel_04",
+        "StageDesk_Cue_4",
+        "StageDesk_EmptyLegend_04",
+        "NotchedCrescent",
+        "StageDesk_TalkbackBase",
+        "StageDesk_TalkbackStem",
+        "StageDesk_TalkbackStem_02",
+        "StageDesk_TalkbackStem_03",
+        "StageDesk_TalkbackHead",
+        "StageDesk_TalkbackRim"
+      ],
+      "nodes": [
+        "ROOT_StageManagerDesk",
+        "StageDesk_IronFoot",
+        "StageDesk_WalnutSide",
+        "StageDesk_Gusset",
+        "StageDesk_IronFoot_02",
+        "StageDesk_WalnutSide_02",
+        "StageDesk_Gusset_02",
+        "StageDesk_LowerShelf",
+        "StageDesk_WalnutCase",
+        "StageDesk_BurnishedControlField",
+        "StageDesk_SwitchGate",
+        "StageDesk_Recess",
+        "StageDesk_Lever_1_Pivot",
+        "StageDesk_Lever_1_Move",
+        "StageDesk_Lever_1_Grip_Move",
+        "StageDesk_CueBezel",
+        "StageDesk_Cue_1",
+        "StageDesk_EmptyLegend",
+        "ANCHOR_RuntimeCopy_V009",
+        "StageDesk_SwitchGate_02",
+        "StageDesk_Recess_02",
+        "StageDesk_Lever_2_Pivot",
+        "StageDesk_Lever_2_Move",
+        "StageDesk_Lever_2_Grip_Move",
+        "StageDesk_CueBezel_02",
+        "StageDesk_Cue_2",
+        "StageDesk_EmptyLegend_02",
+        "ANCHOR_RuntimeCopy_V010",
+        "StageDesk_SwitchGate_03",
+        "StageDesk_Recess_03",
+        "StageDesk_Lever_3_Pivot",
+        "StageDesk_Lever_3_Move",
+        "StageDesk_Lever_3_Grip_Move",
+        "StageDesk_CueBezel_03",
+        "StageDesk_Cue_3",
+        "StageDesk_EmptyLegend_03",
+        "ANCHOR_RuntimeCopy_V011",
+        "StageDesk_SwitchGate_04",
+        "StageDesk_Recess_04",
+        "StageDesk_Lever_4_Pivot",
+        "StageDesk_Lever_4_Move",
+        "StageDesk_Lever_4_Grip_Move",
+        "StageDesk_CueBezel_04",
+        "StageDesk_Cue_4",
+        "StageDesk_EmptyLegend_04",
+        "ANCHOR_RuntimeCopy_V012",
+        "NotchedCrescent",
+        "StageDesk_TalkbackBase",
+        "StageDesk_TalkbackStem",
+        "StageDesk_TalkbackStem_02",
+        "StageDesk_TalkbackStem_03",
+        "StageDesk_TalkbackHead",
+        "StageDesk_TalkbackRim"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_PinRail": {
+    "通过": true,
+    "误差米": 1.9579850629725115e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.6574999690055847,
+          -0.1720000058412552,
+          -1.9579850629725115e-08
+        ],
+        [
+          0.6574999690055847,
+          0.2580000162124634,
+          2.372499942779541
+        ]
+      ],
+      "triangles": 4664,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "NotchedCrescent_02",
+        "PinRail_BelayingPin",
+        "PinRail_BelayingPinSleeve",
+        "PinRail_BelayingPinSleeve_02",
+        "PinRail_BelayingPinSleeve_03",
+        "PinRail_BelayingPinSleeve_04",
+        "PinRail_BelayingPinSleeve_05",
+        "PinRail_BelayingPin_02",
+        "PinRail_BelayingPin_03",
+        "PinRail_BelayingPin_04",
+        "PinRail_BelayingPin_05",
+        "PinRail_FloorShoe",
+        "PinRail_FloorShoe_02",
+        "PinRail_HoldMark",
+        "PinRail_HoldMark_02",
+        "PinRail_HoldMark_03",
+        "PinRail_HoldMark_04",
+        "PinRail_KneeBrace",
+        "PinRail_KneeBrace_02",
+        "PinRail_Line_1_Move",
+        "PinRail_RopeBight_Move",
+        "PinRail_RopeEnd_Move",
+        "PinRail_Line_2_Move",
+        "PinRail_RopeBight_Move_02",
+        "PinRail_RopeEnd_Move_02",
+        "PinRail_Line_3_Move",
+        "PinRail_RopeBight_Move_03",
+        "PinRail_RopeEnd_Move_03",
+        "PinRail_Line_4_Move",
+        "PinRail_RopeBight_Move_04",
+        "PinRail_RopeEnd_Move_04",
+        "PinRail_Line_5_Move",
+        "PinRail_RopeBight_Move_05",
+        "PinRail_RopeEnd_Move_05",
+        "PinRail_Rack",
+        "PinRail_Rack_02",
+        "PinRail_Rack_03",
+        "PinRail_UpperGuide",
+        "PinRail_UpperGuide_02",
+        "PinRail_UpperGuide_03",
+        "PinRail_UpperGuide_04",
+        "PinRail_UpperGuide_05",
+        "PinRail_WalnutUpright",
+        "PinRail_WalnutUpright_02",
+        "PinRail_WidthGuide",
+        "PinRail_WidthGuide_02",
+        "PinRail_WidthGuide_03",
+        "PinRail_WidthGuide_04",
+        "PinRail_WidthGuide_05"
+      ],
+      "nodes": [
+        "NotchedCrescent_02",
+        "PinRail_BelayingPin",
+        "PinRail_BelayingPinSleeve",
+        "PinRail_BelayingPinSleeve_02",
+        "PinRail_BelayingPinSleeve_03",
+        "PinRail_BelayingPinSleeve_04",
+        "PinRail_BelayingPinSleeve_05",
+        "PinRail_BelayingPin_02",
+        "PinRail_BelayingPin_03",
+        "PinRail_BelayingPin_04",
+        "PinRail_BelayingPin_05",
+        "PinRail_FloorShoe",
+        "PinRail_FloorShoe_02",
+        "PinRail_HoldMark",
+        "PinRail_HoldMark_02",
+        "PinRail_HoldMark_03",
+        "PinRail_HoldMark_04",
+        "PinRail_KneeBrace",
+        "PinRail_KneeBrace_02",
+        "PinRail_Line_1_Move",
+        "PinRail_RopeBight_Move",
+        "PinRail_RopeEnd_Move",
+        "PinRail_Line_1_Pivot",
+        "PinRail_Line_2_Move",
+        "PinRail_RopeBight_Move_02",
+        "PinRail_RopeEnd_Move_02",
+        "PinRail_Line_2_Pivot",
+        "PinRail_Line_3_Move",
+        "PinRail_RopeBight_Move_03",
+        "PinRail_RopeEnd_Move_03",
+        "PinRail_Line_3_Pivot",
+        "PinRail_Line_4_Move",
+        "PinRail_RopeBight_Move_04",
+        "PinRail_RopeEnd_Move_04",
+        "PinRail_Line_4_Pivot",
+        "PinRail_Line_5_Move",
+        "PinRail_RopeBight_Move_05",
+        "PinRail_RopeEnd_Move_05",
+        "PinRail_Line_5_Pivot",
+        "PinRail_Rack",
+        "PinRail_Rack_02",
+        "PinRail_Rack_03",
+        "PinRail_UpperGuide",
+        "PinRail_UpperGuide_02",
+        "PinRail_UpperGuide_03",
+        "PinRail_UpperGuide_04",
+        "PinRail_UpperGuide_05",
+        "PinRail_WalnutUpright",
+        "PinRail_WalnutUpright_02",
+        "PinRail_WidthGuide",
+        "PinRail_WidthGuide_02",
+        "PinRail_WidthGuide_03",
+        "PinRail_WidthGuide_04",
+        "PinRail_WidthGuide_05",
+        "ROOT_PinRail"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.6574999690055847,
+          -0.1720000058412552,
+          0.0
+        ],
+        [
+          0.6574999690055847,
+          0.2580000162124634,
+          2.372499942779541
+        ]
+      ],
+      "triangles": 4664,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "PinRail_FloorShoe",
+        "PinRail_WalnutUpright",
+        "PinRail_KneeBrace",
+        "PinRail_FloorShoe_02",
+        "PinRail_WalnutUpright_02",
+        "PinRail_KneeBrace_02",
+        "PinRail_Rack",
+        "PinRail_Rack_02",
+        "PinRail_Rack_03",
+        "PinRail_BelayingPinSleeve",
+        "PinRail_BelayingPin",
+        "PinRail_UpperGuide",
+        "PinRail_Line_1_Move",
+        "PinRail_RopeBight_Move",
+        "PinRail_RopeEnd_Move",
+        "PinRail_WidthGuide",
+        "PinRail_HoldMark",
+        "PinRail_BelayingPinSleeve_02",
+        "PinRail_BelayingPin_02",
+        "PinRail_UpperGuide_02",
+        "PinRail_Line_2_Move",
+        "PinRail_RopeBight_Move_02",
+        "PinRail_RopeEnd_Move_02",
+        "PinRail_WidthGuide_02",
+        "PinRail_HoldMark_02",
+        "PinRail_BelayingPinSleeve_03",
+        "PinRail_BelayingPin_03",
+        "PinRail_UpperGuide_03",
+        "PinRail_Line_3_Move",
+        "PinRail_RopeBight_Move_03",
+        "PinRail_RopeEnd_Move_03",
+        "PinRail_WidthGuide_03",
+        "NotchedCrescent_02",
+        "PinRail_BelayingPinSleeve_04",
+        "PinRail_BelayingPin_04",
+        "PinRail_UpperGuide_04",
+        "PinRail_Line_4_Move",
+        "PinRail_RopeBight_Move_04",
+        "PinRail_RopeEnd_Move_04",
+        "PinRail_WidthGuide_04",
+        "PinRail_HoldMark_03",
+        "PinRail_BelayingPinSleeve_05",
+        "PinRail_BelayingPin_05",
+        "PinRail_UpperGuide_05",
+        "PinRail_Line_5_Move",
+        "PinRail_RopeBight_Move_05",
+        "PinRail_RopeEnd_Move_05",
+        "PinRail_WidthGuide_05",
+        "PinRail_HoldMark_04"
+      ],
+      "nodes": [
+        "ROOT_PinRail",
+        "PinRail_FloorShoe",
+        "PinRail_WalnutUpright",
+        "PinRail_KneeBrace",
+        "PinRail_FloorShoe_02",
+        "PinRail_WalnutUpright_02",
+        "PinRail_KneeBrace_02",
+        "PinRail_Rack",
+        "PinRail_Rack_02",
+        "PinRail_Rack_03",
+        "PinRail_BelayingPinSleeve",
+        "PinRail_BelayingPin",
+        "PinRail_UpperGuide",
+        "PinRail_Line_1_Pivot",
+        "PinRail_Line_1_Move",
+        "PinRail_RopeBight_Move",
+        "PinRail_RopeEnd_Move",
+        "PinRail_WidthGuide",
+        "PinRail_HoldMark",
+        "PinRail_BelayingPinSleeve_02",
+        "PinRail_BelayingPin_02",
+        "PinRail_UpperGuide_02",
+        "PinRail_Line_2_Pivot",
+        "PinRail_Line_2_Move",
+        "PinRail_RopeBight_Move_02",
+        "PinRail_RopeEnd_Move_02",
+        "PinRail_WidthGuide_02",
+        "PinRail_HoldMark_02",
+        "PinRail_BelayingPinSleeve_03",
+        "PinRail_BelayingPin_03",
+        "PinRail_UpperGuide_03",
+        "PinRail_Line_3_Pivot",
+        "PinRail_Line_3_Move",
+        "PinRail_RopeBight_Move_03",
+        "PinRail_RopeEnd_Move_03",
+        "PinRail_WidthGuide_03",
+        "NotchedCrescent_02",
+        "PinRail_BelayingPinSleeve_04",
+        "PinRail_BelayingPin_04",
+        "PinRail_UpperGuide_04",
+        "PinRail_Line_4_Pivot",
+        "PinRail_Line_4_Move",
+        "PinRail_RopeBight_Move_04",
+        "PinRail_RopeEnd_Move_04",
+        "PinRail_WidthGuide_04",
+        "PinRail_HoldMark_03",
+        "PinRail_BelayingPinSleeve_05",
+        "PinRail_BelayingPin_05",
+        "PinRail_UpperGuide_05",
+        "PinRail_Line_5_Pivot",
+        "PinRail_Line_5_Move",
+        "PinRail_RopeBight_Move_05",
+        "PinRail_RopeEnd_Move_05",
+        "PinRail_WidthGuide_05",
+        "PinRail_HoldMark_04"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_FollowSpot": {
+    "通过": true,
+    "误差米": 2.421329625690305e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.5329934358596802,
+          -0.6039999723434448,
+          -2.421329625690305e-08
+        ],
+        [
+          0.5329934358596802,
+          0.33899998664855957,
+          2.0213305950164795
+        ]
+      ],
+      "triangles": 2468,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Glass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "FollowSpot_CenterColumn",
+        "FollowSpot_ColumnCollar",
+        "FollowSpot_ColumnCollar_02",
+        "FollowSpot_ColumnCollar_03",
+        "FollowSpot_TripodLeg",
+        "FollowSpot_TripodLeg_02",
+        "FollowSpot_TripodLeg_03",
+        "FollowSpot_TripodShoe",
+        "FollowSpot_TripodShoe_02",
+        "FollowSpot_TripodShoe_03",
+        "FollowSpot_ForkBridge",
+        "FollowSpot_ForkUpright",
+        "FollowSpot_ForkUpright_02",
+        "FollowSpot_GelSlideGuide_Move",
+        "FollowSpot_GelSlideGuide_Move_02",
+        "FollowSpot_GelSlideStop_Move",
+        "FollowSpot_Head_Move",
+        "FollowSpot_Head_Move_02",
+        "FollowSpot_Head_Move_03",
+        "FollowSpot_Head_Move_04",
+        "FollowSpot_Head_Move_05",
+        "FollowSpot_Head_Move_06",
+        "FollowSpot_Head_Move_07",
+        "FollowSpot_TiltKnob",
+        "FollowSpot_TiltKnob_02"
+      ],
+      "nodes": [
+        "FollowSpot_CenterColumn",
+        "FollowSpot_ColumnCollar",
+        "FollowSpot_ColumnCollar_02",
+        "FollowSpot_ColumnCollar_03",
+        "FollowSpot_TripodLeg",
+        "FollowSpot_TripodLeg_02",
+        "FollowSpot_TripodLeg_03",
+        "FollowSpot_TripodShoe",
+        "FollowSpot_TripodShoe_02",
+        "FollowSpot_TripodShoe_03",
+        "FollowSpot_ForkBridge",
+        "FollowSpot_ForkUpright",
+        "FollowSpot_ForkUpright_02",
+        "ANCHOR_FollowSpot_Gel",
+        "FollowSpot_GelSlideGuide_Move",
+        "FollowSpot_GelSlideGuide_Move_02",
+        "FollowSpot_GelSlideStop_Move",
+        "FollowSpot_Head_Move",
+        "FollowSpot_Head_Move_02",
+        "FollowSpot_Head_Move_03",
+        "FollowSpot_Head_Move_04",
+        "FollowSpot_Head_Move_05",
+        "FollowSpot_Head_Move_06",
+        "FollowSpot_Head_Move_07",
+        "FollowSpot_Head",
+        "FollowSpot_TiltKnob",
+        "FollowSpot_TiltKnob_02",
+        "FollowSpot_Yaw_Pivot",
+        "ROOT_FollowSpot"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.5329934358596802,
+          -0.6039999723434448,
+          0.0
+        ],
+        [
+          0.5329934358596802,
+          0.33899998664855957,
+          2.0213305950164795
+        ]
+      ],
+      "triangles": 2468,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Glass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Peach_Emit",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "FollowSpot_TripodLeg",
+        "FollowSpot_TripodShoe",
+        "FollowSpot_TripodLeg_02",
+        "FollowSpot_TripodShoe_02",
+        "FollowSpot_TripodLeg_03",
+        "FollowSpot_TripodShoe_03",
+        "FollowSpot_CenterColumn",
+        "FollowSpot_ColumnCollar",
+        "FollowSpot_ColumnCollar_02",
+        "FollowSpot_ColumnCollar_03",
+        "FollowSpot_ForkBridge",
+        "FollowSpot_ForkUpright",
+        "FollowSpot_TiltKnob",
+        "FollowSpot_ForkUpright_02",
+        "FollowSpot_TiltKnob_02",
+        "FollowSpot_Head_Move",
+        "FollowSpot_Head_Move_02",
+        "FollowSpot_Head_Move_03",
+        "FollowSpot_Head_Move_04",
+        "FollowSpot_Head_Move_05",
+        "FollowSpot_Head_Move_06",
+        "FollowSpot_Head_Move_07",
+        "FollowSpot_GelSlideGuide_Move",
+        "FollowSpot_GelSlideGuide_Move_02",
+        "FollowSpot_GelSlideStop_Move"
+      ],
+      "nodes": [
+        "ROOT_FollowSpot",
+        "FollowSpot_TripodLeg",
+        "FollowSpot_TripodShoe",
+        "FollowSpot_TripodLeg_02",
+        "FollowSpot_TripodShoe_02",
+        "FollowSpot_TripodLeg_03",
+        "FollowSpot_TripodShoe_03",
+        "FollowSpot_CenterColumn",
+        "FollowSpot_ColumnCollar",
+        "FollowSpot_ColumnCollar_02",
+        "FollowSpot_ColumnCollar_03",
+        "FollowSpot_Yaw_Pivot",
+        "FollowSpot_ForkBridge",
+        "FollowSpot_ForkUpright",
+        "FollowSpot_TiltKnob",
+        "FollowSpot_ForkUpright_02",
+        "FollowSpot_TiltKnob_02",
+        "FollowSpot_Head",
+        "FollowSpot_Head_Move",
+        "FollowSpot_Head_Move_02",
+        "FollowSpot_Head_Move_03",
+        "FollowSpot_Head_Move_04",
+        "FollowSpot_Head_Move_05",
+        "FollowSpot_Head_Move_06",
+        "FollowSpot_Head_Move_07",
+        "FollowSpot_GelSlideGuide_Move",
+        "FollowSpot_GelSlideGuide_Move_02",
+        "FollowSpot_GelSlideStop_Move",
+        "ANCHOR_FollowSpot_Gel"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_SceneryWagon": {
+    "通过": true,
+    "误差米": 3.725290298461914e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.6225000023841858,
+          -0.5975000262260437,
+          -3.725290298461914e-08
+        ],
+        [
+          0.6225000023841858,
+          0.5975000262260437,
+          1.4205000400543213
+        ]
+      ],
+      "triangles": 2180,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "BrassFastener",
+        "BrassFastener_02",
+        "BrassFastener_03",
+        "BrassFastener_04",
+        "SceneryWagon_CasterFork",
+        "SceneryWagon_CasterFork_02",
+        "SceneryWagon_CasterFork_03",
+        "SceneryWagon_CasterFork_04",
+        "SceneryWagon_FlatDeck",
+        "SceneryWagon_FlatRail",
+        "SceneryWagon_FlatRail_02",
+        "SceneryWagon_HingeBrace",
+        "SceneryWagon_HingeBrace_02",
+        "SceneryWagon_ReplaceableFlat",
+        "SceneryWagon_RubRail",
+        "SceneryWagon_RubRail_02",
+        "SceneryWagon_Stake",
+        "SceneryWagon_Stake_02",
+        "SceneryWagon_TopHandle",
+        "SceneryWagon_WheelHub_Move",
+        "SceneryWagon_Wheel_Move",
+        "SceneryWagon_WheelHub_Move_02",
+        "SceneryWagon_Wheel_Move_02",
+        "SceneryWagon_WheelHub_Move_03",
+        "SceneryWagon_Wheel_Move_03",
+        "SceneryWagon_WheelHub_Move_04",
+        "SceneryWagon_Wheel_Move_04"
+      ],
+      "nodes": [
+        "BrassFastener",
+        "BrassFastener_02",
+        "BrassFastener_03",
+        "BrassFastener_04",
+        "SceneryWagon_CasterFork",
+        "SceneryWagon_CasterFork_02",
+        "SceneryWagon_CasterFork_03",
+        "SceneryWagon_CasterFork_04",
+        "SceneryWagon_FlatDeck",
+        "SceneryWagon_FlatRail",
+        "SceneryWagon_FlatRail_02",
+        "SceneryWagon_HingeBrace",
+        "SceneryWagon_HingeBrace_02",
+        "SceneryWagon_ReplaceableFlat",
+        "SceneryWagon_RubRail",
+        "SceneryWagon_RubRail_02",
+        "SceneryWagon_Stake",
+        "SceneryWagon_Stake_02",
+        "SceneryWagon_TopHandle",
+        "SceneryWagon_WheelHub_Move",
+        "SceneryWagon_Wheel_Move",
+        "SceneryWagon_Wheel_Pivot",
+        "SceneryWagon_WheelHub_Move_02",
+        "SceneryWagon_Wheel_Move_02",
+        "SceneryWagon_Wheel_Pivot_V001",
+        "SceneryWagon_WheelHub_Move_03",
+        "SceneryWagon_Wheel_Move_03",
+        "SceneryWagon_Wheel_Pivot_V002",
+        "SceneryWagon_WheelHub_Move_04",
+        "SceneryWagon_Wheel_Move_04",
+        "SceneryWagon_Wheel_Pivot_V003",
+        "ROOT_SceneryWagon"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.6225000023841858,
+          -0.5975000262260437,
+          0.0
+        ],
+        [
+          0.6225000023841858,
+          0.5975000262260437,
+          1.4205000400543213
+        ]
+      ],
+      "triangles": 2180,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Paper",
+        "M_C7Puzzle_Walnut"
+      ],
+      "meshes": [
+        "SceneryWagon_Wheel_Move",
+        "SceneryWagon_WheelHub_Move",
+        "SceneryWagon_CasterFork",
+        "SceneryWagon_Wheel_Move_02",
+        "SceneryWagon_WheelHub_Move_02",
+        "SceneryWagon_CasterFork_02",
+        "SceneryWagon_Wheel_Move_03",
+        "SceneryWagon_WheelHub_Move_03",
+        "SceneryWagon_CasterFork_03",
+        "SceneryWagon_Wheel_Move_04",
+        "SceneryWagon_WheelHub_Move_04",
+        "SceneryWagon_CasterFork_04",
+        "SceneryWagon_FlatDeck",
+        "SceneryWagon_RubRail",
+        "SceneryWagon_Stake",
+        "SceneryWagon_HingeBrace",
+        "SceneryWagon_RubRail_02",
+        "SceneryWagon_Stake_02",
+        "SceneryWagon_HingeBrace_02",
+        "SceneryWagon_TopHandle",
+        "SceneryWagon_ReplaceableFlat",
+        "SceneryWagon_FlatRail",
+        "SceneryWagon_FlatRail_02",
+        "BrassFastener",
+        "BrassFastener_02",
+        "BrassFastener_03",
+        "BrassFastener_04"
+      ],
+      "nodes": [
+        "ROOT_SceneryWagon",
+        "SceneryWagon_Wheel_Pivot",
+        "SceneryWagon_Wheel_Move",
+        "SceneryWagon_WheelHub_Move",
+        "SceneryWagon_CasterFork",
+        "SceneryWagon_Wheel_Pivot_V001",
+        "SceneryWagon_Wheel_Move_02",
+        "SceneryWagon_WheelHub_Move_02",
+        "SceneryWagon_CasterFork_02",
+        "SceneryWagon_Wheel_Pivot_V002",
+        "SceneryWagon_Wheel_Move_03",
+        "SceneryWagon_WheelHub_Move_03",
+        "SceneryWagon_CasterFork_03",
+        "SceneryWagon_Wheel_Pivot_V003",
+        "SceneryWagon_Wheel_Move_04",
+        "SceneryWagon_WheelHub_Move_04",
+        "SceneryWagon_CasterFork_04",
+        "SceneryWagon_FlatDeck",
+        "SceneryWagon_RubRail",
+        "SceneryWagon_Stake",
+        "SceneryWagon_HingeBrace",
+        "SceneryWagon_RubRail_02",
+        "SceneryWagon_Stake_02",
+        "SceneryWagon_HingeBrace_02",
+        "SceneryWagon_TopHandle",
+        "SceneryWagon_ReplaceableFlat",
+        "SceneryWagon_FlatRail",
+        "SceneryWagon_FlatRail_02",
+        "BrassFastener",
+        "BrassFastener_02",
+        "BrassFastener_03",
+        "BrassFastener_04"
+      ],
+      "min_uv_sets": 2
+    }
+  }
+}

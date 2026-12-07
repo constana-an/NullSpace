@@ -1,0 +1,24 @@
+{
+  "检查": "最终源模型每面的 UV2 包围盒，不相交且在 0–1；门口沿 +Y 射线。",
+  "各集合面片": {
+    "ConductorDesk_VIS": 594,
+    "FollowSpot_VIS": 1004,
+    "Item_Baton_VIS": 70,
+    "Item_Gel_VIS": 150,
+    "Item_Mask_VIS": 612,
+    "Item_Programme_VIS": 134,
+    "Item_Score_VIS": 50,
+    "Item_Sword_VIS": 189,
+    "Item_Tag_VIS": 148,
+    "Item_Ticket_VIS": 80,
+    "LockerWall_VIS": 1304,
+    "PinRail_VIS": 2180,
+    "PropTable_VIS": 750,
+    "SceneryWagon_VIS": 986,
+    "StageManagerDesk_VIS": 1992,
+    "TicketGate_VIS": 874
+  },
+  "相交": [],
+  "异常": [],
+  "门洞": {}
+}

@@ -1,0 +1,89 @@
+{
+  "resolution": [
+    1280,
+    720
+  ],
+  "sensor_mm": [
+    36,
+    20.25
+  ],
+  "renderer": "Unity 6000.3.28f1 / PC_RPAsset / Metal",
+  "coordinate_order": "Unity X, Y, Z",
+  "shots": [
+    {
+      "name": "Foyer",
+      "reference_seconds": 0.6,
+      "position": [
+        0,
+        1.67,
+        0.94
+      ],
+      "look_at": [
+        0,
+        3.36,
+        13.6
+      ],
+      "focal_length_mm": 17.9
+    },
+    {
+      "name": "Box",
+      "reference_seconds": 57.6,
+      "position": [
+        6.81,
+        4.91,
+        20.83
+      ],
+      "look_at": [
+        -4.8,
+        5.95,
+        37.05
+      ],
+      "focal_length_mm": 17.8
+    },
+    {
+      "name": "Stage",
+      "reference_seconds": 124.9,
+      "position": [
+        5.52,
+        1.65,
+        39.72
+      ],
+      "look_at": [
+        3.51,
+        2.98,
+        48.4
+      ],
+      "focal_length_mm": 20
+    },
+    {
+      "name": "Stalls",
+      "reference_seconds": 116.5,
+      "position": [
+        0,
+        1.67,
+        17.7
+      ],
+      "look_at": [
+        0,
+        4.57,
+        42.25
+      ],
+      "focal_length_mm": 21
+    },
+    {
+      "name": "Dome",
+      "reference_seconds": 121.02,
+      "position": [
+        0,
+        1.67,
+        27.15
+      ],
+      "look_at": [
+        0,
+        11.2,
+        29.83
+      ],
+      "focal_length_mm": 16.5
+    }
+  ]
+}

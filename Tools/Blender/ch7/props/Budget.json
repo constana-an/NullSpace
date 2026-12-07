@@ -1,0 +1,311 @@
+{
+  "Item_Tag": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.06,
+      0.0067,
+      0.106
+    ],
+    "面数": 308,
+    "预算": 600,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Ivory"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "Item_Programme": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.147,
+      0.0153,
+      0.207
+    ],
+    "面数": 260,
+    "预算": 400,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Ivory",
+      "M_C7Puzzle_Paper",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "Item_Score": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.208,
+      0.0108,
+      0.279
+    ],
+    "面数": 100,
+    "预算": 300,
+    "材质": [
+      "M_C7Puzzle_Paper"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "Item_Mask": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.177,
+      0.0368,
+      0.0881
+    ],
+    "面数": 1232,
+    "预算": 1500,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Ivory",
+      "M_C7Puzzle_Paper"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "Item_Sword": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.2146,
+      0.048,
+      0.8991
+    ],
+    "面数": 476,
+    "预算": 1200,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Ivory",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "Item_Ticket": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.07,
+      0.0016,
+      0.15
+    ],
+    "面数": 176,
+    "预算": 200,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Paper",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "Item_Gel": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.25,
+      0.012,
+      0.25
+    ],
+    "面数": 300,
+    "预算": 400,
+    "材质": [
+      "Gel",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "Item_Baton": {
+    "用途": "手持，可放入插槽",
+    "活动轴心": [],
+    "尺寸米": [
+      0.025,
+      0.0244,
+      0.4
+    ],
+    "面数": 196,
+    "预算": 300,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Ivory",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "LockerWall": {
+    "用途": "衣帽间，五格一组，横向拼接",
+    "活动轴心": [
+      "Locker_Door_1_Pivot",
+      "Locker_Door_2_Pivot",
+      "Locker_Door_3_Pivot",
+      "Locker_Door_4_Pivot",
+      "Locker_Door_5_Pivot"
+    ],
+    "尺寸米": [
+      2.265,
+      0.399,
+      1.0
+    ],
+    "面数": 2576,
+    "预算": 4000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Peach_Emit",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "TicketGate": {
+    "用途": "检票柱带透明票槽，可接中空小栏",
+    "活动轴心": [],
+    "尺寸米": [
+      1.22,
+      0.388,
+      1.0575
+    ],
+    "面数": 1828,
+    "预算": 4000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Glass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Peach_Emit",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "ConductorDesk": {
+    "用途": "替换乐池指挥台；有谱架和指挥棒托槽",
+    "活动轴心": [
+      "ConductorDesk_ScoreSupport_Pivot"
+    ],
+    "尺寸米": [
+      1.04,
+      0.6135,
+      1.3104
+    ],
+    "面数": 1188,
+    "预算": 4000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Peach_Emit",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "PropTable": {
+    "用途": "后台道具桌，贴图轮廓指明道具回位",
+    "活动轴心": [],
+    "尺寸米": [
+      1.55,
+      0.675,
+      0.9415
+    ],
+    "面数": 1548,
+    "预算": 4000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "StageManagerDesk": {
+    "用途": "右侧台监督台：四根拨杆、四枚灯、对讲话筒",
+    "活动轴心": [
+      "StageDesk_Lever_1_Pivot",
+      "StageDesk_Lever_2_Pivot",
+      "StageDesk_Lever_3_Pivot",
+      "StageDesk_Lever_4_Pivot"
+    ],
+    "尺寸米": [
+      1.235,
+      0.6415,
+      1.527
+    ],
+    "面数": 4304,
+    "预算": 6000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Peach_Emit",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "PinRail": {
+    "用途": "侧台拉绳栏；五根独立调绳轴",
+    "活动轴心": [
+      "PinRail_Line_1_Pivot",
+      "PinRail_Line_2_Pivot",
+      "PinRail_Line_3_Pivot",
+      "PinRail_Line_4_Pivot",
+      "PinRail_Line_5_Pivot"
+    ],
+    "尺寸米": [
+      1.315,
+      0.43,
+      2.3725
+    ],
+    "面数": 4664,
+    "预算": 6000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Paper",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "FollowSpot": {
+    "用途": "上层楼座追光灯，两轴灯头和可见色片槽",
+    "活动轴心": [
+      "FollowSpot_Yaw_Pivot",
+      "FollowSpot_Head"
+    ],
+    "尺寸米": [
+      1.066,
+      0.943,
+      2.0213
+    ],
+    "面数": 2468,
+    "预算": 6000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Glass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Peach_Emit",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  },
+  "SceneryWagon": {
+    "用途": "可推景片车，方底、直立储架，面板可换贴图",
+    "活动轴心": [
+      "SceneryWagon_Wheel_Pivot",
+      "SceneryWagon_Wheel_Pivot.001",
+      "SceneryWagon_Wheel_Pivot.002",
+      "SceneryWagon_Wheel_Pivot.003"
+    ],
+    "尺寸米": [
+      1.245,
+      1.195,
+      1.4205
+    ],
+    "面数": 2180,
+    "预算": 6000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Paper",
+      "M_C7Puzzle_Walnut"
+    ],
+    "轴心": "根点底面中央；Blender -Y 为正面"
+  }
+}

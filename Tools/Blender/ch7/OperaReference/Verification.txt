@@ -1,0 +1,32 @@
+OPERA_REFERENCE_STATS {'mesh_objects': 1172, 'collision_meshes': 168, 'triangles': 1051964, 'collision_triangles': 13252, 'bounds': [[-41.736, 22.635], [-7.835, 61.035], [-2.37, 11.77]]}
+visual True 0 466 []
+collision True 0 43 []
+ROUNDTRIP C7_OperaReference.fbx 1172 [64.372, 68.87, 14.14]
+ROUNDTRIP C7_OperaReference_Collision.fbx 168 [51.113, 63.285, 14.14]
+LANDING_MESH_INTERSECTIONS 35 []
+C7_REFERENCE_VALIDATED 1172 renderers; 168 colliders; 3666 floor and player-capsule samples; bounds (51.26, 14.14, 63.29)
+C7_REFERENCE_SCENE_SAVED Assets/_Project/Scenes/Level_C7_OperaReference.unity
+C7_LANDING_CAPTURE_OK /private/tmp/c7-opera-landings/After exact=(7.30, 4.72, 10.47) look=(-0.07, 0.05, 1.00) gpu=Metal
+C7_REFERENCE_ROUTE_OK green salon: (12.36, 0.01, 9.32)
+C7_REFERENCE_ROUTE_OK dress circle rear aisle: (0.00, 3.21, 19.17)
+C7_REFERENCE_ROUTE_OK foyer and galleries -1: (-11.25, 6.25, 15.81)
+C7_REFERENCE_ROUTE_OK stalls, wing and backstage -1: (-0.09, 0.86, 53.77)
+C7_REFERENCE_ROUTE_OK side box return -1: (-9.50, 3.21, 41.22)
+C7_REFERENCE_ROUTE_OK foyer and galleries 1: (11.25, 6.25, 15.81)
+C7_REFERENCE_ROUTE_OK stalls, wing and backstage 1: (0.09, 0.86, 53.77)
+C7_REFERENCE_ROUTE_OK side box return 1: (9.50, 3.21, 41.22)
+C7_REFERENCE_ROUTE_OK orchestra entrance to conductor aisle and return: (-8.70, 0.01, 36.44)
+C7_REFERENCE_ROUTE_OK dressing room through stage call and right wing to apron: (10.76, 0.86, 46.74)
+C7_REFERENCE_ROUTE_OK foyer to cloakroom counter and return: (-11.93, 0.01, 3.48)
+C7_REFERENCE_ROUTE_OK west lobby to washroom stall and return: (-18.51, 0.01, 3.57)
+C7_REFERENCE_ROUTE_OK side exit to exterior landing and back into west lobby: (-18.79, 0.01, 3.48)
+C7_REFERENCE_ROUTE_OK west side courtyard stairs and return: (-23.24, 0.01, 3.53)
+C7_REFERENCE_ROUTE_OK foyer to box office and return to east hall: (12.65, 0.01, 3.97)
+C7_REFERENCE_ROUTE_OK east hall to both washroom cubicles and return: (18.34, 0.01, 3.95)
+C7_REFERENCE_ROUTE_OK east hall through interval buffet and return to foyer: (0.09, 0.01, 3.59)
+C7_REFERENCE_ROUTE_OK rear crossover to scenery store and return to wing: (-9.15, 0.86, 51.15)
+C7_REFERENCE_ROUTE_OK box gallery to shared anteroom and back into circulation: (11.30, 3.21, 21.21)
+C7_REFERENCE_ROUTE_OK upper gallery return to usher recess and back: (11.25, 6.25, 18.46)
+C7_REFERENCE_ROUTE_OK dress circle entrance turn -1: (-7.25, 3.21, 12.51)
+C7_REFERENCE_ROUTE_OK dress circle entrance turn 1: (7.25, 3.21, 12.51)
+C7_REFERENCE_PLAY_OK Twenty-two routes completed with PlayerMotor.

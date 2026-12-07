@@ -1,0 +1,7 @@
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('M_C7Puzzle_'+n); m.use_nodes=True; m.diffuse_color=rgb(h)
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:319: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world=bpy.data.worlds.new('Neutral midnight studio'); s.world.use_nodes=True
+00:40.585  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/01_False_and_True.png'
+01:08.963  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/03_Side_Stage_Control.png'
+02:05.676  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/05_Moon_Raised.png'

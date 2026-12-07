@@ -1,0 +1,133 @@
+{
+  "blender": "5.2.3 LTS",
+  "groups": {
+    "false": {
+      "meshes": 17,
+      "colliders": 1,
+      "world_bbox_m": [
+        [
+          -9.546,
+          -2.4341,
+          0.0
+        ],
+        [
+          -7.038,
+          -1.295,
+          2.746
+        ]
+      ],
+      "evaluated_triangles": 3332
+    },
+    "open": {
+      "meshes": 19,
+      "colliders": 5,
+      "world_bbox_m": [
+        [
+          -4.97,
+          -2.525,
+          0.0
+        ],
+        [
+          -2.53,
+          -1.7463,
+          2.77
+        ]
+      ],
+      "evaluated_triangles": 5716
+    },
+    "moon": {
+      "meshes": 31,
+      "colliders": 3,
+      "world_bbox_m": [
+        [
+          -6.335,
+          4.455,
+          -0.002
+        ],
+        [
+          6.335,
+          6.12,
+          9.4
+        ]
+      ],
+      "evaluated_triangles": 6512
+    },
+    "fly": {
+      "meshes": 68,
+      "colliders": 2,
+      "world_bbox_m": [
+        [
+          4.035,
+          -2.973,
+          0.0
+        ],
+        [
+          6.155,
+          -1.715,
+          4.553
+        ]
+      ],
+      "evaluated_triangles": 10548
+    },
+    "stage": {
+      "meshes": 42,
+      "colliders": 5,
+      "world_bbox_m": [
+        [
+          6.6325,
+          -2.73,
+          0.0
+        ],
+        [
+          8.7075,
+          -2.27,
+          2.8205
+        ]
+      ],
+      "evaluated_triangles": 11872
+    },
+    "high": {
+      "meshes": 42,
+      "colliders": 5,
+      "world_bbox_m": [
+        [
+          9.7625,
+          -2.73,
+          0.0
+        ],
+        [
+          11.8375,
+          -2.27,
+          2.8205
+        ]
+      ],
+      "evaluated_triangles": 11872
+    }
+  },
+  "tests": {
+    "false_body_path_samples": 15,
+    "open_body_path_samples": 15,
+    "stage_body_path_samples": 15,
+    "high_body_path_samples": 15,
+    "moon_body_path_samples": 15,
+    "moon_collider_lift_m": 2.92,
+    "counterweight_descent_m": 2.92,
+    "lifted_center_clearance_m": 2.91,
+    "lever_two_detents": true
+  },
+  "notes": [
+    "Existing video-based moon and the original painted scenic flat were reused; not redistributed separately.",
+    "UVs on new wood/metal meshes are box projected; intentional overlaps across hard faces.",
+    "Thin engraved labels and source veneer are decorative only.",
+    "Collision meshes are game handoff proxies, no Unity gameplay integration tested."
+  ],
+  "packed_images": [
+    "T_Opera_Backdrop.png",
+    "T_Opera_CourtStone.png",
+    "T_Opera_Gold.png",
+    "T_Opera_Gold.png.001",
+    "T_Opera_Plaster.png",
+    "T_Opera_Plaster.png.001",
+    "T_Opera_Wood.png"
+  ]
+}

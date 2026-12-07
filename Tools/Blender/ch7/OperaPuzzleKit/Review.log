@@ -1,0 +1,15 @@
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('M_C7Puzzle_'+n); m.use_nodes=True; m.diffuse_color=rgb(h)
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:319: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world=bpy.data.worlds.new('Neutral midnight studio'); s.world.use_nodes=True
+00:08.415  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/05_Moon_Raised.png'
+00:17.257  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/06_Moon_Back.png'
+00:24.282  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/07_Flat_Reverse.png'
+00:24.801  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/08_Flat_Wire.png'
+Info: No new files have been packed
+Info: Saved as "C7_OperaPuzzleKit.blend"
+QA_OK {"false_body_path_samples": 15, "open_body_path_samples": 15, "stage_body_path_samples": 15, "high_body_path_samples": 15, "moon_body_path_samples": 15, "moon_collider_lift_m": 2.92, "counterweight_descent_m": 2.92, "lifted_center_clearance_m": 2.91, "lever_two_detents": true}
+C7_ASSET_KIT_DONE /Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/C7_OperaPuzzleKit.blend
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

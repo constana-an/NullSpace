@@ -1,0 +1,151 @@
+{
+  "单位": "米",
+  "材质": {
+    "M_C7Puzzle_OldBrass": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Brass：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_WorkOak": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Oak：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_Plaster": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Canvas：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_EdgeGold": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Brass：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_PaintedCanvas": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Canvas：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Hemp": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Cork：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_CarvedOak": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Oak：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_WornSteel": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Steel：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_CrewBlue": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "CrewBlue：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_Brass": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Brass：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_StairStone": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Cream：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_SceneInk": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "CrewBlue：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Lettering": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Ivory：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_BlackenedIron": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Iron：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_MoonBackdrop": {
+      "贴图": [
+        "T_Opera_Backdrop.png"
+      ],
+      "颜色": "原授权月夜布景，保留原贴图及 UV。"
+    },
+    "M_C7Puzzle_SceneryOak": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Oak：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_FlyMask": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Dark：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_SiennaEnamel": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Red：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_Wood": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Oak：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Legacy_ScenicIron": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Iron：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Walnut": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Walnut：共享反照率与粗糙度图集"
+    }
+  }
+}

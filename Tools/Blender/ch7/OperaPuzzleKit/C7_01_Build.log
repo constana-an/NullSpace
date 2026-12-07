@@ -1,0 +1,37 @@
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('M_C7Puzzle_'+n); m.use_nodes=True; m.diffuse_color=rgb(h)
+Info: No new files have been packed
+Info: Saved as "C7_OperaPuzzleKit.blend"
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_01_FalseFlat.fbx'
+export finished in 0.0218 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_01_OpenFlat.fbx'
+export finished in 0.0291 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_02_MoonDrop.fbx'
+export finished in 0.0314 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_03_FlyControl.fbx'
+export finished in 0.0515 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_04_Connect_Stage.fbx'
+export finished in 0.0320 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_04_Connect_High.fbx'
+export finished in 0.0341 sec.
+FBX version: 7400
+KIT_EXPORT [('SM_C7_01_FalseFlat', True), ('SM_C7_01_OpenFlat', True), ('SM_C7_02_MoonDrop', True), ('SM_C7_03_FlyControl', True), ('SM_C7_04_Connect_Stage', True), ('SM_C7_04_Connect_High', True)]
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('M_C7Puzzle_'+n); m.use_nodes=True; m.diffuse_color=rgb(h)
+00:02.486  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/Review_C7_01/A_2p2m.png'
+00:02.610  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/Review_C7_01/B_2p2m.png'
+KIT_COMPLETE
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit
