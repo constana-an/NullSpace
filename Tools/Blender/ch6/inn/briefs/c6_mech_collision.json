@@ -1,0 +1,13 @@
+{
+  "line": "C6-MECH",
+  "date": "2026-12-06",
+  "proposals": [],
+  "notes": [
+    "No collision changes proposed. Every C6-MECH piece is visual only (ArtParts placements, no colliders; the style hook adds none).",
+    "Crates: mesh swap on the movable (objectId); bounds exactly 1 m, the BoxCollider / Rigidbody / MovableBody are untouched (fingerprint lines identical apart from MeshFilter / material).",
+    "Gates (TF_YARD / TF_COURT / sandbox standing doors): posts |x| 1.10-1.46, depth +-0.14 (+-0.20 at the 10 cm stone footing), head rail 2.20-2.44, kabuki beam / roof 3.23-4.21. The generated frame-half colliders (|x| 1.10-1.32, 0-2.42 m, +-0.1 m) already cover the posts the player can touch; the extra 3-14 cm of post / backing / footing outside them is thinner than the player capsule radius and stands on the snow, so a player brushing it clips a few cm into wood. Roof and beam are above head height (jump apex 1.1 m + eye). If playtests show clipping at the post corners, grow the two jamb colliders to |x| 1.10-1.46, depth +-0.14 (lead / gameplay line).",
+    "Shoji frames sit inside the existing panel collider envelope (z -0.075..0, the wall's own collider behind).",
+    "Ice rails: 5.5 cm high, outside the 1.2 m slot; lower than the 0.3 m step height, and rails lie on floor already covered by the floor collider, so the player steps over them without a collider. Box paths stay inside the slot (rails never enter it)."
+  ],
+  "fingerprint": "Logs/fp_mech/{before,after}: 91 scenes, 13388 Collision/ lines identical"
+}

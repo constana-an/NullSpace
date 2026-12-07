@@ -1,0 +1,393 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/mech/mech.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_Crate_100.fbx",
+      "pass": true,
+      "triangles": 1244,
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lowest_z": -0.5,
+      "materials": [
+        "M_SnowInnMech_Crate"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_Crate_100: 4 n-gons",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_Crate_100 (132 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.5 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_Gate.fbx",
+      "pass": true,
+      "triangles": 1688,
+      "size_m": [
+        4.35,
+        1.98,
+        4.23
+      ],
+      "lowest_z": -0.02,
+      "materials": [
+        "M_SnowInnMech_Gate"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Gate_Main: duplicate verts=8 loose verts=0",
+        "qa_check: hidden back-to-back faces: Gate_Main (22 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: Gate_Main<->Gate_PostFront (8 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.02 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_BATHG_1.fbx",
+      "pass": true,
+      "triangles": 448,
+      "size_m": [
+        6.08,
+        1.428,
+        0.063
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_BATHG_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_BATHG_1 (36 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_FLIP_N.fbx",
+      "pass": true,
+      "triangles": 496,
+      "size_m": [
+        1.428,
+        0.063,
+        8.0
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_FLIP_N: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_FLIP_N (48 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_FLIP_W.fbx",
+      "pass": true,
+      "triangles": 400,
+      "size_m": [
+        3.5,
+        1.428,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_FLIP_W: ~95.52% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_FLIP_W (24 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_GUESTE_1.fbx",
+      "pass": true,
+      "triangles": 400,
+      "size_m": [
+        3.5,
+        1.428,
+        0.063
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_GUESTE_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_GUESTE_1 (24 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_HALL_1.fbx",
+      "pass": true,
+      "triangles": 472,
+      "size_m": [
+        7.0,
+        1.428,
+        0.063
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_HALL_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_HALL_1 (40 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_HIDE_1.fbx",
+      "pass": true,
+      "triangles": 400,
+      "size_m": [
+        3.58,
+        1.428,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_HIDE_1: ~99.38% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_HIDE_1 (24 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_HIDE_2.fbx",
+      "pass": true,
+      "triangles": 400,
+      "size_m": [
+        1.428,
+        3.58,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_HIDE_2: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_HIDE_2 (24 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_LANE_1.fbx",
+      "pass": true,
+      "triangles": 520,
+      "size_m": [
+        10.08,
+        1.428,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_LANE_1: ~99.52% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_LANE_1 (52 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_STOREIN_1.fbx",
+      "pass": true,
+      "triangles": 472,
+      "size_m": [
+        7.2,
+        1.428,
+        0.063
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_STOREIN_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_STOREIN_1 (40 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_C6_IceF_STOREK_1.fbx",
+      "pass": true,
+      "triangles": 376,
+      "size_m": [
+        2.58,
+        1.428,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_C6_IceF_STOREK_1: ~99.17% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_C6_IceF_STOREK_1 (16 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_SbIce_IceF_A_1.fbx",
+      "pass": true,
+      "triangles": 472,
+      "size_m": [
+        7.5,
+        1.428,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_SbIce_IceF_A_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_SbIce_IceF_A_1 (40 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_SbIce_IceF_B_1.fbx",
+      "pass": true,
+      "triangles": 400,
+      "size_m": [
+        3.58,
+        1.428,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_SbIce_IceF_B_1: ~99.3% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_SbIce_IceF_B_1 (24 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_IceRail_SbIce_IceF_R_1.fbx",
+      "pass": true,
+      "triangles": 448,
+      "size_m": [
+        1.428,
+        6.0,
+        0.063
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_SnowInnMech_RailFrost",
+        "M_SnowInnMech_RailIron",
+        "M_SnowInnMech_RailWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_IceRail_SbIce_IceF_R_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_IceRail_SbIce_IceF_R_1 (36 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_PowerPlaque.fbx",
+      "pass": true,
+      "triangles": 332,
+      "size_m": [
+        0.64,
+        0.04,
+        0.64
+      ],
+      "lowest_z": -0.32,
+      "materials": [
+        "M_SnowInnMech_PowerPlaque"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_PowerPlaque: duplicate verts=8 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_PowerPlaque (20 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.32 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_Shoji_300x260.fbx",
+      "pass": true,
+      "triangles": 448,
+      "size_m": [
+        3.0,
+        0.075,
+        2.6
+      ],
+      "lowest_z": -1.3,
+      "materials": [
+        "M_SnowInnMech_ShojiCue",
+        "M_SnowInnMech_Shoji_300"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_Shoji_300x260: duplicate verts=4 loose verts=0",
+        "qa_check: ShojiCueRim: duplicate verts=8 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_Shoji_300x260<->ShojiCueRim (98 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: ShojiCueRim (8 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_Shoji_300x260 (8 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-1.3 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnMech/SM_SnowInnMech_Shoji_700x260.fbx",
+      "pass": true,
+      "triangles": 704,
+      "size_m": [
+        7.0,
+        0.075,
+        2.6
+      ],
+      "lowest_z": -1.3,
+      "materials": [
+        "M_SnowInnMech_ShojiCue",
+        "M_SnowInnMech_Shoji_700"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_SnowInnMech_Shoji_700x260: duplicate verts=4 loose verts=0",
+        "qa_check: ShojiCueRim.001: duplicate verts=8 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_Shoji_700x260<->ShojiCueRim.001 (166 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: ShojiCueRim.001 (8 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_SnowInnMech_Shoji_700x260 (8 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-1.3 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

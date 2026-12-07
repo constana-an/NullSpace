@@ -11,6 +11,10 @@ namespace NullSpace.Rendering
     /// on its stand; each <see cref="ShojiOutline"/> is drawn in the paper as a soft silhouette whose blur grows and
     /// darkness falls with <see cref="ShojiOutline.Distance"/>; a discovered door's outline flashes red. A warm point light
     /// in front of a lit panel spills on the room. Runtime only; added by the SnowInn style to the <c>Shoji</c> object.
+    /// <para>C6-MECH (review 2-6, "you cannot tell which paper door can be lit"): while the player carries the lantern,
+    /// every unlit panel's <c>ShojiCueRim</c> (the bead inside the C6-MECH frame, an unlit renderer) warms from dark wood
+    /// to a faint breathing amber as the lantern comes within <see cref="CueFar"/> m of the paper (full at
+    /// <see cref="CueNear"/> m). It reads the shoji state only (Carrying / IsLit / the carried lantern's position).</para>
     /// </summary>
     public sealed class SnowInnShojiPresenter : MonoBehaviour, IShojiPresenter, IShojiPresenterStats
     {
@@ -20,6 +24,12 @@ namespace NullSpace.Rendering
 
         public Material PaperMaterial;
 
+        /// <summary>Lantern-to-paper distance (m) where the cue rim starts to warm / is fully warm.</summary>
+        public const float CueFar = 4.2f, CueNear = 1.6f, CueFadeSeconds = 0.35f;
+        public const string CueRimName = "ShojiCueRim";
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly Color CueIdle = new Color(0.227f, 0.165f, 0.141f), CueWarm = new Color(1.25f, 0.78f, 0.42f);
+
         sealed class Panel
         {
             public Renderer Paper;
@@ -28,6 +38,9 @@ namespace NullSpace.Rendering
             public float Lit, Target;
             public readonly List<ShojiOutline> Outlines = new List<ShojiOutline>();
             public readonly Vector4[] Rects = new Vector4[8], Info = new Vector4[8];
+            public Renderer[] Cue;
+            public float CueLevel;
+            public float Width;
         }
 
         ShojiSystem m_System;
@@ -37,6 +50,9 @@ namespace NullSpace.Rendering
 
         /// <summary>Outlines currently drawn on a panel (tests / probes).</summary>
         public int InkCount(string shojiId) => m_Panels.TryGetValue(shojiId, out Panel p) && p.Target > 0.5f ? p.Outlines.Count : 0;
+
+        /// <summary>The cue rim's warmth 0..1 on a panel (tests / probes; 0 when the panel has no C6-MECH frame).</summary>
+        public float CueLevel(string shojiId) => m_Panels.TryGetValue(shojiId, out Panel p) && p.Cue != null && p.Cue.Length > 0 ? p.CueLevel : 0f;
 
         void Awake()
         {
@@ -51,6 +67,12 @@ namespace NullSpace.Rendering
             Transform t = m_System != null ? m_System.PanelTransform(shojiId) : null;
             if (t == null) return null;
             p = new Panel { Transform = t };
+            var cue = new List<Renderer>();
+            foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true))
+                if (r.name == CueRimName) cue.Add(r);
+            p.Cue = cue.ToArray();
+            ShojiPanel view = t.GetComponent<ShojiPanel>();
+            p.Width = view != null ? view.Width : 3f;
             Transform paper = t.Find($"Shoji_{shojiId}_Paper");
             p.Paper = paper != null ? paper.GetComponent<Renderer>() : null;
             if (p.Paper != null && PaperMaterial != null) p.Paper.sharedMaterial = PaperMaterial;
@@ -96,6 +118,7 @@ namespace NullSpace.Rendering
 
         void Update()
         {
+            UpdateCue();
             foreach (KeyValuePair<string, Panel> kv in m_Panels)
             {
                 Panel p = kv.Value;
@@ -141,6 +164,48 @@ namespace NullSpace.Rendering
             {
                 p.Glow.enabled = p.Lit > 0.01f;
                 p.Glow.intensity = 1.8f * p.Lit;
+            }
+        }
+
+        MaterialPropertyBlock m_CueBlock;
+
+        void UpdateCue()
+        {
+            if (m_System == null) return;
+            string carried = m_System.Carried;
+            Vector3 lamp = Vector3.zero;
+            bool carrying = carried != null;
+            if (carrying)
+            {
+                ShojiLamp view = m_System.LampView(carried);
+                if (view != null) lamp = view.transform.position;
+                else if (Camera.main != null) lamp = Camera.main.transform.position;
+                else carrying = false;
+            }
+            foreach (string id in m_System.PanelIds)
+            {
+                Panel p = PanelOf(id);
+                if (p == null || p.Cue == null || p.Cue.Length == 0) continue;
+                float target = 0f;
+                if (carrying && !m_System.IsLit(id))
+                {
+                    Vector3 local = p.Transform.InverseTransformPoint(lamp);
+                    float dx = Mathf.Max(0f, Mathf.Abs(local.x) - p.Width * 0.5f);
+                    float d = Mathf.Sqrt(dx * dx + local.z * local.z);
+                    target = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(CueNear, CueFar, d));
+                }
+                if (p.CueLevel <= 0f && target <= 0f) continue;   // idle: the material colour is already dark wood
+                p.CueLevel = Mathf.MoveTowards(p.CueLevel, target, Time.deltaTime / CueFadeSeconds);
+                float breathe = 0.82f + 0.18f * Mathf.Sin(Time.time * 3.1f);
+                Color c = Color.Lerp(CueIdle, CueWarm, p.CueLevel * (p.CueLevel > 0f ? breathe : 1f));
+                m_CueBlock ??= new MaterialPropertyBlock();
+                foreach (Renderer r in p.Cue)
+                {
+                    if (r == null) continue;
+                    r.GetPropertyBlock(m_CueBlock);
+                    m_CueBlock.SetColor(BaseColorId, c);
+                    r.SetPropertyBlock(m_CueBlock);
+                }
             }
         }
 

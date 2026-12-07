@@ -29,7 +29,7 @@ namespace NullSpace.EditorTools
         /// Volume (Neutral, bloom on amber), falling snow (world down) and bath steam (world up). Gameplay renderers keep their
     /// names; frames turn lacquer red / navy, membranes shoji paper, the safety band a faint wash. Never a collider.
     /// </summary>
-    public sealed class SnowInnLevelStyle : ILevelStyle
+    public sealed partial class SnowInnLevelStyle : ILevelStyle
     {
         public const string StyleName = "SnowInn_v1";
         public const string StyleVersion = "snowinn-compiled-1";          // = ihash.py STYLE_VERSION
@@ -111,6 +111,7 @@ namespace NullSpace.EditorTools
             bool steam = InstallSteam();
             int p2 = InstallFootprints(ctx, compiled) + InstallShoji();
             int water = InstallWater(ctx, compiled);
+            InstallMech(ctx);   // C6-MECH (SnowInnLevelStyle.Mech.cs): paper lattice under the kumiko, gate plaques
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
                       $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}, {p2} footprint / shoji parts restyled, {water} water parts restyled");
         }
