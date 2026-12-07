@@ -188,6 +188,7 @@ namespace NullSpace.UI
                 m_Mirrors.TurnRefused -= OnMirrorRefused;
                 m_Mirrors.CrankGrabbed -= OnMirrorTurned;
                 m_Mirrors.TurnCommitted -= OnMirrorTurned;
+                m_Mirrors.NoMoonHint -= OnNoMoonHint;
             }
             if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
             if (input != null)
@@ -269,6 +270,7 @@ namespace NullSpace.UI
                 m_Mirrors.TurnRefused += OnMirrorRefused;
                 m_Mirrors.CrankGrabbed += OnMirrorTurned; // holding it is what the first-use hint asks for
                 m_Mirrors.TurnCommitted += OnMirrorTurned;
+                m_Mirrors.NoMoonHint += OnNoMoonHint; // Zone_D_Night_MoonRelay §1.4
             }
             if (level == null) level = LevelInfo.Find();
             m_Hints.AddRange(level != null ? level.Hints : LevelHint.Defaults());
@@ -847,6 +849,9 @@ namespace NullSpace.UI
         MirrorSystem m_Mirrors;
 
         /// <summary>§3.1.4: the crank flashes red; the HUD says why.</summary>
+        /// <summary>Zone_D_Night_MoonRelay §1.4: the fed mirror has no light; shown once per level load.</summary>
+        void OnNoMoonHint() => ShowToast(info: true, () => UiText.Get("hint.c5.mirror_no_moon"), ToastSeconds * 2.5f);
+
         void OnMirrorRefused(MirrorController mirror, string at) => ShowToast(info: false, () => UiText.Get("mirror.refused"));
 
         void OnMirrorTurned(MirrorController mirror) => ClearHint(HintVerb.Mirror);

@@ -19,7 +19,7 @@ namespace NullSpace.Tests.PlayMode
     /// (a) the time switch — the crypt door gives night only once the three locks are latched (rule C), every other hall
     /// door gives day, and a pit return / respawn / zone reset / checkpoint load never switch (the load restores);
     /// (b) the W / E / D night tasks through <see cref="LevelC5NightAutoplay"/>, each with its wrong route first;
-    /// plus contract T1 (the 0.8 m plank F_D_N off-centre with a sideways nudge) and T3 (the E4 ×2 eclipse of
+    /// plus contract T1 (the slit's moon strip off-centre with a sideways nudge) and T3 (the E4 ×2 eclipse of
     /// Moon_E1 measured against the real colliders).
     /// The robots restore the three latches as a checkpoint load would (the day line that earns them is
     /// <c>LevelC5MonumentPlayTests</c>' job); the night itself always comes by play, through the crypt door.
@@ -648,21 +648,38 @@ namespace NullSpace.Tests.PlayMode
             Assert.GreaterOrEqual(probes[ScaleLevel.Double].margin, 1f, "T3: ×2 blocks with ≥ 1 m to spare");
         }
 
-        /// <summary>D: into the dark chasm without the bridge = a fall (night kept); F_D_N revealed, over the 0.8 m slit,
-        /// Star_D under D3's moon patch, back over and up the well into the hall (still night).</summary>
+        /// <summary>
+        /// D "moon in the mirror" (Zone_D_Night_MoonRelay_v0.1.md §3.4): first down the crypt with the well dark — M_D has
+        /// no light at either hour, S_D stays fog, the no-moon hint after the second release, a step into the chasm is a
+        /// fall (night kept); back in the hall M_H at 50 (north bridge, obelisk shadow on the grate) leaves the well dark;
+        /// −114 lights it; down again, M_D at 213.75 lays the strip, over it to Star_D, back into the hall (still night).
+        /// </summary>
         [UnityTest, Timeout(900000)]
-        [Exhaustive] // 48 s (2026-12-03)
-        public IEnumerator NightD_NoBridgeWithoutFDN_BridgeAndMoonPatch()
+        [Exhaustive] // new 2026-12-07 (the old F_D_N version was 48 s; this one climbs the crypt twice)
+        public IEnumerator NightD_MoonWell_DarkMirrorFirst_ShadowedGrate_ThenStripToStarD()
         {
-            yield return RunNight("ND", 400f, r => r.WrongStepIntoDarkChasm = true);
+            yield return RunNight("ND", 600f, r => { r.WrongCryptBeforeWell = true; r.WrongShadowOnGrate = true; });
             CollectionAssert.AreEqual(new[] { "Star_D" }, Night.Stars.Sorted());
             Assert.AreEqual(TimeOfDay.Night, Now);
             Assert.AreEqual("Room_H1", RoomName);
             Assert.AreEqual(1, Mirrors.FallCount, "the one fall of the wrong route");
+            Assert.IsTrue(Mirrors.NoMoonHintShown, "the no-moon hint showed once");
+            Assert.IsTrue(Mirrors.WellLit(LevelC5NightAutoplay.WellId), "the well stays lit (nobody turned M_H back)");
+        }
+
+        /// <summary>The ND route alone: M_H −114, M_D 213.75, Star_D, no wrong turn.</summary>
+        [UnityTest, Timeout(900000)]
+        [Exhaustive] // new 2026-12-07 (night line, like every other night segment)
+        public IEnumerator NightD_MoonWell_MainRoute()
+        {
+            yield return RunNight("ND", 400f, null);
+            CollectionAssert.AreEqual(new[] { "Star_D" }, Night.Stars.Sorted());
+            Assert.AreEqual(0, Mirrors.FallCount);
+            Assert.IsFalse(Mirrors.NoMoonHintShown, "the hint never shows when the well was lit first");
         }
 
         /// <summary>
-        /// T1: the plank off-centre both ways (±0.2 m) with a 0.1 s sideways pulse outwards on the open stretch: no fall,
+        /// T1: the moon strip off-centre both ways (±0.2 m) with a 0.1 s sideways pulse outwards on the open stretch: no fall,
         /// the piers keep the body in the slit. Logs the lateral extremes against the pier faces (x −5.0 / −4.2).
         /// </summary>
         [UnityTest, Timeout(900000)]
@@ -674,7 +691,7 @@ namespace NullSpace.Tests.PlayMode
                 r.SlitOffsets = new[] { -0.2f, 0.2f };
                 r.SlitNudges = new[] { -0.1f, 0.1f };
             });
-            Assert.AreEqual(0, Mirrors.FallCount, "nobody fell off the 0.8 m plank");
+            Assert.AreEqual(0, Mirrors.FallCount, "nobody fell off the slit's moon strip");
             Assert.AreEqual(2, m_Runner.SlitReport.Count);
             float r0 = m_Runner.CapsuleRadius;
             Debug.Log($"[C5NightRobot] T1 capsule r {r0:0.000}; open plank x {m_Runner.OpenMinX:0.000}..{m_Runner.OpenMaxX:0.000}; " +

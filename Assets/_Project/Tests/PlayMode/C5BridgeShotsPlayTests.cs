@@ -29,7 +29,7 @@ namespace NullSpace.Tests.PlayMode
         readonly List<string> m_Log = new List<string>();
 
         static readonly string[] DayFigures = { "F_S2", "F_W1", "F_W2", "F_W4", "F_W5", "F_S1" };
-        static readonly string[] NightFigures = { "F_S3", "F_HW_N", "F_N_N", "F_D_N", "F_N" };
+        static readonly string[] NightFigures = { "F_S3", "F_HW_N", "F_N_N", "F_N" };
 
         static string Out()
         {

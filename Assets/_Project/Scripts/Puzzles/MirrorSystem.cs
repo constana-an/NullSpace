@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
 using UnityEngine;
@@ -43,6 +44,29 @@ namespace NullSpace.Puzzles
         public event Action<MirrorController, string> TurnRefused;
         public event Action<MirrorController> CrankGrabbed;
         public event Action<MirrorController> CrankReleased;
+        /// <summary>A moon well turned lit / dark (id, lit). Zone_D_Night_MoonRelay §3.3.</summary>
+        public event Action<string, bool> WellChanged;
+        /// <summary>
+        /// §1.4: once per level load, at night, the player turned a fed mirror whose well is dark by 90° in total or let go
+        /// of its crank twice (HUD: one toast <c>hint.c5.mirror_no_moon</c>).
+        /// </summary>
+        public event Action NoMoonHint;
+        public bool NoMoonHintShown { get; private set; }
+
+        /// <summary>§1.4 thresholds: degrees turned in total, or releases, on a dark fed mirror at night.</summary>
+        public const float NoMoonHintDegrees = 90f;
+        public const int NoMoonHintReleases = 2;
+
+        sealed class Well
+        {
+            public MoonWellLayout Layout;
+            public MirrorController Catch, Feeds;
+            public bool Lit;
+        }
+
+        readonly List<Well> m_Wells = new List<Well>();
+        float m_NoMoonDegrees;
+        int m_NoMoonReleases;
 
         readonly List<MirrorController> m_Mirrors = new List<MirrorController>();
         readonly List<ShadowSurface> m_Surfaces = new List<ShadowSurface>();
@@ -90,7 +114,14 @@ namespace NullSpace.Puzzles
                 mirror.TurnCommitted += OnCommitted;
                 mirror.TurnRefused += (m, at) => TurnRefused?.Invoke(m, at);
                 mirror.CrankGrabbed += m => CrankGrabbed?.Invoke(m);
-                mirror.CrankReleased += m => CrankReleased?.Invoke(m);
+                mirror.CrankReleased += m => { CountNoMoon(m, released: true); CrankReleased?.Invoke(m); };
+            }
+            foreach (MoonWellLayout w in Layout.moonWells)
+            {
+                MirrorController up = Mirror(w.@catch.mirror), down = Mirror(w.feeds);
+                if (up == null || down == null)
+                    throw new FormatException($"Level '{Layout.levelId}': moon well '{w.id}' names a mirror missing in the scene.");
+                m_Wells.Add(new Well { Layout = w, Catch = up, Feeds = down });
             }
 
             m_Pits.AddRange(FindObjectsByType<PitZone>(FindObjectsSortMode.None));
@@ -127,7 +158,60 @@ namespace NullSpace.Puzzles
             UpdateSun();
         }
 
-        void Update() => UpdateSun();
+        void Update()
+        {
+            UpdateSun();
+            foreach (MirrorController m in m_Mirrors)
+                if (m != null && m.IsCranking) CountNoMoon(m, released: false);
+        }
+
+        // ------------------------------------------------------------------ moon wells (Zone_D_Night_MoonRelay §3.3)
+
+        /// <summary>The moon well is lit at its catch mirror's committed yaw (false for an unknown id).</summary>
+        public bool WellLit(string id) => m_Wells.Find(w => w.Layout.id == id) is Well w && w.Lit;
+
+        /// <summary>
+        /// The well as the picture shows it: at the catch mirror's live yaw while its crank is held (the grate brightens
+        /// and dims as the plate turns), else <see cref="WellLit"/>. Never touches the fed mirror's floors.
+        /// </summary>
+        public bool WellShownLit(string id)
+        {
+            Well w = m_Wells.Find(x => x.Layout.id == id);
+            if (w == null) return false;
+            return w.Catch.IsCranking ? Layout.WellLit(w.Layout, w.Catch.Yaw, w.Catch.CurrentTime) : w.Lit;
+        }
+
+        public IEnumerable<MoonWellLayout> Wells { get { foreach (Well w in m_Wells) yield return w.Layout; } }
+
+        /// <summary>
+        /// Re-judges every well at its catch mirror's committed yaw and time and feeds the result to the fed mirror.
+        /// Called after a committed turn, <see cref="ApplyYaws"/> (Reset / Undo / checkpoints / zone reset) and a time change.
+        /// </summary>
+        public void RefreshWells()
+        {
+            foreach (Well w in m_Wells)
+            {
+                bool lit = Layout.WellLit(w.Layout, w.Catch.CommittedYaw, w.Catch.CurrentTime);
+                bool changed = lit != w.Lit;
+                w.Lit = lit;
+                w.Feeds.SetFeed(lit);
+                if (!changed) continue;
+                PlaytestLog.Emit($"{PlaytestLog.Prefix} well level={Layout.levelId} id={w.Layout.id} lit={(lit ? "true" : "false")} " +
+                                 $"via={w.Catch.Id} yaw={w.Catch.CommittedYaw.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}");
+                WellChanged?.Invoke(w.Layout.id, lit);
+            }
+        }
+
+        void CountNoMoon(MirrorController m, bool released)
+        {
+            if (NoMoonHintShown || !m.IsFed || m.WellLit || m.CurrentTime != TimeOfDay.Night) return;
+            if (released) m_NoMoonReleases++;
+            else m_NoMoonDegrees += Mathf.Abs(m.CrankRate) * Time.deltaTime;
+            if (m_NoMoonReleases < NoMoonHintReleases && m_NoMoonDegrees < NoMoonHintDegrees) return;
+            NoMoonHintShown = true;
+            PlaytestLog.Emit($"{PlaytestLog.Prefix} hint level={Layout.levelId} id=mirror_no_moon mirror={m.Id}");
+            NoMoonHint?.Invoke();
+        }
 
         void UpdateSun()
         {
@@ -137,7 +221,11 @@ namespace NullSpace.Puzzles
             m_Sun.intensity = m_SunIntensity;
         }
 
-        void OnCommitted(MirrorController mirror) => TurnCommitted?.Invoke(mirror);
+        void OnCommitted(MirrorController mirror)
+        {
+            RefreshWells();
+            TurnCommitted?.Invoke(mirror);
+        }
 
         public MirrorController Mirror(string id) => m_Mirrors.Find(m => m != null && m.Id == id);
         public ShadowSurface Surface(string id) => m_Surfaces.Find(s => s != null && s.Id == id);
@@ -166,6 +254,7 @@ namespace NullSpace.Puzzles
                 float yaw = yaws != null && yaws.TryGetValue(m.Id, out float y) ? y : m.InitialYaw;
                 m.SetYawImmediate(yaw);
             }
+            RefreshWells();
             Physics.SyncTransforms();
         }
 

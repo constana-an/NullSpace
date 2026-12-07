@@ -19,8 +19,8 @@ namespace NullSpace.Puzzles
     /// <item><c>Day</c>: the day line S → HW → W → HE → E → HD → D exactly as the day run plays it. D ends in the hall
     /// through the crypt door with all three locks latched, so the hall is night (§10 rule C): the "day line done,
     /// standing in the hall at night" start state, reached by play.</item>
-    /// <item><c>ND</c>: from the hall at night down the crypt, reveal the night bridge F_D_N, over the 0.8 m slit, stand
-    /// under D3's moon patch (Star_D), back over the bridge and up the well into the hall (still night: the crypt door).</item>
+    /// <item><c>ND</c>: M_H to −114 lights the moon well; down the crypt, M_D to 213.75 lays the moon strip through the
+    /// slit, over it to Star_D at M_D's foot, back over and up the well into the hall (still night: the crypt door).</item>
     /// <item><c>NW</c> / <c>NE</c>: to the wing at night over its painted bridge (F_HW_N / F_HE_N), the night task (W: W3 flipped to 180° lights Moon_W3 = Star_W; E: E4 ×2 eclipses Moon_E1 = Star_E, back
     /// to ×1), home through the wing door: still night (c5-p0 P0-1, user 2026-11-30: the wing doors keep the time), back
     /// over the wing's night bridge to the island and the south platform.</item>
@@ -53,8 +53,6 @@ namespace NullSpace.Puzzles
         public bool WrongXMinusOnlyInW3 { get; set; }
         /// <summary>E wrong route: E4 at ×1 and at ×½ give no star (Moon_E1 still lit), before the ×2 eclipse.</summary>
         public bool WrongScalesInE4 { get; set; }
-        /// <summary>D wrong route: without revealing F_D_N, walk off the near bank into the dark chasm (no bridge: a fall).</summary>
-        public bool WrongStepIntoDarkChasm { get; set; }
 
         /// <summary>T1: lateral offsets (m, along +x) of the two slit crossings (there, back); 0 = the slit's centre line.</summary>
         public float[] SlitOffsets { get; set; } = { 0f, 0f };
@@ -304,35 +302,62 @@ namespace NullSpace.Puzzles
 
         // --------------------------------------------------------------------------------------- D at night
 
-        /// <summary>The crypt's 0.8 m slit plank F_D_N runs z −7 .. 6.8 (+0.3 overhang each end) along x = SlitX.</summary>
+        /// <summary>Over the slit's light strip: from the near bank's end to the far bank (z −7 .. 7 is chasm).</summary>
         static readonly Vector3 SlitNear = new Vector3(SlitX, -16f, -8.6f), SlitFar = new Vector3(SlitX, -16f, 9.0f);
-        /// <summary>Star_D: the trigger under D3's moon patch (D3-local (0.4, 0, 2.3), D3 at (0, −20, 22)).</summary>
-        static readonly Vector3 StarDSpot = new Vector3(0.4f, -20f, 24.3f);
+        /// <summary>Star_D: the trigger on D2's far bank south of M_D's post (D2-local (−4.6, 4, 11.0), D2 at (0, −20, 0)).</summary>
+        static readonly Vector3 StarDSpot = new Vector3(SlitX, -16f, 11.0f);
+        /// <summary>Zone_D_Night_MoonRelay §2.5: M_D's night bridge window with the well lit is [206.25, 221]; the body
+        /// sub-window [213.5, 214.25] (solver), the robot stops in it.</summary>
+        public const float MoonWellBridge = 213.75f;
+        /// <summary>§2.4: in M_H's north bridge window but the obelisk's long shadow lies on the grate ([45.25, 53.5]).</summary>
+        public const float MoonNorthShadowedGrate = 50f;
+        public const string WellId = "Well_HD";
+        static readonly Vector3 CryptCrankStand = new Vector3(SlitX + 2.2f, -16f, -9.6f);
 
+        /// <summary>D wrong route (the playtest's first try): down to the crypt with the well dark, turn M_D both ways —
+        /// no light at any yaw, S_D stays fog, the one-time hint after the second release; a step into the dark chasm is a
+        /// fall (night kept); back up into the hall.</summary>
+        public bool WrongCryptBeforeWell { get; set; }
+        /// <summary>D wrong route in the hall: M_H to 50 — the north bridge is there but the obelisk's shadow covers the
+        /// grate, the well stays dark.</summary>
+        public bool WrongShadowOnGrate { get; set; }
+        /// <summary>D: the well / mirror / strip checks, one line each.</summary>
+        public readonly List<string> WellReport = new List<string>();
+        void ReportD(string line) { WellReport.Add(line); Step(line); }
+
+        bool WellLit => Mirrors.WellLit(WellId);
+
+        /// <summary>
+        /// Zone D at night, "moon in the mirror" (Zone_D_Night_MoonRelay_v0.1.md, user 2026-12-02): M_H to −114 lights the
+        /// grate in the moat (the north-west run), the well throws its fixed beam onto M_D; down the crypt, M_D from the
+        /// day's 177.5 (light, no bridge) to 213.75: the cold strip through the slit; over it to Star_D at M_D's foot, back
+        /// over and up the well into the hall (still night: the crypt door).
+        /// </summary>
         IEnumerator SegND()
         {
             if (!Check(IsNight && InRoom("Room_H1"), "in the hall at night")) yield break;
             int switches = Night.SwitchCount;
-            AnamorphFigure bridge = Figures.Figure("F_D_N");
             ShadowSurface strip = Mirrors.Surface("S_D");
-            if (!Check(bridge != null && !bridge.IsReal, "F_D_N not revealed yet")) yield break;
-            if (m_Motor.FeetPosition.z > -12.5f) // not on the south platform (robot start lands there anyway)
-                yield return RunPath(20f, new Vector3(11f, 0f, -13.5f));
-            if (Passed == false) yield break;
-            yield return Go("Socket_H1_D", "Room_D1");
-            if (Passed == false) yield break;
-            if (!Check(IsNight, "the crypt at night")) yield break;
-            yield return DDescend();
-            if (Passed == false) yield break;
+            MirrorController md = Mirrors.Mirror("M_D");
+            if (!Check(md != null && md.IsFed && strip != null, "M_D is fed by the moon well")) yield break;
 
-            // no moon reaches M_D at any hour: the light-rule surface is fog, the day's strip is gone
-            if (!Check(!Mirrors.Mirror("M_D").HasLight && strip.IsFog, "night: the crypt mirror catches no moonlight, S_D is fog")) yield break;
-            for (float z = -6.5f; z <= 6.5f; z += 1f)
-                if (!Check(!strip.IsSolidAt(new Vector3(SlitX, -16f, z)), $"no strip over the chasm at z {z:0.0}")) yield break;
-            yield return Nav(SlitNear);
-            if (Passed == false) yield break;
-            if (WrongStepIntoDarkChasm)
+            if (WrongCryptBeforeWell)
             {
+                if (!Check(!WellLit, "the well is dark at nightfall (M_H where the day left it)")) yield break;
+                yield return HallToCrypt();
+                if (Passed == false) yield break;
+                if (!Check(!md.HasLight && strip.IsFog, "well dark: M_D has no light, S_D is fog")) yield break;
+                yield return TurnMirror("M_D", "Crank_D_Near", CryptCrankStand, MoonWellBridge);
+                if (Passed == false) yield break;
+                if (!Check(!md.HasLight && strip.IsFog && !Mirrors.NoMoonHintShown, "M_D at the night bridge hour without the well: still fog, no hint yet")) yield break;
+                yield return TurnMirror("M_D", "Crank_D_Near", CryptCrankStand, CryptSlit);
+                if (Passed == false) yield break;
+                ReportD($"ND wrong: two turns on the dark mirror, hint shown {Mirrors.NoMoonHintShown}");
+                if (!Check(Mirrors.NoMoonHintShown, "the no-moon hint after the second release")) yield break;
+                for (float z = -6.5f; z <= 6.5f; z += 1f)
+                    if (!Check(!strip.IsSolidAt(new Vector3(SlitX, -16f, z)), $"no strip over the chasm at z {z:0.0}")) yield break;
+                yield return Nav(SlitNear);
+                if (Passed == false) yield break;
                 int falls = Mirrors.FallCount;
                 // walk on along the slit's line until the chasm takes the player, then let go (a held key would walk
                 // straight back off the pit's return spot)
@@ -345,37 +370,83 @@ namespace NullSpace.Puzzles
                 }
                 m_Motor.MoveInput = Vector2.zero;
                 yield return Until(() => m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 6f);
-                if (!Check(Mirrors.FallCount == falls + 1 && !bridge.IsReal,
-                        $"without F_D_N there is no bridge: one fall (falls {Mirrors.FallCount - falls}, feet {m_Motor.FeetPosition})")) yield break;
+                if (!Check(Mirrors.FallCount == falls + 1, $"no strip: one fall (falls {Mirrors.FallCount - falls}, feet {m_Motor.FeetPosition})")) yield break;
                 yield return Wait(0.5f);
                 if (!Check(IsNight && Night.SwitchCount == switches, "the pit return keeps the night")) yield break;
                 Step($"put back at {m_Motor.FeetPosition} (room {PlayerRoomId})");
-                yield return Nav(SlitNear);
+                yield return Nav(new Vector3(-1.5f, -16f, -12.5f));
+                if (Passed == false) yield break;
+                yield return DAscend();
+                if (Passed == false) yield break;
+                if (!Check(InRoom("Room_H1") && IsNight, "back in the hall at night")) yield break;
+            }
+
+            // the hall: M_H into the north-west run (the grate in the moat lights up)
+            if (WrongShadowOnGrate || !WellLit)
+            {
+                yield return ToIslandAnywhere();
                 if (Passed == false) yield break;
             }
-            yield return Align("F_D_N");
+            if (WrongShadowOnGrate)
+            {
+                yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, MoonNorthShadowedGrate);
+                if (Passed == false) yield break;
+                ReportD($"ND wrong: M_H {MoonNorthShadowedGrate}: light {Mirrors.Mirror("M_H").HasLight}, well {WellLit}");
+                if (!Check(Mirrors.Mirror("M_H").HasLight && !WellLit && !md.WellLit,
+                        "M_H on the north bridge's first half: the obelisk's shadow keeps the grate dark")) yield break;
+            }
+            if (!WellLit)
+            {
+                yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, MoonNorthWest);
+                if (Passed == false) yield break;
+            }
+            ReportD($"ND: M_H {Mirrors.Mirror("M_H").CommittedYaw:0.00}: well {WellLit}, M_D fed {md.WellLit}");
+            if (!Check(WellLit && md.WellLit, "M_H in the north-west run: the well is lit and feeds M_D")) yield break;
+
+            yield return HallToCrypt();
             if (Passed == false) yield break;
-            if (!Check(bridge.IsSolid, "F_D_N real and solid at night")) yield break;
+            // the day left M_D on the slit hour: the well's beam lights it, but the strip runs off south-east
+            bool gap = false;
+            for (float z = -6.5f; z <= 6.5f && !gap; z += 1f) gap = !strip.IsSolidAt(new Vector3(SlitX, -16f, z));
+            ReportD($"ND: M_D {md.CommittedYaw:0.00} with the well: light {md.HasLight}, fog {strip.IsFog}, strip broken {gap}");
+            if (!Check(md.HasLight && !strip.IsFog && (!AtYaw(md, CryptSlit) || gap), "M_D lit by the well; no bridge at the day's hour")) yield break;
+            yield return TurnMirror("M_D", "Crank_D_Near", CryptCrankStand, MoonWellBridge);
+            if (Passed == false) yield break;
+            for (float z = -6.5f; z <= 6.5f; z += 1f)
+                if (!Check(strip.IsSolidAt(new Vector3(SlitX, -16f, z)), $"the moon strip is lit at z {z:0.0}")) yield break;
             yield return Nav(SlitNear);
             if (Passed == false) yield break;
             yield return WalkSlit(SlitFar, 0);
             if (Passed == false) yield break;
-            yield return NavGo("Socket_D2_N", "Room_D3");
-            if (Passed == false) yield break;
             yield return Nav(StarDSpot, 0.2f);
             if (Passed == false) yield break;
             yield return Until(() => Night.Stars.Contains("Star_D"), 2f);
-            if (!Check(Night.Stars.Contains("Star_D"), $"under D3's moon patch at night: Star_D (feet {m_Motor.FeetPosition})")) yield break;
+            if (!Check(Night.Stars.Contains("Star_D"), $"at M_D's foot at night: Star_D (feet {m_Motor.FeetPosition})")) yield break;
 
-            yield return Go("Socket_D3_S", "Room_D2");
-            if (Passed == false) yield break;
             yield return Nav(SlitFar);
             if (Passed == false) yield break;
             yield return WalkSlit(SlitNear, 1);
             if (Passed == false) yield break;
             yield return DAscend();
             if (Passed == false) yield break;
-            Check(InRoom("Room_H1") && IsNight && Night.SwitchCount == switches, "back in the hall by the crypt door: still night, no switch");
+            Check(InRoom("Room_H1") && IsNight && Night.SwitchCount == switches && WellLit,
+                "back in the hall by the crypt door: still night, no switch, the well still lit");
+        }
+
+        /// <summary>From anywhere in the hall (island or south platform) over the south bridge, through the crypt door
+        /// and down the spiral to the near bank's crank.</summary>
+        IEnumerator HallToCrypt()
+        {
+            Vector3 feet = m_Motor.FeetPosition;
+            if (Mathf.Abs(feet.x) <= 5f && Mathf.Abs(feet.z) <= 5f)
+                yield return RunPath(20f, new Vector3(0f, 0f, -4.5f), new Vector3(0f, 0f, -12f), new Vector3(11f, 0f, -13.5f));
+            else if (feet.z > -12.5f)
+                yield return RunPath(20f, new Vector3(11f, 0f, -13.5f));
+            if (Passed == false) yield break;
+            yield return Go("Socket_H1_D", "Room_D1");
+            if (Passed == false) yield break;
+            if (!Check(IsNight, "the crypt at night")) yield break;
+            yield return DDescend();
         }
 
         /// <summary>The screen piers beside the slit: D2_Pier05 ends at x −5.0, D2_Pier06 starts at x −4.2, both z 2.25 .. 7.0.</summary>

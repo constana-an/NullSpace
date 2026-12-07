@@ -373,6 +373,14 @@ class Ch5Model:
             self.casters.setdefault(c['roomId'], []).append(c)
         self.surface_model_cache = {}
         self.mirror_windows_cache = {}
+        # Zone_D_Night_MoonRelay §3 (scheme B): moon wells. A catch mirror's night window signature carries a pseudo
+        # link WELL_TAG per lit well, so its windows split where the grate's state changes and the 5 degree rule /
+        # dominance cover the grate too; a fed mirror's night links are those with its well lit (gated per state).
+        self.wells = {w['id']: w for w in C.moon_wells(raw)}
+        self.well_of_fed = {w['feeds']: wid for wid, w in self.wells.items()}
+        self.wells_of_catch = {}
+        for wid, w in self.wells.items():
+            self.wells_of_catch.setdefault(w['catch']['mirror'], []).append(wid)
         self.cranks = {}
         for m in raw.get('mirrors') or []:
             for k in m.get('cranks') or []:
@@ -504,7 +512,8 @@ class Ch5Model:
         surf_key = tuple((s['id'], state.mirrors[self.mirror_index[self._mirror_of(s)]]) for s in self.surfaces.get(rid, ()))
         bridges = tuple(sorted(fid for fid in state.revealed if self._is_bridge(fid) and self.figure_room[fid] == rid
                                and C.figure_present(self.figures[fid], time)))
-        key = rid, pose, f, tuple((b[0], b[1]) for b in boxes), surf_key, bridges, time
+        wells = tuple(self.fed_lit(state, self._mirror_of(s)) for s in self.surfaces.get(rid, ())) if self.wells else ()
+        key = rid, pose, f, tuple((b[0], b[1]) for b in boxes), surf_key, bridges, time, wells
         if key in self.graph_cache:
             return self.graph_cache[key]
         P = self.patches(rid, pose)
@@ -631,8 +640,24 @@ class Ch5Model:
         return self.light_at(surface, self.yaw_of(self._mirror_of(surface), step), time)
 
     def light_at(self, surface, yaw, time='Day'):
-        """The mirror's reflected light (None = no light: night only, Ch5_Night_Amendment §2.2)."""
-        return C.light_at(self.raw, self.mirror_raw[self._mirror_of(surface)], yaw, time)
+        """The mirror's reflected light (None = no light: night only, Ch5_Night_Amendment §2.2). A fed mirror's night
+        light is its well's (as if lit: the windows' night links; shadow_links gates them on the well's state)."""
+        return C.light_at(self.raw, self.mirror_raw[self._mirror_of(surface)], yaw, time, well_lit=True)
+
+    WELL_TAG = 'well'
+
+    def well_lit(self, state, wid):
+        """The moon well is lit in this state: night, and its catch mirror's window carries the well's pseudo link."""
+        if getattr(state, 'time', 'Day') != 'Night':
+            return False
+        mid = self.wells[wid]['catch']['mirror']
+        w = self.mirror_windows(mid)[state.mirrors[self.mirror_index[mid]]]
+        return bool(w.night) and (self.WELL_TAG, wid, 'lit') in w.night[0]
+
+    def fed_lit(self, state, mid):
+        """None for a mirror no well feeds; else whether its well is lit in this state."""
+        wid = self.well_of_fed.get(mid)
+        return None if wid is None else self.well_lit(state, wid)
 
     def shadow_links(self, state, surface, boxes):
         """Pairs of platform centres (room-local x, z, y) joined by the surface in this state (ShadowBridgeMath).
@@ -640,7 +665,10 @@ class Ch5Model:
         time = getattr(state, 'time', 'Day')
         if not C.surface_present(surface, time):
             return ()
-        step = state.mirrors[self.mirror_index[self._mirror_of(surface)]]
+        mid = self._mirror_of(surface)
+        if time == 'Night' and self.fed_lit(state, mid) is False:
+            return ()                                   # moon well dark: the fed mirror has no light (all fog)
+        step = state.mirrors[self.mirror_index[mid]]
         room = self.L.rooms[surface['roomId']]
         box_world = tuple((tuple(np.round(room.pos + c, 6)), size) for _, _, c, size in boxes)
         key = surface['id'], step, box_world, time
@@ -691,6 +719,10 @@ class Ch5Model:
                     fixtures=room.raw.get('fixtures') or [], pos=list(map(float, room.pos)), size=list(map(float, room.size)),
                     boxes=[[list(c), s] for cfg in self.mirror_box_configs(mid) for c, s in cfg], sample=C.YAW_SAMPLE,
                     version=6, support=G.SUPPORT_RADIUS, clearance=G.PLAYER_RADIUS, jump=G.JUMP_GAP,
+                    **(dict(wells=[self.wells[w] for w in sorted(set(self.wells_of_catch.get(mid, ()))
+                                                                 | ({self.well_of_fed[mid]} if mid in self.well_of_fed else set()))],
+                            well_version=1, mirrors={k: self.mirror_raw[k] for k in sorted(self.mirror_raw)})
+                       if mid in self.wells_of_catch or mid in self.well_of_fed else {}),
                     **(dict(night=list(map(float, C.night_direction(self.raw))), night_version=1) if self.night else {}))
 
     def mirror_windows(self, mid):
@@ -738,9 +770,13 @@ class Ch5Model:
         samples = C.yaw_samples(m)
         sigs, body = [], []
 
+        catches = self.wells_of_catch.get(mid, ())
+
         def sig(yaw, support):
+            tags = frozenset((self.WELL_TAG, wid, 'lit') for wid in catches if C.grate_lit(self.raw, self.wells[wid], yaw))
             return tuple(tuple(frozenset((s['id'], a, b) for s in surfaces if C.surface_present(s, time)
                                          for a, b in self._shadow_links_at(s, yaw, cfg, support=support, time=time))
+                               | (tags if time == 'Night' else frozenset())
                                for cfg in configs) for time in self.times)
         for yaw in samples:
             sigs.append(sig(yaw, G.SUPPORT_RADIUS))
@@ -802,8 +838,11 @@ class Ch5Model:
                     parts.append(('' if c == 0 else f'box#{c} ') + (', '.join(joins) if joins else '-'))
             body = f' body [{w.body[0]:.2f}, {w.body[1]:.2f}]' if w.body else ' body -'
             if w.night is not None:
-                joins = sorted({f'{a}~{b}' if a < b else f'{b}~{a}' for _, a, b in w.night[0]})
+                joins = sorted({f'{a}~{b}' if a < b else f'{b}~{a}' for t, a, b in w.night[0] if t != self.WELL_TAG})
                 parts.append('night ' + (', '.join(joins) if joins else '-'))
+                lit = sorted(a for t, a, _ in w.night[0] if t == self.WELL_TAG)
+                if lit:
+                    parts.append('well lit ' + ', '.join(lit))
             out.append(f'{mid} w{k} [{w.lo:.2f}, {w.hi:.2f}] width {w.hi - w.lo:.2f} mid {w.yaw:.2f}{body}: ' + ' | '.join(parts))
         return out
 

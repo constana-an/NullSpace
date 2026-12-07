@@ -131,7 +131,11 @@ class ZoneDGeometryTests(unittest.TestCase):
         configs = level.ch5.mirror_box_configs('M_D')
         slit = configs.index(STONE_AT_SLIT)
         self.assertFalse(any('D2_FarBank' in (a, b) for _, a, b in far[0].links[slit]), 'the stone on the slit head cuts it')
-        self.assertEqual(level.ch5.dominated_windows('M_D'), frozenset())
+        # 2026-12-07 moon well: the night bridge window [206.25, 221] leaves a 2.75 degree remnant [221.25, 224] (index 4)
+        # whose day and night links are within its neighbour's, so the solver never offers it
+        ws = level.ch5.mirror_windows('M_D')
+        self.assertEqual(level.ch5.dominated_windows('M_D'), frozenset({4}))
+        self.assertEqual((ws[4].lo, ws[4].hi), (221.25, 224.0))
 
     def test_wrong_hours_leave_an_unjumpable_gap(self):
         """Hours 0 / 1 light a lot of the near half; nothing near-connected comes within 4.5 m of the slit head."""

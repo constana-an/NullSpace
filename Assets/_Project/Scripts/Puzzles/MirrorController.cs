@@ -68,8 +68,18 @@ namespace NullSpace.Puzzles
         public bool HasLight => HasLightAt(Yaw);
         /// <summary>The level time the mirror reflects (Day unless the night director set it).</summary>
         public TimeOfDay CurrentTime { get; private set; } = TimeOfDay.Day;
-        /// <summary>The source travel direction now: the sun by day, the moon at night.</summary>
-        public Vector3 Source => CurrentTime == TimeOfDay.Night && m_HasNight ? m_Night : m_Sun;
+        /// <summary>
+        /// The source travel direction now: the sun by day, the moon at night (a mirror a moon well feeds: the well's axis
+        /// at night, Zone_D_Night_MoonRelay §3.3).
+        /// </summary>
+        public Vector3 Source => CurrentTime == TimeOfDay.Night && m_HasNight ? (m_Feed != null ? m_Feed.direction.normalized : m_Night) : m_Sun;
+        /// <summary>A moon well feeds this mirror (its night light comes from the well, not the moon).</summary>
+        public bool IsFed => m_Feed != null;
+        /// <summary>The moon well feeding this mirror is lit (always false when <see cref="IsFed"/> is false).</summary>
+        public bool WellLit => m_Feed != null && m_WellLit;
+        public string FeedingWellId => m_Feed?.id;
+        /// <summary>Raised when <see cref="WellLit"/> changes (art: the moon disc, the well's beam).</summary>
+        public event Action<MirrorController> FeedChanged;
         public IReadOnlyList<ShadowSurface> Surfaces => m_Surfaces;
         public IReadOnlyList<MirrorCrank> Cranks => m_Cranks;
         public int TurnCount { get; private set; }
@@ -95,6 +105,8 @@ namespace NullSpace.Puzzles
         bool m_HasNight;
         PlayerMotor m_Player;
         string m_LevelId = "";
+        MoonWellLayout m_Feed;
+        bool m_WellLit;
 
         public void Configure(string id, Transform pivot, Transform shaft)
         {
@@ -111,6 +123,8 @@ namespace NullSpace.Puzzles
             m_Sun = level.sun != null && level.sun.direction.sqrMagnitude > 0f ? level.sun.direction.normalized : Vector3.down;
             m_HasNight = level.HasNight;
             m_Night = m_HasNight ? level.LightDirection(TimeOfDay.Night) : Vector3.down;
+            m_Feed = m_HasNight ? level.WellFeeding(layout.id) : null;
+            m_WellLit = false;
             InitialYaw = layout.StartYaw;
             YawMin = layout.YawMin;
             YawMax = layout.YawMax;
@@ -128,7 +142,23 @@ namespace NullSpace.Puzzles
 
         /// <summary>Ch5 night §2.2: the plate at <paramref name="yaw"/> catches light from the current source.</summary>
         public bool HasLightAt(float yaw) =>
-            CurrentTime == TimeOfDay.Day || !m_HasNight || ShadowBridgeMath.TryLight(m_Night, m_Tilt, yaw, night: true, out _);
+            CurrentTime == TimeOfDay.Day || !m_HasNight
+            || (m_Feed != null ? m_WellLit && ShadowBridgeMath.TryLight(m_Feed.direction, m_Tilt, yaw, night: true, out _)
+                               : ShadowBridgeMath.TryLight(m_Night, m_Tilt, yaw, night: true, out _));
+
+        /// <summary>
+        /// Zone_D_Night_MoonRelay §3.3: the moon well feeding this mirror turned lit / dark (only the mirror system calls
+        /// it). The surfaces are re-judged at once (a held crank keeps showing its yaw); the shaft follows.
+        /// </summary>
+        public void SetFeed(bool lit)
+        {
+            if (m_Feed == null || m_WellLit == lit) return;
+            m_WellLit = lit;
+            foreach (ShadowSurface s in m_Surfaces) if (s != null) s.SetWellLit(lit);
+            if (IsCranking) foreach (ShadowSurface s in m_Surfaces) if (s != null) s.ShowYaw(Yaw, force: true);
+            PlaceShaft();
+            FeedChanged?.Invoke(this);
+        }
 
         /// <summary>
         /// Ch5 night: reflects <paramref name="time"/>'s source from now on; the surfaces are re-judged at the committed yaw

@@ -127,7 +127,8 @@ namespace NullSpace.Puzzles
             List<float> yaws = mirror.YawSamples();
             foreach (TimeOfDay time in new[] { TimeOfDay.Day, TimeOfDay.Night })
             {
-                Vector3 incoming = layout.LightDirection(time).normalized;
+                // a fed mirror (moon well, Zone_D_Night_MoonRelay §3.3) is taken as lit: only ever reports less stuck
+                Vector3 incoming = layout.IncomingLight(mirror, time);
                 for (int i = 0; i < yaws.Count; i++)
                 {
                     float yaw = yaws[i];
@@ -137,7 +138,7 @@ namespace NullSpace.Puzzles
                     float angle = Mathf.Max(left * 0.5f, i + 1 == yaws.Count ? right : right * 0.5f) * Mathf.Deg2Rad;
                     // The normal moves by at most angle radians. In d - 2(d·n)n this moves the reflection by at most 4*angle.
                     float drift = 4f * angle;
-                    bool hasLight = layout.TryLightAt(mirror, yaw, time, out Vector3 light);
+                    bool hasLight = layout.TryLightAt(mirror, yaw, time, true, out Vector3 light);
                     if (!hasLight)
                     {
                         if (angle == 0f) continue;
