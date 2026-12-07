@@ -70,7 +70,8 @@ namespace NullSpace.Tests.PlayMode
             AssertPower(false);
             Assert.AreEqual(Z01, G.PartnerOf(H01));
             Assert.AreEqual(H01, G.PartnerOf(Z01));
-            Assert.AreEqual(1, G.Connections.Count(), "only the initial H_01 <-> Z_01 connection remains");
+            Assert.AreEqual(2, G.Connections.Count(), "only the initial H_01 <-> Z_01 and the fixed roof door O_02 <-> FY_03 remain");
+            Assert.AreEqual("Socket_FY_03", G.PartnerOf("Socket_O_02"));
             foreach (string socket in new[] { Z02, Z03, Z04, V01, O01 })
             {
                 Assert.IsTrue(G.IsSealed(socket), socket);
@@ -229,8 +230,9 @@ namespace NullSpace.Tests.PlayMode
                 Assert.AreEqual(reduced, ending.UsedReducedMotionPath);
                 Assert.Greater(Vector3.Dot(ending.PullDirection, Vector3.right), 0.999f);
                 Assert.IsNull(ending.EndingCamera.transform.parent, "camera detached from player");
-                float expected = reduced ? EndingDirector.ReducedFadeSeconds
-                    : EndingDirector.DetachSeconds + EndingDirector.PullBackSeconds;
+                // The ending now starts in the roof yard (Ch1_Wing_Impossible_Beats_v0.1 §3): the camera rises first.
+                Assert.IsTrue(ending.RisesFirst, "level ground beside a facade: rise first, then the crane");
+                float expected = reduced ? EndingDirector.ReducedFadeSeconds : ending.CameraSeconds;
                 float longestUpdate = Time.deltaTime;
                 yield return WaitUntil(() =>
                 {

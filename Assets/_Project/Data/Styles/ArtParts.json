@@ -1,5 +1,48 @@
 {
   "parts": [
+    {
+      "levelId": "Level_06_Outside",
+      "roomId": "Room_FY",
+      "model": "C1M_ImpossibleFinish/SM_C1M_YardCoping",
+      "name": "ArtPart_C1M_YardCoping",
+      "position": {"x": 0, "y": 0, "z": 0},
+      "hide": ["Fixture_Garden_Rail_W", "Fixture_Garden_Rail_S"],
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true
+    },
+    {
+      "levelId": "Level_06_Outside",
+      "roomId": "Room_FY",
+      "model": "C1M_ImpossibleFinish/SM_C1M_YardPaving",
+      "name": "ArtPart_C1M_YardPaving",
+      "position": {"x": 0, "y": 0, "z": 0},
+      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
+      "artDetail": true,
+      "castShadows": false,
+      "note": "Garden strip lies beyond z=7.34; EXIT pad ends at 7.20."
+    },
+    {
+      "levelId": "Level_06_Outside", "roomId": "Room_FY", "model": "EachInsideTheOther/SM_IO_Courtyard", "name": "ArtPart_IO_Courtyard",
+      "note": "#1 + #18 in chapter 1 level 2 (Impossible_Spaces §6.1, walk only): the #18 pack (Tools/Blender/ch1_redo/EachInsideTheOther) without the pedestal; the pillar moves to the hall north half (+19 m z); C1M_ShedHall adds the garden south wall and the gate back door",
+      "hide": ["Floor", "Fixture_Yard_Wall_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_06_Outside", "roomId": "Room_FY", "model": "EachInsideTheOther/SM_IO_Shed", "name": "ArtPart_IO_Shed",
+      "hide": ["Fixture_Shed_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
+    {
+      "levelId": "Level_06_Outside", "roomId": "Room_FY", "model": "EachInsideTheOther/SM_IO_ShedFrames", "name": "ArtPart_IO_ShedFrames",
+      "hide": ["DoorFrame_Socket_FY_01_*", "DoorFrame_Socket_FY_02_*", "DoorFrame_Socket_FY_03_*", "DoorFrame_Socket_FY_04_*"],
+      "recipes": "Assets/_Project/Art/Models/Parts/EachInsideTheOther/Materials.json",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "euler": { "x": 0, "y": 0, "z": 0 }
+    },
     {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealEast", "name": "ArtPart_SM_Bake_C1M_HallRevealEast", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "hide": ["Wall_East_*"]},
     {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallRevealWest", "name": "ArtPart_SM_Bake_C1M_HallRevealWest", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "hide": ["Wall_West_*"]},
     {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_HALL", "model": "C1M_ImpossibleFinish/SM_Bake_C1M_HallPaving", "name": "ArtPart_SM_Bake_C1M_HallPaving", "position": {"x": 0, "y": 0, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "beforeBake": true, "receivesBakedSun": true, "bakedSunElevation": 24.0, "bakedSunScale": 1.52, "bakedRoomShade": 0.82, "colors": [{"slot":"M_SH_HallTerrazzoLight","hex":"#B7A486","shade":0.80}], "hide": ["Floor"]},
