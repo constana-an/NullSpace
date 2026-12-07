@@ -221,6 +221,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 39 s (2026-12-07)
         public IEnumerator ChooseWing_ResumesFirstUnfinishedLevel_AndCompletedWingReplaysFromFirst()
         {
             yield return BeginTeaching();

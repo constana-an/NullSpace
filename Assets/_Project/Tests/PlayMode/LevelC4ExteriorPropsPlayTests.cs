@@ -80,6 +80,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(300000)]
+        [Exhaustive] // 38 s (2026-12-07)
         public IEnumerator FlagRope_Sways_LobbySun_FollowsItsSensor()
         {
             yield return LoadAndSettle();
