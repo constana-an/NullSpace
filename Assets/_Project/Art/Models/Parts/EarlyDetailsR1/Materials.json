@@ -79,18 +79,6 @@
       "metallic": 0,
       "baseMap": "Textures/T_EarlyR1_SchoolEnamel_Color.png"
     },
-    "M_EarlyR1_StoneDark": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.53,
-      "metallic": 0,
-      "baseMap": "Textures/T_EarlyR1_StoneDark_Color.png"
-    },
-    "M_EarlyR1_StoneLight": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.36,
-      "metallic": 0,
-      "baseMap": "Textures/T_EarlyR1_StoneLight_Color.png"
-    },
     "M_Early2R1_ArtNavy": {
       "baseColorSRGB": "#20243A",
       "smoothness": 0.21,
@@ -141,66 +129,6 @@
       "smoothness": 0.04,
       "metallic": 0
     },
-    "M_Early2R1_SchoolRubber": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.18,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_SchoolRubber_Color.png"
-    },
-    "M_Early2R1_SchoolSage": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.17,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_SchoolSage_Color.png"
-    },
-    "M_Early2R1_SchoolDesk": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.38,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_SchoolDesk_Color.png"
-    },
-    "M_Early2R1_SchoolAlu": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.57,
-      "metallic": 1,
-      "baseMap": "Textures/T_Early2R1_SchoolAlu_Color.png"
-    },
-    "M_Early2R1_StoneDark": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.53,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_StoneDark_Color.png"
-    },
-    "M_Early2R1_ArchiveCover": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.28,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_ArchiveCover_Color.png"
-    },
-    "M_Early2R1_ArchivePaper": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.29,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_ArchivePaper_Color.png"
-    },
-    "M_Early2R1_ArchiveDrawing": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.28,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_ArchiveDrawing_Color.png"
-    },
-    "M_Early2R1_StoneMid": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.26,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_StoneMid_Color.png"
-    },
-    "M_Early2R1_StoneLight": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.36,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early2R1_StoneLight_Color.png"
-    },
     "M_Early3R1_ArtIvory": {
       "baseColorSRGB": "#F5F0E7",
       "smoothness": 0.18,
@@ -245,54 +173,6 @@
       "baseColorSRGB": "#1D1B20",
       "smoothness": 0.04,
       "metallic": 0
-    },
-    "M_Early3R1_SchoolFibre": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.17,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early3R1_SchoolFibre_Color.png"
-    },
-    "M_Early3R1_SchoolBinding": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.17,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early3R1_SchoolBinding_Color.png"
-    },
-    "M_Early3R1_SchoolDesk": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.38,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early3R1_SchoolDesk_Color.png"
-    },
-    "M_Early3R1_SchoolSteel": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.56,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early3R1_SchoolSteel_Color.png"
-    },
-    "M_Early3R1_SchoolAlu": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.57,
-      "metallic": 1,
-      "baseMap": "Textures/T_Early3R1_SchoolAlu_Color.png"
-    },
-    "M_Early3R1_SchoolRubber": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.18,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early3R1_SchoolRubber_Color.png"
-    },
-    "M_Early3R1_StoneMid": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.26,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early3R1_StoneMid_Color.png"
-    },
-    "M_Early3R1_StoneLight": {
-      "baseColorSRGB": "#FFFFFF",
-      "smoothness": 0.36,
-      "metallic": 0,
-      "baseMap": "Textures/T_Early3R1_StoneLight_Color.png"
     }
   }
 }
