@@ -1,0 +1,249 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/C6_E3_Yards.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_BfrontWinterTools.fbx",
+      "pass": true,
+      "triangles": 1078,
+      "size_m": [
+        4.0,
+        0.462,
+        1.75
+      ],
+      "lowest_z": 1.537,
+      "materials": [
+        "M_E3_BambooNode",
+        "M_E3_Cedar",
+        "M_E3_Iron",
+        "M_E3_Rope",
+        "M_E3_Snow",
+        "M_E3_Stone",
+        "M_E3_WoodEdge",
+        "M_E3_WoodEnd"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E3_BfrontWinterTools: ~80.57% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=1.537 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_ByardFirewood.fbx",
+      "pass": true,
+      "triangles": 3982,
+      "size_m": [
+        5.097,
+        0.923,
+        2.328
+      ],
+      "lowest_z": 0.084,
+      "materials": [
+        "M_E3_Cedar",
+        "M_E3_Iron",
+        "M_E3_Snow",
+        "M_E3_Stone",
+        "M_E3_WoodEdge",
+        "M_E3_WoodEnd"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E3_ByardFirewood: ~98.95% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_E3_ByardFirewood (6 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.084 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_ByardSnowRack.fbx",
+      "pass": true,
+      "triangles": 1978,
+      "size_m": [
+        2.783,
+        0.757,
+        0.502
+      ],
+      "lowest_z": 0.0678,
+      "materials": [
+        "M_E3_Bamboo",
+        "M_E3_BambooNode",
+        "M_E3_Cedar",
+        "M_E3_Pine",
+        "M_E3_PineDark",
+        "M_E3_Rope",
+        "M_E3_Snow",
+        "M_E3_SnowSide",
+        "M_E3_Stone",
+        "M_E3_StoneCool"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (10 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=0.0678 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_CourtEastShrubBank.fbx",
+      "pass": true,
+      "triangles": 3654,
+      "size_m": [
+        1.159,
+        2.997,
+        0.667
+      ],
+      "lowest_z": -0.0296,
+      "materials": [
+        "M_E3_Cedar",
+        "M_E3_Pine",
+        "M_E3_PineDark",
+        "M_E3_Snow",
+        "M_E3_SnowSide",
+        "M_E3_Stone",
+        "M_E3_StoneCool"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0296 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_CourtNorthPebbles.fbx",
+      "pass": true,
+      "triangles": 2576,
+      "size_m": [
+        3.135,
+        0.861,
+        0.57
+      ],
+      "lowest_z": -0.0392,
+      "materials": [
+        "M_E3_Cedar",
+        "M_E3_Pine",
+        "M_E3_PineDark",
+        "M_E3_Snow",
+        "M_E3_SnowSide",
+        "M_E3_Stone",
+        "M_E3_StoneCool"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0392 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_SideEastBank.fbx",
+      "pass": true,
+      "triangles": 2576,
+      "size_m": [
+        2.684,
+        0.812,
+        0.507
+      ],
+      "lowest_z": 0.0716,
+      "materials": [
+        "M_E3_Cedar",
+        "M_E3_Pine",
+        "M_E3_PineDark",
+        "M_E3_Snow",
+        "M_E3_SnowSide",
+        "M_E3_Stone",
+        "M_E3_StoneCool"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=0.0716 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_SideLanternGallery.fbx",
+      "pass": true,
+      "triangles": 3624,
+      "size_m": [
+        5.44,
+        0.906,
+        2.626
+      ],
+      "lowest_z": 0.0642,
+      "materials": [
+        "M_E3_Bamboo",
+        "M_E3_BambooNode",
+        "M_E3_Cedar",
+        "M_E3_Iron",
+        "M_E3_Paper",
+        "M_E3_Pine",
+        "M_E3_PineDark",
+        "M_E3_Rope",
+        "M_E3_Snow",
+        "M_E3_SnowSide",
+        "M_E3_Stone",
+        "M_E3_StoneCool",
+        "M_E3_WoodEdge"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (13 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E3_SideLanternGallery: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0642 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_YardNorthPebbles.fbx",
+      "pass": true,
+      "triangles": 2576,
+      "size_m": [
+        2.918,
+        0.926,
+        0.573
+      ],
+      "lowest_z": -0.036,
+      "materials": [
+        "M_E3_Cedar",
+        "M_E3_Pine",
+        "M_E3_PineDark",
+        "M_E3_Snow",
+        "M_E3_SnowSide",
+        "M_E3_Stone",
+        "M_E3_StoneCool"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.036 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE3Yards/FBX/SM_E3_YardWestShrubBank.fbx",
+      "pass": true,
+      "triangles": 3654,
+      "size_m": [
+        1.476,
+        3.308,
+        0.635
+      ],
+      "lowest_z": -0.0317,
+      "materials": [
+        "M_E3_Cedar",
+        "M_E3_Pine",
+        "M_E3_PineDark",
+        "M_E3_Snow",
+        "M_E3_SnowSide",
+        "M_E3_Stone",
+        "M_E3_StoneCool"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.0317 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

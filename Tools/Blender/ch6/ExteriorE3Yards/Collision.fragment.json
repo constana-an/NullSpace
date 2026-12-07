@@ -1,0 +1,32 @@
+[
+  {
+    "roomId": "Room_SIDE",
+    "id": "E3_SideLanternGalleryStand",
+    "reason": "只在批准后考虑可触及的缘侧灯架，不涉及石灯、脚印、压板或入口。",
+    "center": {
+      "x": -2.16,
+      "y": 1.29,
+      "z": 5.52
+    },
+    "size": {
+      "x": 4.92,
+      "y": 2.38,
+      "z": 0.31
+    }
+  },
+  {
+    "roomId": "Room_BYARD",
+    "id": "E3_ByardFirewoodRack",
+    "reason": "只在批准后考虑可触及的缘侧柴架；离脚印末端带与托盘。",
+    "center": {
+      "x": -0.53,
+      "y": 1.24,
+      "z": 5.3
+    },
+    "size": {
+      "x": 4.63,
+      "y": 2.28,
+      "z": 0.81
+    }
+  }
+]

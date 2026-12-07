@@ -1,0 +1,173 @@
+[
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_SIDE",
+    "name": "ArtPart_E3_SideLanternGallery",
+    "model": "SnowInnExteriorE3Yards/SM_E3_SideLanternGallery",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 北缘缘侧，暖色方纸灯挂在干木长梁；不是机制石灯"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_SIDE",
+    "name": "ArtPart_E3_SideEastBank",
+    "model": "SnowInnExteriorE3Yards/SM_E3_SideEastBank",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 北侧缘侧的雪覆灌木、小石组"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_BFRONT",
+    "name": "ArtPart_E3_BfrontWinterTools",
+    "model": "SnowInnExteriorE3Yards/SM_E3_BfrontWinterTools",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 北墙挂具，最低处离地 1.44 m，不遮地面脚印"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_BYARD",
+    "name": "ArtPart_E3_ByardFirewood",
+    "model": "SnowInnExteriorE3Yards/SM_E3_ByardFirewood",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 北侧缘侧加盖柴架与木桶，不碰两处压板托盘"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_BYARD",
+    "name": "ArtPart_E3_ByardSnowRack",
+    "model": "SnowInnExteriorE3Yards/SM_E3_ByardSnowRack",
+    "position": {
+      "x": -9.3,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 竹篱雪组移到北廊西端，躲开山门远景雪脊穿帮。"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_YARD",
+    "name": "ArtPart_E3_YardWestShrubBank",
+    "model": "SnowInnExteriorE3Yards/SM_E3_YardWestShrubBank",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 西墙雪灌木与石组，避开主冰渠、门洞和 #73"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_YARD",
+    "name": "ArtPart_E3_YardNorthPebbles",
+    "model": "SnowInnExteriorE3Yards/SM_E3_YardNorthPebbles",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 西北墙脚低石草，与北门偏东分开"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_COURT",
+    "name": "ArtPart_E3_CourtEastShrubBank",
+    "model": "SnowInnExteriorE3Yards/SM_E3_CourtEastShrubBank",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 东墙北段低雪草，不碰中间雪墙、孤门与冰支路"
+  },
+  {
+    "levelId": "Level_C6_SnowInn",
+    "roomId": "Room_COURT",
+    "name": "ArtPart_E3_CourtNorthPebbles",
+    "model": "SnowInnExteriorE3Yards/SM_E3_CourtNorthPebbles",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "euler": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "castShadows": true,
+    "recipes": "Assets/_Project/Art/Models/Parts/SnowInnExteriorE3Yards/Materials.json",
+    "note": "[C6-E3] 北墙东段贴边石草，保留正中北门视线及石灯"
+  }
+]
