@@ -63,6 +63,7 @@ namespace NullSpace.Tests.PlayMode
 
         /// <summary>The courtyard's east wall (the review fell off at (92.9, -1.8, 34) and respawned at cp_a1).</summary>
         [UnityTest]
+        [Exhaustive] // 149 s (2026-12-06)
         public IEnumerator CourtEastWall_HoldForward_StaysInCourt()
         {
             yield return LoadAndSettle();
