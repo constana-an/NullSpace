@@ -114,4 +114,52 @@
 
 ## 完成记录
 
-（执行者填写：条目编号 → 结果 / 提交 / 测试名 / 构建里听的位置 / 没做的原因）
+### 阶段提交与全局回归
+- **P1**：`a64ed2b9`（`Tools/verify.sh auto` 全绿：EditMode 4515/4515、PlayMode 793/793 可运行项 0 失败）
+- **P2**：`c6932e8c`（`Tools/verify.sh auto` 全绿：EditMode 4515/4515、PlayMode 797/797 可运行项 0 失败）
+- **P3**：`b015c3da`（`Tools/verify.sh auto` 全绿：EditMode 4518/4518、PlayMode 800/800 可运行项 0 失败）
+
+### 逐条结果（1–14）
+1. **异步分帧预合成铺底（选方案 a：`Task` 后台合成 + 主线程每帧最多 1 条 `AudioClip.Create/SetData`）**
+   - 改动：新增 `Assets/_Project/Scripts/Audio/AudioAsyncSynth.cs`（`AsyncClipPool<TKey>`），接入 `ChamberMusicDirector.cs`、`SchoolMusicDirector.cs`、`MonumentMusicDirector.cs`、`SnowInnMusicDirector.cs`（PlayMode 加速时钟下 `GameClock.FixedStep` 同步兜底以保确定性）；选 (a) 而非烘 WAV 以保持代码化音景与热调参数能力、且避免仓库膨胀。
+   - 构建实测（`Builds/macOS-dev/NullSpace.app`，`Level_C5_Monument` `-tour`）：
+     - 基线 `0082750c`（`Logs/tour-c5-base.log`）：`Room_S1` 首帧尖峰 `maxMs=2014.7`（`sec=2 636.7`）；换区帧尖峰 `sec=12 1429.0 ms`、`sec=15 807.3 ms`、`sec=18 804.8 ms`、`sec=20 824.7 ms`。
+     - P1 `a64ed2b9`（`Logs/tour-c5-p1.log`）：`Room_S1` 首帧尖峰降为 `472.7 ms`（未变慢反降）；主线程 `[AudioPerf] upload` 全在 `0.45–1.88 ms`（< 5 ms，Bloom 0.45–1.02 ms、Monument 9 套铺底 1.31–1.88 ms、C3 铺底 1.29–1.32 ms）；换区时 `sec=8/10/12/14` 尖峰降为 `31.8 / 39.4 / 18.5 / 18.9 ms`。
+2. **`ChamberDecks.Crossfade` 防跳变 + 第 5 章迁移**
+   - 改动：`ChamberDecks` 改为返回正在淡出的原层时按 `1 - m_Blend` 承接，切向第 3 个 clip 时先等较轻层平稳归零后再替换（兼容 EditMode `!isPlaying`）；`MonumentMusicDirector.cs` 已迁移到共享 `ChamberDecks`。
+   - 测试：`AudioP1Tests.ChamberDecks_InterruptedCrossfade_ReturnAndThirdClip_NeverJump`（EditMode）。
+3. **64 真实发声上限 + 优先级分层**
+   - 改动：`ProjectSettings/AudioManager.asset` `m_RealVoiceCount: 32 -> 64`；优先级设定：底噪/铺底 8–24（`AmbientDirector` 8/10、`BedPriority=12`、`EndingDirector` 16、`SnowInn` 次级层 20–24），动机 64–70，音符声部 `VoicePriority=72`，交互音效 `SfxPriority=128`，远景/装饰循环 `DecorLoopPriority=168`（含 `PropAudio` / 平台嗡鸣）。
+   - 实测与测试：`AudioP2SnowInnPlayTests.MusicVolumeZero_SilencesAllLoopsIncludingSteamSnowfallAndOnsen_AndVerify64Voices` 在 `Level_C6_SnowInn`（Dusk/Night/Dawn + Bath）实测 `numRealVoices=64`、`peakPlayingVoices=13`（远低于 64 上限，不会触发抢道）；`AudioP1Tests.AudioPriorityTiers_MatchHierarchy`（EditMode）。
+4. **音频专用 `AudioClock.Delta` 封顶 0.1 s**
+   - 改动：新增 `Assets/_Project/Scripts/Audio/AudioClock.cs`（保持玩法 `GameClock` 不变），接入 `AmbientDirector`、`SoundPlayer`、`ChamberEngine` 与四章音乐 Director。
+   - 测试：`AudioP1Tests.AudioClock_TwoSecondDelta_CapsAmbientFadeAndQueuedNotes`（EditMode）。
+5. **Reset / 读档 / 区域重置 0.15 s 软停**
+   - 改动：`ChamberEngine.SoftStopAll(0.15f)` 与 `BeginSourceFade` / `TickSourceFade`，接入四章 Director 的 `PuzzleReset`、`ZoneReset` 与 `SnowInnMusicDirector.OnActChanged(..., switched:false)`。
+   - 测试：`AudioP1Tests.ChamberEngine_SoftStopAll_ReleasesLinearlyOver150ms_AndDropsQueuedNotes`（EditMode）、`AudioP2ChamberPlayTests.Pause_SuspendsPlaybackAndQueue_ResumeRestores_AndResetClearsQueue`（PlayMode）。
+6. **第 3 章（Comic）章末 8.5 s 收束乐段**
+   - 改动：`Assets/_Project/Scripts/Puzzles/ChapterOutroDirector.cs` 新增 C Lydian / 五声音阶 8.5 s 收束垫底与钟琴/竖琴/长笛落主音乐句（无采样时自动回退合成钟琴垫底）。第 1 章结束由 `Level_06_Outside` 独立结局接管（设计只留风声），按范围说明保持不变；若 lead 希望第 1 章前几关也加轻收束可单列新单。
+   - 构建与测试：`Builds/macOS-dev/NullSpace.app` `-tour outro -level Level_C3_F3_Origami`（`Logs/tour-c3-outro.log`：`[Tour] PASS`，`[ChapterOutro] Begin` 同步 `comic_outro` 垫底 + `comic_outro_start` 启奏，在 `MoveSeconds = 4.5f` 与通关条同步落回 C 主音，`comic_outro_end` 于 `+8.50 s` 收尾）；`AudioP1Tests.ComicOutroPadAndChime_AreSeamlessAndFinite`（EditMode）。
+7. **PlayMode 暂停 / 静音与第 6 章循环 0.3 s 静音**
+   - 改动：`SnowInnMusicDirector.cs`（SteamAir / Snowfall / Onsen）将 `m_SteamAirGain` / `m_SnowfallGain` / `m_OnsenGain` 与 `AudioBus.Effective` 解耦，设置音量每帧立即生效（≤ 1 帧）；`MonumentMusicDirector.cs` 修复 `UpdateBlooms` 在 `bus <= 0.001f` 时提前 return 导致活跃 Bloom 未静音的问题。
+   - 测试：`AudioP2PlayTests.cs` 5 个类共 6 条 PlayMode 用例全通过（`AudioP2ChamberPlayTests`、`AudioP2SchoolPlayTests`、`AudioP2MonumentPlayTests`、`AudioP2SnowInnPlayTests`、`AudioP2SnowInnSteamPlayTests`）。
+8. **许可登记补全**
+   - 改动：`Documentation/ThirdPartyLicenses/README.md` 补齐 20 个 `Vsco2Ce/*.wav`、5 个 `KenneyRpgAudio/*.ogg`、31 个镜像 `KenneyImpactSounds/*.ogg` 的 SHA-256 校验值，以及第 1–3 章新增 10 个 VSCO-2-CE 采样的精确上游路径（经音频互相关/FFT 与上游对齐确认）。
+   - 测试：`LicenseRegisterTests`（2/2 EditMode 通过）。
+9. **消除热路径每帧 GC**
+   - 改动：`AmbientDirector.cs` 在 `Awake`/`OnSceneLoaded` 缓存 `m_IsMainMenu` 替代每帧 `GetActiveScene().name`；`SnowSystem.cs` 公开具体 `HashSet<string> FallingExitsSet` 并重写 `SnowInnMusicDirector.UpdateSnowState`，移除 `IReadOnlyCollection` 装箱与 `RemoveWhere` lambda 闭包。
+   - 测试：`AudioP3Tests.SnowSystem_ExposesConcreteHashSet_ForZeroGcEnumeration`（EditMode）。
+10. **暂停时底噪和风声压低至 `×0.4`**
+    - 改动：`AmbientDirector.cs` 在暂停时（`GamePause.IsPaused || Time.timeScale <= 0f`）平滑过渡 `m_PauseScale -> 0.4f`，保留暂停菜单空气感；并在 `Documentation/Architecture/S8C_Audio_Design.md` §4 补录暂停与风声规则。
+    - 测试：`AudioP3AmbientPlayTests.Pause_DucksAmbientToPointFour_NotZeroOrOne_AndResumeRestores`（PlayMode）。
+11. **非周期风声（去除 4 s 固定节拍）**
+    - 改动：`AmbientDirector.SynthesizeWindBedAt` 改为平稳低通噪声底层（保留 8 s 采样契约），在 `UpdateWindGust` 实现 `5–11 s` 随机周期、随机强度的实时阵风包络与低通微调。
+    - 测试：`AudioP3Tests.WindBed_IsStationaryAirWithoutFixed4SecondPeriod`（EditMode）、`AudioP3AmbientPlayTests.WindGust_RandomizesPeriodBetween5And11Seconds_AndModulatesLevel`（PlayMode）。
+12. **文件拆类与共享 `SoundId` 注释**
+    - 改动：拆出 `Assets/_Project/Scripts/Audio/ChamberBed.cs`、`Assets/_Project/Scripts/Audio/ChamberDecks.cs`；在 `SoundId.cs` 为 `MonumentPianoA3` 等 10 个跨 1–6 章共用的 VSCO ID 添加注释说明（保留枚举名兼容已序列化资源）。
+    - 测试：`AudioP3Tests.SplitFiles_ChamberBedAndChamberDecks_ExistInOwnSourceFiles`（EditMode）。
+13. **孤立心情配置核查（`LevelAudioMoods.json`）**
+    - 核查结果：逐一核对 11 个不在章节表的条目（`Level_C1_B2_TheRelay`、`Level_C2_T1_Parcel`、`Level_C2_T2_Chute`、`Level_C2_T3_Handoff`、`Level_C2_A1_BoxOnly`、`Level_C2_A2_TwoSizes`、`Level_C2_B1_Dump`、`Level_C2_C1_Conveyor`、`Level_C2_C2_DoubleBack`、`Level_C2_F1_Tipping`、`Level_C2_F2_SortingOffice`），对应关卡 JSON 文件目前均仍存在于 `Assets/_Project/Data/Levels/` 且由 `LevelAudioMoodTests.ExpectedIds` 断言维护；按任务单「关卡还在，保留并注明」规则全部保留未删（`LevelAudioMoods.Parse` 禁止未知键且 JSON 不支持行注释，保留理由见本记录及 `LevelAudioMoodTests.cs:18`）。
+14. **移动平台嗡鸣纳入 SFX 总线**
+    - 改动：`Assets/_Project/Scripts/Puzzles/GreyboxPlatformPresenter.cs` 将平台嗡鸣 `AudioSource` 改为 `AudioBus.Register(hum, AudioBusId.Sfx, 0.22f)` 并设 `DecorLoopPriority`，于 `OnDestroy` 时 `AudioBus.Unregister`。
+    - 测试：`AudioP3PlatformHumPlayTests.PlatformHum_FollowsEffectsVolume_AndUsesDecorLoopPriority`（PlayMode）。
