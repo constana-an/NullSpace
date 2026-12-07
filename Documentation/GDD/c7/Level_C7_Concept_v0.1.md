@@ -4,7 +4,7 @@
 |---|---|
 | 章号 | 内部 ch7，卡片上显示「第 6 章」（合并章节后重新编号，有意如此） |
 | 底图 | `Tools/Blender/ch7/OperaReference`（视频重建版，深夜红金歌剧院）。原创版 LanternOpera 已删除（71db3251） |
-| 状态 | v0.1 2026-12-07 lead 写，**待用户审**。标「lead 定」的条目试玩后可改 |
+| 状态 | **已被 v0.2 取代**（`Level_C7_Concept_v0.2.md`）。v0.1 2026-12-07 lead 写。标「lead 定」的条目试玩后可改 |
 | 相关 | `Architecture/Ch7_Carry_Contract.md`（拿取与插槽，已写未实现）；待写 `Architecture/Ch7_Stage_Machinery_Contract.md`（提示本 + 追光，本文 §5 是它的提纲） |
 
 ## 0. 用户决策（2026-12-07）
