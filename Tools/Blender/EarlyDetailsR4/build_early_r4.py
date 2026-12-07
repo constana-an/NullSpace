@@ -70,28 +70,35 @@ def rabbit():
   hit,co,_,_=body.ray_cast((x,-.2,z),(0,1,0))
   assert hit, name
   marks.append(egg(name,(x,co.y-.00045,z),dim,'Ink',rot,8,4))
- # Padded ear insets follow the cream contours; no cloth texture or red highlight.
+ # Felt ear patches, sewn on: a 2.5 mm raised appliqué whose front is ray-cast ring by ring onto the decimated ear,
+ # so the faceted cloth never pokes through it (R4 review: the old 1 mm shell z-fought / broke up at 3 m).
  for x,z,w,h,angle in [(-.044,.235,.0132,.028,-.27),(.052,.222,.0131,.023,.56)]:
-  # Project the inlay against the softened ear surface, including its folded tip.
-  coords=[]; N=12
+  N=16; rings=(.5,1.0)
+  def project(fx,fz):
+   xx=x+fx*w*math.cos(angle)+fz*h*math.sin(angle)
+   zz=z-fx*w*math.sin(angle)+fz*h*math.cos(angle)
+   hit,co,_,_=body.ray_cast((xx,-.2,zz),(0,1,0)); assert hit
+   return xx,co.y,zz
+  cx,cy,cz=project(0,0)
+  v=[(cx,cy-.0025,cz)]
+  for r in rings:
+   for i in range(N):
+    t=i*math.tau/N; xx,yy,zz=project(r*math.cos(t),r*math.sin(t)); v.append((xx,yy-.0025,zz))
+  rim0=1+N*(len(rings)-1)
   for i in range(N):
-   t=i*math.tau/N; dx=math.cos(t)*w; dz=math.sin(t)*h
-   xx=x+dx*math.cos(angle)+dz*math.sin(angle)
-   zz=z-dx*math.sin(angle)+dz*math.cos(angle)
-   for _ in range(6):
-    hit,co,_,_=body.ray_cast((xx,-.2,zz),(0,1,0))
-    if hit:break
-    xx=x+(xx-x)*.83;zz=z+(zz-z)*.83
-   assert hit
-   coords.append((xx,co.y,zz))
-  hit,center,_,_=body.ray_cast((x,-.2,z),(0,1,0));assert hit
-  v=[(xx,yy+dy,zz) for dy in (-.00065,.0012) for xx,yy,zz in coords]
-  v.extend([(x,center.y-.00125,z),(x,center.y+.0015,z)])
+   xx,yy,zz=v[rim0+i]; v.append((xx,yy+.0035,zz))   # back of the rim, 1 mm inside the cloth
+  v.append((cx,cy+.0012,cz))
+  back0=rim0+N; bc=len(v)-1
   faces=[]
   for i in range(N):
-   j=(i+1)%N;faces.extend([(2*N,i,j),(2*N+1,j+N,i+N),(i,i+N,j+N,j)])
-  me=bpy.data.meshes.new('Inset ear');me.from_pydata(v,[],faces);me.update()
-  obj=bpy.data.objects.new('Inset ear',me);bpy.context.collection.objects.link(obj)
+   j=(i+1)%N
+   faces.append((0,1+i,1+j))
+   faces.append((1+i,rim0+i,rim0+j,1+j))
+   faces.append((rim0+i,back0+i,back0+j,rim0+j))
+   faces.append((bc,back0+j,back0+i))
+  me=bpy.data.meshes.new('Ear patch');me.from_pydata(v,[],faces);me.update()
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  obj=bpy.data.objects.new('Ear patch',me);bpy.context.collection.objects.link(obj)
   me.materials.append(mat('Navy'));marks.append(obj)
  o=join([body]+marks)
  for p in o.data.polygons:p.use_smooth=True
@@ -155,9 +162,7 @@ def module(name,outer,hole,z,off,a,is_tri):
  uv=m.uv_layers.new(name='UV0')
  for p,t in zip(m.polygons,uvs):
   for li,val in zip(p.loop_indices,t):uv.data[li].uv=val
- # Dedicated lightmap channel: UV0 is already unique, metric and laid out with clear gutters.
- uv2=m.uv_layers.new(name='UV2_Lightmap')
- for i,item in enumerate(uv.data): uv2.data[i].uv=item.uv
+ # No UV2: ArtParts parts are not lightmapped (pipeline §7.3).
  m.uv_layers.active_index=0
  return o
 def image(name,a,noncolor=False):
@@ -229,14 +234,16 @@ def texture():
   image('T_EarlyR4_MeasuringWood_AO',ao[:,:,None],True))
 def square():
  # Match composition approved in the graybox: two separately manufactured closed pieces, both supported by one tabletop.
- a=module('Beech set square',TRI,HOLE,.0045,(0,.027),.24,True)
- b=module('Boxwood ruler',RULER,None,.005,(0,-.0516),-.08,False)
+ # R4 review: the square's corner rested on the ruler and the pair read as an "A" / arrow. Now two loose pieces,
+ # about 4 cm apart (checked in plan), the square turned ~43 deg, the ruler slightly skewed: put down, not arranged.
+ a=module('Beech set square',TRI,HOLE,.0045,(.035,.07),.75,True)
+ b=module('Boxwood ruler',RULER,None,.005,(0,-.07),-.22,False)
  o=join([a,b])
  c,r,ao=texture()
  m=mat('SchoolWood',.76);nt=m.node_tree
  n=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
  n.location=(90,80)
- for im,port,loc,label in [(c,'Base Color',(-280,260),'Wood with wear and edge AO'),(r,'Roughness',(-280,-30),'Wear changes varnish roughness'),(ao,None,(-280,-350),'Edge AO (already multiplied into base color)')]:
+ for im,port,loc,label in [(c,'Base Color',(-280,260),'Wood with wear and edge AO'),(r,None,(-280,-30),'Roughness (source only: ArtParts reads colour + one smoothness, user 2026-12-07)'),(ao,None,(-280,-350),'Edge AO (already multiplied into base color)')]:
   t=nt.nodes.new('ShaderNodeTexImage');t.image=im;t.label=label;t.location=loc
   im.filepath='//Textures/'+Path(im.filepath).name
   if port:nt.links.new(t.outputs['Color'],n.inputs[port])

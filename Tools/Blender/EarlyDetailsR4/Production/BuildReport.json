@@ -5,7 +5,7 @@
       0.152225,
       0.278148
     ],
-    "tris": 1020,
+    "tris": 1116,
     "uv": [
       "UVMap"
     ],
@@ -17,14 +17,13 @@
   },
   "SM_EarlyR4_C4_MeasuringSet": {
     "dimensions_m": [
-      0.24115,
-      0.162564,
+      0.239845,
+      0.206167,
       0.005
     ],
     "tris": 108,
     "uv": [
-      "UV0",
-      "UV2_Lightmap"
+      "UV0"
     ],
     "slots": [
       "M_EarlyR4_SchoolWood"

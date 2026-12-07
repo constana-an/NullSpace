@@ -8,9 +8,9 @@
       "warnings": []
     },
     {
-      "file": "Tools/Blender/EarlyDetailsR4/Production/SM_EarlyR4_C3_ClothRabbit.fbx",
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR4/SM_EarlyR4_C3_ClothRabbit.fbx",
       "pass": true,
-      "triangles": 1020,
+      "triangles": 1116,
       "size_m": [
         0.178,
         0.152,
