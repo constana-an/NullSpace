@@ -111,6 +111,20 @@ namespace NullSpace.EditorTools
             style.Decorate(ctx);
             TryDressSidewaysCrate(ctx);
             if (ArtParts.Apply(style, ctx) is string parts) Debug.Log(parts); // hand-made parts (Data/Styles/ArtParts.json)
+            if (ctx.Level.levelId == "Level_C1M_A2_BoxOnly" && style is ArtLevelStyle art)
+                foreach (Transform room in ctx.Rooms.Values) art.DressC1F1Access(room);
+            // C1-F1: keep the two live standing-door labels above the new Penrose lintel.
+            if (ctx.Level.levelId == "Level_C1M_09_Penrose" && ctx.Rooms.TryGetValue("Room_S", out Transform penrose))
+                foreach (string id in new[] { "Socket_S_03", "Socket_S_04" })
+                {
+                    Transform plate = penrose.Find($"{GreyboxRoomBuilder.DoorSocketsName}/{id}/{GreyboxRoomBuilder.NameplateName}");
+                    if (plate != null)
+                    {
+                        Vector3 at = plate.localPosition;
+                        at.y = Mathf.Max(at.y, 3.10f);
+                        plate.localPosition = at;
+                    }
+                }
             NameplateDecor.Build();
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
             PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);

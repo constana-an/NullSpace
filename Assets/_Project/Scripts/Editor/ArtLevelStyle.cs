@@ -138,7 +138,7 @@ namespace NullSpace.EditorTools
             if (ctx.Level.signs.Count > 0)
             {
                 var signsRoot = new GameObject(GreyboxLevelStyle.SignsRootName).transform;
-                foreach (SignLayout sign in ctx.Level.signs) BuildSign(sign, signsRoot);
+                foreach (SignLayout sign in ctx.Level.signs) BuildSign(sign, signsRoot, ctx.Level.levelId);
             }
 
             foreach (var (_, go) in ctx.Interactables)
@@ -632,7 +632,7 @@ namespace NullSpace.EditorTools
         // ------------------------------------------------------------------------------------------ signs
 
         /// <summary>Mesh-glyph sign: Navy plate, Ivory letters, readable by a viewer looking along the sign's +Z.</summary>
-        void BuildSign(SignLayout sign, Transform parent)
+        void BuildSign(SignLayout sign, Transform parent, string levelId)
         {
             if (!GlyphText.Supports(m_Kit, sign.text))
             {
@@ -645,7 +645,8 @@ namespace NullSpace.EditorTools
             var go = new GameObject(SignObjectName(sign.text));
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(sign.position, Quaternion.Euler(0f, sign.yawDegrees, 0f));
-            BuildPlate(go, sign.text, sign.letterHeight);
+            if (levelId != "Level_C1M_A2_BoxOnly" || !TryBuildChapterPlate(go, sign.text, sign.letterHeight, levelId))
+                BuildPlate(go, sign.text, sign.letterHeight);
         }
 
         /// <summary>
@@ -716,9 +717,10 @@ namespace NullSpace.EditorTools
             if (Name != StyleNameV2 || Environment.GetEnvironmentVariable("NULLSPACE_CHAPTER_PLATES_OFF") == "1")
                 return false;
             bool logistics = levelId == "Level_C1M_05_Parcel"; // was Level_C2_T1_Parcel (replaced by 1-05 in the chapter table)
-            if (!logistics && levelId != "Level_01_Entry") return false;
+            bool stairs = levelId == "Level_C1M_A2_BoxOnly" && text.Length == 2 && text[1] == 'F' && text[0] >= '1' && text[0] <= '4';
+            if (!logistics && !stairs && levelId != "Level_01_Entry") return false;
             string modelName = logistics ? "SM_NSW_C2_PressedUtilityPlate" : "SM_NSW_C1_ArchitecturalPlate";
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath("WayfindingAndArtV2/" + modelName));
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ArtParts.ModelPath(stairs ? "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque" : "WayfindingAndArtV2/" + modelName));
             var source = asset != null ? asset.GetComponentInChildren<MeshFilter>(true) : null;
             var renderer = source != null ? source.GetComponent<MeshRenderer>() : null;
             if (source == null || source.sharedMesh == null || renderer == null) return false;
@@ -739,7 +741,7 @@ namespace NullSpace.EditorTools
             fr.shadowCastingMode=ShadowCastingMode.Off;
             fr.sharedMaterials=renderer.sharedMaterials.Select(m0=>{
                 string n=m0!=null?m0.name:"";
-                string hex = n.Contains("Ivory") ? "#E5D8C6" :
+                string hex = (n.Contains("Ivory") || n.Contains("Enamel")) ? "#E5D8C6" :
                              n.Contains("Bronze") ? "#8C6344" :
                              n.Contains("Iron") ? "#505263" :
                              n.Contains("WarmConcrete") ? "#AD9A94" : "#242B42";
@@ -753,6 +755,23 @@ namespace NullSpace.EditorTools
             r.shadowCastingMode=ShadowCastingMode.Off;
             r.sharedMaterial=logistics ? m_Mats.SignLetters : PartMaterial("C1PlaqueInk", NullSpacePalette.Navy, true);
             return true;
+        }
+
+        /// <summary>翼 A 的通行字牌沿用原规则和原视线，只换为本章的网格字牌。</summary>
+        internal void DressC1F1Access(Transform root)
+        {
+            var sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+            if (sockets == null) return;
+            foreach (Transform socket in sockets)
+            {
+                Transform gate = socket.Find(GreyboxRoomBuilder.GateSignName);
+                TextMesh marker = gate != null ? gate.GetComponent<TextMesh>() : null;
+                if (marker == null || !GlyphText.Supports(m_Kit, marker.text)) continue;
+                var label = new GameObject("C1F1AccessPlate");
+                label.transform.SetParent(gate, false);
+                BuildPlate(label, marker.text, .19f);
+                marker.GetComponent<Renderer>().enabled = false;
+            }
         }
 
         static int CountTriangles(Transform root) =>

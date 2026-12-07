@@ -1,0 +1,74 @@
+{
+  "materialRecipes": {
+    "M_C1F1_Ivory": {
+      "baseColorSRGB": "#F4E6D5",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Travertine": {
+      "baseColorSRGB": "#E1BD9E",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Peach": {
+      "baseColorSRGB": "#E4A78F",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Salmon": {
+      "baseColorSRGB": "#CD806F",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_ClayRoof": {
+      "baseColorSRGB": "#9E514D",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_ClayRib": {
+      "baseColorSRGB": "#C07663",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Navy": {
+      "baseColorSRGB": "#293149",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_NavyLt": {
+      "baseColorSRGB": "#454762",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Brass": {
+      "baseColorSRGB": "#B89A68",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Garden": {
+      "baseColorSRGB": "#AB9E73",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Lamp": {
+      "baseColorSRGB": "#FFE6B3",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Signal": {
+      "baseColorSRGB": "#B7453C",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Chalk": {
+      "baseColorSRGB": "#D1AD91",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    },
+    "M_C1F1_Mortar": {
+      "baseColorSRGB": "#C8A98E",
+      "baseMap": "Textures/T_C1F1_Mineral.png",
+      "smoothness": 0.28
+    }
+  }
+}
