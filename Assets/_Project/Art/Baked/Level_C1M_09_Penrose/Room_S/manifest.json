@@ -1,20 +1,20 @@
 {
  "level": "Level_C1M_09_Penrose",
  "room": "Room_S",
- "hash": "43d2f6b2d4ad10d190e0a4bd577b6e9b",
+ "hash": "3a1b5b1aa1bd7144dc4481104fb0f232",
  "version": "art-bake-3",
  "lightmap": 1024,
  "samples": 512,
  "texelsPerMetre": 20.46,
  "mean": [
-  0.0640265941619873,
-  0.02855583466589451,
-  0.021754246205091476
+  0.06413482874631882,
+  0.028620876371860504,
+  0.021800026297569275
  ],
  "coverage": 0.875401496887207,
- "bakeSeconds": 90.4,
- "denoiseSeconds": 3.9,
- "totalSeconds": 95.5,
+ "bakeSeconds": 96.7,
+ "denoiseSeconds": 2.1,
+ "totalSeconds": 99.7,
  "targetTriangles": 5300,
  "occluderTriangles": 11406
 }

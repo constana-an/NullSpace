@@ -70,8 +70,8 @@ namespace NullSpace.Tests.PlayMode
             AssertPower(false);
             Assert.AreEqual(Z01, G.PartnerOf(H01));
             Assert.AreEqual(H01, G.PartnerOf(Z01));
-            Assert.AreEqual(2, G.Connections.Count(), "only the initial H_01 <-> Z_01 and the fixed roof door O_02 <-> FY_03 remain");
-            Assert.AreEqual("Socket_FY_03", G.PartnerOf("Socket_O_02"));
+            Assert.AreEqual(2, G.Connections.Count(), "only the initial H_01 <-> Z_01 and the fixed roof door O_02 <-> FY_05 remain");
+            Assert.AreEqual("Socket_FY_05", G.PartnerOf("Socket_O_02"));
             foreach (string socket in new[] { Z02, Z03, Z04, V01, O01 })
             {
                 Assert.IsTrue(G.IsSealed(socket), socket);

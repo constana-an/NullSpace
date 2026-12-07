@@ -152,6 +152,23 @@ namespace NullSpace.Puzzles
                 $"M_up opens on the 4F ledge; feet={m_Motor.FeetPosition}");
         }
 
+        /// <summary>Walks into the box along <paramref name="axis"/> for <paramref name="seconds"/> (an over-eager player).</summary>
+        IEnumerator HoldPush(Vector3 axis, float seconds)
+        {
+            float end = Time.time + seconds;
+            try
+            {
+                while (Time.time < end)
+                {
+                    float angle = TurnToward(axis);
+                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
+            }
+            finally { m_Motor.ClearInput(); }
+            yield return Wait(0.4f);
+        }
+
         protected override IEnumerator Run()
         {
             yield return Wait(0.5f);
@@ -170,6 +187,9 @@ namespace NullSpace.Puzzles
             Vector3 b = box.transform.position;
             yield return Push(box, Vector3.forward, new Vector3(b.x, b.y, 2f));
             if (Passed == false) yield break;
+            // Playtest v2 #3a: over-pushing north used to park the box in the 4F north-west corner for good.
+            yield return HoldPush(Vector3.forward, 1.5f);
+            if (!Check(box.transform.position.z < 2.65f, $"Curb_4F stops the box in line with the top door; box={box.transform.position}")) yield break;
             yield return SendThrough(box, "Socket_S_p", "Room_P");
             if (Passed == false) yield break;
             yield return Cross("Socket_S_p", "Room_P");
@@ -178,6 +198,9 @@ namespace NullSpace.Puzzles
             if (b.x > PlateCenter.x + 0.3f) // following it through the door may already have pushed it onto the plate
                 yield return Push(box, Vector3.left, new Vector3(PlateCenter.x, b.y, b.z));
             if (Passed == false) yield break;
+            // Playtest v2 #3b: keeping on pushing used to shove it past the plate against the dead exit door.
+            yield return HoldPush(Vector3.left, 1.5f);
+            if (!Check(box.transform.position.x > PlateCenter.x - 0.85f, $"Curb_P keeps the box on the plate; box={box.transform.position}")) yield break;
             yield return Power("Plate_P", "Socket_P_exit", "Socket_X_entry");
             if (Passed == false) yield break;
             Step("4. Round the box to the powered exit and onto EXIT");
@@ -195,8 +218,8 @@ namespace NullSpace.Puzzles
     {
         public const string Id = "Level_C1M_B1_Dump";
         public override string LevelId => Id;
-        /// <summary>U's floor hatch centre (world): U origin (13, 8, -8.5), offset -4, offsetZ 1.0.</summary>
-        static readonly Vector3 Hatch = new Vector3(9f, 8f, -7.5f);
+        /// <summary>U's floor hatch centre (world): U origin (13, 8, -8.5), offset -6.4, offsetZ 1.0.</summary>
+        static readonly Vector3 Hatch = new Vector3(6.6f, 8f, -7.5f);
         /// <summary>The line of U's curb (world x): the box cannot be pushed over it; the player hops it.</summary>
         public const float CurbX = 13f;
         MovableBody Chute => MovableBody.All.Single(b => b.Id == "Box_01");
@@ -265,7 +288,10 @@ namespace NullSpace.Puzzles
             if (!Check(m_Motor.FeetPosition.x < CurbX && box.transform.position.x < CurbX, $"both west of the curb; box={box.transform.position}")) yield break;
             Step("3. Push Box_01 south into U's floor hatch; it lands on Plate_E in E and powers E_01");
             yield return Until(() => box.IsGrounded && !box.IsBeingPushed, 3f);
-            yield return C2AAutoplay.ApproachBox(m_Motor, m_Camera, box, Vector3.back, StepCheck);
+            Step($"   box in U at {box.transform.position}, player {m_Motor.FeetPosition}");
+            // Following it out of U_W leaves the player north of the box, its push side; U_W is next to U's west wall,
+            // so no walking round (ApproachBox would pick the wall side when the player stands slightly west).
+            yield return Move(ObjectPushRobot.PushStance(m_Motor, box, Vector3.back), 0.04f);
             if (Passed == false) yield break;
             int before = box.Traversal.TraversalCount;
             end = Time.time + 12f;
@@ -292,11 +318,16 @@ namespace NullSpace.Puzzles
             yield return Main(false);
         }
 
+        /// <summary>E's ceiling hatch E_c (world x): where U_h1 lands. U_h1 itself is in U's far west half now.</summary>
+        const float LandingX = 8.5f;
+
         IEnumerator DropAfterBox()
         {
-            yield return Move(new Vector3(Hatch.x - 1.8f, 8f, m_Motor.FeetPosition.z));
+            // From the east, north of the box's drop line: U_h1 sits against U's west wall (playtest v2: the box's
+            // resting place in the chute is visible through U's narrow west window, so U_W and the hatch moved west).
+            yield return Move(new Vector3(Hatch.x + 1.8f, 8f, m_Motor.FeetPosition.z));
             if (Passed == false) yield break;
-            yield return Move(new Vector3(Hatch.x - 1.8f, 8f, Hatch.z + 0.5f));
+            yield return Move(new Vector3(Hatch.x + 1.8f, 8f, Hatch.z + 0.5f));
             if (Passed == false) yield break;
             int before = m_Traversal.TraversalCount;
             float end = Time.time + 8f;
@@ -304,7 +335,7 @@ namespace NullSpace.Puzzles
             {
                 while (m_Traversal.TraversalCount == before && Time.time < end)
                 {
-                    float angle = TurnToward(Vector3.right);
+                    float angle = TurnToward(Vector3.left);
                     m_Motor.MoveInput = !m_Traversal.IsTransitioning && Mathf.Abs(angle) < 10f ? Vector2.up * 0.5f : Vector2.zero;
                     yield return null;
                 }
@@ -312,18 +343,19 @@ namespace NullSpace.Puzzles
                 yield return Until(() => InRoom("Room_E") && !m_Traversal.IsTransitioning, 4f);
                 if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom("Room_E"), $"U_h1 mapped into E; feet={m_Motor.FeetPosition}")) yield break;
                 end = Time.time + 4f;
-                while (Time.time < end && (m_Motor.FeetPosition.x < Hatch.x + 1.5f || !m_Motor.IsGrounded
+                while (Time.time < end && (m_Motor.FeetPosition.x > LandingX - 1.5f || !m_Motor.IsGrounded
                     || Mathf.Abs(m_Motor.FeetPosition.y - 0.01f) >= 0.05f))
                 {
-                    float angle = TurnToward(Vector3.right);
+                    float angle = TurnToward(Vector3.left);
                     m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
                     yield return null;
                 }
             }
             finally { m_Motor.ClearInput(); }
             yield return Until(() => InRoom("Room_E") && m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 4f);
-            Check(InRoom("Room_E") && m_Motor.IsGrounded && Mathf.Abs(m_Motor.FeetPosition.y - 0.01f) < 0.05f,
-                $"player stopped on E's floor beside the box; feet={m_Motor.FeetPosition}");
+            if (!Check(InRoom("Room_E") && m_Motor.IsGrounded && Mathf.Abs(m_Motor.FeetPosition.y - 0.01f) < 0.05f,
+                $"player stopped on E's floor beside the box; feet={m_Motor.FeetPosition}")) yield break;
+            yield return Move(new Vector3(LandingX - 1.5f, 0f, -8.9f)); // round the box (on Plate_E) by its west side
         }
     }
 

@@ -186,8 +186,8 @@
       "text": "2F",
       "position": {
         "x": 3.0,
-        "y": 4.1,
-        "z": 0.0
+        "y": 5.0,
+        "z": -0.6
       },
       "yawDegrees": -90,
       "letterHeight": 0.55
@@ -226,8 +226,8 @@
       "text": "2F",
       "position": {
         "x": 2.7,
-        "y": 4.1,
-        "z": 0.0
+        "y": 5.0,
+        "z": -0.6
       },
       "yawDegrees": 90,
       "letterHeight": 0.55

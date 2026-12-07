@@ -117,12 +117,13 @@ namespace NullSpace.Puzzles
             if (!Check(InRoom("Room_O"), $"arrived in Room_O (in {PlayerRoomId})")) yield break;
             if (!Check(Vector3.Dot(m_Motor.Up, Vector3.right) > 0.99f, $"player up = +X (up {m_Motor.Up})")) yield break;
 
-            Step("14. Walk up the facade to its top door: it opens into 1-02's yard (a copy, on the roof), beside the shed; EXIT");
+            Step("14. Walk up the facade to its top door: it opens at 1-02's garden gate (a copy of the yard, on the roof), facing the shed; EXIT pad in the garden");
             GoalZone goal = m_Puzzle.Goals.Count > 0 ? m_Puzzle.Goals[0] : null;
             if (!Check(goal != null && goal.IsEnding, "level goal is the ending trigger")) yield break;
             DoorFrame topFrame = m_Graph.FrameOf("Socket_O_02");
             Vector3 topDoor = topFrame.Center, square = topDoor - topFrame.Normal * 1.8f; // in line first: no railing up here
             bool lined = false;
+            float shedAngle = -1f;
             int beforeTop = m_Traversal.TraversalCount;
             Step($"   top door at {topDoor}, goal at {goal.transform.position} size {goal.Size}; feet {m_Motor.FeetPosition}");
             float walkEnd = Time.time + 25f, walkLog = 0f;
@@ -134,6 +135,14 @@ namespace NullSpace.Puzzles
                     Step($"   feet {m_Motor.FeetPosition} grounded {m_Motor.IsGrounded} v {m_Motor.Velocity} room {PlayerRoomId}");
                 }
                 bool inYard = m_Traversal.TraversalCount > beforeTop;
+                if (inYard && shedAngle < 0f && !m_Traversal.IsTransitioning)
+                {
+                    // Playtest v2 #1: out of the gate the shed is in the picture (1-02's #18 frame), no turning round.
+                    Vector3 shed = m_Graph.PlayerRoom.transform.position + Vector3.up * 1.5f;
+                    shedAngle = Vector3.Angle(Vector3.ProjectOnPlane(m_Camera.transform.forward, Vector3.up),
+                        Vector3.ProjectOnPlane(shed - m_Camera.transform.position, Vector3.up));
+                    if (!Check(InRoom("Room_FY") && shedAngle < 40f, $"out of the gate, the shed is in view ({shedAngle:F0} deg off)")) yield break;
+                }
                 if (m_Traversal.IsTransitioning) { m_Motor.MoveInput = Vector2.zero; yield return null; continue; }
                 lined |= Vector3.ProjectOnPlane(square - m_Motor.FeetPosition, m_Motor.Up).magnitude < 0.3f;
                 Vector3 aim = inYard ? goal.transform.position : lined ? topDoor - topFrame.Normal * -3f : square;

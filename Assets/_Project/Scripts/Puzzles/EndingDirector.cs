@@ -276,28 +276,34 @@ namespace NullSpace.Puzzles
 
         /// <summary>
         /// Ch1 finale (Ch1_Wing_Impossible_Beats_v0.1 §3): the ending can start on level ground (a yard on the roof) in a
-        /// level whose exterior cell is a wall. Then the camera first rises <see cref="RiseFirstHeight"/> m straight up over
-        /// <see cref="RiseFirstSeconds"/>, looking down (the yard), and from there runs the usual crane shot along the
-        /// facade's outward normal (the whole building). An ending on the wall itself is unchanged.
+        /// level whose exterior cell is a wall. Then the camera first pulls up and back over <see cref="RiseFirstSeconds"/>
+        /// to a three-quarter view of the room the player stands in (<see cref="RiseFirstHeight"/> up,
+        /// <see cref="RiseFirstBack"/> behind the player's heading, looking at the room's floor centre: the yard and its
+        /// shed), and from there runs the usual crane along the facade's outward normal (the whole building). An ending
+        /// on the wall itself is unchanged. Playtest v2 #4: a straight top-down rise read the yard as another roof.
         /// </summary>
-        public const float RiseFirstSeconds = 3f, RiseFirstHeight = 30f;
+        public const float RiseFirstSeconds = 3f, RiseFirstHeight = 22f, RiseFirstBack = 24f;
 
         void PlanRiseFirst()
         {
             m_RiseSeconds = 0f;
             if (Mathf.Abs(Vector3.Dot(PullDirection, Vector3.up)) < 0.5f) return;
+            RoomShell facade = null, here = null;
             foreach (RoomShell shell in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
             {
                 Vector3 g = shell.CellGravity;
-                if (!shell.IsExterior || Mathf.Abs(Vector3.Dot(g, Vector3.up)) > 0.5f) continue;
-                PullDirection = -GravityAxis.Snap(g);
-                m_RiseSeconds = RiseFirstSeconds;
-                m_RiseEnd = m_CameraStart + Vector3.up * RiseFirstHeight;
-                Vector3 heading = Vector3.ProjectOnPlane(m_StartHint, Vector3.up);
-                if (heading.sqrMagnitude < 1e-6f) heading = Vector3.forward;
-                m_RiseEndRotation = Quaternion.LookRotation(Vector3.down, heading.normalized);
-                return;
+                if (shell.IsExterior && Mathf.Abs(Vector3.Dot(g, Vector3.up)) < 0.5f) facade = shell;
+                if (shell.Contains(player.transform.position)) here = shell;
             }
+            if (facade == null) return;
+            PullDirection = -GravityAxis.Snap(facade.CellGravity);
+            m_RiseSeconds = RiseFirstSeconds;
+            Vector3 heading = Vector3.ProjectOnPlane(m_StartHint, Vector3.up);
+            if (heading.sqrMagnitude < 1e-6f) heading = Vector3.forward;
+            heading.Normalize();
+            Vector3 centre = here != null ? here.transform.position : FocusPoint;
+            m_RiseEnd = centre - heading * RiseFirstBack + Vector3.up * RiseFirstHeight;
+            m_RiseEndRotation = Quaternion.LookRotation(centre - m_RiseEnd, Vector3.up);
         }
 
         void LateUpdate()

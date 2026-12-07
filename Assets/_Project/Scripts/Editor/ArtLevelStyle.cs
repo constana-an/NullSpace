@@ -130,9 +130,10 @@ namespace NullSpace.EditorTools
                 }
                 Debug.Log($"[ArtLevelStyle] {ctx.Level.levelId}/{room.roomId}: {CountTriangles(root)} triangles");
             }
-            // An ending goal (SYS-33) is a trigger at the edge of the facade: no EXIT pad or skylight.
+            // An ending goal (SYS-33) on a facade is a trigger at its edge: no EXIT pad or skylight. One on level ground
+            // (ch1 finale's roof yard) gets the usual pad.
             foreach (var (goal, room, zone) in ctx.Goals)
-                if (!goal.ending) DecorateGoal(goal, room, zone.transform, s);
+                if (!goal.ending || GreyboxLevelStyle.GoalStandsOnFloor(ctx.Level, goal)) DecorateGoal(goal, room, zone.transform, s);
 
             if (ctx.Level.signs.Count > 0)
             {

@@ -230,9 +230,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(G.IsPowered("Socket_E_01"));
             // Over the curb (the box cannot follow) and onto the hatch in U's west half.
             yield return HopTheCurb();
-            yield return WalkTo(new Vector3(11f, 8f, -7.5f), 0.15f);
+            yield return WalkTo(new Vector3(9f, 8f, -7.5f), 0.15f);
             int count = Traversal.TraversalCount;
-            yield return WalkThrough(new Vector3(9f, 8f, -7.5f), count + 1, 10f);
+            yield return WalkThrough(new Vector3(5.5f, 8f, -7.5f), count + 1, 10f); // U_h1 at x 6.6
             yield return WaitUntil(() => !Traversal.IsTransitioning && Motor.IsGrounded, 4f);
             Assert.AreEqual("Room_E", RoomName, "dropped through U_h1 into E");
             // The hatch is above Tray_E, so the player lands on Plate_E and holds it down; stepping off releases it.
