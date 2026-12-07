@@ -1,0 +1,31 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR4/Production/SM_EarlyR4_C3_ClothRabbit.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR4/SM_EarlyR4_C3_ClothRabbit.fbx",
+      "pass": true,
+      "triangles": 1116,
+      "size_m": [
+        0.178,
+        0.152,
+        0.278
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_EarlyR4_Cream",
+        "M_EarlyR4_Ink",
+        "M_EarlyR4_Navy"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

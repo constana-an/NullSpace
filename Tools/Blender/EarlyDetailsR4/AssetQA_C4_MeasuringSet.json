@@ -1,0 +1,29 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR4/Production/SM_EarlyR4_C4_MeasuringSet.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR4/SM_EarlyR4_C4_MeasuringSet.fbx",
+      "pass": false,
+      "triangles": 108,
+      "size_m": [
+        0.24,
+        0.206,
+        0.005
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR4_SchoolWood"
+      ],
+      "errors": [
+        "qa_check: floating/detached part in SM_EarlyR4_C4_MeasuringSet (24 verts at [0.02, 0.049, 0.002])"
+      ],
+      "warnings": []
+    }
+  ]
+}
