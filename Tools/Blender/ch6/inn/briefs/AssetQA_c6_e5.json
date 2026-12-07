@@ -1,0 +1,3350 @@
+{
+  "pass": true,
+  "basis_zh": "原 FBX 的 Axis_X/Z 只用于轴校准，逐顶点与 E4 一致。保留原始检查。第二组只给可渲染 Shell 在内存赋引擎材质代理；浮面逐一按原墙/池盆/挑檐 FBX 的最近三角面核对。没有屏蔽共面、UV、法线或未贴附几何错误。",
+  "axis_marker_vertices_unchanged": true,
+  "atlas": {
+    "size": [
+      1024,
+      1024
+    ],
+    "lamp_positive_texels": 996707,
+    "lamp_p99": 8.77344,
+    "lamp_peak": 19.23438
+  },
+  "raw_FBX": {
+    "before": {
+      "file": "Logs/c6_e5/base_assets/Room.fbx",
+      "pass": false,
+      "triangles": 7220,
+      "size_m": [
+        15.992,
+        13.992,
+        5.218
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [
+        "qa_check: Axis_X: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Axis_Z: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Shell: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+      ],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: Shell (3 pairs) - delete to save tris",
+        "qa_check: 3 parts fully enclosed, not touching (eyes/internals?): ['Shell', 'Shell', 'Shell']",
+        "qa_check: asset lowest point z=0.49 (not resting on ground plane z=0)"
+      ]
+    },
+    "after": {
+      "file": "Assets/_Project/Art/CompiledSnowInn/Level_C6_SnowInn/Room_POND/Room.fbx",
+      "pass": false,
+      "triangles": 10018,
+      "size_m": [
+        16.461,
+        14.096,
+        5.489
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [
+        "qa_check: Axis_X: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Axis_Z: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Shell: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: floating/detached part in Shell (4 verts at [7.957, 1.214, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.959, 1.214, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.957, 6.844, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.959, 6.844, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.926, 5.315, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.956, 5.315, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.956, 2.5, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.214, 6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.214, 6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.214, 6.957, 3.408])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.214, 6.959, 2.563])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.335, 6.956, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.5, 6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.235, 6.999, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.286, -6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.917, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.884, -6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.286, -6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.926, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.884, -6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.714, -6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.585, -6.926, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.714, -6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.956, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.585, -6.956, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.735, -6.999, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.0, -6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.265, -6.999, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.585, -6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -6.172, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -4.523, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -2.873, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -1.224, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 0.425, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 1.875, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 3.125, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 4.562, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 6.185, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, -2.049, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, -0.399, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, 2.5, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, 5.373, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.4, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.7, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.0, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.3, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.6, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.875, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.125, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.5, 7.019, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.5, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.875, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.125, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.5, 7.019, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.5, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.75, -7.019, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.75, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.625, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.375, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.938, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.312, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.688, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.938, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.562, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.188, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.812, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.438, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.0, -6.964, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.125, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.5, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.125, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.75, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.375, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.0, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.625, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -6.977, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, -5.615, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -6.977, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, -5.615, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -4.247, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, -2.725, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -1.203, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -4.247, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 0.5, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -1.197, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 0.5, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 2.203, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 3.525, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 2.203, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 3.525, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 4.853, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 5.915, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 4.853, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 5.915, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, -4.498, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, -4.43, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, -1.238, 3.751])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, -1.17, 3.751])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, 2.17, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, 2.238, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, 3.642, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, 3.71, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, 5.082, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, 5.15, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.873, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.873, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.873, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.125, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -4.875, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.125, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -4.875, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -3.463, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -1.887, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -3.462, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -1.887, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -3.462, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -1.887, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -0.3, 2.265])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 1.3, 2.265])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -0.3, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 1.3, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -0.3, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 1.3, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 2.916, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 4.549, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 6.181, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 2.916, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 4.549, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 6.181, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 2.916, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 4.549, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 6.181, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.796, -2.698, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.8, -2.116, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.794, -1.534, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.794, -0.952, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.794, -0.37, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.8, 0.212, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.796, 0.794, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.799, 1.376, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.803, 1.958, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.797, 2.54, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.8, 3.122, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.803, 3.704, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.152, 4.207, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.599, 4.205, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.047, 4.21, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.495, 4.212, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.39, 4.21, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.837, 4.202, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.629, -3.228, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.016, -3.24, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.402, -3.233, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.789, -3.234, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.175, -3.234, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.562, -3.23, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.948, -3.232, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.335, -3.239, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.296, 0.289, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.845, 0.287, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.395, 0.294, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.945, 0.286, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.495, 0.293, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.044, 0.293, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.594, 0.287, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.143, 0.289, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.812, 0.776, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.816, 1.349, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.807, 1.922, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.806, 2.495, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.814, 3.068, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.875, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.625, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.375, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.125, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.625, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.375, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.125, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.875, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.625, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.877, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.631, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.385, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.138, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.892, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.646, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.4, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.154, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.908, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.662, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.415, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.169, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.923, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.677, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.431, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.185, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.938, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.692, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.446, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.954, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.708, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.462, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.215, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.969, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.723, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.231, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.985, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.738, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.492, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.246, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.492, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.738, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.985, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.231, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.477, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.969, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.215, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.462, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.708, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.954, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.2, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.692, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.938, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.185, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.431, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.677, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.3, 4.736, 5.161])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.337, 4.686, 5.115])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.3, 4.646, 5.115])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.3, 4.686, 5.104])"
+      ],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: Shell (3 pairs) - delete to save tris",
+        "qa_check: 179 parts fully enclosed, not touching (eyes/internals?): ['Axis_X', 'Axis_Z', 'Shell', 'Shell', 'Shell']",
+        "qa_check: asset lowest point z=0.49 (not resting on ground plane z=0)"
+      ]
+    }
+  },
+  "runtime_shell": {
+    "before": {
+      "file": "Logs/c6_e5/base_assets/Room.fbx",
+      "pass": true,
+      "triangles": 7220,
+      "size_m": [
+        15.992,
+        13.992,
+        5.218
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: Shell (3 pairs) - delete to save tris",
+        "qa_check: 3 parts fully enclosed, not touching (eyes/internals?): ['Shell', 'Shell', 'Shell']",
+        "qa_check: asset lowest point z=0.9 (not resting on ground plane z=0)"
+      ]
+    },
+    "after": {
+      "file": "Assets/_Project/Art/CompiledSnowInn/Level_C6_SnowInn/Room_POND/Room.fbx",
+      "pass": false,
+      "triangles": 10018,
+      "size_m": [
+        16.461,
+        14.096,
+        5.489
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [
+        "qa_check: floating/detached part in Shell (4 verts at [7.957, 1.214, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.959, 1.214, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.957, 6.844, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.959, 6.844, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.926, 5.315, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.956, 5.315, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.956, 2.5, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.214, 6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.214, 6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.214, 6.957, 3.408])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.214, 6.959, 2.563])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.335, 6.956, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.5, 6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.235, 6.999, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.286, -6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.917, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.884, -6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.286, -6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.926, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.884, -6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.714, -6.957, 1.808])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.585, -6.926, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.714, -6.959, 0.963])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.956, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.585, -6.956, 3.18])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.585, -6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.735, -6.999, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.0, -6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.265, -6.999, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.585, -6.956, 4.43])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -6.172, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -4.523, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -2.873, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, -1.224, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 0.425, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 1.875, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 3.125, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 4.562, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [8.019, 6.185, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, -2.049, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, -0.399, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, 2.5, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.964, 5.373, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.4, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.7, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.0, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.3, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.6, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.875, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.125, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.5, 7.019, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.5, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.875, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.125, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.5, 7.019, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.5, 7.02, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.75, -7.019, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.75, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.625, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.375, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.938, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.312, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.688, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.938, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.562, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.188, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.812, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.438, -7.019, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.0, -6.964, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.125, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.5, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.125, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.75, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.375, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.0, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.625, -6.964, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -6.977, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, -5.615, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -6.977, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, -5.615, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -4.247, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, -2.725, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -1.203, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -4.247, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 0.5, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, -1.197, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 0.5, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 2.203, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 3.525, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 2.203, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 3.525, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 4.853, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 5.915, 3.44])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.967, 4.853, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.928, 5.915, 4.87])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, -4.498, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, -4.43, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, -1.238, 3.751])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, -1.17, 3.751])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, 2.17, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, 2.238, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, 3.642, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, 3.71, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.959, 5.082, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.917, 5.15, 3.228])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.873, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.873, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.873, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.125, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -4.875, 4.075])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -6.125, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -4.875, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -3.463, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -1.887, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -3.462, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -1.887, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -3.462, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -1.887, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -0.3, 2.265])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 1.3, 2.265])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -0.3, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 1.3, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, -0.3, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 1.3, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 2.916, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 4.549, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 6.181, 1.93])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 2.916, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 4.549, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 6.181, 3.99])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 2.916, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 4.549, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-8.019, 6.181, 5.45])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.796, -2.698, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.8, -2.116, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.794, -1.534, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.794, -0.952, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.794, -0.37, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.8, 0.212, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.796, 0.794, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.799, 1.376, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.803, 1.958, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.797, 2.54, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.8, 3.122, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.803, 3.704, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.152, 4.207, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.599, 4.205, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.047, 4.21, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.495, 4.212, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.39, 4.21, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.837, 4.202, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.629, -3.228, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.016, -3.24, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.402, -3.233, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.789, -3.234, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.175, -3.234, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.562, -3.23, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.948, -3.232, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.335, -3.239, 0.955])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.296, 0.289, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.845, 0.287, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.395, 0.294, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.945, 0.286, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.495, 0.293, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.044, 0.293, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.594, 0.287, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.143, 0.289, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.812, 0.776, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.816, 1.349, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.807, 1.922, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.806, 2.495, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.814, 3.068, 0.941])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.875, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.125, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.375, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.625, 2.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [5.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.375, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [6.875, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.125, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [7.625, -1.25, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.875, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.625, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.375, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.125, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.625, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.375, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.125, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.875, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.625, 5.588, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.877, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.631, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.385, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.138, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.892, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.646, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.4, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-6.154, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.908, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.662, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.415, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-5.169, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.923, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.677, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.431, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-4.185, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.938, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.692, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-3.446, -5.088, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.954, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.708, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.462, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-2.215, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.969, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.723, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-1.231, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.985, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.738, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.492, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [-0.246, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.492, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.738, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.985, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.231, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.477, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [1.969, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.215, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.462, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.708, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [2.954, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.2, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.692, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [3.938, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.185, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.431, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [4.677, -5.0, 0.903])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.3, 4.736, 5.161])",
+        "qa_check: floating/detached part in Shell (4 verts at [-7.337, 4.686, 5.115])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.3, 4.646, 5.115])",
+        "qa_check: floating/detached part in Shell (4 verts at [0.3, 4.686, 5.104])"
+      ],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: Shell (3 pairs) - delete to save tris",
+        "qa_check: 177 parts fully enclosed, not touching (eyes/internals?): ['Shell', 'Shell', 'Shell', 'Shell', 'Shell']",
+        "qa_check: asset lowest point z=0.8 (not resting on ground plane z=0)"
+      ]
+    }
+  },
+  "registered_support_check": {
+    "method": "仅 4 顶点受光面，中心至原 E3 表面 ≤7 mm，包含质检的亚毫米四舍五入；不豁免其他独立几何。",
+    "supported_count": 270,
+    "max_distance_m": 0.00566,
+    "supported": [
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.957,
+          1.214,
+          1.808
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.959,
+          1.214,
+          0.963
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.957,
+          6.844,
+          1.808
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.959,
+          6.844,
+          0.963
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.926,
+          5.315,
+          0.963
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.956,
+          5.315,
+          3.18
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.956,
+          2.5,
+          4.43
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.214,
+          6.957,
+          1.808
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.214,
+          6.959,
+          0.963
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.214,
+          6.957,
+          3.408
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.214,
+          6.959,
+          2.563
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.335,
+          6.956,
+          3.18
+        ],
+        "distance_m": 0.004
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.5,
+          6.956,
+          4.43
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.235,
+          6.999,
+          4.43
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.286,
+          -6.957,
+          1.808
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.585,
+          -6.917,
+          1.808
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.884,
+          -6.957,
+          1.808
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.286,
+          -6.959,
+          0.963
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.585,
+          -6.926,
+          0.963
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.884,
+          -6.959,
+          0.963
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.714,
+          -6.957,
+          1.808
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.585,
+          -6.926,
+          0.963
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.714,
+          -6.959,
+          0.963
+        ],
+        "distance_m": 0.002
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.585,
+          -6.956,
+          3.18
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.585,
+          -6.956,
+          3.18
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.585,
+          -6.956,
+          4.43
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.735,
+          -6.999,
+          4.43
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.0,
+          -6.956,
+          4.43
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.265,
+          -6.999,
+          4.43
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.585,
+          -6.956,
+          4.43
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          -6.172,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          -4.523,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          -2.873,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          -1.224,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          0.425,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          1.875,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          3.125,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          4.562,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          8.019,
+          6.185,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.964,
+          -2.049,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.964,
+          -0.399,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.964,
+          2.5,
+          4.075
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.964,
+          5.373,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.4,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.7,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.0,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.3,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.6,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.875,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.125,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.5,
+          7.019,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.5,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.875,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.125,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.5,
+          7.019,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.5,
+          7.02,
+          5.45
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.75,
+          -7.019,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.75,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.625,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.375,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.938,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.312,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.688,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.938,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.562,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.188,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          5.812,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.438,
+          -7.019,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.0,
+          -6.964,
+          4.075
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.125,
+          -6.964,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -1.5,
+          -6.964,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.125,
+          -6.964,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.75,
+          -6.964,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.375,
+          -6.964,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          5.0,
+          -6.964,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.625,
+          -6.964,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          -6.977,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          -5.615,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          -6.977,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          -5.615,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          -4.247,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          -2.725,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          -1.203,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          -4.247,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          0.5,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          -1.197,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          0.5,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          2.203,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          3.525,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          2.203,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          3.525,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          4.853,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          5.915,
+          3.44
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.967,
+          4.853,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.928,
+          5.915,
+          4.87
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.959,
+          -4.498,
+          3.228
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.917,
+          -4.43,
+          3.228
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.917,
+          -1.238,
+          3.751
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.959,
+          -1.17,
+          3.751
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.959,
+          2.17,
+          3.228
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.917,
+          2.238,
+          3.228
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.959,
+          3.642,
+          3.228
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.917,
+          3.71,
+          3.228
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.959,
+          5.082,
+          3.228
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.917,
+          5.15,
+          3.228
+        ],
+        "distance_m": 0.0045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -6.873,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -6.873,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -6.873,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -6.125,
+          4.075
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -4.875,
+          4.075
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -6.125,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -4.875,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -3.463,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -1.887,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -3.462,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -1.887,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -3.462,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -1.887,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -0.3,
+          2.265
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          1.3,
+          2.265
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -0.3,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          1.3,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          -0.3,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          1.3,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          2.916,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          4.549,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          6.181,
+          1.93
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          2.916,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          4.549,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          6.181,
+          3.99
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          2.916,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          4.549,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -8.019,
+          6.181,
+          5.45
+        ],
+        "distance_m": 0.0055
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.796,
+          -2.698,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.8,
+          -2.116,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.794,
+          -1.534,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.794,
+          -0.952,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.794,
+          -0.37,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.8,
+          0.212,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.796,
+          0.794,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.799,
+          1.376,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.803,
+          1.958,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.797,
+          2.54,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.8,
+          3.122,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.803,
+          3.704,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.152,
+          4.207,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.599,
+          4.205,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.047,
+          4.21,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.495,
+          4.212,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.39,
+          4.21,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.837,
+          4.202,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.629,
+          -3.228,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.016,
+          -3.24,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.402,
+          -3.233,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.789,
+          -3.234,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.175,
+          -3.234,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.562,
+          -3.23,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.948,
+          -3.232,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.335,
+          -3.239,
+          0.955
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.296,
+          0.289,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.845,
+          0.287,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.395,
+          0.294,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.945,
+          0.286,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          5.495,
+          0.293,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.044,
+          0.293,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.594,
+          0.287,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.143,
+          0.289,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.812,
+          0.776,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.816,
+          1.349,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.807,
+          1.922,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.806,
+          2.495,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.814,
+          3.068,
+          0.941
+        ],
+        "distance_m": 0.005
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.625,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.00104
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.375,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.125,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -1.875,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -1.625,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -1.125,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.875,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.625,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.375,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.125,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.125,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.375,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.625,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.875,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.125,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.375,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.625,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.875,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.125,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.375,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.625,
+          2.0,
+          0.903
+        ],
+        "distance_m": 0.00045
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.125,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.375,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.625,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.875,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.125,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.375,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.625,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.875,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          5.125,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          5.375,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          5.625,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          5.875,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.125,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.375,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.625,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          6.875,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.125,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          7.625,
+          -1.25,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.875,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.625,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.375,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.125,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.625,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.375,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.125,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.875,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.625,
+          5.588,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.877,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.631,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.385,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.138,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.892,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.646,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.4,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -6.154,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.908,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.662,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.415,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -5.169,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.923,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.677,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.431,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -4.185,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.938,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.692,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -3.446,
+          -5.088,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.954,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.708,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.462,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -2.215,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -1.969,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -1.723,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -1.231,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.985,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.738,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.492,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -0.246,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.492,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.738,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.985,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.231,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.477,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          1.969,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.215,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.462,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.708,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          2.954,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.2,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.692,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          3.938,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.185,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.431,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          4.677,
+          -5.0,
+          0.903
+        ],
+        "distance_m": 0.003
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.3,
+          4.736,
+          5.161
+        ],
+        "distance_m": 0.004
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          -7.337,
+          4.686,
+          5.115
+        ],
+        "distance_m": 0.00566
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.3,
+          4.646,
+          5.115
+        ],
+        "distance_m": 0.0053
+      },
+      {
+        "object": "Shell",
+        "island_verts": 4,
+        "center": [
+          0.3,
+          4.686,
+          5.104
+        ],
+        "distance_m": 0.0055
+      }
+    ],
+    "unresolved": [],
+    "real_errors": []
+  }
+}

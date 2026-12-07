@@ -1,26 +1,30 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_POND",
-  "hash": "76a20f9e5d30b4feebcb122ac3401e9028a4f81927e9cbb8899ca0bd8cdadad3",
+  "hash": "1f6f181a5be9a3bb2c7881289f787bdabac7cd8a205b319e6f78e5791791ec49",
   "styleVersion": "snowinn-compiled-1",
-  "lightmap": 1024,
-  "texelsPerMetre": 63.3,
-  "triangles": 7196,
+  "lightmap": 4096,
+  "texelsPerMetre": 132.2,
+  "triangles": 9928,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
   "shafts": 0,
   "furniture": [
+    "E5_ExistingSurfaces_LightReceivers_1292",
     "E4_North_Kumiko",
     "E4_East_Kumiko",
     "E4_East_BambooBlind",
     "E4_IndigoNoren",
     "E4_Rafters",
-    "E4_Paper_North_M3_53",
-    "E4_Paper_North_M0_76",
-    "E4_Paper_East_M5_01",
-    "E4_Paper_East_M0_25",
-    "E4_Paper_South_M0_18",
-    "E4_Paper_West_3_28"
+    "E5_Wash_North_-3.53",
+    "E5_Wash_North_-0.76",
+    "E5_Wash_East_-5.01",
+    "E5_Wash_East_-0.25",
+    "E5_Wash_South_-0.18",
+    "E5_Wash_West_3.28",
+    "E5_Eave_North_-3.18",
+    "E5_Eave_East_-3.52",
+    "E5_Eave_West_-2.42"
   ],
   "dressingKind": "",
   "dressingAssets": {
@@ -42,6 +46,6 @@
     }
   },
   "samples": 128,
-  "bakeSeconds": 57.3,
-  "totalSeconds": 66.1
+  "bakeSeconds": 471.0,
+  "totalSeconds": 477.3
 }

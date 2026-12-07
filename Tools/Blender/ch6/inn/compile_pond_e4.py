@@ -1,5 +1,6 @@
-"""C6-E4: POND 独占外观。其他房间继续由原入口生成，保持缓存有效。"""
+"""C6-E5b: POND 独占外观。其他房间继续由原入口生成，保持缓存有效。"""
 import hashlib
+import math
 import json
 from pathlib import Path
 import sys
@@ -11,6 +12,12 @@ from compile_inn_room_options import room_options, enabled
 
 LEVEL = "Level_C6_SnowInn"
 ROOM = "Room_POND"
+SURFACE = HERE.parents[3] / "Assets/_Project/Art/Models/Parts/SnowInnPondE3"
+COVER = ("Walls", "Basin", "Gallery")
+
+def receiver_inputs():
+    return {part: hashlib.sha256((SURFACE / f"SM_E3_Pond{part}.fbx").read_bytes()).hexdigest() for part in COVER}
+
 
 def check(level_path, room_id):
     level, opt = room_options(level_path, room_id)
@@ -21,6 +28,8 @@ def check(level_path, room_id):
     digest = hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     if opt["pondNightE4"].get("digest") != digest:
         raise ValueError("POND 专用源码已变化，请更新其 digest")
+    if opt["pondNightE4"].get("receiverInputs") != receiver_inputs():
+        raise ValueError("POND E5 受光面源模型指纹失配")
     return opt["pondNightE4"]
 
 def install(config):
@@ -30,13 +39,94 @@ def install(config):
     G.P.HEX.update(pond_plaster="#EDE4D5", pond_lattice="#574231", pond_mute="#BBC0C1",
                    pond_lamp="#FFC88B", pond_indigo="#384361", pond_indigo_l="#4A5570", pond_cane="#896545")
     G.P.DETAIL.update(pond_plaster=1, pond_lattice=3, pond_cane=3)
-    G.P.EMIT["pond_lamp"] = config["paperEmission"]
+    G.P.HEX.update(e5_lime="#E0DFDC", e5_cedar="#705A47", e5_rail="#574A43",
+                   e5_canopy="#786146", e5b_frieze="#594A43", e5_deck="#837064", e5_deck_wet="#7A685F", e5_deck_dark="#6D605B",
+                   e5_rim="#7E8588", e5_rim_mid="#898983", e5_rim_dark="#747F83",
+                   e5_paper_border="#EFC48C", e5_paper_core="#FFF0D3", e5_paper_mid="#FCE4BC")
+    G.P.DETAIL.update(e5_lime=1, e5_cedar=3, e5_rail=3, e5_canopy=3, e5b_frieze=3,
+                      e5_deck=3, e5_deck_wet=3, e5_deck_dark=3, e5_rim=2, e5_rim_mid=2, e5_rim_dark=2)
+    for k, power in (("e5_paper_border", .58), ("e5_paper_mid", .84), ("e5_paper_core", 1.)):
+        G.P.EMIT[k] = config["paperEmission"] * power
+
+    def install_receivers(out, drawn):
+        import bpy
+        from mathutils import Vector
+        v = Vector
+        inward = {"North":v((0,-1,0)), "South":v((0,1,0)), "West":v((1,0,0)), "East":v((-1,0,0))}
+        tri_count = 0
+        for part in COVER:
+            prior = set(bpy.data.objects)
+            bpy.ops.import_scene.fbx(filepath=str(SURFACE / f"SM_E3_Pond{part}.fbx"))
+            added = set(bpy.data.objects)-prior
+            pieces = []
+            for o in sorted(added,key=lambda ob:ob.name):
+                if o.type!="MESH": continue
+                name=o.name
+                side=next((f for f in inward if "_"+f in name),None)
+                plaster = part=="Walls" and name.endswith("_WallCore")
+                trim = part=="Walls" and ("_TimberBays" in name or name=="POND_WestTimberGirts" or "_WainscotAndGirt" in name)
+                deck = part=="Basin" and name.startswith("POND_Deck_") and name.endswith("_Hinoki")
+                coping = part=="Basin" and name.startswith("E3b_DressedStone_")
+                canopy = part=="Gallery" and name in ("POND_EaveRafters","POND_GalleryEave")
+                if not (plaster or trim or deck or coping or canopy): continue
+                o.data.calc_loop_triangles()
+                for t in o.data.loop_triangles:
+                    pts=[o.matrix_world@o.data.vertices[i].co for i in t.vertices]
+                    n=(pts[1]-pts[0]).cross(pts[2]-pts[0])
+                    if n.length<.00013: continue
+                    n.normalize()
+                    mat=o.data.materials[t.material_index].name.removeprefix("M_PG_").split(".",1)[0]
+                    axis=max(abs(q) for q in n)
+                    if not canopy and axis<.998: continue
+                    if plaster:
+                        if mat != "Plaster" or n.dot(inward[side])<.998: continue
+                        # Use the continuous interior wall with the original door/window cuts, not
+                        # just the planar centres of individually bevelled decorative panels.
+                        key="e5b_frieze" if min(p.z for p in pts)>4.899 else "e5_lime"
+                    elif trim:
+                        if n.dot(inward[side])<.998 and abs(n.z)>.001: continue
+                        # outward back faces are buried, not additional visible wall area
+                        if n.dot(inward[side])<-.1: continue
+                        key="e5_cedar" if mat=="CedarHoney" else "e5_rail"
+                    elif deck:
+                        if n.z<.998: continue
+                        key={"CedarDark":"e5_deck_dark","DeckWet":"e5_deck_wet"}.get(mat,"e5_deck")
+                    elif coping:
+                        if n.z<.998: continue
+                        key={"R2StoneA":"e5_rim_dark","R2StoneB":"e5_rim_mid","R2StoneC":"e5_rim"}.get(mat,"e5_rim")
+                    else:
+                        if n.z>-.65 or mat not in ("CedarHoney","CedarDark"): continue
+                        key="e5_canopy"
+                    # Upper visual surfaces mirror the E3 aperture, joints, panels and existing path exactly.
+                    # A few mm bias forwards keeps original artwork and every collision untouched.
+                    pieces.append((pts,n,key,.008 if plaster else .003 if key.startswith("e5_deck") else .005))
+            bpy.ops.object.select_all(action="DESELECT")
+            for o in added: bpy.data.objects.remove(o,do_unlink=True)
+            for pts,n,key,bias in pieces:
+                # WallCore is 3.5 mm behind the E3 panel face; a shared receiver 8 mm
+                # forward covers both the plane and the recessed bevel/channel. Others unchanged.
+                out.poly([p+n*bias for p in pts],key,n)
+            tri_count+=len(pieces)
+            if not pieces: raise RuntimeError(f"E5 {part} 未找到受光面")
+        drawn.append(f"E5_ExistingSurfaces_LightReceivers_{tri_count}")
+
     original_pack = G.pack
     def pond_pack(objects, density):
-        # 露天池厅的密集小窗格与细椽比旧版多；256² 的岛间距会将整套 UV 压成零面积。
-        atlas, actual = original_pack(objects, density, min_res=1024)
-        if not 5.0 < actual < 80.0:
-            raise RuntimeError(f"POND 光图投影无效: {actual:.3g} texels/m")
+        # A new packing run starts from the same metre-space UVs, not a rescaled atlas.
+        import numpy as np
+        coords=[]
+        for o in objects:
+            layer=o.data.uv_layers["Light"]
+            data=np.empty(2*len(layer.data),dtype=np.float32)
+            layer.data.foreach_get("uv",data)
+            coords.append(data)
+        atlas,actual=original_pack(objects,density,min_res=2048,max_res=2048)
+        if actual<63.0:
+            for o,data in zip(objects,coords):
+                o.data.uv_layers["Light"].data.foreach_set("uv",data)
+            atlas,actual=original_pack(objects,density,min_res=4096,max_res=4096)
+        if not actual>=63.0:
+            raise RuntimeError(f"POND 光图密度太低: {actual:.3g} texels/m")
         return atlas, actual
     G.pack = pond_pack
 
@@ -45,6 +135,7 @@ def install(config):
 
     def pond_bake(R, B, rng, drawn):
         out = B["relief"]
+        install_receivers(B["shell"], drawn)
         lights = [("area", ((0., -1.5, R.H + 1.7), (0., .7, .9), 230., min(R.W, R.D) * .8, "#F5F4FF"))]
 
         def mount(side):
@@ -66,7 +157,7 @@ def install(config):
             h=top-bottom
             loc,U,Z,N=mount(side)
             # 有实木框和实体灰底的高窗，放在原实体墙前，既不透视也不造假开口。
-            box(side,a,(top+bottom)*.5,.027,w+.194,h+.175,.044,"pond_plaster")
+            box(side,a,(top+bottom)*.5,.012,w+.194,h+.175,.150,"pond_plaster")
             P.shoji(out,loc(a-w*.5,bottom,.082),U,Z,w,h,N,paper=key,
                     cell_u=.288,cell_v=.326,bar=.035,frame=.083,proud=.014)
             box(side,a,top+.062,.079,w+.20,.089,.12,"wood_m")
@@ -124,23 +215,46 @@ def install(config):
         banner("East",-.01,3.94)
         drawn.extend(["E4_North_Kumiko", "E4_East_Kumiko", "E4_East_BambooBlind", "E4_IndigoNoren", "E4_Rafters"])
 
+        def paper(side, a, h, scale=1., depth=.16):
+            # Nine recessed paper panels with tonal falloff, behind real dark timber ribs.
+            # Rear is open so the forward standoff has unobstructed bounce onto lime plaster.
+            s=scale
+            box(side,a,h,.081*s,.48*s,.65*s,.128*s,"wood")
+            for i in range(3):
+                for j in range(3):
+                    k="e5_paper_core" if i==j==1 else "e5_paper_mid" if 1 in (i,j) else "e5_paper_border"
+                    box(side,a+(i-1)*.115*s,h+(j-1)*.152*s,depth*s,.111*s,.148*s,.034*s,k)
+            for d in (-.183,-.0575,.0575,.183):
+                box(side,a+d*s,h,(depth+.025)*s,.015*s,.495*s,.030*s,"wood_m")
+            for d in (-.258,-.076,.076,.258):
+                box(side,a,h+d*s,(depth+.018)*s,.416*s,.017*s,.037*s,"wood_l")
+            for d in (-.31,.31):
+                box(side,a,h+d*s,(depth-.005)*s,.461*s,.064*s,.174*s,"wood")
+            for d in (-.214,.214):
+                box(side,a+d*s,h,(depth-.017)*s,.039*s,.572*s,.131*s,"wood_m")
         for side, a, h, power in config["lanterns"]:
-            loc, _, _, N = mount(side)
-            # 背板以现有墙为支点。暖纸朝内并从两个侧面可见，便于平面镜反射。
-            box(side,a,h,.021,1.06,.92,.032,"pond_plaster")
-            box(side,a,h,.068,.47,.66,.098,"wood")
-            box(side,a,h,.134,.365,.483,.107,"pond_lamp")
-            for da in (-.184,.184):
-                box(side,a+da,h,.179,.038,.506,.036,"wood_m")
-            for dh in (-.25,.25):
-                box(side,a,h+dh,.137,.431,.045,.205,"wood_m")
-            box(side,a,h+.283,.128,.454,.053,.228,"wood")
-            box(side,a,h-.291,.122,.392,.063,.185,"wood")
-            box(side,a,h-.017,.190,.357,.023,.015,"wood_l")
-            k=f"E4_Paper_{side}_{str(a).replace('-','M').replace('.','_')}"
-            lights.append(("point",(k,loc(a,h-.08,.325).to_tuple(),power,"#FFFFFF",.16)))
-            drawn.append(k)
-        assert len(config["lanterns"]) in range(3,7)
+            loc, U, Z, N = mount(side)
+            paper(side,a,h,1.07)
+            # Place the light source far enough in front to illuminate original broad walls,
+            # not just the backplate. One soft core and a tall wall-facing fill.
+            lights.append(("point",(f"E5_Wash_{side}_{a}",loc(a,h+.05,.76).to_tuple(),power,"#FFFFFF",.32)))
+            lights.append(("area",(loc(a,h-.12,.82),loc(a,h,.004),power*.42,1.26,"#FFD09A")))
+            drawn.append(f"E5_Wash_{side}_{a}")
+        for side, a, h, power in config["eaves"]:
+            loc, U, Z, N = mount(side)
+            paper(side,a,h,.69,depth=1.02)
+            # The slender wall bracket supports the raised lantern, clear of the circulation space.
+            box(side,a,h+.187,.366,.039,.052,.666,"wood_m")
+            box(side,a,h+.218,.694,.025,.120,.029,"wood")
+            # A long, grazing pool in the soffit visually joins the lamps,
+            # while the narrower source spills down across the wall and sill.
+            lights.append(("point",(f"E5_Eave_{side}_{a}",loc(a,h-.065,.85).to_tuple(),power,"#FFFFFF",.30)))
+            lights.append(("area",(loc(a,h+.15,.82),loc(a,h+.88,.27),power*.22,1.6,"#FFCD93")))
+            drawn.append(f"E5_Eave_{side}_{a}")
+        for side, along, h, energy in config["canopyWash"]:
+            loc, U, Z, N=mount(side)
+            lights.append(("area",(loc(along,h-.59,1.37),loc(along,h+.25,.08),energy,3.25,"#FFE2BA")))
+        assert len(config["lanterns"])+len(config["eaves"]) in range(6,10)
         return lights
 
     base.wall_inner = base.wall_outer = base.window_dress = base.bath_wainscot = base.slabs = skip
