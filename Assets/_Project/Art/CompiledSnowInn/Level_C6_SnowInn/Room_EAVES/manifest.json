@@ -1,12 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_EAVES",
-  "hash": "273098dbdfccc687dedf41d9f95c98e8ceb5feb794e578693289e8a882fe9c0a",
+  "hash": "69daa9b780e43bde0e0e76e8c91597832fb06d9b2a1347dd975acac754beae1d",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 23.8,
-  "triangles": 13400,
+  "triangles": 13430,
   "rotatable": false,
+  "lightLayers": "sun,sky,lamp",
+  "shafts": 2,
   "furniture": [],
   "dressingKind": "ice_gallery",
   "dressingAssets": {
@@ -56,6 +58,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 24.4,
-  "totalSeconds": 50.5
+  "bakeSeconds": 58.4,
+  "totalSeconds": 82.7
 }

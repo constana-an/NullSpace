@@ -1,12 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_NOOK",
-  "hash": "a1f80c06a1762cb7487765057e067068c86c8a9b6f7674fefff19df332f966c7",
+  "hash": "64aba95a0922b867f88518b049cc87a8aedcfbcbb3db5f60ecb8398b1968637c",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 22.3,
-  "triangles": 13842,
+  "triangles": 13872,
   "rotatable": false,
+  "lightLayers": "sun,sky,lamp",
+  "shafts": 3,
   "furniture": [],
   "dressingKind": "service_gallery",
   "dressingAssets": {
@@ -52,6 +54,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 22.4,
-  "totalSeconds": 39.1
+  "bakeSeconds": 67.3,
+  "totalSeconds": 82.8
 }
