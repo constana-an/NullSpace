@@ -50,7 +50,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
 4) 真景片 C7_01_OpenFlat 的净宽 1.31 m：在 HANDOFF 里写清楚它是"人能走过的景片洞"，不是门（Socket）。玩家胶囊直径 0.7 m，走得过。如果它将来要做成门，同样要改成 2.2 m 的正方形，届时 lead 会再派活。
 5) UV：新做的木件和金属件现在是盒投影，重叠 100%，第 5 章那种 AO 烘焙会坏。要求：给每件补一套不重叠的 UV2（lightmap / AO 用）；UV1 可以保留重叠的 trim。
 6) 手工节点材质在 Unity 里导不进去。改成贴图驱动：反照率 + 粗糙度，或者用 trim sheet，最多 4 张。材质名用 M_C7Puzzle_*，并写一张 Materials.json（材质名 → 贴图 → 颜色说明）。
-7) FBX：每个集合导出一个文件，到 Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_<名>.fbx。米制，按项目其他 Parts 的导出约定转轴（参考 Tools/Blender/parts/ 下任意现有脚本），导出后在 Blender 里回读一次，核对尺寸。活动部件保持为单独的子物体，名字带 _Pivot 或 _Move。
+7) FBX：每个集合导出一个文件，到 Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_<名>.fbx。米制，用项目 Parts 的导出约定（axis_forward=-Z、axis_up=Y、apply_unit_scale、bake_space_transform、FBX_SCALE_UNITS、use_triangles，见 Tools/Blender/ch1_redo/TrailerKit/build_trailer_kit.py 第 336 行起，那里也有回读校验的写法），导出后在 Blender 里回读一次，核对尺寸。活动部件保持为单独的子物体，名字带 _Pivot 或 _Move。
 
 ==================== 2. 再做本轮新道具（Tools/Blender/ch7/props/） ====================
 范围以 brief §3 为准（brief 里吊杆已经划掉，不做）：
