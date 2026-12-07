@@ -555,13 +555,14 @@ namespace NullSpace.Audio
             float musicBus = AudioBus.Effective(AudioBusId.Music) * MasterMusicLevel * m_OutroDuck * m_IceDuckGain;
             // Keep the synth bed gentle under real VSCO-2-CE acoustic voices.
             float bedScale = hasBank ? 0.36f : 1f;
-            float bedGain = musicBus * bedScale * m_BedPresence;
+            float bedEnvelope = MasterMusicLevel * m_OutroDuck * m_IceDuckGain * bedScale * m_BedPresence;
+            float bedGain = bedEnvelope * AudioBus.Effective(AudioBusId.Music);
             m_Decks.Tick(dt, bedGain, cutoff, CrossfadeSeconds, m_PrimaryClip);
 
             if (m_MotifFadeLeft <= 0f && m_MotifSource != null && m_MotifSource.isPlaying)
                 m_MotifSource.volume = m_MotifLevel * AudioBus.Effective(AudioBusId.Music) * m_OutroDuck * m_IceDuckGain;
 
-            UpdateSteamAir(dt, bedGain);
+            UpdateSteamAir(dt, bedEnvelope);
             UpdateSnowfall(dt, act, snowFalling);
             UpdateOnsenWater(dt, act, roomId);
 
@@ -958,18 +959,19 @@ namespace NullSpace.Audio
 
         // ------------------------------------------------------------------ atmospheric beds
 
-        void UpdateSteamAir(float dt, float bedGain)
+        void UpdateSteamAir(float dt, float bedEnvelope)
         {
             if (m_SteamAirSource == null) return;
             bool flowing = m_Steam != null && m_Steam.FlowingExits != null && m_Steam.FlowingExits.Count > 0;
-            float target = flowing ? bedGain * SteamAirGainRatio : 0f;
-            m_SteamAirGain = Mathf.MoveTowards(m_SteamAirGain, target, dt * 0.15f);
+            float rawTarget = flowing ? bedEnvelope * SteamAirGainRatio : 0f;
+            m_SteamAirGain = Mathf.MoveTowards(m_SteamAirGain, rawTarget, dt * 0.15f);
+            float effective = m_SteamAirGain * AudioBus.Effective(AudioBusId.Music);
             if (m_SteamAirGain > 0.0005f)
             {
                 if (m_SteamAirSource.clip == null)
                     m_SteamAirSource.clip = m_AmbPool.TryGetReadyOrCompleted(AmbKeySteam, out AudioClip ready) ? ready : null;
                 if (m_SteamAirSource.clip != null && !m_SteamAirSource.isPlaying) m_SteamAirSource.Play();
-                m_SteamAirSource.volume = m_SteamAirGain;
+                m_SteamAirSource.volume = effective;
             }
             else if (m_SteamAirSource.isPlaying)
             {
@@ -981,16 +983,15 @@ namespace NullSpace.Audio
         void UpdateSnowfall(float dt, string act, bool snowFalling)
         {
             if (m_SnowfallSource == null) return;
-            float ambBus = AudioBus.Effective(AudioBusId.Ambient) * m_OutroDuck;
-            float target = (act == "night" ? 0.065f : 0f) + (snowFalling ? 0.035f : 0f);
-            target *= ambBus;
-            m_SnowfallGain = Mathf.MoveTowards(m_SnowfallGain, target, dt * 0.04f);
+            float rawTarget = ((act == "night" ? 0.065f : 0f) + (snowFalling ? 0.035f : 0f)) * m_OutroDuck;
+            m_SnowfallGain = Mathf.MoveTowards(m_SnowfallGain, rawTarget, dt * 0.04f);
+            float effective = m_SnowfallGain * AudioBus.Effective(AudioBusId.Ambient);
             if (m_SnowfallGain > 0.0005f)
             {
                 if (m_SnowfallSource.clip == null)
                     m_SnowfallSource.clip = m_AmbPool.TryGetReadyOrCompleted(AmbKeySnow, out AudioClip ready) ? ready : null;
                 if (m_SnowfallSource.clip != null && !m_SnowfallSource.isPlaying) m_SnowfallSource.Play();
-                m_SnowfallSource.volume = m_SnowfallGain;
+                m_SnowfallSource.volume = effective;
             }
             else if (m_SnowfallSource.isPlaying)
             {
@@ -1002,18 +1003,19 @@ namespace NullSpace.Audio
         void UpdateOnsenWater(float dt, string act, string roomId)
         {
             if (m_OnsenSource == null) return;
-            float target = 0f;
-            if (roomId == "Room_BATH") target = act == "dawn" ? 0.20f : 0.12f;
-            else if (roomId == "Room_BATHG") target = act == "dawn" ? 0.10f : 0.05f;
+            float rawTarget = 0f;
+            if (roomId == "Room_BATH") rawTarget = act == "dawn" ? 0.20f : 0.12f;
+            else if (roomId == "Room_BATHG") rawTarget = act == "dawn" ? 0.10f : 0.05f;
             else if (roomId == "Room_POND")
             {
                 bool anyUnfrozenWater = m_Water != null && m_Water.Rules != null
                     && ((!m_Water.IsFrozen("Pool_A") && m_Water.Rules.Level("Pool_A") > 0.05f)
                         || (!m_Water.IsFrozen("Pool_B") && m_Water.Rules.Level("Pool_B") > 0.05f));
-                if (anyUnfrozenWater) target = act == "dawn" ? 0.16f : 0.10f;
+                if (anyUnfrozenWater) rawTarget = act == "dawn" ? 0.16f : 0.10f;
             }
-            target *= AudioBus.Effective(AudioBusId.Ambient) * m_OutroDuck;
-            m_OnsenGain = Mathf.MoveTowards(m_OnsenGain, target, dt * 0.12f);
+            rawTarget *= m_OutroDuck;
+            m_OnsenGain = Mathf.MoveTowards(m_OnsenGain, rawTarget, dt * 0.12f);
+            float effective = m_OnsenGain * AudioBus.Effective(AudioBusId.Ambient);
             if (m_OnsenGain > 0.0005f)
             {
                 if (m_OnsenSource.clip == null)
@@ -1023,7 +1025,7 @@ namespace NullSpace.Audio
                         : (m_AmbPool.TryGetReadyOrCompleted(AmbKeyOnsen, out AudioClip ready) ? ready : null);
                 }
                 if (m_OnsenSource.clip != null && !m_OnsenSource.isPlaying) m_OnsenSource.Play();
-                m_OnsenSource.volume = m_OnsenGain;
+                m_OnsenSource.volume = effective;
             }
             else if (m_OnsenSource.isPlaying)
             {

@@ -120,6 +120,7 @@ namespace NullSpace.Audio
         float m_DeckLevel;
         float m_PitchMod = 1f;
         float m_MotifLevel;
+        float m_BloomLevel;
         float m_MotifFadeLeft, m_MotifFadeFrom;
         float m_BloomFadeLeft, m_BloomFadeFrom;
 
@@ -858,16 +859,18 @@ namespace NullSpace.Audio
 
         void UpdateBlooms(float dt, string zone, int latched, bool night, float bus, bool hasChamber)
         {
-            if (bus <= 0.001f) return;
             bool suppressed = (m_Puzzle != null && (m_Puzzle.Outro != null && m_Puzzle.Outro.IsPlaying || m_Puzzle.State != PuzzleState.Playing))
                               || (m_Dome != null && m_Dome.State == BoulleeDomeReveal.Phase.Playing)
                               || m_NightfallBreath > 0f;
             if (suppressed)
             {
                 if (m_BloomSource != null && m_BloomSource.isPlaying)
-                    m_BloomSource.volume = Mathf.MoveTowards(m_BloomSource.volume, 0f, dt * 0.5f);
+                    m_BloomSource.volume = bus <= 0.001f ? 0f : Mathf.MoveTowards(m_BloomSource.volume, 0f, dt * 0.5f);
                 return;
             }
+            if (m_BloomFadeLeft <= 0f && m_BloomSource != null && m_BloomSource.isPlaying)
+                m_BloomSource.volume = m_BloomLevel * bus;
+            if (bus <= 0.001f) return;
 
             if (m_StarSympathyPending)
             {
@@ -916,6 +919,7 @@ namespace NullSpace.Audio
             m_BloomSource.clip = clip;
             m_BloomSource.panStereo = UnityEngine.Random.Range(-0.42f, 0.42f);
             float level = sympathy ? 0.24f : (m_StillSeconds > 4f ? 0.14f : 0.18f);
+            m_BloomLevel = level;
             m_BloomSource.volume = level * bus;
             m_BloomSource.Play();
         }

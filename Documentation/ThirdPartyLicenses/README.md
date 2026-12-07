@@ -8,9 +8,9 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 |---|---|---|---|---|---|---|---|---|
 | Noto Sans SC（Null Space Sans SC 子集） | [Google Fonts](https://github.com/google/fonts/tree/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc) | Adobe / Noto 项目 | a85815a42757630ce188fdad368c2dfc444d4773 | SIL OFL 1.1（不是 CC0） | 随字体保留版权与 OFL 全文；不要求在游戏画面署名 | 固定为 400 Regular、按字集子集化、改名 Null Space Sans SC | S7C：全部 UI Toolkit 文本（HUD、扫描器、菜单、结尾）的中英双语字体；Theme.uss 经 `-unity-font-definition` 全量接入 | 是，保留 OFL |
 | Kenney Interface Sounds | [作者发布页](https://opengameart.org/content/interface-sounds) / [官网](https://kenney.nl/assets/interface-sounds) | Kenney | 1.0（2020-02-11） | CC0 | 无强制署名；保留作者许可文件 | 只选用 3 个原始 OGG，未修改音频 | S8C：选择 select_001、确认 confirmation_001、拒绝 error_001；不替代机制核心声音 | 是 |
-| Kenney Impact Sounds（选用 49 个） | S8C 的 18 个：[kenney.nl](https://kenney.nl/assets/impact-sounds) 官方 zip；Ch5 的 11 个：网络公开，实际下载自 GitHub 镜像 [Boyquotes/kenney-impact-sounds-for-godot](https://github.com/Boyquotes/kenney-impact-sounds-for-godot)（`https://raw.githubusercontent.com/Boyquotes/kenney-impact-sounds-for-godot/main/addons/kenney%20impact%20sounds/impact_bell_heavy_000.ogg` 等） | Kenney | 1.0（2019-12-19） | CC0（包内 License.txt 原文） | 无强制署名 | S8C 的 18 个：原始 OGG 未修改，原 zip SHA-256 `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8`；Ch5 的 11 个（2026-11-30，Antigravity 下载）：音频未修改，只把镜像文件名 `impact_bell_heavy_000` 改成驼峰 `impactBell_heavy_000`，没有可对照的官方 zip 校验 | S8C：footstep_concrete_000–004、impactSoft_heavy_000–002、impactPlate_heavy/light/medium、impactMetal_heavy_000–001；Ch5：impactBell_heavy_000–001、impactMining_000–002、impactGlass_light_000–002、impactMetal_light_000–002；材质脚步（2026-12-02，音频线下载自同一 GitHub 镜像，音频未修改；镜像里的 footstep_concrete_000 与官方 zip 里的同名文件 SHA-256 一致，用作镜像完整性旁证）：footstep_carpet_000–004、footstep_grass_000–004、footstep_snow_000–004、footstep_wood_000–004 | 是 |
-| Kenney RPG Audio（选用 5 个） | 网络公开，实际下载自 GitHub 镜像 [Boyquotes/kenney-rpg-audio-for-godot](https://github.com/Boyquotes/kenney-rpg-audio-for-godot)（`https://raw.githubusercontent.com/Boyquotes/kenney-rpg-audio-for-godot/main/addons/kenney%20rpg%20audio/creak_1.ogg` 等；License.txt = 镜像仓库的 `LICENSE`） | Kenney | 未标版本 | CC0 1.0 Universal | 无强制署名 | 音频未修改，文件名同镜像；没有可对照的官方 zip 校验（2026-11-30，Antigravity 下载） | Ch5：creak_1–3、metal_click、metal_latch（镜机 / 铜锁 / 石门辅助） | 是 |
-| VSCO-2 Community Edition（选用 20 个） | 网络公开，实际下载自作者仓库 [sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) 的 master 分支（`https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/…`，逐文件见下方「VSCO-2-CE 取样对照」） | Versilian Studios（Sam Gossner 等） | Community Edition（未标版本号） | CC0 1.0 Universal（仓库 `LICENSE` 原文，存为 License.txt） | 无强制署名 | 去掉起音前的静音、截到 5–7.5 s 并加 10 ms 淡入 / 0.45 s 淡出，峰值归一化到 −4 至 −6 dBFS；输出 **双声道** 44.1 kHz 16-bit PCM WAV（Unity 导入为 Vorbis） | Ch5 室内乐配乐（钢琴 / 竖琴 / 大提琴 / 管风琴 / 管钟 / 弓擦钹）：vsco_piano_A3、vsco_piano_A4、vsco_harp_D4、vsco_harp_A4、vsco_cello_D2、vsco_cello_A2、vsco_organ_C3、vsco_organ_Fs3、vsco_bell_G4、vsco_bowed_cymb；第 1–3 章室内乐（2026-12-02，音频线下载，处理方式同上，另加 60 Hz 高通去哼声；**文件名按实测发声音高命名**，VSCO 这几件乐器的上游标签比实际发声低一个八度）：vsco_glock_G5、vsco_glock_C6、vsco_marimba_F4、vsco_marimba_C5、vsco_flute_A4、vsco_flute_E5、vsco_clarinet_D4、vsco_clarinet_As4、vsco_pizz_D4、vsco_pizz_C5 | 是 |
+| Kenney Impact Sounds（选用 49 个） | S8C 的 18 个：[kenney.nl](https://kenney.nl/assets/impact-sounds) 官方 zip；Ch5 的 11 个：网络公开，实际下载自 GitHub 镜像 [Boyquotes/kenney-impact-sounds-for-godot](https://github.com/Boyquotes/kenney-impact-sounds-for-godot)（`https://raw.githubusercontent.com/Boyquotes/kenney-impact-sounds-for-godot/main/addons/kenney%20impact%20sounds/impact_bell_heavy_000.ogg` 等） | Kenney | 1.0（2019-12-19） | CC0（包内 License.txt 原文） | 无强制署名 | S8C 的 18 个：原始 OGG 未修改，原 zip SHA-256 `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8`；Ch5 的 11 个（2026-11-30，Antigravity 下载）：音频未修改，只把镜像文件名 `impact_bell_heavy_000` 改成驼峰 `impactBell_heavy_000`，逐文件 SHA-256 见下方「Kenney 镜像文件 SHA-256」 | S8C：footstep_concrete_000–004、impactSoft_heavy_000–002、impactPlate_heavy/light/medium、impactMetal_heavy_000–001；Ch5：impactBell_heavy_000–001、impactMining_000–002、impactGlass_light_000–002、impactMetal_light_000–002；材质脚步（2026-12-02，音频线下载自同一 GitHub 镜像，音频未修改；镜像里的 footstep_concrete_000 与官方 zip 里的同名文件 SHA-256 一致，用作镜像完整性旁证）：footstep_carpet_000–004、footstep_grass_000–004、footstep_snow_000–004、footstep_wood_000–004 | 是 |
+| Kenney RPG Audio（选用 5 个） | 网络公开，实际下载自 GitHub 镜像 [Boyquotes/kenney-rpg-audio-for-godot](https://github.com/Boyquotes/kenney-rpg-audio-for-godot)（`https://raw.githubusercontent.com/Boyquotes/kenney-rpg-audio-for-godot/main/addons/kenney%20rpg%20audio/creak_1.ogg` 等；License.txt = 镜像仓库的 `LICENSE`） | Kenney | 未标版本 | CC0 1.0 Universal | 无强制署名 | 音频未修改，文件名同镜像；逐文件 SHA-256 见下方「Kenney 镜像文件 SHA-256」（2026-11-30，Antigravity 下载） | Ch5：creak_1–3、metal_click、metal_latch（镜机 / 铜锁 / 石门辅助） | 是 |
+| VSCO-2 Community Edition（选用 20 个） | 网络公开，实际下载自作者仓库 [sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) 的 master 分支（`https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/…`，逐文件上游路径与成品 SHA-256 见下方「VSCO-2-CE 取样对照」） | Versilian Studios（Sam Gossner 等） | Community Edition（未标版本号） | CC0 1.0 Universal（仓库 `LICENSE` 原文，存为 License.txt） | 无强制署名 | 去掉起音前的静音、截到 5–7.5 s 并加 10 ms 淡入 / 0.45 s 淡出，峰值归一化到 −4 至 −6 dBFS；输出 **双声道** 44.1 kHz 16-bit PCM WAV（Unity 导入为 Vorbis） | Ch5 室内乐配乐（钢琴 / 竖琴 / 大提琴 / 管风琴 / 管钟 / 弓擦钹）：vsco_piano_A3、vsco_piano_A4、vsco_harp_D4、vsco_harp_A4、vsco_cello_D2、vsco_cello_A2、vsco_organ_C3、vsco_organ_Fs3、vsco_bell_G4、vsco_bowed_cymb；第 1–3 章室内乐（2026-12-02，音频线下载，处理方式同上，另加 60 Hz 高通去哼声；**文件名按实测发声音高命名**，VSCO 这几件乐器的上游标签比实际发声低一个八度）：vsco_glock_G5、vsco_glock_C6、vsco_marimba_F4、vsco_marimba_C5、vsco_flute_A4、vsco_flute_E5、vsco_clarinet_D4、vsco_clarinet_As4、vsco_pizz_D4、vsco_pizz_C5 | 是 |
 | Steam release sounds（OpenGameArt，选用 1 个成品） | [opengameart.org/content/steam-release-sounds](https://opengameart.org/content/steam-release-sounds)（`https://opengameart.org/sites/default/files/steam_hisses.zip`，SHA-256 `7dc5ae6f43ef0e9a47b8333e1e1508463cb64877ab06baa0259c643a9ab4677f`） | bart | 未标版本 | CC0（页面许可栏；作者注明署名可选） | 无强制署名 | Marker #1 + #2 拼接、转单声道、0.3 s 交叉淡化成 3 s 无缝循环、峰值 −4 dBFS（2026-12-02 音频线） | 第 6 章蒸汽出口嘶声循环：steam_hiss_loop（`SoundId.SteamHiss`） | 是 |
 | Ice breaking/shattering（OpenGameArt，选用 3 个成品） | [opengameart.org/content/ice-breakingshattering](https://opengameart.org/content/ice-breakingshattering)（`IceShatters_0.zip`，SHA-256 `b84ea396fac1af183dd2cb205a01edaa94b493ffb36965eafe59912e41cf9eb7`） | IgnasD | 未标版本 | CC0（页面许可栏） | 无强制署名 | LedasLuzta33 / LedasLuzta4 → ice_crash_0/1，LedasLuzta2 高通 → ice_crackle_0；单声道、淡出、峰值归一化 | 第 6 章冰块融塌 / 重新结霜：ice_crash、ice_crackle_0 | 是 |
 | 6 short water splashes（OpenGameArt，选用 5 个成品） | [opengameart.org/content/6-short-water-splashes](https://opengameart.org/content/6-short-water-splashes)（`ezwa-water_splash.7z`，SHA-256 `6187fa510cb7b5e8c3ac7c79f294ddc0e44d07472758bf6ecf2628a372ae9a26`） | ezwa（qubodup 剪辑，原始录音来自 pdsounds.org） | 未标版本 | CC0（页面许可栏；包内 info.txt：“No license aka public domain/cc0/wtfpl”） | 无强制署名 | splash 02/05/01/04 截成脚步长度 → footstep_water_0–3；splash 05 升调 1.25× → ice_drip_0；单声道、峰值归一化 | 涉水脚步 footstep_water；冰块滴水 ice_drip_0 | 是 |
@@ -23,20 +23,71 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | 东南大学校训「止於至善」标准字（横排矢量） | [seuthesis-word.github.io/seu-vis.html](https://seuthesis-word.github.io/seu-vis.html)（第三方从东南大学官网《视觉识别系统·基础部分》A6 校训导出） | 字形：集王羲之书；标识：东南大学 | SVG SHA-256 见 `LocalFonts/SEU_Motto/`（2026-11-15 下载） | **无明示许可**。字形为王羲之书法（公有领域）；选字与排布是东南大学对外使用的校训标识，来源页注明「请尊重原作者版权，在合适的场合使用」 | 无法确认 | 只取四个字的轮廓转成网格；不带校徽、校名 | 第 4 章 School_v1：教室黑板上方的校训；第 4 章标题为「止于至善」 | 源文件不入库。**用户 2026-11-15 知悉可辨识 / 校方异议风险后决定原样使用** |
 
 
-### VSCO-2-CE 取样对照（2026-11-30，Antigravity 下载与处理；用户 2026-11-30 同意保留）
+### VSCO-2-CE 取样对照（2026-11-30 Ch5 + 2026-12-02 Ch1–3；均已核对 git 内文件与 SHA-256）
 
-| 项目文件 | 上游文件（仓库内路径） |
-|---|---|
-| vsco_piano_A3.wav | `Keys/Upright Piano/Player_dyn2_rr1_018.wav` |
-| vsco_piano_A4.wav | `Keys/Upright Piano/Player_dyn2_rr1_024.wav` |
-| vsco_harp_D4.wav | `Strings/Harp/KSHarp_D4_mf.wav` |
-| vsco_harp_A4.wav | `Strings/Harp/KSHarp_A4_mf.wav` |
-| vsco_cello_D2.wav | `Strings/Cello Section/susvib/susvib_D2_v1_1.wav` |
-| vsco_cello_A2.wav | `Strings/Cello Section/susvib/susvib_A2_v1_1.wav` |
-| vsco_organ_C3.wav | `Keys/Organ/Quiet/NT5_Man3Quiet_134_rr1.wav` |
-| vsco_organ_Fs3.wav | `Keys/Organ/Quiet/NT5_Man3Quiet_140_rr1.wav` |
-| vsco_bell_G4.wav | `Percussion/TB_hit_G4_v4_rr1.wav` |
-| vsco_bowed_cymb.wav | `Percussion/susCymb1-bow-4.wav` |
+| 项目文件（`Assets/ThirdParty/Vsco2Ce/`） | 上游文件（`sgossner/VSCO-2-CE` 仓库内路径） | 入库成品 SHA-256 |
+|---|---|---|
+| vsco_piano_A3.wav | `Keys/Upright Piano/Player_dyn2_rr1_018.wav` | `fe02ad3d97f7c5c47bad06bd4d34a0e9aa21e69dfb6cd977fda7fe12e69daa8f` |
+| vsco_piano_A4.wav | `Keys/Upright Piano/Player_dyn2_rr1_024.wav` | `a6a053dec31d46c8715ce98aa581e9f12d49743c386a9728965324aa6f8894a0` |
+| vsco_harp_D4.wav | `Strings/Harp/KSHarp_D4_mf.wav` | `fe717f2f25bce7f89c94497fca5c0770af0a5c6f65faf058d7b696d4a7e5149b` |
+| vsco_harp_A4.wav | `Strings/Harp/KSHarp_A4_mf.wav` | `be2a4ffd6d1c484e53e45668465e7c77ffc081fde49eccb8b5005211cde69f82` |
+| vsco_cello_D2.wav | `Strings/Cello Section/susvib/susvib_D2_v1_1.wav` | `6821ffcde69a0782473fdcffbf5a318e14503da246fb32ed48809a4f3642011b` |
+| vsco_cello_A2.wav | `Strings/Cello Section/susvib/susvib_A2_v1_1.wav` | `2d71129505d5d4eb883251f9f96cb768075379c86a8d66f7eecb1681d2a5e86c` |
+| vsco_organ_C3.wav | `Keys/Organ/Quiet/NT5_Man3Quiet_134_rr1.wav` | `c180523c554d8ada71765194a77c21d0d80a641cfc0cddfc6e28ed9c285411a2` |
+| vsco_organ_Fs3.wav | `Keys/Organ/Quiet/NT5_Man3Quiet_140_rr1.wav` | `c6afde3a914f55efccdb6b63d36de0ea3e21a723917927583066a3873995c2de` |
+| vsco_bell_G4.wav | `Percussion/TB_hit_G4_v4_rr1.wav` | `b4cdd3d66dcbca0429ecd82cde1477afeb1b76e9c0a4e2db3dd15265e4336c4c` |
+| vsco_bowed_cymb.wav | `Percussion/susCymb1-bow-4.wav` | `527f5b327112605d3e54349fcfd7c9ae81035f615d76459d71889d874af4fc5d` |
+| vsco_glock_G5.wav | `Percussion/Glock/glock_medium_G4.wav` | `d7a74b45cc76d62a080c3e6b684bf1012177207775c4b2738ba11fe2a8383dc9` |
+| vsco_glock_C6.wav | `Percussion/Glock/glock_medium_C5.wav` | `f41abd970f8d85c99ee4aa03e0becffd5d49c6c7245ca4d526b91bc926297f49` |
+| vsco_marimba_F4.wav | `Percussion/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav` | `ab42a399264f924458876a0e196cc66a257829c7427402f1176c7e9f90285672` |
+| vsco_marimba_C5.wav | `Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav` | `3d2fd245f0f572a8da432fc79ab330b70c0d6229a72080f1beee6302213d5b79` |
+| vsco_flute_A4.wav | `Woodwinds/Flute/expvib/LDFlute_expvib_A3_v1_1.wav` | `ff7b67240f4000c4c6f98b539a53356e5533927b8f0e58f420549b58cde26414` |
+| vsco_flute_E5.wav | `Woodwinds/Flute/expvib/LDFlute_expvib_E4_v1_1.wav` | `c33c843329fadd9d42d5c517cb86a9d104aaebc46448c8dfff631aa6416ff714` |
+| vsco_clarinet_D4.wav | `Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v2_rr1_sum.wav` | `f3933df8acaa0595a28af50e188633b21a5e1ecb4f4b207774faf51c06e88988` |
+| vsco_clarinet_As4.wav | `Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v2_rr1_sum.wav` | `532776d72e04f96d9354641d49f5b05fe92e73ac4c00133e14da74fa77ce71db` |
+| vsco_pizz_D4.wav | `Strings/Violin Section/Pizz/VlnEns_Pizz_D3_v2_rr1.wav` | `2b1116f5423492c24c28e63dfcef63350a0446529ca5e73cdb6fa67c14f483c2` |
+| vsco_pizz_C5.wav | `Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v2_rr1.wav` | `e02425c7d2bbede0284a84c761c5a7922f615391dc83dcb86413e5f0cc78dddb` |
+
+### Kenney 镜像文件 SHA-256（Ch5 & 材质脚步 / RPG Audio，已核对 git 内文件）
+
+| 目录 | 文件 | SHA-256 |
+|---|---|---|
+| `Assets/ThirdParty/KenneyRpgAudio/` | `creak_1.ogg` | `8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e` |
+| `Assets/ThirdParty/KenneyRpgAudio/` | `creak_2.ogg` | `8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a` |
+| `Assets/ThirdParty/KenneyRpgAudio/` | `creak_3.ogg` | `f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d` |
+| `Assets/ThirdParty/KenneyRpgAudio/` | `metal_click.ogg` | `9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3` |
+| `Assets/ThirdParty/KenneyRpgAudio/` | `metal_latch.ogg` | `ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactBell_heavy_000.ogg` | `94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactBell_heavy_001.ogg` | `9df61e3ae9a83dc65e5a1fd3ed19d480876f3b22b963a1b9ef6fa293592dcec4` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactMining_000.ogg` | `36b4ea107222d073c67ca64dde26944975609202d5090b2f2021213c1a7e35cd` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactMining_001.ogg` | `61235a18de3f3d92118235398222dbf51d448f1be70b1c8bc962b10b86f2d9c6` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactMining_002.ogg` | `059558ec751115ca6b1441e00f0adc837c1a3eeb0a066b109e0fd879fc5d0b0c` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactGlass_light_000.ogg` | `d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactGlass_light_001.ogg` | `05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactGlass_light_002.ogg` | `710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactMetal_light_000.ogg` | `33b5e6e37c6e9d54e07bf5a89b12c76e879f40c1ea83cdd82714df1d6f9fec6d` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactMetal_light_001.ogg` | `fba69c467ddd85da7b1d82e259f936b876d9ba6a3d6f1b24bdd10468e46bfe08` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `impactMetal_light_002.ogg` | `25a96f90a9a1f88a531e824e126f0519504625e5635e65a72e4f31611428db29` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_carpet_000.ogg` | `b9524658b52a99a20590f8feefc103088637fd13ea8ec35811aee785e1f2f330` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_carpet_001.ogg` | `9af3c3f76705107339e72036e4053bdca3eaa50ad31c8c929f42ce8d40e5d781` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_carpet_002.ogg` | `9af3c3f76705107339e72036e4053bdca3eaa50ad31c8c929f42ce8d40e5d781` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_carpet_003.ogg` | `4ae7454338d57c7d102145919ae653c7d010eb542797c4f25a1c7470be3a7e4c` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_carpet_004.ogg` | `4ae7454338d57c7d102145919ae653c7d010eb542797c4f25a1c7470be3a7e4c` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_grass_000.ogg` | `9d49497777405d78d7cf7f2888e28277f3a23192300cfd1d79d54876b20f479f` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_grass_001.ogg` | `fb28781bd22b2eefdc14077f1adf5c94d7fe9c3a130194633b55f3e0d39d9f04` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_grass_002.ogg` | `73a520139f5be716a403bfe9c80e0e94d1e61d8e9de04a354b336392164b53dc` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_grass_003.ogg` | `0546e1d8ab2def714425701a18bd34c5ee2794b12e858e5b595aabcf38a34137` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_grass_004.ogg` | `086fd4ab3546a507ea5f5c759a9a10e535c95ade13705c238bc0eeffd7d4e8ba` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_snow_000.ogg` | `c05fa4a9dc9a7aabc04996466fb589537e49af76de9998d8f9e6270ec92dcef7` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_snow_001.ogg` | `980fb9a1c9227aed7995067b0357f373053337f2416316db8ea0438418542fb4` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_snow_002.ogg` | `db52bafdc66304f3b999f2c29227826c65993916e630ac2ffbca17d07b263178` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_snow_003.ogg` | `68272e3f1cabcabd02d328fd344454d7c04cb58b5a86972fcdd858f845e3d007` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_snow_004.ogg` | `7fe9ce5f5732aaa0a50ef02bb1ac162c27f6bd85214e86aaea6e13e7a41dbc00` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_wood_000.ogg` | `5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_wood_001.ogg` | `e4f68e1c9fd55b4dc8ca89ed2bbab6f200171bc54bdc18aa96b80d8e7336f462` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_wood_002.ogg` | `9ff095b05cee5eec40b081defe3f0eef7232bb16d4865ce03b9f6dbab875cfdd` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_wood_003.ogg` | `2a68a083daa9eda08fed0ea5da5280dfbe0de226196c576be02f95259dd139d9` |
+| `Assets/ThirdParty/KenneyImpactSounds/` | `footstep_wood_004.ogg` | `b33e0854e2b3f6b6492e25c25ef8f90447a332f7c6bb25dd02edced9581d3441` |
 
 第 5 章这 26 个素材（Kenney Impact 11、Kenney RPG Audio 5、VSCO 10）由 Antigravity 在用户「允许补充少 CC0 素材，你可以自行补充」之后下载；具体清单由用户 2026-11-30 事后确认保留，不重新下载。
 
