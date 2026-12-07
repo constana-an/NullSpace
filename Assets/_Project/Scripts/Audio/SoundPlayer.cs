@@ -60,6 +60,7 @@ namespace NullSpace.Audio
             {
                 var source = gameObject.AddComponent<AudioSource>();
                 source.playOnAwake = false;
+                source.priority = ChamberEngine.SfxPriority;
                 m_FreeLoopSources.Add(source);
             }
             SoundBank.Prewarm();
@@ -75,6 +76,7 @@ namespace NullSpace.Audio
             go.transform.SetParent(transform, false);
             var source = go.AddComponent<AudioSource>();
             source.playOnAwake = false;
+            source.priority = ChamberEngine.SfxPriority;
             return source;
         }
 
@@ -322,6 +324,7 @@ namespace NullSpace.Audio
             }
             var fresh = gameObject.AddComponent<AudioSource>();
             fresh.playOnAwake = false;
+            fresh.priority = ChamberEngine.SfxPriority;
             return fresh;
         }
 
@@ -335,8 +338,9 @@ namespace NullSpace.Audio
 
         void Update()
         {
+            float dt = AudioClock.Delta;
             for (int i = m_Loops.Count - 1; i >= 0; i--)
-                if (m_Loops[i] != null) m_Loops[i].Tick(NullSpace.Core.GameClock.UnscaledDeltaTime);
+                if (m_Loops[i] != null) m_Loops[i].Tick(dt);
         }
 
         // --- Logging / tests -----------------------------------------------------------------------------------

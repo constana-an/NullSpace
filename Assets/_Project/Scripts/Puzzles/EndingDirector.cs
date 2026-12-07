@@ -478,6 +478,7 @@ namespace NullSpace.Puzzles
             m_Wind.playOnAwake = false;
             m_Wind.loop = true;
             m_Wind.spatialBlend = 0f;
+            m_Wind.priority = 16;
             m_Wind.volume = 0f;
             m_Wind.clip = SynthesizeWind();
             m_Wind.Play();

@@ -100,23 +100,28 @@ namespace NullSpace.Audio
 
         public static MonumentMusicDirector Active { get; private set; }
 
-        readonly Dictionary<PaletteId, AudioClip> m_Palettes = new Dictionary<PaletteId, AudioClip>();
+        readonly AsyncClipPool<PaletteId> m_PalettePool = new AsyncClipPool<PaletteId>();
+        readonly AsyncClipPool<int> m_BloomPool = new AsyncClipPool<int>();
         readonly Dictionary<MotifKind, AudioClip> m_Motifs = new Dictionary<MotifKind, AudioClip>();
-        readonly List<AudioClip> m_BloomClips = new List<AudioClip>();
+        static readonly float[] s_BloomPrewarmHz =
+        {
+            164.81f, 196.00f, 220.00f, 246.94f, 261.63f, 293.66f,
+            329.63f, 369.99f, 392.00f, 440.00f, 493.88f, 587.33f, 659.25f
+        };
         /// <summary>2026-12-02: voice pool, note queue and envelopes live in the shared engine (SmoothStep law, as before).</summary>
         ChamberEngine m_Engine;
+        ChamberDecks m_Decks;
+        Func<AudioClip> m_PrimaryClip;
         public ChamberEngine Engine => m_Engine;
 
-        AudioSource m_DeckA, m_DeckB, m_BloomSource, m_MotifSource;
-        AudioLowPassFilter m_FilterA, m_FilterB;
-        bool m_ActiveIsA = true;
+        AudioSource m_BloomSource, m_MotifSource;
         PaletteId m_CurrentPalette;
         bool m_HasPalette;
-        float m_Blend = 1f;
         float m_DeckLevel;
-        float m_Cutoff = 1800f;
         float m_PitchMod = 1f;
         float m_MotifLevel;
+        float m_MotifFadeLeft, m_MotifFadeFrom;
+        float m_BloomFadeLeft, m_BloomFadeFrom;
 
         // Harmony & minimalist chamber phrase timers
         float m_ChordTimer = 0.6f;
@@ -148,11 +153,19 @@ namespace NullSpace.Audio
         void Awake()
         {
             Active = this;
-            m_DeckA = CreateStereoSource("MonumentMusic_A", loop: true, out m_FilterA);
-            m_DeckB = CreateStereoSource("MonumentMusic_B", loop: true, out m_FilterB);
-            m_BloomSource = CreateStereoSource("MonumentMusic_Bloom", loop: false, out _);
-            m_MotifSource = CreateStereoSource("MonumentMusic_Motif", loop: false, out _);
+            m_Decks = new ChamberDecks(transform, "MonumentMusic_", 1800f, ChamberEngine.BedPriority);
+            m_BloomSource = ChamberEngine.CreateStereo(transform, "MonumentMusic_Bloom", false, 0f, out _, 80);
+            m_MotifSource = ChamberEngine.CreateStereo(transform, "MonumentMusic_Motif", false, 0f, out _, ChamberEngine.MotifPriority);
             m_Engine = ChamberEngine.CreateWithSources(transform, "MonumentChamber_", VoicePoolSize, ChamberEngine.EnvelopeShape.SmoothStep);
+            m_PrimaryClip = () => GetPaletteClip(m_CurrentPalette);
+            foreach (PaletteId id in Enum.GetValues(typeof(PaletteId)))
+                m_PalettePool.Enqueue(id, $"MonumentMusic_{id}", Channels, SampleRate, () => SynthesizePaletteData(id));
+            foreach (float hz in s_BloomPrewarmHz)
+            {
+                int key = Mathf.RoundToInt(hz * 10f);
+                float freq = hz;
+                m_BloomPool.Enqueue(key, "Bloom_" + key, Channels, SampleRate, () => SynthesizeBloomData(freq));
+            }
             NightDirector.StarLit += OnStarLit;
             NightDirector.NightFell += OnNightFell;
             BoulleeNightFinale.ReachedSarcophagus += OnFinaleReachedSarcophagus;
@@ -170,25 +183,28 @@ namespace NullSpace.Audio
         void Start()
         {
             m_Puzzle = FindPuzzle();
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset += OnPuzzleReset;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset += OnPuzzleReset;
+                m_Puzzle.ZoneReset += OnZoneReset;
+            }
         }
-
-        AudioSource CreateStereoSource(string goName, bool loop, out AudioLowPassFilter filter) =>
-            ChamberEngine.CreateStereo(transform, goName, loop, 1800f, out filter);
 
         void OnDestroy()
         {
             NightDirector.StarLit -= OnStarLit;
             NightDirector.NightFell -= OnNightFell;
             BoulleeNightFinale.ReachedSarcophagus -= OnFinaleReachedSarcophagus;
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset -= OnPuzzleReset;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset -= OnPuzzleReset;
+                m_Puzzle.ZoneReset -= OnZoneReset;
+            }
             if (Active == this) Active = null;
-            foreach (AudioClip c in m_Palettes.Values) if (c != null) Destroy(c);
+            m_PalettePool.DisposeAll();
+            m_BloomPool.DisposeAll();
             foreach (AudioClip c in m_Motifs.Values) if (c != null) Destroy(c);
-            foreach (AudioClip c in m_BloomClips) if (c != null) Destroy(c);
-            m_Palettes.Clear();
             m_Motifs.Clear();
-            m_BloomClips.Clear();
         }
 
         void OnPuzzleReset()
@@ -203,9 +219,20 @@ namespace NullSpace.Audio
             m_ChordStep = 0;
             m_ChordTimer = 0.6f;
             m_PhraseTimer = 3.2f;
-            if (m_MotifSource != null && m_MotifSource.isPlaying) m_MotifSource.Stop();
-            if (m_BloomSource != null && m_BloomSource.isPlaying) m_BloomSource.Stop();
-            m_Engine.StopAll();
+            SoftStopVoices();
+        }
+
+        void OnZoneReset(string _)
+        {
+            m_PhraseTimer = 2.6f;
+            SoftStopVoices();
+        }
+
+        void SoftStopVoices()
+        {
+            ChamberEngine.BeginSourceFade(m_MotifSource, ref m_MotifFadeLeft, ref m_MotifFadeFrom);
+            ChamberEngine.BeginSourceFade(m_BloomSource, ref m_BloomFadeLeft, ref m_BloomFadeFrom);
+            m_Engine.SoftStopAll(ChamberEngine.SoftStopReleaseSeconds);
         }
 
         void OnStarLit(string _, int count, int total)
@@ -231,12 +258,16 @@ namespace NullSpace.Audio
 
         void Update()
         {
-            float dt = GameClock.UnscaledDeltaTime;
+            float dt = AudioClock.Delta;
             bool paused = GamePause.IsPaused || Time.timeScale <= 0f;
             HandlePause(paused);
             if (paused) return;
 
-            ResolveReferences();
+            if (!m_PalettePool.PumpOne()) m_BloomPool.PumpOne();
+            ChamberEngine.TickSourceFade(m_MotifSource, ref m_MotifFadeLeft, m_MotifFadeFrom, dt);
+            ChamberEngine.TickSourceFade(m_BloomSource, ref m_BloomFadeLeft, m_BloomFadeFrom, dt);
+
+            ResolveReferences(dt);
             UpdateStillness(dt);
 
             bool night = LevelTime.LevelCurrent == TimeOfDay.Night;
@@ -247,38 +278,26 @@ namespace NullSpace.Audio
             UpdateChapterArc(dt, roomId, latched, night);
 
             PaletteId desired = SelectPalette(zone, roomId, night);
-            if (!m_HasPalette)
+            if (!m_HasPalette && m_PalettePool.TryGetReadyOrCompleted(desired, out AudioClip initClip, GameClock.FixedStep))
             {
                 m_HasPalette = true;
                 m_CurrentPalette = desired;
-                m_DeckA.clip = GetPaletteClip(desired);
-                m_DeckA.Play();
-                m_Blend = 1f;
-                m_ActiveIsA = true;
+                m_Decks.Crossfade(initClip);
                 SoundPlayer.LogPlay(SoundId.AmbientDrone, $"monument_{desired}", AudioBusId.Music);
             }
-            else if (desired != m_CurrentPalette)
+            else if (m_HasPalette && desired != m_CurrentPalette && m_PalettePool.TryGetReadyOrCompleted(desired, out AudioClip nextClip, GameClock.FixedStep))
             {
                 m_CurrentPalette = desired;
                 m_ChordStep = 0;
                 m_ChordTimer = Mathf.Min(m_ChordTimer, 1.4f);
-                AudioSource incoming = m_ActiveIsA ? m_DeckB : m_DeckA;
-                incoming.clip = GetPaletteClip(desired);
-                incoming.time = 0f;
-                incoming.Play();
-                m_ActiveIsA = !m_ActiveIsA;
-                m_Blend = 1f - m_Blend;
+                m_Decks.Crossfade(nextClip);
                 SoundPlayer.LogPlay(SoundId.AmbientDrone, $"monument_{desired}", AudioBusId.Music);
             }
-
-            m_Blend = Mathf.MoveTowards(m_Blend, 1f, dt / CrossfadeSeconds);
 
             float targetLevel = ComputeTargetPresence(zone, roomId, latched, night);
             m_DeckLevel = Mathf.MoveTowards(m_DeckLevel, targetLevel, dt * (m_NightfallBreath > 0f ? 0.9f : 0.42f));
 
             float targetCutoff = ComputeTargetCutoff(zone, roomId, latched, night);
-            m_Cutoff = Mathf.MoveTowards(m_Cutoff, targetCutoff, dt * 500f);
-
             float targetPitch = ComputeScalePitch(m_Graph != null ? m_Graph.PlayerRoom : null, night);
             m_PitchMod = Mathf.MoveTowards(m_PitchMod, targetPitch, dt * 0.08f);
 
@@ -286,20 +305,10 @@ namespace NullSpace.Audio
             // Synth bed softly recedes beneath real chamber voices when CC0 instruments are available
             bool hasChamber = HasChamberBank();
             float synthScale = hasChamber ? 0.38f : 1f;
-            float volActive = MasterMusicLevel * synthScale * m_DeckLevel * m_Blend * bus;
-            float volOld = MasterMusicLevel * synthScale * m_DeckLevel * (1f - m_Blend) * bus;
+            float bedGain = MasterMusicLevel * synthScale * m_DeckLevel * bus;
+            m_Decks.Tick(dt, bedGain, targetCutoff, CrossfadeSeconds, m_PrimaryClip, cutoffSlew: 500f, pitch: m_PitchMod);
 
-            AudioSource active = m_ActiveIsA ? m_DeckA : m_DeckB;
-            AudioSource old = m_ActiveIsA ? m_DeckB : m_DeckA;
-            active.volume = volActive;
-            active.pitch = m_PitchMod;
-            old.volume = volOld;
-            old.pitch = m_PitchMod;
-            if (m_Blend >= 0.999f && old.isPlaying) old.Stop();
-
-            if (m_FilterA != null) m_FilterA.cutoffFrequency = m_Cutoff;
-            if (m_FilterB != null) m_FilterB.cutoffFrequency = m_Cutoff;
-            if (m_MotifSource != null && m_MotifSource.isPlaying)
+            if (m_MotifFadeLeft <= 0f && m_MotifSource != null && m_MotifSource.isPlaying)
                 m_MotifSource.volume = m_MotifLevel * bus;
 
             m_Engine.PitchMod = m_PitchMod;
@@ -374,6 +383,7 @@ namespace NullSpace.Audio
                 return;
             }
             if (m_MotifSource == null) return;
+            m_MotifFadeLeft = 0f;
             float bus = AudioBus.Effective(AudioBusId.Music);
             if (!m_Motifs.TryGetValue(kind, out AudioClip clip) || clip == null)
                 m_Motifs[kind] = clip = SynthesizeMotif(kind);
@@ -701,8 +711,7 @@ namespace NullSpace.Audio
         {
             if (paused == m_Paused) return;
             m_Paused = paused;
-            ChamberEngine.TogglePause(m_DeckA, paused);
-            ChamberEngine.TogglePause(m_DeckB, paused);
+            m_Decks.SetPaused(paused);
             ChamberEngine.TogglePause(m_BloomSource, paused);
             ChamberEngine.TogglePause(m_MotifSource, paused);
             m_Engine.SetPaused(paused);
@@ -715,12 +724,12 @@ namespace NullSpace.Audio
             return own != null ? own : FindAnyObjectByType<PuzzleDirector>();
         }
 
-        void ResolveReferences()
+        void ResolveReferences(float dt)
         {
             // FindAnyObjectByType is a scene sweep: retry missing references at most twice a second (a level without
             // a dome or player would otherwise sweep every frame).
             if (m_Graph != null && m_Player != null && m_Puzzle != null && m_Dome != null) return;
-            m_FindCooldown -= GameClock.UnscaledDeltaTime;
+            m_FindCooldown -= dt;
             if (m_FindCooldown > 0f) return;
             m_FindCooldown = 0.5f;
             if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
@@ -902,6 +911,8 @@ namespace NullSpace.Audio
         {
             float hz = PickBloomFrequency(zone, latched, night, sympathy);
             AudioClip clip = GetBloomClip(hz);
+            if (clip == null) return;
+            m_BloomFadeLeft = 0f;
             m_BloomSource.clip = clip;
             m_BloomSource.panStereo = UnityEngine.Random.Range(-0.42f, 0.42f);
             float level = sympathy ? 0.24f : (m_StillSeconds > 4f ? 0.14f : 0.18f);
@@ -937,25 +948,26 @@ namespace NullSpace.Audio
 
         AudioClip GetPaletteClip(PaletteId id)
         {
-            if (!m_Palettes.TryGetValue(id, out AudioClip clip) || clip == null)
-                m_Palettes[id] = clip = SynthesizePalette(id);
-            return clip;
+            if (m_PalettePool.TryGetReadyOrCompleted(id, out AudioClip clip, GameClock.FixedStep)) return clip;
+            m_PalettePool.Enqueue(id, $"MonumentMusic_{id}", Channels, SampleRate, () => SynthesizePaletteData(id));
+            return m_PalettePool.TryGetReadyOrCompleted(id, out AudioClip done, GameClock.FixedStep) ? done : null;
         }
 
         AudioClip GetBloomClip(float hz)
         {
             int key = Mathf.RoundToInt(hz * 10f);
-            string name = "Bloom_" + key;
-            foreach (AudioClip existing in m_BloomClips)
-                if (existing != null && existing.name == name) return existing;
-            AudioClip clip = SynthesizeBloom(name, hz);
-            m_BloomClips.Add(clip);
-            return clip;
+            if (m_BloomPool.TryGetReadyOrCompleted(key, out AudioClip clip, GameClock.FixedStep)) return clip;
+            float freq = hz;
+            m_BloomPool.Enqueue(key, "Bloom_" + key, Channels, SampleRate, () => SynthesizeBloomData(freq));
+            return m_BloomPool.TryGetReadyOrCompleted(key, out AudioClip done, GameClock.FixedStep) ? done : null;
         }
 
-        static float Whole(float hz) => Mathf.Round(hz * LoopSeconds) / LoopSeconds;
+        static float Whole(float hz) => MathF.Round(hz * LoopSeconds) / LoopSeconds;
 
-        static AudioClip SynthesizePalette(PaletteId id)
+        static AudioClip SynthesizePalette(PaletteId id) =>
+            AsyncClipPool<PaletteId>.BuildClip($"MonumentMusic_{id}", Channels, SampleRate, SynthesizePaletteData(id));
+
+        static float[] SynthesizePaletteData(PaletteId id)
         {
             (float f1, float f2, float f3, float f4, float w3, float w4, int seed) p = id switch
             {
@@ -973,20 +985,20 @@ namespace NullSpace.Audio
             float f1 = Whole(p.f1), f2 = Whole(p.f2), f3 = Whole(p.f3), f4 = Whole(p.f4);
             float detune = 1f / LoopSeconds;
             float detune2 = 2f / LoopSeconds;
-            int totalFrames = Mathf.CeilToInt(LoopSeconds * SampleRate) + CrossfadeFrames;
+            int totalFrames = (int)Math.Ceiling(LoopSeconds * SampleRate) + CrossfadeFrames;
             var raw = new float[totalFrames * Channels];
             var rng = new System.Random(p.seed);
             float airL = 0f, airR = 0f;
-            float airAlpha = 1f - Mathf.Exp(-2f * Mathf.PI * 320f / SampleRate);
+            float airAlpha = 1f - MathF.Exp(-2f * MathF.PI * 320f / SampleRate);
 
             for (int i = 0; i < totalFrames; i++)
             {
                 float t = i / (float)SampleRate;
-                float bA = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * (1f / LoopSeconds) * t);
-                float bB = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * (2f / LoopSeconds) * t + 1.57f);
-                float bC = 0.50f + 0.50f * Mathf.Sin(2f * Mathf.PI * (1f / LoopSeconds) * t + 3.14f);
+                float bA = 0.65f + 0.35f * MathF.Sin(2f * MathF.PI * (1f / LoopSeconds) * t);
+                float bB = 0.65f + 0.35f * MathF.Sin(2f * MathF.PI * (2f / LoopSeconds) * t + 1.57f);
+                float bC = 0.50f + 0.50f * MathF.Sin(2f * MathF.PI * (1f / LoopSeconds) * t + 3.14f);
 
-                float sub = 0.40f * Ensemble(f1, detune, t, 0f) + 0.06f * Mathf.Sin(2f * Mathf.PI * (2f * f1) * t);
+                float sub = 0.40f * Ensemble(f1, detune, t, 0f) + 0.06f * MathF.Sin(2f * MathF.PI * (2f * f1) * t);
                 float fifthL = 0.28f * bA * Ensemble(f2, detune2, t, 0.2f);
                 float fifthR = 0.28f * bB * Ensemble(f2 + detune, detune2, t, 0.9f);
                 float v3L = p.w3 * bB * Ensemble(f3 - detune, detune, t, 1.1f);
@@ -1002,48 +1014,52 @@ namespace NullSpace.Audio
             }
 
             float[] data = SynthLoop.Trim(raw, CrossfadeFrames * Channels);
-            float peak = 0f;
-            for (int i = 0; i < data.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
-            float norm = peak > 0f ? 0.78f / peak : 1f;
-            for (int i = 0; i < data.Length; i++) data[i] *= norm;
-
-            var clip = AudioClip.Create($"MonumentMusic_{id}", data.Length / Channels, Channels, SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            AsyncClipPool<PaletteId>.NormalizePeak(data, 0.78f);
+            return data;
         }
 
         static float Ensemble(float f, float detune, float t, float phase)
         {
-            float baseTone = 0.56f * Mathf.Sin(2f * Mathf.PI * f * t + phase)
-                           + 0.22f * Mathf.Sin(2f * Mathf.PI * (f - detune) * t + phase + 0.7f)
-                           + 0.22f * Mathf.Sin(2f * Mathf.PI * (f + detune) * t + phase + 1.3f);
-            float overtone = 0.12f * Mathf.Sin(2f * Mathf.PI * (2f * f) * t + phase)
-                           + 0.04f * Mathf.Sin(2f * Mathf.PI * (3f * f) * t + phase * 0.5f);
+            float baseTone = 0.56f * MathF.Sin(2f * MathF.PI * f * t + phase)
+                           + 0.22f * MathF.Sin(2f * MathF.PI * (f - detune) * t + phase + 0.7f)
+                           + 0.22f * MathF.Sin(2f * MathF.PI * (f + detune) * t + phase + 1.3f);
+            float overtone = 0.12f * MathF.Sin(2f * MathF.PI * (2f * f) * t + phase)
+                           + 0.04f * MathF.Sin(2f * MathF.PI * (3f * f) * t + phase * 0.5f);
             return baseTone + overtone;
         }
 
         static AudioClip SynthesizeBloom(string name, float hz)
         {
+            float[] data = SynthesizeBloomData(hz);
+            var clip = AudioClip.Create(name, data.Length / Channels, Channels, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        static float[] SynthesizeBloomData(float hz)
+        {
             const float seconds = 5.8f;
-            int frames = Mathf.CeilToInt(seconds * SampleRate);
+            int frames = (int)Math.Ceiling(seconds * SampleRate);
             var data = new float[frames * Channels];
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
-                float env = Mathf.Clamp01(t / 1.1f) * Mathf.Exp(-Mathf.Max(0f, t - 0.8f) / 1.45f) * Mathf.Clamp01((seconds - t) / 0.45f);
-                float l = env * (0.62f * Mathf.Sin(2f * Mathf.PI * hz * t)
-                    + 0.24f * Mathf.Sin(2f * Mathf.PI * (hz * 2f) * t + 0.3f) * Mathf.Exp(-t / 2.0f)
-                    + 0.10f * Mathf.Sin(2f * Mathf.PI * (hz * 3f) * t));
-                float r = env * (0.62f * Mathf.Sin(2f * Mathf.PI * (hz + 0.35f) * t + 0.4f)
-                    + 0.24f * Mathf.Sin(2f * Mathf.PI * (hz * 2f - 0.4f) * t + 0.9f) * Mathf.Exp(-t / 2.0f)
-                    + 0.10f * Mathf.Sin(2f * Mathf.PI * (hz * 3f) * t + 0.5f));
+                float a = Math.Clamp(t / 1.1f, 0f, 1f);
+                float d = MathF.Exp(-Math.Max(0f, t - 0.8f) / 1.45f);
+                float rFade = Math.Clamp((seconds - t) / 0.45f, 0f, 1f);
+                float env = a * d * rFade;
+                float exp2 = MathF.Exp(-t / 2.0f);
+                float l = env * (0.62f * MathF.Sin(2f * MathF.PI * hz * t)
+                    + 0.24f * MathF.Sin(2f * MathF.PI * (hz * 2f) * t + 0.3f) * exp2
+                    + 0.10f * MathF.Sin(2f * MathF.PI * (hz * 3f) * t));
+                float r = env * (0.62f * MathF.Sin(2f * MathF.PI * (hz + 0.35f) * t + 0.4f)
+                    + 0.24f * MathF.Sin(2f * MathF.PI * (hz * 2f - 0.4f) * t + 0.9f) * exp2
+                    + 0.10f * MathF.Sin(2f * MathF.PI * (hz * 3f) * t + 0.5f));
                 data[i * 2] = l;
                 data[i * 2 + 1] = r;
             }
             DiffuseStereo(data, frames);
-            var clip = AudioClip.Create(name, frames, Channels, SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
         static AudioClip SynthesizeMotif(MotifKind kind)
@@ -1089,8 +1105,8 @@ namespace NullSpace.Audio
         /// <summary>Cross-channel 17 ms / 41 ms early reflections so harmonics bloom inside a stone chamber.</summary>
         static void DiffuseStereo(float[] data, int frames)
         {
-            int d1 = Mathf.RoundToInt(0.017f * SampleRate);
-            int d2 = Mathf.RoundToInt(0.041f * SampleRate);
+            int d1 = (int)MathF.Round(0.017f * SampleRate);
+            int d2 = (int)MathF.Round(0.041f * SampleRate);
             var dry = (float[])data.Clone();
             float peak = 0f;
             for (int i = 0; i < frames; i++)
@@ -1109,7 +1125,7 @@ namespace NullSpace.Audio
                 }
                 data[i * 2] = l;
                 data[i * 2 + 1] = r;
-                peak = Mathf.Max(peak, Mathf.Max(Mathf.Abs(l), Mathf.Abs(r)));
+                peak = Math.Max(peak, Math.Max(Math.Abs(l), Math.Abs(r)));
             }
             float norm = peak > 0f ? 0.76f / peak : 1f;
             for (int i = 0; i < data.Length; i++) data[i] *= norm;

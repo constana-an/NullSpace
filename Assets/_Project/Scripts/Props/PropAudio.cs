@@ -28,6 +28,7 @@ namespace NullSpace.Props
             s.rolloffMode = AudioRolloffMode.Linear;
             s.minDistance = minDistance;
             s.maxDistance = maxDistance;
+            s.priority = loop ? ChamberEngine.DecorLoopPriority : ChamberEngine.SfxPriority;
             s.volume = 0f;
             return s;
         }

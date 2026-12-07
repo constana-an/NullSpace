@@ -56,10 +56,11 @@ namespace NullSpace.Audio
         ChamberDecks m_Decks;
         AudioSource m_MotifSource;
         ChamberChord[] m_Chords;
-        readonly Dictionary<BedId, AudioClip> m_Beds = new Dictionary<BedId, AudioClip>();
+        AsyncClipPool<BedId> m_BedPool = new AsyncClipPool<BedId>();
         readonly Dictionary<Motif, AudioClip> m_SynthMotifs = new Dictionary<Motif, AudioClip>();
         Func<AudioClip> m_PrimaryClip;
         BedId m_Bed = BedId.Home;
+        float m_MotifFadeLeft, m_MotifFadeFrom;
 
         RoomGraphManager m_Graph;
         PuzzleDirector m_Puzzle;
@@ -92,8 +93,20 @@ namespace NullSpace.Audio
             Spec = spec;
             m_Chords = ChamberScore.Progression(spec.TonicPitchClass, spec.Mode);
             m_Random = new System.Random((levelId ?? "").GetHashCode() & 0x7fffffff);
-            foreach (AudioClip c in m_Beds.Values) if (c != null) Destroy(c);
-            m_Beds.Clear();
+            m_BedPool.DisposeAll();
+            m_BedPool = new AsyncClipPool<BedId>();
+            if (m_Chords != null && m_Chords.Length > 0)
+            {
+                EnqueueBed(BedId.Home);
+                EnqueueBed(BedId.Suspended);
+            }
+        }
+
+        void EnqueueBed(BedId id)
+        {
+            GetBedParams(id, out float root, out float partner, out float thirdVoice, out float air, out int seed);
+            string name = $"ChamberBed_{LevelId}_{id}";
+            m_BedPool.Enqueue(id, name, 2, 44100, () => ChamberBed.SynthesizeData(root, partner, thirdVoice, air, seed));
         }
 
         void Awake()
@@ -110,7 +123,7 @@ namespace NullSpace.Audio
             Unhook();
             if (Active == this) Active = null;
             if (m_MotifSource != null) AudioBus.Unregister(m_MotifSource);
-            foreach (AudioClip c in m_Beds.Values) if (c != null) Destroy(c);
+            m_BedPool.DisposeAll();
             foreach (AudioClip c in m_SynthMotifs.Values) if (c != null) Destroy(c);
         }
 
@@ -131,8 +144,8 @@ namespace NullSpace.Audio
             m_ChordStep = 0;
             m_ChordTimer = 1.2f;
             m_PhraseTimer = 3f;
-            if (m_MotifSource != null) m_MotifSource.Stop();
-            m_Engine.StopAll();
+            ChamberEngine.BeginSourceFade(m_MotifSource, ref m_MotifFadeLeft, ref m_MotifFadeFrom);
+            m_Engine.SoftStopAll(ChamberEngine.SoftStopReleaseSeconds);
         }
 
         void OnConnected(ConnectResult result)
@@ -145,7 +158,7 @@ namespace NullSpace.Audio
         void Update()
         {
             if (!Spec.Enabled || m_Chords == null) return;
-            float dt = GameClock.UnscaledDeltaTime;
+            float dt = AudioClock.Delta;
             bool paused = GamePause.IsPaused || Time.timeScale <= 0f;
             if (paused != m_Paused)
             {
@@ -155,6 +168,9 @@ namespace NullSpace.Audio
                 m_Engine.SetPaused(paused);
             }
             if (paused) return;
+
+            m_BedPool.PumpOne();
+            ChamberEngine.TickSourceFade(m_MotifSource, ref m_MotifFadeLeft, m_MotifFadeFrom, dt);
 
             ResolveReferences(dt);
             UpdateStillness(dt);
@@ -191,10 +207,10 @@ namespace NullSpace.Audio
             }
 
             BedId desired = room != null && room.IsRotatable ? BedId.Suspended : BedId.Home;
-            if (desired != m_Bed)
+            if (desired != m_Bed && m_BedPool.TryGetReadyOrCompleted(desired, out AudioClip desiredClip, GameClock.FixedStep))
             {
                 m_Bed = desired;
-                m_Decks.Crossfade(BedClip(desired));
+                m_Decks.Crossfade(desiredClip);
             }
 
             bool hasBank = ChamberScore.HasSamples(Spec.Instruments);
@@ -369,6 +385,7 @@ namespace NullSpace.Audio
             if (!ChamberScore.HasSamples(Spec.Instruments))
             {
                 if (m_MotifSource == null) return;
+                m_MotifFadeLeft = 0f;
                 if (!m_SynthMotifs.TryGetValue(motif, out AudioClip clip) || clip == null)
                     m_SynthMotifs[motif] = clip = ChamberBed.SynthesizeMotif($"ChamberMotif_{motif}", MotifNotes(motif));
                 AudioBus.Register(m_MotifSource, AudioBusId.Music, 0.24f * Spec.Gain * 2f);
@@ -402,16 +419,22 @@ namespace NullSpace.Audio
             }
         }
 
-        AudioClip BedClip(BedId id)
+        void GetBedParams(BedId id, out float root, out float partner, out float thirdVoice, out float air, out int seed)
         {
-            if (m_Beds.TryGetValue(id, out AudioClip clip) && clip != null) return clip;
-            float root = m_Chords[0].BassHz;
+            root = m_Chords[0].BassHz;
+            partner = root * 1.5f;
             float third = m_Chords[0].MelodyPoolHz[1] / 2f;
             float fourth = m_Chords[0].SuspendedPoolHz[2] / 2f;
-            clip = ChamberBed.Synthesize($"ChamberBed_{LevelId}_{id}", root, root * 1.5f,
-                id == BedId.Suspended ? fourth : third, id == BedId.Suspended ? 0.03f : 0.02f, 5150 + (int)id * 31);
-            m_Beds[id] = clip;
-            return clip;
+            thirdVoice = id == BedId.Suspended ? fourth : third;
+            air = id == BedId.Suspended ? 0.03f : 0.02f;
+            seed = 5150 + (int)id * 31;
+        }
+
+        AudioClip BedClip(BedId id)
+        {
+            if (m_BedPool.TryGetReadyOrCompleted(id, out AudioClip ready, GameClock.FixedStep)) return ready;
+            EnqueueBed(id);
+            return m_BedPool.TryGetReadyOrCompleted(id, out AudioClip done, GameClock.FixedStep) ? done : null;
         }
 
         void ResolveReferences(float dt)
@@ -476,17 +499,26 @@ namespace NullSpace.Audio
         /// </summary>
         public static AudioClip Synthesize(string name, float f1, float f2, float f3, float air, int seed)
         {
-            int frames = Mathf.CeilToInt(LoopSeconds * SampleRate) + CrossfadeFrames;
+            float[] trimmed = SynthesizeData(f1, f2, f3, air, seed);
+            var clip = AudioClip.Create(name, trimmed.Length / Channels, Channels, SampleRate, false);
+            clip.SetData(trimmed, 0);
+            return clip;
+        }
+
+        /// <summary>Thread-safe PCM synthesis for <see cref="AsyncClipPool{TKey}"/> (no Unity API calls).</summary>
+        internal static float[] SynthesizeData(float f1, float f2, float f3, float air, int seed)
+        {
+            int frames = (int)Math.Ceiling(LoopSeconds * SampleRate) + CrossfadeFrames;
             var raw = new float[frames * Channels];
             var rng = new System.Random(seed);
             float lpL = 0f, lpR = 0f;
-            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 340f / SampleRate);
+            float alpha = 1f - MathF.Exp(-2f * MathF.PI * 340f / SampleRate);
             const float df = 0.0625f; // 1/16 Hz: exact whole cycle over 16s LoopSeconds for clean SynthLoop seam
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
-                float driftA = 0.72f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.125f * t) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.9f);
-                float driftB = 0.70f + 0.20f * Mathf.Sin(2f * Mathf.PI * 0.0625f * t + 1.4f) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.1875f * t + 2.2f);
+                float driftA = 0.72f + 0.18f * MathF.Sin(2f * MathF.PI * 0.125f * t) + 0.10f * MathF.Sin(2f * MathF.PI * 0.25f * t + 0.9f);
+                float driftB = 0.70f + 0.20f * MathF.Sin(2f * MathF.PI * 0.0625f * t + 1.4f) + 0.10f * MathF.Sin(2f * MathF.PI * 0.1875f * t + 2.2f);
                 float l = 0.44f * PadVoice(f1, df, t, 0f) + 0.30f * PadVoice(f2, df, t, 0.35f) + 0.17f * PadVoice(f3, df, t, 0.85f);
                 float r = 0.44f * PadVoice(f1, df, t, 0.22f) + 0.30f * PadVoice(f2, df, t, 0.65f) + 0.17f * PadVoice(f3, df, t, 1.20f);
                 lpL += alpha * (((float)rng.NextDouble() * 2f - 1f) - lpL);
@@ -495,21 +527,16 @@ namespace NullSpace.Audio
                 raw[i * 2 + 1] = driftB * (r + air * lpR);
             }
             float[] trimmed = SynthLoop.Trim(raw, CrossfadeFrames * Channels);
-            float peak = 0f;
-            for (int i = 0; i < trimmed.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(trimmed[i]));
-            float norm = peak > 0f ? 0.78f / peak : 1f;
-            for (int i = 0; i < trimmed.Length; i++) trimmed[i] *= norm;
-            var clip = AudioClip.Create(name, trimmed.Length / Channels, Channels, SampleRate, false);
-            clip.SetData(trimmed, 0);
-            return clip;
+            AsyncClipPool<int>.NormalizePeak(trimmed, 0.78f);
+            return trimmed;
         }
 
         static float PadVoice(float hz, float df, float t, float ph)
         {
-            float c = Mathf.Sin(2f * Mathf.PI * hz * t + ph);
-            float m = Mathf.Sin(2f * Mathf.PI * (hz - df) * t + ph + 0.4f);
-            float p = Mathf.Sin(2f * Mathf.PI * (hz + df) * t + ph + 1.1f);
-            float h2 = Mathf.Sin(2f * Mathf.PI * (hz * 2f) * t + ph * 1.3f);
+            float c = MathF.Sin(2f * MathF.PI * hz * t + ph);
+            float m = MathF.Sin(2f * MathF.PI * (hz - df) * t + ph + 0.4f);
+            float p = MathF.Sin(2f * MathF.PI * (hz + df) * t + ph + 1.1f);
+            float h2 = MathF.Sin(2f * MathF.PI * (hz * 2f) * t + ph * 1.3f);
             return 0.44f * c + 0.24f * m + 0.24f * p + 0.08f * h2;
         }
 
