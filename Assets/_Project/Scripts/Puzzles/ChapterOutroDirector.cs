@@ -43,10 +43,11 @@ namespace NullSpace.Puzzles
         RoomVisibility m_Culling;
         bool m_CullingWasEnabled;
         AudioSource m_OutroSource;
-        AudioClip m_OutroClip;
+        AudioClip m_OutroClip, m_OutroChimeClip;
         AudioSource[] m_OutroVoices;
         float[] m_OutroVoiceGains;
-        bool m_OutroNight, m_OutroSchool, m_OutroPaused, m_CutCuePlayed, m_OutroHasChamber;
+        bool m_OutroNight, m_OutroSchool, m_OutroComic, m_OutroPaused, m_CutCuePlayed, m_OutroHasChamber, m_OutroHasComicChamber;
+        bool m_OutroComicEndedLogged;
         bool m_OutroDucking;
         int m_OutroStep;
         float m_OutroGain;
@@ -137,12 +138,15 @@ namespace NullSpace.Puzzles
             }
             LevelBounds(out m_Focus, out m_Radius);
             ChapterInfo chapter = Chapters.Of(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            m_Radius *= ChapterFraming(Chapters.LookNumberOf(chapter));
+            int lookNumber = Chapters.LookNumberOf(chapter);
+            m_Radius *= ChapterFraming(lookNumber);
             camera.farClipPlane = Mathf.Max(camera.farClipPlane, OverviewDistance(m_Radius) * 4f);
             Seconds = 0f;
             IsPlaying = true;
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Level_C4_School")
                 StartSchoolOutroAudio();
+            else if (lookNumber == 3)
+                StartComicOutroAudio();
             Debug.Log($"[ChapterOutro] Begin focus={m_Focus} radius={m_Radius:F1}");
             return true;
         }
@@ -188,6 +192,7 @@ namespace NullSpace.Puzzles
         {
             StopOutroAudio();
             if (m_OutroClip != null) Destroy(m_OutroClip);
+            if (m_OutroChimeClip != null) Destroy(m_OutroChimeClip);
             if (m_OutroVoices != null)
                 foreach (AudioSource v in m_OutroVoices)
                     if (v != null) Destroy(v.gameObject);
@@ -294,19 +299,14 @@ namespace NullSpace.Puzzles
         void StartSchoolOutroAudio()
         {
             m_OutroSchool = true;
+            m_OutroComic = false;
             m_OutroNight = false;
             m_OutroGain = 0f;
             m_OutroPaused = false;
             m_CutCuePlayed = false;
             m_OutroStep = 0;
             m_OutroHasChamber = SoundBank.HasClips(SoundId.MonumentPianoA3) && SoundBank.HasClips(SoundId.MonumentCelloD2);
-            if (m_OutroSource == null)
-            {
-                m_OutroSource = gameObject.AddComponent<AudioSource>();
-                m_OutroSource.playOnAwake = false;
-                m_OutroSource.loop = true;
-                m_OutroSource.spatialBlend = 0f;
-            }
+            EnsureOutroPadSource();
             EnsureOutroVoices();
             if (m_OutroClip != null) Destroy(m_OutroClip);
             m_OutroClip = SynthesizeSchoolOutroPad();
@@ -316,22 +316,38 @@ namespace NullSpace.Puzzles
             SoundPlayer.LogPlay(SoundId.AmbientDrone, "school_outro", AudioBusId.Music);
         }
 
+        void StartComicOutroAudio()
+        {
+            m_OutroComic = true;
+            m_OutroSchool = false;
+            m_OutroNight = false;
+            m_OutroGain = 0f;
+            m_OutroPaused = false;
+            m_CutCuePlayed = false;
+            m_OutroComicEndedLogged = false;
+            m_OutroStep = 0;
+            m_OutroHasComicChamber = SoundBank.HasClips(SoundId.MonumentHarpD4) && SoundBank.HasClips(SoundId.ChamberGlockC6);
+            EnsureOutroPadSource();
+            EnsureOutroVoices();
+            if (m_OutroClip != null) Destroy(m_OutroClip);
+            m_OutroClip = SynthesizeComicOutroPad();
+            m_OutroSource.clip = m_OutroClip;
+            m_OutroSource.volume = 0f;
+            m_OutroSource.Play();
+            SoundPlayer.LogPlay(SoundId.AmbientDrone, "comic_outro", AudioBusId.Music);
+        }
+
         void StartOutroAudio(bool night)
         {
             m_OutroSchool = false;
+            m_OutroComic = false;
             m_OutroNight = night;
             m_OutroGain = 0f;
             m_OutroPaused = false;
             m_CutCuePlayed = false;
             m_OutroStep = 0;
             m_OutroHasChamber = SoundBank.HasClips(SoundId.MonumentPianoA3) && SoundBank.HasClips(SoundId.MonumentCelloD2);
-            if (m_OutroSource == null)
-            {
-                m_OutroSource = gameObject.AddComponent<AudioSource>();
-                m_OutroSource.playOnAwake = false;
-                m_OutroSource.loop = true;
-                m_OutroSource.spatialBlend = 0f;
-            }
+            EnsureOutroPadSource();
             EnsureOutroVoices();
             if (m_OutroClip != null) Destroy(m_OutroClip);
             m_OutroClip = SynthesizeMonumentOutroPad(night);
@@ -339,6 +355,16 @@ namespace NullSpace.Puzzles
             m_OutroSource.volume = 0f;
             m_OutroSource.Play();
             SoundPlayer.LogPlay(SoundId.AmbientDrone, night ? "monument_outro_night" : "monument_outro_day", AudioBusId.Music);
+        }
+
+        void EnsureOutroPadSource()
+        {
+            if (m_OutroSource != null) return;
+            m_OutroSource = gameObject.AddComponent<AudioSource>();
+            m_OutroSource.playOnAwake = false;
+            m_OutroSource.loop = true;
+            m_OutroSource.spatialBlend = 0f;
+            m_OutroSource.priority = 14;
         }
 
         void EnsureOutroVoices()
@@ -354,13 +380,14 @@ namespace NullSpace.Puzzles
                 src.playOnAwake = false;
                 src.loop = false;
                 src.spatialBlend = 0f;
+                src.priority = 70;
                 m_OutroVoices[i] = src;
             }
         }
 
         void UpdateOutroAudio()
         {
-            if (m_OutroSource == null || (Shot == null && !m_OutroSchool)) return;
+            if (m_OutroSource == null || (Shot == null && !m_OutroSchool && !m_OutroComic)) return;
             bool paused = GamePause.IsPaused || Time.timeScale <= 0f;
             if (paused && !m_OutroPaused)
             {
@@ -389,6 +416,12 @@ namespace NullSpace.Puzzles
             m_OutroSource.volume = padMax * m_OutroGain * musicSetting;
             for (int i = 0; i < m_OutroVoices.Length; i++)
                 if (m_OutroVoices[i] != null) m_OutroVoices[i].volume = m_OutroVoiceGains[i] * musicSetting;
+
+            if (m_OutroComic)
+            {
+                UpdateComicOutroAudio(paused, musicSetting);
+                return;
+            }
 
             if (m_OutroSchool)
             {
@@ -505,9 +538,84 @@ namespace NullSpace.Puzzles
             src.Play();
         }
 
+        void UpdateComicOutroAudio(bool paused, float musicSetting)
+        {
+            // 8.5 s Chapter 3 outro cadence in C Lydian / Pentatonic (Glock, Harp, Flute, soft Organ) rising
+            // as the camera leaves the eye (t = 0.05 s) and resolving on C tonic when the chapter-complete band enters (4.5 s).
+            const float ComicOutroEndSeconds = 8.5f;
+            float fadeIn = Mathf.Clamp01((Seconds - 0.05f) / 1.35f);
+            float fadeOut = Seconds > 5.8f ? Mathf.Clamp01((ComicOutroEndSeconds - Seconds) / (ComicOutroEndSeconds - 5.8f)) : 1f;
+            float padMax = m_OutroHasComicChamber ? 0.22f : 0.36f;
+            m_OutroSource.volume = padMax * fadeIn * fadeOut * musicSetting;
+            if (Seconds >= ComicOutroEndSeconds)
+            {
+                if (m_OutroSource.isPlaying) m_OutroSource.Stop();
+                if (!m_OutroComicEndedLogged)
+                {
+                    m_OutroComicEndedLogged = true;
+                    SoundPlayer.LogPlay(SoundId.ChamberGlockC6, "comic_outro_end", AudioBusId.Music);
+                }
+            }
+            if (paused) return;
+
+            if (!m_OutroHasComicChamber)
+            {
+                if (m_OutroStep == 0 && Seconds >= 0.05f)
+                {
+                    m_OutroStep = 1;
+                    if (m_OutroChimeClip == null) m_OutroChimeClip = SynthesizeComicOutroChime();
+                    AudioSource s = m_OutroVoices[0];
+                    s.Stop();
+                    s.clip = m_OutroChimeClip;
+                    s.pitch = 1f;
+                    s.panStereo = 0f;
+                    m_OutroVoiceGains[0] = 0.24f;
+                    s.volume = 0.24f * musicSetting;
+                    s.Play();
+                    SoundPlayer.LogPlay(SoundId.ChamberGlockC6, "comic_outro_synth", AudioBusId.Music);
+                }
+                return;
+            }
+
+            if (m_OutroStep == 0 && Seconds >= 0.05f)
+            {
+                m_OutroStep = 1;
+                PlayOutroVoice(0, SoundId.MonumentOrganC3, 1f, 0.08f, -0.08f);
+                PlayOutroVoice(1, SoundId.MonumentHarpD4, 261.63f / 291.50f, 0.23f, -0.22f); // C4
+                PlayOutroVoice(2, SoundId.MonumentHarpA4, 392.00f / 437.50f, 0.22f, 0.16f);  // G4
+                SoundPlayer.LogPlay(SoundId.MonumentHarpD4, "comic_outro_start", AudioBusId.Music);
+            }
+            else if (m_OutroStep == 1 && Seconds >= 1.15f)
+            {
+                m_OutroStep = 2;
+                PlayOutroVoice(3, SoundId.ChamberFluteE5, 1f, 0.145f, 0.10f);                 // E5
+                PlayOutroVoice(4, SoundId.MonumentHarpD4, 293.66f / 291.50f, 0.23f, -0.18f); // D4
+            }
+            else if (m_OutroStep == 2 && Seconds >= 2.30f)
+            {
+                m_OutroStep = 3;
+                PlayOutroVoice(5, SoundId.ChamberGlockG5, 1f, 0.16f, 0.22f);                  // G5
+                PlayOutroVoice(1, SoundId.MonumentHarpA4, 440.00f / 437.50f, 0.23f, -0.14f); // A4
+            }
+            else if (m_OutroStep == 3 && Seconds >= 3.45f)
+            {
+                m_OutroStep = 4;
+                PlayOutroVoice(6, SoundId.ChamberFluteA4, 587.33f / 440.00f, 0.14f, -0.12f); // D5
+                PlayOutroVoice(2, SoundId.MonumentHarpD4, 329.63f / 291.50f, 0.22f, 0.20f);  // E4
+            }
+            else if (m_OutroStep == 4 && Seconds >= MoveSeconds)
+            {
+                m_OutroStep = 5;
+                PlayOutroVoice(4, SoundId.MonumentHarpD4, 261.63f / 291.50f, 0.24f, -0.20f); // C4 tonic
+                PlayOutroVoice(7, SoundId.ChamberGlockC6, 1f, 0.165f, 0.12f);                 // C6
+                PlayOutroVoice(3, SoundId.ChamberFluteA4, 523.25f / 440.00f, 0.14f, 0f);     // C5
+            }
+        }
+
         void StopOutroAudio()
         {
             m_OutroSchool = false;
+            m_OutroComic = false;
             if (m_OutroSource != null) m_OutroSource.Stop();
             if (m_OutroVoices != null)
                 foreach (AudioSource v in m_OutroVoices) if (v != null) v.Stop();
@@ -546,6 +654,70 @@ namespace NullSpace.Puzzles
             float norm = peak > 0f ? 0.74f / peak : 1f;
             for (int i = 0; i < data.Length; i++) data[i] *= norm;
             var clip = AudioClip.Create("SchoolOutro_Pad", data.Length / channels, channels, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Seamless 8 s stereo C-Lydian / pentatonic pad for chapter 3's overview outro.</summary>
+        static AudioClip SynthesizeComicOutroPad()
+        {
+            const int rate = 44100;
+            const int channels = 2;
+            const float loopSeconds = 8f;
+            const int crossfadeFrames = rate / 2;
+            int frames = Mathf.CeilToInt(loopSeconds * rate) + crossfadeFrames;
+            var raw = new float[frames * channels];
+            const float df = 0.125f; // 1 cycle per 8 s
+            for (int i = 0; i < frames; i++)
+            {
+                float t = i / (float)rate;
+                float swell = 0.76f + 0.16f * Mathf.Sin(2f * Mathf.PI * 0.125f * t) + 0.08f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.8f);
+                float l = 0.44f * OutroEnsemble(130.81f, df, t, 0f) + 0.28f * OutroEnsemble(196.00f, df, t, 0.3f)
+                        + 0.18f * OutroEnsemble(293.66f, df, t, 0.9f) + 0.10f * OutroEnsemble(329.63f, df, t, 1.5f);
+                float r = 0.44f * OutroEnsemble(130.81f, df, t, 0.2f) + 0.28f * OutroEnsemble(196.00f + df, df, t, 0.7f)
+                        + 0.18f * OutroEnsemble(293.66f - df, df, t, 1.2f) + 0.10f * OutroEnsemble(329.63f + df, df, t, 2.0f);
+                raw[i * 2] = swell * l;
+                raw[i * 2 + 1] = swell * r;
+            }
+            float[] data = SynthLoop.Trim(raw, crossfadeFrames * channels);
+            float peak = 0f;
+            for (int i = 0; i < data.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            float norm = peak > 0f ? 0.74f / peak : 1f;
+            for (int i = 0; i < data.Length; i++) data[i] *= norm;
+            var clip = AudioClip.Create("ComicOutro_Pad", data.Length / channels, channels, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        static AudioClip SynthesizeComicOutroChime()
+        {
+            const int rate = 44100;
+            const int channels = 2;
+            const float dur = 7.8f;
+            float[] notes = { 261.63f, 392.00f, 659.25f, 783.99f, 587.33f, 523.25f };
+            float[] times = { 0.05f, 0.55f, 1.15f, 2.30f, 3.45f, 4.50f };
+            int frames = Mathf.CeilToInt(dur * rate);
+            var data = new float[frames * channels];
+            for (int n = 0; n < notes.Length; n++)
+            {
+                int start = Mathf.RoundToInt(times[n] * rate);
+                float pan = Mathf.Lerp(-0.22f, 0.22f, n / (float)(notes.Length - 1));
+                float gL = Mathf.Cos((pan + 1f) * Mathf.PI * 0.25f);
+                float gR = Mathf.Sin((pan + 1f) * Mathf.PI * 0.25f);
+                for (int i = start; i < frames; i++)
+                {
+                    float lt = (i - start) / (float)rate;
+                    float env = Mathf.Clamp01(lt / 0.015f) * Mathf.Exp(-lt / 1.25f) * Mathf.Clamp01((dur - i / (float)rate) / 0.5f);
+                    float s = (0.72f * Mathf.Sin(2f * Mathf.PI * notes[n] * lt) + 0.26f * Mathf.Sin(2f * Mathf.PI * notes[n] * 2f * lt)) * env;
+                    data[i * 2] += s * gL;
+                    data[i * 2 + 1] += s * gR;
+                }
+            }
+            float peak = 0f;
+            for (int i = 0; i < data.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            float norm = peak > 0f ? 0.74f / peak : 1f;
+            for (int i = 0; i < data.Length; i++) data[i] *= norm;
+            var clip = AudioClip.Create("ComicOutro_Chime", frames, channels, rate, false);
             clip.SetData(data, 0);
             return clip;
         }

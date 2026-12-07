@@ -200,11 +200,11 @@ namespace NullSpace.Audio
         ChamberDecks m_Decks;
         Func<AudioClip> m_PrimaryClip;
 
-        readonly Dictionary<PaletteId, AudioClip> m_Palettes = new Dictionary<PaletteId, AudioClip>();
+        readonly AsyncClipPool<PaletteId> m_PalettePool = new AsyncClipPool<PaletteId>();
+        readonly AsyncClipPool<int> m_AmbPool = new AsyncClipPool<int>();
         readonly Dictionary<MotifKind, AudioClip> m_SynthMotifs = new Dictionary<MotifKind, AudioClip>();
-        AudioClip m_SteamAirClip;
-        AudioClip m_SnowfallClip;
-        AudioClip m_OnsenFallbackClip;
+        const int AmbKeySteam = 1, AmbKeySnow = 2, AmbKeyOnsen = 3;
+        float m_MotifFadeLeft, m_MotifFadeFrom;
 
         AudioSource m_MotifSource;
         AudioSource m_SteamAirSource;
@@ -264,13 +264,18 @@ namespace NullSpace.Audio
         void Awake()
         {
             Active = this;
-            m_Decks = new ChamberDecks(transform, "SnowInnMusic_", 1800f);
-            m_MotifSource = ChamberEngine.CreateStereo(transform, "SnowInnMusic_Motif", false, 0f, out _);
-            m_SteamAirSource = ChamberEngine.CreateStereo(transform, "SnowInnMusic_SteamAir", true, 6500f, out _);
-            m_SnowfallSource = ChamberEngine.CreateStereo(transform, "SnowInnAmb_Snowfall", true, 1600f, out _);
-            m_OnsenSource = ChamberEngine.CreateStereo(transform, "SnowInnAmb_Onsen", true, 4200f, out _);
+            m_Decks = new ChamberDecks(transform, "SnowInnMusic_", 1800f, ChamberEngine.BedPriority);
+            m_MotifSource = ChamberEngine.CreateStereo(transform, "SnowInnMusic_Motif", false, 0f, out _, ChamberEngine.MotifPriority);
+            m_SteamAirSource = ChamberEngine.CreateStereo(transform, "SnowInnMusic_SteamAir", true, 6500f, out _, 20);
+            m_SnowfallSource = ChamberEngine.CreateStereo(transform, "SnowInnAmb_Snowfall", true, 1600f, out _, 22);
+            m_OnsenSource = ChamberEngine.CreateStereo(transform, "SnowInnAmb_Onsen", true, 4200f, out _, 24);
             m_Engine = ChamberEngine.CreateWithSources(transform, "SnowInnChamber_", VoicePoolSize, ChamberEngine.EnvelopeShape.SmoothStep);
             m_PrimaryClip = () => GetPaletteClip(m_PrimaryPalette);
+            foreach (PaletteId id in Enum.GetValues(typeof(PaletteId)))
+                m_PalettePool.Enqueue(id, $"SnowInnPalette_{id}", Channels, SampleRate, () => SynthesizePaletteData(id));
+            m_AmbPool.Enqueue(AmbKeySteam, "SnowInnSteamAir", Channels, SampleRate, SynthesizeWarmSteamAirData);
+            m_AmbPool.Enqueue(AmbKeySnow, "SnowInnSnowfall", Channels, SampleRate, SynthesizeSnowfallLoopData);
+            m_AmbPool.Enqueue(AmbKeyOnsen, "SnowInnOnsen_Synth", Channels, SampleRate, SynthesizeOnsenFallbackData);
         }
 
         void OnEnable() => HookStaticEvents(true);
@@ -279,22 +284,27 @@ namespace NullSpace.Audio
         void Start()
         {
             ResolveReferences(0f, force: true);
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset += OnPuzzleReset;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset += OnPuzzleReset;
+                m_Puzzle.ZoneReset += OnZoneReset;
+            }
         }
 
         void OnDestroy()
         {
             HookStaticEvents(false);
             UnhookInstanceEvents();
-            if (m_Puzzle != null) m_Puzzle.PuzzleReset -= OnPuzzleReset;
+            if (m_Puzzle != null)
+            {
+                m_Puzzle.PuzzleReset -= OnPuzzleReset;
+                m_Puzzle.ZoneReset -= OnZoneReset;
+            }
             if (Active == this) Active = null;
 
-            foreach (AudioClip c in m_Palettes.Values) if (c != null) Destroy(c);
+            m_PalettePool.DisposeAll();
+            m_AmbPool.DisposeAll();
             foreach (AudioClip c in m_SynthMotifs.Values) if (c != null) Destroy(c);
-            if (m_SteamAirClip != null) Destroy(m_SteamAirClip);
-            if (m_SnowfallClip != null) Destroy(m_SnowfallClip);
-            if (m_OnsenFallbackClip != null) Destroy(m_OnsenFallbackClip);
-            m_Palettes.Clear();
             m_SynthMotifs.Clear();
         }
 
@@ -350,8 +360,20 @@ namespace NullSpace.Audio
             m_ChordTimer = 0.8f;
             m_PhraseTimer = 2.2f;
             IsMirrorQuiet = false;
-            if (m_MotifSource != null) m_MotifSource.Stop();
-            m_Engine.StopAll();
+            SoftStopVoices();
+        }
+
+        void OnZoneReset(string _)
+        {
+            m_ChordTimer = 0.8f;
+            m_PhraseTimer = 2.2f;
+            SoftStopVoices();
+        }
+
+        void SoftStopVoices()
+        {
+            ChamberEngine.BeginSourceFade(m_MotifSource, ref m_MotifFadeLeft, ref m_MotifFadeFrom);
+            m_Engine.SoftStopAll(ChamberEngine.SoftStopReleaseSeconds);
         }
 
         // ------------------------------------------------------------------ event handlers
@@ -371,7 +393,7 @@ namespace NullSpace.Audio
 
             if (!switched)
             {
-                m_Engine.StopAll();
+                SoftStopVoices();
                 m_ChordTimer = 0.8f;
                 m_PhraseTimer = 2.2f;
                 return;
@@ -456,7 +478,7 @@ namespace NullSpace.Audio
 
         void Update()
         {
-            float dt = GameClock.UnscaledDeltaTime;
+            float dt = AudioClock.Delta;
             bool paused = GamePause.IsPaused || Time.timeScale <= 0f;
             if (paused != m_Paused)
             {
@@ -464,6 +486,9 @@ namespace NullSpace.Audio
                 SetPaused(paused);
             }
             if (paused) return;
+
+            if (!m_PalettePool.PumpOne()) m_AmbPool.PumpOne();
+            ChamberEngine.TickSourceFade(m_MotifSource, ref m_MotifFadeLeft, m_MotifFadeFrom, dt);
 
             ResolveReferences(dt);
             UpdateStillness(dt);
@@ -515,10 +540,10 @@ namespace NullSpace.Audio
             m_BedPresence = Mathf.MoveTowards(m_BedPresence, mirrorQuiet ? 0.04f : 1f, dt * (mirrorQuiet ? 0.65f : 0.45f));
 
             PaletteId desired = SelectPalette(act, m_DuskSlid, roomId);
-            if (desired != m_TargetPalette)
+            if (desired != m_TargetPalette && m_PalettePool.TryGetReadyOrCompleted(desired, out AudioClip paletteClip, GameClock.FixedStep))
             {
                 m_TargetPalette = desired;
-                m_Decks.Crossfade(GetPaletteClip(desired));
+                m_Decks.Crossfade(paletteClip);
                 m_PrimaryPalette = desired;
             }
 
@@ -533,7 +558,7 @@ namespace NullSpace.Audio
             float bedGain = musicBus * bedScale * m_BedPresence;
             m_Decks.Tick(dt, bedGain, cutoff, CrossfadeSeconds, m_PrimaryClip);
 
-            if (m_MotifSource != null && m_MotifSource.isPlaying)
+            if (m_MotifFadeLeft <= 0f && m_MotifSource != null && m_MotifSource.isPlaying)
                 m_MotifSource.volume = m_MotifLevel * AudioBus.Effective(AudioBusId.Music) * m_OutroDuck * m_IceDuckGain;
 
             UpdateSteamAir(dt, bedGain);
@@ -762,6 +787,7 @@ namespace NullSpace.Audio
                 return;
             }
             if (m_MotifSource == null) return;
+            m_MotifFadeLeft = 0f;
             if (!m_SynthMotifs.TryGetValue(kind, out AudioClip clip) || clip == null)
                 m_SynthMotifs[kind] = clip = SynthesizeMotif(kind);
             m_MotifLevel = 0.28f;
@@ -941,8 +967,8 @@ namespace NullSpace.Audio
             if (m_SteamAirGain > 0.0005f)
             {
                 if (m_SteamAirSource.clip == null)
-                    m_SteamAirSource.clip = m_SteamAirClip != null ? m_SteamAirClip : (m_SteamAirClip = SynthesizeWarmSteamAir());
-                if (!m_SteamAirSource.isPlaying) m_SteamAirSource.Play();
+                    m_SteamAirSource.clip = m_AmbPool.TryGetReadyOrCompleted(AmbKeySteam, out AudioClip ready) ? ready : null;
+                if (m_SteamAirSource.clip != null && !m_SteamAirSource.isPlaying) m_SteamAirSource.Play();
                 m_SteamAirSource.volume = m_SteamAirGain;
             }
             else if (m_SteamAirSource.isPlaying)
@@ -962,8 +988,8 @@ namespace NullSpace.Audio
             if (m_SnowfallGain > 0.0005f)
             {
                 if (m_SnowfallSource.clip == null)
-                    m_SnowfallSource.clip = m_SnowfallClip != null ? m_SnowfallClip : (m_SnowfallClip = SynthesizeSnowfallLoop());
-                if (!m_SnowfallSource.isPlaying) m_SnowfallSource.Play();
+                    m_SnowfallSource.clip = m_AmbPool.TryGetReadyOrCompleted(AmbKeySnow, out AudioClip ready) ? ready : null;
+                if (m_SnowfallSource.clip != null && !m_SnowfallSource.isPlaying) m_SnowfallSource.Play();
                 m_SnowfallSource.volume = m_SnowfallGain;
             }
             else if (m_SnowfallSource.isPlaying)
@@ -994,9 +1020,9 @@ namespace NullSpace.Audio
                 {
                     AudioClip bankClip = SoundBank.Pick(SoundId.OnsenWater);
                     m_OnsenSource.clip = bankClip != null ? bankClip
-                        : (m_OnsenFallbackClip != null ? m_OnsenFallbackClip : (m_OnsenFallbackClip = SynthesizeOnsenFallback()));
+                        : (m_AmbPool.TryGetReadyOrCompleted(AmbKeyOnsen, out AudioClip ready) ? ready : null);
                 }
-                if (!m_OnsenSource.isPlaying) m_OnsenSource.Play();
+                if (m_OnsenSource.clip != null && !m_OnsenSource.isPlaying) m_OnsenSource.Play();
                 m_OnsenSource.volume = m_OnsenGain;
             }
             else if (m_OnsenSource.isPlaying)
@@ -1065,14 +1091,17 @@ namespace NullSpace.Audio
 
         AudioClip GetPaletteClip(PaletteId id)
         {
-            if (!m_Palettes.TryGetValue(id, out AudioClip clip) || clip == null)
-                m_Palettes[id] = clip = SynthesizePalette(id);
-            return clip;
+            if (m_PalettePool.TryGetReadyOrCompleted(id, out AudioClip clip, GameClock.FixedStep)) return clip;
+            m_PalettePool.Enqueue(id, $"SnowInnPalette_{id}", Channels, SampleRate, () => SynthesizePaletteData(id));
+            return m_PalettePool.TryGetReadyOrCompleted(id, out AudioClip done, GameClock.FixedStep) ? done : null;
         }
 
-        static AudioClip SynthesizePalette(PaletteId id)
+        static AudioClip SynthesizePalette(PaletteId id) =>
+            AsyncClipPool<PaletteId>.BuildClip($"SnowInnPalette_{id}", Channels, SampleRate, SynthesizePaletteData(id));
+
+        static float[] SynthesizePaletteData(PaletteId id)
         {
-            int frames = Mathf.CeilToInt(BedLoopSeconds * SampleRate) + CrossfadeFrames;
+            int frames = (int)Math.Ceiling(BedLoopSeconds * SampleRate) + CrossfadeFrames;
             var raw = new float[frames * Channels];
             float f1, f2, f3, f4, air;
             switch (id)
@@ -1090,16 +1119,16 @@ namespace NullSpace.Audio
             }
             var rng = new System.Random(6060 + (int)id * 41);
             float brownL = 0f, brownR = 0f, airL = 0f, airR = 0f;
-            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 280f / SampleRate);
+            float alpha = 1f - MathF.Exp(-2f * MathF.PI * 280f / SampleRate);
             float detune = 1f / BedLoopSeconds; // exact 1 cycle / 16 s for zero-seam loop
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
                 // Staggered whole-cycle breathing LFOs over 16 s.
-                float b1 = 0.72f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.0625f * t)
-                         + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.1875f * t + 0.7f);
-                float b2 = 0.66f + 0.22f * Mathf.Sin(2f * Mathf.PI * 0.125f * t + 1.2f)
-                         + 0.12f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 2.1f);
+                float b1 = 0.72f + 0.18f * MathF.Sin(2f * MathF.PI * 0.0625f * t)
+                         + 0.10f * MathF.Sin(2f * MathF.PI * 0.1875f * t + 0.7f);
+                float b2 = 0.66f + 0.22f * MathF.Sin(2f * MathF.PI * 0.125f * t + 1.2f)
+                         + 0.12f * MathF.Sin(2f * MathF.PI * 0.25f * t + 2.1f);
 
                 float l = 0.42f * PadVoice(f1, detune, t, 0.0f)
                         + 0.28f * b1 * PadVoice(f2, detune, t, 0.4f)
@@ -1119,31 +1148,32 @@ namespace NullSpace.Audio
                 raw[i * 2 + 1] = r + air * airR * 4f;
             }
             float[] trimmed = SynthLoop.Trim(raw, CrossfadeFrames * Channels);
-            NormalizePeak(trimmed, 0.74f);
-            var clip = AudioClip.Create($"SnowInnPalette_{id}", trimmed.Length / Channels, Channels, SampleRate, false);
-            clip.SetData(trimmed, 0);
-            return clip;
+            AsyncClipPool<PaletteId>.NormalizePeak(trimmed, 0.74f);
+            return trimmed;
         }
 
         static float PadVoice(float f, float detune, float t, float phase) =>
-            0.56f * Mathf.Sin(2f * Mathf.PI * f * t + phase)
-            + 0.20f * Mathf.Sin(2f * Mathf.PI * (f - detune) * t + phase + 0.6f)
-            + 0.20f * Mathf.Sin(2f * Mathf.PI * (f + detune) * t + phase + 1.3f)
-            + 0.07f * Mathf.Sin(2f * Mathf.PI * (2f * f) * t + phase + 0.2f);
+            0.56f * MathF.Sin(2f * MathF.PI * f * t + phase)
+            + 0.20f * MathF.Sin(2f * MathF.PI * (f - detune) * t + phase + 0.6f)
+            + 0.20f * MathF.Sin(2f * MathF.PI * (f + detune) * t + phase + 1.3f)
+            + 0.07f * MathF.Sin(2f * MathF.PI * (2f * f) * t + phase + 0.2f);
 
-        static AudioClip SynthesizeWarmSteamAir()
+        static AudioClip SynthesizeWarmSteamAir() =>
+            AsyncClipPool<int>.BuildClip("SnowInnSteamAir", Channels, SampleRate, SynthesizeWarmSteamAirData());
+
+        static float[] SynthesizeWarmSteamAirData()
         {
-            int frames = Mathf.CeilToInt(AmbLoopSeconds * SampleRate) + AmbCrossfadeFrames;
+            int frames = (int)Math.Ceiling(AmbLoopSeconds * SampleRate) + AmbCrossfadeFrames;
             var raw = new float[frames * Channels];
             var rng = new System.Random(6101);
             float lpL = 0f, hpL = 0f, lpR = 0f, hpR = 0f;
-            float lpA = 1f - Mathf.Exp(-2f * Mathf.PI * 5200f / SampleRate);
-            float hpA = 1f - Mathf.Exp(-2f * Mathf.PI * 2000f / SampleRate);
+            float lpA = 1f - MathF.Exp(-2f * MathF.PI * 5200f / SampleRate);
+            float hpA = 1f - MathF.Exp(-2f * MathF.PI * 2000f / SampleRate);
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
-                float breath = 0.74f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.125f * t)
-                             + 0.08f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.9f);
+                float breath = 0.74f + 0.18f * MathF.Sin(2f * MathF.PI * 0.125f * t)
+                             + 0.08f * MathF.Sin(2f * MathF.PI * 0.25f * t + 0.9f);
                 float nL = (float)(rng.NextDouble() * 2.0 - 1.0);
                 float nR = (float)(rng.NextDouble() * 2.0 - 1.0);
                 lpL += lpA * (nL - lpL); hpL += hpA * (lpL - hpL);
@@ -1152,26 +1182,27 @@ namespace NullSpace.Audio
                 raw[i * 2 + 1] = (lpR - hpR) * breath;
             }
             float[] trimmed = SynthLoop.Trim(raw, AmbCrossfadeFrames * Channels);
-            NormalizePeak(trimmed, 0.72f);
-            var clip = AudioClip.Create("SnowInnSteamAir", trimmed.Length / Channels, Channels, SampleRate, false);
-            clip.SetData(trimmed, 0);
-            return clip;
+            AsyncClipPool<int>.NormalizePeak(trimmed, 0.72f);
+            return trimmed;
         }
 
-        static AudioClip SynthesizeSnowfallLoop()
+        static AudioClip SynthesizeSnowfallLoop() =>
+            AsyncClipPool<int>.BuildClip("SnowInnSnowfall", Channels, SampleRate, SynthesizeSnowfallLoopData());
+
+        static float[] SynthesizeSnowfallLoopData()
         {
-            int frames = Mathf.CeilToInt(AmbLoopSeconds * SampleRate) + AmbCrossfadeFrames;
+            int frames = (int)Math.Ceiling(AmbLoopSeconds * SampleRate) + AmbCrossfadeFrames;
             var raw = new float[frames * Channels];
             var rng = new System.Random(6202);
             float b0L = 0f, b1L = 0f, b2L = 0f;
             float b0R = 0f, b1R = 0f, b2R = 0f;
             float lpL = 0f, lpR = 0f;
-            float lpA = 1f - Mathf.Exp(-2f * Mathf.PI * 1400f / SampleRate);
+            float lpA = 1f - MathF.Exp(-2f * MathF.PI * 1400f / SampleRate);
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
-                float swell = 0.68f + 0.22f * Mathf.Sin(2f * Mathf.PI * 0.125f * t)
-                            + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 1.4f);
+                float swell = 0.68f + 0.22f * MathF.Sin(2f * MathF.PI * 0.125f * t)
+                            + 0.10f * MathF.Sin(2f * MathF.PI * 0.25f * t + 1.4f);
                 float wL = (float)(rng.NextDouble() * 2.0 - 1.0);
                 float wR = (float)(rng.NextDouble() * 2.0 - 1.0);
                 b0L = 0.997f * b0L + wL * 0.029f; b1L = 0.985f * b1L + wL * 0.032f; b2L = 0.950f * b2L + wL * 0.048f;
@@ -1182,25 +1213,26 @@ namespace NullSpace.Audio
                 raw[i * 2 + 1] = lpR * swell;
             }
             float[] trimmed = SynthLoop.Trim(raw, AmbCrossfadeFrames * Channels);
-            NormalizePeak(trimmed, 0.72f);
-            var clip = AudioClip.Create("SnowInnSnowfall", trimmed.Length / Channels, Channels, SampleRate, false);
-            clip.SetData(trimmed, 0);
-            return clip;
+            AsyncClipPool<int>.NormalizePeak(trimmed, 0.72f);
+            return trimmed;
         }
 
-        static AudioClip SynthesizeOnsenFallback()
+        static AudioClip SynthesizeOnsenFallback() =>
+            AsyncClipPool<int>.BuildClip("SnowInnOnsen_Synth", Channels, SampleRate, SynthesizeOnsenFallbackData());
+
+        static float[] SynthesizeOnsenFallbackData()
         {
-            int frames = Mathf.CeilToInt(AmbLoopSeconds * SampleRate) + AmbCrossfadeFrames;
+            int frames = (int)Math.Ceiling(AmbLoopSeconds * SampleRate) + AmbCrossfadeFrames;
             var raw = new float[frames * Channels];
             var rng = new System.Random(6303);
             float lpL = 0f, lpR = 0f, subL = 0f, subR = 0f;
-            float lpA = 1f - Mathf.Exp(-2f * Mathf.PI * 1900f / SampleRate);
-            float subA = 1f - Mathf.Exp(-2f * Mathf.PI * 220f / SampleRate);
+            float lpA = 1f - MathF.Exp(-2f * MathF.PI * 1900f / SampleRate);
+            float subA = 1f - MathF.Exp(-2f * MathF.PI * 220f / SampleRate);
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
-                float ripple = 0.72f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.25f * t)
-                             + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.5f * t + 0.7f);
+                float ripple = 0.72f + 0.18f * MathF.Sin(2f * MathF.PI * 0.25f * t)
+                             + 0.10f * MathF.Sin(2f * MathF.PI * 0.5f * t + 0.7f);
                 float wL = (float)(rng.NextDouble() * 2.0 - 1.0);
                 float wR = (float)(rng.NextDouble() * 2.0 - 1.0);
                 lpL += lpA * (wL - lpL); subL += subA * (lpL - subL);
@@ -1209,10 +1241,8 @@ namespace NullSpace.Audio
                 raw[i * 2 + 1] = (lpR - subR * 0.7f) * ripple;
             }
             float[] trimmed = SynthLoop.Trim(raw, AmbCrossfadeFrames * Channels);
-            NormalizePeak(trimmed, 0.65f);
-            var clip = AudioClip.Create("SnowInnOnsen_Synth", trimmed.Length / Channels, Channels, SampleRate, false);
-            clip.SetData(trimmed, 0);
-            return clip;
+            AsyncClipPool<int>.NormalizePeak(trimmed, 0.65f);
+            return trimmed;
         }
 
         static AudioClip SynthesizeMotif(MotifKind kind)

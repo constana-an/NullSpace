@@ -108,8 +108,8 @@ namespace NullSpace.Audio
 
         void Awake()
         {
-            m_Music = MakeSource("Drone");
-            m_Wind = MakeSource("WindBed");
+            m_Music = MakeSource("Drone", 8);
+            m_Wind = MakeSource("WindBed", 10);
             m_WindFilter = m_Wind.gameObject.AddComponent<AudioLowPassFilter>();
             m_WindFilter.cutoffFrequency = 22000f;
             LevelTime.LevelChanged += OnTimeChanged;
@@ -118,7 +118,7 @@ namespace NullSpace.Audio
             PlayLayers();
         }
 
-        AudioSource MakeSource(string name)
+        AudioSource MakeSource(string name, int priority)
         {
             var go = new GameObject(name);
             // Awake runs during AddComponent, before s_Instance is assigned — use this instance, never the
@@ -128,6 +128,7 @@ namespace NullSpace.Audio
             source.loop = true;
             source.spatialBlend = 0f;
             source.playOnAwake = false;
+            source.priority = priority;
             return source;
         }
 
@@ -291,7 +292,7 @@ namespace NullSpace.Audio
             float t = 0f;
             while (t < seconds && m_Music != null)
             {
-                t += NullSpace.Core.GameClock.UnscaledDeltaTime;
+                t += AudioClock.Delta;
                 float k = 1f - Mathf.Clamp01(t / seconds);
                 // Keep the bus math consistent: write through the same formula as Update, with the fade factor.
                 m_MusicFade = k;
@@ -305,12 +306,17 @@ namespace NullSpace.Audio
 
         float m_MusicFade = 1f;
 
+        /// <summary>Advance layer fade-in by <paramref name="rawDt"/>, capped by <see cref="AudioClock.MaxDeltaSeconds"/>.</summary>
+        public static float AdvanceFade(float currentGain, float rawDt, float fadeInSeconds) =>
+            Mathf.MoveTowards(currentGain, 1f, AudioClock.Clamp(rawDt) / Mathf.Max(0.01f, fadeInSeconds));
+
         void Update()
         {
+            float dt = AudioClock.Delta;
             // --- ending duck (contract: Music / Ambient buses to 0 within 2 s of Detaching) ----------------------
             if (m_Ending == null)
             {
-                m_FindCooldown -= NullSpace.Core.GameClock.UnscaledDeltaTime;
+                m_FindCooldown -= dt;
                 if (m_FindCooldown <= 0f)
                 {
                     m_FindCooldown = 0.5f;
@@ -324,19 +330,18 @@ namespace NullSpace.Audio
                     m_EndingDuckT = 0f;
                     StopMusicLayer(EndingDuckSeconds); // reduced-motion / fade-out branches stop the layer too
                 }
-                m_EndingDuckT += NullSpace.Core.GameClock.UnscaledDeltaTime;
+                m_EndingDuckT += dt;
                 float duck = 1f - Mathf.Clamp01(m_EndingDuckT / EndingDuckSeconds);
                 AudioBus.SetDuck(AudioBusId.Music, duck);
                 AudioBus.SetDuck(AudioBusId.Ambient, duck);
             }
 
             // --- per-frame levels ---------------------------------------------------------------------------------
-            m_Gain = Mathf.MoveTowards(m_Gain, 1f, NullSpace.Core.GameClock.UnscaledDeltaTime / m_Mood.FadeInSeconds);
+            m_Gain = AdvanceFade(m_Gain, dt, m_Mood.FadeInSeconds);
             float sceneScale = SceneManager.GetActiveScene().name == LevelSequence.MainMenuScene
                 ? MenuSceneGainScale
                 : 1f;
             float level = m_Gain * sceneScale;
-            float dt = NullSpace.Core.GameClock.UnscaledDeltaTime;
             UpdateMonumentSoundscape(dt);
             UpdateSchoolSoundscape(dt);
             UpdateSnowInnSoundscape(dt);

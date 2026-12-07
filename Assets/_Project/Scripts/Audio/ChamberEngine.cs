@@ -55,6 +55,15 @@ namespace NullSpace.Audio
 
         public const float MinPitch = 0.55f, MaxPitch = 1.85f, MaxPan = 0.7f;
         public const float DefaultStealReleaseSeconds = 0.06f;
+        public const float SoftStopReleaseSeconds = 0.15f;
+
+        // Voice priority tiers (0 = highest, 256 = lowest, 128 = Unity default) so beds & melodies are never starved
+        // by distant environmental loops when peak polyphony climbs.
+        public const int BedPriority = 12;
+        public const int MotifPriority = 64;
+        public const int VoicePriority = 72;
+        public const int SfxPriority = 128;
+        public const int DecorLoopPriority = 168;
 
         struct ScheduledNote
         {
@@ -69,7 +78,7 @@ namespace NullSpace.Audio
             public IChamberVoiceOutput Output;
             public float Age, Attack, Hold, Release, PeakGain;
             public bool Active;
-            public float StealLeft, StealFrom;
+            public float StealLeft, StealFrom, StealDuration;
             public float TotalDuration => Attack + Hold + Release;
         }
 
@@ -114,12 +123,12 @@ namespace NullSpace.Audio
         {
             var outputs = new List<IChamberVoiceOutput>(count);
             for (int i = 0; i < count; i++)
-                outputs.Add(new SourceOutput(CreateStereo(parent, $"{prefix}{i:D2}", false, 0f, out _)));
+                outputs.Add(new SourceOutput(CreateStereo(parent, $"{prefix}{i:D2}", false, 0f, out _, VoicePriority)));
             return new ChamberEngine(outputs, shape);
         }
 
         /// <summary>A silent, non-spatial stereo source on its own child; loops get a low-pass filter at <paramref name="cutoff"/>.</summary>
-        public static AudioSource CreateStereo(Transform parent, string name, bool loop, float cutoff, out AudioLowPassFilter filter)
+        public static AudioSource CreateStereo(Transform parent, string name, bool loop, float cutoff, out AudioLowPassFilter filter, int priority = -1)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -128,6 +137,7 @@ namespace NullSpace.Audio
             src.loop = loop;
             src.spatialBlend = 0f;
             src.volume = 0f;
+            src.priority = priority >= 0 ? priority : (loop ? BedPriority : MotifPriority);
             filter = loop ? go.AddComponent<AudioLowPassFilter>() : null;
             if (filter != null) filter.cutoffFrequency = cutoff;
             return src;
@@ -164,6 +174,7 @@ namespace NullSpace.Audio
         /// <summary>Counts queued delays down and starts the due notes (a note waiting for a stolen voice retries).</summary>
         public void TickQueue(float dt)
         {
+            dt = AudioClock.Clamp(dt);
             for (int i = m_Queue.Count - 1; i >= 0; i--)
             {
                 ScheduledNote n = m_Queue[i];
@@ -185,6 +196,7 @@ namespace NullSpace.Audio
         /// <summary>Ages the voices and sets their volumes (envelope × peak × <paramref name="bus"/>); ends finished ones.</summary>
         public void TickVoices(float dt, float bus)
         {
+            dt = AudioClock.Clamp(dt);
             foreach (Voice v in m_Voices)
             {
                 if (!v.Active || v.Output == null) continue;
@@ -193,7 +205,7 @@ namespace NullSpace.Audio
                 {
                     v.StealLeft -= dt;
                     if (v.StealLeft <= 0f) { v.StealLeft = 0f; Finish(v); }
-                    else v.Output.Volume = v.StealFrom * (v.StealLeft / StealReleaseSeconds);
+                    else v.Output.Volume = v.StealFrom * (v.StealLeft / Mathf.Max(0.001f, v.StealDuration));
                     continue;
                 }
                 if (v.Age >= v.TotalDuration || !v.Output.IsPlaying) { Finish(v); continue; }
@@ -235,7 +247,31 @@ namespace NullSpace.Audio
             {
                 v.Active = false;
                 v.StealLeft = 0f;
+                v.StealDuration = 0f;
                 if (v.Output != null && v.Output.IsPlaying) v.Output.Stop();
+            }
+        }
+
+        /// <summary>
+        /// Clears any pending queued notes and fades every currently sounding voice linearly to silence over
+        /// <paramref name="releaseSeconds"/> (0.15 s on puzzle reset / load, aligned with PuzzleDirector's fade-out).
+        /// </summary>
+        public void SoftStopAll(float releaseSeconds = SoftStopReleaseSeconds)
+        {
+            m_Queue.Clear();
+            float dur = Mathf.Max(0.001f, releaseSeconds);
+            foreach (Voice v in m_Voices)
+            {
+                if (!v.Active || v.Output == null || !v.Output.IsPlaying)
+                {
+                    v.Active = false;
+                    v.StealLeft = 0f;
+                    v.StealDuration = 0f;
+                    continue;
+                }
+                v.StealFrom = v.Output.Volume;
+                v.StealDuration = dur;
+                v.StealLeft = dur;
             }
         }
 
@@ -255,6 +291,23 @@ namespace NullSpace.Audio
             if (src == null) return;
             if (paused && src.isPlaying) src.Pause();
             else if (!paused) src.UnPause();
+        }
+
+        public static void BeginSourceFade(AudioSource src, ref float fadeLeft, ref float fadeFrom, float releaseSeconds = SoftStopReleaseSeconds)
+        {
+            if (src == null || !src.isPlaying) { fadeLeft = 0f; fadeFrom = 0f; return; }
+            AudioBus.Unregister(src);
+            fadeFrom = src.volume;
+            fadeLeft = Mathf.Max(0.001f, releaseSeconds);
+        }
+
+        public static void TickSourceFade(AudioSource src, ref float fadeLeft, float fadeFrom, float dt, float releaseSeconds = SoftStopReleaseSeconds)
+        {
+            if (fadeLeft <= 0f) return;
+            fadeLeft -= AudioClock.Clamp(dt);
+            if (src == null) { fadeLeft = 0f; return; }
+            if (fadeLeft <= 0f) { fadeLeft = 0f; src.volume = 0f; src.Stop(); }
+            else src.volume = fadeFrom * (fadeLeft / Mathf.Max(0.001f, releaseSeconds));
         }
 
         /// <summary>
@@ -302,6 +355,7 @@ namespace NullSpace.Audio
             Voice slot = m_Voices[pick];
             if (!steal) { slot.StealLeft = 0f; return slot; }
             slot.StealFrom = slot.Output != null ? slot.Output.Volume : 0f;
+            slot.StealDuration = StealReleaseSeconds;
             slot.StealLeft = StealReleaseSeconds;
             return null;
         }
@@ -357,40 +411,129 @@ namespace NullSpace.Audio
         readonly AudioLowPassFilter m_FilterA, m_FilterB;
         bool m_AIsPrimary = true;
         float m_Blend = 1f;
+        AudioClip m_PendingClip;
 
-        public ChamberDecks(Transform parent, string prefix, float cutoff)
+        public ChamberDecks(Transform parent, string prefix, float cutoff, int priority = ChamberEngine.BedPriority)
         {
-            m_A = ChamberEngine.CreateStereo(parent, prefix + "A", true, cutoff, out m_FilterA);
-            m_B = ChamberEngine.CreateStereo(parent, prefix + "B", true, cutoff, out m_FilterB);
+            m_A = ChamberEngine.CreateStereo(parent, prefix + "A", true, cutoff, out m_FilterA, priority);
+            m_B = ChamberEngine.CreateStereo(parent, prefix + "B", true, cutoff, out m_FilterB, priority);
         }
 
         public AudioSource A => m_A;
         public AudioSource B => m_B;
         public float Blend => m_Blend;
         public AudioSource Primary => m_AIsPrimary ? m_A : m_B;
+        public AudioSource Secondary => m_AIsPrimary ? m_B : m_A;
+        public bool HasPendingCrossfade => m_PendingClip != null;
 
-        /// <summary>Start <paramref name="clip"/> on the idle deck and fade over to it.</summary>
+        /// <summary>
+        /// Crossfade cleanly to <paramref name="clip"/> without jumping either deck's volume:
+        /// returning to the deck still fading out continues from <c>1 - m_Blend</c>; switching to a third
+        /// clip while both decks are audible lets the quieter deck finish fading to 0 first before swapping.
+        /// </summary>
         public void Crossfade(AudioClip clip)
         {
-            AudioSource incoming = m_AIsPrimary ? m_B : m_A;
-            if (incoming.clip != clip) incoming.clip = clip;
-            if (!incoming.isPlaying) incoming.Play();
-            m_AIsPrimary = !m_AIsPrimary;
-            m_Blend = 0f;
+            if (clip == null) return;
+            AudioSource primary = Primary;
+            AudioSource idle = Secondary;
+
+            if (primary.clip == null)
+            {
+                primary.clip = clip;
+                primary.time = 0f;
+                primary.Play();
+                m_Blend = 1f;
+                m_PendingClip = null;
+                return;
+            }
+            if (primary.clip == clip)
+            {
+                m_PendingClip = null;
+                if (!primary.isPlaying) primary.Play();
+                return;
+            }
+            if (idle.clip == clip)
+            {
+                m_PendingClip = null;
+                if (m_Blend >= 0.999f)
+                {
+                    idle.time = 0f;
+                    if (!idle.isPlaying) idle.Play();
+                    m_AIsPrimary = !m_AIsPrimary;
+                    m_Blend = 0f;
+                }
+                else
+                {
+                    if (!idle.isPlaying) idle.Play();
+                    m_AIsPrimary = !m_AIsPrimary;
+                    m_Blend = 1f - m_Blend;
+                }
+                return;
+            }
+
+            // Switching to a third clip: if the idle deck is silent we can swap right away; otherwise fade the
+            // quieter of the two decks smoothly down to 0 first so neither clip ever cuts or jumps in mid-air.
+            if (m_Blend >= 0.999f)
+            {
+                m_PendingClip = null;
+                idle.Stop();
+                idle.clip = clip;
+                idle.time = 0f;
+                idle.Play();
+                m_AIsPrimary = !m_AIsPrimary;
+                m_Blend = 0f;
+                return;
+            }
+            if (m_Blend < 0.5f)
+            {
+                m_AIsPrimary = !m_AIsPrimary;
+                m_Blend = 1f - m_Blend;
+            }
+            m_PendingClip = clip;
         }
 
-        public void Tick(float dt, float gain, float cutoff, float crossfadeSeconds, Func<AudioClip> initial, float cutoffSlew = 800f)
+        public void Tick(float dt, float gain, float cutoff, float crossfadeSeconds, Func<AudioClip> initial,
+            float cutoffSlew = 800f, float pitch = 1f)
         {
-            if (m_A.clip == null)
+            dt = AudioClock.Clamp(dt);
+            if (m_A.clip == null && initial != null)
             {
-                m_A.clip = initial();
-                m_A.Play();
+                AudioClip init = initial();
+                if (init != null)
+                {
+                    m_A.clip = init;
+                    m_A.Play();
+                }
             }
-            m_Blend = Mathf.MoveTowards(m_Blend, 1f, dt / crossfadeSeconds);
+            if (m_A.clip == null) return;
+
+            m_Blend = Mathf.MoveTowards(m_Blend, 1f, dt / Mathf.Max(0.01f, crossfadeSeconds));
+            if (m_Blend >= 0.999f)
+            {
+                AudioSource idle = Secondary;
+                if (m_PendingClip != null)
+                {
+                    AudioClip next = m_PendingClip;
+                    m_PendingClip = null;
+                    idle.Stop();
+                    idle.clip = next;
+                    idle.time = 0f;
+                    idle.Play();
+                    m_AIsPrimary = !m_AIsPrimary;
+                    m_Blend = 0f;
+                }
+                else if (idle.isPlaying)
+                {
+                    idle.Stop();
+                }
+            }
+
             float primaryW = Mathf.Sin(m_Blend * Mathf.PI * 0.5f);
             float secondaryW = Mathf.Cos(m_Blend * Mathf.PI * 0.5f);
             m_A.volume = (m_AIsPrimary ? primaryW : secondaryW) * gain;
             m_B.volume = (m_AIsPrimary ? secondaryW : primaryW) * gain;
+            m_A.pitch = pitch;
+            m_B.pitch = pitch;
             if (m_FilterA != null) m_FilterA.cutoffFrequency = Mathf.MoveTowards(m_FilterA.cutoffFrequency, cutoff, dt * cutoffSlew);
             if (m_FilterB != null) m_FilterB.cutoffFrequency = Mathf.MoveTowards(m_FilterB.cutoffFrequency, cutoff, dt * cutoffSlew);
         }
