@@ -101,41 +101,89 @@ namespace NullSpace.Puzzles
         }
     }
 
-    /// <summary>Wing A2 BOX ONLY = 2-A1 + maintenance room M behind a PLAYER ONLY door: D1_r is only visible from M.</summary>
+    /// <summary>
+    /// Wing A2 BOX ONLY (Ch1_Wing_Impossible_Beats_v0.1 §1, #2 box version): a 1-09 stairwell whose BOX ONLY door at the
+    /// bottom opens back in at the top: a lift for the box alone. The player reaches the top by the PLAYER ONLY way through
+    /// maintenance room M, then takes the box out of the top door to the plate room P, which powers the exit to X.
+    /// </summary>
     public class LevelC1MA2Autoplay : C2AAutoplay
     {
         public const string Id = "Level_C1M_A2_BoxOnly";
         public override string LevelId => Id;
+        /// <summary>Top of the stairwell (4F ledge) and the plate (P's tray centre), world.</summary>
+        public const float TopY = 4.5f;
+        public static readonly Vector3 PlateCenter = new Vector3(-16.5f, 0f, 2f);
+
+        IEnumerator SendThrough(MovableBody box, string socket, string room)
+        {
+            int before = box.Traversal.TraversalCount;
+            yield return ApproachBox(m_Motor, m_Camera, box, m_Graph.FrameOf(socket).Normal, (ok, why) => Check(ok, why));
+            if (Passed == false) yield break;
+            ObjectPushRobot.Outcome outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return ObjectPushRobot.PushThrough(m_Motor, m_Camera, m_Graph, box, socket, 15f, o => outcome = o);
+            if (!Check(outcome == ObjectPushRobot.Outcome.Traversed && box.Room.RoomId == room && box.Traversal.TraversalCount == before + 1,
+                    $"{box.Id} through {socket} into {room} ({outcome}, {box.Traversal.LastRejection})")) yield break;
+            yield return Until(() => box.IsGrounded && !box.IsBeingPushed, 5f);
+            yield return Wait(0.3f);
+        }
+
+        /// <summary>Like <see cref="C2AAutoplay.Cross"/>, for M_up: it arrives on the 4F ledge, not on the room's floor.</summary>
+        IEnumerator CrossToTheTop()
+        {
+            var frame = m_Graph.FrameOf("Socket_M_up");
+            yield return Move(frame.Center - frame.Normal * 1.8f);
+            if (Passed == false) yield break;
+            int before = m_Traversal.TraversalCount;
+            float end = Time.time + 10f;
+            try
+            {
+                while (m_Traversal.TraversalCount == before && Time.time < end)
+                {
+                    float angle = TurnToward(frame.Normal);
+                    m_Motor.MoveInput = !m_Traversal.IsTransitioning && Mathf.Abs(angle) < 5f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
+                float more = Time.time + 0.5f;
+                while (Time.time < more) { m_Motor.MoveInput = Vector2.up; yield return null; }
+            }
+            finally { m_Motor.ClearInput(); }
+            yield return Until(() => !m_Traversal.IsTransitioning && InRoom("Room_S") && m_Motor.IsGrounded, 4f);
+            Check(m_Traversal.TraversalCount == before + 1 && InRoom("Room_S") && m_Motor.FeetPosition.y > TopY - 0.2f,
+                $"M_up opens on the 4F ledge; feet={m_Motor.FeetPosition}");
+        }
 
         protected override IEnumerator Run()
         {
             yield return Wait(0.5f);
-            Step("1. From H, see D2 (plate in the middle, door far); walk PLAYER ONLY into M and see D1 (plate under its door)");
-            yield return See(new Vector3(-4.64f, 0f, -4.64f), "Socket_D2_r");
-            if (Passed == false) yield break;
-            if (!Check(!m_Graph.Graph.Socket("Socket_D1_r").IsDiscovered, "D1_r is hidden from H (no west window)")) yield break;
-            yield return Cross("Socket_H_walk", "Room_M");
-            if (Passed == false) yield break;
-            yield return See(new Vector3(-10.64f, 0f, 6.64f), "Socket_D1_r");
-            if (Passed == false) yield break;
-            yield return Cross("Socket_M_walk", "Room_H");
-            if (Passed == false) yield break;
-            yield return Move(new Vector3(0f, 0f, -3.5f));
-            if (Passed == false) yield break;
-            yield return ConnectFromAim("Socket_H_r", "Socket_D1_r");
-            if (Passed == false) yield break;
             MovableBody box = Box("Box_A");
-            Step("2. store -> turn -> launch; push through the ObjectOnly source into D1");
-            yield return Push(box, Vector3.right, new Vector3(0f, 0.5f, 0f));
+            Step("1. 1F: push Box_A east into BOX ONLY; it comes back in at the top (4F), out of reach");
+            yield return SendThrough(box, "Socket_S_box", "Room_S");
             if (Passed == false) yield break;
-            yield return Push(box, Vector3.forward, new Vector3(0f, 0.5f, 2f));
+            if (!Check(box.transform.position.y > TopY + 0.4f && box.transform.position.x < -9f && m_Motor.FeetPosition.y < 0.3f,
+                    $"the box rode the loop to the top, the player stayed on 1F; box={box.transform.position}")) yield break;
+            Step("2. PLAYER ONLY: through maintenance room M, whose far door also opens at the top");
+            yield return Cross("Socket_S_walk", "Room_M");
             if (Passed == false) yield break;
-            yield return Send(box, "Socket_H_r", "Room_D1", new Vector3(-3.49f, 0.52f, 0f));
+            yield return CrossToTheTop();
             if (Passed == false) yield break;
-            yield return Power("Plate_D1", "Socket_H_exit", "Socket_X_entry");
+            Step("3. 4F: box north, then west through the top door into P, onto the plate; P_exit powers");
+            Vector3 b = box.transform.position;
+            yield return Push(box, Vector3.forward, new Vector3(b.x, b.y, 2f));
             if (Passed == false) yield break;
-            Step("3. Take the powered Fixed exit and walk onto EXIT");
-            yield return Cross("Socket_H_exit", "Room_X");
+            yield return SendThrough(box, "Socket_S_p", "Room_P");
+            if (Passed == false) yield break;
+            yield return Cross("Socket_S_p", "Room_P");
+            if (Passed == false) yield break;
+            b = box.transform.position;
+            if (b.x > PlateCenter.x + 0.3f) // following it through the door may already have pushed it onto the plate
+                yield return Push(box, Vector3.left, new Vector3(PlateCenter.x, b.y, b.z));
+            if (Passed == false) yield break;
+            yield return Power("Plate_P", "Socket_P_exit", "Socket_X_entry");
+            if (Passed == false) yield break;
+            Step("4. Round the box to the powered exit and onto EXIT");
+            yield return Move(new Vector3(m_Motor.FeetPosition.x, 0f, 0.2f));
+            if (Passed == false) yield break;
+            yield return Cross("Socket_P_exit", "Room_X");
             if (Passed == false) yield break;
             yield return CompleteOnGoal();
             if (Passed != false) Pass();

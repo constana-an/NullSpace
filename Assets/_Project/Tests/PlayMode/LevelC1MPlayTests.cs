@@ -165,33 +165,24 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => LevelC1MA2Autoplay.Id;
 
         [UnityTest, Timeout(900000)]
-        public IEnumerator Main_MaintenanceRoomShowsD1_BoxOnlySend_GoalCompletes() { yield return MainRun(); }
+        public IEnumerator Main_BoxRidesTheStairLoop_PlayerGoesRoundByM_GoalCompletes() { yield return MainRun(); }
 
-        [UnityTest, Timeout(900000)]
-        public IEnumerator D1IsOnlyOfferedAfterVisitingMaintenance_PlayerOnlyDoorCarriesThePlayer()
+        [UnityTest]
+        public IEnumerator BoxOnlyKeepsThePlayerOut_StepsTooHigh_TheTopIsReachedOnlyThroughM()
         {
             yield return LoadAndSettle();
-            Assert.IsFalse(G.Socket("Socket_D1_r").IsDiscovered);
-            yield return See(new Vector3(-4.64f, 0f, -4.64f), "Socket_D2_r");
-            yield return WalkTo(new Vector3(-4.64f, 0f, -2.64f), 0.1f);
-            yield return AimAt(Graph.FrameOf("Socket_D1_r").Center);
-            yield return WaitSeconds(1f);
-            Assert.IsFalse(G.Socket("Socket_D1_r").IsDiscovered, "H has no west window: D1_r cannot be seen from H");
-            yield return WalkTo(new Vector3(0f, 0f, -3.5f), 0.15f);
-            yield return AimAt(Graph.FrameOf("Socket_H_r").Center);
-            Assert.IsTrue(Connect.Enter());
-            yield return null;
-            Connect.Confirm();
-            CollectionAssert.DoesNotContain(Connect.Targets.ToList(), "Socket_D1_r");
-            Assert.IsFalse(Connect.SelectTarget("Socket_D1_r"));
-            Connect.Exit();
-            yield return null;
-            Assert.AreEqual(ConnectMode.Idle, Connect.Mode);
-            Camera.SetPitch(0f);
-            yield return Cross("Socket_H_walk", "Room_M");
-            yield return See(new Vector3(-10.64f, 0f, 6.64f), "Socket_D1_r");
-            yield return Cross("Socket_M_walk", "Room_H");
-            Assert.AreEqual("Room_H", Body("Box_A").Room.RoomId, "the box never left H");
+            int n = Traversal.TraversalCount;
+            yield return WalkTo(new Vector3(10.5f, 0f, -2f), 0.15f);
+            yield return PushAgainst(new Vector3(14f, 0f, -2f), 1.5f, jump: false);
+            Assert.Less(Motor.FeetPosition.x, 11.9f, "BOX ONLY: the player cannot take the loop");
+            yield return PushAgainst(new Vector3(-10f, 0f, 0f), 2.5f, jump: true);
+            Assert.Less(Motor.FeetPosition.y, 0.3f, "1.5 m steps cannot be climbed");
+            Assert.AreEqual(n, Traversal.TraversalCount);
+            yield return Cross("Socket_S_walk", "Room_M");
+            yield return Cross("Socket_M_up", "Room_S");
+            Assert.Greater(Motor.FeetPosition.y, LevelC1MA2Autoplay.TopY - 0.2f, "M's far door opens at the top of the stairs");
+            Assert.AreEqual("Room_S", Body("Box_A").Room.RoomId);
+            Assert.Less(Body("Box_A").transform.position.y, 1f, "the box is still on 1F: it needs its own way up");
         }
     }
 
