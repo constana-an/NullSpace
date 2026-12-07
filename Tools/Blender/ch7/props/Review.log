@@ -1,0 +1,75 @@
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('M_C7Puzzle_'+n); m.use_nodes=True; m.diffuse_color=rgb(h)
+Info: No new files have been packed
+Info: Saved as "C7_Props.blend"
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Tag.fbx'
+export finished in 0.0078 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Programme.fbx'
+export finished in 0.0105 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Score.fbx'
+export finished in 0.0036 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Mask.fbx'
+export finished in 0.0105 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Sword.fbx'
+export finished in 0.0112 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Ticket.fbx'
+export finished in 0.0117 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Gel.fbx'
+export finished in 0.0091 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_Item_Baton.fbx'
+export finished in 0.0058 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_LockerWall.fbx'
+export finished in 0.0380 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_TicketGate.fbx'
+export finished in 0.0193 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_ConductorDesk.fbx'
+export finished in 0.0142 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_PropTable.fbx'
+export finished in 0.0186 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_StageManagerDesk.fbx'
+export finished in 0.0391 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_PinRail.fbx'
+export finished in 0.0367 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_FollowSpot.fbx'
+export finished in 0.0200 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/export/SM_C7_SceneryWagon.fbx'
+export finished in 0.0323 sec.
+FBX version: 7400
+PROPS预算 [('Item_Tag', 308, 600), ('Item_Programme', 260, 400), ('Item_Score', 100, 300), ('Item_Mask', 1232, 1500), ('Item_Sword', 476, 1200), ('Item_Ticket', 176, 200), ('Item_Gel', 300, 400), ('Item_Baton', 196, 300), ('LockerWall', 2576, 4000), ('TicketGate', 1828, 4000), ('ConductorDesk', 1188, 4000), ('PropTable', 1548, 4000), ('StageManagerDesk', 4304, 6000), ('PinRail', 5112, 6000), ('FollowSpot', 2468, 6000), ('SceneryWagon', 2180, 6000)]
+PROPS回读 [('SM_C7_Item_Tag', True), ('SM_C7_Item_Programme', True), ('SM_C7_Item_Score', True), ('SM_C7_Item_Mask', True), ('SM_C7_Item_Sword', True), ('SM_C7_Item_Ticket', True), ('SM_C7_Item_Gel', True), ('SM_C7_Item_Baton', True), ('SM_C7_LockerWall', True), ('SM_C7_TicketGate', True), ('SM_C7_ConductorDesk', True), ('SM_C7_PropTable', True), ('SM_C7_StageManagerDesk', True), ('SM_C7_PinRail', True), ('SM_C7_FollowSpot', True), ('SM_C7_SceneryWagon', True)]
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/build_c7_props.py:383: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  rs.world=bpy.data.worlds.new('C7_夜色');rs.world.use_nodes=True
+00:14.503  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/review/c7p_cloak_before.png'
+00:32.512  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/review/c7p_cloak_after.png'
+00:50.040  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props/review/c7p_wing_before.png'

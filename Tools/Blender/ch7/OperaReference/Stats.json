@@ -1,0 +1,22 @@
+{
+  "mesh_objects": 1271,
+  "collision_meshes": 168,
+  "triangles": 1177716,
+  "landing_meshes": 136,
+  "landing_triangles": 214632,
+  "collision_triangles": 13252,
+  "bounds": [
+    [
+      -41.736,
+      22.635
+    ],
+    [
+      -7.835,
+      61.035
+    ],
+    [
+      -2.37,
+      11.77
+    ]
+  ]
+}

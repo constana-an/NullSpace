@@ -1,0 +1,23 @@
+{
+  "检查": "最终源模型每面的 UV2 包围盒，不相交且在 0–1；门口沿 +Y 射线。",
+  "各集合面片": {
+    "C7_01_FalseFlat_VIS": 1580,
+    "C7_01_OpenFlat_VIS": 2762,
+    "C7_02_MoonDrop_VIS": 3308,
+    "C7_03_FlyControl_VIS": 4268,
+    "C7_04_Connect_High_VIS": 3619,
+    "C7_04_Connect_Stage_VIS": 3619
+  },
+  "相交": [],
+  "异常": [],
+  "门洞": {
+    "C7_04_Connect_High_VIS": {
+      "净空射线数": 841,
+      "阻挡": []
+    },
+    "C7_04_Connect_Stage_VIS": {
+      "净空射线数": 841,
+      "阻挡": []
+    }
+  }
+}

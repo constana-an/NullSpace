@@ -11,17 +11,6 @@
       "artDetail": true
     },
     {
-      "levelId": "Level_06_Outside",
-      "roomId": "Room_FY",
-      "model": "C1M_ImpossibleFinish/SM_C1M_YardPaving",
-      "name": "ArtPart_C1M_YardPaving",
-      "position": {"x": 0, "y": 0, "z": 0},
-      "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
-      "artDetail": true,
-      "castShadows": false,
-      "note": "Garden strip lies beyond z=7.34; EXIT pad ends at 7.20."
-    },
-    {
       "levelId": "Level_06_Outside", "roomId": "Room_FY", "model": "EachInsideTheOther/SM_IO_Courtyard", "name": "ArtPart_IO_Courtyard",
       "note": "#1 + #18 in chapter 1 level 2 (Impossible_Spaces §6.1, walk only): the #18 pack (Tools/Blender/ch1_redo/EachInsideTheOther) without the pedestal; the pillar moves to the hall north half (+19 m z); C1M_ShedHall adds the garden south wall and the gate back door",
       "hide": ["Floor", "Fixture_Yard_Wall_*"],
@@ -672,7 +661,7 @@
       "roomId": "Room_S",
       "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque",
       "name": "ArtPart_PenroseFloor_2F",
-      "position": {"x": 2.9, "y": 4.1, "z": 0},
+      "position": {"x": 2.9, "y": 5.0, "z": -0.6},
       "euler": {"x": 0, "y": -90, "z": 0},
       "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json",
       "artDetail": true,
@@ -725,7 +714,7 @@
       "note": "Original 1F–4F live glyph; blank trailer-kit plate behind it."
     },
     {"levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque", "name": "ArtPart_PenroseFloor_1F_Back", "note": "ch1 playtest v1 I1: the floor numbers read from the top too (mirrored plate; the glyph is a level sign at x - 0.3, yaw 90)", "position": {"x": 8.8, "y": 2.6, "z": 0}, "euler": {"x": 0, "y": 90, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "castShadows": false, "slotRemap": [{"from": "M_PFP_Frame", "to": "M_C1M_StairDark"}, {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"}, {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"}, {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}], "scale": {"x": 1.3, "y": 1.36, "z": 1}},
-    {"levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque", "name": "ArtPart_PenroseFloor_2F_Back", "position": {"x": 2.8, "y": 4.1, "z": 0}, "euler": {"x": 0, "y": 90, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "castShadows": false, "slotRemap": [{"from": "M_PFP_Frame", "to": "M_C1M_StairDark"}, {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"}, {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"}, {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}], "scale": {"x": 1.3, "y": 1.36, "z": 1}, "note": "ch1 playtest v1 I1: the floor numbers read from the top too (mirrored plate; the glyph is a level sign at x - 0.3, yaw 90)"},
+    {"levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque", "name": "ArtPart_PenroseFloor_2F_Back", "position": {"x": 2.8, "y": 5.0, "z": -0.6}, "euler": {"x": 0, "y": 90, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "castShadows": false, "slotRemap": [{"from": "M_PFP_Frame", "to": "M_C1M_StairDark"}, {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"}, {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"}, {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}], "scale": {"x": 1.3, "y": 1.36, "z": 1}, "note": "ch1 playtest v1 I1: the floor numbers read from the top too (mirrored plate; the glyph is a level sign at x - 0.3, yaw 90)"},
     {"levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque", "name": "ArtPart_PenroseFloor_3F_Back", "position": {"x": -3.2, "y": 5.6, "z": 0}, "euler": {"x": 0, "y": 90, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "castShadows": false, "slotRemap": [{"from": "M_PFP_Frame", "to": "M_C1M_StairDark"}, {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"}, {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"}, {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}], "scale": {"x": 1.3, "y": 1.36, "z": 1}, "note": "ch1 playtest v1 I1: the floor numbers read from the top too (mirrored plate; the glyph is a level sign at x - 0.3, yaw 90)"},
     {"levelId": "Level_C1M_09_Penrose", "roomId": "Room_S", "model": "ImpossibleTrailerKit/SM_TR_PenroseFloorPlaque", "name": "ArtPart_PenroseFloor_4F_Back", "position": {"x": -9.2, "y": 7.1, "z": 0}, "euler": {"x": 0, "y": 90, "z": 0}, "recipes": "Assets/_Project/Art/Models/Parts/C1M_ImpossibleFinish/Materials.json", "artDetail": true, "castShadows": false, "slotRemap": [{"from": "M_PFP_Frame", "to": "M_C1M_StairDark"}, {"from": "M_PFP_Enamel", "to": "M_C1M_StairIvory"}, {"from": "M_PFP_Bronze", "to": "M_C1M_StairBrass"}, {"from": "M_PFP_Fastener", "to": "M_C1M_StairBrass"}], "scale": {"x": 1.3, "y": 1.36, "z": 1}, "note": "ch1 playtest v1 I1: the floor numbers read from the top too (mirrored plate; the glyph is a level sign at x - 0.3, yaw 90)"},
     {

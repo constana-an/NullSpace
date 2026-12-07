@@ -140,7 +140,8 @@ namespace NullSpace.Tests.EditMode
             ConnectionLayout link = m_Level.connections.Single(c => c.a == "Socket_H_01" || c.b == "Socket_H_01");
             CollectionAssert.AreEquivalent(new[] { "Socket_H_01", "Socket_Z_01" }, new[] { link.a, link.b });
             ConnectionLayout roof = m_Level.connections.Single(c => c.a == "Socket_O_02" || c.b == "Socket_O_02");
-            CollectionAssert.AreEquivalent(new[] { "Socket_O_02", "Socket_FY_03" }, new[] { roof.a, roof.b }, "the facade's top door opens at the shed's back");
+            CollectionAssert.AreEquivalent(new[] { "Socket_O_02", "Socket_FY_05" }, new[] { roof.a, roof.b },
+                "the facade's top door opens at the garden gate, facing the shed (1-02's #18 frame; playtest v2 #1)");
             Assert.IsFalse(Room("Room_O").doors.Single(d => d.socketId == "Socket_O_01").discovered, "O_01 must be discovered through V's north window");
         }
 
@@ -179,7 +180,9 @@ namespace NullSpace.Tests.EditMode
             DoorLayout top = Room("Room_O").doors.Single(d => d.socketId == "Socket_O_02");
             Assert.AreEqual("South", top.Side.ToString(), "exterior rooms take wall doors only: the top door is on the facade's south edge");
             AssertVector(Vector3.right, top.LocalUp, "upright for the player on the facade");
-            Assert.Less(Vector3.Distance(m_Level.goal.center, new Vector3(0f, 0f, 1.7f)), 4.5f, "EXIT beside the shed's back door");
+            // The EXIT pad is in the fenced garden, a few steps from the gate (x 8, z 3.4), with the shed over the railing.
+            Assert.Greater(m_Level.goal.center.x, 5.2f, "inside the garden fence (x 5)");
+            Assert.Greater(Vector3.Distance(m_Level.goal.center, new Vector3(8f, 0f, 3.4f)), 4f, "a walk, not a step, from the gate");
             Assert.IsTrue(m_Level.abilities.scan);
             Assert.IsTrue(m_Level.abilities.rotate);
             Assert.IsTrue(m_Level.abilities.connect);

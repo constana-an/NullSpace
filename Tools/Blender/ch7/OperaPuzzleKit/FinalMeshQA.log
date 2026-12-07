@@ -1,0 +1,10 @@
+00:01.076  blend            | Read blend: "/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/C7_OperaPuzzleKit.blend"
+C7_01_FalseFlat_VIS dict_keys(['ok', 'pass', 'errors', 'warnings', 'ground_z', 'zfighting', 'floating', 'back_to_back', 'enclosed', 'objects']) []
+C7_01_OpenFlat_VIS dict_keys(['ok', 'pass', 'errors', 'warnings', 'ground_z', 'zfighting', 'floating', 'back_to_back', 'enclosed', 'objects']) ['z-fighting: OpenFlat_FauxPaintLine<->Flat_CuePlate_02 (4 overlapping coplanar tri pairs)']
+C7_02_MoonDrop_VIS dict_keys(['ok', 'pass', 'errors', 'warnings', 'ground_z', 'zfighting', 'floating', 'back_to_back', 'enclosed', 'objects']) []
+C7_03_FlyControl_VIS dict_keys(['ok', 'pass', 'errors', 'warnings', 'ground_z', 'zfighting', 'floating', 'back_to_back', 'enclosed', 'objects']) []
+C7_04_Connect_High_VIS dict_keys(['ok', 'pass', 'errors', 'warnings', 'ground_z', 'zfighting', 'floating', 'back_to_back', 'enclosed', 'objects']) []
+C7_04_Connect_Stage_VIS dict_keys(['ok', 'pass', 'errors', 'warnings', 'ground_z', 'zfighting', 'floating', 'back_to_back', 'enclosed', 'objects']) []
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

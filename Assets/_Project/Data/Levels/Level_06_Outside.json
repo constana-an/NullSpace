@@ -602,21 +602,21 @@
     },
     {
       "a": "Socket_O_02",
-      "b": "Socket_FY_03"
+      "b": "Socket_FY_05"
     }
   ],
   "goal": {
     "id": "Goal",
     "roomId": "Room_FY",
     "center": {
-      "x": 0.0,
+      "x": 6.5,
       "y": 0.0,
-      "z": 5.5
+      "z": 8.2
     },
     "size": {
-      "x": 2.0,
+      "x": 1.8,
       "y": 1.0,
-      "z": 2.0
+      "z": 1.6
     },
     "ending": true
   },

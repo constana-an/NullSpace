@@ -50,7 +50,7 @@
         {
           "socketId": "Socket_U_h1",
           "wall": "Floor",
-          "offset": -4,
+          "offset": -6.4,
           "width": 2.2,
           "height": 2.2,
           "frameThickness": 0.15,
@@ -61,7 +61,7 @@
         {
           "socketId": "Socket_U_return",
           "wall": "South",
-          "offset": -4,
+          "offset": -4.0,
           "width": 2.2,
           "height": 2.2,
           "frameThickness": 0.15,
@@ -79,7 +79,7 @@
         {
           "socketId": "Socket_U_W",
           "wall": "North",
-          "offset": -4,
+          "offset": -6.75,
           "width": 2.2,
           "height": 2.2,
           "frameThickness": 0.15,
@@ -89,9 +89,9 @@
       "windows": [
         {
           "wall": "North",
-          "offset": 0.55,
+          "offset": 0.575,
           "elevation": 0.6,
-          "width": 6.0,
+          "width": 6.35,
           "height": 2.6,
           "frameThickness": 0.1
         }
@@ -153,9 +153,9 @@
       "windows": [
         {
           "wall": "South",
-          "offset": -1.85,
+          "offset": -1.825,
           "elevation": 0.6,
-          "width": 6.0,
+          "width": 6.35,
           "height": 2.6,
           "frameThickness": 0.0
         }

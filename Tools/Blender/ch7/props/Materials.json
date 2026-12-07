@@ -1,0 +1,61 @@
+{
+  "单位": "米",
+  "材质": {
+    "M_C7Puzzle_Walnut.001": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Walnut：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Brass": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Brass：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Iron": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Iron：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Paper": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Cream：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Ivory": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Ivory：共享反照率与粗糙度图集"
+    },
+    "Gel": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Glass：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Peach_Emit": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Peach：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Glass": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Glass：共享反照率与粗糙度图集"
+    }
+  }
+}

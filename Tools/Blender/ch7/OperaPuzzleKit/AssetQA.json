@@ -1,0 +1,274 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/OperaPuzzleKit/C7_OperaPuzzleKit.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_01_FalseFlat.fbx",
+      "pass": true,
+      "triangles": 3332,
+      "size_m": [
+        2.508,
+        1.139,
+        2.746
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7Puzzle_CrewBlue",
+        "M_C7Puzzle_Legacy_CarvedOak",
+        "M_C7Puzzle_Legacy_Plaster",
+        "M_C7Puzzle_Legacy_StairStone",
+        "M_C7Puzzle_Lettering",
+        "M_C7Puzzle_OldBrass",
+        "M_C7Puzzle_SceneryOak"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: FalseFlat_BadgeSpacer: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_FoldingRaker: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_FoldingRaker_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_Foot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_Foot_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_ReverseBatten: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_ReverseBatten_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_ReverseBatten_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_WoodStile: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FalseFlat_WoodStile_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Flat_CuePlate: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_11_ScenerySparePaintedFlat_Plaster: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_01_OpenFlat.fbx",
+      "pass": true,
+      "triangles": 5716,
+      "size_m": [
+        2.44,
+        0.776,
+        2.77
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7Puzzle_CrewBlue",
+        "M_C7Puzzle_EdgeGold",
+        "M_C7Puzzle_Lettering",
+        "M_C7Puzzle_OldBrass",
+        "M_C7Puzzle_PaintedCanvas",
+        "M_C7Puzzle_SceneInk",
+        "M_C7Puzzle_SceneryOak"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Flat_CuePlate_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_CanvasArch: ~91.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_Edge: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_Edge_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_FauxPaintLight: ~90.91% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_FauxPaintLine: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_FoldingRaker: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_FoldingRaker_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_Shoe: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_Shoe_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_ShoulderCanvas: ~89.47% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_ShoulderCanvas_02: ~89.47% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_SideCanvas: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_SideCanvas_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OpenFlat_Top: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: OpenFlat_CanvasArch<->OpenFlat_FauxPaintDark (92 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: OpenFlat_ShoulderCanvas<->OpenFlat_ShoulderCanvas_02 (2 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_02_MoonDrop.fbx",
+      "pass": true,
+      "triangles": 6512,
+      "size_m": [
+        12.67,
+        1.665,
+        9.402
+      ],
+      "lowest_z": -0.002,
+      "materials": [
+        "M_C7Puzzle_BlackenedIron",
+        "M_C7Puzzle_Legacy_Brass",
+        "M_C7Puzzle_Legacy_FlyMask",
+        "M_C7Puzzle_Legacy_ScenicIron",
+        "M_C7Puzzle_Legacy_Wood",
+        "M_C7Puzzle_Legacy_WorkOak",
+        "M_C7Puzzle_MoonBackdrop",
+        "M_C7Puzzle_SceneryOak",
+        "M_C7Puzzle_WornSteel"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: MoonFixed_Guide: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_GuideTie: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_GuideTie_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_GuideTie_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_GuideTie_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_GuideTie_05: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_GuideTie_06: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_Guide_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_Guide_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_Guide_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_OuterRaker: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_OuterRaker_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_RakerShoe: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonFixed_RakerShoe_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonMoving_GuideShoe_02_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonMoving_GuideShoe_03_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonMoving_GuideShoe_04_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonMoving_GuideShoe_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonMoving_Hanger_02_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: MoonMoving_Hanger_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_06_MoonBackdrop_Sky_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_06_MoonDropReverse_FlyMask_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_06_ScenicBackBattens_WorkOak_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_03_FlyControl.fbx",
+      "pass": true,
+      "triangles": 8836,
+      "size_m": [
+        2.12,
+        1.258,
+        4.553
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7Puzzle_BlackenedIron",
+        "M_C7Puzzle_CrewBlue",
+        "M_C7Puzzle_EdgeGold",
+        "M_C7Puzzle_Hemp",
+        "M_C7Puzzle_Lettering",
+        "M_C7Puzzle_OldBrass",
+        "M_C7Puzzle_SceneryOak",
+        "M_C7Puzzle_Walnut",
+        "M_C7Puzzle_WornSteel"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: FlyConsole_BlankPlate_Hold: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_BlankPlate_Reveal: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_BlankPlate_Station: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_Case: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_DialPlate: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_Foot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_Foot_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_Gusset: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_Gusset_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_Leg: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_Leg_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_LowerTie: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_MatchingMoon: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_PivotBoss: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_TopCap: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_EnamelGrip_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_GripCap_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyConsole_LeverArm_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_CageTie_02_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_CageTie_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_Plate_02_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_Plate_03_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_Plate_04_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_Plate_05_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_Plate_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_RopeCollar_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_SideShoe_02_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyWeight_SideShoe_Move: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Rail: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Rail_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_SheaveFork: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_SheaveFork_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Sheave_Axle: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Sheave_Rim: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Sheave_RopeRace: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Shoe: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Shoe_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Tie: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Tie_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: FlyRig_Tie_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: FlyConsole_DialPlate<->FlyConsole_PivotBoss (14 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_04_Connect_High.fbx",
+      "pass": true,
+      "triangles": 7900,
+      "size_m": [
+        2.916,
+        0.49,
+        2.987
+      ],
+      "lowest_z": -0.04,
+      "materials": [
+        "M_C7Puzzle_BlackenedIron",
+        "M_C7Puzzle_OldBrass",
+        "M_C7Puzzle_SiennaEnamel",
+        "M_C7Puzzle_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Connect_Crest_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_Crest_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_FlushSill_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_LintelRed_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_LintelRed_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_OutsideFoot_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_OutsideFoot_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_PedimentInfill_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_Pediment_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe_05: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe_06: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe_07: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe_08: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_SquareJamb_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_SquareJamb_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_SquareLintel_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.04 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/OperaPuzzleKit/export/SM_C7_04_Connect_Stage.fbx",
+      "pass": true,
+      "triangles": 7900,
+      "size_m": [
+        2.916,
+        0.49,
+        2.987
+      ],
+      "lowest_z": -0.04,
+      "materials": [
+        "M_C7Puzzle_BlackenedIron",
+        "M_C7Puzzle_OldBrass",
+        "M_C7Puzzle_SiennaEnamel",
+        "M_C7Puzzle_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Connect_Crest: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_Crest_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_FlushSill: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_LintelRed: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_LintelRed_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_OutsideFoot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_OutsideFoot_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_Pediment: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_PedimentInfill: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe_03: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_RecognitionStripe_04: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_SquareJamb: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_SquareJamb_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Connect_SquareLintel: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.04 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}
