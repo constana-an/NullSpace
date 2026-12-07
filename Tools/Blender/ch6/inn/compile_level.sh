@@ -26,7 +26,9 @@ fi
 for R in $TARGETS; do
   # 先验可选编译器的源码指纹，不能让缓存掩盖过期配置。
   ROOM_COMPILER=""
-  if [ "$R" != "Exterior" ]; then
+  if [ "$LEVEL" = "Level_C6_SnowInn" ] && [ "$R" = "Room_POND" ]; then
+    ROOM_COMPILER=$(python3 Tools/Blender/ch6/inn/compile_pond_e4.py --select "$JSON" "$R")
+  elif [ "$R" != "Exterior" ]; then
     ROOM_COMPILER=$(python3 Tools/Blender/ch6/inn/compile_inn_room_options.py --select "$JSON" "$R")
   fi
   M="Assets/_Project/Art/CompiledSnowInn/$LEVEL/$R/manifest.json"

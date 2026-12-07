@@ -1,0 +1,98 @@
+{
+  "pass": true,
+  "basis_zh": "原始 FBX 的 Axis_X/Z 仅供 Unity 轴向校准，两者逐顶点与改前一致。Unity 在 SnowInnLevelStyle 赋予 Shell 编译色板和光图。第二组检查只在内存为 Shell 赋引擎材质代理，保留原网格、法线、颜色属性、变换和 UV；没有隐藏几何检查错误。",
+  "axis_marker_vertices_unchanged": true,
+  "atlas": {
+    "size": [
+      1024,
+      1024
+    ],
+    "lamp_positive_texels": 962299,
+    "lamp_p99": 18.625,
+    "lamp_peak": 93.4375
+  },
+  "raw_FBX": {
+    "before": {
+      "file": "Logs/c6_e4/original_POND/Room.fbx",
+      "pass": false,
+      "triangles": 4160,
+      "size_m": [
+        13.957,
+        13.889,
+        2.177
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [
+        "qa_check: Axis_X: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Axis_Z: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Shell: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+      ],
+      "warnings": [
+        "qa_check: asset lowest point z=0.49 (not resting on ground plane z=0)"
+      ]
+    },
+    "after": {
+      "file": "Assets/_Project/Art/CompiledSnowInn/Level_C6_SnowInn/Room_POND/Room.fbx",
+      "pass": false,
+      "triangles": 7220,
+      "size_m": [
+        15.992,
+        13.992,
+        5.218
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [
+        "qa_check: Axis_X: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Axis_Z: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: Shell: faces use empty/missing material slot(s) [0] (grey in engines)",
+        "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+      ],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: Shell (3 pairs) - delete to save tris",
+        "qa_check: 3 parts fully enclosed, not touching (eyes/internals?): ['Shell', 'Shell', 'Shell']",
+        "qa_check: asset lowest point z=0.49 (not resting on ground plane z=0)"
+      ]
+    }
+  },
+  "runtime_shell": {
+    "before": {
+      "file": "Logs/c6_e4/original_POND/Room.fbx",
+      "pass": true,
+      "triangles": 4160,
+      "size_m": [
+        13.957,
+        13.889,
+        2.177
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=0.9 (not resting on ground plane z=0)"
+      ]
+    },
+    "after": {
+      "file": "Assets/_Project/Art/CompiledSnowInn/Level_C6_SnowInn/Room_POND/Room.fbx",
+      "pass": true,
+      "triangles": 7220,
+      "size_m": [
+        15.992,
+        13.992,
+        5.218
+      ],
+      "lowest_z": 0.49,
+      "materials": [],
+      "errors": [],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: Shell (3 pairs) - delete to save tris",
+        "qa_check: 3 parts fully enclosed, not touching (eyes/internals?): ['Shell', 'Shell', 'Shell']",
+        "qa_check: asset lowest point z=0.9 (not resting on ground plane z=0)"
+      ]
+    }
+  }
+}
