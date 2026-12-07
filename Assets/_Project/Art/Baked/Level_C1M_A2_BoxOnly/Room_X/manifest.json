@@ -1,20 +1,20 @@
 {
  "level": "Level_C1M_A2_BoxOnly",
  "room": "Room_X",
- "hash": "eb5cf6e4cf22c75895c2a76b5ed48334",
+ "hash": "089e8040b7c03f8f83475a42a01b352c",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 15.68,
+ "texelsPerMetre": 15.59,
  "mean": [
-  0.09021435678005219,
-  0.033251743763685226,
-  0.02515764720737934
+  0.09176934510469437,
+  0.033411845564842224,
+  0.02504012919962406
  ],
- "coverage": 0.8488388061523438,
- "bakeSeconds": 46.0,
- "denoiseSeconds": 6.8,
- "totalSeconds": 57.3,
+ "coverage": 0.8104705810546875,
+ "bakeSeconds": 33.5,
+ "denoiseSeconds": 1.7,
+ "totalSeconds": 35.7,
  "targetTriangles": 2775,
- "occluderTriangles": 20334
+ "occluderTriangles": 20706
 }

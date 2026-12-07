@@ -1,20 +1,20 @@
 {
  "level": "Level_06_Outside",
  "room": "Room_H",
- "hash": "f5a5db8fe948963fec536ca9837fdb1b",
+ "hash": "2a41bf417598be2e9e244f0fa4c8d068",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
  "texelsPerMetre": 15.17,
  "mean": [
-  0.01591363549232483,
-  0.0039133066311478615,
-  0.0023385402746498585
+  0.012743768282234669,
+  0.0037362081930041313,
+  0.0025752000510692596
  ],
- "coverage": 0.8242340087890625,
- "bakeSeconds": 53.5,
- "denoiseSeconds": 2.1,
- "totalSeconds": 56.8,
- "targetTriangles": 3027,
- "occluderTriangles": 28234
+ "coverage": 0.8269157409667969,
+ "bakeSeconds": 40.8,
+ "denoiseSeconds": 1.2,
+ "totalSeconds": 42.6,
+ "targetTriangles": 3019,
+ "occluderTriangles": 36196
 }

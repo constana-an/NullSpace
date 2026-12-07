@@ -55,11 +55,13 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void Ids_MatchAllRoomsSocketsFixturesPlatesAndObjects()
         {
-            CollectionAssert.AreEquivalent(new[] { "Room_H", "Room_Z", "Room_V", "Room_O" },
+            // Room_FY: the ch1 finale's copy of 1-02's yard on the roof (Ch1_Wing_Impossible_Beats_v0.1 §3).
+            CollectionAssert.AreEquivalent(new[] { "Room_H", "Room_Z", "Room_V", "Room_O", "Room_FY" },
                 m_Level.rooms.Select(r => r.roomId));
             CollectionAssert.AreEquivalent(new[] { "Socket_H_01", "Socket_Z_01", "Socket_Z_02", "Socket_Z_03",
-                "Socket_Z_04", "Socket_V_01", "Socket_O_01" }, m_Level.rooms.SelectMany(r => r.doors).Select(d => d.socketId));
-            CollectionAssert.AreEquivalent(new[] { "Tray_Z_01" }, m_Level.rooms.SelectMany(r => r.fixtures).Select(f => f.id));
+                "Socket_Z_04", "Socket_V_01", "Socket_O_01", "Socket_O_02" }, m_Level.rooms.SelectMany(r => r.doors).Select(d => d.socketId));
+            CollectionAssert.AreEquivalent(new[] { "Tray_Z_01" },
+                m_Level.rooms.Where(r => r.roomId != "Room_FY").SelectMany(r => r.fixtures).Select(f => f.id));
             CollectionAssert.AreEquivalent(new[] { "Plate_Z_01" },
                 m_Level.rooms.SelectMany(r => r.fixtures).Where(f => f.HasPlate).Select(f => f.plate.id));
             CollectionAssert.AreEquivalent(new[] { "Box_01" }, m_Level.objects.Select(o => o.id));
@@ -125,7 +127,7 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(DoorClass.LowWall, frame.Class);
             Assert.AreEqual(0f, frame.Threshold, Eps);
             AssertVector(Vector3.right, frame.Up, "sideways up = external player up");
-            Assert.IsFalse(Room("Room_O").doors.Single().powered);
+            Assert.IsFalse(Room("Room_O").doors.Single(d => d.socketId == "Socket_O_01").powered);
             Assert.IsTrue(Tray.HasPlate);
             Assert.AreEqual("Plate_Z_01", Tray.plate.id);
             CollectionAssert.AreEqual(new[] { "Socket_O_01" }, Tray.plate.powers);
@@ -134,10 +136,12 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void InitialConnection_OnlyLinksH01AndZ01_AllRedDoorsAreSealed()
         {
-            Assert.AreEqual(1, m_Level.connections.Count);
-            ConnectionLayout link = m_Level.connections.Single();
+            Assert.AreEqual(2, m_Level.connections.Count);
+            ConnectionLayout link = m_Level.connections.Single(c => c.a == "Socket_H_01" || c.b == "Socket_H_01");
             CollectionAssert.AreEquivalent(new[] { "Socket_H_01", "Socket_Z_01" }, new[] { link.a, link.b });
-            Assert.IsFalse(Room("Room_O").doors.Single().discovered, "O_01 must be discovered through V's north window");
+            ConnectionLayout roof = m_Level.connections.Single(c => c.a == "Socket_O_02" || c.b == "Socket_O_02");
+            CollectionAssert.AreEquivalent(new[] { "Socket_O_02", "Socket_FY_03" }, new[] { roof.a, roof.b }, "the facade's top door opens at the shed's back");
+            Assert.IsFalse(Room("Room_O").doors.Single(d => d.socketId == "Socket_O_01").discovered, "O_01 must be discovered through V's north window");
         }
 
         [Test]
@@ -160,15 +164,22 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void Goal_EndsTheGameAtTheUpperExteriorEdge_AndAllAbilitiesAreEnabled()
+        public void Goal_EndsTheGameInTheRoofYard_BesideTheShed_AndAllAbilitiesAreEnabled()
         {
+            // Ch1 finale (Ch1_Wing_Impossible_Beats_v0.1 §3): the facade's top door opens at the back of 1-02's shed, in a
+            // copy of its yard standing on the building's roof (roof = top of the facade cell, y 22.25); EXIT beside the shed.
             Assert.IsTrue(m_Level.HasGoal);
             Assert.IsTrue(m_Level.goal.ending);
-            Assert.AreEqual("Room_O", m_Level.goal.roomId);
-            Vector3 bottom = Room("Room_O").position + m_Level.goal.center;
-            Bounds trigger = new Bounds(bottom + Vector3.up * (m_Level.goal.size.y * 0.5f), m_Level.goal.size);
-            AssertVector(new Vector3(2f, 20f, 6f), trigger.min, "trigger world minimum");
-            AssertVector(new Vector3(5f, 22f, 30f), trigger.max, "trigger world maximum");
+            Assert.AreEqual("Room_FY", m_Level.goal.roomId);
+            RoomLayout yard = Room("Room_FY");
+            Assert.IsTrue(yard.IsExterior);
+            AssertVector(Vector3.down, yard.gravity, "the yard has ordinary gravity");
+            Assert.GreaterOrEqual(yard.position.y, Room("Room_O").position.y + Room("Room_O").size.y + Room("Room_O").wallThickness,
+                "the yard stands on the roof");
+            DoorLayout top = Room("Room_O").doors.Single(d => d.socketId == "Socket_O_02");
+            Assert.AreEqual("South", top.Side.ToString(), "exterior rooms take wall doors only: the top door is on the facade's south edge");
+            AssertVector(Vector3.right, top.LocalUp, "upright for the player on the facade");
+            Assert.Less(Vector3.Distance(m_Level.goal.center, new Vector3(0f, 0f, 1.7f)), 4.5f, "EXIT beside the shed's back door");
             Assert.IsTrue(m_Level.abilities.scan);
             Assert.IsTrue(m_Level.abilities.rotate);
             Assert.IsTrue(m_Level.abilities.connect);
@@ -211,7 +222,7 @@ namespace NullSpace.Tests.EditMode
         public void Trap1_Z02IsReachableWhileOutsideIsOffline_AndUnreachableWhenTrayLands()
         {
             Assert.AreEqual(DoorClass.FloorHatch, Frame("Room_Z", "Socket_Z_02", 1).Class);
-            Assert.IsFalse(Room("Room_O").doors.Single().powered);
+            Assert.IsFalse(Room("Room_O").doors.Single(d => d.socketId == "Socket_O_01").powered);
             Assert.AreEqual(DoorClass.HighWall, Frame("Room_Z", "Socket_Z_02", 2).Class);
             Assert.AreEqual(DoorClass.FloorHatch, Frame("Room_Z", "Socket_Z_03", 2).Class);
         }

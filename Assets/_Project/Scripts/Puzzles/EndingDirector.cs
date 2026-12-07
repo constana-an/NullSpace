@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using NullSpace.Core;
 using NullSpace.Player;
+using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -112,6 +114,10 @@ namespace NullSpace.Puzzles
 
         Vector3 m_CameraStart;
         Quaternion m_RotationStart;
+        /// <summary>Rise-first lead-in (0 when the ending starts on a wall): seconds, and the pose it ends in.</summary>
+        float m_RiseSeconds;
+        Vector3 m_RiseEnd;
+        Quaternion m_RiseEndRotation;
         Vector3 m_StartHint;
         float m_StartFieldOfView;
         float m_CraneFieldOfView = -1f;
@@ -166,6 +172,7 @@ namespace NullSpace.Puzzles
             PullDirection = player.Up;
             FocusPoint = player.FeetPosition;
             m_StartHint = player.transform.forward;
+            PlanRiseFirst();
             m_StartFieldOfView = camera.fieldOfView;
             m_CraneFieldOfView = -1f;
             // The camera now belongs to the ending: no view bob, no pitch, no body yaw moves it any more.
@@ -232,12 +239,12 @@ namespace NullSpace.Puzzles
                     }
                     else
                     {
-                        Progress = CameraTime / (DetachSeconds + PullBackSeconds);
-                        if (StateSeconds >= DetachSeconds) SetState(EndingState.PullingBack);
+                        Progress = CameraTime / CameraSeconds;
+                        if (StateSeconds >= m_RiseSeconds + DetachSeconds) SetState(EndingState.PullingBack);
                     }
                     break;
                 case EndingState.PullingBack:
-                    Progress = Mathf.Clamp01(CameraTime / (DetachSeconds + PullBackSeconds));
+                    Progress = Mathf.Clamp01(CameraTime / CameraSeconds);
                     if (StateSeconds >= PullBackSeconds) EnterTitle();
                     break;
                 case EndingState.Title:
@@ -257,16 +264,47 @@ namespace NullSpace.Puzzles
             }
         }
 
-        /// <summary>Seconds since the camera move started (Detaching + PullingBack).</summary>
+        /// <summary>Seconds since the camera move started (Detaching, incl. any rise-first lead-in, + PullingBack).</summary>
         float CameraTime => State == EndingState.Detaching ? StateSeconds
-                          : State == EndingState.PullingBack ? DetachSeconds + StateSeconds
-                          : DetachSeconds + PullBackSeconds;
+                          : State == EndingState.PullingBack ? m_RiseSeconds + DetachSeconds + StateSeconds
+                          : CameraSeconds;
+
+        /// <summary>Length of the whole camera move: the rise-first lead-in (if any) + detach + pull-back.</summary>
+        public float CameraSeconds => m_RiseSeconds + DetachSeconds + PullBackSeconds;
+        /// <summary>The ending started on level ground beside an exterior facade: the camera rises first (see <see cref="RiseFirstSeconds"/>).</summary>
+        public bool RisesFirst => m_RiseSeconds > 0f;
+
+        /// <summary>
+        /// Ch1 finale (Ch1_Wing_Impossible_Beats_v0.1 §3): the ending can start on level ground (a yard on the roof) in a
+        /// level whose exterior cell is a wall. Then the camera first rises <see cref="RiseFirstHeight"/> m straight up over
+        /// <see cref="RiseFirstSeconds"/>, looking down (the yard), and from there runs the usual crane shot along the
+        /// facade's outward normal (the whole building). An ending on the wall itself is unchanged.
+        /// </summary>
+        public const float RiseFirstSeconds = 3f, RiseFirstHeight = 30f;
+
+        void PlanRiseFirst()
+        {
+            m_RiseSeconds = 0f;
+            if (Mathf.Abs(Vector3.Dot(PullDirection, Vector3.up)) < 0.5f) return;
+            foreach (RoomShell shell in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
+            {
+                Vector3 g = shell.CellGravity;
+                if (!shell.IsExterior || Mathf.Abs(Vector3.Dot(g, Vector3.up)) > 0.5f) continue;
+                PullDirection = -GravityAxis.Snap(g);
+                m_RiseSeconds = RiseFirstSeconds;
+                m_RiseEnd = m_CameraStart + Vector3.up * RiseFirstHeight;
+                Vector3 heading = Vector3.ProjectOnPlane(m_StartHint, Vector3.up);
+                if (heading.sqrMagnitude < 1e-6f) heading = Vector3.forward;
+                m_RiseEndRotation = Quaternion.LookRotation(Vector3.down, heading.normalized);
+                return;
+            }
+        }
 
         void LateUpdate()
         {
             if (!IsActive || EndingCamera == null) return;
             if (!UsedReducedMotionPath && (State == EndingState.Detaching || State == EndingState.PullingBack))
-                PoseCamera(CameraTime / (DetachSeconds + PullBackSeconds));
+                PoseCamera(CameraTime / CameraSeconds);
             // PlayerCamera re-applies the settings FOV every LateUpdate (it runs earlier); keep the crane's lens until
             // the scene unloads. Nothing is saved: the settings FOV is untouched.
             if (m_CraneFieldOfView > 0f) EndingCamera.fieldOfView = m_CraneFieldOfView;
@@ -277,9 +315,21 @@ namespace NullSpace.Puzzles
         /// </summary>
         void PoseCamera(float x)
         {
-            Pose pose = CranePose(m_CameraStart, m_RotationStart, FocusPoint, PullDirection, m_StartHint, x, out float pulled);
+            float t = Mathf.Clamp01(x) * CameraSeconds;
+            if (t < m_RiseSeconds)
+            {
+                float r = Smooth(t / m_RiseSeconds);
+                EndingCamera.transform.SetPositionAndRotation(Vector3.Lerp(m_CameraStart, m_RiseEnd, r),
+                    Quaternion.Slerp(m_RotationStart, m_RiseEndRotation, Smooth(Mathf.Clamp01(t / (m_RiseSeconds * 0.6f)))));
+                PullDistance = 0f;
+                return;
+            }
+            float cx = (t - m_RiseSeconds) / (DetachSeconds + PullBackSeconds);
+            Vector3 start = m_RiseSeconds > 0f ? m_RiseEnd : m_CameraStart;
+            Quaternion startRotation = m_RiseSeconds > 0f ? m_RiseEndRotation : m_RotationStart;
+            Pose pose = CranePose(start, startRotation, FocusPoint, PullDirection, m_StartHint, cx, out float pulled);
             PullDistance = pulled;
-            m_CraneFieldOfView = CraneFieldOfView(m_StartFieldOfView, x);
+            m_CraneFieldOfView = CraneFieldOfView(m_StartFieldOfView, cx);
             EndingCamera.transform.SetPositionAndRotation(pose.position, pose.rotation);
             EndingCamera.fieldOfView = m_CraneFieldOfView;
         }

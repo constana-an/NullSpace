@@ -325,6 +325,23 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>Walks onto the EXIT pad until the puzzle registers completion.</summary>
         protected IEnumerator WalkOntoGoal()
         {
+            // The goal may sit one fixed door beyond the player's room (06: the facade's top door opens into the roof
+            // yard, Ch1_Wing_Impossible_Beats_v0.1 §3): walk through that door first.
+            RoomShell goalRoom = Puzzle.Goals[0].GetComponentInParent<RoomShell>();
+            string door = null;
+            if (goalRoom != null && Graph.PlayerRoom != null && Graph.PlayerRoom != goalRoom)
+                foreach (DoorConnection link in G.Connections)
+                {
+                    if (Graph.RoomOf(link.SourceSocketId) == Graph.PlayerRoom && Graph.RoomOf(link.TargetSocketId) == goalRoom) door = link.SourceSocketId;
+                    if (Graph.RoomOf(link.TargetSocketId) == Graph.PlayerRoom && Graph.RoomOf(link.SourceSocketId) == goalRoom) door = link.TargetSocketId;
+                    if (door != null) break;
+                }
+            if (door != null)
+            {
+                DoorFrame frame = Graph.FrameOf(door);
+                yield return WalkTo(frame.Center - frame.Normal * 1.8f, 0.2f, 20f); // square on: a facade has no railing
+                yield return WalkThrough(frame.Center + frame.Normal * 3f, Traversal.TraversalCount + 1, 20f);
+            }
             Vector3 goal = Puzzle.Goals[0].transform.position;
             PuzzleDirector puzzle = Puzzle;
             Camera.SetPitch(0f);

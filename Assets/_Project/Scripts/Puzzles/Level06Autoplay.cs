@@ -1,6 +1,7 @@
 using System.Collections;
 using NullSpace.Core;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEngine;
 
 namespace NullSpace.Puzzles
@@ -116,11 +117,15 @@ namespace NullSpace.Puzzles
             if (!Check(InRoom("Room_O"), $"arrived in Room_O (in {PlayerRoomId})")) yield break;
             if (!Check(Vector3.Dot(m_Motor.Up, Vector3.right) > 0.99f, $"player up = +X (up {m_Motor.Up})")) yield break;
 
-            Step("14. Walk up the facade to the ending trigger");
+            Step("14. Walk up the facade to its top door: it opens into 1-02's yard (a copy, on the roof), beside the shed; EXIT");
             GoalZone goal = m_Puzzle.Goals.Count > 0 ? m_Puzzle.Goals[0] : null;
             if (!Check(goal != null && goal.IsEnding, "level goal is the ending trigger")) yield break;
-            Step($"   goal at {goal.transform.position} size {goal.Size}; feet {m_Motor.FeetPosition}");
-            float walkEnd = Time.time + 20f, walkLog = 0f;
+            DoorFrame topFrame = m_Graph.FrameOf("Socket_O_02");
+            Vector3 topDoor = topFrame.Center, square = topDoor - topFrame.Normal * 1.8f; // in line first: no railing up here
+            bool lined = false;
+            int beforeTop = m_Traversal.TraversalCount;
+            Step($"   top door at {topDoor}, goal at {goal.transform.position} size {goal.Size}; feet {m_Motor.FeetPosition}");
+            float walkEnd = Time.time + 25f, walkLog = 0f;
             while (m_Puzzle.State == PuzzleState.Playing && Time.time < walkEnd)
             {
                 if (Time.time >= walkLog)
@@ -128,21 +133,25 @@ namespace NullSpace.Puzzles
                     walkLog = Time.time + 1f;
                     Step($"   feet {m_Motor.FeetPosition} grounded {m_Motor.IsGrounded} v {m_Motor.Velocity} room {PlayerRoomId}");
                 }
-                Vector3 to = Vector3.ProjectOnPlane(goal.transform.position - m_Motor.FeetPosition, m_Motor.Up);
+                bool inYard = m_Traversal.TraversalCount > beforeTop;
+                if (m_Traversal.IsTransitioning) { m_Motor.MoveInput = Vector2.zero; yield return null; continue; }
+                lined |= Vector3.ProjectOnPlane(square - m_Motor.FeetPosition, m_Motor.Up).magnitude < 0.3f;
+                Vector3 aim = inYard ? goal.transform.position : lined ? topDoor - topFrame.Normal * -3f : square;
+                Vector3 to = Vector3.ProjectOnPlane(aim - m_Motor.FeetPosition, m_Motor.Up);
                 float angle = TurnToward(to);
                 m_Motor.MoveInput = Mathf.Abs(angle) < 30f ? Vector2.up : Vector2.zero;
                 yield return null;
             }
             m_Motor.MoveInput = Vector2.zero;
             yield return Until(() => m_Puzzle.State != PuzzleState.Playing, 3f);
-            if (!Check(m_Puzzle.IsEnding, $"ending goal reached (puzzle {m_Puzzle.State})")) yield break;
+            if (!Check(m_Puzzle.IsEnding && InRoom("Room_FY") && Vector3.Dot(m_Motor.Up, Vector3.up) > 0.99f,
+                    $"ending goal reached in the roof yard (puzzle {m_Puzzle.State}, room {PlayerRoomId}, up {m_Motor.Up})")) yield break;
             if (!Check(m_Ending.IsActive && m_Motor.InStasis, "ending started, body in Stasis")) yield break;
 
             Step("15. The ending runs to Done (or to its next-chapter choice, which the session makes)");
             bool reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
             float farthest = 0f;
-            float end = Time.time + EndingDirector.DetachSeconds + EndingDirector.PullBackSeconds
-                        + EndingDirector.TitleSeconds + 5f;
+            float end = Time.time + m_Ending.CameraSeconds + EndingDirector.TitleSeconds + 5f;
             bool Settled() => m_Ending.State == EndingState.Done || (m_Ending.OffersNextChapter && m_Ending.AcceptsChoice);
             while (!Settled() && Time.time < end)
             {
