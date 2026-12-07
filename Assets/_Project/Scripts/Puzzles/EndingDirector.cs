@@ -357,7 +357,7 @@ namespace NullSpace.Puzzles
         /// </summary>
         public const float CraneRise = 125f, CraneSide = 130f;
         /// <summary>The look target sinks this far down world Y from the feet, to the middle of the building.</summary>
-        public const float CraneAimDrop = 20f;
+        public const float CraneAimDrop = 36f; // was 20: the building sits higher in the last frame, clear of the lower-third title (ch1 playtest v2 #4)
 
         /// <summary>
         /// The crane pose at normalised time <paramref name="x"/> (0..1). One smoothstep moves the camera along a straight
