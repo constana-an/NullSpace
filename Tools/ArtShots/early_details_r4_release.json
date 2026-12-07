@@ -1,0 +1,62 @@
+{
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "C3_ToyRabbit_near",
+      "level": "Level_C3_T3_TwoTickets",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": -2.24,
+        "y": 1.6,
+        "z": 0.24
+      },
+      "yaw": -67.2,
+      "pitch": -34.5,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W3_ObjectPlinth.jpg"
+    },
+    {
+      "name": "C3_ToyRabbit_far",
+      "level": "Level_C3_T3_TwoTickets",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 1.34,
+        "y": 1.6,
+        "z": -0.71
+      },
+      "yaw": -72.8,
+      "pitch": -11.6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W3_ObjectPlinth.jpg"
+    },
+    {
+      "name": "C4_SetSquare_near",
+      "level": "Level_C4_School",
+      "room": "Room_501",
+      "local": true,
+      "eye": {
+        "x": -1.88,
+        "y": 1.6,
+        "z": -1.35
+      },
+      "yaw": 18.7,
+      "pitch": -27.7,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W3_ObjectPlinth.jpg"
+    },
+    {
+      "name": "C4_SetSquare_far",
+      "level": "Level_C4_School",
+      "room": "Room_501",
+      "local": true,
+      "eye": {
+        "x": 3.2,
+        "y": 1.6,
+        "z": -2.46
+      },
+      "yaw": -60.5,
+      "pitch": -8.9,
+      "ref": "Documentation/ArtBible/img/ch5_bar/c1m_pairs/W3_ObjectPlinth.jpg"
+    }
+  ]
+}

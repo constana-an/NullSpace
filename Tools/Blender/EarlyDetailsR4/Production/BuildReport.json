@@ -1,0 +1,33 @@
+{
+  "SM_EarlyR4_C3_ClothRabbit": {
+    "dimensions_m": [
+      0.177898,
+      0.152225,
+      0.278148
+    ],
+    "tris": 1020,
+    "uv": [
+      "UVMap"
+    ],
+    "slots": [
+      "M_EarlyR4_Cream",
+      "M_EarlyR4_Ink",
+      "M_EarlyR4_Navy"
+    ]
+  },
+  "SM_EarlyR4_C4_MeasuringSet": {
+    "dimensions_m": [
+      0.24115,
+      0.162564,
+      0.005
+    ],
+    "tris": 108,
+    "uv": [
+      "UV0",
+      "UV2_Lightmap"
+    ],
+    "slots": [
+      "M_EarlyR4_SchoolWood"
+    ]
+  }
+}

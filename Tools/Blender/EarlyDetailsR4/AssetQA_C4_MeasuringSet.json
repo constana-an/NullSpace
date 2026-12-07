@@ -1,0 +1,27 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR4/Production/SM_EarlyR4_C4_MeasuringSet.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/EarlyDetailsR4/Production/SM_EarlyR4_C4_MeasuringSet.fbx",
+      "pass": true,
+      "triangles": 108,
+      "size_m": [
+        0.241,
+        0.163,
+        0.005
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR4_SchoolWood"
+      ],
+      "errors": [],
+      "warnings": []
+    }
+  ]
+}

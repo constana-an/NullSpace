@@ -1,0 +1,22 @@
+{
+  "materialRecipes": {
+    "M_EarlyR4_Cream": {
+      "baseColorSRGB": "#FBF5E4",
+      "smoothness": 0.04
+    },
+    "M_EarlyR4_Navy": {
+      "baseColorSRGB": "#27406F",
+      "smoothness": 0.04
+    },
+    "M_EarlyR4_Ink": {
+      "baseColorSRGB": "#1D1B20",
+      "smoothness": 0.04
+    },
+    "M_EarlyR4_SchoolWood": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.23,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR4_MeasuringWood_Color.png"
+    }
+  }
+}
