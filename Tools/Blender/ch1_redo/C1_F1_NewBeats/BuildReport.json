@@ -1,0 +1,191 @@
+{
+  "SM_C1F1_RoofCourtGround": {
+    "triangles": 312,
+    "materials": [
+      "M_C1F1_Mortar",
+      "M_C1F1_Ivory",
+      "M_C1F1_Chalk",
+      "M_C1F1_Travertine"
+    ]
+  },
+  "SM_C1F1_RoofGardenBed": {
+    "triangles": 108,
+    "materials": [
+      "M_C1F1_Garden",
+      "M_C1F1_Travertine"
+    ]
+  },
+  "SM_C1F1_RoofParapet": {
+    "triangles": 1144,
+    "materials": [
+      "M_C1F1_Peach",
+      "M_C1F1_Travertine",
+      "M_C1F1_Ivory"
+    ]
+  },
+  "SM_C1F1_ShedRoofCrown": {
+    "triangles": 792,
+    "materials": [
+      "M_C1F1_ClayRoof",
+      "M_C1F1_ClayRib"
+    ]
+  },
+  "SM_C1F1_FacadePathRise": {
+    "triangles": 12,
+    "materials": [
+      "M_C1F1_Lamp"
+    ]
+  },
+  "SM_C1F1_FacadePathCrown": {
+    "triangles": 12,
+    "materials": [
+      "M_C1F1_Lamp"
+    ]
+  },
+  "SM_C1F1_GardenRailLong": {
+    "triangles": 852,
+    "materials": [
+      "M_C1F1_Navy",
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_GardenRailShort": {
+    "triangles": 420,
+    "materials": [
+      "M_C1F1_Navy",
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_GardenGate": {
+    "triangles": 484,
+    "materials": [
+      "M_C1F1_Ivory",
+      "M_C1F1_Salmon",
+      "M_C1F1_Navy",
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_FinalFacadePortal": {
+    "triangles": 484,
+    "materials": [
+      "M_C1F1_Ivory",
+      "M_C1F1_Salmon",
+      "M_C1F1_Navy",
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_PenroseExit": {
+    "triangles": 484,
+    "materials": [
+      "M_C1F1_Ivory",
+      "M_C1F1_Salmon",
+      "M_C1F1_Navy",
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_ExitLandingInlay": {
+    "triangles": 72,
+    "materials": [
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass",
+      "M_C1F1_ClayRib"
+    ]
+  },
+  "SM_C1F1_ChuteSouth": {
+    "triangles": 572,
+    "materials": [
+      "M_C1F1_Travertine",
+      "M_C1F1_Navy",
+      "M_C1F1_Lamp",
+      "M_C1F1_Salmon"
+    ]
+  },
+  "SM_C1F1_ChuteNorth": {
+    "triangles": 1188,
+    "materials": [
+      "M_C1F1_Travertine",
+      "M_C1F1_Navy",
+      "M_C1F1_Lamp",
+      "M_C1F1_Salmon",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_TrayCompass": {
+    "triangles": 96,
+    "materials": [
+      "M_C1F1_Peach",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_PortholeJambs": {
+    "triangles": 264,
+    "materials": [
+      "M_C1F1_Travertine",
+      "M_C1F1_Navy",
+      "M_C1F1_Peach",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_CurbShort": {
+    "triangles": 60,
+    "materials": [
+      "M_C1F1_NavyLt",
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_CurbLong": {
+    "triangles": 60,
+    "materials": [
+      "M_C1F1_NavyLt",
+      "M_C1F1_Travertine",
+      "M_C1F1_Brass"
+    ]
+  },
+  "SM_C1F1_PlateServiceWall": {
+    "triangles": 396,
+    "materials": [
+      "M_C1F1_Ivory",
+      "M_C1F1_Navy",
+      "M_C1F1_Peach",
+      "M_C1F1_Brass",
+      "M_C1F1_Salmon",
+      "M_C1F1_Lamp"
+    ]
+  },
+  "SM_C1F1_MaintenanceWall": {
+    "triangles": 396,
+    "materials": [
+      "M_C1F1_Ivory",
+      "M_C1F1_Navy",
+      "M_C1F1_Peach",
+      "M_C1F1_Brass",
+      "M_C1F1_NavyLt",
+      "M_C1F1_Lamp"
+    ]
+  },
+  "SM_C1F1_ExitAlcove": {
+    "triangles": 396,
+    "materials": [
+      "M_C1F1_Ivory",
+      "M_C1F1_Navy",
+      "M_C1F1_Peach",
+      "M_C1F1_Brass",
+      "M_C1F1_ClayRib",
+      "M_C1F1_Lamp"
+    ]
+  },
+  "SM_C1F1_AccessPlaque": {
+    "triangles": 48,
+    "materials": [
+      "M_C1F1_Navy",
+      "M_C1F1_Ivory",
+      "M_C1F1_Brass"
+    ]
+  }
+}

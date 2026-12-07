@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NullSpace.Core;
+using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
 using UnityEditor;
@@ -86,7 +87,9 @@ namespace NullSpace.EditorTools
             public string water;   // optional: chapter 6 pools shown calm at a level for this shot, "Pool_A:0.8[,Pool_B:0.8]"
             public bool local;
             public Vector3 eye;
-            public float yaw, pitch;
+            public float yaw, pitch, roll;
+            public bool endingCrane; // use the game's crane pose and lens instead of a free camera
+            public float endingTime;
         }
 
         [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
@@ -127,7 +130,23 @@ namespace NullSpace.EditorTools
                     foreach ((string pool, float level) in water) presenter.Advance(pool, level, false, true, 1f);
                     try
                     {
-                        Render(new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room }, path, f.width, f.height);
+                        var shot = new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room };
+                        if (s.endingCrane)
+                        {
+                            if (group.Key != EndingLevel) throw new InvalidDataException($"[ArtCapture] {s.name}: endingCrane requires {EndingLevel}");
+                            Camera player = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(x => x.name == "PlayerCamera");
+                            float fov = player.fieldOfView;
+                            try
+                            {
+                                Pose pose = RoofYardCrane(s.endingTime, fov, out float craneFov);
+                                player.fieldOfView = craneFov;
+                                Render(shot, pose, path, f.width, f.height, 2000f);
+                            }
+                            finally { player.fieldOfView = fov; }
+                        }
+                        else if (s.roll != 0f)
+                            Render(shot, new Pose(eye, Quaternion.Euler(-s.pitch, yaw, s.roll)), path, f.width, f.height, 0f);
+                        else Render(shot, path, f.width, f.height);
                     }
                     finally
                     {
@@ -334,6 +353,36 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>S10A K1–K3 (contract §3) plus two overview frames, into <c>S10A_*.png</c>; logs the building's LOD per shot.</summary>
+        // Art comparison follows the roof-yard variant in EndingDirector.PlanRiseFirst.
+        // The built autoplay capture separately records the exact run and lower-third title.
+        static Pose RoofYardCrane(float normalised, float startFov, out float fov)
+        {
+            var roof = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
+                .First(r => r.RoomId == "Room_FY");
+            var facade = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
+                .First(r => r.RoomId == "Room_O");
+            Vector3 centre = roof.transform.position;
+            Vector3 heading = new Vector3(-1.5f, 0f, 4.8f).normalized;
+            Vector3 feet = roof.transform.TransformPoint(new Vector3(6.5f, 0f, 8.2f)) - heading * .75f;
+            Vector3 start = feet + Vector3.up * EyeHeight;
+            Quaternion rotation = Quaternion.LookRotation(heading, Vector3.up);
+            Vector3 rise = centre - heading * EndingDirector.RiseFirstBack + Vector3.up * EndingDirector.RiseFirstHeight;
+            Quaternion riseRotation = Quaternion.LookRotation(centre - rise, Vector3.up);
+            float duration = EndingDirector.DetachSeconds + EndingDirector.PullBackSeconds;
+            float t = Mathf.Clamp01(normalised) * (EndingDirector.RiseFirstSeconds + duration);
+            if (t < EndingDirector.RiseFirstSeconds)
+            {
+                float x = Mathf.Clamp01(t / EndingDirector.RiseFirstSeconds);
+                float a = Mathf.Clamp01(x / .6f);
+                fov = startFov;
+                return new Pose(Vector3.Lerp(start, rise, x*x*(3f-2f*x)),
+                    Quaternion.Slerp(rotation, riseRotation, a*a*(3f-2f*a)));
+            }
+            float c = (t - EndingDirector.RiseFirstSeconds) / duration;
+            fov = EndingFieldOfView(c, startFov);
+            return EndingDirector.CranePose(rise, riseRotation, feet, -facade.CellGravity.normalized, heading, c, out _);
+        }
+
         static void CaptureEnding(string folder)
         {
             EditorSceneManager.OpenScene(ScenePathOf(EndingLevel), OpenSceneMode.Single);
