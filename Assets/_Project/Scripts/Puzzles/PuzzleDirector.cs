@@ -248,6 +248,10 @@ namespace NullSpace.Puzzles
             if (graph.Layout != null && graph.Layout.levelId == "Level_C5_Monument"
                 && GetComponent<MonumentMusicDirector>() == null)
                 gameObject.AddComponent<MonumentMusicDirector>();
+            if (graph.Layout != null && (graph.Layout.levelId == "Level_C6_SnowInn"
+                || graph.Layout.levelId.StartsWith("Sandbox_SnowInn_", StringComparison.Ordinal))
+                && GetComponent<SnowInnMusicDirector>() == null)
+                gameObject.AddComponent<SnowInnMusicDirector>();
             if (graph.Layout != null && graph.Layout.levelId == "Level_C4_School")
             {
                 if (GetComponent<SchoolMusicDirector>() == null) gameObject.AddComponent<SchoolMusicDirector>();

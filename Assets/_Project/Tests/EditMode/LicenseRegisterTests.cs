@@ -25,7 +25,8 @@ namespace NullSpace.Tests.EditMode
             new[] { "OgaSteamHisses", "Steam release sounds", "steam_hiss_loop" },
             new[] { "OgaIceShatters", "Ice breaking/shattering", "ice_crash_[01]|ice_crackle_0" },
             new[] { "OgaWaterSplashes", "6 short water splashes", "footstep_water_[0-3]|ice_drip_0" },
-            new[] { "OgaWoodMetalSfx", "100 CC0 metal and wood SFX", "footstep_metal_[0-3]|ice_creak_[01]" }
+            new[] { "OgaWoodMetalSfx", "100 CC0 metal and wood SFX", "footstep_metal_[0-3]|ice_creak_[01]" },
+            new[] { "OgaWaterLoops", "40 CC0 water / splash / slime SFX", "onsen_water_loop" }
         };
 
         internal static void AssertRegisteredAudioPath(string path)

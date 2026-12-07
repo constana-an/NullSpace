@@ -445,3 +445,8 @@ MonoBehaviour:
     - Assets/ThirdParty/Vsco2Ce/vsco_pizz_C5.wav
     clips:
     - {fileID: 8300000, guid: 39f112993c024d05841e3296ab909d74, type: 3}
+  - id: 62
+    paths:
+    - Assets/ThirdParty/OgaWaterLoops/onsen_water_loop.wav
+    clips:
+    - {fileID: 8300000, guid: a910e91138664f4f910b5a8900007865, type: 3}

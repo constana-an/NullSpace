@@ -129,6 +129,7 @@ namespace NullSpace.Tests.EditMode
         [TestCase(SoundId.ChamberClarinetAs4, 1)]
         [TestCase(SoundId.ChamberPizzD4, 1)]
         [TestCase(SoundId.ChamberPizzC5, 1)]
+        [TestCase(SoundId.OnsenWater, 1)]
         public void NewBankRow_HasRegisteredCc0Clips(SoundId id, int count)
         {
             SO_SoundBank bank = AssetDatabase.LoadAssetAtPath<SO_SoundBank>("Assets/_Project/Resources/SO_SoundBank.asset");
@@ -141,7 +142,7 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void ImportSettings_ShortSfxMonoDecompressed_InstrumentsStereo()
         {
-            foreach (string dir in new[] { "OgaSteamHisses", "OgaIceShatters", "OgaWaterSplashes", "OgaWoodMetalSfx" })
+            foreach (string dir in new[] { "OgaSteamHisses", "OgaIceShatters", "OgaWaterSplashes", "OgaWoodMetalSfx", "OgaWaterLoops" })
                 foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/ThirdParty/" + dir }))
                 {
                     var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));

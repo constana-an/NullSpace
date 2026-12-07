@@ -72,6 +72,8 @@ namespace NullSpace.Audio
         ChamberClarinetD4,
         ChamberClarinetAs4,
         ChamberPizzD4,
-        ChamberPizzC5
+        ChamberPizzC5,
+        // Ch6 Snow Inn onsen / pond ambient water loop (SnowInnMusicDirector).
+        OnsenWater
     }
 }

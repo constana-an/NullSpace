@@ -92,6 +92,8 @@ namespace NullSpace.Puzzles
 
         /// <summary>A trail's phase changed (recording started / ended / broke, replay started / ended, cleared, restored).</summary>
         public event Action<string> Changed;
+        /// <summary>Replay stepped onto a print: (trail id, print index, total prints in the trail).</summary>
+        public event Action<string, int, int> PrintSunk;
 
         public static FootprintSystem Find() => s_Active != null ? s_Active : FindAnyObjectByType<FootprintSystem>();
 
@@ -211,7 +213,11 @@ namespace NullSpace.Puzzles
             if (trail.Rules.Phase != FootprintPhase.Replaying) return;
             m_Sunk.Clear();
             bool ended = trail.Rules.Tick(Time.deltaTime, m_Sunk);
-            foreach (int i in m_Sunk) Presenter?.Sunk(trail.Layout.id, i, Mark(trail, i));
+            foreach (int i in m_Sunk)
+            {
+                Presenter?.Sunk(trail.Layout.id, i, Mark(trail, i));
+                PrintSunk?.Invoke(trail.Layout.id, i, trail.Rules.Prints.Count);
+            }
             if (!ended) return;
             bool pressed = trail.Rules.Pressing;
             if (trail.Plate != null) trail.Plate.GhostPressed = pressed;

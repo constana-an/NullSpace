@@ -619,3 +619,15 @@ Author: rubberduck (OpenGameArt)
 License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
 The author dedicated this work to the public domain; no attribution is required.
 Modified for NULL SPACE: footstep_metal_0..3 = Kenney Impact Sounds footstep_concrete_000..003 (CC0) layered with metal_hit_01..04 (high-passed, -13 dB); ice_creak_0/1 = wood_squeak_01/02 pitched down 0.78x. Mono, peak-normalised.
+
+-----------------------------------------------------------
+40 CC0 water / splash / slime SFX (Assets/ThirdParty/OgaWaterLoops)
+License file: OgaWaterLoops/License.txt
+-----------------------------------------------------------
+
+40 CC0 water / splash / slime SFX
+Source: https://opengameart.org/content/40-cc0-water-splash-slime-sfx (water-splash-slime-sfx.zip)
+Author: rubberduck (OpenGameArt)
+License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+The author dedicated this work to the public domain; no attribution is required.
+Modified for NULL SPACE: loop_water_02.ogg converted to 44.1 kHz mono WAV, 90 Hz HPF + 3.2 kHz LPF, 0.5 s crossfaded seamless 6.5 s loop (onsen_water_loop.wav), peak -6 dBFS.

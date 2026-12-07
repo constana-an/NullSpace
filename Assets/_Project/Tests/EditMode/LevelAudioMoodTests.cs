@@ -17,7 +17,7 @@ namespace NullSpace.Tests.EditMode
                 "Level_C2_B1_Dump", "Level_C2_C1_Conveyor", "Level_C2_C2_DoubleBack", "Level_C2_F1_Tipping",
                 "Level_C2_F2_SortingOffice", "Level_C1_B2_TheRelay" }) // left the table 2026-12-02; files and moods stay
             .Concat(NullSpace.Core.Chapters.ById("ch3").Levels)
-            .Concat(new[] { "Level_C4_School", "Level_C5_Monument" }).ToArray();
+            .Concat(new[] { "Level_C4_School", "Level_C5_Monument", "Level_C6_SnowInn" }).ToArray();
 
         static Dictionary<string, LevelAudioMood> ShippedTable() => LevelAudioMoods.Parse(
             File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Resources/LevelAudioMoods.json")));

@@ -506,6 +506,14 @@
       "windGain": 0.28,
       "windCutoffHz": 480,
       "fadeInSeconds": 3.0
+    },
+    {
+      "levelId": "Level_C6_SnowInn",
+      "droneGain": 0.42,
+      "droneHz": 55,
+      "windGain": 0.24,
+      "windCutoffHz": 480,
+      "fadeInSeconds": 2.5
     }
   ]
 }

@@ -29,6 +29,7 @@ namespace NullSpace.EditorTools
         const string Steam = "Assets/ThirdParty/OgaSteamHisses";
         const string Ice = "Assets/ThirdParty/OgaIceShatters";
         const string Water = "Assets/ThirdParty/OgaWaterSplashes";
+        const string WaterLoops = "Assets/ThirdParty/OgaWaterLoops";
         const string WoodMetal = "Assets/ThirdParty/OgaWoodMetalSfx";
 
         [MenuItem("NULL SPACE/Build Sound Bank")]
@@ -147,6 +148,7 @@ namespace NullSpace.EditorTools
             yield return (SoundId.ChamberClarinetAs4, Wav(VscoAudio, "vsco_clarinet_As4"));
             yield return (SoundId.ChamberPizzD4, Wav(VscoAudio, "vsco_pizz_D4"));
             yield return (SoundId.ChamberPizzC5, Wav(VscoAudio, "vsco_pizz_C5"));
+            yield return (SoundId.OnsenWater, Wav(WaterLoops, "onsen_water_loop"));
         }
 
         static string[] Range(string directory, string prefix, int first, int last) =>
