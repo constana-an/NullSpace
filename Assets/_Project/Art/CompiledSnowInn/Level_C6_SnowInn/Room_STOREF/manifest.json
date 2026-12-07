@@ -1,12 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_STOREF",
-  "hash": "fef6187b37a9b5a9e2b677c749b78ac8d36ca4bc593400373522cca641da5821",
+  "hash": "32f91505338bca3fecd7d28100381e1f88c6568d22c01109b503345a636cbaa4",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 25.7,
-  "triangles": 11574,
+  "triangles": 11604,
   "rotatable": false,
+  "lightLayers": "sun,sky,lamp",
+  "shafts": 3,
   "furniture": [],
   "dressingKind": "service_gallery",
   "dressingAssets": {
@@ -40,6 +42,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 18.3,
-  "totalSeconds": 31.2
+  "bakeSeconds": 51.3,
+  "totalSeconds": 56.8
 }

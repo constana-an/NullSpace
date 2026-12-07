@@ -127,8 +127,9 @@ namespace NullSpace.EditorTools
                 return false;
             }
             int hidden = 0;
+            GameObject shafts = PlaceShafts(asset, geometry);   // C6-L2: light shafts (no collider, not baked)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
-                if (r.gameObject != go && (Replaced(r) ||
+                if (r.gameObject != go && r.gameObject != shafts && (Replaced(r) ||
                     r.transform.parent == geometry && r.name.StartsWith("Fixture_Dressing_", StringComparison.Ordinal)))
                 { r.enabled = false; hidden++; } // Dressing Blocks are physics-only proxies for the baked props.
             foreach (string id in asset.Manifest.furniture ?? Array.Empty<string>())
@@ -215,6 +216,34 @@ namespace NullSpace.EditorTools
             r.receiveShadows = false;                     // the static light is baked
             error = null;
             return true;
+        }
+
+        public const string ShaftsName = "SnowInnLightShafts";
+        public const string ShaftShader = "NullSpace/SHD_SnowInn_Shaft";
+
+        /// <summary>C6-L2: the compiled room's "LightShafts" mesh (crossed soft slices from each window / clerestory to its
+        /// sun patch), axis-fixed like the shell, with the additive shaft material; null when the room has none.</summary>
+        static GameObject PlaceShafts(SnowInnCompiledRoom asset, Transform parent)
+        {
+            MeshFilter[] parts = asset.Model.GetComponentsInChildren<MeshFilter>(true);
+            MeshFilter body = parts.FirstOrDefault(p => p.name == "LightShafts");
+            if (body == null) return null;
+            Matrix4x4 fix = AxisFix(parts, out _);
+            var go = new GameObject(ShaftsName);
+            go.transform.SetParent(parent, false);
+            SetLocal(go.transform, fix * LocalOf(body));
+            go.AddComponent<MeshFilter>().sharedMesh = body.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "LightShaft", ShaftShader);
+            m.SetFloat("_Strength", 1f);
+            m.SetVector("_NearFade", new Vector4(0.9f, 2.4f, 0f, 0f));
+            EditorUtility.SetDirty(m);
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return go;
         }
 
         /// <summary>FBX axis fix-up: the rotation (+ mirror) that puts Axis_X at (1, 0.5, 0) and Axis_Z at (0, 0.5, 1).</summary>
@@ -1139,6 +1168,8 @@ namespace NullSpace.EditorTools
             mat.SetTexture("_Light", Light);
             mat.SetTexture("_Detail", AssetDatabase.LoadAssetAtPath<Texture2D>($"{SnowInnLevelStyle.TexturesFolder}/TEX_SnowInn_Detail.png"));
             mat.SetFloat("_Exposure", SnowInnLevelStyle.Exposure);
+            // C6-L2: rooms baked as sun / sky / lamp layers (R / G / B) are mixed per act by the shader
+            mat.SetFloat("_Layered", Manifest.lightLayers == "sun,sky,lamp" ? 1f : 0f);
             EditorUtility.SetDirty(mat);
             return mat;
         }
@@ -1297,6 +1328,8 @@ namespace NullSpace.EditorTools
             public float[] steam;
             public int lightmap;
             public float texelsPerMetre;
+            /// <summary>C6-L2: "sun,sky,lamp" = Light.exr packs three luminance layers in R / G / B; empty = one mixed bake.</summary>
+            public string lightLayers;
         }
     }
 

@@ -1,12 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_UPPER",
-  "hash": "f872247c2251f8cbf3e9fe91e1780077c474bc2721e0e9e586ce6bc44b938cc0",
+  "hash": "561b40ebb089d2e8f63d15b3a95f2aeac71175b5ee432fe5aacd987d1ae4125b",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 17.0,
-  "triangles": 16710,
+  "triangles": 16770,
   "rotatable": false,
+  "lightLayers": "sun,sky,lamp",
+  "shafts": 3,
   "furniture": [
     "HighShelf_UPPER"
   ],
@@ -66,6 +68,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 19.6,
-  "totalSeconds": 46.1
+  "bakeSeconds": 72.1,
+  "totalSeconds": 161.3
 }
