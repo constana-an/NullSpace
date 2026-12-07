@@ -1,3 +1,0 @@
-C7_OPERA_VALIDATED 220 renderers; 67 colliders; 1749 floor and player-capsule samples; bounds (22.44, 12.34, 66.71)
-C7_OPERA_SCENE_SAVED Assets/_Project/Scenes/Level_C7_LanternOpera.unity
-C7_OPERA_PLAY_OK PlayerMotor traversed both gallery stairways and both backstage rooms.
