@@ -3,11 +3,11 @@
   "objectTraversal": true,
   "playerSpawn": {
     "position": {
-      "x": 16.0,
+      "x": 10.0,
       "y": 8,
-      "z": -11.0
+      "z": -11.5
     },
-    "yawDegrees": 0
+    "yawDegrees": -20
   },
   "abilities": {
     "scan": true,
@@ -50,36 +50,19 @@
         {
           "socketId": "Socket_U_h1",
           "wall": "Floor",
-          "offset": -6.4,
+          "offset": 5.1,
           "width": 2.2,
           "height": 2.2,
           "frameThickness": 0.15,
           "kind": "Fixed",
           "offsetZ": 1.0,
-          "up": "North"
+          "up": "North",
+          "powered": false
         },
         {
           "socketId": "Socket_U_return",
           "wall": "South",
-          "offset": -4.0,
-          "width": 2.2,
-          "height": 2.2,
-          "frameThickness": 0.15,
-          "kind": "Fixed"
-        },
-        {
-          "socketId": "Socket_U_N",
-          "wall": "North",
-          "offset": 5.1,
-          "width": 2.2,
-          "height": 2.2,
-          "frameThickness": 0.15,
-          "kind": "Fixed"
-        },
-        {
-          "socketId": "Socket_U_W",
-          "wall": "North",
-          "offset": -6.75,
+          "offset": -4,
           "width": 2.2,
           "height": 2.2,
           "frameThickness": 0.15,
@@ -98,17 +81,22 @@
       ],
       "fixtures": [
         {
-          "id": "Curb_U",
-          "type": "Block",
+          "id": "Tray_U",
+          "type": "Tray",
+          "face": "Floor",
           "center": {
-            "x": 0,
-            "y": 0.3,
-            "z": 0
+            "x": 0.6,
+            "y": 0,
+            "z": 2.4
           },
-          "size": {
-            "x": 0.3,
-            "y": 0.6,
-            "z": 8
+          "inner": 1.6,
+          "rim": 0.1,
+          "depth": 0.02,
+          "plate": {
+            "id": "Plate_U",
+            "powers": [
+              "Socket_U_h1"
+            ]
           }
         }
       ]
@@ -135,19 +123,25 @@
       "doors": [
         {
           "socketId": "Socket_C_1",
-          "wall": "South",
-          "offset": 2.7,
-          "kind": "Fixed",
+          "wall": "East",
+          "offset": 0,
           "elevation": 0.9,
-          "up": "East"
+          "up": "North",
+          "kind": "Fixed",
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15
         },
         {
           "socketId": "Socket_C_2",
-          "wall": "South",
-          "offset": -6.4,
-          "kind": "Fixed",
+          "wall": "West",
+          "offset": 0,
           "elevation": 0.9,
-          "up": "East"
+          "up": "North",
+          "kind": "Fixed",
+          "width": 2.2,
+          "height": 2.2,
+          "frameThickness": 0.15
         }
       ],
       "windows": [
@@ -523,10 +517,6 @@
   ],
   "connections": [
     {
-      "a": "Socket_U_h1",
-      "b": "Socket_E_c"
-    },
-    {
       "a": "Socket_E_up",
       "b": "Socket_U_return"
     },
@@ -551,12 +541,12 @@
       "b": "Socket_R_04"
     },
     {
-      "a": "Socket_U_N",
+      "a": "Socket_U_h1",
       "b": "Socket_C_1"
     },
     {
-      "a": "Socket_U_W",
-      "b": "Socket_C_2"
+      "a": "Socket_C_2",
+      "b": "Socket_E_c"
     }
   ],
   "objects": [
@@ -567,7 +557,7 @@
       "position": {
         "x": 5.1,
         "y": 0,
-        "z": -1.5
+        "z": 1.0
       },
       "size": 1
     },

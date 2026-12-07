@@ -218,144 +218,55 @@ namespace NullSpace.Puzzles
     {
         public const string Id = "Level_C1M_B1_Dump";
         public override string LevelId => Id;
-        /// <summary>U's floor hatch centre (world): U origin (13, 8, -8.5), offset -6.4, offsetZ 1.0.</summary>
-        static readonly Vector3 Hatch = new Vector3(6.6f, 8f, -7.5f);
-        /// <summary>The line of U's curb (world x): the box cannot be pushed over it; the player hops it.</summary>
-        public const float CurbX = 13f;
+        /// <summary>Plate_U's tray centre (world): U origin (13, 8, -8.5), tray (0.6, 0, 2.4), in front of U's north window.</summary>
+        public static readonly Vector3 PlateU = new Vector3(13.6f, 8f, -6.1f);
+        /// <summary>The window's span along world x (U's north wall); the chute's flight must cross it.</summary>
+        public const float WindowMinX = 10.4f, WindowMaxX = 16.75f;
         MovableBody Chute => MovableBody.All.Single(b => b.Id == "Box_01");
         PressurePlate PlateE => FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == "Plate_E");
-
-        void StepCheck(bool ok, string why) { if (!ok && Passed != false) Fail(why); }
-
-        IEnumerator PushOut(MovableBody box, string socket, string room)
-        {
-            Vector3 axis = Vector3.ProjectOnPlane(m_Graph.FrameOf(socket).Normal, m_Motor.Up).normalized;
-            yield return C2AAutoplay.ApproachBox(m_Motor, m_Camera, box, axis, StepCheck);
-            if (Passed == false) yield break;
-            var outcome = ObjectPushRobot.Outcome.TimedOut;
-            yield return ObjectPushRobot.PushThrough(m_Motor, m_Camera, m_Graph, box, socket, 15f, o => outcome = o);
-            Check(outcome == ObjectPushRobot.Outcome.Traversed && box.Room.RoomId == room,
-                $"{box.Id} through {socket} into {room}: {outcome}, rejection={box.Traversal.LastRejection}, now in {box.Room.RoomId}");
-        }
 
         protected override IEnumerator Run()
         {
             yield return Wait(0.5f);
-            // Wing B beat (Ch1_Wing_Impossible_Beats_v0.1 §2, #14): the box cannot cross U's curb, but the sideways chute C
-            // behind U's window carries it over: it "falls" west in C, which from U is a box flying level past the curb.
-            Step("1. U: push Box_01 north into the chute C; it falls to C's floor (its west end), level past U's curb line");
+            // Wing B beat (Ch1_Wing_Impossible_Beats_v0.1 §2, #14; playtest v2 #2): the box waits on U's closed floor hatch.
+            // Standing on Plate_U, in front of U's north window, opens it: the box drops into the sideways chute C behind
+            // the glass and falls the chute's length (west), level, in front of the player; C's floor (its west end) drops
+            // it on into E, onto Plate_E.
+            Step("1. U: stand on Plate_U at the window; the hatch under the box opens and the box flies past the glass");
             MovableBody box = Chute;
-            yield return PushOut(box, "Socket_U_N", "Room_C");
+            yield return Move(PlateU);
             if (Passed == false) yield break;
-            float minY = box.transform.position.y, maxY = minY, end = Time.time + 5f;
-            bool crossed = false;
-            while (Time.time < end && !(box.IsGrounded && box.transform.position.x < 9f))
+            TurnToward(Vector3.forward);
+            float minY = float.MaxValue, maxY = float.MinValue, end = Time.time + 8f;
+            bool crossedWindow = false, seen = false;
+            while (Time.time < end && box.Room.RoomId != "Room_E")
             {
-                minY = Mathf.Min(minY, box.transform.position.y);
-                maxY = Mathf.Max(maxY, box.transform.position.y);
-                crossed |= Mathf.Abs(box.transform.position.x - CurbX) < 0.5f;
+                TurnToward(Vector3.forward);
+                if (box.Room.RoomId == "Room_C")
+                {
+                    Vector3 p = box.transform.position;
+                    minY = Mathf.Min(minY, p.y);
+                    maxY = Mathf.Max(maxY, p.y);
+                    crossedWindow |= p.x > WindowMinX && p.x < WindowMaxX;
+                    Vector3 v = m_Camera.GetComponent<Camera>().WorldToViewportPoint(p);
+                    seen |= v.z > 0f && v.x > 0.05f && v.x < 0.95f && v.y > 0.05f && v.y < 0.95f;
+                }
                 yield return null;
             }
-            if (!Check(box.IsGrounded && box.transform.position.x < 9f && crossed && maxY - minY < 0.3f,
-                    $"the box flew level past the curb line onto C's floor; box={box.transform.position}, dy={maxY - minY:F2}")) yield break;
-            Step("2. Follow it into C (a sideways fall, seamless), push it out of C's floor-level door into U's west half");
-            // Not Cross(): its room check runs mid-fall (10 m down C's length), before the player is anywhere.
-            DoorFrame un = m_Graph.FrameOf("Socket_U_N");
-            yield return Move(OnFloor(un, un.Center - un.Normal * 1.8f));
-            if (Passed == false) yield break;
-            int crossings = m_Traversal.TraversalCount;
-            end = Time.time + 8f;
-            try
-            {
-                while (m_Traversal.TraversalCount == crossings && Time.time < end)
-                {
-                    float angle = TurnToward(un.Normal);
-                    m_Motor.MoveInput = !m_Traversal.IsTransitioning && Mathf.Abs(angle) < 10f ? Vector2.up * 0.5f : Vector2.zero;
-                    yield return null;
-                }
-                // In C the doorway's lower jamb is a 0.25 m ledge (C's "down" is west): keep walking north off it.
-                float off = Time.time + 0.8f;
-                while (Time.time < off) { TurnToward(Vector3.forward); m_Motor.MoveInput = Vector2.up; yield return null; }
-            }
-            finally { m_Motor.ClearInput(); }
-            yield return Until(() => m_Motor.IsGrounded && InRoom("Room_C") && m_Motor.FeetPosition.x < 9f, 6f);
-            if (!Check(m_Motor.IsGrounded && Vector3.Dot(m_Motor.Up, Vector3.right) > 0.99f, $"standing on C's floor, up = +X; up={m_Motor.Up}")) yield break;
-            yield return Until(() => box.IsGrounded && !box.IsBeingPushed, 3f);
-            yield return PushOut(box, "Socket_C_2", "Room_U");
-            if (Passed == false) yield break;
-            yield return Cross("Socket_C_2", "Room_U");
-            if (Passed == false) yield break;
-            if (!Check(m_Motor.FeetPosition.x < CurbX && box.transform.position.x < CurbX, $"both west of the curb; box={box.transform.position}")) yield break;
-            Step("3. Push Box_01 south into U's floor hatch; it lands on Plate_E in E and powers E_01");
-            yield return Until(() => box.IsGrounded && !box.IsBeingPushed, 3f);
-            Step($"   box in U at {box.transform.position}, player {m_Motor.FeetPosition}");
-            // Following it out of U_W leaves the player north of the box, its push side; U_W is next to U's west wall,
-            // so no walking round (ApproachBox would pick the wall side when the player stands slightly west).
-            yield return Move(ObjectPushRobot.PushStance(m_Motor, box, Vector3.back), 0.04f);
-            if (Passed == false) yield break;
-            int before = box.Traversal.TraversalCount;
-            end = Time.time + 12f;
-            try
-            {
-                while (box.Traversal.TraversalCount == before && Time.time < end)
-                {
-                    float angle = TurnToward(Vector3.back);
-                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
-                    yield return null;
-                }
-            }
-            finally { m_Motor.ClearInput(); }
-            yield return Until(() => box.IsGrounded && box.Room.RoomId == "Room_E" && PlateE.IsPressed, 5f);
-            if (!Check(box.Traversal.LastSource == "Socket_U_h1" && box.Room.RoomId == "Room_E" && InRoom("Room_U") && PlateE.IsPressed,
-                    $"box fell through U_h1 onto Plate_E before the player; box={box.transform.position}")) yield break;
+            if (!Check(box.Room.RoomId == "Room_E" && crossedWindow && maxY - minY < 0.3f && seen,
+                    $"the box fell level through the chute past the window, in view; dy={maxY - minY:F2}, seen={seen}, room={box.Room.RoomId}")) yield break;
+            yield return Until(() => box.IsGrounded && PlateE.IsPressed, 5f);
+            if (!Check(PlateE.IsPressed && InRoom("Room_U"), $"box landed on Plate_E in E; box={box.transform.position}")) yield break;
             yield return Until(() => m_Graph.Graph.IsPowered("Socket_E_01") && m_Graph.Graph.IsPowered("Socket_R_01"), 2f);
             if (!Check(m_Graph.Graph.IsPowered("Socket_E_01"), "Plate_E powers E_01 <-> R_01")) yield break;
-            Step("4. Follow west-to-east through the hatch, north of the landed box; land on E's floor");
-            yield return DropAfterBox();
+            Step("2. Down to E by the stairs door (U_return -> E_up), round the box");
+            yield return Cross("Socket_U_return", "Room_E");
+            if (Passed == false) yield break;
+            yield return Move(new Vector3(6.5f, 0f, -8.9f));
             if (Passed == false) yield break;
             yield return Move(new Vector3(10f, 0f, -8.9f));
             if (Passed == false) yield break;
             yield return Main(false);
-        }
-
-        /// <summary>E's ceiling hatch E_c (world x): where U_h1 lands. U_h1 itself is in U's far west half now.</summary>
-        const float LandingX = 8.5f;
-
-        IEnumerator DropAfterBox()
-        {
-            // From the east, north of the box's drop line: U_h1 sits against U's west wall (playtest v2: the box's
-            // resting place in the chute is visible through U's narrow west window, so U_W and the hatch moved west).
-            yield return Move(new Vector3(Hatch.x + 1.8f, 8f, m_Motor.FeetPosition.z));
-            if (Passed == false) yield break;
-            yield return Move(new Vector3(Hatch.x + 1.8f, 8f, Hatch.z + 0.5f));
-            if (Passed == false) yield break;
-            int before = m_Traversal.TraversalCount;
-            float end = Time.time + 8f;
-            try
-            {
-                while (m_Traversal.TraversalCount == before && Time.time < end)
-                {
-                    float angle = TurnToward(Vector3.left);
-                    m_Motor.MoveInput = !m_Traversal.IsTransitioning && Mathf.Abs(angle) < 10f ? Vector2.up * 0.5f : Vector2.zero;
-                    yield return null;
-                }
-                m_Motor.ClearInput();
-                yield return Until(() => InRoom("Room_E") && !m_Traversal.IsTransitioning, 4f);
-                if (!Check(m_Traversal.TraversalCount == before + 1 && InRoom("Room_E"), $"U_h1 mapped into E; feet={m_Motor.FeetPosition}")) yield break;
-                end = Time.time + 4f;
-                while (Time.time < end && (m_Motor.FeetPosition.x > LandingX - 1.5f || !m_Motor.IsGrounded
-                    || Mathf.Abs(m_Motor.FeetPosition.y - 0.01f) >= 0.05f))
-                {
-                    float angle = TurnToward(Vector3.left);
-                    m_Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
-                    yield return null;
-                }
-            }
-            finally { m_Motor.ClearInput(); }
-            yield return Until(() => InRoom("Room_E") && m_Motor.IsGrounded && m_Motor.Velocity.magnitude < 0.05f, 4f);
-            if (!Check(InRoom("Room_E") && m_Motor.IsGrounded && Mathf.Abs(m_Motor.FeetPosition.y - 0.01f) < 0.05f,
-                $"player stopped on E's floor beside the box; feet={m_Motor.FeetPosition}")) yield break;
-            yield return Move(new Vector3(LandingX - 1.5f, 0f, -8.9f)); // round the box (on Plate_E) by its west side
         }
     }
 
