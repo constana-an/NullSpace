@@ -84,6 +84,7 @@ namespace NullSpace.EditorTools
         {
             public string name, level, room, @ref;
             public string act;     // optional: a chapter 6 act look for this shot (SnowInnActLook: dusk / night / dawn)
+            public bool waterRippling; // optional capture state; the default is calm
             public string water;   // optional: chapter 6 pools shown calm at a level for this shot, "Pool_A:0.8[,Pool_B:0.8]"
             public bool local;
             public Vector3 eye;
@@ -127,7 +128,12 @@ namespace NullSpace.EditorTools
                     var presenter = water.Count == 0 ? null
                         : UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.SnowInnWaterPresenter>()
                           ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no SnowInnWaterPresenter for '{s.water}'");
-                    foreach ((string pool, float level) in water) presenter.Advance(pool, level, false, true, 1f);
+                    foreach ((string pool, float level) in water)
+                    {
+                        presenter.Advance(pool, level, s.waterRippling, !s.waterRippling, 1f);
+                        if (s.waterRippling && presenter.Disturbance(pool) < .9f)
+                            throw new InvalidDataException($"[ArtCapture] {file}: {pool} is not rippling");
+                    }
                     try
                     {
                         var shot = new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room };

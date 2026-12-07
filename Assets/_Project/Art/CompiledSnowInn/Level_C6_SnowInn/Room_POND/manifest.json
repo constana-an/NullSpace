@@ -1,15 +1,27 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_POND",
-  "hash": "180b9d062d489af08fe3c9ed39b83ebfbb20cd94946ede7f00018fbdc0f858c9",
+  "hash": "76a20f9e5d30b4feebcb122ac3401e9028a4f81927e9cbb8899ca0bd8cdadad3",
   "styleVersion": "snowinn-compiled-1",
-  "lightmap": 256,
-  "texelsPerMetre": 9.9,
-  "triangles": 4136,
+  "lightmap": 1024,
+  "texelsPerMetre": 63.3,
+  "triangles": 7196,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
   "shafts": 0,
-  "furniture": [],
+  "furniture": [
+    "E4_North_Kumiko",
+    "E4_East_Kumiko",
+    "E4_East_BambooBlind",
+    "E4_IndigoNoren",
+    "E4_Rafters",
+    "E4_Paper_North_M3_53",
+    "E4_Paper_North_M0_76",
+    "E4_Paper_East_M5_01",
+    "E4_Paper_East_M0_25",
+    "E4_Paper_South_M0_18",
+    "E4_Paper_West_3_28"
+  ],
   "dressingKind": "",
   "dressingAssets": {
     "NorthGarden": {
@@ -29,7 +41,7 @@
       "triangles": 616
     }
   },
-  "samples": 256,
-  "bakeSeconds": 6.1,
-  "totalSeconds": 9.6
+  "samples": 128,
+  "bakeSeconds": 57.3,
+  "totalSeconds": 66.1
 }
