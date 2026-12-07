@@ -1,4 +1,4 @@
-"""C6-E5: POND 独占外观。其他房间继续由原入口生成，保持缓存有效。"""
+"""C6-E5b: POND 独占外观。其他房间继续由原入口生成，保持缓存有效。"""
 import hashlib
 import math
 import json
@@ -40,10 +40,10 @@ def install(config):
                    pond_lamp="#FFC88B", pond_indigo="#384361", pond_indigo_l="#4A5570", pond_cane="#896545")
     G.P.DETAIL.update(pond_plaster=1, pond_lattice=3, pond_cane=3)
     G.P.HEX.update(e5_lime="#E0DFDC", e5_cedar="#705A47", e5_rail="#574A43",
-                   e5_canopy="#786146", e5_deck="#837064", e5_deck_wet="#7A685F", e5_deck_dark="#6D605B",
+                   e5_canopy="#786146", e5b_frieze="#594A43", e5_deck="#837064", e5_deck_wet="#7A685F", e5_deck_dark="#6D605B",
                    e5_rim="#7E8588", e5_rim_mid="#898983", e5_rim_dark="#747F83",
                    e5_paper_border="#EFC48C", e5_paper_core="#FFF0D3", e5_paper_mid="#FCE4BC")
-    G.P.DETAIL.update(e5_lime=1, e5_cedar=3, e5_rail=3, e5_canopy=3,
+    G.P.DETAIL.update(e5_lime=1, e5_cedar=3, e5_rail=3, e5_canopy=3, e5b_frieze=3,
                       e5_deck=3, e5_deck_wet=3, e5_deck_dark=3, e5_rim=2, e5_rim_mid=2, e5_rim_dark=2)
     for k, power in (("e5_paper_border", .58), ("e5_paper_mid", .84), ("e5_paper_core", 1.)):
         G.P.EMIT[k] = config["paperEmission"] * power
@@ -63,7 +63,7 @@ def install(config):
                 if o.type!="MESH": continue
                 name=o.name
                 side=next((f for f in inward if "_"+f in name),None)
-                plaster = part=="Walls" and name.endswith("_FacingPanels")
+                plaster = part=="Walls" and name.endswith("_WallCore")
                 trim = part=="Walls" and ("_TimberBays" in name or name=="POND_WestTimberGirts" or "_WainscotAndGirt" in name)
                 deck = part=="Basin" and name.startswith("POND_Deck_") and name.endswith("_Hinoki")
                 coping = part=="Basin" and name.startswith("E3b_DressedStone_")
@@ -79,8 +79,10 @@ def install(config):
                     axis=max(abs(q) for q in n)
                     if not canopy and axis<.998: continue
                     if plaster:
-                        if mat not in ("Plaster","CedarDark") or n.dot(inward[side])<.998: continue
-                        key="e5_lime" if mat=="Plaster" else "e5_canopy"
+                        if mat != "Plaster" or n.dot(inward[side])<.998: continue
+                        # Use the continuous interior wall with the original door/window cuts, not
+                        # just the planar centres of individually bevelled decorative panels.
+                        key="e5b_frieze" if min(p.z for p in pts)>4.899 else "e5_lime"
                     elif trim:
                         if n.dot(inward[side])<.998 and abs(n.z)>.001: continue
                         # outward back faces are buried, not additional visible wall area
@@ -97,11 +99,12 @@ def install(config):
                         key="e5_canopy"
                     # Upper visual surfaces mirror the E3 aperture, joints, panels and existing path exactly.
                     # A few mm bias forwards keeps original artwork and every collision untouched.
-                    pieces.append((pts,n,key))
+                    pieces.append((pts,n,key,.008 if plaster else .003 if key.startswith("e5_deck") else .005))
             bpy.ops.object.select_all(action="DESELECT")
             for o in added: bpy.data.objects.remove(o,do_unlink=True)
-            for pts,n,key in pieces:
-                bias=.005 if key not in ("e5_deck","e5_deck_dark","e5_deck_wet") else .003
+            for pts,n,key,bias in pieces:
+                # WallCore is 3.5 mm behind the E3 panel face; a shared receiver 8 mm
+                # forward covers both the plane and the recessed bevel/channel. Others unchanged.
                 out.poly([p+n*bias for p in pts],key,n)
             tri_count+=len(pieces)
             if not pieces: raise RuntimeError(f"E5 {part} 未找到受光面")
@@ -109,10 +112,21 @@ def install(config):
 
     original_pack = G.pack
     def pond_pack(objects, density):
-        # 露天池厅的密集小窗格与细椽比旧版多；256² 的岛间距会将整套 UV 压成零面积。
-        atlas, actual = original_pack(objects, density, min_res=1024)
-        if not 5.0 < actual < 80.0:
-            raise RuntimeError(f"POND 光图投影无效: {actual:.3g} texels/m")
+        # A new packing run starts from the same metre-space UVs, not a rescaled atlas.
+        import numpy as np
+        coords=[]
+        for o in objects:
+            layer=o.data.uv_layers["Light"]
+            data=np.empty(2*len(layer.data),dtype=np.float32)
+            layer.data.foreach_get("uv",data)
+            coords.append(data)
+        atlas,actual=original_pack(objects,density,min_res=2048,max_res=2048)
+        if actual<63.0:
+            for o,data in zip(objects,coords):
+                o.data.uv_layers["Light"].data.foreach_set("uv",data)
+            atlas,actual=original_pack(objects,density,min_res=4096,max_res=4096)
+        if not actual>=63.0:
+            raise RuntimeError(f"POND 光图密度太低: {actual:.3g} texels/m")
         return atlas, actual
     G.pack = pond_pack
 
