@@ -439,7 +439,7 @@ namespace NullSpace.Puzzles
         {
             Vector3 feet = m_Motor.FeetPosition;
             if (Mathf.Abs(feet.x) <= 5f && Mathf.Abs(feet.z) <= 5f)
-                yield return RunPath(20f, new Vector3(0f, 0f, -4.5f), new Vector3(0f, 0f, -12f), new Vector3(11f, 0f, -13.5f));
+                yield return RunPath(20f, new Vector3(0f, 0f, -5.5f), new Vector3(0f, 0f, -11.5f), new Vector3(11f, 0f, -13.5f)); // as SegHD: (0, −4.5) runs into M_H's plinth
             else if (feet.z > -12.5f)
                 yield return RunPath(20f, new Vector3(11f, 0f, -13.5f));
             if (Passed == false) yield break;
@@ -632,8 +632,12 @@ namespace NullSpace.Puzzles
             int switches = Night.SwitchCount;
             yield return ToIslandAnywhere();
             if (Passed == false) yield break;
-            yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, MoonNorthWest);
-            if (Passed == false) yield break;
+            // ND (the moon well) already leaves M_H at −114: no second turn then
+            if (!AtYaw(Mirrors.Mirror("M_H"), MoonNorthWest))
+            {
+                yield return TurnMirror("M_H", "Crank_H_Island", IslandCrankStand, MoonNorthWest);
+                if (Passed == false) yield break;
+            }
             ShadowSurface nw = Mirrors.Surface("S_HNW");
             if (!Check(nw != null && Mirrors.Mirror("M_H").HasLight && !nw.IsFog, "−114: M_H catches the moon, S_HNW is not fog")) yield break;
 
