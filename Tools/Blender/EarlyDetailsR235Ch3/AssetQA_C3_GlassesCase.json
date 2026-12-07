@@ -1,0 +1,31 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR235Ch3/Production/SM_EarlyR235_C3_GlassesCase.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR235Ch3/SM_EarlyR235_C3_GlassesCase.fbx",
+      "pass": true,
+      "triangles": 876,
+      "size_m": [
+        0.17,
+        0.077,
+        0.068
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR235_Cream",
+        "M_EarlyR235_Ink",
+        "M_EarlyR235_Navy"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

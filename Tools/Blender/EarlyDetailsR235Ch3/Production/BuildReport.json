@@ -1,0 +1,49 @@
+{
+  "SM_EarlyR235_C3_GlassesCase": {
+    "tris": 876,
+    "size_m": [
+      0.17,
+      0.0772,
+      0.0679
+    ],
+    "min_m": [
+      -0.085,
+      -0.0372,
+      0.0
+    ],
+    "max_m": [
+      0.085,
+      0.04,
+      0.0679
+    ],
+    "slots": [
+      "M_EarlyR235_Navy",
+      "M_EarlyR235_Cream",
+      "M_EarlyR235_Ink"
+    ],
+    "rest_tilt_deg": 0
+  },
+  "SM_EarlyR235_C3_Cap": {
+    "tris": 688,
+    "size_m": [
+      0.2289,
+      0.3714,
+      0.1524
+    ],
+    "min_m": [
+      -0.1141,
+      -0.1228,
+      0.0
+    ],
+    "max_m": [
+      0.1148,
+      0.2486,
+      0.1524
+    ],
+    "slots": [
+      "M_EarlyR235_Ochre",
+      "M_EarlyR235_Navy"
+    ],
+    "rest_tilt_deg": 9.05
+  }
+}
