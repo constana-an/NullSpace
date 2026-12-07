@@ -1,0 +1,674 @@
+{
+  "SM_01_GrandStair-1NewelCollars_Brass": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Brass"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 3.31837
+      }
+    }
+  },
+  "SM_01_GrandStair-1Newels_StairStone": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_StairStone"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98592,
+        "最大绝对误差": 4.106476
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 3.34057
+      }
+    }
+  },
+  "SM_01_GrandStair-1RailBase_Ivory": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Ivory"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98558,
+        "最大绝对误差": 5.558256
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 6.502799
+      }
+    }
+  },
+  "SM_01_GrandStair-1RailBead_Gold": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Gold"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98558,
+        "最大绝对误差": 5.542226
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 6.479509
+      }
+    }
+  },
+  "SM_01_GrandStair-1RailCap_Wood": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Wood"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98317,
+        "最大绝对误差": 20.431475
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.522826
+      }
+    }
+  },
+  "SM_01_GrandStair-1RailSpindles_Ivory": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Ivory"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 6.516789
+      }
+    }
+  },
+  "SM_01_GrandStair1NewelCollars_Brass": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Brass"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 3.31837
+      }
+    }
+  },
+  "SM_01_GrandStair1Newels_StairStone": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_StairStone"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98592,
+        "最大绝对误差": 2.44147
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 4.106476
+      }
+    }
+  },
+  "SM_01_GrandStair1RailBase_Ivory": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Ivory"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98558,
+        "最大绝对误差": 2.409881
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 6.502799
+      }
+    }
+  },
+  "SM_01_GrandStair1RailBead_Gold": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Gold"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98558,
+        "最大绝对误差": 2.093022
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 6.479509
+      }
+    }
+  },
+  "SM_01_GrandStair1RailCap_Wood": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Wood"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.98317,
+        "最大绝对误差": 2.757714
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.522826
+      }
+    }
+  },
+  "SM_01_GrandStair1RailSpindles_Ivory": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Ivory"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 6.516789
+      }
+    }
+  },
+  "SM_08_StreetSideBalustradeBase_Ivory": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Ivory"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 17.827636
+      }
+    }
+  },
+  "SM_08_StreetSideBalustradeBead_Gold": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Gold"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 17.792827
+      }
+    }
+  },
+  "SM_08_StreetSideBalustradeCap_ScenicIron": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_ScenicIron"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 17.8525
+      }
+    }
+  },
+  "SM_08_StreetSideBalustradeSpindles_Ivory": {
+    "文件": "C7_OperaReference.fbx",
+    "材质槽": [
+      "M_C7R_Ivory"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 17.825121
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzBalustradeBase_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.9776
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzBalustradeBead_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.9776
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzBalustradeCap_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.9776
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzBalustradeSockets_LandingLimestone": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingLimestone.001"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.86196
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzBalustradeSpindles_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.84544
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzBalustradeTerminals_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.9898,
+        "最大绝对误差": 7.28065
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 24.183865
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzInnerBase_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 12.302648
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzInnerBead_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 11.342109
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzInnerCap_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 11.240492
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzInnerSockets_LandingLimestone": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingLimestone.001"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 12.275167
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzInnerSpindles_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 12.158871
+      }
+    }
+  },
+  "SM_02_LandingEast_MezzInnerTerminals_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.97959,
+        "最大绝对误差": 10.82065
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 11.297071
+      }
+    }
+  },
+  "SM_02_LandingEast_StairNewel_LandingMarble": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingMarble.001"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 7.4925
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzBalustradeBase_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.9776
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzBalustradeBead_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.9776
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzBalustradeCap_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.9776
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzBalustradeSockets_LandingLimestone": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingLimestone.001"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.86196
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzBalustradeSpindles_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 23.84544
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzBalustradeTerminals_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.9898,
+        "最大绝对误差": 19.63525
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 24.183865
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzInnerBase_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 12.302648
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzInnerBead_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 11.342109
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzInnerCap_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 11.240492
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzInnerSockets_LandingLimestone": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingLimestone.001"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 12.275167
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzInnerSpindles_LandingPlaster": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingPlaster"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 1e-06
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 12.158871
+      }
+    }
+  },
+  "SM_02_LandingWest_MezzInnerTerminals_LandingGilt": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingGilt"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 0.97959,
+        "最大绝对误差": 21.77105
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 11.317407
+      }
+    }
+  },
+  "SM_02_LandingWest_StairNewel_LandingMarble": {
+    "文件": "C7_OperaReference_Landings.fbx",
+    "材质槽": [
+      "M_C7R_LandingMarble.001"
+    ],
+    "UV1偏差": {
+      "世界Blender": {
+        "匹配比率": 1.0,
+        "最大绝对误差": 0.0
+      },
+      "显式轴变换": {
+        "匹配比率": 0.0,
+        "最大绝对误差": 7.4925
+      }
+    }
+  }
+}

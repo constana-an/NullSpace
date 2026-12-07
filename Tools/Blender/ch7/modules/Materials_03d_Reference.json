@@ -1,0 +1,38 @@
+{
+  "M_C7R_Brass": [
+    "T_Opera_Gold.png"
+  ],
+  "M_C7R_Gold": [
+    "T_Opera_Gold.png"
+  ],
+  "M_C7R_Ivory": [],
+  "M_C7R_LandingGilt": [
+    "T_Opera_LandingGilt.png",
+    "T_Opera_LandingGilt_N.png",
+    "T_Opera_LandingGilt_Mask.png"
+  ],
+  "M_C7R_LandingLimestone": [
+    "T_Opera_LandingLimestone.png",
+    "T_Opera_LandingLimestone_N.png",
+    "T_Opera_LandingLimestone_Mask.png"
+  ],
+  "M_C7R_LandingMarble": [
+    "T_Opera_LandingMarble.png",
+    "T_Opera_LandingMarble_N.png",
+    "T_Opera_LandingMarble_Mask.png"
+  ],
+  "M_C7R_LandingPlaster": [
+    "T_Opera_LandingPlaster.png",
+    "T_Opera_LandingPlaster_N.png",
+    "T_Opera_LandingPlaster_Mask.png"
+  ],
+  "M_C7R_ScenicIron": [
+    "T_Opera_Plaster.png"
+  ],
+  "M_C7R_StairStone": [
+    "T_Opera_CourtStone.png"
+  ],
+  "M_C7R_Wood": [
+    "T_Opera_Wood.png"
+  ]
+}

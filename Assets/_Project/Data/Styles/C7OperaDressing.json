@@ -255,6 +255,13 @@
   },
   {
    "pack": "Props2",
+   "model": "",
+   "slot": "M_C7P2_CabinetDiffuser",
+   "baseMap": "T_C7Puzzle_Trim",
+   "roughMap": "T_C7Puzzle_Roughness"
+  },
+  {
+   "pack": "Props2",
    "model": "SM_C7_ServiceBell",
    "slot": "M_C7Puzzle_Brass",
    "baseMap": "T_C7P2_SpunStampedBrass",
@@ -7261,6 +7268,186 @@
    "tint": ""
   },
   {
+   "model": "Modules/SM_C7_BalustradeRun_01_WestOuter",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_01_WestInner",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_02_WestInner",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_02_WestOuterNear",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_02_WestOuterFar",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_01_EastInner",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_01_EastOuter",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_02_EastInner",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_02_EastOuterNear",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_02_EastOuterFar",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_08_StreetSouth",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "Modules/SM_C7_BalustradeRun_08_StreetNorth",
+   "lods": true,
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
    "model": "Props2/SM_C7_FoyerClock",
    "lods": false,
    "position": [
@@ -7312,51 +7499,6 @@
     4.72,
     46.83,
     0.867
-   ],
-   "yaw": 0,
-   "scale": [
-    1,
-    1,
-    1
-   ]
-  },
-  {
-   "model": "Props2/SM_C7_VanityMirror",
-   "lods": false,
-   "position": [
-    3.7,
-    60.643,
-    1.713
-   ],
-   "yaw": 0,
-   "scale": [
-    1,
-    1,
-    1
-   ]
-  },
-  {
-   "model": "Props2/SM_C7_VanityMirror",
-   "lods": false,
-   "position": [
-    5.02,
-    60.643,
-    1.713
-   ],
-   "yaw": 0,
-   "scale": [
-    1,
-    1,
-    1
-   ]
-  },
-  {
-   "model": "Props2/SM_C7_VanityMirror",
-   "lods": false,
-   "position": [
-    6.34,
-    60.643,
-    1.713
    ],
    "yaw": 0,
    "scale": [
@@ -7478,17 +7620,42 @@
   "SM_01_FoyerSconceBranches_",
   "SM_01_FoyerSconceGlow_",
   "SM_01_FoyerSconce_",
+  "SM_01_GrandStair-1NewelCollars_Brass",
+  "SM_01_GrandStair-1Newels_StairStone",
+  "SM_01_GrandStair-1RailBase_Ivory",
+  "SM_01_GrandStair-1RailBead_Gold",
+  "SM_01_GrandStair-1RailCap_Wood",
+  "SM_01_GrandStair-1RailSpindles_Ivory",
+  "SM_01_GrandStair1NewelCollars_Brass",
+  "SM_01_GrandStair1Newels_StairStone",
+  "SM_01_GrandStair1RailBase_Ivory",
+  "SM_01_GrandStair1RailBead_Gold",
+  "SM_01_GrandStair1RailCap_Wood",
+  "SM_01_GrandStair1RailSpindles_Ivory",
   "SM_02_LandingSconceArm_",
   "SM_02_LandingSconceBack_",
   "SM_02_LandingSconceBeads_",
   "SM_02_LandingSconceCup_",
   "SM_02_LandingSconceMantle_",
+  "SM_02_MezzBalustradeBase_LandingPlaster",
+  "SM_02_MezzBalustradeBead_LandingGilt",
+  "SM_02_MezzBalustradeCap_LandingGilt",
+  "SM_02_MezzBalustradeSockets_LandingLimestone",
+  "SM_02_MezzBalustradeSpindles_LandingPlaster",
+  "SM_02_MezzBalustradeTerminals_LandingGilt",
+  "SM_02_MezzInnerBase_LandingPlaster",
+  "SM_02_MezzInnerBead_LandingGilt",
+  "SM_02_MezzInnerCap_LandingGilt",
+  "SM_02_MezzInnerSockets_LandingLimestone",
+  "SM_02_MezzInnerSpindles_LandingPlaster",
+  "SM_02_MezzInnerTerminals_LandingGilt",
   "SM_02_NicheHands_",
   "SM_02_NicheHeroSculpture_",
   "SM_02_NicheNeck_",
   "SM_02_NicheSculptedDrapery_",
   "SM_02_NicheSculptedHeads_",
   "SM_02_NicheSleeves_",
+  "SM_02_StairNewel_LandingMarble",
   "SM_03_OrchestraChairAprons_",
   "SM_03_OrchestraChairBackPosts_",
   "SM_03_OrchestraChairBacks_",
@@ -7538,6 +7705,10 @@
   "SM_08_SideExitWallLanternsGlow_",
   "SM_08_SideExitWallLanterns_",
   "SM_08_SideLandingUrns_",
+  "SM_08_StreetSideBalustradeBase_Ivory",
+  "SM_08_StreetSideBalustradeBead_Gold",
+  "SM_08_StreetSideBalustradeCap_ScenicIron",
+  "SM_08_StreetSideBalustradeSpindles_Ivory",
   "SM_08_WashroomDirectionBoard_",
   "SM_08_WashroomDirectionLettering_",
   "SM_08_WashroomDirectionTrim_",
@@ -7589,12 +7760,7 @@
   "_CurtainTieKnot_",
   "_CurtainTwistedTie_",
   "_MainCurtain_",
-  "_StageCabinet",
-  "_VanityBulbHolders_",
-  "_VanityBulbs_",
-  "_VanityMirrorBeads_",
-  "_VanityMirrorFrame_",
-  "_VanityMirrors_"
+  "_StageCabinet"
  ],
  "shots": [
   {
@@ -7722,6 +7888,34 @@
     0.24
    ],
    "lens": 26
+  },
+  {
+   "name": "c7m_landing_rail",
+   "eye": [
+    8.65,
+    11.89,
+    4.97
+   ],
+   "at": [
+    5.2,
+    10.65,
+    4.13
+   ],
+   "lens": 30
+  },
+  {
+   "name": "c7m_court_steps",
+   "eye": [
+    -25.26,
+    3.3,
+    1.5
+   ],
+   "at": [
+    -23.8,
+    2.24,
+    0.9
+   ],
+   "lens": 25
   },
   {
    "name": "c7p2_foyer",
@@ -7898,7 +8092,7 @@
   "PromptBox: needs the apron guard / footlights cut at the centre",
   "LockerWall_RackBay: replaces only the third cloak bay (a sub-mesh of shared renderers)",
   "BoxFascia_*: the OperaReference line is rebuilding the box fronts (ContinuousBoxFascia -> BoxFascia*); re-fit dot's fascia modules to the new fronts once that lands",
-  "Balustrade_*: dot fitted each stair / landing segment to the curve (end tangents, rise) in the review; a scaled straight segment leaves wedge gaps. Needs dot to export the fitted runs",
+  "Balustrade_*: superseded by the whole curve-fitted runs of C7-03c (栏杆整段, placed below); the scaled straight segments left wedge gaps",
   "Metronome: sits on the C7-01 ConductorDesk, which replaces part of the pit desk meshes"
  ]
 }

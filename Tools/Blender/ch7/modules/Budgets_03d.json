@@ -1,0 +1,362 @@
+{
+  "SM_C7_BalustradeRun_01_WestOuter": {
+    "0": {
+      "三角面": 7464,
+      "03c": 9944,
+      "宝瓶柱数量": 38,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 4004,
+      "03c": 2708,
+      "宝瓶柱数量": 38,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestInner": {
+    "0": {
+      "三角面": 5280,
+      "03c": 6640,
+      "宝瓶柱数量": 24,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 2884,
+      "03c": 1924,
+      "宝瓶柱数量": 24,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestInner": {
+    "0": {
+      "三角面": 2904,
+      "03c": 2432,
+      "宝瓶柱数量": 10,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 0
+    },
+    "1": {
+      "三角面": 1094,
+      "03c": 600,
+      "宝瓶柱数量": 10,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 0
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterNear": {
+    "0": {
+      "三角面": 1336,
+      "03c": 924,
+      "宝瓶柱数量": 3,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 578,
+      "03c": 292,
+      "宝瓶柱数量": 3,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterFar": {
+    "0": {
+      "三角面": 1720,
+      "03c": 1160,
+      "宝瓶柱数量": 4,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 740,
+      "03c": 348,
+      "宝瓶柱数量": 4,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastInner": {
+    "0": {
+      "三角面": 5280,
+      "03c": 6640,
+      "宝瓶柱数量": 24,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 2884,
+      "03c": 1924,
+      "宝瓶柱数量": 24,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastOuter": {
+    "0": {
+      "三角面": 7464,
+      "03c": 9944,
+      "宝瓶柱数量": 38,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 4004,
+      "03c": 2708,
+      "宝瓶柱数量": 38,
+      "材质槽": [
+        "M_C7R_Wood",
+        "M_C7R_Ivory",
+        "M_C7R_Gold",
+        "M_C7R_StairStone",
+        "M_C7R_Brass"
+      ],
+      "扶手高度米": 1.026,
+      "扶手宽米": 0.172,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastInner": {
+    "0": {
+      "三角面": 2904,
+      "03c": 2432,
+      "宝瓶柱数量": 10,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 0
+    },
+    "1": {
+      "三角面": 1094,
+      "03c": 600,
+      "宝瓶柱数量": 10,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 0
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterNear": {
+    "0": {
+      "三角面": 1336,
+      "03c": 924,
+      "宝瓶柱数量": 3,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 578,
+      "03c": 292,
+      "宝瓶柱数量": 3,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterFar": {
+    "0": {
+      "三角面": 1720,
+      "03c": 1160,
+      "宝瓶柱数量": 4,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    },
+    "1": {
+      "三角面": 740,
+      "03c": 348,
+      "宝瓶柱数量": 4,
+      "材质槽": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingPlaster",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble"
+      ],
+      "扶手高度米": 1.01,
+      "扶手宽米": 0.19,
+      "端柱个数": 1
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetSouth": {
+    "0": {
+      "三角面": 2196,
+      "03c": 3180,
+      "宝瓶柱数量": 13,
+      "材质槽": [
+        "M_C7R_ScenicIron",
+        "M_C7R_Ivory",
+        "M_C7R_Gold"
+      ],
+      "扶手高度米": 1,
+      "扶手宽米": 0.21,
+      "端柱个数": 0
+    },
+    "1": {
+      "三角面": 1148,
+      "03c": 792,
+      "宝瓶柱数量": 13,
+      "材质槽": [
+        "M_C7R_ScenicIron",
+        "M_C7R_Ivory",
+        "M_C7R_Gold"
+      ],
+      "扶手高度米": 1,
+      "扶手宽米": 0.21,
+      "端柱个数": 0
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetNorth": {
+    "0": {
+      "三角面": 2196,
+      "03c": 3180,
+      "宝瓶柱数量": 13,
+      "材质槽": [
+        "M_C7R_ScenicIron",
+        "M_C7R_Ivory",
+        "M_C7R_Gold"
+      ],
+      "扶手高度米": 1,
+      "扶手宽米": 0.21,
+      "端柱个数": 0
+    },
+    "1": {
+      "三角面": 1148,
+      "03c": 792,
+      "宝瓶柱数量": 13,
+      "材质槽": [
+        "M_C7R_ScenicIron",
+        "M_C7R_Ivory",
+        "M_C7R_Gold"
+      ],
+      "扶手高度米": 1,
+      "扶手宽米": 0.21,
+      "端柱个数": 0
+    }
+  }
+}

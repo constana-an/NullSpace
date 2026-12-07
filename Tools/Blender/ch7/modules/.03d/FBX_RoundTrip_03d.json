@@ -1,0 +1,1514 @@
+{
+  "SM_C7_BalustradeRun_01_WestOuter_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -8.825844764709473,
+          4.071325778961182,
+          -0.014000339433550835
+        ],
+        [
+          -4.086284160614014,
+          10.69852352142334,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 7464,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -8.825844764709473,
+          4.071325778961182,
+          -0.014000000432133675
+        ],
+        [
+          -4.086284160614014,
+          10.69852352142334,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 7464,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestOuter_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -8.825844764709473,
+          4.065784454345703,
+          -0.014000339433550835
+        ],
+        [
+          -4.086284160614014,
+          10.69852352142334,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 4004,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -8.825844764709473,
+          4.065784454345703,
+          -0.014000000432133675
+        ],
+        [
+          -4.086284160614014,
+          10.69852352142334,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 4004,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -6.438780307769775,
+          6.457756519317627,
+          -0.014000519178807735
+        ],
+        [
+          -3.9557158946990967,
+          10.533303260803223,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 5280,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -6.438780307769775,
+          6.457756519317627,
+          -0.014000000432133675
+        ],
+        [
+          -3.9557158946990967,
+          10.533303260803223,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 5280,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -6.438780307769775,
+          6.452215194702148,
+          -0.01400052011013031
+        ],
+        [
+          -3.9557158946990967,
+          10.533303260803223,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 2884,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -6.438780307769775,
+          6.452215194702148,
+          -0.014000000432133675
+        ],
+        [
+          -3.9557158946990967,
+          10.533303260803223,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 2884,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -4.736999988555908,
+          10.795000076293945,
+          3.1959991455078125
+        ],
+        [
+          -4.542999744415283,
+          13.777000427246094,
+          4.304999351501465
+        ]
+      ],
+      "triangles": 2904,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -4.736999988555908,
+          10.795000076293945,
+          3.196000099182129
+        ],
+        [
+          -4.542999744415283,
+          13.777000427246094,
+          4.305000305175781
+        ]
+      ],
+      "triangles": 2904,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -4.734999656677246,
+          10.795000076293945,
+          3.1959991455078125
+        ],
+        [
+          -4.542999744415283,
+          13.774568557739258,
+          4.304999351501465
+        ]
+      ],
+      "triangles": 1094,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -4.734999656677246,
+          10.795000076293945,
+          3.196000099182129
+        ],
+        [
+          -4.542999744415283,
+          13.774568557739258,
+          4.305000305175781
+        ]
+      ],
+      "triangles": 1094,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterNear_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -5.927000045776367,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          -4.615000247955322,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 1336,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -5.927000045776367,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          -4.615000247955322,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 1336,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterNear_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -5.917393684387207,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          -4.615000247955322,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 578,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -5.917393684387207,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          -4.615000247955322,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 578,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterFar_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -10.256999969482422,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          -8.682999610900879,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 1720,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -10.256999969482422,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          -8.682999610900879,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 1720,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterFar_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -10.247393608093262,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          -8.682999610900879,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 740,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -10.247393608093262,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          -8.682999610900879,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 740,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          3.9557158946990967,
+          6.457756519317627,
+          -0.014000519178807735
+        ],
+        [
+          6.438780307769775,
+          10.533303260803223,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 5280,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          3.9557158946990967,
+          6.457756519317627,
+          -0.014000000432133675
+        ],
+        [
+          6.438780307769775,
+          10.533303260803223,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 5280,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          3.9557158946990967,
+          6.452215194702148,
+          -0.01400052011013031
+        ],
+        [
+          6.438780307769775,
+          10.533303260803223,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 2884,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          3.9557158946990967,
+          6.452215194702148,
+          -0.014000000432133675
+        ],
+        [
+          6.438780307769775,
+          10.533303260803223,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 2884,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastOuter_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.086284160614014,
+          4.071325778961182,
+          -0.014000339433550835
+        ],
+        [
+          8.825844764709473,
+          10.69852352142334,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 7464,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.086284160614014,
+          4.071325778961182,
+          -0.014000000432133675
+        ],
+        [
+          8.825844764709473,
+          10.69852352142334,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 7464,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastOuter_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.086284160614014,
+          4.065784454345703,
+          -0.014000339433550835
+        ],
+        [
+          8.825844764709473,
+          10.69852352142334,
+          4.311999320983887
+        ]
+      ],
+      "triangles": 4004,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.086284160614014,
+          4.065784454345703,
+          -0.014000000432133675
+        ],
+        [
+          8.825844764709473,
+          10.69852352142334,
+          4.312000274658203
+        ]
+      ],
+      "triangles": 4004,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.542999744415283,
+          10.795000076293945,
+          3.1959991455078125
+        ],
+        [
+          4.736999988555908,
+          13.777000427246094,
+          4.304999351501465
+        ]
+      ],
+      "triangles": 2904,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.542999744415283,
+          10.795000076293945,
+          3.196000099182129
+        ],
+        [
+          4.736999988555908,
+          13.777000427246094,
+          4.305000305175781
+        ]
+      ],
+      "triangles": 2904,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.545000076293945,
+          10.795000076293945,
+          3.1959991455078125
+        ],
+        [
+          4.736999988555908,
+          13.774568557739258,
+          4.304999351501465
+        ]
+      ],
+      "triangles": 1094,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.545000076293945,
+          10.795000076293945,
+          3.196000099182129
+        ],
+        [
+          4.736999988555908,
+          13.774568557739258,
+          4.305000305175781
+        ]
+      ],
+      "triangles": 1094,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterNear_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.615000247955322,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          5.927000045776367,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 1336,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.615000247955322,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          5.927000045776367,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 1336,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterNear_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.615000247955322,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          5.927000045776367,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 578,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.615000247955322,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          5.927000045776367,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 578,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterFar_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          8.682999610900879,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          10.256999969482422,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 1720,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          8.682999610900879,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          10.256999969482422,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 1720,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterFar_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          8.692605972290039,
+          10.5,
+          3.1949992179870605
+        ],
+        [
+          10.256999969482422,
+          10.84000015258789,
+          4.378736972808838
+        ]
+      ],
+      "triangles": 740,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          8.692605972290039,
+          10.5,
+          3.194999933242798
+        ],
+        [
+          10.256999969482422,
+          10.84000015258789,
+          4.378737926483154
+        ]
+      ],
+      "triangles": 740,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetSouth_LOD0": {
+    "通过": true,
+    "误差米": 2.0675361156463623e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.125,
+          1.380000114440918,
+          0.024094358086586
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.1049998998641968
+        ]
+      ],
+      "triangles": 2196,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0",
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.125,
+          1.3799999952316284,
+          0.024094564840197563
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.1050000190734863
+        ]
+      ],
+      "triangles": 2196,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD0",
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetSouth_LOD1": {
+    "通过": true,
+    "误差米": 2.0675361156463623e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.125,
+          1.380000114440918,
+          0.030165579169988632
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.1049998998641968
+        ]
+      ],
+      "triangles": 1148,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1",
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.125,
+          1.3799999952316284,
+          0.030165785923600197
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.1050000190734863
+        ]
+      ],
+      "triangles": 1148,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD1",
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetNorth_LOD0": {
+    "通过": true,
+    "误差米": 4.172325134277344e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.125,
+          4.315000057220459,
+          0.024094147607684135
+        ],
+        [
+          -20.790000915527344,
+          5.610000133514404,
+          1.1049996614456177
+        ]
+      ],
+      "triangles": 2196,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0",
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.125,
+          4.315000057220459,
+          0.024094564840197563
+        ],
+        [
+          -20.790000915527344,
+          5.610000133514404,
+          1.1050000190734863
+        ]
+      ],
+      "triangles": 2196,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD0",
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetNorth_LOD1": {
+    "通过": true,
+    "误差米": 4.1909515857696533e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.125,
+          4.315000057220459,
+          0.03016536682844162
+        ],
+        [
+          -20.790000915527344,
+          5.610000133514404,
+          1.1049996614456177
+        ]
+      ],
+      "triangles": 1148,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1",
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.125,
+          4.315000057220459,
+          0.030165785923600197
+        ],
+        [
+          -20.790000915527344,
+          5.610000133514404,
+          1.1050000190734863
+        ]
+      ],
+      "triangles": 1148,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD1",
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  }
+}

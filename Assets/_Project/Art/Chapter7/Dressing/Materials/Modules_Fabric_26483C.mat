@@ -43,7 +43,7 @@ Material:
     - _Metallic: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.005
-    - _Smoothness: 1
+    - _Smoothness: 0.3
     - _Surface: 0
     m_Colors:
     - _BaseColor: {r: 0.14901961, g: 0.28235295, b: 0.23529412, a: 1}

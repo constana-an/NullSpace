@@ -1,0 +1,1056 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": ".03c/After.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_EastInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 6640,
+      "size_m": [
+        2.362,
+        3.97,
+        4.265
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_EastInner_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_EastInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 1924,
+      "size_m": [
+        2.362,
+        3.958,
+        4.251
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_EastInner_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_EastOuter_LOD0.fbx",
+      "pass": true,
+      "triangles": 9944,
+      "size_m": [
+        4.619,
+        6.522,
+        4.265
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_EastOuter_LOD1.fbx",
+      "pass": true,
+      "triangles": 2708,
+      "size_m": [
+        4.619,
+        6.51,
+        4.251
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_WestInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 6640,
+      "size_m": [
+        2.362,
+        3.97,
+        4.265
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_WestInner_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_WestInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 1924,
+      "size_m": [
+        2.362,
+        3.958,
+        4.251
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_WestInner_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_WestOuter_LOD0.fbx",
+      "pass": true,
+      "triangles": 9944,
+      "size_m": [
+        4.619,
+        6.522,
+        4.265
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_01_WestOuter_LOD1.fbx",
+      "pass": true,
+      "triangles": 2708,
+      "size_m": [
+        4.619,
+        6.51,
+        4.251
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_EastInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 2432,
+      "size_m": [
+        0.15,
+        2.885,
+        1.045
+      ],
+      "lowest_z": 3.204,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_EastInner_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.204 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_EastInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 600,
+      "size_m": [
+        0.15,
+        2.885,
+        1.031
+      ],
+      "lowest_z": 3.204,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_EastInner_LOD1: ~50.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.204 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_EastOuterFar_LOD0.fbx",
+      "pass": true,
+      "triangles": 1160,
+      "size_m": [
+        1.38,
+        0.222,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0: ~75.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_EastOuterFar_LOD1.fbx",
+      "pass": true,
+      "triangles": 348,
+      "size_m": [
+        1.38,
+        0.198,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1: ~75.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_EastOuterNear_LOD0.fbx",
+      "pass": true,
+      "triangles": 924,
+      "size_m": [
+        1.19,
+        0.222,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_EastOuterNear_LOD1.fbx",
+      "pass": true,
+      "triangles": 292,
+      "size_m": [
+        1.19,
+        0.198,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_WestInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 2432,
+      "size_m": [
+        0.15,
+        2.885,
+        1.045
+      ],
+      "lowest_z": 3.204,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_WestInner_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.204 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_WestInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 600,
+      "size_m": [
+        0.15,
+        2.885,
+        1.031
+      ],
+      "lowest_z": 3.204,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_WestInner_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.204 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_WestOuterFar_LOD0.fbx",
+      "pass": true,
+      "triangles": 1160,
+      "size_m": [
+        1.38,
+        0.222,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0: ~83.33% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_WestOuterFar_LOD1.fbx",
+      "pass": true,
+      "triangles": 348,
+      "size_m": [
+        1.38,
+        0.198,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1: ~80.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_WestOuterNear_LOD0.fbx",
+      "pass": true,
+      "triangles": 924,
+      "size_m": [
+        1.19,
+        0.222,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_02_WestOuterNear_LOD1.fbx",
+      "pass": true,
+      "triangles": 292,
+      "size_m": [
+        1.19,
+        0.198,
+        1.151
+      ],
+      "lowest_z": 3.2,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=3.2 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_08_StreetNorth_LOD0.fbx",
+      "pass": true,
+      "triangles": 3180,
+      "size_m": [
+        3.308,
+        1.268,
+        1.035
+      ],
+      "lowest_z": 0.004,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.004 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_08_StreetNorth_LOD1.fbx",
+      "pass": true,
+      "triangles": 792,
+      "size_m": [
+        3.308,
+        1.268,
+        1.021
+      ],
+      "lowest_z": 0.004,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.004 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_08_StreetSouth_LOD0.fbx",
+      "pass": true,
+      "triangles": 3180,
+      "size_m": [
+        3.308,
+        1.338,
+        1.035
+      ],
+      "lowest_z": 0.004,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.004 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_BalustradeRun_08_StreetSouth_LOD1.fbx",
+      "pass": true,
+      "triangles": 792,
+      "size_m": [
+        3.308,
+        1.338,
+        1.021
+      ],
+      "lowest_z": 0.004,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.004 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Cloak_A_LOD0.fbx",
+      "pass": true,
+      "triangles": 1008,
+      "size_m": [
+        0.458,
+        0.224,
+        1.164
+      ],
+      "lowest_z": -1.1165,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_A_Structure: ~99.59% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1165 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Cloak_A_LOD1.fbx",
+      "pass": true,
+      "triangles": 410,
+      "size_m": [
+        0.435,
+        0.218,
+        1.164
+      ],
+      "lowest_z": -1.1161,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_A_Structure_L1: ~99.73% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1161 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Cloak_B_LOD0.fbx",
+      "pass": true,
+      "triangles": 1008,
+      "size_m": [
+        0.468,
+        0.252,
+        1.019
+      ],
+      "lowest_z": -0.9715,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_B_Structure: ~99.51% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.9715 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Cloak_B_LOD1.fbx",
+      "pass": true,
+      "triangles": 490,
+      "size_m": [
+        0.416,
+        0.231,
+        1.019
+      ],
+      "lowest_z": -0.9711,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_B_Structure_L1: ~99.7% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.9711 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Cloak_LOD0.fbx",
+      "pass": true,
+      "triangles": 1008,
+      "size_m": [
+        0.458,
+        0.224,
+        1.164
+      ],
+      "lowest_z": -1.1165,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_Structure: ~99.59% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1165 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Cloak_LOD1.fbx",
+      "pass": true,
+      "triangles": 410,
+      "size_m": [
+        0.435,
+        0.218,
+        1.164
+      ],
+      "lowest_z": -1.1161,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_Structure_L1: ~99.73% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1161 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Dress_A_LOD0.fbx",
+      "pass": true,
+      "triangles": 1468,
+      "size_m": [
+        0.476,
+        0.22,
+        1.169
+      ],
+      "lowest_z": -1.1215,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_A_Structure: ~99.07% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1215 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Dress_A_LOD1.fbx",
+      "pass": true,
+      "triangles": 514,
+      "size_m": [
+        0.47,
+        0.217,
+        1.169
+      ],
+      "lowest_z": -1.1211,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_A_Structure_L1: ~99.01% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1211 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Dress_B_LOD0.fbx",
+      "pass": true,
+      "triangles": 1468,
+      "size_m": [
+        0.478,
+        0.253,
+        1.065
+      ],
+      "lowest_z": -1.0175,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_B_Structure: ~99.51% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.0175 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Dress_B_LOD1.fbx",
+      "pass": true,
+      "triangles": 514,
+      "size_m": [
+        0.47,
+        0.227,
+        1.065
+      ],
+      "lowest_z": -1.0171,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_B_Structure_L1: ~99.55% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.0171 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Dress_LOD0.fbx",
+      "pass": true,
+      "triangles": 1468,
+      "size_m": [
+        0.476,
+        0.22,
+        1.169
+      ],
+      "lowest_z": -1.1215,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_Structure: ~99.07% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1215 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Dress_LOD1.fbx",
+      "pass": true,
+      "triangles": 514,
+      "size_m": [
+        0.47,
+        0.217,
+        1.169
+      ],
+      "lowest_z": -1.1211,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_Structure_L1: ~99.01% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1211 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Overcoat_A_LOD0.fbx",
+      "pass": true,
+      "triangles": 1258,
+      "size_m": [
+        0.476,
+        0.225,
+        1.059
+      ],
+      "lowest_z": -1.0115,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_A_Structure: ~99.22% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.0115 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Overcoat_A_LOD1.fbx",
+      "pass": true,
+      "triangles": 480,
+      "size_m": [
+        0.47,
+        0.237,
+        1.059
+      ],
+      "lowest_z": -1.0111,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_A_Structure_L1: ~99.17% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.0111 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Overcoat_B_LOD0.fbx",
+      "pass": true,
+      "triangles": 1258,
+      "size_m": [
+        0.476,
+        0.253,
+        1.171
+      ],
+      "lowest_z": -1.1235,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_B_Structure: ~99.32% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1235 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Overcoat_B_LOD1.fbx",
+      "pass": true,
+      "triangles": 480,
+      "size_m": [
+        0.47,
+        0.244,
+        1.171
+      ],
+      "lowest_z": -1.1231,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_B_Structure_L1: ~99.3% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_HangingCoat_Overcoat_B_Structure_L1 (1 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-1.1231 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Overcoat_LOD0.fbx",
+      "pass": true,
+      "triangles": 1258,
+      "size_m": [
+        0.476,
+        0.225,
+        1.059
+      ],
+      "lowest_z": -1.0115,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_Structure: ~99.22% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.0115 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_HangingCoat_Overcoat_LOD1.fbx",
+      "pass": true,
+      "triangles": 480,
+      "size_m": [
+        0.47,
+        0.237,
+        1.059
+      ],
+      "lowest_z": -1.0111,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_Structure_L1: ~99.17% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.0111 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_StallSeat_Double_LOD0.fbx",
+      "pass": true,
+      "triangles": 1188,
+      "size_m": [
+        1.726,
+        0.622,
+        1.077
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Double_Structure: ~99.42% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_1_Pivot_V001: ~99.86% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_2_Pivot: ~99.86% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_StallSeat_Double_Structure (42 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_StallSeat_Double_LOD1.fbx",
+      "pass": true,
+      "triangles": 388,
+      "size_m": [
+        1.663,
+        0.612,
+        1.037
+      ],
+      "lowest_z": 0.04,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Double_Structure_L1: ~99.31% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_1_Pivot_V001_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_2_Pivot_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.04 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_StallSeat_LOD0.fbx",
+      "pass": true,
+      "triangles": 878,
+      "size_m": [
+        0.704,
+        0.622,
+        1.077
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Structure: ~98.63% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Seat_1_Pivot: ~99.86% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_StallSeat_Structure (28 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: Geo_StallSeat_Structure<->Geo_StallSeat_Seat_1_Pivot (5 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": ".03c/export/SM_C7_StallSeat_LOD1.fbx",
+      "pass": true,
+      "triangles": 264,
+      "size_m": [
+        0.641,
+        0.612,
+        1.037
+      ],
+      "lowest_z": 0.04,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Structure_L1: ~94.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Seat_1_Pivot_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_StallSeat_Structure_L1']",
+        "qa_check: asset lowest point z=0.04 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

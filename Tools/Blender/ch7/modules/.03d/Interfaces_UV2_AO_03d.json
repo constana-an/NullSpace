@@ -1,0 +1,1442 @@
+{
+  "SM_C7_BalustradeRun_01_EastInner_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0",
+        "三角面": 5280,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_01_EastInner_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1",
+        "三角面": 2884,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3763,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_01_EastOuter_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0",
+        "三角面": 7464,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_01_EastOuter_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1",
+        "三角面": 4004,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_01_WestInner_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0",
+        "三角面": 5280,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_01_WestInner_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1",
+        "三角面": 2884,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3763,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_01_WestOuter_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0",
+        "三角面": 7464,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_01_WestOuter_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1",
+        "三角面": 4004,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_EastInner_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0",
+        "三角面": 2904,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_EastInner_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1",
+        "三角面": 1094,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_EastOuterFar_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0",
+        "三角面": 1720,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_EastOuterFar_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1",
+        "三角面": 740,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3864,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_EastOuterNear_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0",
+        "三角面": 1336,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_EastOuterNear_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1",
+        "三角面": 578,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3864,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_WestInner_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0",
+        "三角面": 2904,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_WestInner_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1",
+        "三角面": 1094,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3712,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_WestOuterFar_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0",
+        "三角面": 1720,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_WestOuterFar_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1",
+        "三角面": 740,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3864,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_WestOuterNear_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0",
+        "三角面": 1336,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_02_WestOuterNear_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1",
+        "三角面": 578,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.4233,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_08_StreetNorth_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0",
+        "三角面": 2196,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_08_StreetNorth_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1",
+        "三角面": 1148,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.402,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_08_StreetSouth_LOD0": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD0",
+      {
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD0": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0",
+        "三角面": 2196,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.3813,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  },
+  "SM_C7_BalustradeRun_08_StreetSouth_LOD1": {
+    "通过": true,
+    "根及槽": [
+      "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD1",
+      {
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD1": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ]
+    ],
+    "网格": [
+      {
+        "网格": "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1",
+        "三角面": 1148,
+        "UV2存在": true,
+        "UV2重复占面": 0,
+        "UV2越界三角面": 0,
+        "UV2退化三角面": 0,
+        "AO顶点色存在": true,
+        "AO范围": [
+          0.402,
+          1.0
+        ],
+        "通过": true
+      }
+    ]
+  }
+}

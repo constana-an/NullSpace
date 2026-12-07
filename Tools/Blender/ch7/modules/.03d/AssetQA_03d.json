@@ -1,0 +1,529 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": ".03d/After.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_EastInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 5280,
+      "size_m": [
+        2.483,
+        4.076,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_EastInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 2884,
+      "size_m": [
+        2.483,
+        4.081,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_EastOuter_LOD0.fbx",
+      "pass": true,
+      "triangles": 7464,
+      "size_m": [
+        4.74,
+        6.627,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_EastOuter_LOD1.fbx",
+      "pass": true,
+      "triangles": 4004,
+      "size_m": [
+        4.74,
+        6.633,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_WestInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 5280,
+      "size_m": [
+        2.483,
+        4.076,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_WestInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 2884,
+      "size_m": [
+        2.483,
+        4.081,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_WestOuter_LOD0.fbx",
+      "pass": true,
+      "triangles": 7464,
+      "size_m": [
+        4.74,
+        6.627,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_01_WestOuter_LOD1.fbx",
+      "pass": true,
+      "triangles": 4004,
+      "size_m": [
+        4.74,
+        6.633,
+        4.326
+      ],
+      "lowest_z": -0.014,
+      "materials": [
+        "M_C7R_Brass",
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_StairStone",
+        "M_C7R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-0.014 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_EastInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 2904,
+      "size_m": [
+        0.194,
+        2.982,
+        1.109
+      ],
+      "lowest_z": 3.196,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.196 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_EastInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 1094,
+      "size_m": [
+        0.192,
+        2.98,
+        1.109
+      ],
+      "lowest_z": 3.196,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.196 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_EastOuterFar_LOD0.fbx",
+      "pass": true,
+      "triangles": 1720,
+      "size_m": [
+        1.574,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_EastOuterFar_LOD1.fbx",
+      "pass": true,
+      "triangles": 740,
+      "size_m": [
+        1.564,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_EastOuterNear_LOD0.fbx",
+      "pass": true,
+      "triangles": 1336,
+      "size_m": [
+        1.312,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_EastOuterNear_LOD1.fbx",
+      "pass": true,
+      "triangles": 578,
+      "size_m": [
+        1.312,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_WestInner_LOD0.fbx",
+      "pass": true,
+      "triangles": 2904,
+      "size_m": [
+        0.194,
+        2.982,
+        1.109
+      ],
+      "lowest_z": 3.196,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.196 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_WestInner_LOD1.fbx",
+      "pass": true,
+      "triangles": 1094,
+      "size_m": [
+        0.192,
+        2.98,
+        1.109
+      ],
+      "lowest_z": 3.196,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.196 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_WestOuterFar_LOD0.fbx",
+      "pass": true,
+      "triangles": 1720,
+      "size_m": [
+        1.574,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_WestOuterFar_LOD1.fbx",
+      "pass": true,
+      "triangles": 740,
+      "size_m": [
+        1.564,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_WestOuterNear_LOD0.fbx",
+      "pass": true,
+      "triangles": 1336,
+      "size_m": [
+        1.312,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_02_WestOuterNear_LOD1.fbx",
+      "pass": true,
+      "triangles": 578,
+      "size_m": [
+        1.302,
+        0.34,
+        1.184
+      ],
+      "lowest_z": 3.195,
+      "materials": [
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLimestone",
+        "M_C7R_LandingMarble",
+        "M_C7R_LandingPlaster"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.195 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_08_StreetNorth_LOD0.fbx",
+      "pass": true,
+      "triangles": 2196,
+      "size_m": [
+        3.335,
+        1.295,
+        1.081
+      ],
+      "lowest_z": 0.0241,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=0.0241 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_08_StreetNorth_LOD1.fbx",
+      "pass": true,
+      "triangles": 1148,
+      "size_m": [
+        3.335,
+        1.295,
+        1.075
+      ],
+      "lowest_z": 0.0302,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=0.0302 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_08_StreetSouth_LOD0.fbx",
+      "pass": true,
+      "triangles": 2196,
+      "size_m": [
+        3.335,
+        1.365,
+        1.081
+      ],
+      "lowest_z": 0.0241,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0: ~98.05% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0241 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": ".03d/export/SM_C7_BalustradeRun_08_StreetSouth_LOD1.fbx",
+      "pass": true,
+      "triangles": 1148,
+      "size_m": [
+        3.335,
+        1.365,
+        1.075
+      ],
+      "lowest_z": 0.0302,
+      "materials": [
+        "M_C7R_Gold",
+        "M_C7R_Ivory",
+        "M_C7R_ScenicIron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1: ~99.75% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0302 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

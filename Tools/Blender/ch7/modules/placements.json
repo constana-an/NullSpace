@@ -20294,5 +20294,925 @@
     "颜色空间": "sRGB",
     "混合": "将颜色乘到基础色贴图",
     "歪斜轴": "本地 Y；以横杆挂钩 ROOT 为轴"
+  },
+  "栏杆整段": {
+    "SM_C7_BalustradeRun_01_WestOuter": {
+      "区": "01",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_01_WestOuter_LOD0.fbx",
+          "三角面": 9944
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_01_WestOuter_LOD1.fbx",
+          "三角面": 2708
+        }
+      ],
+      "旧渲染器": [
+        "SM_01_GrandStair-1RailCap_Wood",
+        "SM_01_GrandStair-1RailBase_Ivory",
+        "SM_01_GrandStair-1RailBead_Gold",
+        "SM_01_GrandStair-1RailSpindles_Ivory",
+        "SM_01_GrandStair-1Newels_StairStone",
+        "SM_01_GrandStair-1NewelCollars_Brass"
+      ],
+      "路径米": [
+        [
+          -4.345284461975098,
+          4.286784648895264,
+          0.0
+        ],
+        [
+          -4.75891637802124,
+          4.311112880706787,
+          0.1599999964237213
+        ],
+        [
+          -5.230673313140869,
+          4.38782262802124,
+          0.3199999928474426
+        ],
+        [
+          -5.692259788513184,
+          4.514481067657471,
+          0.47999998927116394
+        ],
+        [
+          -6.138472557067871,
+          4.690357685089111,
+          0.6399999856948853
+        ],
+        [
+          -6.562505722045898,
+          4.912989139556885,
+          0.800000011920929
+        ],
+        [
+          -6.959623336791992,
+          5.178947448730469,
+          0.9599999785423279
+        ],
+        [
+          -7.327237129211426,
+          5.4865827560424805,
+          1.1200000047683716
+        ],
+        [
+          -7.659536361694336,
+          5.832439422607422,
+          1.2799999713897705
+        ],
+        [
+          -7.952110767364502,
+          6.210723876953125,
+          1.440000057220459
+        ],
+        [
+          -8.202849388122559,
+          6.6181230545043945,
+          1.600000023841858
+        ],
+        [
+          -8.4090576171875,
+          7.0511555671691895,
+          1.7599999904632568
+        ],
+        [
+          -8.567076683044434,
+          7.5035505294799805,
+          1.9199999570846558
+        ],
+        [
+          -8.67574691772461,
+          7.968983173370361,
+          2.0799999237060547
+        ],
+        [
+          -8.734504699707031,
+          8.446166038513184,
+          2.240000009536743
+        ],
+        [
+          -8.739794731140137,
+          8.93609619140625,
+          2.4000000953674316
+        ],
+        [
+          -8.689537048339844,
+          9.401947021484375,
+          2.559999942779541
+        ],
+        [
+          -8.615276336669922,
+          9.801491737365723,
+          2.7200000286102295
+        ],
+        [
+          -8.546745300292969,
+          10.132964134216309,
+          2.880000114440918
+        ],
+        [
+          -8.501138687133789,
+          10.3999605178833,
+          3.0399999618530273
+        ],
+        [
+          -8.482117652893066,
+          10.692952156066895,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_01_WestInner": {
+      "区": "01",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_01_WestInner_LOD0.fbx",
+          "三角面": 6640
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_01_WestInner_LOD1.fbx",
+          "三角面": 1924
+        }
+      ],
+      "旧渲染器": [
+        "SM_01_GrandStair-1RailCap_Wood",
+        "SM_01_GrandStair-1RailBase_Ivory",
+        "SM_01_GrandStair-1RailBead_Gold",
+        "SM_01_GrandStair-1RailSpindles_Ivory",
+        "SM_01_GrandStair-1Newels_StairStone",
+        "SM_01_GrandStair-1NewelCollars_Brass"
+      ],
+      "路径米": [
+        [
+          -4.214715957641602,
+          6.673215389251709,
+          0.0
+        ],
+        [
+          -4.501476764678955,
+          6.6872076988220215,
+          0.1599999964237213
+        ],
+        [
+          -4.722030162811279,
+          6.7230706214904785,
+          0.3199999928474426
+        ],
+        [
+          -4.936866760253906,
+          6.7819647789001465,
+          0.47999998927116394
+        ],
+        [
+          -5.143230438232422,
+          6.863280773162842,
+          0.6399999856948853
+        ],
+        [
+          -5.340188980102539,
+          6.966776371002197,
+          0.800000011920929
+        ],
+        [
+          -5.525848388671875,
+          7.091116905212402,
+          0.9599999785423279
+        ],
+        [
+          -5.696229934692383,
+          7.233555793762207,
+          1.1200000047683716
+        ],
+        [
+          -5.8498430252075195,
+          7.393564224243164,
+          1.2799999713897705
+        ],
+        [
+          -5.9863667488098145,
+          7.570116996765137,
+          1.440000057220459
+        ],
+        [
+          -6.10329532623291,
+          7.760039329528809,
+          1.600000023841858
+        ],
+        [
+          -6.1987175941467285,
+          7.960273265838623,
+          1.7599999904632568
+        ],
+        [
+          -6.271906852722168,
+          8.170104026794434,
+          1.9199999570846558
+        ],
+        [
+          -6.322711944580078,
+          8.387701034545898,
+          2.0799999237060547
+        ],
+        [
+          -6.349898815155029,
+          8.606654167175293,
+          2.240000009536743
+        ],
+        [
+          -6.352713584899902,
+          8.818017959594727,
+          2.4000000953674316
+        ],
+        [
+          -6.325690746307373,
+          9.049337387084961,
+          2.559999942779541
+        ],
+        [
+          -6.2703633308410645,
+          9.339446067810059,
+          2.7200000286102295
+        ],
+        [
+          -6.1971611976623535,
+          9.695294380187988,
+          2.880000114440918
+        ],
+        [
+          -6.127542972564697,
+          10.120421409606934,
+          3.0399999618530273
+        ],
+        [
+          -6.097882270812988,
+          10.527047157287598,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_02_WestInner": {
+      "区": "02",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_02_WestInner_LOD0.fbx",
+          "三角面": 2432
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_02_WestInner_LOD1.fbx",
+          "三角面": 600
+        }
+      ],
+      "旧渲染器": [
+        "SM_02_LandingWest_MezzInnerCap_LandingGilt",
+        "SM_02_LandingWest_MezzInnerBase_LandingPlaster",
+        "SM_02_LandingWest_MezzInnerBead_LandingGilt",
+        "SM_02_LandingWest_MezzInnerSpindles_LandingPlaster",
+        "SM_02_LandingWest_MezzInnerSockets_LandingLimestone",
+        "SM_02_LandingWest_MezzInnerTerminals_LandingGilt"
+      ],
+      "路径米": [
+        [
+          -4.639999866485596,
+          10.795000076293945,
+          3.200000047683716
+        ],
+        [
+          -4.639999866485596,
+          13.680000305175781,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_02_WestOuterNear": {
+      "区": "02",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_02_WestOuterNear_LOD0.fbx",
+          "三角面": 924
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_02_WestOuterNear_LOD1.fbx",
+          "三角面": 292
+        }
+      ],
+      "旧渲染器": [
+        "SM_02_LandingWest_MezzBalustradeCap_LandingGilt",
+        "SM_02_LandingWest_MezzBalustradeBase_LandingPlaster",
+        "SM_02_LandingWest_MezzBalustradeBead_LandingGilt",
+        "SM_02_LandingWest_MezzBalustradeSpindles_LandingPlaster",
+        "SM_02_LandingWest_MezzBalustradeSockets_LandingLimestone",
+        "SM_02_LandingWest_MezzBalustradeTerminals_LandingGilt",
+        "SM_02_LandingWest_StairNewel_LandingMarble"
+      ],
+      "路径米": [
+        [
+          -4.639999866485596,
+          10.680000305175781,
+          3.200000047683716
+        ],
+        [
+          -5.829999923706055,
+          10.680000305175781,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_02_WestOuterFar": {
+      "区": "02",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_02_WestOuterFar_LOD0.fbx",
+          "三角面": 1160
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_02_WestOuterFar_LOD1.fbx",
+          "三角面": 348
+        }
+      ],
+      "旧渲染器": [
+        "SM_02_LandingWest_MezzBalustradeCap_LandingGilt",
+        "SM_02_LandingWest_MezzBalustradeBase_LandingPlaster",
+        "SM_02_LandingWest_MezzBalustradeBead_LandingGilt",
+        "SM_02_LandingWest_MezzBalustradeSpindles_LandingPlaster",
+        "SM_02_LandingWest_MezzBalustradeSockets_LandingLimestone",
+        "SM_02_LandingWest_MezzBalustradeTerminals_LandingGilt",
+        "SM_02_LandingWest_StairNewel_LandingMarble"
+      ],
+      "路径米": [
+        [
+          -8.779999732971191,
+          10.680000305175781,
+          3.200000047683716
+        ],
+        [
+          -10.15999984741211,
+          10.680000305175781,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_01_EastInner": {
+      "区": "01",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_01_EastInner_LOD0.fbx",
+          "三角面": 6640
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_01_EastInner_LOD1.fbx",
+          "三角面": 1924
+        }
+      ],
+      "旧渲染器": [
+        "SM_01_GrandStair1RailCap_Wood",
+        "SM_01_GrandStair1RailBase_Ivory",
+        "SM_01_GrandStair1RailBead_Gold",
+        "SM_01_GrandStair1RailSpindles_Ivory",
+        "SM_01_GrandStair1Newels_StairStone",
+        "SM_01_GrandStair1NewelCollars_Brass"
+      ],
+      "路径米": [
+        [
+          4.214715957641602,
+          6.673215389251709,
+          0.0
+        ],
+        [
+          4.501476764678955,
+          6.6872076988220215,
+          0.1599999964237213
+        ],
+        [
+          4.722030162811279,
+          6.7230706214904785,
+          0.3199999928474426
+        ],
+        [
+          4.936866760253906,
+          6.7819647789001465,
+          0.47999998927116394
+        ],
+        [
+          5.143230438232422,
+          6.863280773162842,
+          0.6399999856948853
+        ],
+        [
+          5.340188980102539,
+          6.966776371002197,
+          0.800000011920929
+        ],
+        [
+          5.525848388671875,
+          7.091116905212402,
+          0.9599999785423279
+        ],
+        [
+          5.696229934692383,
+          7.233555793762207,
+          1.1200000047683716
+        ],
+        [
+          5.8498430252075195,
+          7.393564224243164,
+          1.2799999713897705
+        ],
+        [
+          5.9863667488098145,
+          7.570116996765137,
+          1.440000057220459
+        ],
+        [
+          6.10329532623291,
+          7.760039329528809,
+          1.600000023841858
+        ],
+        [
+          6.1987175941467285,
+          7.960273265838623,
+          1.7599999904632568
+        ],
+        [
+          6.271906852722168,
+          8.170104026794434,
+          1.9199999570846558
+        ],
+        [
+          6.322711944580078,
+          8.387701034545898,
+          2.0799999237060547
+        ],
+        [
+          6.349898815155029,
+          8.606654167175293,
+          2.240000009536743
+        ],
+        [
+          6.352713584899902,
+          8.818017959594727,
+          2.4000000953674316
+        ],
+        [
+          6.325690746307373,
+          9.049337387084961,
+          2.559999942779541
+        ],
+        [
+          6.2703633308410645,
+          9.339446067810059,
+          2.7200000286102295
+        ],
+        [
+          6.1971611976623535,
+          9.695294380187988,
+          2.880000114440918
+        ],
+        [
+          6.127542972564697,
+          10.120421409606934,
+          3.0399999618530273
+        ],
+        [
+          6.097882270812988,
+          10.527047157287598,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_01_EastOuter": {
+      "区": "01",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_01_EastOuter_LOD0.fbx",
+          "三角面": 9944
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_01_EastOuter_LOD1.fbx",
+          "三角面": 2708
+        }
+      ],
+      "旧渲染器": [
+        "SM_01_GrandStair1RailCap_Wood",
+        "SM_01_GrandStair1RailBase_Ivory",
+        "SM_01_GrandStair1RailBead_Gold",
+        "SM_01_GrandStair1RailSpindles_Ivory",
+        "SM_01_GrandStair1Newels_StairStone",
+        "SM_01_GrandStair1NewelCollars_Brass"
+      ],
+      "路径米": [
+        [
+          4.345284461975098,
+          4.286784648895264,
+          0.0
+        ],
+        [
+          4.75891637802124,
+          4.311112880706787,
+          0.1599999964237213
+        ],
+        [
+          5.230673313140869,
+          4.38782262802124,
+          0.3199999928474426
+        ],
+        [
+          5.692259788513184,
+          4.514481067657471,
+          0.47999998927116394
+        ],
+        [
+          6.138472557067871,
+          4.690357685089111,
+          0.6399999856948853
+        ],
+        [
+          6.562505722045898,
+          4.912989139556885,
+          0.800000011920929
+        ],
+        [
+          6.959623336791992,
+          5.178947448730469,
+          0.9599999785423279
+        ],
+        [
+          7.327237129211426,
+          5.4865827560424805,
+          1.1200000047683716
+        ],
+        [
+          7.659536361694336,
+          5.832439422607422,
+          1.2799999713897705
+        ],
+        [
+          7.952110767364502,
+          6.210723876953125,
+          1.440000057220459
+        ],
+        [
+          8.202849388122559,
+          6.6181230545043945,
+          1.600000023841858
+        ],
+        [
+          8.4090576171875,
+          7.0511555671691895,
+          1.7599999904632568
+        ],
+        [
+          8.567076683044434,
+          7.5035505294799805,
+          1.9199999570846558
+        ],
+        [
+          8.67574691772461,
+          7.968983173370361,
+          2.0799999237060547
+        ],
+        [
+          8.734504699707031,
+          8.446166038513184,
+          2.240000009536743
+        ],
+        [
+          8.739794731140137,
+          8.93609619140625,
+          2.4000000953674316
+        ],
+        [
+          8.689537048339844,
+          9.401947021484375,
+          2.559999942779541
+        ],
+        [
+          8.615276336669922,
+          9.801491737365723,
+          2.7200000286102295
+        ],
+        [
+          8.546745300292969,
+          10.132964134216309,
+          2.880000114440918
+        ],
+        [
+          8.501138687133789,
+          10.3999605178833,
+          3.0399999618530273
+        ],
+        [
+          8.482117652893066,
+          10.692952156066895,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_02_EastInner": {
+      "区": "02",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_02_EastInner_LOD0.fbx",
+          "三角面": 2432
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_02_EastInner_LOD1.fbx",
+          "三角面": 600
+        }
+      ],
+      "旧渲染器": [
+        "SM_02_LandingEast_MezzInnerCap_LandingGilt",
+        "SM_02_LandingEast_MezzInnerBase_LandingPlaster",
+        "SM_02_LandingEast_MezzInnerBead_LandingGilt",
+        "SM_02_LandingEast_MezzInnerSpindles_LandingPlaster",
+        "SM_02_LandingEast_MezzInnerSockets_LandingLimestone",
+        "SM_02_LandingEast_MezzInnerTerminals_LandingGilt"
+      ],
+      "路径米": [
+        [
+          4.639999866485596,
+          10.795000076293945,
+          3.200000047683716
+        ],
+        [
+          4.639999866485596,
+          13.680000305175781,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_02_EastOuterNear": {
+      "区": "02",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_02_EastOuterNear_LOD0.fbx",
+          "三角面": 924
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_02_EastOuterNear_LOD1.fbx",
+          "三角面": 292
+        }
+      ],
+      "旧渲染器": [
+        "SM_02_LandingEast_MezzBalustradeCap_LandingGilt",
+        "SM_02_LandingEast_MezzBalustradeBase_LandingPlaster",
+        "SM_02_LandingEast_MezzBalustradeBead_LandingGilt",
+        "SM_02_LandingEast_MezzBalustradeSpindles_LandingPlaster",
+        "SM_02_LandingEast_MezzBalustradeSockets_LandingLimestone",
+        "SM_02_LandingEast_MezzBalustradeTerminals_LandingGilt",
+        "SM_02_LandingEast_StairNewel_LandingMarble"
+      ],
+      "路径米": [
+        [
+          4.639999866485596,
+          10.680000305175781,
+          3.200000047683716
+        ],
+        [
+          5.829999923706055,
+          10.680000305175781,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_02_EastOuterFar": {
+      "区": "02",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_02_EastOuterFar_LOD0.fbx",
+          "三角面": 1160
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_02_EastOuterFar_LOD1.fbx",
+          "三角面": 348
+        }
+      ],
+      "旧渲染器": [
+        "SM_02_LandingEast_MezzBalustradeCap_LandingGilt",
+        "SM_02_LandingEast_MezzBalustradeBase_LandingPlaster",
+        "SM_02_LandingEast_MezzBalustradeBead_LandingGilt",
+        "SM_02_LandingEast_MezzBalustradeSpindles_LandingPlaster",
+        "SM_02_LandingEast_MezzBalustradeSockets_LandingLimestone",
+        "SM_02_LandingEast_MezzBalustradeTerminals_LandingGilt",
+        "SM_02_LandingEast_StairNewel_LandingMarble"
+      ],
+      "路径米": [
+        [
+          8.779999732971191,
+          10.680000305175781,
+          3.200000047683716
+        ],
+        [
+          10.15999984741211,
+          10.680000305175781,
+          3.200000047683716
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_08_StreetSouth": {
+      "区": "08",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_08_StreetSouth_LOD0.fbx",
+          "三角面": 3180
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_08_StreetSouth_LOD1.fbx",
+          "三角面": 792
+        }
+      ],
+      "旧渲染器": [
+        "SM_08_StreetSideBalustradeCap_ScenicIron",
+        "SM_08_StreetSideBalustradeBase_Ivory",
+        "SM_08_StreetSideBalustradeBead_Gold",
+        "SM_08_StreetSideBalustradeSpindles_Ivory"
+      ],
+      "路径米": [
+        [
+          -20.790000915527344,
+          1.4850000143051147,
+          0.0
+        ],
+        [
+          -24.020000457763672,
+          1.4850000143051147,
+          0.0
+        ],
+        [
+          -24.020000457763672,
+          2.744999885559082,
+          0.0
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    },
+    "SM_C7_BalustradeRun_08_StreetNorth": {
+      "区": "08",
+      "LOD": [
+        {
+          "文件": "SM_C7_BalustradeRun_08_StreetNorth_LOD0.fbx",
+          "三角面": 3180
+        },
+        {
+          "文件": "SM_C7_BalustradeRun_08_StreetNorth_LOD1.fbx",
+          "三角面": 792
+        }
+      ],
+      "旧渲染器": [
+        "SM_08_StreetSideBalustradeCap_ScenicIron",
+        "SM_08_StreetSideBalustradeBase_Ivory",
+        "SM_08_StreetSideBalustradeBead_Gold",
+        "SM_08_StreetSideBalustradeSpindles_Ivory"
+      ],
+      "路径米": [
+        [
+          -20.790000915527344,
+          5.505000114440918,
+          0.0
+        ],
+        [
+          -24.020000457763672,
+          5.505000114440918,
+          0.0
+        ],
+        [
+          -24.020000457763672,
+          4.315000057220459,
+          0.0
+        ]
+      ],
+      "ROOT位置米": [
+        0,
+        0,
+        0
+      ],
+      "ROOT绕Z弧度": 0,
+      "ROOT缩放": [
+        1,
+        1,
+        1
+      ]
+    }
   }
 }

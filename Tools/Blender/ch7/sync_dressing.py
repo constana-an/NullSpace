@@ -18,6 +18,7 @@ the pit desk) are left out here and listed in SKIPPED: the map belongs to the Op
 Re-run after dot re-exports:  python3 Tools/Blender/ch7/sync_dressing.py
 """
 import json
+import re
 import math
 import shutil
 from pathlib import Path
@@ -36,10 +37,6 @@ PROPS2 = [
                                          "_ChandelierMounts_", "_ChandelierBasket", "_ChandelierCrown",
                                          "_ChandelierCandle", "_ChandelierTeardrops_"]),
     ("LightCabinet", (4.72, 46.83, .867), 0, ["_StageCabinet"]),
-    ("VanityMirror", (3.70, 60.643, 1.713), 0, ["_VanityMirrorFrame_", "_VanityMirrors_", "_VanityMirrorBeads_",
-                                                "_VanityBulbHolders_", "_VanityBulbs_"]),
-    ("VanityMirror", (5.02, 60.643, 1.713), 0, []),
-    ("VanityMirror", (6.34, 60.643, 1.713), 0, []),
     ("MainCurtain", (0, 42.88, .867), 0, ["_MainCurtain_", "_CurtainTwistedTie_", "_CurtainTieKnot_",
                                           "_CurtainTasselCords_", "_CurtainTasselCaps_", "_CurtainTasselSkirts_",
                                           "_CurtainTasselThreads_", "_CurtainGoldHem_", "_CurtainHemButtons_"]),
@@ -55,6 +52,9 @@ PROPS2 = [
 PROPS2_LENS = {"c7p2_foyer": 34, "c7p2_bell": 35, "c7p2_chandelier": 27, "c7p2_cabinet": 38, "c7p2_vanity": 28,
                "c7p2_curtain": 30, "c7p2_backstage": 25, "c7p2_pit": 29}
 
+C7_03C_SHOTS = {"c7m_landing_rail": ((8.65, 11.89, 4.97), (5.20, 10.65, 4.13), 30),
+                "c7m_court_steps": ((-25.26, 3.30, 1.50), (-23.80, 2.24, .90), 25)}
+
 SKIPPED = {
     "CourtGate": "court wall opening must widen to 2.2 m in the opera map first",
     "StageTrap": "needs a 2.2 m hole in BowedStageDeck and its collision",
@@ -62,8 +62,8 @@ SKIPPED = {
     "LockerWall_RackBay": "replaces only the third cloak bay (a sub-mesh of shared renderers)",
     "BoxFascia_*": "the OperaReference line is rebuilding the box fronts (ContinuousBoxFascia -> BoxFascia*); "
                    "re-fit dot's fascia modules to the new fronts once that lands",
-    "Balustrade_*": "dot fitted each stair / landing segment to the curve (end tangents, rise) in the review; a "
-                     "scaled straight segment leaves wedge gaps. Needs dot to export the fitted runs",
+    "Balustrade_*": "superseded by the whole curve-fitted runs of C7-03c (栏杆整段, placed below); the scaled "
+                     "straight segments left wedge gaps",
     "Metronome": "sits on the C7-01 ConductorDesk, which replaces part of the pit desk meshes",
 }
 
@@ -93,6 +93,15 @@ def main():
                               "yaw": e["绕Z弧度"], "tilt": e.get("绕Y弧度", 0), "scale": e.get("缩放", [1, 1, 1]),
                               "tintSlot": e.get("材质槽", ""), "tint": e.get("sRGB", "")})
             hide += [f"SM_{e['区域']}_{part}_" for part in e.get("原部件", [])]
+    # C7-03c whole balustrade runs: Blender world coordinates, ROOT at the origin. Hide fragments drop the
+    # LandingEast_/LandingWest_ infix like Editor/C7OperaDressing.LandingFree does to renderer names.
+    for name, run in json.loads((CH7 / "modules/placements.json").read_text())["栏杆整段"].items():
+        files = [l["文件"] for l in run["LOD"]]
+        if files != [name + "_LOD0.fbx", name + "_LOD1.fbx"]:
+            raise SystemExit(f"unexpected LOD files for {name}: {files}")
+        instances.append({"model": "Modules/" + name, "lods": True, "position": run["ROOT位置米"],
+                          "yaw": run["ROOT绕Z弧度"], "scale": run["ROOT缩放"]})
+        hide += [re.sub(r"^(SM_\d\d_)Landing(?:East|West)_", r"\1", r) for r in run["旧渲染器"]]
     for kind, pos, yaw, tags in PROPS2:
         if "SM_C7_" + kind not in exported:
             raise SystemExit("props2 export missing SM_C7_" + kind)
@@ -101,6 +110,9 @@ def main():
         hide += tags
     shots = [{"name": k, "eye": v[0], "at": v[1], "lens": v[2]}
              for k, v in json.loads((CH7 / "modules/placements.json").read_text())["审图机位"].items()]
+    # C7-03c review cameras for the landing and side-court balustrade runs (review_c7_03c.py render calls).
+    for k, (eye, at, lens) in C7_03C_SHOTS.items():
+        shots.append({"name": k, "eye": list(eye), "at": list(at), "lens": lens})
     for k, v in json.loads((CH7 / "props2/review/Cameras.json").read_text()).items():
         if k.startswith("c7p2_") and "眼位" in v:
             shots.append({"name": k, "eye": v["眼位"], "at": v["看向"], "lens": PROPS2_LENS.get(k, 30)})

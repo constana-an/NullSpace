@@ -1,0 +1,3000 @@
+{
+  "SM_C7_StallSeat_LOD0": {
+    "通过": true,
+    "误差米": 8.940696716308594e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.35199999809265137,
+          -0.2604999542236328,
+          -1.725127063423315e-08
+        ],
+        [
+          0.35199999809265137,
+          0.3613066077232361,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 878,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Structure",
+        "Geo_StallSeat_Seat_1_Pivot"
+      ],
+      "nodes": [
+        "Geo_StallSeat_Structure",
+        "Geo_StallSeat_Seat_1_Pivot",
+        "Seat_1_Pivot",
+        "ROOT_SM_C7_StallSeat_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.35199999809265137,
+          -0.2605000138282776,
+          0.0
+        ],
+        [
+          0.35199999809265137,
+          0.3613065183162689,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 878,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Structure",
+        "Geo_StallSeat_Seat_1_Pivot"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_StallSeat_LOD0",
+        "Seat_1_Pivot",
+        "Geo_StallSeat_Structure",
+        "Geo_StallSeat_Seat_1_Pivot"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_StallSeat_LOD1": {
+    "通过": true,
+    "误差米": 8.940696716308594e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.320679634809494,
+          -0.25109291076660156,
+          0.039999980479478836
+        ],
+        [
+          0.320679634809494,
+          0.3613066077232361,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 264,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Structure_L1",
+        "Geo_StallSeat_Seat_1_Pivot_L1"
+      ],
+      "nodes": [
+        "Geo_StallSeat_Structure_L1",
+        "Geo_StallSeat_Seat_1_Pivot_L1",
+        "Seat_1_Pivot_L1",
+        "ROOT_SM_C7_StallSeat_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.320679634809494,
+          -0.25109297037124634,
+          0.03999999910593033
+        ],
+        [
+          0.320679634809494,
+          0.3613065183162689,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 264,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Structure_L1",
+        "Geo_StallSeat_Seat_1_Pivot_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_StallSeat_LOD1",
+        "Seat_1_Pivot_L1",
+        "Geo_StallSeat_Structure_L1",
+        "Geo_StallSeat_Seat_1_Pivot_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_StallSeat_Double_LOD0": {
+    "通过": true,
+    "误差米": 8.940696716308594e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.8629999756813049,
+          -0.2604999542236328,
+          -1.725127063423315e-08
+        ],
+        [
+          0.8629999756813049,
+          0.3613066077232361,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 1188,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Double_Structure",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001",
+        "Geo_StallSeat_Double_Seat_2_Pivot"
+      ],
+      "nodes": [
+        "Geo_StallSeat_Double_Structure",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001",
+        "Seat_1_Pivot_V001",
+        "Geo_StallSeat_Double_Seat_2_Pivot",
+        "Seat_2_Pivot",
+        "ROOT_SM_C7_StallSeat_Double_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.8629999756813049,
+          -0.2605000138282776,
+          0.0
+        ],
+        [
+          0.8629999756813049,
+          0.3613065183162689,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 1188,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Double_Structure",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001",
+        "Geo_StallSeat_Double_Seat_2_Pivot"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_StallSeat_Double_LOD0",
+        "Seat_1_Pivot_V001",
+        "Seat_2_Pivot",
+        "Geo_StallSeat_Double_Structure",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001",
+        "Geo_StallSeat_Double_Seat_2_Pivot"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_StallSeat_Double_LOD1": {
+    "通过": true,
+    "误差米": 8.940696716308594e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.83167964220047,
+          -0.25109291076660156,
+          0.039999980479478836
+        ],
+        [
+          0.83167964220047,
+          0.3613066077232361,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 388,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Double_Structure_L1",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001_L1",
+        "Geo_StallSeat_Double_Seat_2_Pivot_L1"
+      ],
+      "nodes": [
+        "Geo_StallSeat_Double_Structure_L1",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001_L1",
+        "Seat_1_Pivot_V001_L1",
+        "Geo_StallSeat_Double_Seat_2_Pivot_L1",
+        "Seat_2_Pivot_L1",
+        "ROOT_SM_C7_StallSeat_Double_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.83167964220047,
+          -0.25109297037124634,
+          0.03999999910593033
+        ],
+        [
+          0.83167964220047,
+          0.3613065183162689,
+          1.0769071578979492
+        ]
+      ],
+      "triangles": 388,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_StallSeat_Double_Structure_L1",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001_L1",
+        "Geo_StallSeat_Double_Seat_2_Pivot_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_StallSeat_Double_LOD1",
+        "Seat_1_Pivot_V001_L1",
+        "Seat_2_Pivot_L1",
+        "Geo_StallSeat_Double_Structure_L1",
+        "Geo_StallSeat_Double_Seat_1_Pivot_V001_L1",
+        "Geo_StallSeat_Double_Seat_2_Pivot_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Overcoat_LOD0": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.09914242476224899,
+          -1.011548638343811
+        ],
+        [
+          0.23429939150810242,
+          0.1255386769771576,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1258,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Overcoat_Structure",
+        "ROOT_SM_C7_HangingCoat_Overcoat_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.0991424024105072,
+          -1.011548638343811
+        ],
+        [
+          0.23429939150810242,
+          0.12553873658180237,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1258,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Overcoat_LOD0",
+        "Geo_HangingCoat_Overcoat_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Overcoat_A_LOD0": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.09914242476224899,
+          -1.011548638343811
+        ],
+        [
+          0.23429939150810242,
+          0.1255386769771576,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1258,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_A_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Overcoat_A_Structure",
+        "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.0991424024105072,
+          -1.011548638343811
+        ],
+        [
+          0.23429939150810242,
+          0.12553873658180237,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1258,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_A_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD0",
+        "Geo_HangingCoat_Overcoat_A_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Overcoat_B_LOD0": {
+    "通过": true,
+    "误差米": 7.450580596923828e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.10167363286018372,
+          -1.1235486268997192
+        ],
+        [
+          0.23429939150810242,
+          0.15118934214115143,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1258,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_B_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Overcoat_B_Structure",
+        "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.10167361795902252,
+          -1.1235486268997192
+        ],
+        [
+          0.23429939150810242,
+          0.1511894166469574,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1258,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_B_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD0",
+        "Geo_HangingCoat_Overcoat_B_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Overcoat_LOD1": {
+    "通过": true,
+    "误差米": 5.21540641784668e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.11520982533693314,
+          -1.0110712051391602
+        ],
+        [
+          0.23121242225170135,
+          0.12171046435832977,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 480,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Overcoat_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Overcoat_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.11520980298519135,
+          -1.0110712051391602
+        ],
+        [
+          0.23121242225170135,
+          0.12171051651239395,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 480,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Overcoat_LOD1",
+        "Geo_HangingCoat_Overcoat_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Overcoat_A_LOD1": {
+    "通过": true,
+    "误差米": 5.21540641784668e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.11520982533693314,
+          -1.0110712051391602
+        ],
+        [
+          0.23121242225170135,
+          0.12171046435832977,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 480,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_A_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Overcoat_A_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.11520980298519135,
+          -1.0110712051391602
+        ],
+        [
+          0.23121242225170135,
+          0.12171051651239395,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 480,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_A_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD1",
+        "Geo_HangingCoat_Overcoat_A_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Overcoat_B_LOD1": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.10540623217821121,
+          -1.1230711936950684
+        ],
+        [
+          0.23121242225170135,
+          0.1386222392320633,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 480,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_B_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Overcoat_B_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.10540620982646942,
+          -1.1230711936950684
+        ],
+        [
+          0.23121242225170135,
+          0.13862229883670807,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 480,
+      "materials": [
+        "Fabric",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Overcoat_B_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD1",
+        "Geo_HangingCoat_Overcoat_B_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Cloak_LOD0": {
+    "通过": true,
+    "误差米": 7.450580596923828e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2295270413160324,
+          -0.09797736257314682,
+          -1.1165486574172974
+        ],
+        [
+          0.22807808220386505,
+          0.12557172775268555,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1008,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Cloak_Structure",
+        "ROOT_SM_C7_HangingCoat_Cloak_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2295270413160324,
+          -0.09797734022140503,
+          -1.1165486574172974
+        ],
+        [
+          0.22807808220386505,
+          0.12557180225849152,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1008,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Cloak_LOD0",
+        "Geo_HangingCoat_Cloak_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Cloak_A_LOD0": {
+    "通过": true,
+    "误差米": 7.450580596923828e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2295270413160324,
+          -0.09797736257314682,
+          -1.1165486574172974
+        ],
+        [
+          0.22807808220386505,
+          0.12557172775268555,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1008,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_A_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Cloak_A_Structure",
+        "ROOT_SM_C7_HangingCoat_Cloak_A_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2295270413160324,
+          -0.09797734022140503,
+          -1.1165486574172974
+        ],
+        [
+          0.22807808220386505,
+          0.12557180225849152,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1008,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_A_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Cloak_A_LOD0",
+        "Geo_HangingCoat_Cloak_A_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Cloak_B_LOD0": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.22246763110160828,
+          -0.10122109204530716,
+          -0.9715486168861389
+        ],
+        [
+          0.2454122006893158,
+          0.15115776658058167,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1008,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_B_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Cloak_B_Structure",
+        "ROOT_SM_C7_HangingCoat_Cloak_B_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.22246763110160828,
+          -0.10122107714414597,
+          -0.9715486168861389
+        ],
+        [
+          0.2454122006893158,
+          0.15115782618522644,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1008,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_B_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Cloak_B_LOD0",
+        "Geo_HangingCoat_Cloak_B_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Cloak_LOD1": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2170483022928238,
+          -0.09675533324480057,
+          -1.1160712242126465
+        ],
+        [
+          0.21820104122161865,
+          0.12163936346769333,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 410,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Cloak_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Cloak_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2170483022928238,
+          -0.09675531089305878,
+          -1.1160712242126465
+        ],
+        [
+          0.21820104122161865,
+          0.1216394230723381,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 410,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Cloak_LOD1",
+        "Geo_HangingCoat_Cloak_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Cloak_A_LOD1": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2170483022928238,
+          -0.09675533324480057,
+          -1.1160712242126465
+        ],
+        [
+          0.21820104122161865,
+          0.12163936346769333,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 410,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_A_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Cloak_A_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Cloak_A_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2170483022928238,
+          -0.09675531089305878,
+          -1.1160712242126465
+        ],
+        [
+          0.21820104122161865,
+          0.1216394230723381,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 410,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_A_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Cloak_A_LOD1",
+        "Geo_HangingCoat_Cloak_A_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Cloak_B_LOD1": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.19624650478363037,
+          -0.09244588762521744,
+          -0.9710712432861328
+        ],
+        [
+          0.22001057863235474,
+          0.13838285207748413,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 490,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_B_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Cloak_B_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Cloak_B_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.19624650478363037,
+          -0.09244586527347565,
+          -0.9710712432861328
+        ],
+        [
+          0.22001057863235474,
+          0.1383829116821289,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 490,
+      "materials": [
+        "Fabric",
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Cloak_B_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Cloak_B_LOD1",
+        "Geo_HangingCoat_Cloak_B_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Dress_LOD0": {
+    "通过": true,
+    "误差米": 7.450580596923828e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.09472697973251343,
+          -1.1215486526489258
+        ],
+        [
+          0.23429939150810242,
+          0.12557309865951538,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1468,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Dress_Structure",
+        "ROOT_SM_C7_HangingCoat_Dress_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.09472696483135223,
+          -1.1215486526489258
+        ],
+        [
+          0.23429939150810242,
+          0.12557317316532135,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1468,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Dress_LOD0",
+        "Geo_HangingCoat_Dress_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Dress_A_LOD0": {
+    "通过": true,
+    "误差米": 7.450580596923828e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.09472697973251343,
+          -1.1215486526489258
+        ],
+        [
+          0.23429939150810242,
+          0.12557309865951538,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1468,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_A_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Dress_A_Structure",
+        "ROOT_SM_C7_HangingCoat_Dress_A_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.09472696483135223,
+          -1.1215486526489258
+        ],
+        [
+          0.23429939150810242,
+          0.12557317316532135,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1468,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_A_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Dress_A_LOD0",
+        "Geo_HangingCoat_Dress_A_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Dress_B_LOD0": {
+    "通过": true,
+    "误差米": 7.450580596923828e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.10138145834207535,
+          -1.017548680305481
+        ],
+        [
+          0.23568637669086456,
+          0.15116889774799347,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1468,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_B_Structure"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Dress_B_Structure",
+        "ROOT_SM_C7_HangingCoat_Dress_B_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.24212628602981567,
+          -0.10138144344091415,
+          -1.017548680305481
+        ],
+        [
+          0.23568637669086456,
+          0.15116897225379944,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 1468,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_B_Structure"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Dress_B_LOD0",
+        "Geo_HangingCoat_Dress_B_Structure"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Dress_LOD1": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.0956786647439003,
+          -1.121071219444275
+        ],
+        [
+          0.23121242225170135,
+          0.12163620442152023,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 514,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Dress_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Dress_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.0956786498427391,
+          -1.121071219444275
+        ],
+        [
+          0.23121242225170135,
+          0.12163626402616501,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 514,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Dress_LOD1",
+        "Geo_HangingCoat_Dress_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Dress_A_LOD1": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.0956786647439003,
+          -1.121071219444275
+        ],
+        [
+          0.23121242225170135,
+          0.12163620442152023,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 514,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_A_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Dress_A_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Dress_A_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.0956786498427391,
+          -1.121071219444275
+        ],
+        [
+          0.23121242225170135,
+          0.12163626402616501,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 514,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_A_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Dress_A_LOD1",
+        "Geo_HangingCoat_Dress_A_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_HangingCoat_Dress_B_LOD1": {
+    "通过": true,
+    "误差米": 5.960464477539063e-08,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.0887431651353836,
+          -1.01707124710083
+        ],
+        [
+          0.23121242225170135,
+          0.13846315443515778,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 514,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_B_Structure_L1"
+      ],
+      "nodes": [
+        "Geo_HangingCoat_Dress_B_Structure_L1",
+        "ROOT_SM_C7_HangingCoat_Dress_B_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -0.2390393167734146,
+          -0.08874315023422241,
+          -1.01707124710083
+        ],
+        [
+          0.23121242225170135,
+          0.13846321403980255,
+          0.04747973009943962
+        ]
+      ],
+      "triangles": 514,
+      "materials": [
+        "Fabric",
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "meshes": [
+        "Geo_HangingCoat_Dress_B_Structure_L1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_HangingCoat_Dress_B_LOD1",
+        "Geo_HangingCoat_Dress_B_Structure_L1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestOuter_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -8.814838409423828,
+          4.175784587860107,
+          -3.311171496989118e-07
+        ],
+        [
+          -4.196284294128418,
+          10.697811126708984,
+          4.2649993896484375
+        ]
+      ],
+      "triangles": 9944,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -8.814838409423828,
+          4.175784587860107,
+          0.0
+        ],
+        [
+          -4.196284294128418,
+          10.697811126708984,
+          4.265000343322754
+        ]
+      ],
+      "triangles": 9944,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestOuter_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -8.814838409423828,
+          4.1877899169921875,
+          -3.311171496989118e-07
+        ],
+        [
+          -4.196284294128418,
+          10.697811126708984,
+          4.251348972320557
+        ]
+      ],
+      "triangles": 2708,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -8.814838409423828,
+          4.1877899169921875,
+          0.0
+        ],
+        [
+          -4.196284294128418,
+          10.697811126708984,
+          4.251349925994873
+        ]
+      ],
+      "triangles": 2708,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestOuter_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_WestOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -6.42777156829834,
+          6.562215328216553,
+          -5.112876237944874e-07
+        ],
+        [
+          -4.065715789794922,
+          10.532503128051758,
+          4.2649993896484375
+        ]
+      ],
+      "triangles": 6640,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -6.42777156829834,
+          6.562215328216553,
+          0.0
+        ],
+        [
+          -4.065715789794922,
+          10.532503128051758,
+          4.265000343322754
+        ]
+      ],
+      "triangles": 6640,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_WestInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -6.42777156829834,
+          6.574220657348633,
+          -5.112876237944874e-07
+        ],
+        [
+          -4.065715789794922,
+          10.532503128051758,
+          4.251348972320557
+        ]
+      ],
+      "triangles": 1924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -6.42777156829834,
+          6.574220657348633,
+          0.0
+        ],
+        [
+          -4.065715789794922,
+          10.532503128051758,
+          4.251349925994873
+        ]
+      ],
+      "triangles": 1924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_WestInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -4.714999675750732,
+          10.795000076293945,
+          3.2039990425109863
+        ],
+        [
+          -4.565000057220459,
+          13.680000305175781,
+          4.248999118804932
+        ]
+      ],
+      "triangles": 2432,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -4.714999675750732,
+          10.795000076293945,
+          3.2039999961853027
+        ],
+        [
+          -4.565000057220459,
+          13.680000305175781,
+          4.249000072479248
+        ]
+      ],
+      "triangles": 2432,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -4.714999675750732,
+          10.795000076293945,
+          3.2039990425109863
+        ],
+        [
+          -4.565000057220459,
+          13.680000305175781,
+          4.235349178314209
+        ]
+      ],
+      "triangles": 600,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -4.714999675750732,
+          10.795000076293945,
+          3.2039999961853027
+        ],
+        [
+          -4.565000057220459,
+          13.680000305175781,
+          4.235350131988525
+        ]
+      ],
+      "triangles": 600,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_WestInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterNear_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -5.829999923706055,
+          10.559000015258789,
+          3.1999993324279785
+        ],
+        [
+          -4.639999866485596,
+          10.781000137329102,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -5.829999923706055,
+          10.559000015258789,
+          3.200000047683716
+        ],
+        [
+          -4.639999866485596,
+          10.781000137329102,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterNear_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -5.829999923706055,
+          10.571004867553711,
+          3.1999993324279785
+        ],
+        [
+          -4.639999866485596,
+          10.76899528503418,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 292,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -5.829999923706055,
+          10.571004867553711,
+          3.200000047683716
+        ],
+        [
+          -4.639999866485596,
+          10.76899528503418,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 292,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterNear_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterFar_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -10.15999984741211,
+          10.559000015258789,
+          3.1999993324279785
+        ],
+        [
+          -8.779999732971191,
+          10.781000137329102,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 1160,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -10.15999984741211,
+          10.559000015258789,
+          3.200000047683716
+        ],
+        [
+          -8.779999732971191,
+          10.781000137329102,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 1160,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_WestOuterFar_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -10.15999984741211,
+          10.571004867553711,
+          3.1999993324279785
+        ],
+        [
+          -8.779999732971191,
+          10.76899528503418,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 348,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -10.15999984741211,
+          10.571004867553711,
+          3.200000047683716
+        ],
+        [
+          -8.779999732971191,
+          10.76899528503418,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 348,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_WestOuterFar_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_WestOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.065715789794922,
+          6.562215328216553,
+          -5.112876237944874e-07
+        ],
+        [
+          6.42777156829834,
+          10.532503128051758,
+          4.2649993896484375
+        ]
+      ],
+      "triangles": 6640,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.065715789794922,
+          6.562215328216553,
+          0.0
+        ],
+        [
+          6.42777156829834,
+          10.532503128051758,
+          4.265000343322754
+        ]
+      ],
+      "triangles": 6640,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.065715789794922,
+          6.574220657348633,
+          -5.112876237944874e-07
+        ],
+        [
+          6.42777156829834,
+          10.532503128051758,
+          4.251348972320557
+        ]
+      ],
+      "triangles": 1924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.065715789794922,
+          6.574220657348633,
+          0.0
+        ],
+        [
+          6.42777156829834,
+          10.532503128051758,
+          4.251349925994873
+        ]
+      ],
+      "triangles": 1924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastOuter_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.196284294128418,
+          4.175784587860107,
+          -3.311171496989118e-07
+        ],
+        [
+          8.814838409423828,
+          10.697811126708984,
+          4.2649993896484375
+        ]
+      ],
+      "triangles": 9944,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0",
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.196284294128418,
+          4.175784587860107,
+          0.0
+        ],
+        [
+          8.814838409423828,
+          10.697811126708984,
+          4.265000343322754
+        ]
+      ],
+      "triangles": 9944,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD0",
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_01_EastOuter_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.196284294128418,
+          4.1877899169921875,
+          -3.311171496989118e-07
+        ],
+        [
+          8.814838409423828,
+          10.697811126708984,
+          4.251348972320557
+        ]
+      ],
+      "triangles": 2708,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1",
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.196284294128418,
+          4.1877899169921875,
+          0.0
+        ],
+        [
+          8.814838409423828,
+          10.697811126708984,
+          4.251349925994873
+        ]
+      ],
+      "triangles": 2708,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_01_EastOuter_LOD1",
+        "Geo_SM_C7_BalustradeRun_01_EastOuter_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastInner_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.565000057220459,
+          10.795000076293945,
+          3.2039990425109863
+        ],
+        [
+          4.714999675750732,
+          13.680000305175781,
+          4.248999118804932
+        ]
+      ],
+      "triangles": 2432,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.565000057220459,
+          10.795000076293945,
+          3.2039999961853027
+        ],
+        [
+          4.714999675750732,
+          13.680000305175781,
+          4.249000072479248
+        ]
+      ],
+      "triangles": 2432,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastInner_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.565000057220459,
+          10.795000076293945,
+          3.2039990425109863
+        ],
+        [
+          4.714999675750732,
+          13.680000305175781,
+          4.235349178314209
+        ]
+      ],
+      "triangles": 600,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.565000057220459,
+          10.795000076293945,
+          3.2039999961853027
+        ],
+        [
+          4.714999675750732,
+          13.680000305175781,
+          4.235350131988525
+        ]
+      ],
+      "triangles": 600,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastInner_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_EastInner_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterNear_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.639999866485596,
+          10.559000015258789,
+          3.1999993324279785
+        ],
+        [
+          5.829999923706055,
+          10.781000137329102,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.639999866485596,
+          10.559000015258789,
+          3.200000047683716
+        ],
+        [
+          5.829999923706055,
+          10.781000137329102,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 924,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterNear_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          4.639999866485596,
+          10.571004867553711,
+          3.1999993324279785
+        ],
+        [
+          5.829999923706055,
+          10.76899528503418,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 292,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          4.639999866485596,
+          10.571004867553711,
+          3.200000047683716
+        ],
+        [
+          5.829999923706055,
+          10.76899528503418,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 292,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterNear_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterNear_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterFar_LOD0": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          8.779999732971191,
+          10.559000015258789,
+          3.1999993324279785
+        ],
+        [
+          10.15999984741211,
+          10.781000137329102,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 1160,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          8.779999732971191,
+          10.559000015258789,
+          3.200000047683716
+        ],
+        [
+          10.15999984741211,
+          10.781000137329102,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 1160,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD0",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_02_EastOuterFar_LOD1": {
+    "通过": true,
+    "误差米": 9.5367431640625e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          8.779999732971191,
+          10.571004867553711,
+          3.1999993324279785
+        ],
+        [
+          10.15999984741211,
+          10.76899528503418,
+          4.350998878479004
+        ]
+      ],
+      "triangles": 348,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1",
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          8.779999732971191,
+          10.571004867553711,
+          3.200000047683716
+        ],
+        [
+          10.15999984741211,
+          10.76899528503418,
+          4.35099983215332
+        ]
+      ],
+      "triangles": 348,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_02_EastOuterFar_LOD1",
+        "Geo_SM_C7_BalustradeRun_02_EastOuterFar_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetSouth_LOD0": {
+    "通过": true,
+    "误差米": 2.0721927285194397e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          1.407000184059143,
+          0.003999792970716953
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.0389999151229858
+        ]
+      ],
+      "triangles": 3180,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0",
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          1.4070000648498535,
+          0.004000000189989805
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.0390000343322754
+        ]
+      ],
+      "triangles": 3180,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD0",
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetSouth_LOD1": {
+    "通过": true,
+    "误差米": 2.0721927285194397e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          1.407000184059143,
+          0.003999792970716953
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.0253498554229736
+        ]
+      ],
+      "triangles": 792,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1",
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          1.4070000648498535,
+          0.004000000189989805
+        ],
+        [
+          -20.790000915527344,
+          2.744999885559082,
+          1.0253499746322632
+        ]
+      ],
+      "triangles": 792,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetSouth_LOD1",
+        "Geo_SM_C7_BalustradeRun_08_StreetSouth_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetNorth_LOD0": {
+    "通过": true,
+    "误差米": 4.200264811515808e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          4.315000057220459,
+          0.003999580163508654
+        ],
+        [
+          -20.790000915527344,
+          5.583000183105469,
+          1.0389996767044067
+        ]
+      ],
+      "triangles": 3180,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0",
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          4.315000057220459,
+          0.004000000189989805
+        ],
+        [
+          -20.790000915527344,
+          5.583000183105469,
+          1.0390000343322754
+        ]
+      ],
+      "triangles": 3180,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD0",
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD0"
+      ],
+      "min_uv_sets": 2
+    }
+  },
+  "SM_C7_BalustradeRun_08_StreetNorth_LOD1": {
+    "通过": true,
+    "误差米": 4.2142346501350403e-07,
+    "轴向及根点": true,
+    "输出": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          4.315000057220459,
+          0.003999578766524792
+        ],
+        [
+          -20.790000915527344,
+          5.583000183105469,
+          1.0253496170043945
+        ]
+      ],
+      "triangles": 792,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "nodes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1",
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "min_uv_sets": 2
+    },
+    "源": {
+      "bounds_m": [
+        [
+          -24.097999572753906,
+          4.315000057220459,
+          0.004000000189989805
+        ],
+        [
+          -20.790000915527344,
+          5.583000183105469,
+          1.0253499746322632
+        ]
+      ],
+      "triangles": 792,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_Gilt",
+        "M_C7M_Limestone"
+      ],
+      "meshes": [
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "nodes": [
+        "ROOT_SM_C7_BalustradeRun_08_StreetNorth_LOD1",
+        "Geo_SM_C7_BalustradeRun_08_StreetNorth_LOD1"
+      ],
+      "min_uv_sets": 2
+    }
+  }
+}

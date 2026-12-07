@@ -305,6 +305,10 @@ namespace NullSpace.EditorTools
         {
             if (slot == "M_C7R_RightCurtainVelvet" || slot == "M_C7R_RightCurtainBraid")
                 return Load<Material>(OperaMaterials + "/" + slot + ".mat");
+            // dot names a slot after the opera's own material (C7-03d balustrade runs: M_C7R_Ivory, _LandingGilt, ...)
+            // when the piece must match the opera finish exactly.
+            if (slot.StartsWith("M_C7R_", StringComparison.Ordinal) && File.Exists(OperaMaterials + "/" + slot + ".mat"))
+                return Load<Material>(OperaMaterials + "/" + slot + ".mat");
 
             // dot's Materials.json: a per-model override, else the slot's own textures, else the pack's trim atlas.
             var spec = specs.FirstOrDefault(m => m.pack == pack && m.model == model && m.slot == slot)
@@ -385,7 +389,11 @@ namespace NullSpace.EditorTools
                 mat.SetColor("_BaseColor", Color.white);
                 bool metal = n.Contains("brass") || n.Contains("gilt") || n.Contains("iron") || n.Contains("steel") || n == "mirror";
                 mat.SetFloat("_Metallic", metal ? 1 : 0);
-                mat.SetFloat("_Smoothness", n == "mirror" ? 1 : 1);
+                // Cloth carries almost no environment reflection. At full scale the atlas's smooth tiles (rough .24)
+                // gave the coat linings a pale blue Fresnel fringe from the night skybox (the cloakroom has no probe).
+                bool cloth = n == "fabric" || n.Contains("wool") || n.Contains("velvet") || n.Contains("canvas")
+                    || n.Contains("seat") || n.Contains("welt");
+                mat.SetFloat("_Smoothness", cloth ? .3f : n.Contains("silk") ? .6f : 1);
                 mat.SetFloat("_OcclusionStrength", 1);
                 mat.SetFloat("_Cull", (float)CullMode.Back);
             }
