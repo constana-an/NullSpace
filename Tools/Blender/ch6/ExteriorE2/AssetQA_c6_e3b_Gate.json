@@ -1,0 +1,38 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/C6E2_SnowRidges.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/ch6/ExteriorE2/FBX/SM_E2_Gate_SnowRidge.fbx",
+      "pass": true,
+      "triangles": 1231,
+      "size_m": [
+        55.562,
+        50.618,
+        8.792
+      ],
+      "lowest_z": -1.8,
+      "materials": [
+        "M_E2_Ridge_0",
+        "M_E2_Ridge_1",
+        "M_E2_Ridge_2",
+        "M_E2_Ridge_3",
+        "M_E2_Ridge_4",
+        "M_E2_Ridge_5",
+        "M_E2_Ridge_6",
+        "M_E2_Ridge_7"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_E2_Gate_SnowRidge: unused material slot(s) ['M_E2_Ridge_5'] (extra draw calls in some exporters)",
+        "qa_check: asset lowest point z=-1.8 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

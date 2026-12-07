@@ -1,0 +1,133 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1360,
+  "height": 765,
+  "shots": [
+    {
+      "name": "e3_ByardRelay_dusk",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": 5.32,
+        "y": 1.6,
+        "z": -0.32
+      },
+      "yaw": 346,
+      "pitch": -2,
+      "act": "dusk",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_ByardRelay_night",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": 5.32,
+        "y": 1.6,
+        "z": -0.32
+      },
+      "yaw": 346,
+      "pitch": -2,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "e3_ByardRelay_dawn",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": 5.32,
+        "y": 1.6,
+        "z": -0.32
+      },
+      "yaw": 346,
+      "pitch": -2,
+      "act": "dawn",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_YardNorthEdge_dusk",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -3.62,
+        "y": 1.6,
+        "z": 5.56
+      },
+      "yaw": 322,
+      "pitch": -1,
+      "act": "dusk",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_YardNorthEdge_night",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -3.62,
+        "y": 1.6,
+        "z": 5.56
+      },
+      "yaw": 322,
+      "pitch": -1,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "e3_YardNorthEdge_dawn",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -3.62,
+        "y": 1.6,
+        "z": 5.56
+      },
+      "yaw": 322,
+      "pitch": -1,
+      "act": "dawn",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_CourtNorthEdge_dusk",
+      "room": "Room_COURT",
+      "local": true,
+      "eye": {
+        "x": 5.53,
+        "y": 1.6,
+        "z": 5.64
+      },
+      "yaw": 14,
+      "pitch": -2,
+      "act": "dusk",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_CourtNorthEdge_night",
+      "room": "Room_COURT",
+      "local": true,
+      "eye": {
+        "x": 5.53,
+        "y": 1.6,
+        "z": 5.64
+      },
+      "yaw": 14,
+      "pitch": -2,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg"
+    },
+    {
+      "name": "e3_CourtNorthEdge_dawn",
+      "room": "Room_COURT",
+      "local": true,
+      "eye": {
+        "x": 5.53,
+        "y": 1.6,
+        "z": 5.64
+      },
+      "yaw": 14,
+      "pitch": -2,
+      "act": "dawn",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    }
+  ]
+}

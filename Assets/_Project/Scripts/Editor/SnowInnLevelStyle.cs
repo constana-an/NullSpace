@@ -570,13 +570,31 @@ namespace NullSpace.EditorTools
                     if (door != null) { room = r0; break; }
                 }
                 if (door == null) continue;
-                float jamb = door.width * 0.5f + door.frameThickness + TagWidth * 0.5f + 0.06f;
+                // C6-E3b: only the POND wall-mounted tags need a longer view distance.
+                // The floor hatch keeps its orientation and reveal, with a wider low-profile tag.
+                bool pondRoom = ctx.Level.levelId == "Level_C6_SnowInn" && room.roomId == "Room_POND";
+                bool pondHatch = pondRoom && door.IsHatch;
+                bool pondTag = pondRoom && !door.IsHatch;
+                bool pondUpper = pondTag && socket.name == "Socket_POND_UP";
+                float tagWidth = pondUpper ? 1.12f : pondTag ? 1.04f : pondHatch ? 0.66f : TagWidth;
+                float tagHeight = pondTag ? 0.52f : pondHatch ? 0.50f : TagHeight;
+                float numberSize = pondUpper ? 0.42f : pondTag ? 0.35f : pondHatch ? 0.27f : TagNameSize;
+                float lineWidth = pondTag || pondHatch ? tagWidth - 0.10f : safeTextWidth;
+                float jamb = door.width * 0.5f + door.frameThickness + tagWidth * 0.5f + 0.06f;
                 float y = door.IsHatch ? door.height * 0.5f : Mathf.Min(1.5f, door.height - 0.4f);
                 float x = BestSide(socket, room, door, jamb, y);
+                if (pondTag)
+                {
+                    // Above the lintel on all but the upper entrance, where the eaves start
+                    // immediately above its head. The BOX ONLY strip stays independent.
+                    x = pondUpper ? -1.87f : 0f;
+                    y = pondUpper ? 2.23f
+                        : socket.name == "Socket_POND_R" ? door.height + 0.82f : door.height + 0.52f;
+                }
                 pt.localPosition = new Vector3(x, y, pt.localPosition.z);
                 nameLine.localPosition = new Vector3(0f, 0.1f, 0f);
                 linkLine.localPosition = new Vector3(0f, -0.12f, 0f);
-                foreach (var (line, size) in new[] { (nameLine, TagNameSize), (linkLine, TagLinkSize) })
+                foreach (var (line, size) in new[] { (nameLine, numberSize), (linkLine, pondTag ? 0.14f : TagLinkSize) })
                 {
                     TextMesh t = line.GetComponent<TextMesh>();
                     t.characterSize = size / 6.4f;
@@ -589,15 +607,15 @@ namespace NullSpace.EditorTools
                 {
                     nameLine.localPosition -= new Vector3(0f, 0f, tagStandOff);
                     linkLine.localPosition -= new Vector3(0f, 0f, tagStandOff);
-                    FitTagLine(nameLine.GetComponent<TextMesh>(), safeTextWidth, Array.Empty<string>());
-                    FitTagLine(linkLine.GetComponent<TextMesh>(), safeTextWidth, linkSamples);
+                    FitTagLine(nameLine.GetComponent<TextMesh>(), lineWidth, Array.Empty<string>());
+                    FitTagLine(linkLine.GetComponent<TextMesh>(), lineWidth, linkSamples);
                 }
                 // named as Greybox's board: NameplateDecor (runs later) adds none, and the board contract (Ivory letters
                 // on a board) still holds
                 var tag = new GameObject(NameplateDecor.BoardName);
                 tag.transform.SetParent(pt, false);
                 tag.transform.localPosition = new Vector3(0f, 0f, 0.012f);
-                tag.transform.localScale = new Vector3(TagWidth, TagHeight, 0.02f);
+                tag.transform.localScale = new Vector3(tagWidth, tagHeight, 0.02f);
                 tag.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
                 var r = tag.AddComponent<MeshRenderer>();
                 r.sharedMaterial = wood;
@@ -605,23 +623,35 @@ namespace NullSpace.EditorTools
                 if (crafted)
                 {
                     var mb = timberMesh.sharedMesh.bounds;
-                    // Preserve precisely the old volume for the label collision / occlusion solver.
-                    var sc = new Vector3(TagWidth / mb.size.x, TagHeight / mb.size.y, 0.02f / mb.size.z);
+                    // Match the selected plaque dimensions without changing the socket or any collider.
+                    var sc = new Vector3(tagWidth / mb.size.x, tagHeight / mb.size.y, 0.02f / mb.size.z);
                     tag.transform.localScale = sc;
                     tag.transform.localPosition = new Vector3(-mb.center.x * sc.x, -mb.center.y * sc.y, 0.002f - mb.min.z * sc.z - tagStandOff);
                     tag.GetComponent<MeshFilter>().sharedMesh = timberMesh.sharedMesh;
                     r.sharedMaterials = timberRenderer.sharedMaterials.Select(m =>
                         m != null && m.name.IndexOf("Endgrain", StringComparison.OrdinalIgnoreCase) >= 0 ? endgrain : wood).ToArray();
                 }
-                // Retain the old cap dimensions, keeping layout and board extent stable.
+                // The cap follows the selected board width; the thin depth stays the same.
                 var top = new GameObject(TagName + "_Cap");
                 top.transform.SetParent(pt, false);
-                top.transform.localPosition = new Vector3(0f, TagHeight * 0.5f + 0.015f, -tagStandOff);
-                top.transform.localScale = new Vector3(TagWidth + 0.06f, 0.03f, 0.05f);
+                top.transform.localPosition = new Vector3(0f, tagHeight * 0.5f + 0.015f, -tagStandOff);
+                top.transform.localScale = new Vector3(tagWidth + 0.06f, 0.03f, 0.05f);
                 top.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
                 var tr = top.AddComponent<MeshRenderer>();
                 tr.sharedMaterial = cap;
                 tr.shadowCastingMode = ShadowCastingMode.Off;
+                if (pondRoom)
+                {
+                    // Keep the gameplay nameplate in its original depth and orientation.
+                    // Apply the same reviewed visual placement to its four renderers instead.
+                    float depth = pondUpper ? 0.109f : pondTag ? 0.065f : pondHatch ? 0.026f : 0f;
+                    Quaternion rotation = pondHatch ? Quaternion.Euler(0f, 0f, -90f) : Quaternion.identity;
+                    foreach (Transform part in new[] { nameLine, linkLine, tag.transform, top.transform })
+                    {
+                        part.localPosition = rotation * part.localPosition - Vector3.forward * depth;
+                        part.localRotation = rotation * part.localRotation;
+                    }
+                }
                 n++;
             }
             return n;

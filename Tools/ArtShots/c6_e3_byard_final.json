@@ -1,0 +1,91 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1360,
+  "height": 765,
+  "shots": [
+    {
+      "name": "e3_byard_wood_dusk",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": -4.9,
+        "y": 1.6,
+        "z": 2.3
+      },
+      "yaw": 36,
+      "pitch": -4,
+      "act": "dusk",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_byard_wood_night",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": -4.9,
+        "y": 1.6,
+        "z": 2.3
+      },
+      "yaw": 36,
+      "pitch": -4,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_byard_wood_dawn",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": -4.9,
+        "y": 1.6,
+        "z": 2.3
+      },
+      "yaw": 36,
+      "pitch": -4,
+      "act": "dawn",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_byard_rack_dusk",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": -6.45,
+        "y": 1.6,
+        "z": 2.15
+      },
+      "yaw": 28,
+      "pitch": -11,
+      "act": "dusk",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_byard_rack_night",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": -6.45,
+        "y": 1.6,
+        "z": 2.15
+      },
+      "yaw": 28,
+      "pitch": -11,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "e3_byard_rack_dawn",
+      "room": "Room_BYARD",
+      "local": true,
+      "eye": {
+        "x": -6.45,
+        "y": 1.6,
+        "z": 2.15
+      },
+      "yaw": 28,
+      "pitch": -11,
+      "act": "dawn",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    }
+  ]
+}

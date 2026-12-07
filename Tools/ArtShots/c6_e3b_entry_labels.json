@@ -1,0 +1,67 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1360,
+  "height": 765,
+  "shots": [
+    {
+      "name": "e3b_entry_forward",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 2.5,
+        "z": -5.35
+      },
+      "yaw": 13,
+      "pitch": -3,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "water": "Pool_B:0.8"
+    },
+    {
+      "name": "e3b_entry_west",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 2.5,
+        "z": -5.35
+      },
+      "yaw": 267,
+      "pitch": 11,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "water": "Pool_B:0.8"
+    },
+    {
+      "name": "e3b_entry_turn_back",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 2.5,
+        "z": -5.35
+      },
+      "yaw": 180,
+      "pitch": 30,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "water": "Pool_B:0.8"
+    },
+    {
+      "name": "e3b_entry_look_down",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -6,
+        "y": 2.5,
+        "z": -5.35
+      },
+      "yaw": 15,
+      "pitch": -28,
+      "act": "night",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "water": "Pool_B:0.8"
+    }
+  ]
+}

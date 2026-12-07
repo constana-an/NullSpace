@@ -1,0 +1,22 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1360,
+  "height": 765,
+  "shots": [
+    {
+      "name": "e3_pond_reflection_dawn_rippling",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -2.5,
+        "y": 2.5,
+        "z": 0.5
+      },
+      "yaw": -90,
+      "pitch": -20.5,
+      "act": "dawn",
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "water": "Pool_A:0.8"
+    }
+  ]
+}
