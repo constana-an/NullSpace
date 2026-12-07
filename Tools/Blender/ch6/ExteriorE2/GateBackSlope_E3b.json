@@ -1,0 +1,39 @@
+{
+  "trianglesBefore": 1280,
+  "trianglesAfter": 1231,
+  "cutBlenderXY": [
+    1.5,
+    18.5,
+    -26.5,
+    -13.5
+  ],
+  "topology": {
+    "originalProfileBoundaryEdges": 237,
+    "behindByardCutEdges": 23,
+    "aboveByardEaveEdges": 19,
+    "unexpectedBoundaryEdges": 0,
+    "nonManifoldJunctionEdges": 0
+  },
+  "cameras": {
+    "e1_gate_n": {
+      "testedRays": 230400,
+      "alteredFirstHits": 0
+    },
+    "e1_gate_e": {
+      "testedRays": 230400,
+      "alteredFirstHits": 0
+    },
+    "e1_gate_s": {
+      "testedRays": 230400,
+      "alteredFirstHits": 0
+    },
+    "e1_gate_w": {
+      "testedRays": 230400,
+      "alteredFirstHits": 0
+    },
+    "ext_gate_1": {
+      "testedRays": 230400,
+      "alteredFirstHits": 0
+    }
+  }
+}

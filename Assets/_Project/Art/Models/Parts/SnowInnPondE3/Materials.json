@@ -98,13 +98,6 @@
       "emissionMultiplier": 0.08,
       "baseMap": "Textures/T_PG_VolcanicStone.png"
     },
-    "M_PG_Lacquer": {
-      "baseColorSRGB": "#B6483B",
-      "smoothness": 0.61,
-      "metallic": 0,
-      "emissionMultiplier": 0,
-      "baseMap": null
-    },
     "M_PG_Lamp": {
       "baseColorSRGB": "#FFD79A",
       "smoothness": 0.54,
@@ -113,11 +106,67 @@
       "baseMap": null
     },
     "M_PG_Plaster": {
-      "baseColorSRGB": "#C6C0B1",
+      "baseColorSRGB": "#FFFDF6",
       "smoothness": 0.18,
       "metallic": 0,
-      "emissionMultiplier": 0.3,
+      "emissionMultiplier": 0,
       "baseMap": "Textures/T_E3_Lime_512.png"
+    },
+    "M_PG_R2CreamSnow": {
+      "baseColorSRGB": "#E9EDF0",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_R2EcruLinen": {
+      "baseColorSRGB": "#DCD2BA",
+      "smoothness": 0.15,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
+    },
+    "M_PG_R2Hoop": {
+      "baseColorSRGB": "#615447",
+      "smoothness": 0.64,
+      "metallic": 0.23,
+      "emissionMultiplier": 0,
+      "baseMap": null
+    },
+    "M_PG_R2StoneA": {
+      "baseColorSRGB": "#7C8586",
+      "smoothness": 0.47,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_R2StoneB": {
+      "baseColorSRGB": "#929590",
+      "smoothness": 0.42,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_R2StoneC": {
+      "baseColorSRGB": "#8B8D88",
+      "smoothness": 0.43,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_VolcanicStone.png"
+    },
+    "M_PG_R2Wainscot": {
+      "baseColorSRGB": "#775A40",
+      "smoothness": 0.36,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Cedar.png"
+    },
+    "M_PG_R2WarmLinen": {
+      "baseColorSRGB": "#BA785A",
+      "smoothness": 0.16,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_PG_Plaster.png"
     },
     "M_PG_Ridge": {
       "baseColorSRGB": "#353949",

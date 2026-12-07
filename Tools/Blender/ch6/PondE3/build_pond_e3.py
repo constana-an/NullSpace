@@ -44,14 +44,16 @@ def fine_lime():
     def band(l,h):
         a=np.fft.ifft2(white*((rad>=l)&(rad<h))).real
         return np.clip(a/a.std(),-3,3)
-    pix=np.clip(.838+.017*band(2,11)+.029*band(11,65)+.026*band(65,240)-.047*(band(65,240)<-1.50),0,1)
+    pix=np.clip(.945+.009*band(2,11)+.017*band(11,65)+.020*band(65,240)-.033*(band(65,240)<-1.60),0,1)
     out=np.ones((n,n,4),dtype='float32');out[:,:,:3]=pix[:,:,None]
     p=BASE/'Textures/T_E3_Lime_512.png'
     im=bpy.data.images.new(p.name,n,n,alpha=False); im.pixels.foreach_set(out.ravel())
     im.filepath_raw=str(p);im.file_format='PNG';im.save();im.pack()
     for node in materials['Plaster'].node_tree.nodes:
         if node.type=='TEX_IMAGE':node.image=im
-    recipes[materials['Plaster'].name].update(baseMap='Textures/'+p.name,baseColorSRGB='#C6C0B1',emissionMultiplier=.30)
+        if node.type=='MIX_RGB':node.inputs[2].default_value=(*srgb('FFFDF6'),1)
+    materials['Plaster'].diffuse_color=(*srgb('FFFDF6'),1)
+    recipes[materials['Plaster'].name].update(baseMap='Textures/'+p.name,baseColorSRGB='#FFFDF6',emissionMultiplier=0)
     return p
 fine_lime()
 recipes[materials['Lamp'].name]['emissionMultiplier']=.95
@@ -61,13 +63,16 @@ pbr('GraniteWarm','88939A',.58,textures['VolcanicStone'],em=.08)
 pbr('DeckPale','B58E66',.55,textures['Cedar'],em=.18)
 pbr('CopperDark','8C642D',.44,metal=.6)
 # Bring the inherited flush trim into contact with its substrate, still clear of the hatch.
-b0=old[old.index('def basin():'):old.index('\nbasin()\n')]
-b0=b0.replace("(.085,2.38,.0038)","(.085,2.38,.038)").replace("hy,.0033","hy,-.015").replace("(2.194,.085,.0042)","(2.194,.085,.039)").replace("1.145,.0046","1.145,-.0145")
 fresh=head[head.index('def basin():'):]
 for a,b in [
-    ("(.085,2.38,.0038)","(.085,2.38,.038)"),("hy,.0033","hy,-.015"),
-    ("(2.194,.085,.0042)","(2.194,.085,.039)"),("1.145,.0046","1.145,-.0145")
+    ("(.085,2.38,.0038)","(.085,2.38,.038)"),("hy,.0033","hy,-.006"),
+    ("(2.194,.085,.0042)","(2.194,.085,.039)"),("1.145,.0046","1.145,-.0065")
 ]: fresh=fresh.replace(a,b)
+# Cut the tile overlay around the full generated hatch frame (2.2 m clear
+# plus its red trim), not merely around the membrane. The old substrate stays.
+fresh=fresh.replace('xa=sorted(set(xa+[a,b]))','xa=sorted(set(xa+[a-.153,b+.153]))')
+fresh=fresh.replace('ya=sorted(set(ya+[c,d]))','ya=sorted(set(ya+[c-.153,d+.153]))')
+fresh=fresh.replace('if a<u<b and c<v<d:', 'if a-.153<u<b+.153 and c-.153<v<d+.153:')
 exec(compile(fresh,str(OLD),'exec'),globals())
 basin()
 scope=old[old.index('# Permanent wall openings'):old.index('\ndef mountain_ledge')]
@@ -78,26 +83,16 @@ scope=scope.replace('posts.append((*wall_box(side,u,z,.078,.070,t-b-.022,.139),"
                             if not any(abs(u-v)<.35 for v in tags.get(side,())):
                                 posts.append((*wall_box(side,u,z,.078,.061,t-b-.022,.125),"CedarDark"))''')
 scope=scope.replace('(-4.19,-2.62,-1.238,2.238,3.71,5.15,6.84)','(-4.43,-2.62,-1.238,2.238,3.71,5.15,6.84)')
-scope=scope.replace('screen=[(b,(1.498,.178,2.2),"CedarDark")]', '''screen=[((x,5.4,3.6),(.108,.156,2.20),"CedarDark") for x in (6.555,7.947)]
-    screen += [((7.25,5.4,h),(1.492,.151,.110),"CedarHoney") for h in (2.556,4.644)]
-    screen += [((7.25,5.397,3.10),(1.386,.088,.115),"CedarDark")]''')
-scope=scope.replace('(.130,.025,2.114)','(.055,.064,2.094)').replace('3.624),(.055','3.601),(.055').replace('5.313,3.601','5.394,3.601')
+# Keep the practical light out of the POND-1 to upper-nameplate sightline.
+scope=scope.replace('(-6.65,-2.15,2.88,6.64)','(-6.65,-2.15,.84,6.64)')
+scope=scope.replace('screen=[(b,(1.498,.178,2.2),"CedarDark")]', '''screen=[((x,5.4,3.6),(.095,.166,2.17),"CedarDark") for x in (6.559,7.941)]
+    screen += [((7.25,5.428,h),(1.380,.165,.111),"CedarHoney") for h in (2.557,4.643)]
+    screen += [((7.25,5.427,3.10),(1.370,.071,.115),"CedarDark")]''')
+scope=scope.replace('(.130,.025,2.114)','(.046,.047,2.099)').replace('5.313,3.624','5.411,3.601')
 exec(compile(scope,str(OLD),'exec'),globals())
-# Cap stones sit just outside each dynamic pool rectangle. The rim has no colliders.
-for pool,(xl,xr,sl,nl) in [('A',(-8,-3,-3,4)),('B',(3,8,.5,4.5))]:
-    trim=[]
-    bounds=[(xl,xr,sl-.082,'x'),(xl,xr,nl+.079,'x'),(sl,nl,(xr+.075 if pool=='A' else xl-.075),'y')]
-    for lo,hi,off,axis in bounds:
-        n=round((hi-lo)/.57); span=(hi-lo)/n
-        for i in range(n):
-            s=lo+(i+.5)*span
-            if (pool,axis)==('A','y'):continue # existing A coping stays due to reflector path
-            # For A north/south, existing dark continuous caps must not be overlapped.
-            if pool=='A': continue
-            pos=(s,off,.892) if axis=='x' else (off,s,.892)
-            dim=(span-.010,.144,.030) if axis=='x' else (.144,span-.010,.030)
-            trim.append((pos,dim,'GraniteWarm' if i not in (1,5) else 'StoneEdge'))
-    if trim: boxes('PondBasin','E3_Pool_'+pool+'_StoneLip',trim,.004)
+# The wider r2 coping supplies its own top and front; remove the superseded thin cap.
+bpy.data.objects.remove(bpy.data.objects['POND_WetStoneCoping'],do_unlink=True)
+exec(compile((BASE/'pond_r2_details.py').read_text(),str(BASE/'pond_r2_details.py'),'exec'),globals())
 # A satin stone waterline under the former A coping helps read the volume without moving the hatch.
 for side in (-1,1):
     z=-3 if side<0 else 4
@@ -137,9 +132,9 @@ box('FloatB','E3_FloatStoneShadowHull',(0,0,fh/2-.033),(fx-.016,fy-.018,fh-.066)
 boxes('FloatB','E3_FloatPaleSlats',
     [(((i-5.5)*fx/12,0,fh-.033),(fx/12-.013,fy-.022,.066),"DeckPale" if i not in (0,11) else "CedarHoney") for i in range(12)],.005)
 faces=[]
-for x in (-fx/2+.035,fx/2-.035):
-    for y in (-fy/2+.03,fy/2-.03):
-        faces.append(((x,y,.655),(.052,.055,.098),'CopperDark'))
+for x in (-fx/2+.029,fx/2-.029):
+    for y in (-fy/2+.024,fy/2-.024):
+        faces.append(((x,y,.655),(.050,.042,.098),'CopperDark'))
 boxes('FloatB','E3_FloatCornerClamps',faces,.004)
 
 # Add only wall-side mounting details to existing mechanisms. No gameplay part is replaced.
@@ -197,6 +192,7 @@ for key,(col,org,_) in groups.items():
     for o in new:bpy.data.objects.remove(o,do_unlink=True)
     for o in obs:o.location+=org
     build[name]={'三角数':n,'模型部件数':len(obs),'尺寸误差米':err,'包围盒室内坐标':a.tolist()}
+assert sum(x['三角数'] for x in build.values()) <= 60000
 def dump(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 # Base maps for source imports use the existing staged textures rather than an ambiguous relative path.
 original_rec=json.loads((ROOT/'Assets/_Project/Art/Models/Parts/SnowInnC6/Materials.json').read_text())['materialRecipes']
@@ -210,7 +206,7 @@ for key in used:
     if tex and not tex.startswith('Assets/') and not tex.endswith('T_E3_Lime_512.png') and not tex.endswith('T_PG_Cedar.png') and not tex.endswith('T_PG_VolcanicStone.png') and not tex.endswith('T_PG_Plaster.png'):
         original_rec[key]['baseMap']='../SnowInnC6/'+tex if not tex.startswith('../') else tex
 dump(BASE/'Materials.json',{'materialRecipes':{k:original_rec[k] for k in sorted(used) if k in original_rec}})
-dump(BASE/'BuildReport.json',{'米制':True,'灰泥密度px每米':1024,'资产':build,'源池洞位置未变':True})
+dump(BASE/'BuildReport.json',{'米制':True,'灰泥密度px每米':1024,'资产':build,'源池洞位置未变':True,'R2面数合计':sum(x['三角数'] for x in build.values()),'R2面数上限':60000})
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(BASE/'C6_E3_Pond.blend'),compress=True)
 print('POND_E3_READY',build,flush=True)
