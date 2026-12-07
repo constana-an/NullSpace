@@ -200,7 +200,7 @@ namespace NullSpace.Audio
             bool hasBank = ChamberScore.HasSamples(Spec.Instruments);
             float bus = AudioBus.Effective(AudioBusId.Music) * MasterLevel * Spec.Gain * m_OutroDuck;
             float cutoff = BedCutoff(desired == BedId.Suspended, inGoal, Progress);
-            m_Decks.Tick(dt, bus * (hasBank ? 0.55f : 1f), cutoff, CrossfadeSeconds, m_PrimaryClip);
+            m_Decks.Tick(dt, bus * (hasBank ? 0.36f : 1f), cutoff, CrossfadeSeconds, m_PrimaryClip);
 
             if (hasBank && playing && bus > 0.001f) UpdateScore(dt, desired == BedId.Suspended);
             m_Engine.TickQueue(dt);
@@ -254,7 +254,7 @@ namespace NullSpace.Audio
                     float hz = inst == ChamberInstrument.Organ ? chord.BassHz * 2f : chord.BassHz;
                     ChamberScore.Sample s = ChamberScore.Resolve(inst, hz, out float ratio);
                     float presence = m_StillSeconds > 5f ? 0.7f : 1f;
-                    m_Engine.SpawnOrWait(s.Id, ratio, (inst == ChamberInstrument.Organ ? 0.10f : 0.15f) * presence,
+                    m_Engine.SpawnOrWait(s.Id, ratio, (inst == ChamberInstrument.Organ ? 0.065f : 0.17f) * presence,
                         inst == ChamberInstrument.Organ ? 0.16f : -0.14f, 2.0f * Mathf.Min(1f, beat), 3.2f * beat, 2.0f);
                     break; // one bass voice per change
                 }
@@ -262,35 +262,61 @@ namespace NullSpace.Audio
 
             m_PhraseTimer -= dt;
             if (m_PhraseTimer > 0f) return;
-            SchedulePhrase(suspended ? chord.SuspendedPoolHz : chord.MelodyPoolHz, beat);
-            float rest = Mathf.Lerp(11f, 5f, Mathf.Clamp01(0.6f * Spec.Density + 0.4f * Progress)) * Mathf.Sqrt(beat);
-            if (m_StillSeconds > 5f) rest *= 1.4f;
-            m_PhraseTimer = rest + (float)m_Random.NextDouble() * 3f;
+            SchedulePhrase(suspended ? chord.SuspendedPoolHz : chord.MelodyPoolHz, chord, beat);
+            float rest = Mathf.Lerp(7.8f, 3.8f, Mathf.Clamp01(0.6f * Spec.Density + 0.4f * Progress)) * Mathf.Sqrt(beat);
+            if (m_StillSeconds > 5f) rest *= 1.35f;
+            m_PhraseTimer = rest + (float)m_Random.NextDouble() * 2.2f;
         }
 
-        void SchedulePhrase(float[] pool, float beat)
+        void SchedulePhrase(float[] pool, ChamberChord chord, float beat)
         {
             if (pool == null || pool.Length == 0) return;
             ChamberInstrument lead = PickLead(m_PhraseCounter);
             int count = PhraseLength(Spec.Density, Progress, m_StillSeconds > 5f, m_Random.NextDouble());
             bool up = m_PhraseCounter % 2 == 0;
+            bool rollHarp = lead == ChamberInstrument.Harp && count >= 3 && m_PhraseCounter % 4 < 2;
             int idx = up ? 0 : pool.Length - 1;
-            float step = (ChamberScore.IsPlucked(lead) ? 0.75f : 1.25f) * beat;
-            float gain = GainOf(lead) * (m_StillSeconds > 5f ? 0.72f : 0.94f);
+            float step = (ChamberScore.IsPlucked(lead) ? 0.72f : 1.18f) * beat;
+            float presence = m_StillSeconds > 5f ? 0.74f : 0.96f;
+            float gain = GainOf(lead) * presence;
+
+            if ((lead == ChamberInstrument.Piano || lead == ChamberInstrument.Harp) && chord.BassHz > 0f)
+            {
+                float rootHz = chord.BassHz * 2f;
+                if (rootHz < 165f) rootHz *= 2f;
+                QueueNote(0f, lead, rootHz, gain * 0.56f, -0.22f, 1.35f);
+            }
+
+            float cursor = 0f;
             for (int k = 0; k < count; k++)
             {
-                float hz = pool[Mathf.Clamp(idx, 0, pool.Length - 1)];
-                float pan = count > 1 ? Mathf.Lerp(-0.3f, 0.3f, k / (float)(count - 1)) * (up ? 1f : -1f) : 0f;
-                QueueNote(k * step, lead, hz, gain * (1f - k * 0.07f), pan);
+                float hz = NaturalHz(lead, pool[Mathf.Clamp(idx, 0, pool.Length - 1)]);
+                float pan = count > 1 ? Mathf.Lerp(-0.30f, 0.30f, k / (float)(count - 1)) * (up ? 1f : -1f) : 0f;
+                float contour = k == count - 1 ? 0.92f : (1f - k * 0.05f);
+                float hold = k == count - 1 ? 1.35f : 1f;
+                QueueNote(cursor, lead, hz, gain * contour, pan, hold);
+                float gap = rollHarp && k == 0 ? 0.14f * beat : (k == count - 2 ? step * 1.12f : step);
+                cursor += gap;
                 int hop = k == 1 && pool.Length >= 3 ? 2 : 1;
                 idx = (idx + (up ? hop : -hop) + pool.Length) % pool.Length;
             }
             // A glockenspiel / bell listed after the lead sparkles an octave over the phrase's last note.
             ChamberInstrument? sparkle = Sparkle();
-            if (sparkle.HasValue && sparkle.Value != lead && Progress >= 0.5f && m_PhraseCounter % 3 == 1)
-                QueueNote(count * step, sparkle.Value, pool[pool.Length - 1] * 2f, 0.12f, 0.25f);
+            if (sparkle.HasValue && sparkle.Value != lead && Progress >= 0.45f && m_PhraseCounter % 3 == 1)
+            {
+                float sHz = NaturalHz(sparkle.Value, pool[pool.Length - 1] * 2f);
+                QueueNote(cursor + 0.15f * beat, sparkle.Value, sHz, GainOf(sparkle.Value) * 0.68f, 0.25f, 1.2f);
+            }
             m_PhraseCounter++;
             PhraseCount++;
+        }
+
+        static float NaturalHz(ChamberInstrument inst, float hz)
+        {
+            if (inst == ChamberInstrument.Harp && hz > 660f) return hz * 0.5f;
+            if (inst == ChamberInstrument.Clarinet && hz > 590f) return hz * 0.5f;
+            if (inst == ChamberInstrument.Pizz && hz < 260f) return hz * 2f;
+            return hz;
         }
 
         ChamberInstrument PickLead(int phrase)
@@ -312,25 +338,26 @@ namespace NullSpace.Audio
             return null;
         }
 
-        static float GainOf(ChamberInstrument inst) => inst switch
+        public static float GainOf(ChamberInstrument inst) => inst switch
         {
-            ChamberInstrument.Glock => 0.13f,
-            ChamberInstrument.Bell => 0.14f,
-            ChamberInstrument.Flute => 0.16f,
-            ChamberInstrument.Clarinet => 0.17f,
-            ChamberInstrument.Pizz => 0.22f,
-            ChamberInstrument.Marimba => 0.21f,
-            ChamberInstrument.Harp => 0.19f,
-            _ => 0.21f,
+            ChamberInstrument.Clarinet => 0.095f,
+            ChamberInstrument.Flute => 0.145f,
+            ChamberInstrument.Bell => 0.145f,
+            ChamberInstrument.Glock => 0.16f,
+            ChamberInstrument.Marimba => 0.20f,
+            ChamberInstrument.Piano => 0.22f,
+            ChamberInstrument.Harp => 0.26f,
+            ChamberInstrument.Pizz => 0.26f,
+            _ => 0.20f,
         };
 
-        void QueueNote(float delay, ChamberInstrument inst, float hz, float gain, float pan)
+        void QueueNote(float delay, ChamberInstrument inst, float hz, float gain, float pan, float holdScale = 1f)
         {
             ChamberScore.Sample s = ChamberScore.Resolve(inst, hz, out float ratio);
             if (ChamberScore.IsPlucked(inst))
-                m_Engine.Queue(delay, s.Id, 1f, ratio, gain, pan, 0.015f, inst == ChamberInstrument.Pizz ? 0.5f : 2.8f, 1.1f);
+                m_Engine.Queue(delay, s.Id, 1f, ratio, gain, pan, 0.015f, (inst == ChamberInstrument.Pizz ? 0.5f : 2.8f) * holdScale, 1.1f);
             else
-                m_Engine.Queue(delay, s.Id, 1f, ratio, gain, pan, 0.35f, 1.6f * Spec.BeatSeconds + 0.6f, 1.2f);
+                m_Engine.Queue(delay, s.Id, 1f, ratio, gain, pan, 0.35f, (1.6f * Spec.BeatSeconds + 0.6f) * holdScale, 1.2f);
         }
 
         void PlayMotif(Motif motif, bool force = false)
@@ -353,8 +380,11 @@ namespace NullSpace.Audio
             if (ChamberScore.IsBass(lead)) lead = PickLead(0);
             float gap = (motif == Motif.Opening || motif == Motif.GoalSighted ? 0.55f : 0.38f) * Mathf.Sqrt(Spec.BeatSeconds);
             for (int i = 0; i < notes.Length; i++)
-                QueueNote(i * gap, i == notes.Length - 1 && Sparkle().HasValue && motif == Motif.GoalSighted ? Sparkle().Value : lead,
-                    notes[i], 0.22f, Mathf.Lerp(-0.2f, 0.2f, notes.Length > 1 ? i / (float)(notes.Length - 1) : 0.5f));
+            {
+                ChamberInstrument noteInst = i == notes.Length - 1 && Sparkle().HasValue && motif == Motif.GoalSighted ? Sparkle().Value : lead;
+                QueueNote(i * gap, noteInst, NaturalHz(noteInst, notes[i]), GainOf(noteInst) * 1.05f,
+                    Mathf.Lerp(-0.2f, 0.2f, notes.Length > 1 ? i / (float)(notes.Length - 1) : 0.5f), i == notes.Length - 1 ? 1.25f : 1f);
+            }
         }
 
         /// <summary>The motif's pitches, built on the level's tonic chord (pure apart from the progression).</summary>
@@ -450,19 +480,19 @@ namespace NullSpace.Audio
             var raw = new float[frames * Channels];
             var rng = new System.Random(seed);
             float lpL = 0f, lpR = 0f;
-            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 380f / SampleRate);
+            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 340f / SampleRate);
+            const float df = 0.0625f; // 1/16 Hz: exact whole cycle over 16s LoopSeconds for clean SynthLoop seam
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
-                float drift = 0.72f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.125f * t) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.9f);
-                float l = 0.44f * Mathf.Sin(2f * Mathf.PI * f1 * t) + 0.30f * Mathf.Sin(2f * Mathf.PI * f2 * t + 0.3f)
-                        + 0.16f * Mathf.Sin(2f * Mathf.PI * f3 * t + 0.7f);
-                float r = 0.44f * Mathf.Sin(2f * Mathf.PI * f1 * t + 0.15f) + 0.30f * Mathf.Sin(2f * Mathf.PI * (f2 + 0.125f) * t)
-                        + 0.16f * Mathf.Sin(2f * Mathf.PI * (f3 - 0.125f) * t + 1.1f);
+                float driftA = 0.72f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.125f * t) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.9f);
+                float driftB = 0.70f + 0.20f * Mathf.Sin(2f * Mathf.PI * 0.0625f * t + 1.4f) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.1875f * t + 2.2f);
+                float l = 0.44f * PadVoice(f1, df, t, 0f) + 0.30f * PadVoice(f2, df, t, 0.35f) + 0.17f * PadVoice(f3, df, t, 0.85f);
+                float r = 0.44f * PadVoice(f1, df, t, 0.22f) + 0.30f * PadVoice(f2, df, t, 0.65f) + 0.17f * PadVoice(f3, df, t, 1.20f);
                 lpL += alpha * (((float)rng.NextDouble() * 2f - 1f) - lpL);
                 lpR += alpha * (((float)rng.NextDouble() * 2f - 1f) - lpR);
-                raw[i * 2] = drift * (l + air * lpL);
-                raw[i * 2 + 1] = drift * (r + air * lpR);
+                raw[i * 2] = driftA * (l + air * lpL);
+                raw[i * 2 + 1] = driftB * (r + air * lpR);
             }
             float[] trimmed = SynthLoop.Trim(raw, CrossfadeFrames * Channels);
             float peak = 0f;
@@ -472,6 +502,15 @@ namespace NullSpace.Audio
             var clip = AudioClip.Create(name, trimmed.Length / Channels, Channels, SampleRate, false);
             clip.SetData(trimmed, 0);
             return clip;
+        }
+
+        static float PadVoice(float hz, float df, float t, float ph)
+        {
+            float c = Mathf.Sin(2f * Mathf.PI * hz * t + ph);
+            float m = Mathf.Sin(2f * Mathf.PI * (hz - df) * t + ph + 0.4f);
+            float p = Mathf.Sin(2f * Mathf.PI * (hz + df) * t + ph + 1.1f);
+            float h2 = Mathf.Sin(2f * Mathf.PI * (hz * 2f) * t + ph * 1.3f);
+            return 0.44f * c + 0.24f * m + 0.24f * p + 0.08f * h2;
         }
 
         /// <summary>A soft sine-and-octave arpeggio of <paramref name="notes"/> (stereo spread), the motif fallback.</summary>

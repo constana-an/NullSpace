@@ -260,7 +260,7 @@ namespace NullSpace.Audio
             }
 
             float bus = AudioBus.Effective(AudioBusId.Music) * MasterLevel * m_OutroDuck * m_BellGain;
-            m_CurrentGain = Mathf.MoveTowards(m_CurrentGain, HasChamberBank() ? 0.62f : 1f, dt * 0.45f);
+            m_CurrentGain = Mathf.MoveTowards(m_CurrentGain, HasChamberBank() ? 0.36f : 1f, dt * 0.45f);
             UpdateDecks(dt, bus * m_CurrentGain, zone, inYard);
             UpdateChamber(dt, bus, finishing, zone, lobbyLit, inYard);
             m_Engine.TickQueue(dt);
@@ -333,56 +333,81 @@ namespace NullSpace.Audio
             {
                 m_ChordTimer = ChordInterval;
                 m_ChordStep = (m_ChordStep + 1) % prog.Length;
-                float presence = m_StillSeconds > 5f ? 0.65f : 1f;
-                // Gentle cello warmth in shaft, cube, lobby or later zones
-                if (zone == "D" || zone == "C" || lobbyLit || m_LastReachedCount >= 2)
-                {
-                    SoundId cello = chord.BassHz < 91f ? SoundId.MonumentCelloD2 : SoundId.MonumentCelloA2;
-                    float refHz = cello == SoundId.MonumentCelloD2 ? CelloD2Hz : CelloA2Hz;
-                    SpawnOrWait(cello, chord.BassHz / refHz, 0.14f * presence, -0.14f, 1.9f, 2.2f, 2.0f);
-                }
+                float presence = m_StillSeconds > 5f ? 0.68f : 1f;
+                // Gentle cello warmth in classrooms, deepening in shaft, cube, lobby or later zones
+                bool rich = zone == "D" || zone == "C" || lobbyLit || m_LastReachedCount >= 2;
+                SoundId cello = chord.BassHz < 91f ? SoundId.MonumentCelloD2 : SoundId.MonumentCelloA2;
+                float refHz = cello == SoundId.MonumentCelloD2 ? CelloD2Hz : CelloA2Hz;
+                SpawnOrWait(cello, chord.BassHz / refHz, (rich ? 0.16f : 0.10f) * presence, -0.14f, 1.9f, 2.4f, 2.0f);
             }
 
             m_PhraseTimer -= dt;
             if (m_PhraseTimer <= 0f)
             {
                 SchedulePhrase(chord, zone, lobbyLit, inYard);
-                float baseRest = m_StillSeconds > 5f ? 9.5f : 6.4f;
-                m_PhraseTimer = UnityEngine.Random.Range(baseRest, baseRest + 3.6f);
+                float baseRest = m_StillSeconds > 5f ? 7.2f : 4.6f;
+                m_PhraseTimer = UnityEngine.Random.Range(baseRest, baseRest + 2.4f);
             }
         }
+
+        static readonly int[][] s_Contours =
+        {
+            new[] { 0, 2, 3, 4 },
+            new[] { 1, 3, 4, 2 },
+            new[] { 4, 2, 1, 0 },
+            new[] { 0, 3, 2, 4 },
+            new[] { 2, 4, 3, 1 },
+        };
 
         void SchedulePhrase(ChordSpec chord, string zone, bool lobbyLit, bool inYard)
         {
             float[] pool = chord.MelodyPoolHz;
             if (pool == null || pool.Length == 0) return;
-            int count = m_StillSeconds > 5f ? 2 : UnityEngine.Random.Range(2, 5);
+            int count = m_StillSeconds > 5f ? 2 : UnityEngine.Random.Range(3, 5);
             bool useHarp = inYard || lobbyLit || (zone == "D" && m_PhraseCounter % 2 == 0) || (m_PhraseCounter % 3 == 2);
+            int[] contour = s_Contours[m_PhraseCounter % s_Contours.Length];
+            bool rollHarp = useHarp && count >= 3 && m_PhraseCounter % 2 == 0;
             m_PhraseCounter++;
 
-            float presence = m_StillSeconds > 5f ? 0.72f : 0.94f;
-            float gain = (useHarp ? 0.18f : 0.21f) * presence;
-            float stepBeats = inYard ? 0.85f : 0.95f;
-            int idx = (m_PhraseCounter % 2 == 0) ? 0 : pool.Length - 1;
-            int dir = (m_PhraseCounter % 2 == 0) ? 1 : -1;
+            float presence = m_StillSeconds > 5f ? 0.74f : 0.96f;
+            float gain = (useHarp ? 0.25f : 0.21f) * presence;
+            float stepBeats = inYard ? 0.80f : 0.92f;
 
+            if (chord.BassHz > 0f)
+            {
+                float rootHz = chord.BassHz * 2f;
+                if (rootHz < 165f) rootHz *= 2f;
+                if (useHarp)
+                    QueueVoice(0f, rootHz < 365f ? SoundId.MonumentHarpD4 : SoundId.MonumentHarpA4,
+                        rootHz < 365f ? HarpD4Hz : HarpA4Hz, rootHz, gain * 0.54f, -0.24f, 0.02f, 3.6f, 1.3f);
+                else
+                    QueueVoice(0f, rootHz < 315f ? SoundId.MonumentPianoA3 : SoundId.MonumentPianoA4,
+                        rootHz < 315f ? PianoA3Hz : PianoA4Hz, rootHz, gain * 0.58f, -0.24f, 0.015f, 3.8f, 1.3f);
+            }
+
+            float cursor = 0f;
             for (int k = 0; k < count; k++)
             {
-                float hz = pool[Mathf.Clamp(idx, 0, pool.Length - 1)];
+                int slot = contour[k % contour.Length] % pool.Length;
+                float hz = pool[slot];
+                if (useHarp && hz > 660f) hz *= 0.5f;
                 float pan = count > 1 ? Mathf.Lerp(-0.30f, 0.30f, k / (float)(count - 1)) : 0f;
+                float dynamic = k == count - 1 ? 0.92f : (1f - k * 0.05f);
+                float hold = k == count - 1 ? 4.2f : 3.3f;
                 if (useHarp)
                 {
                     SoundId inst = hz < 365f ? SoundId.MonumentHarpD4 : SoundId.MonumentHarpA4;
                     float refHz = inst == SoundId.MonumentHarpD4 ? HarpD4Hz : HarpA4Hz;
-                    QueueVoice(k * stepBeats * BeatSeconds, inst, refHz, hz, gain * (1f - k * 0.08f), pan, 0.02f, 3.2f, 1.1f);
+                    QueueVoice(cursor, inst, refHz, hz, gain * dynamic, pan, 0.02f, hold, 1.2f);
                 }
                 else
                 {
                     SoundId inst = hz < 315f ? SoundId.MonumentPianoA3 : SoundId.MonumentPianoA4;
                     float refHz = inst == SoundId.MonumentPianoA3 ? PianoA3Hz : PianoA4Hz;
-                    QueueVoice(k * stepBeats * BeatSeconds, inst, refHz, hz, gain * (1f - k * 0.06f), pan, 0.015f, 3.4f, 1.2f);
+                    QueueVoice(cursor, inst, refHz, hz, gain * dynamic, pan, 0.015f, hold, 1.3f);
                 }
-                idx = (idx + dir + pool.Length) % pool.Length;
+                float gap = rollHarp && k == 0 ? 0.16f * BeatSeconds : (k == count - 2 ? stepBeats * 1.15f * BeatSeconds : stepBeats * BeatSeconds);
+                cursor += gap;
             }
         }
 
@@ -462,19 +487,19 @@ namespace NullSpace.Audio
             }
             var rng = new System.Random(4040 + (int)id * 37);
             float lpL = 0f, lpR = 0f;
-            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 380f / SampleRate);
+            float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 340f / SampleRate);
+            const float df = 0.0625f;
             for (int i = 0; i < frames; i++)
             {
                 float t = i / (float)SampleRate;
-                float drift = 0.72f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.125f * t) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.9f);
-                float l = 0.44f * Mathf.Sin(2f * Mathf.PI * f1 * t) + 0.30f * Mathf.Sin(2f * Mathf.PI * f2 * t + 0.3f)
-                        + 0.16f * Mathf.Sin(2f * Mathf.PI * f3 * t + 0.7f);
-                float r = 0.44f * Mathf.Sin(2f * Mathf.PI * f1 * t + 0.15f) + 0.30f * Mathf.Sin(2f * Mathf.PI * (f2 + 0.125f) * t)
-                        + 0.16f * Mathf.Sin(2f * Mathf.PI * (f3 - 0.125f) * t + 1.1f);
+                float driftA = 0.72f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.125f * t) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.9f);
+                float driftB = 0.70f + 0.20f * Mathf.Sin(2f * Mathf.PI * 0.0625f * t + 1.4f) + 0.10f * Mathf.Sin(2f * Mathf.PI * 0.1875f * t + 2.2f);
+                float l = 0.44f * PadVoice(f1, df, t, 0f) + 0.30f * PadVoice(f2, df, t, 0.35f) + 0.17f * PadVoice(f3, df, t, 0.85f);
+                float r = 0.44f * PadVoice(f1, df, t, 0.22f) + 0.30f * PadVoice(f2, df, t, 0.65f) + 0.17f * PadVoice(f3, df, t, 1.20f);
                 lpL += alpha * (((float)rng.NextDouble() * 2f - 1f) - lpL);
                 lpR += alpha * (((float)rng.NextDouble() * 2f - 1f) - lpR);
-                raw[i * 2] = drift * (l + air * lpL);
-                raw[i * 2 + 1] = drift * (r + air * lpR);
+                raw[i * 2] = driftA * (l + air * lpL);
+                raw[i * 2 + 1] = driftB * (r + air * lpR);
             }
             float[] trimmed = SynthLoop.Trim(raw, CrossfadeFrames * Channels);
             float peak = 0f;
@@ -484,6 +509,15 @@ namespace NullSpace.Audio
             var clip = AudioClip.Create($"SchoolPalette_{id}", trimmed.Length / Channels, Channels, SampleRate, false);
             clip.SetData(trimmed, 0);
             return clip;
+        }
+
+        static float PadVoice(float hz, float df, float t, float ph)
+        {
+            float c = Mathf.Sin(2f * Mathf.PI * hz * t + ph);
+            float m = Mathf.Sin(2f * Mathf.PI * (hz - df) * t + ph + 0.4f);
+            float p = Mathf.Sin(2f * Mathf.PI * (hz + df) * t + ph + 1.1f);
+            float h2 = Mathf.Sin(2f * Mathf.PI * (hz * 2f) * t + ph * 1.3f);
+            return 0.44f * c + 0.24f * m + 0.24f * p + 0.08f * h2;
         }
 
         static AudioClip SynthesizeMotif(MotifKind kind)

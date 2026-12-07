@@ -285,7 +285,7 @@ namespace NullSpace.Audio
             float bus = AudioBus.Effective(AudioBusId.Music);
             // Synth bed softly recedes beneath real chamber voices when CC0 instruments are available
             bool hasChamber = HasChamberBank();
-            float synthScale = hasChamber ? 0.56f : 1f;
+            float synthScale = hasChamber ? 0.38f : 1f;
             float volActive = MasterMusicLevel * synthScale * m_DeckLevel * m_Blend * bus;
             float volOld = MasterMusicLevel * synthScale * m_DeckLevel * (1f - m_Blend) * bus;
 
@@ -491,12 +491,12 @@ namespace NullSpace.Audio
                 chord = prog[m_ChordStep];
 
                 float presence = Mathf.Clamp(m_DeckLevel, 0.55f, 1.15f);
-                TriggerNearestCello(chord.BassHz, 0.25f * presence, -0.14f);
+                TriggerNearestCello(chord.BassHz, 0.21f * presence, -0.14f);
                 // Unlock Pipe Organ body once Hall dome has closed / first wing latched / deep zones / Night
                 bool domeClosed = m_Dome == null || m_Dome.State == BoulleeDomeReveal.Phase.Done;
                 bool unlockOrgan = night || latched >= 1 || domeClosed || zone == "D" || zone == "N";
                 if (unlockOrgan && zone != "S")
-                    TriggerNearestOrgan(chord.UpperHz, (zone == "N" || night ? 0.14f : 0.11f) * presence, 0.16f);
+                    TriggerNearestOrgan(chord.UpperHz, (zone == "N" || night ? 0.090f : 0.070f) * presence, 0.16f);
             }
 
             // 2) Sparse minimalist chamber phrase (~52 BPM breathing clock, 2-4 chord/scale tones, never dense)
@@ -505,12 +505,21 @@ namespace NullSpace.Audio
             {
                 ScheduleMinimalistPhrase(chord, zone, roomId, latched, night);
                 bool prelude = !night && zone == "S" && latched == 0 && (m_Dome != null && m_Dome.State == BoulleeDomeReveal.Phase.Waiting);
-                float baseRest = prelude ? 10.5f : (m_StillSeconds > 4f ? 11.0f : 7.6f);
+                float baseRest = prelude ? 7.8f : (m_StillSeconds > 4f ? 8.2f : 5.6f);
                 if (zone == "N" || (night && NightDirector.Active != null && NightDirector.Active.Stars.Count >= 3))
                     baseRest *= 0.84f;
-                m_PhraseTimer = UnityEngine.Random.Range(baseRest, baseRest + 4.4f);
+                m_PhraseTimer = UnityEngine.Random.Range(baseRest, baseRest + 2.8f);
             }
         }
+
+        static readonly int[][] s_MonumentContours =
+        {
+            new[] { 0, 2, 3, 4 },
+            new[] { 1, 3, 2, 4 },
+            new[] { 4, 2, 1, 0 },
+            new[] { 0, 3, 4, 2 },
+            new[] { 2, 0, 3, 4 },
+        };
 
         void ScheduleMinimalistPhrase(ChordSpec chord, string zone, string roomId, int latched, bool night)
         {
@@ -519,41 +528,58 @@ namespace NullSpace.Audio
 
             int stars = night && NightDirector.Active != null ? NightDirector.Active.Stars.Count : 0;
             bool prelude = !night && zone == "S" && latched == 0 && (m_Dome != null && m_Dome.State == BoulleeDomeReveal.Phase.Waiting);
-            int noteCount = prelude ? 2 : (m_StillSeconds > 4f ? 2 : (latched >= 2 || stars >= 2 || zone == "N" ? UnityEngine.Random.Range(3, 5) : UnityEngine.Random.Range(2, 4)));
+            int noteCount = prelude ? 2 : (m_StillSeconds > 4f ? 2 : (latched >= 2 || stars >= 2 || zone == "N" ? UnityEngine.Random.Range(3, 5) : UnityEngine.Random.Range(3, 4)));
             bool useHarp = (night && (m_PhraseCounter % 2 == 1 || stars >= 1))
                            || zone == "E"
                            || (zone == "N" && m_PhraseCounter % 2 == 1)
                            || (latched >= 2 && m_PhraseCounter % 3 == 2);
+            int[] contour = s_MonumentContours[m_PhraseCounter % s_MonumentContours.Length];
+            bool rollHarp = useHarp && noteCount >= 3 && m_PhraseCounter % 2 == 0;
+            bool flip = m_PhraseCounter % 2 == 0;
             m_PhraseCounter++;
 
-            float presence = m_StillSeconds > 4f ? 0.72f : 0.92f;
-            float baseGain = (useHarp ? 0.19f : 0.21f) * presence;
-            float stepBeats = prelude ? 1.25f : (night ? 0.95f : 0.85f);
-            float dir = (m_PhraseCounter % 2 == 0) ? 1f : -1f;
-            int idx = dir > 0 ? 0 : pool.Length - 1;
+            float presence = m_StillSeconds > 4f ? 0.74f : 0.94f;
+            float baseGain = (useHarp ? 0.25f : 0.22f) * presence;
+            float stepBeats = prelude ? 1.15f : (night ? 0.90f : 0.82f);
 
+            if (!prelude && chord.BassHz > 0f)
+            {
+                float rootHz = chord.BassHz * 2f;
+                if (rootHz < 165f) rootHz *= 2f;
+                if (useHarp)
+                    QueueVoice(0f, rootHz < 365f ? SoundId.MonumentHarpD4 : SoundId.MonumentHarpA4,
+                        rootHz < 365f ? HarpD4Hz : HarpA4Hz, rootHz, baseGain * 0.54f, -0.24f, 0.02f, 3.8f, 1.3f);
+                else
+                    QueueVoice(0f, rootHz < 315f ? SoundId.MonumentPianoA3 : SoundId.MonumentPianoA4,
+                        rootHz < 315f ? PianoA3Hz : PianoA4Hz, rootHz, baseGain * 0.56f, -0.24f, 0.015f, 4.0f, 1.3f);
+            }
+
+            float cursor = 0f;
             for (int k = 0; k < noteCount; k++)
             {
-                float hz = pool[Mathf.Clamp(idx, 0, pool.Length - 1)];
+                int slot = contour[k % contour.Length] % pool.Length;
+                float hz = pool[slot];
+                if (useHarp && hz > 660f) hz *= 0.5f;
                 float pan = noteCount > 1 ? Mathf.Lerp(-0.34f, 0.34f, k / (float)(noteCount - 1)) : 0f;
-                if (dir < 0) pan = -pan;
+                if (flip) pan = -pan;
+                float dynamic = k == noteCount - 1 ? 0.92f : (1f - k * 0.05f);
+                float hold = k == noteCount - 1 ? 4.4f : 3.6f;
 
                 if (useHarp)
                 {
                     SoundId inst = hz < 365f ? SoundId.MonumentHarpD4 : SoundId.MonumentHarpA4;
                     float refHz = inst == SoundId.MonumentHarpD4 ? HarpD4Hz : HarpA4Hz;
-                    QueueVoice(k * stepBeats * BeatSeconds, inst, refHz, hz, baseGain * (1f - k * 0.08f), pan, 0.02f, 3.6f, 1.1f);
+                    QueueVoice(cursor, inst, refHz, hz, baseGain * dynamic, pan, 0.02f, hold, 1.2f);
                 }
                 else
                 {
                     SoundId inst = hz < 315f ? SoundId.MonumentPianoA3 : SoundId.MonumentPianoA4;
                     float refHz = inst == SoundId.MonumentPianoA3 ? PianoA3Hz : PianoA4Hz;
-                    QueueVoice(k * stepBeats * BeatSeconds, inst, refHz, hz, baseGain * (1f - k * 0.06f), pan, 0.015f, 3.8f, 1.2f);
+                    QueueVoice(cursor, inst, refHz, hz, baseGain * dynamic, pan, 0.015f, hold + 0.2f, 1.3f);
                 }
 
-                // Gentle step or open 5th leap inside the chord scale
-                int hop = (k == 1 && pool.Length >= 3) ? 2 : 1;
-                idx = (idx + (dir > 0 ? hop : -hop) + pool.Length) % pool.Length;
+                float gap = rollHarp && k == 0 ? 0.16f * BeatSeconds : (k == noteCount - 2 ? stepBeats * 1.15f * BeatSeconds : stepBeats * BeatSeconds);
+                cursor += gap;
             }
         }
 

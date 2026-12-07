@@ -178,6 +178,8 @@ namespace NullSpace.Tests.EditMode
             for (double r = 0; r < 1; r += 0.1) Assert.That(ChamberMusicDirector.PhraseLength(1f, 1f, false, r), Is.InRange(2, 5));
             Assert.Less(ChamberMusicDirector.BedCutoff(true, false, 1f), ChamberMusicDirector.BedCutoff(false, false, 0f), "turning room is darker");
             Assert.Greater(ChamberMusicDirector.BedCutoff(false, true, 0f), ChamberMusicDirector.BedCutoff(false, false, 1f), "goal room is brightest");
+            Assert.Less(ChamberMusicDirector.GainOf(ChamberInstrument.Clarinet), ChamberMusicDirector.GainOf(ChamberInstrument.Harp),
+                "hotter clarinet/organ VSCO samples stay tamed below quieter plucked harp");
         }
 
         [Test]
