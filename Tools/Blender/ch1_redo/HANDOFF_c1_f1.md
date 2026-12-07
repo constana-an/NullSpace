@@ -24,3 +24,58 @@
 - 新版 B1 再跑 `LevelC1M.*PlayTests|Level06PlayTests|ExteriorArtPlayTests`：35 通过、0 失败，1 个因为默认层级跳过。随后带 Exhaustive 的第一章定向复测 72/72 通过、无跳过，覆盖同一条用例。
 - `git diff --cached --check`、`python3 Tools/art_check.py --staged` 检查通过。
 - 不需要 lead 改碰撞或关卡数据；如需把分支合入更新的主线，按照 lead 工作流处理。本次不推送、不合并。
+
+## 收尾验收（2026-12-07，lead 的后台子代理接手）
+
+### 0. 基线问题：1-B1 关卡数据（代理定）
+- 分支 `art/c1-f1` 从 main `2e323524` 切出，而 1-B1 的玩法重做（压板 Tray_U 开舱口、箱子沿滑道 C 横飞过窗）在 main 的下一个提交 `0191b250`。本包的 1-B1 件（`SM_C1F1_TrayCompass` 正好套在新 Tray_U 上，`ChuteNorth/South` 让开 C 的东西两端舱口）是按新布局做的，但分支里还是旧 JSON，旧烘焙也是按旧 JSON 烘的。
+- 处理：先用 `git checkout 0191b250 -- …` 把 main 的 4 个文件原样取进来（`Level_C1M_B1_Dump.json`、`LevelC1MAutoplays.cs`、`LevelC1MPlayTests.cs`、brief `C1_F1_NewBeats_prompt.md`），再按新 JSON + 新件重烘 1-B1 的 6 间房。
+- 收尾期间（02:58）有人在本 worktree 把分支 reset 到 `0191b250`（保留索引），03:41 又以「Finish the Chapter One ending and new beats art」提交了 `20c8c5a6`：内容就是本代理暂存的那一套（加旧版 HANDOFF 草稿），已逐文件核对，与工作区只差本节 HANDOFF 和纯空白 `.meta`。不是本代理做的；当时本 worktree 没有其他进程在跑。
+- 结果：分支现在基于 `0191b250`，上面那 4 个文件与 main 一致；1-B1 烘焙是在 `0191b250` 之上的后续改动，合并时不冲突。
+
+### 1. 碰撞对比（LevelSceneFingerprint，只比 `/Collision/` 行）
+- 放件后、B1 数据更新前：before vs after，91 个场景 13389 行完全一致（`Logs/c1_f1_bake_and_final.log`）。
+- B1 数据更新后：after2 和旧 before 相比只有 `Level_C1M_B1_Dump` 不同（来自 main 的关卡 JSON，不是美术造成的）；after2 和 `NULLSPACE_ARTPARTS_SKIP='^C1_F1_NewBeats/'`（去掉本包所有件）相比，91 个场景 13381 行**完全一致**；碰撞行里没有任何 ArtPart / C1F1 名字。结论：本包没有加碰撞，hide 掉的生成零件碰撞都保留着。
+- 生成日志 `[ArtBake] … STALE` 为 0。
+
+### 2. 已烘房间（Art_v2 烘焙，`Art/Baked/`）
+- Level_C1M_02_ShedHall：Room_HALL
+- Level_C1M_A2_BoxOnly：Room_M、Room_P、Room_S、Room_X
+- Level_C1M_B1_Dump：Room_C、Room_D、Room_E、Room_P、Room_U、Room_X（按 main 的新 JSON 重烘）
+- Level_06_Outside、Level_C1M_09_Penrose：只有 ArtParts（Art_v2 的 ArtParts 不进烘焙输入），没有过期房间。
+
+### 3. 回归
+- `Tools/verify.sh auto`（磁盘 11 GB，自动单分片）→ 判定 `play`：EditMode 4501/4501 通过；PlayMode 共 898 项，793 通过、0 失败、105 跳过（慢档）；求解器 202 项通过；art_check 通过（331 处放置）。audit 报 1 条与本任务无关的慢测试（`LevelC6ExteriorWallsPlayTests.CourtEastWall_HoldForward_StaysInCourt` 84 s，应标 `[Exhaustive]`，属第 6 章）。
+- 第 1 章慢档：`EXHAUSTIVE=FILTER='(Level0[1-6]|LevelC1|ExteriorArt)[A-Za-z0-9]*PlayTests' Tools/verify.sh play-only` → 17 个类 72/72 通过（含 LevelC1MB1PlayTests 3/3、Level06PlayTests 8/8、ExteriorArtPlayTests 2/2）。
+- `python3 Tools/art_check.py --staged` 通过。
+
+### 4. 实机画面（`Screenshots/art_shots/c1_f1/live/`）
+Editor Play 模式实时运行（磁盘不够做构建，代理定）：探针 `AgentScripts/C1F1Live.cs` 挂上关卡自己的机器人 `LevelC1MB1Autoplay`，在 30 fps 固定步长下逐帧截屏；不是静态相机。逐帧轨迹在 `b1_flight_log.txt`。
+- `b1_01_on_plate_hatch_opens.jpg`：机器人刚站上 Tray_U，箱子开始从右侧舱口 U_h1 下落（此刻箱子在画面外右侧，这是设计机位：站压板就面朝窗）。
+- `b1_02_box_enters_east.jpg`：箱子从 C 的东端进入，出现在窗右沿。
+- `b1_03_box_mid_window.jpg`：箱子水平飞到窗中部，背后是新的肋板和暖灯，没有白色框件切过飞行轴（只有 U 原有的两根深色立柱在玻璃前）。
+- `b1_04_box_past_centre.jpg`：过窗中线，高度不变（全程 y 恒为 10.00）。
+- `b1_05_box_exits_west.jpg`：箱子到 C 的西端（它的"地板"）出口舱口前。
+- `b1_06_landed_on_plateE.jpg`：飞行结束后把玩家放到 E 里看落点：箱子停在 Plate_E 上，正上方是 E_c 舱口（Plate_E 已压下）。
+- `ending_01_roof_yard.jpg` → `ending_04_overview.jpg`：06 真实结局镜头（玩家站到终点触发 EndingDirector）：楼顶院子、暗红小屋、新压顶和栏杆从高处清楚可认，没有青色块；拉远后整栋楼在画面中上。
+- `ending_05_title.jpg`：标题 NULL SPACE + 统计 + 「继续第 2 章 / 主菜单」完整可见，在建筑下方，不压建筑。统计里"用时 0:04"是因为探针直接传送到终点。
+- 存档：Editor 里的运行只写 `progress-editor.json`，没碰构建存档。
+
+### 5. final 三联图审查（`Screenshots/art_shots/c1_f1/final/`，B1 另见 `final_b1_redo/`）
+- 28 张逐张看过：没有新件穿模、没有挡门洞 / 压板 / 舱口。
+- `final/b_*` 4 张是旧 B1 布局下拍的，**以 `final_b1_redo/` 为准**（新布局，before = 去掉本包件，after = 加上）：窗、压板（TrayCompass 罗盘框）、舱口三者同框；滑道肋板和灯按 C 的侧躺方向排开。
+- 1-02 大厅 `y_hall_reverse`：地面明显提亮，右侧深色墙仍偏暗（只调了 LevelMoods，没改几何）。
+- 1-09 `p_spawn_read_exit`：从出生点能读到 3F 立门的新门框；2F 楼层牌没挡住它。
+- 楼顶青色来源：`EachInsideTheOther` 包的 `M_SH_CourtPaving*` / `M_SH_CourtCast`（#879D9E、#95A8A7、#788F90、#A6B5B4，偏青灰）。06 的 Room_FY 已不再放 `SM_IO_Courtyard` / `SM_C1M_YardCoping`，换成本包的 `RoofCourtGround`；实机结局帧里看不到青色。小屋仍用 `SM_IO_Shed`。
+
+### 6. 面数（三角面，`BuildReport.json`；每件 ≤ 3000）
+- 单件最大 `SM_C1F1_ChuteNorth` 1188；22 件全部 ≤ 1188。
+- 按关加总（只算本包件）：Level_06_Outside 4620、Level_C1M_02_ShedHall 2548、Level_C1M_B1_Dump 2120、Level_C1M_A2_BoxOnly 1308（另复用 `SM_TR_PenroseFlights`）、Level_C1M_09_Penrose 556。都远低于每关 40000。
+- 资产 QA（`AssetQA_c1_f1.json`）pass。
+
+### 7. 没做到的 / 留给 lead
+- `SM_C1F1_AccessPlaque` 已导出但没摆进关卡：1-A2 的 BOX ONLY / PLAYER ONLY 牌改用 `ArtLevelStyle.DressC1F1Access` 的网格字牌（与其他门牌同一套）。可以删或以后用。
+- 1-02 大厅只调亮度，深色墙面没重做。
+- 没做构建内 `-autoplay` / `-tour ending`（磁盘一度只剩 7.8 GB，构建风险大），实机画面用 Editor Play 模式代替。里程碑时请照常跑构建内验收。
+- `Assets/_Project/Art/Chapter7.meta`（未跟踪）和 49 个 Unity 重导入的纯空白 `.meta` 改动不属于本任务，没提交。
+- 合并：`ArtParts.json` 在 06 / 1-02 删了 `SM_C1M_YardCoping`、`SM_IO_Courtyard` 两条并在文件尾部追加了本包条目；main 之后也有别的会话在尾部追加（C6 等），合并时大概率是文本冲突，两边保留即可。分支基于 `0191b250`，B1 文件不会冲突（见 §0）。
