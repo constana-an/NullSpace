@@ -1,0 +1,32 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD0.fbx",
+      "pass": false,
+      "triangles": 2970,
+      "size_m": [
+        2.4,
+        0.206,
+        1.486
+      ],
+      "lowest_z": -0.425,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [
+        "qa_check: z-fighting: Geo_BoxFascia_Straight_Structure (1 overlapping coplanar tri pairs)"
+      ],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Straight_Structure: ~93.14% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_BoxFascia_Straight_Structure: duplicate verts=14 loose verts=0",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Straight_Structure (56 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

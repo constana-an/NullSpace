@@ -1,0 +1,36 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/props2/C7_Props2.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/ch7/props2/export/SM_C7_ThunderSheet.fbx",
+      "pass": true,
+      "triangles": 1028,
+      "size_m": [
+        1.5,
+        0.94,
+        2.099
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Walnut.001"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SheetCrossbeam: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SheetPost: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SheetPost_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SheetTrestle: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SheetTrestle_02: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: OilCannedIron: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "非本轮FBX逐文件哈希复核通过": 16,
+  "非本轮FBX哈希差异": {
+    "SM_C7_MainCurtain.fbx": {
+      "基线": "291f22f593ea1a42c01b2e85cb8257734b58ca25fbb279deee359e8ca7516f77",
+      "当前": "cfb57d8726d1185b2926e126763df32d9706fa35b43849afed84ba74634ef5e4"
+    }
+  },
+  "模型": {
+    "SM_C7_CloakroomCheckTray": {
+      "通过": true,
+      "根节点": "ROOT_CloakroomCheckTray",
+      "节点": {
+        "ROOT_CloakroomCheckTray": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      "材质槽": [
+        "M_C7Puzzle_Walnut.001"
+      ],
+      "新增": true
+    },
+    "SM_C7_Item_Gel_Patina": {
+      "通过": true,
+      "根节点": "ROOT_Item_Gel_Patina",
+      "节点": {
+        "ROOT_Item_Gel_Patina": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      "材质槽": [
+        "Gel",
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron"
+      ],
+      "新增": false
+    },
+    "SM_C7_Item_Mask": {
+      "通过": true,
+      "根节点": "ROOT_Item_Mask",
+      "节点": {
+        "ROOT_Item_Mask": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      "材质槽": [
+        "M_C7P2_Enamel",
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Ivory"
+      ],
+      "新增": false
+    },
+    "SM_C7_Item_Tag_Patina": {
+      "通过": true,
+      "根节点": "ROOT_Item_Tag_Patina",
+      "节点": {
+        "ANCHOR_RuntimeCopy_V004": {
+          "父节点": "ROOT_Item_Tag_Patina",
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.046
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.005
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": "[0.039, 0.024]"
+        },
+        "ROOT_Item_Tag_Patina": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      "材质槽": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron"
+      ],
+      "新增": false
+    },
+    "SM_C7_ServiceBell": {
+      "通过": true,
+      "根节点": "ROOT_ServiceBell",
+      "节点": {
+        "Button_Move": {
+          "父节点": "ROOT_ServiceBell",
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.082
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        },
+        "ROOT_ServiceBell": {
+          "父节点": null,
+          "局部矩阵": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "text_area_m": []
+        }
+      },
+      "材质槽": [
+        "M_C7Puzzle_Brass",
+        "M_C7Puzzle_Iron",
+        "M_C7Puzzle_Walnut.001"
+      ],
+      "新增": false
+    }
+  },
+  "基线": {
+    "模型接口": {
+      "SM_C7_Item_Gel_Patina": [
+        "ROOT_Item_Gel_Patina",
+        {
+          "ROOT_Item_Gel_Patina": {
+            "父节点": null,
+            "局部矩阵": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "text_area_m": []
+          }
+        },
+        [
+          "Gel",
+          "M_C7Puzzle_Brass",
+          "M_C7Puzzle_Iron"
+        ]
+      ],
+      "SM_C7_Item_Mask": [
+        "ROOT_Item_Mask",
+        {
+          "ROOT_Item_Mask": {
+            "父节点": null,
+            "局部矩阵": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "text_area_m": []
+          }
+        },
+        [
+          "M_C7P2_Enamel",
+          "M_C7Puzzle_Brass",
+          "M_C7Puzzle_Ivory"
+        ]
+      ],
+      "SM_C7_Item_Tag_Patina": [
+        "ROOT_Item_Tag_Patina",
+        {
+          "ANCHOR_RuntimeCopy_V004": {
+            "父节点": "ROOT_Item_Tag_Patina",
+            "局部矩阵": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.046
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.005
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "text_area_m": "[0.039, 0.024]"
+          },
+          "ROOT_Item_Tag_Patina": {
+            "父节点": null,
+            "局部矩阵": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "text_area_m": []
+          }
+        },
+        [
+          "M_C7Puzzle_Brass",
+          "M_C7Puzzle_Iron"
+        ]
+      ],
+      "SM_C7_ServiceBell": [
+        "ROOT_ServiceBell",
+        {
+          "Button_Move": {
+            "父节点": "ROOT_ServiceBell",
+            "局部矩阵": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.082
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "text_area_m": []
+          },
+          "ROOT_ServiceBell": {
+            "父节点": null,
+            "局部矩阵": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "text_area_m": []
+          }
+        },
+        [
+          "M_C7Puzzle_Brass",
+          "M_C7Puzzle_Iron",
+          "M_C7Puzzle_Walnut.001"
+        ]
+      ]
+    },
+    "非本轮FBX哈希": {
+      "SM_C7_Item_Score_Patina.fbx": "a985d0aa77ca6fedaf4d25ae8af07b11d527776f4d00932b628015c4f1a3a440",
+      "SM_C7_WindMachine.fbx": "79b2e95179e3c8aaffa01916caa1343bbaee573a9f5b1193201ed94874fd2e24",
+      "SM_C7_Metronome.fbx": "66b3c863c4775dc520dd1109855d700ed23419d9574b9ff642604a4d92465d9a",
+      "SM_C7_VanityMirror.fbx": "a7892ac32c7412b15c61cc8a29532fe34f2e71032fef44758448271070a54be1",
+      "SM_C7_LockerWall_RackBay.fbx": "a0d610286148b4aa42751c893997e4b7f83a0e37ff81d25845184fe563968144",
+      "SM_C7_Item_Ticket_Patina.fbx": "b1a87736cbe74bb7028cf7c647bb5ab7ae242ad753b1e51ba39ed0a9b26e7f2a",
+      "SM_C7_ThunderSheet.fbx": "81f1e2b306f9605bfea72bcb1397e4884ab0763032f720d8abd512187e1989cf",
+      "SM_C7_PromptBox.fbx": "a6a154ab79b0162f39cb1bf0dcda99100454db1722464b681b197a3bef5d7e55",
+      "SM_C7_LightCabinet.fbx": "02f83e1525d588cc2ec545e986c0b43e8a2b9c2dcb087b5052cf2e6cd86c64f1",
+      "SM_C7_CourtGate.fbx": "f1d5bd3bb7b84e23e0b825884d0227fda205b90a702f3cde1cfd57e979548d75",
+      "SM_C7_MainCurtain.fbx": "291f22f593ea1a42c01b2e85cb8257734b58ca25fbb279deee359e8ca7516f77",
+      "SM_C7_Chandelier.fbx": "626fc4fce225c12582db5e4ad04da9230ee3835ab0bd1af3aed13e074204c0c1",
+      "SM_C7_StageTrap.fbx": "c693f1b0c6d9f32d01e998ecfa101df818b3c6d76a2631f68b955a748ba7013a",
+      "SM_C7_Item_Programme_Patina.fbx": "402d04b1d95324ebd8f4d8c678713d92101f337116641e13dacd854ef0e84e8d",
+      "SM_C7_FoyerClock.fbx": "19fef089285530de887b5e7250433e6286465c5d8d111c9b1eac432a196a0070",
+      "SM_C7_SceneryWagon_Patina.fbx": "4d3dcfa81503319c722cf3745e45cd3f404b3175b137baf8cf52dd2256df0331",
+      "SM_C7_StageManagerDesk_Patina.fbx": "1cbec9da774280ab9e49c27b0b522c022531520cca2bde2da9f9790700041c12"
+    }
+  }
+}

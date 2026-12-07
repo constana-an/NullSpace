@@ -1,0 +1,103 @@
+{
+  "StallSeat": {
+    "type": "box",
+    "center_m": [
+      0,
+      0,
+      0.455
+    ],
+    "size_m": [
+      0.66,
+      0.64,
+      0.91
+    ],
+    "note": "翻起状态仍保留椅背；座面不单设动态阻挡，整排简化碰撞由关卡团队决定。"
+  },
+  "StallSeat_Double": {
+    "type": "box",
+    "center_m": [
+      0,
+      0,
+      0.455
+    ],
+    "size_m": [
+      1.71,
+      0.64,
+      0.91
+    ],
+    "note": "翻起状态仍保留椅背；座面不单设动态阻挡，整排简化碰撞由关卡团队决定。"
+  },
+  "BoxFascia_Straight": {
+    "type": "keep_existing",
+    "note": "使用原连续碰撞；模型纵向有饰面，不作通行判定。"
+  },
+  "BoxFascia_Tight": {
+    "type": "keep_existing",
+    "note": "使用原连续碰撞；模型纵向有饰面，不作通行判定。"
+  },
+  "BoxFascia_Mid": {
+    "type": "keep_existing",
+    "note": "使用原连续碰撞；模型纵向有饰面，不作通行判定。"
+  },
+  "BoxFascia_Broad": {
+    "type": "keep_existing",
+    "note": "使用原连续碰撞；模型纵向有饰面，不作通行判定。"
+  },
+  "ArchCasing": {
+    "type": "none",
+    "note": "纯装饰，不侵入标称 2.2m 宽/高方形通行区。适配原拱门时不改关卡既有碰撞。"
+  },
+  "MusicianChair": {
+    "type": "box",
+    "center_m": [
+      0,
+      0,
+      0.437
+    ],
+    "size_m": [
+      0.49,
+      0.48,
+      0.87
+    ]
+  },
+  "SalonSofa": {
+    "type": "box",
+    "center_m": [
+      0,
+      0,
+      0.6
+    ],
+    "size_m": [
+      2.21,
+      1.02,
+      1.2
+    ]
+  },
+  "Urn": {
+    "type": "box",
+    "center_m": [
+      0,
+      0,
+      0.36
+    ],
+    "size_m": [
+      0.86,
+      0.78,
+      0.72
+    ],
+    "note": "不含枝叶或装饰双耳"
+  },
+  "NicheStatue": {
+    "type": "none",
+    "note": "保留壁龛原有墙体和台基碰撞"
+  },
+  "HangingCoat_Overcoat": {
+    "type": "none"
+  },
+  "HangingCoat_Cloak": {
+    "type": "none"
+  },
+  "HangingCoat_Dress": {
+    "type": "none"
+  }
+}

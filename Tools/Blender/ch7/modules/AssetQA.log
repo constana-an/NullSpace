@@ -1,0 +1,404 @@
+00:34.675  blend            | Read blend: "/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/C7_Modules.blend"
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+[asset_qa] PASS Tools/Blender/ch7/modules/C7_Modules.blend
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_ArchCasing_LOD0.fbx  tris=744 size=[2.593, 0.194, 2.913] lowest_z=-0.0
+    ERROR qa_check: z-fighting: Geo_ArchCasing_Structure (51 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_ArchCasing_Structure: ~98.44% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_ArchCasing_LOD1.fbx  tris=214 size=[2.584, 0.19, 2.918] lowest_z=-0.0
+    warn  qa_check: Geo_ArchCasing_Structure_L1: ~87.27% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Corner_LOD0.fbx  tris=228 size=[0.3, 0.307, 0.981] lowest_z=-0.0057
+    ERROR qa_check: z-fighting: Geo_Balustrade_Corner_Structure (18 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_Balustrade_Corner_Structure: ~73.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.0057 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Corner_LOD1.fbx  tris=66 size=[0.303, 0.302, 0.975] lowest_z=-0.0015
+    ERROR qa_check: z-fighting: Geo_Balustrade_Corner_Structure_L1 (2 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_Balustrade_Corner_Structure_L1: ~76.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Handrail_LOD0.fbx  tris=84 size=[1.0, 0.156, 0.981] lowest_z=-0.0057
+    ERROR qa_check: z-fighting: Geo_Balustrade_Handrail_Structure (18 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_Balustrade_Handrail_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.0057 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Handrail_LOD1.fbx  tris=24 size=[1.0, 0.183, 0.969] lowest_z=0.0027
+    ERROR qa_check: z-fighting: Geo_Balustrade_Handrail_Structure_L1 (2 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_Balustrade_Handrail_Structure_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=0.0027 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Newel_LOD0.fbx  tris=440 size=[0.3, 0.3, 1.031] lowest_z=0.0005
+    warn  qa_check: Geo_Balustrade_Newel_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_Balustrade_Newel_Structure (10 pairs) - delete to save tris
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Newel_LOD1.fbx  tris=126 size=[0.3, 0.3, 1.031] lowest_z=0.0053
+    ERROR qa_check: floating/detached part in Geo_Balustrade_Newel_Structure_L1 (15 verts at [0.0, 0.0, 0.042])
+    ERROR qa_check: floating/detached part in Geo_Balustrade_Newel_Structure_L1 (8 verts at [0.0, 0.0, 0.112])
+    ERROR qa_check: floating/detached part in Geo_Balustrade_Newel_Structure_L1 (8 verts at [0.0, 0.0, 0.863])
+    warn  qa_check: Geo_Balustrade_Newel_Structure_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_Balustrade_Newel_Structure_L1 (1 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=0.0053 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Slope_LOD0.fbx  tris=84 size=[1.0, 0.156, 1.44] lowest_z=-0.0057
+    ERROR qa_check: z-fighting: Geo_Balustrade_Slope_Structure (18 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_Balustrade_Slope_Structure: ~97.78% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.0057 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Slope_LOD1.fbx  tris=24 size=[1.0, 0.181, 1.428] lowest_z=0.0025
+    ERROR qa_check: z-fighting: Geo_Balustrade_Slope_Structure_L1 (2 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_Balustrade_Slope_Structure_L1: ~91.57% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=0.0025 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Spindle_LOD0.fbx  tris=468 size=[0.15, 0.15, 0.856] lowest_z=-0.0
+    warn  qa_check: Geo_Balustrade_Spindle_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Spindle_LOD1.fbx  tris=134 size=[0.152, 0.152, 0.856] lowest_z=0.0
+    warn  qa_check: Geo_Balustrade_Spindle_Structure_L1: ~68.18% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Broad_LOD0.fbx  tris=2970 size=[2.383, 0.264, 1.486] lowest_z=-0.425
+    ERROR qa_check: Geo_BoxFascia_Broad_Structure: 3 zero-area UV faces
+    ERROR qa_check: z-fighting: Geo_BoxFascia_Broad_Structure (4 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_BoxFascia_Broad_Structure: ~94.37% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_BoxFascia_Broad_Structure: duplicate verts=14 loose verts=0
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Broad_Structure (44 pairs) - delete to save tris
+    warn  qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Broad_Structure']
+    warn  qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Broad_LOD1.fbx  tris=836 size=[2.383, 0.266, 1.484] lowest_z=-0.4252
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [-0.46, -0.298, 0.446])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [-0.459, -0.299, 0.524])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [-0.573, -0.293, 0.546])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [-0.688, -0.287, 0.49])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [-0.802, -0.279, 0.539])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [-0.916, -0.271, 0.502])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [-1.03, -0.261, 0.454])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [0.46, -0.298, 0.446])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [0.459, -0.299, 0.524])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [0.573, -0.293, 0.546])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [0.688, -0.287, 0.49])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [0.802, -0.279, 0.539])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [0.916, -0.271, 0.452])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [0.916, -0.271, 0.502])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [1.03, -0.261, 0.411])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Broad_Structure_L1 (3 verts at [1.03, -0.261, 0.454])
+    warn  qa_check: Geo_BoxFascia_Broad_Structure_L1: ~91.38% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Broad_Structure_L1 (5 pairs) - delete to save tris
+    warn  qa_check: 3 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Broad_Structure_L1', 'Geo_BoxFascia_Broad_Structure_L1', 'Geo_BoxFascia_Broad_Structure_L1']
+    warn  qa_check: asset lowest point z=-0.4252 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Mid_LOD0.fbx  tris=2970 size=[2.374, 0.296, 1.486] lowest_z=-0.425
+    ERROR qa_check: Geo_BoxFascia_Mid_Structure: 3 zero-area UV faces
+    ERROR qa_check: z-fighting: Geo_BoxFascia_Mid_Structure (4 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_BoxFascia_Mid_Structure: ~94.28% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_BoxFascia_Mid_Structure: duplicate verts=14 loose verts=0
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Mid_Structure (40 pairs) - delete to save tris
+    warn  qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Mid_Structure']
+    warn  qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Mid_LOD1.fbx  tris=836 size=[2.374, 0.303, 1.487] lowest_z=-0.4264
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-0.455, -0.325, 0.446])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-0.454, -0.325, 0.524])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-0.567, -0.317, 0.546])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-0.68, -0.307, 0.49])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-0.792, -0.296, 0.539])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-0.906, -0.282, 0.452])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-0.906, -0.282, 0.502])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [-1.019, -0.267, 0.453])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [0.455, -0.325, 0.446])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [0.454, -0.325, 0.524])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [0.567, -0.317, 0.546])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [0.68, -0.307, 0.49])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [0.792, -0.296, 0.539])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [0.906, -0.282, 0.452])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [0.906, -0.282, 0.502])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [1.019, -0.267, 0.411])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Mid_Structure_L1 (3 verts at [1.019, -0.267, 0.453])
+    warn  qa_check: Geo_BoxFascia_Mid_Structure_L1: ~89.26% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Mid_Structure_L1 (4 pairs) - delete to save tris
+    warn  qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Mid_Structure_L1']
+    warn  qa_check: asset lowest point z=-0.4264 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD0.fbx  tris=2970 size=[2.4, 0.206, 1.486] lowest_z=-0.425
+    ERROR qa_check: Geo_BoxFascia_Straight_Structure: 1 zero-area UV faces
+    ERROR qa_check: z-fighting: Geo_BoxFascia_Straight_Structure (4 overlapping coplanar tri pairs)
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure (102 verts at [0.0, -0.242, 0.055])
+    warn  qa_check: Geo_BoxFascia_Straight_Structure: ~93.37% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_BoxFascia_Straight_Structure: duplicate verts=14 loose verts=0
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Straight_Structure (64 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD1.fbx  tris=836 size=[2.4, 0.207, 1.488] lowest_z=-0.4273
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (23 verts at [0.0, -0.241, 0.054])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-0.47, -0.25, 0.446])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-0.462, -0.245, 0.513])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-0.58, -0.25, 0.542])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-0.703, -0.249, 0.489])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-0.819, -0.249, 0.539])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-0.935, -0.249, 0.502])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-1.051, -0.248, 0.411])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [-1.051, -0.248, 0.454])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [0.47, -0.25, 0.446])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [0.462, -0.245, 0.513])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [0.58, -0.25, 0.542])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [0.703, -0.249, 0.489])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [0.819, -0.249, 0.539])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [0.935, -0.248, 0.452])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [0.935, -0.249, 0.502])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [1.051, -0.248, 0.411])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure_L1 (3 verts at [1.051, -0.248, 0.454])
+    warn  qa_check: Geo_BoxFascia_Straight_Structure_L1: ~92.36% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Straight_Structure_L1 (5 pairs) - delete to save tris
+    warn  qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Straight_Structure_L1']
+    warn  qa_check: asset lowest point z=-0.4273 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Tight_LOD0.fbx  tris=2970 size=[2.339, 0.43, 1.486] lowest_z=-0.425
+    ERROR qa_check: Geo_BoxFascia_Tight_Structure: 3 zero-area UV faces
+    ERROR qa_check: z-fighting: Geo_BoxFascia_Tight_Structure (4 overlapping coplanar tri pairs)
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure (102 verts at [0.0, -0.345, 0.055])
+    warn  qa_check: Geo_BoxFascia_Tight_Structure: ~90.69% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_BoxFascia_Tight_Structure: duplicate verts=14 loose verts=0
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Tight_Structure (32 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Tight_LOD1.fbx  tris=836 size=[2.337, 0.432, 1.49] lowest_z=-0.4292
+    ERROR qa_check: z-fighting: Geo_BoxFascia_Tight_Structure_L1 (1 overlapping coplanar tri pairs)
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (26 verts at [-0.0, -0.346, 0.053])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.433, -0.433, 0.447])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.432, -0.434, 0.523])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.54, -0.414, 0.546])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.649, -0.389, 0.491])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.756, -0.361, 0.538])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.865, -0.327, 0.453])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.865, -0.328, 0.501])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.973, -0.289, 0.412])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [-0.973, -0.289, 0.453])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.433, -0.433, 0.447])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.432, -0.434, 0.523])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.54, -0.414, 0.546])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.649, -0.389, 0.491])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.756, -0.361, 0.538])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.865, -0.327, 0.453])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.865, -0.328, 0.501])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.973, -0.289, 0.412])
+    ERROR qa_check: floating/detached part in Geo_BoxFascia_Tight_Structure_L1 (3 verts at [0.973, -0.289, 0.453])
+    warn  qa_check: Geo_BoxFascia_Tight_Structure_L1: ~86.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Tight_Structure_L1 (4 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=-0.4292 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_CeilingLantern_LOD0.fbx  tris=474 size=[0.24, 0.234, 0.489] lowest_z=-0.489
+    warn  qa_check: Geo_CeilingLantern_Structure: ~70.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Glass_Bulb_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.489 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_CeilingLantern_LOD1.fbx  tris=135 size=[0.24, 0.245, 0.488] lowest_z=-0.4882
+    warn  qa_check: Geo_CeilingLantern_Structure_L1: ~52.94% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Glass_Bulb_1_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.4882 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Cloak_LOD0.fbx  tris=780 size=[0.444, 0.197, 1.12] lowest_z=-1.1
+    warn  qa_check: Geo_HangingCoat_Cloak_Structure: ~83.93% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-1.1 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Cloak_LOD1.fbx  tris=226 size=[0.448, 0.197, 1.116] lowest_z=-1.1
+    warn  qa_check: Geo_HangingCoat_Cloak_Structure_L1: ~74.51% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-1.1 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Dress_LOD0.fbx  tris=1202 size=[0.465, 0.196, 1.14] lowest_z=-1.12
+    warn  qa_check: Geo_HangingCoat_Dress_Structure: ~90.38% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-1.12 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Dress_LOD1.fbx  tris=348 size=[0.465, 0.198, 1.136] lowest_z=-1.12
+    warn  qa_check: Geo_HangingCoat_Dress_Structure_L1: ~73.91% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-1.12 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Overcoat_LOD0.fbx  tris=1072 size=[0.446, 0.2, 1.1] lowest_z=-1.08
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure (12 verts at [0.018, -0.086, -0.41])
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure (12 verts at [0.018, -0.086, -0.5])
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure (12 verts at [0.018, -0.086, -0.59])
+    warn  qa_check: Geo_HangingCoat_Overcoat_Structure: ~78.69% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_HangingCoat_Overcoat_Structure (4 pairs) - delete to save tris
+    warn  qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_HangingCoat_Overcoat_Structure']
+    warn  qa_check: asset lowest point z=-1.08 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Overcoat_LOD1.fbx  tris=308 size=[0.445, 0.2, 1.096] lowest_z=-1.08
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure_L1 (6 verts at [-0.068, -0.072, -0.257])
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure_L1 (6 verts at [0.068, -0.072, -0.257])
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure_L1 (3 verts at [0.018, -0.086, -0.407])
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure_L1 (3 verts at [0.018, -0.086, -0.503])
+    ERROR qa_check: floating/detached part in Geo_HangingCoat_Overcoat_Structure_L1 (4 verts at [0.018, -0.086, -0.59])
+    warn  qa_check: Geo_HangingCoat_Overcoat_Structure_L1: ~81.48% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-1.08 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_MusicStandLamp_LOD0.fbx  tris=286 size=[0.171, 0.121, 0.179] lowest_z=-0.029
+    ERROR qa_check: floating/detached part in Geo_MusicStandLamp_Structure (32 verts at [0.0, -0.0, -0.02])
+    warn  qa_check: Geo_MusicStandLamp_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.029 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_MusicStandLamp_LOD1.fbx  tris=90 size=[0.169, 0.116, 0.177] lowest_z=-0.0276
+    ERROR qa_check: floating/detached part in Geo_MusicStandLamp_Structure_L1 (8 verts at [0.0, -0.0, -0.02])
+    warn  qa_check: Geo_MusicStandLamp_Structure_L1: ~50.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_MusicStandLamp_Structure_L1<->UnderShade_Bulb_1_L1 (4 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=-0.0276 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_MusicianChair_LOD0.fbx  tris=604 size=[0.476, 0.475, 0.954] lowest_z=0.0096
+    warn  qa_check: Geo_MusicianChair_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=0.0096 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_MusicianChair_LOD1.fbx  tris=174 size=[0.469, 0.475, 0.955] lowest_z=0.009
+    warn  qa_check: Geo_MusicianChair_Structure_L1: ~93.64% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_MusicianChair_Structure_L1 (2 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=0.009 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_NicheStatue_LOD0.fbx  tris=5734 size=[0.525, 0.222, 1.383] lowest_z=0.0085
+    ERROR qa_check: z-fighting: Geo_NicheStatue_Structure (27 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_NicheStatue_Structure: ~86.15% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_NicheStatue_Structure (7 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=0.0085 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_NicheStatue_LOD1.fbx  tris=1662 size=[0.519, 0.223, 1.384] lowest_z=0.0085
+    ERROR qa_check: z-fighting: Geo_NicheStatue_Structure_L1 (7 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_NicheStatue_Structure_L1: ~81.25% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=0.0085 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_SalonSofa_LOD0.fbx  tris=4914 size=[2.158, 0.938, 1.537] lowest_z=-0.0
+    warn  qa_check: Geo_SalonSofa_Structure: ~99.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_SalonSofa_Structure (4 pairs) - delete to save tris
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_SalonSofa_LOD1.fbx  tris=1387 size=[2.158, 0.936, 1.541] lowest_z=-0.0009
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.142, -0.437, 0.367])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.222, -0.437, 0.321])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.302, -0.437, 0.388])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.382, -0.437, 0.327])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.462, -0.437, 0.379])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.622, -0.437, 0.347])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.702, -0.437, 0.27])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.782, -0.437, 0.317])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [-0.862, -0.437, 0.251])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.142, -0.437, 0.367])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.222, -0.437, 0.321])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.302, -0.437, 0.388])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.382, -0.437, 0.327])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.462, -0.437, 0.379])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.622, -0.437, 0.347])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.702, -0.437, 0.27])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.782, -0.437, 0.317])
+    ERROR qa_check: floating/detached part in Geo_SalonSofa_Structure_L1 (3 verts at [0.862, -0.437, 0.251])
+    warn  qa_check: Geo_SalonSofa_Structure_L1: ~95.77% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: 5 parts fully enclosed, not touching (eyes/internals?): ['Geo_SalonSofa_Structure_L1', 'Geo_SalonSofa_Structure_L1', 'Geo_SalonSofa_Structure_L1', 'Geo_SalonSofa_Structure_L1', 'Geo_SalonSofa_Structure_L1']
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Sconce_Single_LOD0.fbx  tris=412 size=[0.15, 0.22, 0.407] lowest_z=-0.205
+    ERROR qa_check: Geo_Sconce_Single_Structure: 2 zero-area UV faces
+    ERROR qa_check: floating/detached part in Geo_Sconce_Single_Structure (12 verts at [0.0, -0.065, 0.052])
+    warn  qa_check: Geo_Sconce_Single_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.205 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Sconce_Single_LOD1.fbx  tris=117 size=[0.145, 0.217, 0.409] lowest_z=-0.205
+    ERROR qa_check: floating/detached part in Geo_Sconce_Single_Structure_L1 (3 verts at [0.0, -0.065, 0.055])
+    warn  qa_check: Geo_Sconce_Single_Structure_L1: ~90.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.205 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Sconce_Triple_LOD0.fbx  tris=916 size=[0.494, 0.308, 0.527] lowest_z=-0.242
+    ERROR qa_check: Geo_Sconce_Triple_Structure: 4 zero-area UV faces
+    warn  qa_check: Geo_Sconce_Triple_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_Sconce_Triple_Structure (8 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=-0.242 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Sconce_Triple_LOD1.fbx  tris=262 size=[0.496, 0.307, 0.529] lowest_z=-0.242
+    ERROR qa_check: floating/detached part in Geo_Sconce_Triple_Structure_L1 (3 verts at [0.0, -0.065, 0.055])
+    warn  qa_check: Geo_Sconce_Triple_Structure_L1: ~67.74% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.242 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_SignPlate_LOD0.fbx  tris=228 size=[1.45, 0.108, 0.264] lowest_z=-0.132
+    warn  qa_check: Geo_SignPlate_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_SignPlate_Structure (13 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=-0.132 (not resting on ground plane z=0)
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_SignPlate_LOD1.fbx  tris=66 size=[1.45, 0.108, 0.26] lowest_z=-0.1299
+    warn  qa_check: Geo_SignPlate_Structure_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: asset lowest point z=-0.1299 (not resting on ground plane z=0)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_StallSeat_Double_LOD0.fbx  tris=1188 size=[1.726, 0.621, 1.078] lowest_z=-0.0
+    ERROR qa_check: z-fighting: Geo_StallSeat_Double_Structure (24 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_StallSeat_Double_Structure: ~72.41% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_StallSeat_Double_Seat_1_Pivot_V001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_StallSeat_Double_Seat_2_Pivot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_StallSeat_Double_LOD1.fbx  tris=336 size=[1.726, 0.604, 1.071] lowest_z=-0.0
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (5 verts at [-0.801, -0.166, 0.021])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (3 verts at [-0.801, -0.164, 0.045])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (5 verts at [-0.801, 0.167, 0.021])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (5 verts at [0.0, -0.166, 0.021])Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (3 verts at [-0.0, -0.163, 0.045])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (5 verts at [0.0, 0.167, 0.021])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (5 verts at [0.801, -0.166, 0.021])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (3 verts at [0.801, -0.164, 0.045])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (5 verts at [0.801, 0.167, 0.021])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (4 verts at [-0.405, 0.349, 0.906])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Double_Structure_L1 (4 verts at [0.405, 0.349, 0.906])
+    warn  qa_check: Geo_StallSeat_Double_Structure_L1: ~58.82% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_StallSeat_Double_Seat_1_Pivot_V001_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_StallSeat_Double_Seat_2_Pivot_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_StallSeat_LOD0.fbx  tris=878 size=[0.704, 0.621, 1.078] lowest_z=-0.0
+    ERROR qa_check: z-fighting: Geo_StallSeat_Structure (16 overlapping coplanar tri pairs)
+    warn  qa_check: Geo_StallSeat_Structure: ~75.37% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_StallSeat_Seat_1_Pivot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: hidden back-to-back faces: Geo_StallSeat_Structure<->Geo_StallSeat_Seat_1_Pivot (5 pairs) - delete to save tris
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_StallSeat_LOD1.fbx  tris=248 size=[0.704, 0.604, 1.066] lowest_z=-0.0
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Structure_L1 (3 verts at [-0.291, -0.164, 0.044])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Structure_L1 (5 verts at [0.29, -0.166, 0.021])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Structure_L1 (3 verts at [0.293, -0.166, 0.045])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Structure_L1 (5 verts at [0.29, 0.167, 0.021])
+    ERROR qa_check: floating/detached part in Geo_StallSeat_Structure_L1 (4 verts at [-0.0, 0.349, 0.906])
+    warn  qa_check: Geo_StallSeat_Structure_L1: ~65.85% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_StallSeat_Seat_1_Pivot_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: 2 parts fully enclosed, not touching (eyes/internals?): ['Geo_StallSeat_Structure_L1', 'Geo_StallSeat_Structure_L1']
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Urn_LOD0.fbx  tris=2928 size=[0.984, 0.784, 1.216] lowest_z=-0.0
+    ERROR qa_check: z-fighting: Geo_Urn_Structure (8 overlapping coplanar tri pairs)
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.06, 0.119, 1.189])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.161, -0.071, 0.892])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.088, -0.238, 0.986])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.043, -0.18, 0.998])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [0.113, -0.161, 1.201])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.147, -0.144, 1.106])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.177, -0.158, 1.025])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [0.271, -0.058, 0.999])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [0.006, -0.247, 0.841])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.06, -0.167, 0.837])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.141, -0.146, 0.921])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.156, 0.088, 0.926])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [0.026, -0.158, 1.114])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [0.053, -0.144, 1.148])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [-0.118, -0.039, 1.133])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure (5 verts at [0.004, -0.162, 0.89])
+    warn  qa_check: Geo_Urn_Structure: ~83.41% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: 6 parts fully enclosed, not touching (eyes/internals?): ['Geo_Urn_Structure', 'Geo_Urn_Structure', 'Geo_Urn_Structure', 'Geo_Urn_Structure', 'Geo_Urn_Structure']
+[asset_qa] FAIL Tools/Blender/ch7/modules/export/SM_C7_Urn_LOD1.fbx  tris=834 size=[0.984, 0.782, 1.216] lowest_z=-0.0002
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.058, 0.119, 1.19])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [-0.081, -0.145, 0.981])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.07, -0.14, 0.979])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [-0.099, -0.235, 0.969])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.043, -0.179, 0.999])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.136, 0.016, 0.9])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [0.14, -0.166, 1.077])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [-0.138, -0.159, 1.087])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.177, -0.156, 1.026])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [0.273, -0.058, 1.0])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.045, 0.12, 0.986])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.105, 0.102, 1.126])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [0.074, 0.08, 0.858])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [0.059, -0.067, 1.162])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [-0.155, -0.155, 0.904])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [-0.156, 0.09, 0.927])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [0.026, -0.156, 1.115])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [0.064, -0.139, 1.13])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [-0.129, -0.045, 1.114])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (4 verts at [0.199, -0.025, 0.993])
+    ERROR qa_check: floating/detached part in Geo_Urn_Structure_L1 (3 verts at [-0.037, -0.222, 0.899])
+    warn  qa_check: Geo_Urn_Structure_L1: ~76.44% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: 17 parts fully enclosed, not touching (eyes/internals?): ['Geo_Urn_Structure_L1', 'Geo_Urn_Structure_L1', 'Geo_Urn_Structure_L1', 'Geo_Urn_Structure_L1', 'Geo_Urn_Structure_L1']
+[asset_qa] FAILED (49 file(s))

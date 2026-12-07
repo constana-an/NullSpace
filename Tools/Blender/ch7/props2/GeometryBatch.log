@@ -1,0 +1,93 @@
+00:03.642  blend            | Read blend: "/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/C7_Props2.blend"
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review.py:22: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  rs.world=bpy.data.worlds.new('夜间');rs.world.use_nodes=True
+开始审图 c7p2_foyer before
+00:08.264  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_foyer_before.png'
+开始审图 c7p2_foyer after
+00:09.371  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_foyer_after.png'
+开始审图 c7p2_foyer frame50
+00:10.392  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_foyer_frame50.png'
+开始审图 c7p2_bell before
+00:11.469  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_bell_before.png'
+开始审图 c7p2_bell after
+00:12.089  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_bell_after.png'
+开始审图 c7p2_bell frame50
+00:12.495  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_bell_frame50.png'
+开始审图 c7p2_chandelier before
+00:13.235  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_chandelier_before.png'
+开始审图 c7p2_chandelier after
+00:14.234  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_chandelier_after.png'
+开始审图 c7p2_chandelier lowered_frame50
+00:14.722  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_chandelier_lowered_frame50.png'
+开始审图 c7p2_cabinet after
+00:15.095  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_cabinet_after.png'
+开始审图 c7p2_cabinet frame50
+00:15.343  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_cabinet_frame50.png'
+开始审图 c7p2_vanity before
+00:15.616  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_vanity_before.png'
+开始审图 c7p2_vanity after
+00:15.859  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_vanity_after.png'
+开始审图 c7p2_gate_inside before
+00:16.124  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_gate_inside_before.png'
+开始审图 c7p2_gate_inside after
+00:16.530  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_gate_inside_after.png'
+开始审图 c7p2_gate_inside frame50
+00:19.699  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_gate_inside_frame50.png'
+开始审图 c7p2_gate_outside before
+00:20.358  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_gate_outside_before.png'
+开始审图 c7p2_gate_outside after
+00:21.276  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_gate_outside_after.png'
+开始审图 c7p2_curtain before
+00:22.201  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_curtain_before.png'
+开始审图 c7p2_curtain after
+00:22.967  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_curtain_after.png'
+开始审图 c7p2_curtain open_frame50
+00:23.874  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_curtain_open_frame50.png'
+开始审图 c7p2_trap before
+00:24.913  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_trap_before.png'
+开始审图 c7p2_trap after
+00:25.667  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_trap_after.png'
+开始审图 c7p2_trap above_frame50
+00:26.265  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_trap_above_frame50.png'
+开始审图 c7p2_trap below_frame50
+00:26.891  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_trap_below_frame50.png'
+开始审图 c7p2_prompt before
+00:28.651  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_prompt_before.png'
+开始审图 c7p2_prompt after
+00:30.444  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_prompt_after.png'
+开始审图 c7p2_backstage before
+00:32.441  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_backstage_before.png'
+开始审图 c7p2_backstage after
+00:33.152  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_backstage_after.png'
+开始审图 c7p2_backstage frame50
+00:33.680  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_backstage_frame50.png'
+开始审图 c7p2_pit before
+00:34.979  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_pit_before.png'
+开始审图 c7p2_pit after
+00:35.910  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_pit_after.png'
+开始审图 c7p2_pit frame50
+00:37.143  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p2_pit_frame50.png'
+开始审图 c7p_cloak after
+00:39.255  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_cloak_after.png'
+开始审图 c7p_wing after
+00:40.119  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_wing_after.png'
+开始审图 c7p_store after
+00:40.496  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_store_after.png'
+开始审图 c7p_hand_mask_inspect after
+00:41.984  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_hand_mask_inspect_after.png'
+开始审图 c7p_hand_mask_held after
+00:42.791  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_hand_mask_held_after.png'
+开始审图 c7p_hand_tag_inspect after
+00:43.215  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_hand_tag_inspect_after.png'
+开始审图 c7p_hand_ticket_inspect after
+00:43.826  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_hand_ticket_inspect_after.png'
+开始审图 c7p_hand_programme_inspect after
+00:45.253  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_hand_programme_inspect_after.png'
+开始审图 c7p_hand_score_inspect after
+00:45.916  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_hand_score_inspect_after.png'
+开始审图 c7p_hand_gel_inspect after
+00:47.160  render           | Saved: '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/props2/review/geometry/c7p_hand_gel_inspect_after.png'
+C7P2_REVIEW_DONE
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

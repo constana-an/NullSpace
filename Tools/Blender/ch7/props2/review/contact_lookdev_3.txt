@@ -1,0 +1,12 @@
+c7p2_pit_before.png
+c7p2_pit_frame50.png
+c7p2_prompt_after.png
+c7p2_prompt_before.png
+c7p2_trap_above_frame50.png
+c7p2_trap_after.png
+c7p2_trap_before.png
+c7p2_trap_below_frame50.png
+c7p2_vanity_after.png
+c7p2_vanity_before.png
+c7p_cloak_after.png
+c7p_cloak_before.png

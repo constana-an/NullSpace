@@ -1,0 +1,320 @@
+/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/OperaPuzzleKit/build_opera_puzzle_kit.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('M_C7Puzzle_'+n); m.use_nodes=True; m.diffuse_color=rgb(h)
+BUILT PARTS 24
+MERGE StallSeat
+MERGE StallSeat_Double
+MERGE Sconce_Single
+MERGE Sconce_Triple
+MERGE CeilingLantern
+MERGE Balustrade_Spindle
+MERGE Balustrade_Newel
+MERGE Balustrade_Handrail
+MERGE Balustrade_Slope
+MERGE Balustrade_Corner
+MERGE BoxFascia_Straight
+MERGE BoxFascia_Tight
+MERGE BoxFascia_Mid
+MERGE BoxFascia_Broad
+MERGE ArchCasing
+MERGE SignPlate
+MERGE MusicianChair
+MERGE MusicStandLamp
+MERGE SalonSofa
+MERGE HangingCoat_Overcoat
+MERGE HangingCoat_Cloak
+MERGE HangingCoat_Dress
+MERGE Urn
+MERGE NicheStatue
+QA SM_C7_StallSeat_LOD0
+TRIS SM_C7_StallSeat_LOD0 878 1200
+QA SM_C7_StallSeat_Double_LOD0
+TRIS SM_C7_StallSeat_Double_LOD0 1188 1200
+QA SM_C7_Sconce_Single_LOD0
+TRIS SM_C7_Sconce_Single_LOD0 412 800
+QA SM_C7_Sconce_Triple_LOD0
+TRIS SM_C7_Sconce_Triple_LOD0 916 1500
+QA SM_C7_CeilingLantern_LOD0
+TRIS SM_C7_CeilingLantern_LOD0 474 1200
+QA SM_C7_Balustrade_Spindle_LOD0
+TRIS SM_C7_Balustrade_Spindle_LOD0 468 600
+QA SM_C7_Balustrade_Newel_LOD0
+TRIS SM_C7_Balustrade_Newel_LOD0 440 600
+QA SM_C7_Balustrade_Handrail_LOD0
+TRIS SM_C7_Balustrade_Handrail_LOD0 84 600
+QA SM_C7_Balustrade_Slope_LOD0
+TRIS SM_C7_Balustrade_Slope_LOD0 84 600
+QA SM_C7_Balustrade_Corner_LOD0
+TRIS SM_C7_Balustrade_Corner_LOD0 228 600
+QA SM_C7_BoxFascia_Straight_LOD0
+TRIS SM_C7_BoxFascia_Straight_LOD0 2970 3000
+QA SM_C7_BoxFascia_Tight_LOD0
+TRIS SM_C7_BoxFascia_Tight_LOD0 2970 3000
+QA SM_C7_BoxFascia_Mid_LOD0
+TRIS SM_C7_BoxFascia_Mid_LOD0 2970 3000
+QA SM_C7_BoxFascia_Broad_LOD0
+TRIS SM_C7_BoxFascia_Broad_LOD0 2970 3000
+QA SM_C7_ArchCasing_LOD0
+TRIS SM_C7_ArchCasing_LOD0 744 1500
+QA SM_C7_SignPlate_LOD0
+TRIS SM_C7_SignPlate_LOD0 228 300
+QA SM_C7_MusicianChair_LOD0
+TRIS SM_C7_MusicianChair_LOD0 604 800
+QA SM_C7_MusicStandLamp_LOD0
+TRIS SM_C7_MusicStandLamp_LOD0 286 600
+QA SM_C7_SalonSofa_LOD0
+TRIS SM_C7_SalonSofa_LOD0 4914 6000
+QA SM_C7_HangingCoat_Overcoat_LOD0
+TRIS SM_C7_HangingCoat_Overcoat_LOD0 1072 1500
+QA SM_C7_HangingCoat_Cloak_LOD0
+TRIS SM_C7_HangingCoat_Cloak_LOD0 780 1500
+QA SM_C7_HangingCoat_Dress_LOD0
+TRIS SM_C7_HangingCoat_Dress_LOD0 1202 1500
+QA SM_C7_Urn_LOD0
+TRIS SM_C7_Urn_LOD0 2952 3000
+QA SM_C7_NicheStatue_LOD0
+TRIS SM_C7_NicheStatue_LOD0 5720 8000
+QA SM_C7_StallSeat_LOD1
+TRIS SM_C7_StallSeat_LOD1 224 1200
+QA SM_C7_StallSeat_Double_LOD1
+TRIS SM_C7_StallSeat_Double_LOD1 300 1200
+QA SM_C7_Sconce_Single_LOD1
+TRIS SM_C7_Sconce_Single_LOD1 118 800
+QA SM_C7_Sconce_Triple_LOD1
+TRIS SM_C7_Sconce_Triple_LOD1 263 1500
+QA SM_C7_CeilingLantern_LOD1
+TRIS SM_C7_CeilingLantern_LOD1 135 1200
+QA SM_C7_Balustrade_Spindle_LOD1
+TRIS SM_C7_Balustrade_Spindle_LOD1 134 600
+QA SM_C7_Balustrade_Newel_LOD1
+TRIS SM_C7_Balustrade_Newel_LOD1 126 600
+QA SM_C7_Balustrade_Handrail_LOD1
+TRIS SM_C7_Balustrade_Handrail_LOD1 24 600
+QA SM_C7_Balustrade_Slope_LOD1
+TRIS SM_C7_Balustrade_Slope_LOD1 24 600
+QA SM_C7_Balustrade_Corner_LOD1
+TRIS SM_C7_Balustrade_Corner_LOD1 66 600
+QA SM_C7_BoxFascia_Straight_LOD1
+TRIS SM_C7_BoxFascia_Straight_LOD1 836 3000
+QA SM_C7_BoxFascia_Tight_LOD1
+TRIS SM_C7_BoxFascia_Tight_LOD1 836 3000
+QA SM_C7_BoxFascia_Mid_LOD1
+TRIS SM_C7_BoxFascia_Mid_LOD1 836 3000
+QA SM_C7_BoxFascia_Broad_LOD1
+TRIS SM_C7_BoxFascia_Broad_LOD1 836 3000
+QA SM_C7_ArchCasing_LOD1
+TRIS SM_C7_ArchCasing_LOD1 214 1500
+QA SM_C7_SignPlate_LOD1
+TRIS SM_C7_SignPlate_LOD1 66 300
+QA SM_C7_MusicianChair_LOD1
+TRIS SM_C7_MusicianChair_LOD1 174 800
+QA SM_C7_MusicStandLamp_LOD1
+TRIS SM_C7_MusicStandLamp_LOD1 90 600
+QA SM_C7_SalonSofa_LOD1
+TRIS SM_C7_SalonSofa_LOD1 1387 6000
+QA SM_C7_HangingCoat_Overcoat_LOD1
+TRIS SM_C7_HangingCoat_Overcoat_LOD1 310 1500
+QA SM_C7_HangingCoat_Cloak_LOD1
+TRIS SM_C7_HangingCoat_Cloak_LOD1 226 1500
+QA SM_C7_HangingCoat_Dress_LOD1
+TRIS SM_C7_HangingCoat_Dress_LOD1 348 1500
+QA SM_C7_Urn_LOD1
+TRIS SM_C7_Urn_LOD1 855 3000
+QA SM_C7_NicheStatue_LOD1
+TRIS SM_C7_NicheStatue_LOD1 1653 8000
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_StallSeat_LOD0.fbx'
+export finished in 0.0639 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_StallSeat_Double_LOD0.fbx'
+export finished in 0.2497 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Sconce_Single_LOD0.fbx'
+export finished in 0.0262 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Sconce_Triple_LOD0.fbx'
+export finished in 0.0547 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_CeilingLantern_LOD0.fbx'
+export finished in 0.0512 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Spindle_LOD0.fbx'
+export finished in 0.0277 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Newel_LOD0.fbx'
+export finished in 0.0177 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Handrail_LOD0.fbx'
+export finished in 0.0542 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Slope_LOD0.fbx'
+export finished in 0.0461 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Corner_LOD0.fbx'
+export finished in 0.2383 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD0.fbx'
+export finished in 0.1482 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Tight_LOD0.fbx'
+export finished in 0.0549 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Mid_LOD0.fbx'
+export finished in 0.0817 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Broad_LOD0.fbx'
+export finished in 0.0487 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_ArchCasing_LOD0.fbx'
+export finished in 0.0316 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_SignPlate_LOD0.fbx'
+export finished in 0.0605 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_MusicianChair_LOD0.fbx'
+export finished in 0.0335 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_MusicStandLamp_LOD0.fbx'
+export finished in 0.2181 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_SalonSofa_LOD0.fbx'
+export finished in 0.4208 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Overcoat_LOD0.fbx'
+export finished in 0.0313 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Cloak_LOD0.fbx'
+export finished in 0.0311 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Dress_LOD0.fbx'
+export finished in 0.0672 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Urn_LOD0.fbx'
+export finished in 0.0642 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_NicheStatue_LOD0.fbx'
+export finished in 0.1928 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_StallSeat_LOD1.fbx'
+export finished in 0.0758 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_StallSeat_Double_LOD1.fbx'
+export finished in 0.1679 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Sconce_Single_LOD1.fbx'
+export finished in 0.0204 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Sconce_Triple_LOD1.fbx'
+export finished in 0.0365 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_CeilingLantern_LOD1.fbx'
+export finished in 0.0113 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Spindle_LOD1.fbx'
+export finished in 0.0122 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Newel_LOD1.fbx'
+export finished in 0.0123 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Handrail_LOD1.fbx'
+export finished in 0.0098 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Slope_LOD1.fbx'
+export finished in 0.0117 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Corner_LOD1.fbx'
+export finished in 0.3927 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD1.fbx'
+export finished in 0.1852 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Tight_LOD1.fbx'
+export finished in 0.1561 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Mid_LOD1.fbx'
+export finished in 0.0603 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Broad_LOD1.fbx'
+export finished in 0.1177 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_ArchCasing_LOD1.fbx'
+export finished in 0.0236 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_SignPlate_LOD1.fbx'
+export finished in 0.0814 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_MusicianChair_LOD1.fbx'
+export finished in 0.0092 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_MusicStandLamp_LOD1.fbx'
+export finished in 0.0926 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_SalonSofa_LOD1.fbx'
+export finished in 0.0601 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Overcoat_LOD1.fbx'
+export finished in 0.0224 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Cloak_LOD1.fbx'
+export finished in 0.0342 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Dress_LOD1.fbx'
+export finished in 0.0215 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Urn_LOD1.fbx'
+export finished in 0.0536 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_NicheStatue_LOD1.fbx'
+export finished in 0.0191 sec.
+FBX version: 7400
+Info: No new files have been packed
+Info: Saved as "C7_Modules.blend"
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

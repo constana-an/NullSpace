@@ -1,0 +1,420 @@
+{
+  "FoyerClock": {
+    "用途": "前厅中心钟；三乐章定位符",
+    "活动节点": [
+      "Clock_Hour_Pivot",
+      "Clock_Minute_Pivot"
+    ],
+    "尺寸米": [
+      1.58,
+      0.397,
+      1.58
+    ],
+    "面数": 3744,
+    "预算": 4000,
+    "材质": [
+      "M_C7P2_Enamel",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Ivory",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "ServiceBell": {
+    "用途": "柜台铃，按钮下压四毫米",
+    "活动节点": [
+      "Button_Move"
+    ],
+    "尺寸米": [
+      0.178,
+      0.178,
+      0.101
+    ],
+    "面数": 584,
+    "预算": 600,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "Chandelier": {
+    "用途": "两层烛泡；灯体检修下降六米",
+    "活动节点": [
+      "Chandelier_Move"
+    ],
+    "尺寸米": [
+      2.93,
+      2.9236,
+      3.64
+    ],
+    "面数": 9320,
+    "预算": 14000,
+    "材质": [
+      "M_C7P2_Basket_Emit",
+      "M_C7P2_Crown_Emit",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Glass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Ivory"
+    ],
+    "通过": true
+  },
+  "LightCabinet": {
+    "用途": "舞台灯柜，双折页",
+    "活动节点": [
+      "Door_L_Pivot",
+      "Door_R_Pivot"
+    ],
+    "尺寸米": [
+      1.196,
+      0.677,
+      1.3665
+    ],
+    "面数": 3728,
+    "预算": 6000,
+    "材质": [
+      "M_C7P2_CabinetDiffuser",
+      "M_C7P2_ScenicGlass",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "VanityMirror": {
+    "用途": "单面化妆镜，灯泡独立",
+    "活动节点": [],
+    "尺寸米": [
+      1.04,
+      0.2175,
+      1.194
+    ],
+    "面数": 1508,
+    "预算": 2500,
+    "材质": [
+      "M_C7P2_Crown_Emit",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Walnut",
+      "Mirror"
+    ],
+    "通过": true
+  },
+  "CourtGate": {
+    "用途": "侧院双门，净空 2.2×2.2 m",
+    "活动节点": [
+      "Leaf_L_Pivot",
+      "Leaf_R_Pivot"
+    ],
+    "尺寸米": [
+      2.718,
+      0.39,
+      2.42
+    ],
+    "面数": 2420,
+    "预算": 5000,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Ivory"
+    ],
+    "通过": true
+  },
+  "MainCurtain": {
+    "用途": "开合两套网格；拉幕中缝左右独立",
+    "活动节点": [
+      "Closed_Left_Move",
+      "Closed_Right_Move"
+    ],
+    "尺寸米": [
+      14.616,
+      1.3115,
+      7.192
+    ],
+    "面数": 77444,
+    "预算": 80000,
+    "材质": [
+      "M_C7Puzzle_Iron",
+      "M_C7R_RightCurtainBraid",
+      "M_C7R_RightCurtainVelvet"
+    ],
+    "通过": true
+  },
+  "StageTrap": {
+    "用途": "台板齐平；盖板下翻，升降台下降 2.5 m",
+    "活动节点": [
+      "Hatch_Pivot",
+      "Lift_Platform_Move"
+    ],
+    "尺寸米": [
+      2.41,
+      2.474,
+      3.18
+    ],
+    "面数": 1060,
+    "预算": 5000,
+    "材质": [
+      "M_C7P2_Canvas",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "PromptBox": {
+    "用途": "台口台词提示舱；窥缝无玻璃",
+    "活动节点": [],
+    "尺寸米": [
+      1.38,
+      1.09,
+      2.18
+    ],
+    "面数": 552,
+    "预算": 2500,
+    "材质": [
+      "M_C7P2_Basket_Emit",
+      "M_C7P2_Velvet",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "WindMachine": {
+    "用途": "后台蒙布滚筒及摇柄",
+    "活动节点": [
+      "Drum_Crank_Pivot"
+    ],
+    "尺寸米": [
+      1.399,
+      1.1,
+      1.246
+    ],
+    "面数": 1076,
+    "预算": 3000,
+    "材质": [
+      "M_C7P2_Canvas",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "ThunderSheet": {
+    "用途": "后台悬挂铁板",
+    "活动节点": [
+      "Thunder_Sheet_Pivot"
+    ],
+    "尺寸米": [
+      1.5,
+      0.94,
+      2.0985
+    ],
+    "面数": 1028,
+    "预算": 1500,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "Metronome": {
+    "用途": "乐池节拍器",
+    "活动节点": [
+      "Pendulum_Pivot"
+    ],
+    "尺寸米": [
+      0.1625,
+      0.1345,
+      0.252
+    ],
+    "面数": 328,
+    "预算": 800,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Ivory",
+      "M_C7Puzzle_Walnut",
+      "M_C7Puzzle_WornSteel"
+    ],
+    "通过": true
+  },
+  "LockerWall_RackBay": {
+    "用途": "替换衣帽间第三格的独立柜格",
+    "活动节点": [],
+    "尺寸米": [
+      0.918,
+      0.6845,
+      2.4345
+    ],
+    "面数": 1600,
+    "预算": 4000,
+    "材质": [
+      "M_C7P2_Enamel",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "Item_Mask": {
+    "用途": "手持，可放入插槽",
+    "活动节点": [],
+    "尺寸米": [
+      0.2534,
+      0.0813,
+      0.1278
+    ],
+    "面数": 1348,
+    "预算": 1500,
+    "材质": [
+      "M_C7P2_Enamel",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Ivory"
+    ],
+    "通过": true
+  },
+  "Item_Tag_Patina": {
+    "用途": "手持，可放入插槽",
+    "活动节点": [],
+    "尺寸米": [
+      0.06,
+      0.006,
+      0.099
+    ],
+    "面数": 552,
+    "预算": 600,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron"
+    ],
+    "通过": true
+  },
+  "Item_Programme_Patina": {
+    "用途": "手持，可放入插槽",
+    "活动节点": [],
+    "尺寸米": [
+      0.147,
+      0.0152,
+      0.207
+    ],
+    "面数": 248,
+    "预算": 400,
+    "材质": [
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Ivory",
+      "M_C7Puzzle_Paper",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "Item_Score_Patina": {
+    "用途": "手持，可放入插槽",
+    "活动节点": [],
+    "尺寸米": [
+      0.208,
+      0.0108,
+      0.279
+    ],
+    "面数": 100,
+    "预算": 300,
+    "材质": [
+      "M_C7Puzzle_Paper"
+    ],
+    "通过": true
+  },
+  "Item_Ticket_Patina": {
+    "用途": "手持，可放入插槽",
+    "活动节点": [],
+    "尺寸米": [
+      0.07,
+      0.0012,
+      0.15
+    ],
+    "面数": 44,
+    "预算": 200,
+    "材质": [
+      "M_C7Puzzle_Paper"
+    ],
+    "通过": true
+  },
+  "Item_Gel_Patina": {
+    "用途": "手持，可放入插槽",
+    "活动节点": [],
+    "尺寸米": [
+      0.25,
+      0.0148,
+      0.28
+    ],
+    "面数": 336,
+    "预算": 400,
+    "材质": [
+      "Gel",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron"
+    ],
+    "通过": true
+  },
+  "StageManagerDesk_Patina": {
+    "用途": "右侧台监督台：四根拨杆、四枚灯、对讲话筒",
+    "活动节点": [
+      "StageDesk_Lever_1_Pivot",
+      "StageDesk_Lever_2_Pivot",
+      "StageDesk_Lever_3_Pivot",
+      "StageDesk_Lever_4_Pivot"
+    ],
+    "尺寸米": [
+      1.235,
+      0.6755,
+      1.527
+    ],
+    "面数": 2568,
+    "预算": 6000,
+    "材质": [
+      "M_C7P2_Enamel",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Paper",
+      "M_C7Puzzle_Peach_Emit",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "SceneryWagon_Patina": {
+    "用途": "更大轮和真景片背架",
+    "活动节点": [
+      "Wheel_Pivot"
+    ],
+    "尺寸米": [
+      1.125,
+      1.183,
+      1.57
+    ],
+    "面数": 1760,
+    "预算": 6000,
+    "材质": [
+      "M_C7P2_Canvas",
+      "M_C7Puzzle_Brass",
+      "M_C7Puzzle_Iron",
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  },
+  "CloakroomCheckTray": {
+    "用途": "替换衣帽间号牌托盘",
+    "活动节点": [],
+    "尺寸米": [
+      0.584,
+      0.334,
+      0.086
+    ],
+    "面数": 700,
+    "预算": 800,
+    "材质": [
+      "M_C7Puzzle_Walnut"
+    ],
+    "通过": true
+  }
+}

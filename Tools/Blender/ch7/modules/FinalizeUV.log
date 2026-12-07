@@ -1,0 +1,41 @@
+00:02.834  blend            | Read blend: "/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/C7_Modules.blend"
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Broad_LOD0.fbx'
+export finished in 0.0456 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Mid_LOD0.fbx'
+export finished in 0.0674 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD0.fbx'
+export finished in 0.0424 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Tight_LOD0.fbx'
+export finished in 0.2139 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Cloak_LOD0.fbx'
+export finished in 0.0704 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Dress_LOD0.fbx'
+export finished in 0.0160 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Overcoat_LOD0.fbx'
+export finished in 0.0474 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_SalonSofa_LOD0.fbx'
+export finished in 0.0348 sec.
+FBX version: 7400
+
+FBX export starting... '/Users/shijiean/Dev/NullSpace/Tools/Blender/ch7/modules/export/SM_C7_Urn_LOD0.fbx'
+export finished in 0.0214 sec.
+FBX version: 7400
+Info: Saved as "C7_Modules.blend"
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+
+Blender quit

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C7-03 歌剧院模块审图</title>
+<style>body{margin:24px auto;padding:0 18px;max-width:1200px;color:#eee6d4;background:#1a1b22;font:16px/1.5 system-ui}h1,h2{font-family:Georgia,'Songti SC',serif;color:#eacfa0}section{margin:2rem 0}.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:680px){.pair{grid-template-columns:1fr}}figure{margin:0}img{display:block;width:100%;aspect-ratio:12/7;background:#2a2a33;object-fit:cover}figcaption{margin:.3rem 0;color:#dfcfb5}a{color:#eacfa0}</style>
+<h1>C7-03 歌剧院模块审图</h1>
+<p>每组同机位、同灯光。左：原 Blender 剧院；中：试摆替换；右：第 5 章的完成度参考（不对照题材或造型）。本页不是 Unity 实机。点击图像查看原尺寸。</p>
+<main></main>
+<script>
+const cams=[['stalls','池座 · 全量座椅'],['box','包厢 · 对侧连续栏板'],['foyer','前厅 · 楼梯栏杆'],['statue','前厅 · 壁龛石像'],['corridor','西廊 · 壁灯、吊灯、拱门和门牌'],['pit','乐池 · 乐手椅和谱架夹灯'],['salon','绿休息室 · 沙发'],['cloak','衣帽间 · 挂衣'],['court','侧院 · 花钵与栏杆']];
+const refRoot='../../../../../Documentation/ArtBible/img/ch5_bar/';
+const refs={stalls:'c1m_pairs/W2_LongHall.jpg',box:'crescent_night_1of3.jpg',foyer:'c1m_pairs/S3_Stairs.jpg',statue:'c1m_pairs/W3_ObjectPlinth.jpg',corridor:'c1m_pairs/E4_Door.jpg',pit:'crescent_night_3of3.jpg',salon:'crescent_night_1of3_close.jpg',cloak:'c1m_pairs/W3_ObjectPlinth.jpg',court:'c1m_pairs/S1_DaylightForecourt.jpg'};
+for(const [id,title] of cams){
+const cmp=document.createElement('section');
+cmp.innerHTML='<h2>'+title+'</h2><div class="pair">'+['before','after','ref'].map((stage,i)=>{
+const file=i===2?refRoot+refs[id]:'c7m_'+id+'_'+stage+'.jpg';const label=['原场景','替换后','第 5 章完成度参考'][i];return '<figure><a href="'+file+'"><img src="'+file+'" alt="'+title+' · '+label+'" loading="lazy"></a><figcaption>'+label+'</figcaption></figure>'}).join('')+'</div>';
+document.querySelector('main').append(cmp)}
+const roll=document.createElement('section');
+roll.innerHTML='<h2>动作帧 · 池座翻起</h2><a href="c7m_stalls_frame50.jpg"><img src="c7m_stalls_frame50.jpg" alt="第 50 帧座面翻起" loading="lazy"></a>';
+document.querySelector('main').append(roll);
+const detail=document.createElement('section');
+detail.innerHTML='<h2>补充斜光检视 · 石雕五官与竖琴</h2><p>这是独立资产的侧光检查，不作为同场景 before/after。</p><div class="pair"><a href="sculpt_face.jpg"><img src="sculpt_face.jpg" alt="石雕斜光五官"></a><a href="sculpt_lyre.jpg"><img src="sculpt_lyre.jpg" alt="石雕斜光与竖琴"></a></div>';
+document.querySelector('main').append(detail);
+</script></html>

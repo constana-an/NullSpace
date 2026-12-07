@@ -1,0 +1,8 @@
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:31:22)
+FBX version: 7400
+[asset_qa] PASS Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD0.fbx  tris=2970 size=[2.4, 0.206, 1.486] lowest_z=-0.425
+    warn  qa_check: Geo_BoxFascia_Straight_Structure: ~93.14% UV overlap (ok only if mirrored/stacked on purpose; bakes break)
+    warn  qa_check: Geo_BoxFascia_Straight_Structure: duplicate verts=14 loose verts=0
+    warn  qa_check: hidden back-to-back faces: Geo_BoxFascia_Straight_Structure (56 pairs) - delete to save tris
+    warn  qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)
+[asset_qa] ALL PASS (1 file(s))

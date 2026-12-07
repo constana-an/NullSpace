@@ -1,0 +1,12 @@
+c7p2_backstage_after.png
+c7p2_backstage_before.png
+c7p2_backstage_frame50.png
+c7p2_bell_after.png
+c7p2_bell_before.png
+c7p2_bell_frame50.png
+c7p2_cabinet_after.png
+c7p2_cabinet_before.png
+c7p2_cabinet_frame50.png
+c7p2_chandelier_after.png
+c7p2_chandelier_before.png
+c7p2_chandelier_lowered_frame50.png

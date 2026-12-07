@@ -1,0 +1,157 @@
+{
+  "单位": "米",
+  "材质": {
+    "M_C7M_Walnut": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Walnut：共享反照率与粗糙度图集"
+    },
+    "M_C7M_Oak": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Oak：共享反照率与粗糙度图集"
+    },
+    "M_C7M_PatinatedBrass": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Brass：共享反照率与粗糙度图集"
+    },
+    "M_C7M_Gilt": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Gilt：共享反照率与粗糙度图集"
+    },
+    "M_C7M_CastIron": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Iron：共享反照率与粗糙度图集"
+    },
+    "M_C7M_OxbloodVelvet": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Red：共享反照率与粗糙度图集"
+    },
+    "M_C7M_ForestVelvet": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Teal：共享反照率与粗糙度图集"
+    },
+    "M_C7M_Boxwood": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Boxwood：共享反照率与粗糙度图集"
+    },
+    "M_C7M_IvoryPlaster": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Ivory：共享反照率与粗糙度图集"
+    },
+    "M_C7M_Limestone": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Cream：共享反照率与粗糙度图集"
+    },
+    "M_C7M_Silk": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Cream：共享反照率与粗糙度图集"
+    },
+    "M_C7M_CarvedMarble": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Marble：共享反照率与粗糙度图集"
+    },
+    "M_C7M_MidnightEnamel": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "CrewBlue：共享反照率与粗糙度图集"
+    },
+    "M_C7M_Black": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Black：共享反照率与粗糙度图集"
+    },
+    "M_C7M_AmberGlass_Emit": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Peach：共享反照率与粗糙度图集"
+    },
+    "M_C7M_Wool": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "Cork：共享反照率与粗糙度图集"
+    },
+    "M_C7M_LeafTips": {
+      "贴图": [
+        "T_C7Modules_Trim",
+        "T_C7Modules_Roughness"
+      ],
+      "颜色": "BoxwoodBright：共享反照率与粗糙度图集"
+    },
+    "Fabric": {
+      "贴图": [
+        "T_C7M_CoatFabric",
+        "T_C7M_CoatFabric_Roughness"
+      ],
+      "颜色": "中性织纹。运行时逐实例对 Fabric 的 Base Color 贴图乘以 placements.json 的色值。"
+    }
+  },
+  "单件材质覆盖": {
+    "SM_C7_StallSeat_LOD0": {
+      "M_C7M_OxbloodVelvet": [
+        "T_C7M_StallVelvet",
+        "T_C7M_StallVelvet_Roughness"
+      ]
+    },
+    "SM_C7_StallSeat_LOD1": {
+      "M_C7M_OxbloodVelvet": [
+        "T_C7M_StallVelvet",
+        "T_C7M_StallVelvet_Roughness"
+      ]
+    },
+    "SM_C7_StallSeat_Double_LOD0": {
+      "M_C7M_OxbloodVelvet": [
+        "T_C7M_StallVelvet",
+        "T_C7M_StallVelvet_Roughness"
+      ]
+    },
+    "SM_C7_StallSeat_Double_LOD1": {
+      "M_C7M_OxbloodVelvet": [
+        "T_C7M_StallVelvet",
+        "T_C7M_StallVelvet_Roughness"
+      ]
+    }
+  }
+}

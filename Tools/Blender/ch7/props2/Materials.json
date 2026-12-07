@@ -1,0 +1,154 @@
+{
+  "单位": "米",
+  "材质": {
+    "M_C7Puzzle_Iron": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Iron：共享反照率与粗糙度图集"
+    },
+    "M_C7P2_Basket_Emit": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Peach：共享反照率与粗糙度图集"
+    },
+    "M_C7P2_Canvas": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Canvas：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_WornSteel": {
+      "贴图": [],
+      "颜色": "原剧院授权布景贴图。"
+    },
+    "M_C7Puzzle_Peach_Emit": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Peach：共享反照率与粗糙度图集"
+    },
+    "M_C7P2_Crown_Emit": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Peach：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Walnut.001": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Walnut：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Glass": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Glass：共享反照率与粗糙度图集"
+    },
+    "M_C7P2_ScenicGlass": {
+      "贴图": [],
+      "颜色": "浅灰绿玻璃，保留厚度与半透明"
+    },
+    "M_C7Puzzle_Paper": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Cream：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Ivory": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Ivory：共享反照率与粗糙度图集"
+    },
+    "M_C7Puzzle_Brass": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Brass：共享反照率与粗糙度图集"
+    },
+    "Mirror": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Glass：共享反照率与粗糙度图集"
+    },
+    "M_C7P2_Velvet": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Velvet：共享反照率与粗糙度图集"
+    },
+    "M_C7P2_Enamel": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Enamel：共享反照率与粗糙度图集"
+    },
+    "Gel": {
+      "贴图": [
+        "T_C7P2_GelHeatTint",
+        "T_C7P2_GelHeatTint_Roughness"
+      ],
+      "颜色": "单独换色槽。边角热变色以贴图保留，运行时颜色乘到基础色。"
+    },
+    "M_C7R_RightCurtainVelvet": {
+      "贴图": [
+        "T_Opera_RightCurtainVelvet",
+        "T_Opera_RightCurtainVelvet_N",
+        "T_Opera_RightCurtainVelvet_Mask"
+      ],
+      "颜色": "沿用歌剧院侧幕材质。"
+    },
+    "M_C7R_RightCurtainBraid": {
+      "贴图": [
+        "T_Opera_RightCurtainBraid",
+        "T_Opera_RightCurtainBraid_N",
+        "T_Opera_RightCurtainBraid_Mask"
+      ],
+      "颜色": "沿用歌剧院侧幕材质。"
+    },
+    "M_C7P2_CabinetDiffuser": {
+      "贴图": [
+        "T_C7Puzzle_Trim",
+        "T_C7Puzzle_Roughness"
+      ],
+      "颜色": "Peach：共享反照率与粗糙度图集"
+    }
+  },
+  "单件材质覆盖": {
+    "SM_C7_ServiceBell": {
+      "M_C7Puzzle_Brass": [
+        "T_C7P2_SpunStampedBrass",
+        "T_C7P2_SpunStampedBrass_Roughness"
+      ]
+    },
+    "SM_C7_Item_Tag_Patina": {
+      "M_C7Puzzle_Brass": [
+        "T_C7P2_SpunStampedBrass",
+        "T_C7P2_SpunStampedBrass_Roughness"
+      ]
+    },
+    "SM_C7_Item_Mask": {
+      "M_C7Puzzle_Ivory": [
+        "T_C7P2_Colombina",
+        "T_C7P2_Colombina_Roughness"
+      ]
+    }
+  }
+}

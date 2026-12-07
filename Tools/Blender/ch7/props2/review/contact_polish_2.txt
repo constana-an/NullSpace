@@ -1,0 +1,9 @@
+c7p_hand_tag_inspect_after.png
+c7p_hand_tag_inspect_before.png
+c7p_hand_ticket_inspect_after.png
+c7p_hand_ticket_inspect_before.png
+c7p_store_after.png
+c7p_store_before.png
+c7p_wing_after.png
+c7p_wing_before.png
+c7p_wing_frame50.png

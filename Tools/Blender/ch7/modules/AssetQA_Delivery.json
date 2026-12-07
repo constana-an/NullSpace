@@ -1,0 +1,1083 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/modules/C7_Modules.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_ArchCasing_LOD0.fbx",
+      "pass": true,
+      "triangles": 744,
+      "size_m": [
+        2.593,
+        0.194,
+        2.913
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_IvoryPlaster",
+        "M_C7M_Limestone",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_ArchCasing_Structure: ~98.44% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_ArchCasing_LOD1.fbx",
+      "pass": true,
+      "triangles": 214,
+      "size_m": [
+        2.584,
+        0.19,
+        2.918
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_IvoryPlaster",
+        "M_C7M_Limestone",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_ArchCasing_Structure_L1: ~87.27% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Corner_LOD0.fbx",
+      "pass": true,
+      "triangles": 228,
+      "size_m": [
+        0.3,
+        0.307,
+        0.981
+      ],
+      "lowest_z": -0.0057,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Corner_Structure: ~73.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.0057 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Corner_LOD1.fbx",
+      "pass": true,
+      "triangles": 66,
+      "size_m": [
+        0.303,
+        0.302,
+        0.975
+      ],
+      "lowest_z": -0.0015,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Corner_Structure_L1: ~76.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Handrail_LOD0.fbx",
+      "pass": true,
+      "triangles": 84,
+      "size_m": [
+        1.0,
+        0.156,
+        0.981
+      ],
+      "lowest_z": -0.0057,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Handrail_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.0057 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Handrail_LOD1.fbx",
+      "pass": true,
+      "triangles": 24,
+      "size_m": [
+        1.0,
+        0.183,
+        0.969
+      ],
+      "lowest_z": 0.0027,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Handrail_Structure_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0027 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Newel_LOD0.fbx",
+      "pass": true,
+      "triangles": 440,
+      "size_m": [
+        0.3,
+        0.3,
+        1.031
+      ],
+      "lowest_z": 0.0005,
+      "materials": [
+        "M_C7M_Limestone",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Newel_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_Balustrade_Newel_Structure (10 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Newel_LOD1.fbx",
+      "pass": true,
+      "triangles": 126,
+      "size_m": [
+        0.3,
+        0.3,
+        1.045
+      ],
+      "lowest_z": -0.0086,
+      "materials": [
+        "M_C7M_Limestone",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Newel_Structure_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.0086 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Slope_LOD0.fbx",
+      "pass": true,
+      "triangles": 84,
+      "size_m": [
+        1.0,
+        0.156,
+        1.44
+      ],
+      "lowest_z": -0.0057,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Slope_Structure: ~97.78% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.0057 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Slope_LOD1.fbx",
+      "pass": true,
+      "triangles": 24,
+      "size_m": [
+        1.0,
+        0.181,
+        1.428
+      ],
+      "lowest_z": 0.0025,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Slope_Structure_L1: ~91.57% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0025 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Spindle_LOD0.fbx",
+      "pass": true,
+      "triangles": 468,
+      "size_m": [
+        0.15,
+        0.15,
+        0.856
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Spindle_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Balustrade_Spindle_LOD1.fbx",
+      "pass": true,
+      "triangles": 134,
+      "size_m": [
+        0.152,
+        0.152,
+        0.856
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Balustrade_Spindle_Structure_L1: ~68.18% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Broad_LOD0.fbx",
+      "pass": true,
+      "triangles": 2970,
+      "size_m": [
+        2.383,
+        0.264,
+        1.486
+      ],
+      "lowest_z": -0.425,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Broad_Structure: ~93.94% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_BoxFascia_Broad_Structure: duplicate verts=14 loose verts=0",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Broad_Structure (40 pairs) - delete to save tris",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Broad_Structure']",
+        "qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Broad_LOD1.fbx",
+      "pass": true,
+      "triangles": 836,
+      "size_m": [
+        2.383,
+        0.266,
+        1.484
+      ],
+      "lowest_z": -0.4252,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Broad_Structure_L1: ~91.38% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Broad_Structure_L1 (5 pairs) - delete to save tris",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Broad_Structure_L1']",
+        "qa_check: asset lowest point z=-0.4252 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Mid_LOD0.fbx",
+      "pass": true,
+      "triangles": 2970,
+      "size_m": [
+        2.374,
+        0.296,
+        1.486
+      ],
+      "lowest_z": -0.425,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Mid_Structure: ~94.06% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_BoxFascia_Mid_Structure: duplicate verts=14 loose verts=0",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Mid_Structure (36 pairs) - delete to save tris",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Mid_Structure']",
+        "qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Mid_LOD1.fbx",
+      "pass": true,
+      "triangles": 836,
+      "size_m": [
+        2.374,
+        0.303,
+        1.487
+      ],
+      "lowest_z": -0.4264,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Mid_Structure_L1: ~89.26% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Mid_Structure_L1 (4 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.4264 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD0.fbx",
+      "pass": false,
+      "triangles": 2970,
+      "size_m": [
+        2.4,
+        0.206,
+        1.486
+      ],
+      "lowest_z": -0.425,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [
+        "qa_check: floating/detached part in Geo_BoxFascia_Straight_Structure (102 verts at [0.0, -0.227, 0.055])"
+      ],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Straight_Structure: ~93.14% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_BoxFascia_Straight_Structure: duplicate verts=14 loose verts=0",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Straight_Structure (56 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Straight_LOD1.fbx",
+      "pass": true,
+      "triangles": 836,
+      "size_m": [
+        2.4,
+        0.207,
+        1.488
+      ],
+      "lowest_z": -0.4273,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Straight_Structure_L1: ~92.14% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Straight_Structure_L1 (5 pairs) - delete to save tris",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_BoxFascia_Straight_Structure_L1']",
+        "qa_check: asset lowest point z=-0.4273 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Tight_LOD0.fbx",
+      "pass": true,
+      "triangles": 2970,
+      "size_m": [
+        2.339,
+        0.43,
+        1.486
+      ],
+      "lowest_z": -0.425,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Tight_Structure: ~90.24% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_BoxFascia_Tight_Structure: duplicate verts=14 loose verts=0",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Tight_Structure (28 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.425 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_BoxFascia_Tight_LOD1.fbx",
+      "pass": true,
+      "triangles": 836,
+      "size_m": [
+        2.337,
+        0.432,
+        1.49
+      ],
+      "lowest_z": -0.4292,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Limestone",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_BoxFascia_Tight_Structure_L1: ~86.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_BoxFascia_Tight_Structure_L1 (4 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.4292 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_CeilingLantern_LOD0.fbx",
+      "pass": true,
+      "triangles": 474,
+      "size_m": [
+        0.24,
+        0.234,
+        0.489
+      ],
+      "lowest_z": -0.489,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_CeilingLantern_Structure: ~70.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Glass_Bulb_1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.489 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_CeilingLantern_LOD1.fbx",
+      "pass": true,
+      "triangles": 135,
+      "size_m": [
+        0.24,
+        0.245,
+        0.488
+      ],
+      "lowest_z": -0.4882,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_CeilingLantern_Structure_L1: ~52.94% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Glass_Bulb_1_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.4882 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Cloak_LOD0.fbx",
+      "pass": true,
+      "triangles": 780,
+      "size_m": [
+        0.444,
+        0.197,
+        1.12
+      ],
+      "lowest_z": -1.1,
+      "materials": [
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_Structure: ~83.93% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Cloak_LOD1.fbx",
+      "pass": true,
+      "triangles": 226,
+      "size_m": [
+        0.448,
+        0.197,
+        1.116
+      ],
+      "lowest_z": -1.1,
+      "materials": [
+        "M_C7M_Black",
+        "M_C7M_MidnightEnamel",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Cloak_Structure_L1: ~74.51% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.1 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Dress_LOD0.fbx",
+      "pass": true,
+      "triangles": 1202,
+      "size_m": [
+        0.465,
+        0.196,
+        1.14
+      ],
+      "lowest_z": -1.12,
+      "materials": [
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_Structure: ~90.38% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.12 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Dress_LOD1.fbx",
+      "pass": true,
+      "triangles": 348,
+      "size_m": [
+        0.465,
+        0.198,
+        1.136
+      ],
+      "lowest_z": -1.12,
+      "materials": [
+        "M_C7M_Boxwood",
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Dress_Structure_L1: ~73.91% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.12 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Overcoat_LOD0.fbx",
+      "pass": true,
+      "triangles": 1072,
+      "size_m": [
+        0.446,
+        0.2,
+        1.1
+      ],
+      "lowest_z": -1.08,
+      "materials": [
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_Structure: ~78.33% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_HangingCoat_Overcoat_Structure (4 pairs) - delete to save tris",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_HangingCoat_Overcoat_Structure']",
+        "qa_check: asset lowest point z=-1.08 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_HangingCoat_Overcoat_LOD1.fbx",
+      "pass": true,
+      "triangles": 294,
+      "size_m": [
+        0.445,
+        0.199,
+        1.096
+      ],
+      "lowest_z": -1.08,
+      "materials": [
+        "M_C7M_Oak",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_HangingCoat_Overcoat_Structure_L1: ~79.17% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-1.08 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_MusicStandLamp_LOD0.fbx",
+      "pass": true,
+      "triangles": 286,
+      "size_m": [
+        0.171,
+        0.121,
+        0.173
+      ],
+      "lowest_z": -0.023,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_MusicStandLamp_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.023 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_MusicStandLamp_LOD1.fbx",
+      "pass": true,
+      "triangles": 90,
+      "size_m": [
+        0.169,
+        0.116,
+        0.172
+      ],
+      "lowest_z": -0.0231,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_MusicStandLamp_Structure_L1: ~50.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.0231 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_MusicianChair_LOD0.fbx",
+      "pass": true,
+      "triangles": 604,
+      "size_m": [
+        0.476,
+        0.475,
+        0.954
+      ],
+      "lowest_z": 0.0096,
+      "materials": [
+        "M_C7M_Oak",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_MusicianChair_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0096 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_MusicianChair_LOD1.fbx",
+      "pass": true,
+      "triangles": 174,
+      "size_m": [
+        0.469,
+        0.475,
+        0.955
+      ],
+      "lowest_z": 0.009,
+      "materials": [
+        "M_C7M_Oak",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_MusicianChair_Structure_L1: ~93.64% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_MusicianChair_Structure_L1 (2 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.009 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_NicheStatue_LOD0.fbx",
+      "pass": true,
+      "triangles": 5720,
+      "size_m": [
+        0.525,
+        0.222,
+        1.383
+      ],
+      "lowest_z": 0.0085,
+      "materials": [
+        "M_C7M_CarvedMarble",
+        "M_C7M_Limestone",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_NicheStatue_Structure: ~82.54% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_NicheStatue_Structure (7 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.0085 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_NicheStatue_LOD1.fbx",
+      "pass": true,
+      "triangles": 1653,
+      "size_m": [
+        0.52,
+        0.223,
+        1.384
+      ],
+      "lowest_z": 0.0085,
+      "materials": [
+        "M_C7M_CarvedMarble",
+        "M_C7M_Limestone",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_NicheStatue_Structure_L1: ~79.03% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0085 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_SalonSofa_LOD0.fbx",
+      "pass": true,
+      "triangles": 4914,
+      "size_m": [
+        2.158,
+        0.938,
+        1.537
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SalonSofa_Structure: ~99.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_SalonSofa_Structure (4 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_SalonSofa_LOD1.fbx",
+      "pass": true,
+      "triangles": 1387,
+      "size_m": [
+        2.158,
+        0.936,
+        1.541
+      ],
+      "lowest_z": -0.0009,
+      "materials": [
+        "M_C7M_Gilt",
+        "M_C7M_Oak",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SalonSofa_Structure_L1: ~95.77% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['Geo_SalonSofa_Structure_L1']"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Sconce_Single_LOD0.fbx",
+      "pass": true,
+      "triangles": 412,
+      "size_m": [
+        0.15,
+        0.22,
+        0.407
+      ],
+      "lowest_z": -0.205,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_IvoryPlaster",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Sconce_Single_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.205 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Sconce_Single_LOD1.fbx",
+      "pass": true,
+      "triangles": 118,
+      "size_m": [
+        0.137,
+        0.217,
+        0.409
+      ],
+      "lowest_z": -0.205,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_IvoryPlaster",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Sconce_Single_Structure_L1: ~90.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.205 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Sconce_Triple_LOD0.fbx",
+      "pass": true,
+      "triangles": 916,
+      "size_m": [
+        0.494,
+        0.308,
+        0.527
+      ],
+      "lowest_z": -0.242,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_IvoryPlaster",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Sconce_Triple_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.242 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Sconce_Triple_LOD1.fbx",
+      "pass": true,
+      "triangles": 263,
+      "size_m": [
+        0.496,
+        0.307,
+        0.529
+      ],
+      "lowest_z": -0.242,
+      "materials": [
+        "M_C7M_AmberGlass_Emit",
+        "M_C7M_CastIron",
+        "M_C7M_IvoryPlaster",
+        "M_C7M_PatinatedBrass"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Sconce_Triple_Structure_L1: ~67.74% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.242 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_SignPlate_LOD0.fbx",
+      "pass": true,
+      "triangles": 228,
+      "size_m": [
+        1.45,
+        0.108,
+        0.264
+      ],
+      "lowest_z": -0.132,
+      "materials": [
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SignPlate_Structure: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_SignPlate_Structure (13 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.132 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_SignPlate_LOD1.fbx",
+      "pass": true,
+      "triangles": 66,
+      "size_m": [
+        1.45,
+        0.108,
+        0.26
+      ],
+      "lowest_z": -0.1299,
+      "materials": [
+        "M_C7M_MidnightEnamel",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_SignPlate_Structure_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.1299 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_StallSeat_Double_LOD0.fbx",
+      "pass": true,
+      "triangles": 1188,
+      "size_m": [
+        1.726,
+        0.621,
+        1.078
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Double_Structure: ~72.41% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_1_Pivot_V001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_2_Pivot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_StallSeat_Double_Structure (42 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_StallSeat_Double_LOD1.fbx",
+      "pass": true,
+      "triangles": 300,
+      "size_m": [
+        1.663,
+        0.601,
+        1.031
+      ],
+      "lowest_z": 0.04,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Double_Structure_L1: ~53.92% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_1_Pivot_V001_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Double_Seat_2_Pivot_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.04 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_StallSeat_LOD0.fbx",
+      "pass": true,
+      "triangles": 878,
+      "size_m": [
+        0.704,
+        0.621,
+        1.078
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Structure: ~75.37% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Seat_1_Pivot: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_StallSeat_Structure (28 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: Geo_StallSeat_Structure<->Geo_StallSeat_Seat_1_Pivot (5 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_StallSeat_LOD1.fbx",
+      "pass": true,
+      "triangles": 224,
+      "size_m": [
+        0.641,
+        0.604,
+        1.026
+      ],
+      "lowest_z": 0.04,
+      "materials": [
+        "M_C7M_CastIron",
+        "M_C7M_OxbloodVelvet",
+        "M_C7M_PatinatedBrass",
+        "M_C7M_Walnut",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_StallSeat_Structure_L1: ~67.52% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Geo_StallSeat_Seat_1_Pivot_L1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.04 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Urn_LOD0.fbx",
+      "pass": true,
+      "triangles": 2952,
+      "size_m": [
+        0.984,
+        0.784,
+        1.174
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7M_Boxwood",
+        "M_C7M_ForestVelvet",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Urn_Structure: ~82.35% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Geo_Urn_Structure (2 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Tools/Blender/ch7/modules/export/SM_C7_Urn_LOD1.fbx",
+      "pass": true,
+      "triangles": 855,
+      "size_m": [
+        0.984,
+        0.782,
+        1.172
+      ],
+      "lowest_z": -0.0002,
+      "materials": [
+        "M_C7M_Boxwood",
+        "M_C7M_ForestVelvet",
+        "M_C7M_Limestone",
+        "M_C7M_Oak",
+        "M_C7M_Wool"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: Geo_Urn_Structure_L1: ~76.47% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    }
+  ]
+}

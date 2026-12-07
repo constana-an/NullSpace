@@ -1,0 +1,160 @@
+{
+  "prop:mask": {
+    "fbx": "SM_C7_Item_Mask.fbx",
+    "handOffset": [
+      0.18,
+      -0.115,
+      0.43
+    ],
+    "handEuler": [
+      1,
+      -12,
+      -12
+    ],
+    "inspectOffset": [
+      0.0,
+      -0.052,
+      0.35
+    ],
+    "inspectScale": 1.0,
+    "codePosition": null,
+    "codeFontSize": null
+  },
+  "tag": {
+    "fbx": "SM_C7_Item_Tag_Patina.fbx",
+    "handOffset": [
+      0.17,
+      -0.12,
+      0.39
+    ],
+    "handEuler": [
+      2,
+      -10,
+      -14
+    ],
+    "inspectOffset": [
+      0.0,
+      -0.0525,
+      0.35
+    ],
+    "inspectScale": 1.0,
+    "codePosition": [
+      0,
+      0.046,
+      0.005
+    ],
+    "codeFontSize": 0.0175,
+    "text_area_m": [
+      0.039,
+      0.024
+    ]
+  },
+  "programme": {
+    "fbx": "SM_C7_Item_Programme_Patina.fbx",
+    "handOffset": [
+      0.19,
+      -0.17,
+      0.45
+    ],
+    "handEuler": [
+      3,
+      -13,
+      -13
+    ],
+    "inspectOffset": [
+      0.0,
+      -0.105,
+      0.35
+    ],
+    "inspectScale": 1.0,
+    "codePosition": [
+      0,
+      0.125,
+      0.009
+    ],
+    "codeFontSize": 0.0358,
+    "text_area_m": [
+      0.105,
+      0.049
+    ]
+  },
+  "score": {
+    "fbx": "SM_C7_Item_Score_Patina.fbx",
+    "handOffset": [
+      0.19,
+      -0.2,
+      0.48
+    ],
+    "handEuler": [
+      2,
+      -14,
+      -15
+    ],
+    "inspectOffset": [
+      0.0,
+      -0.1395,
+      0.35
+    ],
+    "inspectScale": 1.0,
+    "codePosition": [
+      0.079,
+      0.258,
+      0.007
+    ],
+    "codeFontSize": 0.0139,
+    "text_area_m": [
+      0.031,
+      0.019
+    ]
+  },
+  "ticket": {
+    "fbx": "SM_C7_Item_Ticket_Patina.fbx",
+    "handOffset": [
+      0.17,
+      -0.14,
+      0.38
+    ],
+    "handEuler": [
+      1,
+      -14,
+      -12
+    ],
+    "inspectOffset": [
+      0.0,
+      -0.075,
+      0.35
+    ],
+    "inspectScale": 1.0,
+    "codePosition": [
+      0,
+      0.098,
+      0.002
+    ],
+    "codeFontSize": 0.019,
+    "text_area_m": [
+      0.055,
+      0.026
+    ]
+  },
+  "gel": {
+    "fbx": "SM_C7_Item_Gel_Patina.fbx",
+    "handOffset": [
+      0.21,
+      -0.19,
+      0.49
+    ],
+    "handEuler": [
+      1,
+      -16,
+      -14
+    ],
+    "inspectOffset": [
+      0.0,
+      -0.125,
+      0.35
+    ],
+    "inspectScale": 1.0,
+    "codePosition": null,
+    "codeFontSize": null
+  }
+}

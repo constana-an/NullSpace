@@ -1,0 +1,12 @@
+c7p2_curtain_after.png
+c7p2_curtain_before.png
+c7p2_curtain_open_frame50.png
+c7p2_foyer_after.png
+c7p2_foyer_before.png
+c7p2_foyer_frame50.png
+c7p2_gate_inside_after.png
+c7p2_gate_inside_before.png
+c7p2_gate_inside_frame50.png
+c7p2_gate_outside_after.png
+c7p2_gate_outside_before.png
+c7p2_pit_after.png
