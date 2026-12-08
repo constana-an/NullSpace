@@ -49,7 +49,7 @@ def main():
             cols.append(panel(before, "BEFORE"))
         cols.append(panel(os.path.join(a.out, "after", name + ".png"), "AFTER"))
         ref = s.get("ref") or a.ref
-        cols.append(panel(ref, "REFERENCE (ch5 bar)"))
+        cols.append(panel(ref, s.get("refLabel") or "REFERENCE (ch5 bar)"))  # refLabel: name a chapter's own reference
         sheet = Image.new("RGB", (sum(c.width for c in cols) + 8 * (len(cols) - 1), H), (12, 12, 16))
         x = 0
         for c in cols:

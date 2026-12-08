@@ -1,0 +1,46 @@
+{
+  "C3_CitrusDish": {
+    "tris": 3326,
+    "size_m": [
+      0.333,
+      0.131,
+      0.1096
+    ],
+    "materials": [
+      "M_EarlyR1R_ComicCream",
+      "M_EarlyR1R_ComicNavy",
+      "M_EarlyR1R_ComicFruit",
+      "M_EarlyR1R_ComicLeafShade",
+      "M_EarlyR1R_ComicInk",
+      "M_EarlyR1R_ComicLeaf"
+    ]
+  },
+  "C4_ArmySatchel": {
+    "tris": 4118,
+    "size_m": [
+      0.3439,
+      0.2483,
+      0.4894
+    ],
+    "materials": [
+      "M_EarlyR1R_Canvas",
+      "M_EarlyR1R_Star",
+      "M_EarlyR1R_Webbing",
+      "M_EarlyR1R_Steel"
+    ]
+  },
+  "C4_BroomAndPan": {
+    "tris": 2894,
+    "size_m": [
+      0.7153,
+      0.4095,
+      1.2406
+    ],
+    "materials": [
+      "M_EarlyR1R_Fibre",
+      "M_EarlyR1R_Cord",
+      "M_EarlyR1R_Wood",
+      "M_EarlyR1R_Paint"
+    ]
+  }
+}

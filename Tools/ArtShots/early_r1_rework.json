@@ -1,0 +1,152 @@
+{
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "ref_C3_T1_H_PearBird",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_H",
+      "local": true,
+      "eye": {
+        "x": 1.915,
+        "y": 1.6,
+        "z": 0.596
+      },
+      "yaw": 85.426,
+      "pitch": -31.772
+    },
+    {
+      "name": "ref_C4_301_TeacherFlask",
+      "level": "Level_C4_School",
+      "room": "Room_301",
+      "local": true,
+      "eye": {
+        "x": -1.716,
+        "y": 1.6,
+        "z": 0.081
+      },
+      "yaw": -108.072,
+      "pitch": -12.372
+    },
+    {
+      "name": "C3_CitrusDish_near",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_P",
+      "local": true,
+      "eye": {
+        "x": -1.0,
+        "y": 1.6,
+        "z": 2.6
+      },
+      "yaw": -20.9,
+      "pitch": -25.04,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C3_T1_H_PearBird.png",
+      "refLabel": "REFERENCE (ch3 T1 Room_H, accepted R1 pear + bird)"
+    },
+    {
+      "name": "C3_CitrusDish_far",
+      "level": "Level_C3_T1_FirstCrease",
+      "room": "Room_P",
+      "local": true,
+      "eye": {
+        "x": 0.5,
+        "y": 1.6,
+        "z": -0.8
+      },
+      "yaw": -22.96,
+      "pitch": -6.51,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C3_T1_H_PearBird.png",
+      "refLabel": "REFERENCE (ch3 T1 Room_H, accepted R1 pear + bird)"
+    },
+    {
+      "name": "C4_ArmySatchel_near",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": 0.35,
+        "y": 1.6,
+        "z": 1.25
+      },
+      "yaw": -126.26,
+      "pitch": -34.41,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C4_301_TeacherFlask.png",
+      "refLabel": "REFERENCE (ch4 Room_301, accepted R1 teacher flask)"
+    },
+    {
+      "name": "C4_ArmySatchel_far",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": 3.0,
+        "y": 1.6,
+        "z": 2.6
+      },
+      "yaw": -120.24,
+      "pitch": -13.54,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C4_301_TeacherFlask.png",
+      "refLabel": "REFERENCE (ch4 Room_301, accepted R1 teacher flask)"
+    },
+    {
+      "name": "C4_ArmySatchel_far_door",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": -2.5,
+        "y": 1.6,
+        "z": 3.3
+      },
+      "yaw": 152.6,
+      "pitch": -18.03,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C4_301_TeacherFlask.png",
+      "refLabel": "REFERENCE (ch4 Room_301, accepted R1 teacher flask)"
+    },
+    {
+      "name": "C4_BroomAndPan_near",
+      "level": "Level_C4_School",
+      "room": "Room_503",
+      "local": true,
+      "eye": {
+        "x": 2.3,
+        "y": 1.6,
+        "z": -2.4
+      },
+      "yaw": 108.43,
+      "pitch": -31.0,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C4_301_TeacherFlask.png",
+      "refLabel": "REFERENCE (ch4 Room_301, accepted R1 teacher flask)"
+    },
+    {
+      "name": "C4_BroomAndPan_side",
+      "level": "Level_C4_School",
+      "room": "Room_503",
+      "local": true,
+      "eye": {
+        "x": 2.0,
+        "y": 1.6,
+        "z": -3.6
+      },
+      "yaw": 68.75,
+      "pitch": -23.75,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C4_301_TeacherFlask.png",
+      "refLabel": "REFERENCE (ch4 Room_301, accepted R1 teacher flask)"
+    },
+    {
+      "name": "C4_BroomAndPan_far",
+      "level": "Level_C4_School",
+      "room": "Room_503",
+      "local": true,
+      "eye": {
+        "x": -1.5,
+        "y": 1.6,
+        "z": -1.0
+      },
+      "yaw": 109.72,
+      "pitch": -9.08,
+      "ref": "Screenshots/art_shots/early_r1_rework/after/ref_C4_301_TeacherFlask.png",
+      "refLabel": "REFERENCE (ch4 Room_301, accepted R1 teacher flask)"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyChapterDetailsR1Rework/EarlyR1R_C4_BroomAndPan.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/EarlyChapterDetailsR1Rework/export/SM_EarlyR1R_C4_BroomAndPan.fbx",
+      "pass": true,
+      "triangles": 2894,
+      "size_m": [
+        0.715,
+        0.41,
+        1.241
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M_EarlyR1R_Cord",
+        "M_EarlyR1R_Fibre",
+        "M_EarlyR1R_Paint",
+        "M_EarlyR1R_Wood"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_EarlyR1R_C4_BroomAndPan: duplicate verts=32 loose verts=0"
+      ]
+    }
+  ]
+}
