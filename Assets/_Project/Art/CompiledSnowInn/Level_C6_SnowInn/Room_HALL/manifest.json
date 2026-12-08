@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_HALL",
-  "hash": "2ea65ab3f3154a73f42ee88b691c64fa5ce5d59c680ba913d5e037fead9879ac",
+  "hash": "1311c7b7484cba2b4a080699b576cb5b5b4ea0b7915663fa6a86f11a3dc21125",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 21.1,
-  "triangles": 22066,
+  "texelsPerMetre": 20.9,
+  "triangles": 22940,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
   "shafts": 2,
@@ -63,9 +63,13 @@
     "Pass2_ClothRail_06": {
       "source": "props/Pass2_ClothRail.blend",
       "triangles": 484
+    },
+    "Genkan_FuroshikiBundle": {
+      "source": "props/Genkan_FuroshikiBundle.blend",
+      "triangles": 874
     }
   },
   "samples": 256,
-  "bakeSeconds": 51.8,
-  "totalSeconds": 60.4
+  "bakeSeconds": 68.6,
+  "totalSeconds": 79.0
 }

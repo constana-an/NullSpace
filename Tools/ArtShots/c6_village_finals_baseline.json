@@ -1,0 +1,123 @@
+{
+ "level": "Level_C6_SnowInn",
+ "width": 1360,
+ "height": 765,
+ "shots": [
+  {
+   "name": "HALL_Furoshiki_near",
+   "room": "Room_HALL",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": -3.3,
+    "y": 1.6,
+    "z": 1.95
+   },
+   "yaw": -72.87,
+   "pitch": -36.77,
+   "ref": "Screenshots/art_shots/c6_village_finals/baseline/after/REF_HALL_dusk_desk.png",
+   "refLabel": "REFERENCE (ch6 HALL, dusk)"
+  },
+  {
+   "name": "HALL_Furoshiki_close",
+   "room": "Room_HALL",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": -3.8,
+    "y": 1.6,
+    "z": 2.05
+   },
+   "yaw": -69.52,
+   "pitch": -49.57,
+   "ref": "Screenshots/art_shots/c6_village_finals/baseline/after/REF_HALL_dusk_desk.png",
+   "refLabel": "REFERENCE (ch6 HALL, dusk)"
+  },
+  {
+   "name": "HALL_Furoshiki_far",
+   "room": "Room_HALL",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": 0.4,
+    "y": 1.6,
+    "z": 1.1
+   },
+   "yaw": -75.94,
+   "pitch": -11.34,
+   "ref": "Screenshots/art_shots/c6_village_finals/baseline/after/REF_HALL_dusk_desk.png",
+   "refLabel": "REFERENCE (ch6 HALL, dusk)"
+  },
+  {
+   "name": "NOMON_PaperCranes_near",
+   "room": "Room_NOMON",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": 1.3,
+    "y": 1.6,
+    "z": 0.3
+   },
+   "yaw": 109.09,
+   "pitch": -40.38,
+   "ref": "Screenshots/art_shots/c6_village_finals/baseline/after/REF_GUESTC_night.png",
+   "refLabel": "REFERENCE (ch6 GUESTC, night)"
+  },
+  {
+   "name": "NOMON_PaperCranes_close",
+   "room": "Room_NOMON",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": 1.72,
+    "y": 1.6,
+    "z": 0.12
+   },
+   "yaw": 107.06,
+   "pitch": -51.81,
+   "ref": "Screenshots/art_shots/c6_village_finals/baseline/after/REF_GUESTC_night.png",
+   "refLabel": "REFERENCE (ch6 GUESTC, night)"
+  },
+  {
+   "name": "NOMON_PaperCranes_far",
+   "room": "Room_NOMON",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": -2.4,
+    "y": 1.6,
+    "z": 0.0
+   },
+   "yaw": 91.72,
+   "pitch": -13.16,
+   "ref": "Screenshots/art_shots/c6_village_finals/baseline/after/REF_GUESTC_night.png",
+   "refLabel": "REFERENCE (ch6 GUESTC, night)"
+  },
+  {
+   "name": "REF_HALL_dusk_desk",
+   "room": "Room_HALL",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": 0.6,
+    "y": 1.6,
+    "z": 0.8
+   },
+   "yaw": -40,
+   "pitch": -12
+  },
+  {
+   "name": "REF_GUESTC_night",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": -1.0,
+    "y": 1.6,
+    "z": 2.4
+   },
+   "yaw": 120,
+   "pitch": -6
+  }
+ ]
+}
