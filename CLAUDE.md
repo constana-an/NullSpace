@@ -96,7 +96,7 @@ Builds/ TestResults/ Screenshots/ Logs/ AgentScripts/   # 均被 .gitignore 忽�
 - 房间级 `windows: [{wall, offset, elevation, width, height}]`（v1.1 Q7）：墙上开口 + Navy 框 + 玻璃（手写 `SHD_Glass`；碰撞体挂 `WindowGlass`，挡人不挡视线）。可旋转房间禁止开窗（§1.3.4），与门重叠会报错。
 - 关卡级 `goal: {roomId, center, size}`（center = 房间局部的底面中心，房间不可旋转）→ `InteractionPoints/Goal_<房间>`：`GoalZone` + 发光 EXIT 垫 + Peach 天窗聚光灯。关卡级 `signs`（TextMesh 灰盒标牌）。
 - 房间级 `gravity`（CellGravity，世界系，缺省 (0,−1,0)）和 `rotation: { allowedAxes: ["X"], initialQuarterTurns, safetyMargin }`（`allowedAxes` 非空 = 可旋转；校验 §1.3：只一根轴、轴 ⟂ 重力、立方体、必须封顶）。
-- 门 `wall` 可取 `Ceiling` / `Floor`（舱口，每块板最多一个）：`offset` 沿 +X、`offsetZ` 沿 +Z、`up` 用墙名给门的"上"（如 `"South"` = −Z）。门还有 `kind`（`Fixed` 缺省，Navy 框 / `Reconfigurable`，Signal Red 框）、`type`（SocketType，缺省 `Standard`）、`enabled`、`discovered`。关卡级 `connections: [{a, b}]` 是初始连接。
+- 门 `wall` 可取 `Ceiling` / `Floor`（舱口，每块板最多一个）：`offset` 沿 +X、`offsetZ` 沿 +Z、`up` 用墙名给门的"上"（如 `"South"` = −Z）。门还有 `kind`（`Fixed` 缺省，Navy 框 / `Reconfigurable`，Signal Red 框 / `Stage`，第 7 章换景门，只由提示本连接）、`label`（可选，门牌 / 扫描器显示的名字，替代自动的「房间-序号」，可以故意重名，第 7 章切片用来不暴露「第二圈」）、`type`（SocketType，缺省 `Standard`）、`enabled`、`discovered`。关卡级 `connections: [{a, b}]` 是初始连接。
 - 每个 Socket 都有一层膜 `Membrane_<socketId>`（Geometry 里的渲染器 + Collision 里的碰撞体），状态由 RoomGraph 决定：已连接 = 亮色 Unlit 膜、无碰撞（穿过它就是穿门）；未连接 = 灰色实心。舱口框是四边环形，厚度与板齐平（内外都不凸出，保证立方体旋转后外包围盒不变，有测试）。
 - Socket 原点 = 门洞**门槛边中点**（在墙/板中心面上），forward 指向房间外，up 从门槛指向门楣；门洞中心 = 原点 + up·h/2。墙门的门槛在 y=0。
 

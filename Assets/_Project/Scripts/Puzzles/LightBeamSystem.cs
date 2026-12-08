@@ -158,8 +158,9 @@ namespace NullSpace.Puzzles
         /// <summary>Ch7: the beam's look by gel (white / amber / moon blue).</summary>
         public static Color BeamColour(string colour) => colour switch
         {
-            "amber" => new Color(1f, 0.7f, 0.3f, 0.3f),
-            "moonblue" => new Color(0.35f, 0.85f, 0.95f, 0.3f),
+            // slice playtest 2026-12-08: at 0.3 the moon-blue beam read as white across the stage; denser and more saturated
+            "amber" => new Color(1f, 0.62f, 0.2f, 0.45f),
+            "moonblue" => new Color(0.2f, 0.72f, 1f, 0.45f),
             _ => new Color(1f, 0.97f, 0.9f, 0.25f),
         };
 

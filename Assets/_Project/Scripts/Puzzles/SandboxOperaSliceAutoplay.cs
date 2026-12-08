@@ -27,8 +27,8 @@ namespace NullSpace.Puzzles
         public static readonly Vector3
             CorridorEnd = new Vector3(22f, 0f, 4f), BeyondLcN = new Vector3(22f, 0f, 9f),
             BeforeLx13 = new Vector3(27.6f, 0f, -2.5f), BeyondLx13 = new Vector3(32f, 0f, -2.5f),
-            InBox = new Vector3(9.3f, 5f, 2.0f), SeatAim = new Vector3(8f, 5.06f, 2.95f),
-            BoxLookout = new Vector3(9.3f, 5f, 2.6f),
+            InBox = new Vector3(9.3f, 5f, 2.0f), SeatAim = new Vector3(8f, 5.96f, 3.25f),
+            BoxLookout = new Vector3(8.6f, 5f, 2.0f),
             BeforeBoxRed = new Vector3(9.7f, 5f, 2f), BeyondBoxRed = new Vector3(13f, 5f, 2f),
             OnStageAtRed = new Vector3(-5.6f, 0f, -3.5f), BeyondStageRed = new Vector3(-9f, 0f, -3.5f),
             OnStageAtWing = new Vector3(-5.6f, 0f, 0f), BeyondStageW = new Vector3(-9f, 0f, 0f),
@@ -38,7 +38,7 @@ namespace NullSpace.Puzzles
             AtGo = new Vector3(-18.25f, 0f, -2.0f), GoAim = new Vector3(-19.20f, 0.95f, -2.8f),
             AtRack = new Vector3(-15.90f, 0f, -2.0f), Rack1Aim = new Vector3(-15.90f, 1.05f, -3.5f), Rack2Aim = new Vector3(-15.30f, 1.05f, -3.5f),
             WingDoorInside = new Vector3(-16.35f, 0f, 0f), BeyondWrE = new Vector3(-4f, 0f, 0f),
-            AtGelPort = new Vector3(9.5f, 5f, 2.0f), GelPortAim = new Vector3(9.2f, 5.05f, 2.95f),
+            AtGelPort = new Vector3(9.5f, 5f, 2.0f), GelPortAim = new Vector3(9.1f, 5.96f, 3.25f),
             SpotAim = new Vector3(8.1f, 7.2f, 2.6f),
             BeforePainted = new Vector3(0f, 0f, 3.4f), BeyondPainted = new Vector3(0f, 0f, 8f);
 

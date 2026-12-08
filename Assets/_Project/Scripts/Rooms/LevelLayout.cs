@@ -1151,6 +1151,13 @@ namespace NullSpace.Rooms
         /// rewire it). GDD v1.1 B2.
         /// </summary>
         public string kind = DoorKinds.Fixed;
+        /// <summary>
+        /// Ch7 slice: optional player-facing name of this door (nameplate, scanner, HUD), replacing the automatic
+        /// "&lt;room&gt;-&lt;n&gt;" (<see cref="DoorLabels"/>), so a room id that is a secret (the second-lap corridor
+        /// <c>LCORRX</c>) is never shown. Several doors may share a label on purpose (both faces of a seamless seam).
+        /// Missing / empty = the automatic name, exactly as before.
+        /// </summary>
+        public string label;
         /// <summary>SocketType (GDD 7.6): only equal types can be connected. All prototype doors are "Standard".</summary>
         public string type = "Standard";
         /// <summary>IsEnabled (GDD 7.6): a disabled socket cannot be connected.</summary>

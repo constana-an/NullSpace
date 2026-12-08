@@ -23,7 +23,18 @@ namespace NullSpace.EditorTools
             foreach (LightSensor sensor in Object.FindObjectsByType<LightSensor>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 foreach (RoomLayout room in level.rooms)
                     foreach (FixtureLayout f in room.fixtures ?? new List<FixtureLayout>())
-                        if (f != null && f.IsSensor && f.id == sensor.Id) sensor.SetRequiredColor(f.color);
+                        if (f != null && f.IsSensor && f.id == sensor.Id)
+                        {
+                            sensor.SetRequiredColor(f.color);
+                            if (string.IsNullOrEmpty(f.color) || sensor.Room == null) continue;
+                            // concept §5.2 / §6: a sensor that wants a colour shows it while dark (greybox: the gel's own
+                            // colour, paled), so the player can match the gel to it; lit keeps the common bright look.
+                            RoomSensor data = sensor.Room.Sensors.FirstOrDefault(s => s.Id == sensor.Id);
+                            sensor.Configure(sensor.Room, data,
+                                GreyboxLevelStyle.GetOrCreateUnlitMaterial($"MAT_Greybox_SensorOff_{f.color}",
+                                    Color.Lerp(ItemColor("gel", f.color), NullSpacePalette.Ivory, 0.25f)),
+                                GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_SensorLit", NullSpacePalette.Peach * 3f));
+                        }
             if (!level.HasFollowSpots) return;
 
             var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);

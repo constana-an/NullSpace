@@ -2,52 +2,58 @@
   "levelId": "Sandbox_Opera_Slice_01",
   "playerSpawn": { "position": { "x": 22, "y": 0, "z": -4.5 }, "yawDegrees": 0 },
   "abilities": { "scan": true, "rotate": true, "connect": true },
+  "hideFixedDoorLinks": true,
   "hints": [ { "on": "LevelStart", "show": "Move" } ],
   "rooms": [
     {
       "roomId": "Room_LCORR",
+      "nameKey": "c7.room.logeCorridor",
       "position": { "x": 22, "y": 0, "z": 0 },
       "size": { "x": 3, "y": 3.5, "z": 12 },
       "ceiling": true,
       "doors": [
-        { "socketId": "Socket_LC_N", "wall": "North", "offset": 0, "kind": "Fixed" },
-        { "socketId": "Socket_LC_11", "wall": "East", "offset": -2.5, "kind": "Fixed" },
-        { "socketId": "Socket_LC_12", "wall": "East", "offset": 2.5, "kind": "Fixed" }
+        { "socketId": "Socket_LC_N", "wall": "North", "offset": 0, "kind": "Fixed", "label": "LOGES" },
+        { "socketId": "Socket_LC_11", "wall": "East", "offset": -2.5, "kind": "Fixed", "label": "11" },
+        { "socketId": "Socket_LC_12", "wall": "East", "offset": 2.5, "kind": "Fixed", "label": "12" }
       ]
     },
     {
       "roomId": "Room_LCORRX",
+      "nameKey": "c7.room.logeCorridor",
       "position": { "x": 28, "y": 0, "z": 0 },
       "size": { "x": 3, "y": 3.5, "z": 12 },
       "ceiling": true,
       "doors": [
-        { "socketId": "Socket_LX_S", "wall": "South", "offset": 0, "kind": "Fixed" },
-        { "socketId": "Socket_LX_13", "wall": "East", "offset": -2.5, "kind": "Fixed" },
-        { "socketId": "Socket_LX_14", "wall": "East", "offset": 2.5, "kind": "Fixed" }
+        { "socketId": "Socket_LX_S", "wall": "South", "offset": 0, "kind": "Fixed", "label": "LOGES" },
+        { "socketId": "Socket_LX_13", "wall": "East", "offset": -2.5, "kind": "Fixed", "label": "13" },
+        { "socketId": "Socket_LX_14", "wall": "East", "offset": 2.5, "kind": "Fixed", "label": "14" }
       ]
     },
     {
       "roomId": "Room_LOGE13",
       "position": { "x": 9, "y": 5, "z": 2 },
-      "size": { "x": 3, "y": 3, "z": 3 },
+      "size": { "x": 3, "y": 3.7, "z": 3 },
       "ceiling": true,
       "doors": [
-        { "socketId": "Socket_L13_S", "wall": "South", "offset": 0, "kind": "Fixed" },
+        { "socketId": "Socket_L13_S", "wall": "South", "offset": 0, "kind": "Fixed", "label": "13" },
         { "socketId": "Socket_L13_R", "wall": "East", "offset": 0, "kind": "Reconfigurable" }
       ],
       "windows": [
         { "wall": "West", "offset": 0, "elevation": 1.0, "width": 2.4, "height": 1.6 }
       ],
+      "fixtures": [
+        { "id": "LEDGE13", "type": "Block", "center": { "x": -0.55, "y": 0.45, "z": 1.25 }, "size": { "x": 1.9, "y": 0.9, "z": 0.5 } }
+      ],
       "itemSlots": [
-        { "id": "Seat_13", "position": { "x": -1.0, "y": 0, "z": 0.95 }, "yaw": 0, "accepts": { "kind": "score" }, "nameKey": "c7.slot.shelf" },
-        { "id": "GelPort_13", "position": { "x": 0.2, "y": 0, "z": 0.95 }, "yaw": 0, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gel" }
+        { "id": "Seat_13", "position": { "x": -1.0, "y": 0.9, "z": 1.25 }, "yaw": 0, "accepts": { "kind": "score" }, "nameKey": "c7.slot.shelf" },
+        { "id": "GelPort_13", "position": { "x": 0.1, "y": 0.9, "z": 1.25 }, "yaw": 0, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gel" }
       ],
       "items": [
         { "id": "Page_Moon", "kind": "score", "code": "moon", "slot": "Seat_13" }
       ],
       "followSpots": [
         { "id": "Spot_13", "position": { "x": -0.9, "y": 2.2, "z": 0.6 },
-          "aims": [ { "id": "rest", "yaw": 180, "pitch": -40 }, { "id": "moon", "yaw": -62.45, "pitch": -7.68 } ],
+          "aims": [ { "id": "rest", "yaw": -8.75, "pitch": -63.03 }, { "id": "moon", "yaw": -62.45, "pitch": -7.68 } ],
           "initialAim": 0, "gelSlot": "GelPort_13" }
       ]
     },
@@ -85,11 +91,11 @@
         { "id": "RACK", "type": "Block", "center": { "x": 2.4, "y": 0.5, "z": -3.3 }, "size": { "x": 1.0, "y": 1.0, "z": 1.2 } }
       ],
       "itemSlots": [
-        { "id": "CueSlot_1", "position": { "x": -2.2, "y": 0.9, "z": -1.2 }, "yaw": 90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue" },
-        { "id": "CueSlot_2", "position": { "x": -2.2, "y": 0.9, "z": -0.4 }, "yaw": 90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue" },
-        { "id": "PageClip", "position": { "x": -2.2, "y": 0.9, "z": 1.2 }, "yaw": 90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.pageClip" },
-        { "id": "GelRack_1", "position": { "x": 2.1, "y": 1.0, "z": -3.5 }, "yaw": 0, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" },
-        { "id": "GelRack_2", "position": { "x": 2.7, "y": 1.0, "z": -3.5 }, "yaw": 0, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" }
+        { "id": "CueSlot_1", "position": { "x": -2.2, "y": 0.9, "z": -1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue" },
+        { "id": "CueSlot_2", "position": { "x": -2.2, "y": 0.9, "z": -0.4 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue" },
+        { "id": "PageClip", "position": { "x": -2.2, "y": 0.9, "z": 1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.pageClip" },
+        { "id": "GelRack_1", "position": { "x": 2.1, "y": 1.0, "z": -3.5 }, "yaw": 180, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" },
+        { "id": "GelRack_2", "position": { "x": 2.7, "y": 1.0, "z": -3.5 }, "yaw": 180, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" }
       ],
       "items": [
         { "id": "Page_Door", "kind": "score", "code": "door", "slot": "PageClip" },
@@ -124,11 +130,6 @@
   ],
   "objects": [],
   "goal": { "roomId": "Room_FOYER", "center": { "x": 0, "y": 0, "z": 0 }, "size": { "x": 2, "y": 2, "z": 2 } },
-  "signs": [
-    { "text": "11", "position": { "x": 23.4, "y": 2.6, "z": -2.5 }, "yawDegrees": 90, "letterHeight": 0.4 },
-    { "text": "12", "position": { "x": 23.4, "y": 2.6, "z": 2.5 }, "yawDegrees": 90, "letterHeight": 0.4 },
-    { "text": "13", "position": { "x": 29.4, "y": 2.6, "z": -2.5 }, "yawDegrees": 90, "letterHeight": 0.4 },
-    { "text": "14", "position": { "x": 29.4, "y": 2.6, "z": 2.5 }, "yawDegrees": 90, "letterHeight": 0.4 }
-  ],
+  "signs": [],
   "interactables": []
 }

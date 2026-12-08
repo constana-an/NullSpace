@@ -25,7 +25,10 @@ namespace NullSpace.Tests.EditMode
             LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
             Dictionary<string, string> names = DoorLabels.DisplayNames(level);
             Assert.AreEqual(level.rooms.Sum(r => r.DoorsAndFaces().Count()), names.Count, level.levelId);
-            Assert.AreEqual(names.Count, names.Values.Distinct().Count(), level.levelId);
+            // Ch7 slice: an authored door label may repeat on purpose; the automatic names stay unique.
+            var automatic = level.rooms.SelectMany(r => r.DoorsAndFaces()).Where(d => string.IsNullOrEmpty(d.label))
+                .Select(d => names[d.socketId]).ToList();
+            Assert.AreEqual(automatic.Count, automatic.Distinct().Count(), level.levelId);
             foreach (RoomLayout room in level.rooms)
             {
                 var doors = room.DoorsAndFaces().ToList(); // Ch6 §3.3: standing-door faces after the wall doors
@@ -33,8 +36,16 @@ namespace NullSpace.Tests.EditMode
                 {
                     string name = names[doors[i].socketId];
                     string letter = room.roomId.StartsWith("Room_", StringComparison.Ordinal) ? room.roomId.Substring(5) : room.roomId;
-                    Assert.AreEqual($"{letter}-{i + 1}", name, doors[i].socketId);
-                    StringAssert.IsMatch(@"^[A-Z0-9]+-\d+$", name, level.levelId);
+                    if (!string.IsNullOrEmpty(doors[i].label))
+                    {
+                        Assert.AreEqual(doors[i].label, name, doors[i].socketId);
+                        StringAssert.IsMatch(@"^[A-Z0-9-]+$", name, level.levelId); // ASCII: world plates use the legacy font
+                    }
+                    else
+                    {
+                        Assert.AreEqual($"{letter}-{i + 1}", name, doors[i].socketId);
+                        StringAssert.IsMatch(@"^[A-Z0-9]+-\d+$", name, level.levelId);
+                    }
                     foreach (string hint in new[] { "bad", "good", "exit", "box", "entry", "goal", "return" })
                         StringAssert.DoesNotContain(hint, name.ToLowerInvariant(), doors[i].socketId);
                 }
@@ -56,6 +67,25 @@ namespace NullSpace.Tests.EditMode
                 new RoomLayout { roomId = "X", doors = new List<DoorLayout> { new DoorLayout { socketId = "Other" } } },
             } };
             CollectionAssert.AreEqual(new[] { "D1-1", "D1-2", "D1-3", "D1-4", "X-1" }, DoorLabels.DisplayNames(level).Values);
+        }
+
+        [Test]
+        public void DisplayNames_AuthoredLabelReplacesTheAutomaticName_AndMayRepeat()
+        {
+            var level = new LevelLayout { levelId = "Authored", rooms = new List<RoomLayout>
+            {
+                new RoomLayout { roomId = "Room_LCORR", doors = new List<DoorLayout>
+                {
+                    new DoorLayout { socketId = "N", label = "LOGES" },
+                    new DoorLayout { socketId = "E" },
+                } },
+                new RoomLayout { roomId = "Room_LCORRX", doors = new List<DoorLayout>
+                {
+                    new DoorLayout { socketId = "S", label = "LOGES" },
+                    new DoorLayout { socketId = "E13", label = "13" },
+                } },
+            } };
+            CollectionAssert.AreEqual(new[] { "LOGES", "LCORR-2", "LOGES", "13" }, DoorLabels.DisplayNames(level).Values);
         }
 
         [Test]

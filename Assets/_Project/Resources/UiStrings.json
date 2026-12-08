@@ -435,6 +435,7 @@
     {"key": "c7.slot.gel", "en": "GEL PORT", "zh": "色片插口"},
     {"key": "c7.slot.gelRack", "en": "GEL RACK", "zh": "色片架"},
     {"key": "c7.slot.pageClip", "en": "PAGE CLIP", "zh": "页夹"},
+    {"key": "c7.room.logeCorridor", "en": "Loge Corridor", "zh": "楼座侧廊"},
     {"key": "verb.spotAim", "en": "TURN SPOTLIGHT", "zh": "转动追光"},
     {"key": "verb.turnValve", "en": "TURN THE VALVE", "zh": "拧阀门"},
     {"key": "verb.inletClose", "en": "CLOSE THE INLET", "zh": "关进水口"},
