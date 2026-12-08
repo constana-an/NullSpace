@@ -107,7 +107,7 @@ def rooms():
     # trigger zone), the plinth stands 0.38 m (more than a step).
     find_room(main, 'Room_LEDGE').setdefault('fixtures', []).extend([
         {'id': 'LedgeRock_N', 'type': 'Block', 'center': V(1.05, 1.05, 2.72), 'size': V(0.85, 2.1, 2.56)},
-        {'id': 'LedgeRock_S', 'type': 'Block', 'center': V(1.05, 1.05, -2.295), 'size': V(0.85, 2.1, 1.71)},
+        # LedgeRock_S dropped (review 2026-12-08): it stood in front of the exit gate on arrival; a lantern stands there now.
         {'id': 'LedgePlinth', 'type': 'Block', 'center': V(-2.015, 0.19, -1.915), 'size': V(1.19, 0.38, 0.61)}])
     # Act-1 exit doors are plate-powered at dusk (act 1 §2.1); the night / dawn tables pin them on.
     sock(main, 'Socket_POND_UP')['powered'] = False

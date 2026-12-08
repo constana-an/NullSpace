@@ -1,0 +1,14 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {"name": "gate_spawn_dusk", "room": "Room_GATE", "local": true, "eye": {"x": 0, "y": 1.6, "z": -3}, "yaw": 0, "pitch": 0, "act": "dusk"},
+    {"name": "gate_wide_dusk", "room": "Room_GATE", "local": true, "eye": {"x": -3.5, "y": 1.6, "z": -5}, "yaw": 18, "pitch": 3, "act": "dusk"},
+    {"name": "ledge_arrive_dawn", "room": "Room_LEDGE", "local": true, "eye": {"x": 2.3, "y": 1.6, "z": 0}, "yaw": 270, "pitch": 0, "act": "dawn"},
+    {"name": "ledge_turn_dawn", "room": "Room_LEDGE", "local": true, "eye": {"x": 1.6, "y": 1.6, "z": 0.3}, "yaw": 200, "pitch": 0, "act": "dawn"},
+    {"name": "descent_entry_dawn", "room": "Room_DESCENT", "local": true, "eye": {"x": 0, "y": 4.66, "z": 9.0}, "yaw": 180, "pitch": -6, "act": "dawn"},
+    {"name": "descent_mid_dawn", "room": "Room_DESCENT", "local": true, "eye": {"x": 0, "y": 3.76, "z": 4.3}, "yaw": 180, "pitch": -8, "act": "dawn"},
+    {"name": "descent_low_dawn", "room": "Room_DESCENT", "local": true, "eye": {"x": 0, "y": 2.68, "z": 0.0}, "yaw": 180, "pitch": -10, "act": "dawn"}
+  ]
+}
