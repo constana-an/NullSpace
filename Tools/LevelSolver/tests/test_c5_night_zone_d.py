@@ -121,11 +121,19 @@ class NightSolveTests(unittest.TestCase):
         self.assertEqual(r['dead_state_count'], 0)
 
     def test_from_every_stone_spot(self):
-        """The stone wherever it can be at night (niche after a zone reset, aside_w / aside_e, slit_head)."""
+        """The stone wherever it can be at night (niche after a zone reset, aside_w / aside_e, slit_head), with the
+        player where they can be at that moment. The stone reaches slit_head only down the object chute D3_E -> D2_H,
+        pushed by a player in D3, so the player is on the far side; the only way back south is the slit, whose mouth
+        the stone covers. "Stone on slit_head, player on the near landing" is not reachable (the niche / aside starts
+        below explore every state the player can make, dead 0), and with the moon strip ending at the far bank it
+        would be dead: the old painted plank let a player push the stone north out of the slit (removed with F_D_N)."""
         lv = night_level(LIT_YAWS[0], exits=['Socket_D1_N'])
         for spot in ('niche', 'aside_w', 'aside_e', 'slit_head'):
             with self.subTest(stone=spot):
-                r = analyze_from(lv, with_stone(lv, spot), max_solutions=1)
+                st = with_stone(lv, spot)
+                if spot == 'slit_head':
+                    st = st._replace(anchor='D2_FarBank')
+                r = analyze_from(lv, st, max_solutions=1)
                 self.assertTrue(r['solvable'])
                 self.assertEqual(r['dead_state_count'], 0)
 
