@@ -26,7 +26,8 @@ namespace NullSpace.Rooms
             "\"snowSources\"", "\"snowBuckets\"",
             "\"pools\"", "\"poolValves\"", "\"poolInlets\"",
             "\"acts\"", "\"sideQuests\"", // Ch6 phase 2 §1 / §3
-            "\"boxTraps\"" }; // Issue #73
+            "\"boxTraps\"", // Issue #73
+            "\"items\"", "\"itemSlots\"" }; // Ch7 carry §3
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -60,6 +61,10 @@ namespace NullSpace.Rooms
         // Ch6 P2 §7.3 warm-lit shoji
         static readonly string[] LampKeys = { "id", "socket", "position", "yaw" };
         static readonly string[] LampSocketKeys = { "id", "position", "shoji" };
+        // Ch7 carry §3
+        static readonly string[] ItemKeys = { "id", "kind", "code", "slot" };
+        static readonly string[] ItemSlotKeys = { "id", "position", "yaw", "accepts", "powers", "lock", "nameKey", "size" };
+        static readonly string[] ItemAcceptsKeys = { "kind", "code" };
         static readonly string[] ShojiKeys = { "id", "wall", "offset", "elevation", "width", "height", "depth", "behind" };
         // Ch6 P2 §8.0.3 moving platforms
         static readonly string[] PlatformKeys = { "id", "center", "size", "axis", "stops", "initialStop", "speed", "drivenBy" };
@@ -263,6 +268,13 @@ namespace NullSpace.Rooms
             RoomEach(room, "lamps", label, "lamp", LampKeys, (o, where) => Vec(o, "position", where));
             RoomEach(room, "lampSockets", label, "lamp socket", LampSocketKeys, (o, where) => Vec(o, "position", where));
             RoomEach(room, "shoji", label, "shoji", ShojiKeys, (o, where) => { });
+            RoomEach(room, "items", label, "item", ItemKeys, (o, where) => { });
+            RoomEach(room, "itemSlots", label, "item slot", ItemSlotKeys, (o, where) =>
+            {
+                Vec(o, "position", where);
+                Vec(o, "size", where);
+                if (o.Get("accepts") is Obj accepts) Keys(accepts, where + " accepts", ItemAcceptsKeys);
+            });
             RoomEach(room, "platforms", label, "platform", PlatformKeys, (o, where) =>
             {
                 Vec(o, "center", where);

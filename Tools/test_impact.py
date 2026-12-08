@@ -35,7 +35,7 @@ IGNORE = [r"^Documentation/", r"\.md$", r"^Tools/Blender/", r"^Tools/LevelSolver
           r"^Tools/test_timings\.json$", r"^Tools/art_check\.py$", r"^Tools/art_shots\.(sh|py)$", r"^ProjectSettings/URPProjectSettings\.asset$"]  # Unity rewrites the last one
 SHARED = [r"^Assets/_Project/Scripts/(Core|Player|Spatial|Rooms)/",
           r"^Assets/_Project/Scripts/Puzzles/(PuzzleDirector|LevelFlowDirector|AutoplayRunner|AutoplaySession|"
-          r"StuckDetector|StuckSolver|CheckpointDirector|GoalZone|ZoneProgress)\.cs$",
+          r"StuckDetector|StuckSolver|CheckpointDirector|GoalZone|ZoneProgress|PlayerHands|CarrySystem|WorldSnapshot|UndoHistory)\.cs$",
           r"^Assets/_Project/Scripts/Editor/(LevelSceneGenerator|LevelGameplayBuilder|LevelPresentationBuilder|"
           r"GreyboxRoom\w*|PlayerRigBuilder|GenerateCache)\.cs$",
           r"\.asmdef$", r"^Packages/", r"^ProjectSettings/", r"^Assets/Settings/.*\.inputactions$",

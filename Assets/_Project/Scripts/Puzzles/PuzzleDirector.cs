@@ -49,6 +49,7 @@ namespace NullSpace.Puzzles
         SteamSystem m_Steam;
         FootprintSystem m_Footprints;
         ShojiSystem m_Shoji;
+        CarrySystem m_Carry; // Ch7 carry
         PlatformSystem m_Platforms;
         SnowSystem m_Snow;
         WaterSystem m_Water;
@@ -224,6 +225,7 @@ namespace NullSpace.Puzzles
             m_Steam = SteamSystem.Find(); // Ch6 §1 (levels with ice only)
             m_Footprints = FootprintSystem.Find(); // Ch6 P2 §6 (levels with footprints only)
             m_Shoji = ShojiSystem.Find(); // Ch6 P2 §7 (levels with lamps / shoji only)
+            m_Carry = CarrySystem.Find(); // Ch7 carry (levels with items / item slots only)
             m_Platforms = PlatformSystem.Find(); // Ch6 P2 §8.0 (levels with platforms only)
             m_Snow = SnowSystem.Find(); // Ch6 P2 §8 (levels with snow only)
             m_Water = WaterSystem.Find(); // Ch6 P2 §9 (levels with pools only)
@@ -344,6 +346,7 @@ namespace NullSpace.Puzzles
             m_Steam?.ResetAll();
             m_Footprints?.ResetAll();
             m_Shoji?.ResetAll();
+            m_Carry?.ResetAll();
             m_Platforms?.ResetAll();
             m_Snow?.ResetAll();
             graph.ApplyActDoors(act, m_Layout.ActConnections(index), m_LevelInitial);
@@ -868,6 +871,12 @@ namespace NullSpace.Puzzles
                 if (m_UndoPoint != null) m_Shoji.RestoreState(m_UndoPoint.Lamps);
                 else m_Shoji.ResetAll();
             }
+            // Ch7 carry §6: Reset puts every item back in its level-start slot (locks released); Undo where the point had it.
+            if (m_Carry != null)
+            {
+                if (m_UndoPoint != null) m_Carry.RestoreState(m_UndoPoint.Items);
+                else m_Carry.ResetAll();
+            }
             // Ch6 P2 §8.0.8 / §8.6: platforms snap to the stop of the point (Reset: their initial stop), buckets to its snow
             // (Reset: empty); before the boxes, so a box restored onto a platform lands on it.
             if (m_Platforms != null)
@@ -983,6 +992,7 @@ namespace NullSpace.Puzzles
             if (m_Steam != null) m_Steam.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 §1.4: the zone's ice
             if (m_Footprints != null) m_Footprints.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §6.5
             if (m_Shoji != null) m_Shoji.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §7.5: lanterns whose home is here
+            if (m_Carry != null) m_Carry.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch7 carry §6: items whose home slot is here
             if (m_Platforms != null) m_Platforms.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §8.0.8
             if (m_Snow != null) m_Snow.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §8.6
             if (m_Water != null) m_Water.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §9.6
@@ -1126,6 +1136,7 @@ namespace NullSpace.Puzzles
             if (m_Steam != null) m_Steam.ApplyMelted(snapshot.melted); // Ch6 §1.4 (v4); boxes keep their saved poses
             if (m_Footprints != null) m_Footprints.ApplySaved(snapshot.footprints); // Ch6 P2 §6.5
             if (m_Shoji != null) m_Shoji.ApplySaved(snapshot.lamps); // Ch6 P2 §7.5 (older files: level start)
+            if (m_Carry != null) m_Carry.ApplySaved(snapshot.items); // Ch7 carry §4 (older files: level start)
             if (m_Platforms != null) m_Platforms.ApplySaved(snapshot.platforms); // Ch6 P2 §8.0.8 (older files: initial stops)
             if (m_Snow != null) m_Snow.ApplySaved(snapshot.snowBuckets); // Ch6 P2 §8.6 (older files: empty)
             if (m_Water != null) m_Water.ApplySaved(snapshot.poolValves, snapshot.poolInlets); // Ch6 P2 §9.6 (older files: level start)

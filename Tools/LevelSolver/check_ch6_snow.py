@@ -68,6 +68,9 @@ def power_source_ids(level):
                 ids.add(fx['plate']['id'])
             if str(fx.get('type', '')).lower() == 'sensor' and fx.get('id'):
                 ids.add(fx['id'])
+        for slot in room.get('itemSlots') or []:  # Ch7 carry §2.6: an occupied item slot drives a platform too
+            if isinstance(slot, dict) and slot.get('id'):
+                ids.add(slot['id'])
     return ids
 
 
@@ -99,7 +102,7 @@ def check_platforms(level):
                 if sources is None:
                     sources = power_source_ids(level)
                 if by not in sources:
-                    raise SnowError(f"{prefix}: drivenBy '{by}' is not a plate or light sensor of this level.")
+                    raise SnowError(f"{prefix}: drivenBy '{by}' is not a plate, light sensor or item slot of this level.")
                 if len(p['stops']) != 2:
                     raise SnowError(f"{prefix}: a platform driven by '{by}' needs exactly 2 stops (off, on).")
                 if g(p, 'initialStop', 0) != 0:

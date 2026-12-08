@@ -169,6 +169,7 @@ namespace NullSpace.UI
             }
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
             ShojiSystem.Notice -= OnShojiNotice;
+            CarrySystem.Notice -= OnCarryNotice;
             ShojiSystem.DoorSpotted -= OnSpotted;
             WaterSystem.Notice -= OnShojiNotice;
             WaterSystem.DoorSpotted -= OnSpotted;
@@ -231,6 +232,7 @@ namespace NullSpace.UI
             LightOnlyHatch.SteppedOn += OnLightOnlyHatch;
             // Ch6 P2 §7: a door seen on a lit shoji reads like one seen through a window; the lantern's refusals.
             ShojiSystem.Notice += OnShojiNotice;
+            CarrySystem.Notice += OnCarryNotice; // Ch7 carry §2: does not fit, hands full, nowhere to put it
             ShojiSystem.DoorSpotted += OnSpotted;
             WaterSystem.Notice += OnShojiNotice; // Ch6 P2 §9: valve busy, water too deep; a door seen in the water
             WaterSystem.DoorSpotted += OnSpotted;
@@ -906,6 +908,8 @@ namespace NullSpace.UI
             ShowToast(info: true, () => UiText.Get("toast.lightOnly", RoomGraphManager.ShortName(socketId)));
 
         void OnShojiNotice(string key) => ShowToast(info: false, () => UiText.Get(key));
+
+        void OnCarryNotice(string key, object[] args) => ShowToast(info: false, () => UiText.Get(key, args));
 
         void OnEggFound(string id, string nameKey) =>
             ShowToast(info: true, () => UiText.Get("hud.egg.found", UiText.Get(nameKey)), ToastSeconds * 1.5f);

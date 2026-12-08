@@ -227,7 +227,7 @@ class SnowCheckTests(unittest.TestCase):
         self.assertRejects(level, "overlaps box 'Box_P_1'")
         level = load(PLATFORM)
         room(level, 'Room_P')['platforms'][0]['drivenBy'] = 'Plate_Nope'
-        self.assertRejects(level, 'is not a plate or light sensor')
+        self.assertRejects(level, 'is not a plate, light sensor or item slot')
 
     def test_older_levels_unchanged(self):
         """Levels without platforms / snow never get the new state field's effect: is_goal unchanged."""

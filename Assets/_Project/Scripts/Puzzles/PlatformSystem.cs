@@ -73,6 +73,7 @@ namespace NullSpace.Puzzles
             string levelId = Graph != null && Graph.Layout != null ? Graph.Layout.levelId : null;
             var plates = FindObjectsByType<PressurePlate>(FindObjectsSortMode.None);
             var sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
+            var slots = FindObjectsByType<ItemSlot>(FindObjectsSortMode.None); // Ch7 carry §2.6
             if (Presenter == null)
             {
                 var presenter = GetComponent<GreyboxPlatformPresenter>();
@@ -87,7 +88,8 @@ namespace NullSpace.Puzzles
                 if (!string.IsNullOrEmpty(p.DrivenBy))
                 {
                     IPowerSource source = (IPowerSource)plates.FirstOrDefault(s => s != null && s.Id == p.DrivenBy)
-                                          ?? sensors.FirstOrDefault(s => s != null && s.Id == p.DrivenBy);
+                                          ?? (IPowerSource)sensors.FirstOrDefault(s => s != null && s.Id == p.DrivenBy)
+                                          ?? slots.FirstOrDefault(s => s != null && s.Id == p.DrivenBy);
                     if (source != null) m_Drivers[p] = source;
                     else Debug.LogWarning($"[Platforms] '{p.Id}': drivenBy '{p.DrivenBy}' is not in the scene.");
                 }

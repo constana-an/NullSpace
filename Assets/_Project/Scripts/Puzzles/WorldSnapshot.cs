@@ -120,6 +120,20 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
+        /// Ch7 carry §4 where an item is (additive, still version 4): <c>at</c> = "hand" | "slot"; <c>slot</c> and its
+        /// <c>roomId</c> for a slot (empty in hand). Items not listed are in their level-start slot. Locks are not stored:
+        /// a locking slot is locked exactly while it holds an item.
+        /// </summary>
+        [Serializable]
+        public sealed class ItemData
+        {
+            public string id;
+            public string at;
+            public string slot;
+            public string roomId;
+        }
+
+        /// <summary>
         /// Ch6 P2 §8.0.8 the stop a moving platform stands on (additive, still version 4). Saves never happen while a
         /// platform moves. Platforms not listed are on their initial stop.
         /// </summary>
@@ -200,6 +214,8 @@ namespace NullSpace.Puzzles
         public List<FootprintData> footprints = new List<FootprintData>();
         /// <summary>Ch6 P2 §7.4 (additive, still v4): every shoji lantern's place, sorted by id. Older files = level start.</summary>
         public List<LampData> lamps = new List<LampData>();
+        /// <summary>Ch7 carry §4 (additive, still v4): every item's place, sorted by id. Older files = level start.</summary>
+        public List<ItemData> items = new List<ItemData>();
         /// <summary>Ch6 P2 §8.0.8 (additive, still v4): every moving platform's stop, sorted by id. Older files = initial stops.</summary>
         public List<PlatformData> platforms = new List<PlatformData>();
         /// <summary>Ch6 P2 §8.6 (additive, still v4): snow buckets that hold snow, sorted by id. Older files = all empty.</summary>
@@ -400,6 +416,13 @@ namespace NullSpace.Puzzles
             poolInlets.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
         }
 
+        /// <summary>Ch7 carry §4: replaces only <see cref="items"/> (sorted by id); null = none.</summary>
+        public void RecordItems(IEnumerable<ItemData> list)
+        {
+            items = list != null ? list.Where(i => i != null && !string.IsNullOrEmpty(i.id)).ToList() : new List<ItemData>();
+            items.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
         /// <summary>Ch6 P2 §7.4: replaces only <see cref="lamps"/> (sorted by id); null = none.</summary>
         public void RecordLamps(IEnumerable<LampData> list)
         {
@@ -547,6 +570,33 @@ namespace NullSpace.Puzzles
                         throw new FormatException($"World snapshot lamp '{lamp.id}' is at '{lamp.at}' (hand | socket | floor).");
                 }
             }
+            // Ch7 carry §4: known items, a known slot in its own room that takes the item, each id once, each slot at most
+            // one item, at most one item in hand (and not together with a lantern in hand).
+            var heldSlots = new HashSet<string>(StringComparer.Ordinal);
+            int itemsInHand = 0;
+            foreach (ItemData item in items ?? new List<ItemData>())
+            {
+                ItemLayout itemLayout = layout.FindItem(item?.id).item;
+                if (itemLayout == null) throw new FormatException($"World snapshot names unknown item '{item?.id}'.");
+                if (!seen.Add("item " + item.id)) throw new FormatException($"World snapshot lists item '{item.id}' twice.");
+                switch (item.at)
+                {
+                    case "hand":
+                        if (++itemsInHand + inHand > 1) throw new FormatException($"World snapshot has more than one thing in hand ('{item.id}').");
+                        break;
+                    case "slot":
+                        (RoomLayout slotRoom, ItemSlotLayout slot) = layout.FindItemSlot(item.slot);
+                        if (slot == null) throw new FormatException($"World snapshot puts item '{item.id}' in unknown item slot '{item.slot}'.");
+                        if (slotRoom.roomId != item.roomId)
+                            throw new FormatException($"World snapshot puts item slot '{item.slot}' in room '{item.roomId}' (it is in '{slotRoom.roomId}').");
+                        if (!slot.Accepts(itemLayout.kind, itemLayout.code))
+                            throw new FormatException($"World snapshot puts item '{item.id}' in item slot '{item.slot}', which does not take it.");
+                        if (!heldSlots.Add(item.slot)) throw new FormatException($"World snapshot puts two items in item slot '{item.slot}'.");
+                        break;
+                    default:
+                        throw new FormatException($"World snapshot item '{item.id}' is at '{item.at}' (hand | slot).");
+                }
+            }
             // Ch6 P2 §8.0.8: known platforms in their own room, a stop it has, each id once.
             foreach (PlatformData platform in platforms ?? new List<PlatformData>())
             {
@@ -669,6 +719,7 @@ namespace NullSpace.Puzzles
             snapshot.melted ??= new List<string>();
             snapshot.footprints ??= new List<FootprintData>();
             snapshot.lamps ??= new List<LampData>();
+            snapshot.items ??= new List<ItemData>(); // Ch7 carry §4 (additive)
             snapshot.platforms ??= new List<PlatformData>();
             snapshot.snowBuckets ??= new List<SnowBucketData>();
             snapshot.schoolStars ??= new List<string>();
@@ -845,6 +896,10 @@ namespace NullSpace.Puzzles
                         lines.Add(lamp.at == "floor"
                             ? $"lamp {lamp.id} floor room={lamp.roomId} pos={Mm(lamp.position.x)},{Mm(lamp.position.y)},{Mm(lamp.position.z)}"
                             : lamp.at == "socket" ? $"lamp {lamp.id} socket {lamp.socket}" : $"lamp {lamp.id} hand");
+            if (items != null) // Ch7 carry §4 (only levels with items write any); in hand = whole-level text only
+                foreach (ItemData item in items)
+                    if (item != null && (item.at == "hand" ? zoneId == null : Room(item.roomId)))
+                        lines.Add(item.at == "slot" ? $"item {item.id} slot {item.slot}" : $"item {item.id} hand");
             if (platforms != null) // Ch6 P2 §8.0.8 (only levels with platforms write any)
                 foreach (PlatformData platform in platforms)
                     if (platform != null && Room(platform.roomId)) lines.Add($"platform {platform.id} stop={platform.stop}");

@@ -79,6 +79,7 @@ namespace NullSpace.Puzzles
         readonly HashSet<string> m_LightOnlySockets = new HashSet<string>(StringComparer.Ordinal);
         PressurePlate[] m_Plates = new PressurePlate[0];
         LightSensor[] m_Sensors = new LightSensor[0];
+        ItemSlot[] m_Slots = new ItemSlot[0]; // Ch7 carry
         bool m_Ready, m_Dirty;
         float m_DueTime, m_StuckSince;
         RoomShell m_LastRoom;
@@ -145,6 +146,8 @@ namespace NullSpace.Puzzles
             m_Sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
             foreach (PressurePlate plate in m_Plates) m_Controlled.UnionWith(plate.Powers);
             foreach (LightSensor sensor in m_Sensors) m_Controlled.UnionWith(sensor.Powers);
+            m_Slots = FindObjectsByType<ItemSlot>(FindObjectsSortMode.None);
+            foreach (ItemSlot slot in m_Slots) m_Controlled.UnionWith(slot.Powers);
 
             m_Graph.Graph.ConnectionsChanged += OnConnections;
             m_Graph.Graph.PoweredChanged += OnPowered;
@@ -474,6 +477,16 @@ namespace NullSpace.Puzzles
                     Id = sensor.Id, RoomId = sensor.Room != null ? sensor.Room.RoomId : null,
                     Active = sensor.IsActive || beamLit.Contains(sensor.Id) || sensor.Room == null,
                     AssumeLatched = m_LatchSources.Contains(sensor.Id), Powers = sensor.Powers
+                });
+            }
+            // Ch7 carry §6: an upper bound, like everything here: any slot may get the item it takes (the level solver
+            // proves the real routes), so an item slot never makes the detector call a level stuck.
+            foreach (ItemSlot slot in m_Slots)
+            {
+                if (slot == null) continue;
+                world.PowerSources.Add(new StuckPowerSource
+                {
+                    Id = slot.Id, RoomId = slot.RoomId, Active = true, AssumeLatched = true, Powers = slot.Powers
                 });
             }
             foreach (MovableBody body in MovableBody.All)

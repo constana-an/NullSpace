@@ -111,6 +111,10 @@ namespace NullSpace.Player
         /// (chapter 4 props: "put the chalk back").</summary>
         public bool InteractUnclaimed { get; private set; }
 
+        /// <summary>Ch7 carry §2.4: the Cancel binding (right mouse / gamepad B) is held in Idle; a held item is shown up
+        /// close (in modes the same button means "cancel", so it never inspects there).</summary>
+        public bool InspectHeld { get; private set; }
+
         /// <summary>Interact or the primary button (left mouse / right trigger) is held: props that draw read it.</summary>
         public bool UseHeld => m_Interact != null && (m_Interact.IsPressed() || (LookCaptured && m_Confirm.IsPressed()));
 
@@ -391,6 +395,7 @@ namespace NullSpace.Player
         {
             LogMoveKeys();
             InteractUnclaimed = false;
+            InspectHeld = false;
             Vector2 raw = m_Move.ReadValue<Vector2>();
             RawMove = raw;
             if ((raw - m_LoggedMove).sqrMagnitude > 1e-4f)
@@ -523,6 +528,7 @@ namespace NullSpace.Player
             }
             if (LookCaptured) ApplyLook();
             UpdateDriftWatch();
+            InspectHeld = idle && !releasedCrank && m_Cancel.IsPressed();
             if (idle && !releasedCrank && m_Interact.WasPressedThisFrame() && (cut == null || cut.AimedCut == null))
             {
                 // Ch5 §5: a hold-preview target (mirror crank) acts on release (tap) or previews while held;

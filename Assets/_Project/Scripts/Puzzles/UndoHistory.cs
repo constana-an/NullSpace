@@ -63,6 +63,7 @@ namespace NullSpace.Puzzles
             public Dictionary<string, FootprintRules.State> Footprints;
             /// <summary>Ch6 P2 §7.4: every shoji lantern's place (null = the level has no lanterns).</summary>
             public Dictionary<string, LampLocation> Lamps;
+            public Dictionary<string, ItemLocation> Items; // Ch7 carry §4
             /// <summary>Ch6 P2 §8.0.7: every moving platform's offset and target (null = the level has no platforms).</summary>
             public Dictionary<string, PlatformSystem.Pose> Platforms;
             /// <summary>Ch6 P2 §8.6: the snow buckets (null = the level has no snow).</summary>
@@ -103,6 +104,7 @@ namespace NullSpace.Puzzles
                 point.Steam = SteamSystem.Find()?.CaptureState();
                 point.Footprints = FootprintSystem.Find()?.CaptureState();
                 point.Lamps = ShojiSystem.Find()?.CaptureState();
+                point.Items = CarrySystem.Find()?.CaptureState();
                 point.Platforms = PlatformSystem.Find()?.CaptureState();
                 point.Snow = SnowSystem.Find()?.CaptureState();
                 point.Water = WaterSystem.Find()?.CaptureState();

@@ -39,13 +39,17 @@ namespace NullSpace.Rooms
             return (null, null);
         }
 
-        /// <summary>Ids of every power source a platform may name in <c>drivenBy</c>: tray plates and light sensors.</summary>
+        /// <summary>Ids of every power source a platform may name in <c>drivenBy</c>: tray plates, light sensors and (Ch7 carry
+        /// §2.6) item slots.</summary>
         HashSet<string> PowerSourceIds()
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);
             if (rooms == null) return ids;
             foreach (RoomLayout room in rooms)
             {
+                if (room?.itemSlots != null)
+                    foreach (ItemSlotLayout slot in room.itemSlots)
+                        if (!string.IsNullOrEmpty(slot?.id)) ids.Add(slot.id);
                 if (room?.fixtures == null) continue;
                 foreach (FixtureLayout fx in room.fixtures)
                 {
@@ -82,7 +86,7 @@ namespace NullSpace.Rooms
                     {
                         sources ??= PowerSourceIds();
                         if (!sources.Contains(p.drivenBy))
-                            throw new FormatException($"{prefix}: drivenBy '{p.drivenBy}' is not a plate or light sensor of this level.");
+                            throw new FormatException($"{prefix}: drivenBy '{p.drivenBy}' is not a plate, light sensor or item slot of this level.");
                         if (p.stops.Count != 2)
                             throw new FormatException($"{prefix}: a platform driven by '{p.drivenBy}' needs exactly 2 stops (off, on).");
                         if (p.initialStop != 0)

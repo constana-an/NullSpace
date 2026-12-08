@@ -216,6 +216,7 @@ namespace NullSpace.Rooms
             ValidateCh5(sockets);
             ValidateCh6(sockets); // Ch6 P0: hooks only (LevelLayoutCh6.cs)
             ValidateActs(sockets); // Ch6 phase 2 §1-§4 (LevelLayoutCh6Acts.cs)
+            ValidateCarry(sockets); // Ch7 carry §3 (LevelLayoutCh7Carry.cs)
 
             WarnObjectOnlySpawnExit();
 
@@ -870,6 +871,10 @@ namespace NullSpace.Rooms
         public List<PoolValveLayout> poolValves = new List<PoolValveLayout>();
         /// <summary>Ch6 P2 §9.3 inlet switches of this room's pools. Empty / missing = none.</summary>
         public List<PoolInletLayout> poolInlets = new List<PoolInletLayout>();
+        /// <summary>Ch7 carry §3.1 hand-held items starting in an item slot (of any room). Empty / missing = none.</summary>
+        public List<ItemLayout> items = new List<ItemLayout>();
+        /// <summary>Ch7 carry §3.2 item slots (place points that take items; an occupied slot is a power source). Empty / missing = none.</summary>
+        public List<ItemSlotLayout> itemSlots = new List<ItemSlotLayout>();
         /// <summary>
         /// Impossible spaces #8 / #12 (Impossible_Spaces_v0.1.md §8.4): where the scanner's floor plan draws this room,
         /// as an offset from its real position (world metres). Missing / zero = drawn where it is (every level before

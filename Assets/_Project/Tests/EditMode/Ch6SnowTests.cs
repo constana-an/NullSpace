@@ -224,7 +224,7 @@ namespace NullSpace.Tests.EditMode
             AssertInvalid(With(Snow, @"""axis"": ""Y""", @"""axis"": ""W"""), "axis 'W'");
             AssertInvalid(With(Platforms, @"""position"": { ""x"": -3, ""y"": 0, ""z"": -3.5 }", @"""position"": { ""x"": 3, ""y"": 0.1, ""z"": 2 }"),
                 "overlaps box 'Box_P_1'");
-            AssertInvalid(With(Platforms, @"""drivenBy"": ""Plate_P_1""", @"""drivenBy"": ""Plate_Nope"""), "is not a plate or light sensor");
+            AssertInvalid(With(Platforms, @"""drivenBy"": ""Plate_P_1""", @"""drivenBy"": ""Plate_Nope"""), "is not a plate, light sensor or item slot");
         }
 
         // ---------------------------------------------------------------- checkpoint

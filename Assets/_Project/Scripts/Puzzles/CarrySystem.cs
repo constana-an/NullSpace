@@ -1,0 +1,446 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Rooms;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NullSpace.Puzzles
+{
+    /// <summary>
+    /// Ch7 carry (scene object <c>Carry</c>, only in levels with items / item slots; <c>Architecture/Ch7_Carry_Contract.md</c>).
+    /// Owns every item's place (hand / slot), carries the held item in front of the camera, decides the interaction target
+    /// while something is held (<see cref="IInteractionOverride"/>: item slots only, "one hand"), keeps each slot's power
+    /// state, and shows the held item up close while Inspect is held. While an item is held
+    /// <see cref="MovableBody.PlayerPushBlocked"/> is set and <see cref="PlayerHands"/> records the hold. Reset / zone
+    /// reset / Undo / checkpoint go through <see cref="ResetAll"/>, <see cref="ResetZone"/>, <see cref="RestoreState"/>,
+    /// <see cref="ApplySaved"/>. Log: <c>[Playtest] item level= …</c>.
+    /// </summary>
+    [DefaultExecutionOrder(61)] // after the input (-100), the motor (0), boxes (10) and the shoji system (60)
+    public sealed class CarrySystem : MonoBehaviour, IInteractionOverride
+    {
+        public const string ObjectName = "Carry";
+        /// <summary>Held item in the camera's frame (right, down, ahead) and while inspected (centre, closer, larger).</summary>
+        public static readonly Vector3 HeldOffset = new Vector3(0.28f, -0.3f, 0.55f);
+        public static readonly Vector3 InspectOffset = new Vector3(0f, -0.04f, 0.38f);
+        public const float HeldScale = 1f, InspectScale = 1.6f;
+        /// <summary>Held / inspected tilt so the face with the code reads toward the eye.</summary>
+        public static readonly Quaternion HeldTilt = Quaternion.Euler(-20f, 160f, 0f);
+        public static readonly Quaternion InspectTilt = Quaternion.Euler(-70f, 180f, 0f);
+
+        public RoomGraphManager Graph;
+
+        /// <summary>A UiText key (with its format arguments) to show as a HUD toast.</summary>
+        public static event Action<string, object[]> Notice;
+        /// <summary>An item moved (taken / placed / restored).</summary>
+        public event Action<string> Changed;
+
+        sealed class Item
+        {
+            public string Id, Kind, Code;
+            public ItemLocation Initial, Current;
+            public string HomeRoom;
+            public CarryItem View;
+            public Collider Collider;
+            public Renderer[] Renderers;
+        }
+
+        sealed class Slot
+        {
+            public string Id, RoomId;
+            public ItemSlot View;
+            public string AcceptKind, AcceptCode;
+            public bool Locks;
+            /// <summary>A locking slot has taken its item: it stays (Reset / zone reset / Undo / load recompute it).</summary>
+            public bool Locked;
+        }
+
+        readonly Dictionary<string, Item> m_Items = new Dictionary<string, Item>(StringComparer.Ordinal);
+        readonly Dictionary<string, Slot> m_Slots = new Dictionary<string, Slot>(StringComparer.Ordinal);
+
+        PlayerMotor m_Player;
+        PlayerCamera m_Camera;
+        InteractionController m_Interaction;
+        PlayerInputController m_Input;
+        PuzzleDirector m_Puzzle;
+        string m_LevelId;
+        bool m_Ready, m_PushHintShown, m_Inspecting;
+        static CarrySystem s_Active;
+
+        public static CarrySystem Find() => s_Active != null ? s_Active : FindAnyObjectByType<CarrySystem>();
+
+        /// <summary>The item in hand, or null.</summary>
+        public string Held { get { EnsureReady(); return m_Items.Values.FirstOrDefault(i => i.Current.Place == ItemPlace.Hand)?.Id; } }
+        public bool Holding => Held != null;
+        public bool Inspecting => m_Inspecting && Holding;
+        public IEnumerable<string> ItemIds { get { EnsureReady(); return m_Items.Keys; } }
+        public IEnumerable<string> SlotIds { get { EnsureReady(); return m_Slots.Keys; } }
+        public ItemLocation Location(string itemId) { EnsureReady(); return m_Items.TryGetValue(itemId ?? "", out Item i) ? i.Current : default; }
+        public string ItemIn(string slotId) { EnsureReady(); return m_Items.Values.FirstOrDefault(i => i.Current.Place == ItemPlace.Slot && i.Current.SlotId == slotId)?.Id; }
+        public bool IsLocked(string slotId) { EnsureReady(); return m_Slots.TryGetValue(slotId ?? "", out Slot s) && s.Locked; }
+        public bool IsSlotActive(string slotId) { EnsureReady(); return m_Slots.TryGetValue(slotId ?? "", out Slot s) && s.View != null && s.View.IsActive; }
+        public ItemSlot SlotView(string slotId) { EnsureReady(); return m_Slots.TryGetValue(slotId ?? "", out Slot s) ? s.View : null; }
+        public CarryItem ItemView(string itemId) { EnsureReady(); return m_Items.TryGetValue(itemId ?? "", out Item i) ? i.View : null; }
+        public string KindOf(string itemId) { EnsureReady(); return m_Items.TryGetValue(itemId ?? "", out Item i) ? i.Kind : null; }
+        public string CodeOf(string itemId) { EnsureReady(); return m_Items.TryGetValue(itemId ?? "", out Item i) ? i.Code : null; }
+        public int Takes { get; private set; }
+        public int Places { get; private set; }
+        public int Rejections { get; private set; }
+        public int PushRefusals { get; private set; }
+        public ItemPlaceRejection LastRejection { get; private set; }
+
+        void Awake() => s_Active = this;
+
+        void OnDisable()
+        {
+            SetInspecting(false);
+            PlayerHands.Set(this, false);
+            MovableBody.PlayerPushBlocked = !PlayerHands.Free;
+            if (m_Interaction != null && ReferenceEquals(m_Interaction.Override, this)) m_Interaction.Override = null;
+        }
+
+        void OnEnable()
+        {
+            if (m_Ready) ApplyAll();
+        }
+
+        void OnDestroy()
+        {
+            MovableBody.PlayerPushRefused -= OnPushRefused;
+            PlayerHands.Set(this, false);
+            if (s_Active == this) s_Active = null;
+        }
+
+        void Start() => EnsureReady();
+
+        void EnsureReady()
+        {
+            if (m_Ready) return;
+            if (Graph == null) Graph = FindAnyObjectByType<RoomGraphManager>();
+            if (Graph == null) return;
+            LevelLayout layout = Graph.Layout ?? (Graph.LevelJson != null ? LevelLayout.FromJson(Graph.LevelJson.text) : null);
+            if (layout == null) return;
+            m_Ready = true;
+            if (s_Active == null) s_Active = this;
+            m_LevelId = layout.levelId;
+            m_Player = FindAnyObjectByType<PlayerMotor>();
+            m_Camera = m_Player != null ? m_Player.GetComponentInChildren<PlayerCamera>() : null;
+            m_Interaction = m_Player != null ? m_Player.GetComponent<InteractionController>() : null;
+            m_Input = m_Player != null ? m_Player.GetComponent<PlayerInputController>() : null;
+            m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
+
+            CarryItem[] items = FindObjectsByType<CarryItem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            ItemSlot[] slots = FindObjectsByType<ItemSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (RoomLayout room in layout.rooms)
+                foreach (ItemSlotLayout s in room.itemSlots ?? new List<ItemSlotLayout>())
+                {
+                    ItemSlot view = slots.FirstOrDefault(v => v != null && v.Id == s.id);
+                    if (view == null) Debug.LogWarning($"[Carry] item slot '{s.id}' not in the scene.");
+                    m_Slots[s.id] = new Slot
+                    {
+                        Id = s.id, RoomId = room.roomId, View = view,
+                        AcceptKind = s.accepts?.kind ?? "", AcceptCode = s.accepts?.code ?? "", Locks = s.@lock,
+                    };
+                }
+            foreach (RoomLayout room in layout.rooms)
+                foreach (ItemLayout l in room.items ?? new List<ItemLayout>())
+                {
+                    CarryItem view = items.FirstOrDefault(v => v != null && v.Id == l.id);
+                    if (view == null) Debug.LogWarning($"[Carry] item '{l.id}' not in the scene.");
+                    ItemLocation initial = ItemLocation.InSlot(l.slot);
+                    m_Items[l.id] = new Item
+                    {
+                        Id = l.id, Kind = l.kind, Code = l.code ?? "", Initial = initial, Current = initial,
+                        HomeRoom = m_Slots.TryGetValue(l.slot ?? "", out Slot home) ? home.RoomId : room.roomId,
+                        View = view, Collider = view != null ? view.GetComponent<Collider>() : null,
+                        Renderers = view != null ? view.GetComponentsInChildren<Renderer>(true) : Array.Empty<Renderer>(),
+                    };
+                }
+            MovableBody.PlayerPushRefused -= OnPushRefused;
+            MovableBody.PlayerPushRefused += OnPushRefused;
+            RecomputeLocks();
+            ApplyAll();
+        }
+
+        bool Paused => m_Puzzle != null && (m_Puzzle.State != PuzzleState.Playing || m_Puzzle.ResetPending);
+
+        void Update()
+        {
+            if (!m_Ready) { EnsureReady(); if (!m_Ready) return; }
+            // An unclaimed interact with an item in hand: nothing here takes it (§2.3: no floor drop in chapter 7).
+            if (m_Input != null && m_Input.InteractUnclaimed && Holding && !Paused)
+            {
+                m_Interaction.RefreshTarget();
+                if (m_Interaction.CurrentTarget == null) Notice?.Invoke("toast.itemNoPlace", Array.Empty<object>());
+            }
+            bool inspect = Holding && !Paused && m_Input != null && m_Input.InspectHeld;
+            if (inspect != m_Inspecting) SetInspecting(inspect);
+        }
+
+        // ---------------------------------------------------------------- take / place
+
+        public bool CanTake(string itemId)
+        {
+            EnsureReady();
+            if (Paused || Holding || !PlayerHands.FreeFor(this) || m_Player == null) return false;
+            if (!m_Items.TryGetValue(itemId ?? "", out Item item) || item.Current.Place != ItemPlace.Slot) return false;
+            return !(m_Slots.TryGetValue(item.Current.SlotId ?? "", out Slot slot) && slot.Locked);
+        }
+
+        /// <summary>Why the held item cannot go into <paramref name="slotId"/> (None = it can).</summary>
+        public ItemPlaceRejection Rejection(string slotId)
+        {
+            EnsureReady();
+            string held = Held;
+            if (held == null) return ItemPlaceRejection.NothingHeld;
+            if (!m_Slots.TryGetValue(slotId ?? "", out Slot slot)) return ItemPlaceRejection.WrongKind;
+            Item item = m_Items[held];
+            return CarryRules.CanPlace(slot.AcceptKind, slot.AcceptCode, item.Kind, item.Code, ItemIn(slotId), slot.Locked);
+        }
+
+        /// <summary>With an item in hand the crosshair offers any slot (placing, or the "does not fit" reason).</summary>
+        public bool CanAim(string slotId)
+        {
+            EnsureReady();
+            return !Paused && Holding && m_Slots.ContainsKey(slotId ?? "");
+        }
+
+        public bool Take(string itemId)
+        {
+            if (!CanTake(itemId)) return false;
+            Item item = m_Items[itemId];
+            ItemLocation from = item.Current;
+            m_Puzzle?.PushRestorePoint("item");
+            Move(item, ItemLocation.Hand);
+            Takes++;
+            m_PushHintShown = false;
+            Log($"item={itemId} event=take from={from}");
+            return true;
+        }
+
+        /// <summary>Places the held item into <paramref name="slotId"/>, or refuses with a toast naming why.</summary>
+        public bool Place(string slotId)
+        {
+            EnsureReady();
+            if (Paused || !Holding || !m_Slots.TryGetValue(slotId ?? "", out Slot slot)) return false;
+            Item item = m_Items[Held];
+            ItemPlaceRejection why = Rejection(slotId);
+            if (why != ItemPlaceRejection.None)
+            {
+                LastRejection = why;
+                Rejections++;
+                Log($"item={item.Id} event=place_rejected slot={slotId} reason={why}");
+                string wants = string.IsNullOrEmpty(slot.AcceptKind) ? "" : UiText.Get("item.kind." + slot.AcceptKind);
+                if (why == ItemPlaceRejection.WrongCode && !string.IsNullOrEmpty(slot.AcceptCode)) wants += " " + slot.AcceptCode;
+                Notice?.Invoke(why == ItemPlaceRejection.Occupied || why == ItemPlaceRejection.Locked ? "toast.itemSlotFull" : "toast.itemNoFit",
+                    new object[] { wants });
+                return false;
+            }
+            m_Puzzle?.PushRestorePoint("item");
+            Move(item, ItemLocation.InSlot(slotId));
+            Places++;
+            Log($"item={item.Id} event=place to=slot:{slotId}");
+            return true;
+        }
+
+        /// <summary>Interaction target while an item is held: an item slot under the crosshair, nothing else (§2.5).</summary>
+        IInteractable IInteractionOverride.Resolve(IInteractable probed, bool hasHit, in RaycastHit hit)
+        {
+            if (!Holding || Paused) return null;
+            return probed is ItemSlot slot && slot.CanInteract ? slot : null;
+        }
+
+        void OnPushRefused(MovableBody body)
+        {
+            if (!Holding) return;
+            PushRefusals++;
+            if (m_PushHintShown) return;
+            m_PushHintShown = true;
+            Log($"item={Held} event=push_refused box={body.Id}");
+            Notice?.Invoke("toast.itemNoPush", Array.Empty<object>());
+        }
+
+        // ---------------------------------------------------------------- inspect (§2.4)
+
+        /// <summary>Shows the held item up close (true) or back in the hand. Tests / autoplay may call it directly.</summary>
+        public void SetInspecting(bool on)
+        {
+            on &= Holding;
+            if (on == m_Inspecting) return;
+            m_Inspecting = on;
+            string held = Held;
+            if (held != null && m_Items.TryGetValue(held, out Item item)) Place(item);
+            if (on) Log($"item={held} event=inspect");
+        }
+
+        // ---------------------------------------------------------------- placing the objects
+
+        void Move(Item item, ItemLocation to)
+        {
+            item.Current = to;
+            if (to.Place == ItemPlace.Slot && m_Slots.TryGetValue(to.SlotId, out Slot slot) && slot.Locks) slot.Locked = true;
+            if (to.Place != ItemPlace.Hand) m_Inspecting = false;
+            Place(item);
+            ApplyHands();
+            RefreshPower();
+            Changed?.Invoke(item.Id);
+        }
+
+        void ApplyAll()
+        {
+            foreach (Item item in m_Items.Values) Place(item);
+            ApplyHands();
+            RefreshPower();
+        }
+
+        void ApplyHands()
+        {
+            bool holding = Holding;
+            PlayerHands.Set(this, holding);
+            MovableBody.PlayerPushBlocked = !PlayerHands.Free;
+            if (m_Interaction != null)
+            {
+                if (holding) m_Interaction.Override = this;
+                else if (ReferenceEquals(m_Interaction.Override, this)) m_Interaction.Override = null;
+            }
+            if (!holding) m_Inspecting = false;
+        }
+
+        void Place(Item item)
+        {
+            if (item.View == null) return;
+            Transform t = item.View.transform;
+            bool held = item.Current.Place == ItemPlace.Hand;
+            if (held)
+            {
+                Transform eye = m_Camera != null ? m_Camera.transform : null;
+                if (eye != null)
+                {
+                    t.SetParent(eye, false);
+                    t.localPosition = m_Inspecting ? InspectOffset : HeldOffset;
+                    t.localRotation = m_Inspecting ? InspectTilt : HeldTilt;
+                    t.localScale = Vector3.one * (m_Inspecting ? InspectScale : HeldScale);
+                }
+            }
+            else if (m_Slots.TryGetValue(item.Current.SlotId ?? "", out Slot slot) && slot.View != null)
+            {
+                t.SetParent(slot.View.Seat, false);
+                t.localPosition = Vector3.zero;
+                t.localRotation = Quaternion.identity;
+                t.localScale = Vector3.one;
+            }
+            if (item.Collider != null) item.Collider.enabled = !held;
+            foreach (Renderer r in item.Renderers)
+                if (r != null) r.shadowCastingMode = held ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            Physics.SyncTransforms();
+        }
+
+        void RefreshPower()
+        {
+            foreach (Slot slot in m_Slots.Values)
+            {
+                bool active = ItemIn(slot.Id) != null;
+                if (slot.View == null || slot.View.IsActive == active) continue;
+                slot.View.SetActive(active);
+                Log($"slot={slot.Id} event={(active ? "active" : "inactive")}");
+            }
+        }
+
+        /// <summary>A locking slot is locked exactly while it holds an item (restores never leave a locked slot empty).</summary>
+        void RecomputeLocks()
+        {
+            foreach (Slot slot in m_Slots.Values) slot.Locked = slot.Locks && ItemIn(slot.Id) != null;
+        }
+
+        // ---------------------------------------------------------------- reset / undo / checkpoints
+
+        /// <summary>Reset Puzzle: every item back to its level-start slot, every lock released.</summary>
+        public void ResetAll()
+        {
+            EnsureReady();
+            foreach (Item item in m_Items.Values) item.Current = item.Initial;
+            Restored();
+        }
+
+        /// <summary>Ch4 zone reset: items whose level-start slot is in the zone go home, wherever they are now.</summary>
+        public void ResetZone(Func<string, bool> roomInZone)
+        {
+            EnsureReady();
+            foreach (Item item in m_Items.Values)
+                if (roomInZone == null || roomInZone(item.HomeRoom)) item.Current = item.Initial;
+            Restored();
+        }
+
+        public Dictionary<string, ItemLocation> CaptureState()
+        {
+            EnsureReady();
+            return m_Items.ToDictionary(p => p.Key, p => p.Value.Current, StringComparer.Ordinal);
+        }
+
+        /// <summary>Undo: the places of the restore point (an item missing from it, or null, goes to its level-start slot).</summary>
+        public void RestoreState(Dictionary<string, ItemLocation> state)
+        {
+            EnsureReady();
+            foreach (KeyValuePair<string, Item> pair in m_Items)
+                pair.Value.Current = state != null && state.TryGetValue(pair.Key, out ItemLocation at) ? at : pair.Value.Initial;
+            Restored();
+        }
+
+        public List<WorldSnapshot.ItemData> CaptureSaved()
+        {
+            EnsureReady();
+            var list = new List<WorldSnapshot.ItemData>();
+            foreach (KeyValuePair<string, Item> pair in m_Items.OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                ItemLocation at = pair.Value.Current;
+                list.Add(new WorldSnapshot.ItemData
+                {
+                    id = pair.Key,
+                    at = CarryRules.AtText(at.Place),
+                    slot = at.Place == ItemPlace.Slot ? at.SlotId : "",
+                    roomId = at.Place == ItemPlace.Slot && m_Slots.TryGetValue(at.SlotId ?? "", out Slot s) ? s.RoomId : "",
+                });
+            }
+            return list;
+        }
+
+        /// <summary>Checkpoint load: exactly these places; an item not listed (older files) at its level-start slot.</summary>
+        public void ApplySaved(IEnumerable<WorldSnapshot.ItemData> saved)
+        {
+            EnsureReady();
+            var byId = new Dictionary<string, WorldSnapshot.ItemData>(StringComparer.Ordinal);
+            if (saved != null) foreach (WorldSnapshot.ItemData d in saved) if (d?.id != null) byId[d.id] = d;
+            foreach (KeyValuePair<string, Item> pair in m_Items)
+            {
+                if (!byId.TryGetValue(pair.Key, out WorldSnapshot.ItemData d)) { pair.Value.Current = pair.Value.Initial; continue; }
+                pair.Value.Current = d.at == "hand" ? ItemLocation.Hand
+                    : d.at == "slot" && m_Slots.ContainsKey(d.slot ?? "") ? ItemLocation.InSlot(d.slot)
+                    : pair.Value.Initial;
+            }
+            Restored();
+        }
+
+        void Restored()
+        {
+            // keep the data consistent whatever the source: one item in hand, one item per slot (later ones go home)
+            bool hand = false;
+            var taken = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Item item in m_Items.Values.OrderBy(i => i.Id, StringComparer.Ordinal))
+            {
+                if (item.Current.Place == ItemPlace.Hand) { if (hand) item.Current = item.Initial; else hand = true; }
+                else if (!taken.Add(item.Current.SlotId ?? "")) item.Current = item.Initial;
+            }
+            if (hand && !PlayerHands.FreeFor(this)) // the lantern is held: the item goes home (cannot happen in play)
+                foreach (Item item in m_Items.Values) if (item.Current.Place == ItemPlace.Hand) item.Current = item.Initial;
+            RecomputeLocks();
+            m_PushHintShown = false;
+            m_Inspecting = false;
+            ApplyAll();
+            foreach (Item item in m_Items.Values) Changed?.Invoke(item.Id);
+        }
+
+        void Log(string what) => Debug.Log($"{PlaytestLog.Prefix} item level={m_LevelId} {what}");
+    }
+}

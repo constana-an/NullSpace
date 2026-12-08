@@ -233,6 +233,7 @@ namespace NullSpace.Rooms
             // Keep the existing plate order; sensors join the same per-socket OR.
             m_PowerSources.AddRange(FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
             m_PowerSources.AddRange(FindObjectsByType<LightSensor>(FindObjectsSortMode.None));
+            m_PowerSources.AddRange(FindObjectsByType<ItemSlot>(FindObjectsSortMode.None)); // Ch7 carry §2.6: an occupied slot
             // Ch5 night §4.4: latch sources power for good once active (only levels with latch: true sources).
             List<string> latchIds = layout.LatchSourceIds();
             if (latchIds.Count > 0)

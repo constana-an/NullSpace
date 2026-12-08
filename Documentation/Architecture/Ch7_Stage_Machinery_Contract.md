@@ -1,0 +1,122 @@
+# 第 7 章 · 舞台机械契约 v0.1（精简版：切片用）
+
+| 字段 | 内容 |
+|---|---|
+| 范围 | 声明式舞台提示本（cue）、只由提示本改连接的换景门 `SocketKind.Stage`、追光 + 色片 + 有颜色要求的传感器、包厢栏板的注视开口、幕表扩展（道具与提示本状态） |
+| 依据 | `GDD/c7/Level_C7_Concept_v0.2.md` §5（用户 2026-12-07「全部同意」）；`Ch7_Carry_Contract.md`（插槽、提示页是 `kind: "score"` 的道具）；第 3 章光束（`LightBeamSolver.Trace`）；第 6 章升降台（`MovingPlatform`）与幕表（`Ch6_Phase2_Systems_Contract.md` §1） |
+| 状态 | v0.1 2026-12-07 lead 写。切片 `Sandbox_Opera_Slice_01`（概念 §7 P2a）只用到 §1–§4；§5、§6 在 P2b 前实现。标「lead 定」的条目试玩后可改 |
+| 不做 | 吊杆自带按钮（搭乘）、吊灯、前厅钟等支线机关：试玩切片后另行补充 |
+
+不带本契约新键的关卡行为不变。
+
+---
+
+## 1. 舞台提示本（声明式）
+
+### 1.1 规则（玩家视角）
+
+1. 监督台上有 N 个**提示槽**（就是只收 `score` 的道具插槽），玩家把提示页插进去。
+2. 拉 **GO**（监督台上的拉杆，交互键）：舞台变成「缺省状态 + 插着的每一页声明的状态」。拔掉一页再拉 GO，那一页管的东西回到缺省状态。
+3. 两页改同一个目标时，**槽位靠后的覆盖靠前的**。监督台上被覆盖的那一页亮黄色图标。
+4. 一页有**前置条件**（例如「幕」要求绞盘已解锁）时，条件不满足的页亮红色图标，并写明卡在哪一步（图标 + 目标的名字）。
+5. **GO 是原子的**：先整体校验（前置条件、会不会夹到玩家或箱子、要动的东西是否正在动），全部通过才执行；任何一条不通过就**整体拒绝，什么都不改**，HUD 提示原因，日志写 `rejected reason=`。
+6. 执行时按槽位顺序动画，每一项**到位才算完成**（升降台到达停靠位）；全部完成前算 Busy：不能写存档点、不能 Undo、不能再拉 GO（拉杆提示「换景中」）。
+7. 换景改到的门膜，在 GO 完成后重新采集（静态采集，不是实时 Portal）。
+
+### 1.2 数据（关卡级）
+
+```json
+"cueDesk": {
+  "slots": [ "CueSlot_1", "CueSlot_2", "CueSlot_3" ],
+  "go": [ { "id": "Go_Desk", "roomId": "Room_WINGR", "position": { "x": 1.2, "y": 0, "z": 2.0 }, "yaw": 180 } ]
+},
+"cues": [
+  { "code": "moon", "nameKey": "c7.cue.moon",
+    "effects": [ { "platform": "Fly_Moon", "stop": 1 } ] },
+  { "code": "door", "nameKey": "c7.cue.door", "requires": [ { "powered": "Socket_STAGE_Paint" } ],
+    "effects": [ { "connect": [ "Socket_STAGE_Paint", "Socket_FOYER_Main" ] } ] },
+  { "code": "curtain", "nameKey": "c7.cue.curtain", "requires": [ { "active": "Sensor_Winch" } ],
+    "effects": [ { "platform": "Curtain_Main", "stop": 1 } ] }
+]
+```
+
+| 键 | 说明 |
+|---|---|
+| `cueDesk.slots` | 提示槽的插槽 id，按槽位顺序。必须是本关的插槽，`accepts.kind` 必须是 `score`，不能 `lock` |
+| `cueDesk.go` | GO 拉杆（至少一个）。`InteractionPoints/CueGo_<id>`（BoxCollider + `CueGo`）。可以有多个（遥控 GO），作用相同 |
+| `cues[].code` | 与提示页道具的 `code` 对应。插着的页没有对应的 cue = 空页（无效果，不报错，给干扰页用） |
+| `cues[].effects` | 每项是下列之一：`{ platform, stop }` 升降台到某停靠位；`{ socket, enabled }` 门洞启用 / 封死；`{ connect: [a, b] }` 两扇 Stage 门相连（替换语义）；`{ seal: a }` Stage 门断开 |
+| `cues[].requires` | 前置条件，每项是 `{ powered: <socketId> }` 或 `{ active: <源 id> }`（压板 / 传感器 / 插槽） |
+
+**缺省状态**：升降台 = `initialStop`；门洞 = 关卡 JSON 的 `enabled`；Stage 门 = 关卡 JSON `connections` 里写的连接（没写就断开）。被 cue 管的升降台不能再写 `drivenBy`（校验）。
+
+### 1.3 运行时
+
+| 文件 | 内容 |
+|---|---|
+| `Puzzles/CueRules.cs`（纯逻辑） | `Resolve(slots 里的页, cues, 缺省)` → 目标状态 + 每页的状态（生效 / 被覆盖 / 前置条件不满足 / 空页）。EditMode 测试全覆盖 |
+| `Puzzles/CueSystem.cs`（场景对象 `Cue`） | GO：解析 → 校验（前置条件、升降台 `CrushCheck` 预检、门洞上有没有人）→ 执行（按槽位顺序调 `MovingPlatform.SetTarget`、`RoomGraph.SetStageLink`、`SetEnabled`）→ 等到位 → 重新采集门膜。四个状态出口同其他系统；状态 = 「上次 GO 执行的页（按槽位）」，读档 / Undo 时瞬间套用 |
+| `Puzzles/CueGo.cs` | 拉杆，`IInteractable`。手里拿着东西时不能拉（一只手，同拿取契约 §2.5） |
+| `UI`：监督台图标 | 每个提示槽上方一个世界空间小图标（生效 / 被覆盖 / 卡住）；灰盒用 Unlit 方块 + 符号 |
+
+日志：`[Playtest] cue level= event=go slots=moon,door,- result=ok|rejected reason=Requires:<code>|Crush:<id>|Busy`、`event=done seconds=`。
+
+## 2. 换景门 `SocketKind.Stage`
+
+- 门的 `kind` 新增 `"Stage"`。框色**黄铜色**（不是红色，也不是 Navy）。
+- CONNECT 不能选它当源或目标（准星对着它时提示「换景门，由提示本控制」）；`RoomGraph.Connect` 对它返回新的拒绝原因 `StageOnly`。
+- 只有 `RoomGraph.SetStageLink(a, b)` / `ClearStageLink(a)` 能改它，两端都必须是 Stage 门。替换语义同 CONNECT：两端的旧连接断开，旧伙伴变密封。
+- 关卡 `connections` 可以写 Stage 门之间的初始连接（= 缺省状态）。
+- 扫描器里标「换景」。区域规则同红门（同区才能相连）。
+- 供电（`powers`）照常：没电的 Stage 门即使相连也是密封的。画中门 = 一扇 Stage 门 + 月亮传感器给它供电。
+
+## 3. 追光 + 色片
+
+### 3.1 规则
+
+1. 追光是原地机关：交互键在若干**瞄准位**之间依次切换（只能转，不能拿）。手里拿着东西时不能转。
+2. 追光上有一个**色片插口**（只收 `gel` 的插槽）。插口空 = 白光；插着色片 = 色片的颜色。
+3. 光束从灯头沿瞄准方向出发，走第 3 章的光路（`LightBeamSolver.Trace`：能穿已连接的门，最多 4 跳，墙挡光）。
+4. 传感器加 `color`：空 = 任何光都行（旧行为）；`amber` / `moonblue` = 只认这种颜色。颜色不对时传感器上的形状闪一下（失败反馈），不通电。
+5. 色片颜色：`amber`（琥珀，日芒形状）、`moonblue`（月蓝，明显偏青，月牙形状）。**不用红色**。
+
+### 3.2 数据（房间级）
+
+```json
+"followSpots": [
+  { "id": "Spot_Gallery", "position": { "x": 0, "y": 2.4, "z": -3 },
+    "aims": [ { "id": "rest", "yaw": 0, "pitch": -30 }, { "id": "badge", "yaw": 12, "pitch": -8 } ],
+    "initialAim": 0, "gelSlot": "GelPort_Gallery" }
+]
+```
+传感器沿用 `fixtures` 里的 `Sensor`，新增可选键 `color`。
+
+### 3.3 运行时
+
+- `Puzzles/FollowSpot.cs`（灯头随瞄准位转，`IInteractable`）+ `FollowSpotSystem`：每次瞄准位、色片、房间姿态、连接变化时重算光路；结果并入 `LightBeamSystem` 的传感器采样（同一套去抖），颜色不对的命中不算。
+- 状态：瞄准位存档、Reset、Undo、幕表都要管（四个出口）。
+- 求解器：瞄准位是离散状态；颜色由插口里的色片决定。
+
+## 4. 包厢栏板的注视开口
+
+- 房间级 `gazeOpenings: [{ wall, offset, elevation, width, height }]`：墙上的开敞面（没有玻璃），注视发现把穿过它当作「穿过窗玻璃」。
+- 只对写明的开口生效，不整章放开（`SocketGazeDiscovery` 的 `IsClear` 加一种「开口」命中）。
+
+## 5. 幕表扩展（P2b 前实现）
+
+幕表（`Ch6_Phase2_Systems_Contract.md` §1）新增两个可选键：
+- `items: [{ id, slot }]`：这一幕开局时道具在哪个插槽（没写的道具在关卡 JSON 的初始插槽）。
+- `cue: { slots: { <插槽 id>: <道具 id> }, applied: [code…] }`：提示槽里插着什么、舞台处于哪组页的状态。
+
+换幕时手里的道具放到它在本幕表里的插槽（没写就回初始插槽）。
+
+## 6. 求解器（P2b 前实现）
+
+- `Tools/LevelSolver/ch7_model.py`：状态 = 玩家房间 + 每件道具的位置（手里 / 插槽）+ 锁 + 提示本已执行的页 + 每台追光的瞄准位。动作：`item-take`、`item-place`、`cue-go`、`spot-aim`，加上已有的走、CONNECT、ROTATE。
+- `check_ch7.py`：镜像拿取契约 §3 和本契约 §1.2 / §2 / §3.2 的校验，报错文本与 C# 相同。
+- 每关检查：主解、`--forbid item` / `--forbid cue` 无解、错误插槽、干扰页。
+
+## 7. 测试
+
+- EditMode：`CueRulesTests`（声明式解析、覆盖、前置条件、空页）、`Ch7StageValidationTests`（每条校验一正一反）、`StageSocketGraphTests`（`StageOnly`、`SetStageLink` 替换语义、Snapshot）。
+- PlayMode：切片 `Sandbox_Opera_Slice_01` 的主解（按键）、拔页复原、GO 被拒（前置条件 / 有人站在门洞）、Busy 时拉 GO、颜色不对的光、Undo / Reset / 读档、机器人主解。

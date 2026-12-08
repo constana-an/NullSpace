@@ -134,7 +134,8 @@ namespace NullSpace.Puzzles
 
         void OnDisable()
         {
-            MovableBody.PlayerPushBlocked = false;
+            PlayerHands.Set(this, false);
+            MovableBody.PlayerPushBlocked = !PlayerHands.Free;
             if (m_Interaction != null && ReferenceEquals(m_Interaction.Override, this)) m_Interaction.Override = null;
         }
 
@@ -146,6 +147,7 @@ namespace NullSpace.Puzzles
         void OnDestroy()
         {
             MovableBody.PlayerPushRefused -= OnPushRefused;
+            PlayerHands.Set(this, false);
             if (s_Active == this) s_Active = null;
         }
 
@@ -230,7 +232,8 @@ namespace NullSpace.Puzzles
         public bool CanPickUp(string lampId)
         {
             EnsureReady();
-            return !Paused && !Carrying && m_Lamps.TryGetValue(lampId ?? "", out Lamp l) && l.Current.Place != LampPlace.Hand && m_Player != null;
+            return !Paused && !Carrying && PlayerHands.FreeFor(this) // Ch7 carry: one thing in hand, lantern or item
+                   && m_Lamps.TryGetValue(lampId ?? "", out Lamp l) && l.Current.Place != LampPlace.Hand && m_Player != null;
         }
 
         public bool CanSetOn(string socketId)
@@ -408,7 +411,8 @@ namespace NullSpace.Puzzles
         void ApplyHands()
         {
             bool carrying = Carrying;
-            MovableBody.PlayerPushBlocked = carrying;
+            PlayerHands.Set(this, carrying);
+            MovableBody.PlayerPushBlocked = !PlayerHands.Free; // a chapter 7 item in hand blocks pushing too
             if (m_Interaction != null)
             {
                 if (carrying) m_Interaction.Override = this;
