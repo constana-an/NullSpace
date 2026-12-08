@@ -106,6 +106,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 129 s under load (2026-12-07 audit)
         public IEnumerator InletLever_Turns90_AboutThePivot_MountStays()
         {
             yield return LoadAndSettle();

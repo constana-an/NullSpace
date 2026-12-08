@@ -318,6 +318,7 @@ namespace NullSpace.Tests.PlayMode
                 .transform.Find(GreyboxRoomBuilder.GeometryName + "/" + name);
 
         [UnityTest]
+        [Exhaustive] // 73 s under load (2026-12-07 audit)
         public IEnumerator FromS_TheBlackboardHidesTheCut_AndCannotBeCut()
         {
             yield return Load();

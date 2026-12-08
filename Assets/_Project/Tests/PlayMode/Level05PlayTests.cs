@@ -431,6 +431,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 114 s under load (2026-12-07 audit)
         public IEnumerator Trap3_RelinkCeilingToSide_SealsFloor_StopsLoopOnSolidHatch_ThenReset()
         {
             yield return StartLoop();

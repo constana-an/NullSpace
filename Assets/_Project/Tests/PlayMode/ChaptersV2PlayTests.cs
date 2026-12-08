@@ -240,6 +240,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 55 s under load (2026-12-07 audit)
         public IEnumerator MainMenu_GroupsTeachingWingsAndFinale_UsesDisplayNumbersAndCentralUnlockRules()
         {
             yield return LoadMenu();
