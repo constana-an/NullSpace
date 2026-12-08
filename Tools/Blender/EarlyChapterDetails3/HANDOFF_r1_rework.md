@@ -31,7 +31,7 @@
 ## 碰撞与测试
 
 - 碰撞指纹：`LevelSceneFingerprint.GenerateAndDumpBatch`，before = `NULLSPACE_ARTPARTS_SKIP='^EarlyDetailsR1/SM_EarlyR1R_'`，after = 不跳过；91 个场景的 `Collision/` 行完全一致。整份 diff 只有 4 个文件（T1_FirstCrease、C4_School、MenuBackdrop_ch3/ch4），内容只是新增的 `ArtPart_SM_EarlyR1R_*` 渲染行（MeshFilter + MeshRenderer），没有 Collider。
-- `Tools/verify.sh auto`：VERIFY_RESULT
+- `Tools/verify.sh auto`：绿（b9502b04 上：生成 ok；EditMode 4512/4512；PlayMode 冒烟 + 7 个受影响类 137 项，134 过 / 3 跳过 / 0 失败；art_check ok）。
 
 ## 未决 / 请 lead 判断
 
