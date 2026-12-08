@@ -57,6 +57,100 @@ namespace NullSpace.EditorTools
                 }
             }
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: C6-MECH {tags} standing-door tags moved to the gate plaque band");
+            int inlets = InletPlaques(ctx);
+            if (inlets > 0) Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: {inlets} inlet plaque pair(s)");
+        }
+
+        public const string InletPlaquePrefix = "InletPlaque_";
+        public const float InletPlaqueSize = 0.38f;
+
+        /// <summary>
+        /// Playtest 2026-12-07 (dawn reflection puzzle): "give the high inlet valve and the low spout a matching pair of
+        /// brass plates, so players read the link themselves". Per pool inlet: one plate on the wall beside the switch,
+        /// one set into the deck beside the spout, the same brass square with three engraved water lines. Renderers only.
+        /// </summary>
+        static int InletPlaques(LevelBuildContext ctx)
+        {
+            int pairs = 0;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.poolInlets == null || room.poolInlets.Count == 0 || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                foreach (PoolInletLayout inlet in room.poolInlets)
+                {
+                    // the switch: on the nearest wall, 0.45 m along it towards the middle of that wall
+                    Vector3 h = inlet.position, half = room.size * 0.5f;
+                    float t = room.wallThickness * 0.5f;
+                    float dN = half.z - h.z, dS = h.z + half.z, dE = half.x - h.x, dW = h.x + half.x;
+                    float min = Mathf.Min(Mathf.Min(dN, dS), Mathf.Min(dE, dW));
+                    Vector3 into, along;   // into the wall; along it towards its middle
+                    Vector3 onWall = h;
+                    if (min == dN) { into = Vector3.forward; onWall.z = half.z - t; along = new Vector3(-Mathf.Sign(h.x), 0f, 0f); }
+                    else if (min == dS) { into = Vector3.back; onWall.z = -half.z + t; along = new Vector3(-Mathf.Sign(h.x), 0f, 0f); }
+                    else if (min == dE) { into = Vector3.right; onWall.x = half.x - t; along = new Vector3(0f, 0f, -Mathf.Sign(h.z)); }
+                    else { into = Vector3.left; onWall.x = -half.x + t; along = new Vector3(0f, 0f, -Mathf.Sign(h.z)); }
+                    Vector3 valveAt = onWall + along * 0.45f - into * 0.008f;
+                    Plaque(root, InletPlaquePrefix + inlet.id + "_Valve", valveAt, Quaternion.LookRotation(into, Vector3.up));
+
+                    // the spout: flush on the top of the room's block (a deck) beside it, from the level data (no physics
+                    // queries here: the style must not touch colliders, not even their synced bounds)
+                    Vector3 sp = inlet.spout;
+                    bool placed = false;
+                    foreach (float d in new[] { 0.9f, 1.1f, 0.7f, 1.3f })
+                    {
+                        foreach (Vector3 dir in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                        {
+                            Vector3 at = sp + dir * d;
+                            float top = float.NegativeInfinity;
+                            foreach (FixtureLayout f in room.fixtures)
+                            {
+                                if (f.type != "Block") continue;
+                                Vector3 c = f.center, e = f.size * 0.5f;
+                                float y = c.y + e.y;
+                                if (Mathf.Abs(at.x - c.x) <= e.x - 0.2f && Mathf.Abs(at.z - c.z) <= e.z - 0.2f && y <= sp.y && sp.y - y <= 1.2f)
+                                    top = Mathf.Max(top, y);
+                            }
+                            if (float.IsNegativeInfinity(top)) continue;
+                            // reads from the deck, top edge towards the spout
+                            Plaque(root, InletPlaquePrefix + inlet.id + "_Spout", new Vector3(at.x, top + 0.006f, at.z),
+                                Quaternion.LookRotation(Vector3.down, -dir));
+                            placed = true;
+                            break;
+                        }
+                        if (placed) break;
+                    }
+                    if (!placed) Debug.LogWarning($"[SnowInnLevelStyle] inlet {inlet.id}: no deck beside the spout for its plaque");
+                    pairs++;
+                }
+            }
+            return pairs;
+        }
+
+        /// <summary>A brass square (+z into the surface) with three engraved water lines.</summary>
+        static void Plaque(Transform room, string name, Vector3 localPosition, Quaternion localRotation)
+        {
+            Transform parent = room.Find(GreyboxRoomBuilder.InteractionPointsName) ?? room;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = room.TransformPoint(localPosition);
+            go.transform.rotation = room.rotation * localRotation;
+            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            Material brass = Lit("InletBrass", Hex("#B48C4C"), 0.55f);
+            Material groove = Lit("InletGroove", Hex("#2B2118"), 0.2f);
+            void Part(string n, Vector3 c, Vector3 size, Material m)
+            {
+                var p = new GameObject(n);
+                p.transform.SetParent(go.transform, false);
+                p.transform.localPosition = c;
+                p.transform.localScale = size;
+                p.AddComponent<MeshFilter>().sharedMesh = cube;
+                var r = p.AddComponent<MeshRenderer>();
+                r.sharedMaterial = m;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            float s = InletPlaqueSize;
+            Part("Board", Vector3.zero, new Vector3(s, s, 0.012f), brass);
+            for (int i = 0; i < 3; i++)
+                Part($"Line_{i}", new Vector3((i - 1) * 0.02f, (1 - i) * 0.07f, -0.0065f), new Vector3(s * 0.62f, 0.022f, 0.003f), groove);
         }
 
         /// <summary>Top of the gate plaque band in socket space (kabuki beam bottom 3.23 m, 3 cm margin).</summary>

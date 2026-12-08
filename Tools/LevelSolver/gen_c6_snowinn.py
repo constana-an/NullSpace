@@ -107,7 +107,9 @@ def rooms():
     # trigger zone), the plinth stands 0.38 m (more than a step).
     find_room(main, 'Room_LEDGE').setdefault('fixtures', []).extend([
         {'id': 'LedgeRock_N', 'type': 'Block', 'center': V(1.05, 1.05, 2.72), 'size': V(0.85, 2.1, 2.56)},
-        {'id': 'LedgeRock_S', 'type': 'Block', 'center': V(1.05, 1.05, -2.295), 'size': V(0.85, 2.1, 1.71)},
+        # playtest 2026-12-07: the south screen moved 1.35 m east (ArtParts nudge) out of the line from LEDGE_01 to
+        # LEDGE_02 (it was the rock "in your face" on arrival), against the gate's south post; collider to the south wall.
+        {'id': 'LedgeRock_S', 'type': 'Block', 'center': V(2.4, 1.05, -2.825), 'size': V(0.85, 2.1, 2.35)},
         {'id': 'LedgePlinth', 'type': 'Block', 'center': V(-2.015, 0.19, -1.915), 'size': V(1.19, 0.38, 0.61)}])
     # Act-1 exit doors are plate-powered at dusk (act 1 §2.1); the night / dawn tables pin them on.
     sock(main, 'Socket_POND_UP')['powered'] = False
@@ -362,6 +364,7 @@ ACT1_LINKS = [  # act 1 §2.1
 ACT2_LINKS = [  # act 2 §0.2 (fixed links new at night)
     ('UP_02', 'COURT_S'), ('LANE_02', 'FLIP_01'), ('FLIP_02', 'COURT_FL'), ('FLIP_H', 'COURT_SB'),
     ('POND_E', 'BATHG_02'), ('BATHG_X', 'BATH_01'),
+    ('COURT_STAFF', 'BATHG_STAFF'),  # playtest 2026-12-07: staff door, lit by Plate_BATHG; night only
 ]
 ACT3_LINKS = [  # act 3 §0.2 (dawn); POND_E <-> BATHG_02 is cut (deep water behind it)
     ('BATH_02', 'SVC_01'), ('SVC_02', 'POND_W'), ('LEDGE_02', 'DESCENT_01'),
@@ -385,7 +388,8 @@ def act_links(act):
         return links(ACT1_LINKS + SIDE_LINKS['dusk'])
     if act == 'night':
         return links(ACT1_LINKS + ACT2_LINKS + SIDE_LINKS['night'])
-    pairs = ACT1_LINKS + [p for p in ACT2_LINKS if p != ('POND_E', 'BATHG_02')] + ACT3_LINKS + SIDE_LINKS['dawn']
+    pairs = ACT1_LINKS + [p for p in ACT2_LINKS if p not in (('POND_E', 'BATHG_02'), ('COURT_STAFF', 'BATHG_STAFF'))] \
+        + ACT3_LINKS + SIDE_LINKS['dawn']
     return links(pairs)
 
 

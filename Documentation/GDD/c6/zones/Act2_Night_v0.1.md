@@ -143,6 +143,8 @@
 | `Socket_BATHG_01` | BATHG · West | −2 | 0 | **Reconfigurable**，`ObjectOnly` | — | 接收槽口 |
 | `Socket_BATHG_02` | BATHG · South | −3 | 0 | Fixed | `POND_E` | |
 | `Socket_BATHG_X` | BATHG · East | 2 | 0 | Fixed，`powered: false` | `BATH_01` | 出口，`Plate_BATHG` 供电 |
+| `Socket_COURT_STAFF` | COURT · East | −7.5 | 0 | Fixed，`PlayerOnly`，`powered: false` | `BATHG_STAFF`（只在夜表） | 员工通道（2026-12-07 试玩反馈：送完箱子回去太远），`Plate_BATHG` 供电；在冰道南边 |
+| `Socket_BATHG_STAFF` | BATHG · North | 2.5 | 0 | Fixed，`PlayerOnly`，`powered: false` | `COURT_STAFF`（只在夜表） | 同上；黎明不连，黎明解不变 |
 | `Socket_BATH_01` | BATH · West | 0 | 0 | Fixed，`powered: false` | `BATHG_X` | 同上 |
 
 区域 `A2` 的红门：`COURT_TFF`、`COURT_W`、`COURT_N`、`BATHG_01`（以及第一幕的 `HALL_02 / YARD_W / YARD_E / LEDGE_01`，夜里用不上，§6.4 #5）。
@@ -194,7 +196,7 @@
 | 8 | 推箱子往北 | 滑出 `FLIP_H` → `COURT_SB` → 冰坡 → 冰道，停在路沿前 (−8, −5) |
 | 9 | ROTATE −90°（转回姿态 0）→ `FLIP_02` → 北半边 → `COURT_N` → 孤门正面 → 南半边 | `FLIP_H` 只过东西；正面这时还连着 `COURT_N` |
 | 10 | CONNECT 孤门正面 ↔ `BATHG_01`，推箱子往东 | 箱子滑进正面 → 接收槽口 → 冰带 → 压板。出口门亮 |
-| 11 | 中庭 → 二层 → 庭池 → 冰面 → 浴场门口 → 出口门 | 第二幕结束 |
+| 11 | 中庭南半东墙的员工通道 `COURT_STAFF` → 浴场门口 → 出口门 | 第二幕结束。员工通道和出口门同由 `Plate_BATHG` 供电，箱子到位之前是实心的，所以它只缩短「送完箱子回去」这一段（2026-12-07；原来要中庭 → 二层 → 庭池 → 冰面绕一圈） |
 
 另一条同样长的解：第 10 步改成 CONNECT `COURT_W ↔ BATHG_01`、把箱子往**西**推（它滑进西墙雪洞去接收槽）。两条都要先去过浴场门口。
 

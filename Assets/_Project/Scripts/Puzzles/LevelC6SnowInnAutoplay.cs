@@ -21,7 +21,7 @@ namespace NullSpace.Puzzles
     /// courtyard, CONNECT the second standing door's front → COURT_N (the same courtyard beyond the snow wall), through it,
     /// into the flip room; box to the middle, ROTATE +90 (the iced north wall is the floor), push it north out of FLIP_H onto
     /// the courtyard lane, ROTATE back, out, through COURT_N to the front side; CONNECT the front → BATHG_01, push the box
-    /// east: it slides into the bath gate's tray (the exit's power); over the frozen pool to the bath gate → BATHG_X → dawn.</item>
+    /// east: it slides into the bath gate's tray (the exit's power); through the plate-powered staff passage COURT_STAFF → BATHG_STAFF to the bath gate → BATHG_X → dawn.</item>
     /// <item><c>A3</c> dawn (Act3 §3.1): bath → service corridor → the pond (B full, A empty, inlet open); float → gallery,
     /// close the inlet; valve (A fills); the calm A shows the gate's back (LEDGE_01) in its reflection; CONNECT the drowned
     /// hatch POND_H → LEDGE_01; valve again (A drains); down the hatch, out of the gate's back onto the ledge, down the
@@ -196,16 +196,16 @@ namespace NullSpace.Puzzles
             yield return WaitForPower("Socket_BATHG_X", true);
             if (Passed == false) yield break;
 
-            Step("10. Courtyard → upper corridor → pond → frozen pool → bath gate → BATHG_X (dawn)");
+            // Playtest 2026-12-07: the plate now also opens the staff passage COURT_STAFF → BATHG_STAFF (night only),
+            // so the walk back is a few steps instead of the courtyard → corridor → pond → pool loop.
+            Step("10. Staff passage COURT_STAFF → bath gate → BATHG_X (dawn)");
+            yield return WaitForPower("Socket_COURT_STAFF", true);
+            if (Passed == false) yield break;
             yield return Nav(W("Room_COURT", 4f, 0f, -8.5f), 0.3f);
             if (Passed == false) yield break;
-            yield return Cross("Socket_COURT_S", "Room_UP");
+            yield return Nav(W("Room_COURT", 8.5f, 0f, -7.5f), 0.3f);
             if (Passed == false) yield break;
-            yield return Cross("Socket_UP_01", "Room_POND");
-            if (Passed == false) yield break;
-            yield return DownToIce();
-            if (Passed == false) yield break;
-            yield return Through(W("Room_POND", 10f, 0.9f, 2.5f), "Room_BATHG");
+            yield return Through(W("Room_COURT", 12f, 0f, -7.5f), "Room_BATHG");
             if (Passed == false) yield break;
             yield return Nav(W("Room_BATHG", 3.0f, 0f, 2f), 0.3f);
             if (Passed == false) yield break;
@@ -402,11 +402,11 @@ namespace NullSpace.Puzzles
             for (int attempt = 0; attempt < 2 && m_Motor.FeetPosition.y < 1.5f; attempt++)
             {
                 yield return WalkTo(W("Room_POND", 1.9f, 0.9f, 3.1f), 0.2f, 12f);
-                yield return Hop(W("Room_POND", 4.5f, 1.6f, 3.1f));
+                yield return Hop(W("Room_POND", 4.5f, 1.7f, 3.1f));
             }
             if (!Check(m_Motor.FeetPosition.y > 1.5f, $"on the float (feet {m_Motor.FeetPosition})")) yield break;
             yield return IceStop();
-            yield return WalkTo(W("Room_POND", 4.5f, 1.6f, 3.8f), 0.2f, 5f);
+            yield return WalkTo(W("Room_POND", 4.5f, 1.7f, 3.8f), 0.2f, 5f);
             yield return Hop(W("Room_POND", 4.5f, 2.5f, 5.3f));
             Check(m_Motor.FeetPosition.y > 2.4f, $"on the gallery (feet {m_Motor.FeetPosition})");
         }
@@ -415,7 +415,7 @@ namespace NullSpace.Puzzles
         IEnumerator DownToIce()
         {
             yield return WalkTo(W("Room_POND", 4.5f, 2.5f, 5.0f), 0.2f, 6f);
-            yield return WalkTo(W("Room_POND", 4.5f, 1.6f, 3.2f), 0.25f, 6f);
+            yield return WalkTo(W("Room_POND", 4.5f, 1.7f, 3.2f), 0.25f, 6f);
             yield return IceWalk(W("Room_POND", 6.6f, 0.8f, 2.5f), 0.2f);
             Check(m_Motor.FeetPosition.y < 1.0f, $"on the frozen pool (feet {m_Motor.FeetPosition})");
         }
