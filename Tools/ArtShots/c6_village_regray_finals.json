@@ -1,0 +1,262 @@
+{
+ "level": "Level_C6_SnowInn",
+ "width": 1360,
+ "height": 765,
+ "shots": [
+  {
+   "name": "GUESTC_MikanTray_near",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": -2.2,
+    "y": 1.6,
+    "z": 1.6
+   },
+   "yaw": -57.59,
+   "pitch": -29.95,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_GUESTC_night.png",
+   "refLabel": "REFERENCE (ch6 GUESTC, night)"
+  },
+  {
+   "name": "GUESTC_MikanTray_close",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": -2.62,
+    "y": 1.6,
+    "z": 2.05
+   },
+   "yaw": -67.38,
+   "pitch": -43.38,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_GUESTC_night.png",
+   "refLabel": "REFERENCE (ch6 GUESTC, night)"
+  },
+  {
+   "name": "GUESTC_MikanTray_far",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": 0.0,
+    "y": 1.6,
+    "z": -3.3
+   },
+   "yaw": -31.26,
+   "pitch": -7.35,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_GUESTC_night.png",
+   "refLabel": "REFERENCE (ch6 GUESTC, night)"
+  },
+  {
+   "name": "REF_GUESTC_night",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": 2.8,
+    "y": 1.6,
+    "z": -3.2
+   },
+   "yaw": -38.96,
+   "pitch": -7.54,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_GUESTC_night.png",
+   "refLabel": "REFERENCE (ch6 GUESTC, night)"
+  },
+  {
+   "name": "SIDE_DryingSieve_near",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": 1.4,
+    "y": 1.6,
+    "z": 3.5
+   },
+   "yaw": 31.18,
+   "pitch": -27.98,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_SIDE_dusk.png",
+   "refLabel": "REFERENCE (ch6 SIDE, dusk)"
+  },
+  {
+   "name": "SIDE_DryingSieve_close",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": 2.3,
+    "y": 1.6,
+    "z": 4.45
+   },
+   "yaw": 14.74,
+   "pitch": -50.22,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_SIDE_dusk.png",
+   "refLabel": "REFERENCE (ch6 SIDE, dusk)"
+  },
+  {
+   "name": "SIDE_DryingSieve_far",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": -5.0,
+    "y": 1.6,
+    "z": 0.0
+   },
+   "yaw": 54.43,
+   "pitch": -7.24,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_SIDE_dusk.png",
+   "refLabel": "REFERENCE (ch6 SIDE, dusk)"
+  },
+  {
+   "name": "SIDE_DryingSieve_context",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": 5.5,
+    "y": 1.6,
+    "z": -0.5
+   },
+   "yaw": -22.01,
+   "pitch": -13.32,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_SIDE_dusk.png",
+   "refLabel": "REFERENCE (ch6 SIDE, dusk)"
+  },
+  {
+   "name": "REF_SIDE_dusk",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": -6.0,
+    "y": 1.6,
+    "z": -4.5
+   },
+   "yaw": 46.85,
+   "pitch": -5.21,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_SIDE_dusk.png",
+   "refLabel": "REFERENCE (ch6 SIDE, dusk)"
+  },
+  {
+   "name": "BYARD_StumpAxe_near",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 3.3,
+    "y": 1.6,
+    "z": 3.6
+   },
+   "yaw": -22.38,
+   "pitch": -33.13,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_BYARD_dawn.png",
+   "refLabel": "REFERENCE (ch6 BYARD, dawn)"
+  },
+  {
+   "name": "BYARD_StumpAxe_close",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 2.85,
+    "y": 1.6,
+    "z": 4.4
+   },
+   "yaw": -15.52,
+   "pitch": -52.1,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_BYARD_dawn.png",
+   "refLabel": "REFERENCE (ch6 BYARD, dawn)"
+  },
+  {
+   "name": "BYARD_StumpAxe_far",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 6.5,
+    "y": 1.6,
+    "z": 1.0
+   },
+   "yaw": -42.21,
+   "pitch": -11.68,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_BYARD_dawn.png",
+   "refLabel": "REFERENCE (ch6 BYARD, dawn)"
+  },
+  {
+   "name": "REF_BYARD_dawn",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 7.0,
+    "y": 1.6,
+    "z": -4.5
+   },
+   "yaw": -43.26,
+   "pitch": -3.92,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_BYARD_dawn.png",
+   "refLabel": "REFERENCE (ch6 BYARD, dawn)"
+  },
+  {
+   "name": "STOREK_Suribachi_near",
+   "room": "Room_STOREK",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 1.0,
+    "y": 1.6,
+    "z": 0.9
+   },
+   "yaw": 46.92,
+   "pitch": -25.33,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_STOREK_dawn.png",
+   "refLabel": "REFERENCE (ch6 STOREK, dawn)"
+  },
+  {
+   "name": "STOREK_Suribachi_close",
+   "room": "Room_STOREK",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 1.45,
+    "y": 1.6,
+    "z": 1.25
+   },
+   "yaw": 43.67,
+   "pitch": -37.5,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_STOREK_dawn.png",
+   "refLabel": "REFERENCE (ch6 STOREK, dawn)"
+  },
+  {
+   "name": "STOREK_Suribachi_far",
+   "room": "Room_STOREK",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": -2.4,
+    "y": 1.6,
+    "z": -1.5
+   },
+   "yaw": 52.72,
+   "pitch": -7.09,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_STOREK_dawn.png",
+   "refLabel": "REFERENCE (ch6 STOREK, dawn)"
+  },
+  {
+   "name": "REF_STOREK_dawn",
+   "room": "Room_STOREK",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": -2.5,
+    "y": 1.6,
+    "z": -2.5
+   },
+   "yaw": 41.63,
+   "pitch": -7.57,
+   "ref": "Screenshots/art_shots/c6_village_regray_finals/baseline/after/REF_STOREK_dawn.png",
+   "refLabel": "REFERENCE (ch6 STOREK, dawn)"
+  }
+ ]
+}

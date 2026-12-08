@@ -1,0 +1,38 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C6RegrayProxy/SM_C6Regray_MikanTeaTray.fbx",
+      "pass": false,
+      "triangles": 1362,
+      "size_m": [
+        0.44,
+        0.27,
+        0.147
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C6Regray_indigo",
+        "M_C6Regray_indigo_l",
+        "M_C6Regray_leaf",
+        "M_C6Regray_mikan",
+        "M_C6Regray_mikan_in",
+        "M_C6Regray_scroll",
+        "M_C6Regray_wood",
+        "M_C6Regray_wood_m",
+        "M_C6Regray_work_oak"
+      ],
+      "errors": [
+        "qa_check: SM_C6Regray_MikanTeaTray: 12 edges with inconsistent face winding",
+        "qa_check: floating/detached part in SM_C6Regray_MikanTeaTray (52 verts at [-0.0, -0.075, 0.042])",
+        "qa_check: floating/detached part in SM_C6Regray_MikanTeaTray (24 verts at [0.085, -0.072, 0.071])",
+        "qa_check: floating/detached part in SM_C6Regray_MikanTeaTray (24 verts at [0.165, -0.06, 0.071])"
+      ],
+      "warnings": [
+        "flat colour only (9 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C6Regray_MikanTeaTray: non-manifold edges=6 wire=0",
+        "qa_check: hidden back-to-back faces: SM_C6Regray_MikanTeaTray (108 pairs) - delete to save tris"
+      ]
+    }
+  ]
+}

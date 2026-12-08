@@ -1,0 +1,35 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C6RegrayProxy/SM_C6Regray_DryingSieve.fbx",
+      "pass": false,
+      "triangles": 3756,
+      "size_m": [
+        0.688,
+        0.82,
+        0.528
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C6Regray_bamboo",
+        "M_C6Regray_bamboo_d",
+        "M_C6Regray_coffer",
+        "M_C6Regray_daikon",
+        "M_C6Regray_kaki",
+        "M_C6Regray_wood"
+      ],
+      "errors": [
+        "qa_check: SM_C6Regray_DryingSieve: 40 edges with inconsistent face winding",
+        "qa_check: z-fighting: SM_C6Regray_DryingSieve (8 overlapping coplanar tri pairs)",
+        "qa_check: floating/detached part in SM_C6Regray_DryingSieve (28 verts at [0.0, 0.0, 0.315])"
+      ],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C6Regray_DryingSieve: non-manifold edges=40 wire=0",
+        "qa_check: hidden back-to-back faces: SM_C6Regray_DryingSieve (17 pairs) - delete to save tris",
+        "qa_check: 1 parts fully enclosed, not touching (eyes/internals?): ['SM_C6Regray_DryingSieve']"
+      ]
+    }
+  ]
+}

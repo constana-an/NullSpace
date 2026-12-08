@@ -1,0 +1,45 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C6RegrayProxy/SM_C6Regray_SuribachiOnLid.fbx",
+      "pass": false,
+      "triangles": 664,
+      "size_m": [
+        0.3,
+        0.24,
+        0.141
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C6Regray_clay",
+        "M_C6Regray_comb",
+        "M_C6Regray_glaze",
+        "M_C6Regray_hinoki"
+      ],
+      "errors": [
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.07, 0.023, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.06, 0.043, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.043, 0.06, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.023, 0.07, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.0, 0.074, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.023, 0.07, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.043, 0.06, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.06, 0.043, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.07, 0.023, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.07, -0.023, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.06, -0.043, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.043, -0.06, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [-0.023, -0.07, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.0, -0.074, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.023, -0.07, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.043, -0.06, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.06, -0.043, 0.064])",
+        "qa_check: floating/detached part in SM_C6Regray_SuribachiOnLid (8 verts at [0.07, -0.023, 0.064])"
+      ],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}
