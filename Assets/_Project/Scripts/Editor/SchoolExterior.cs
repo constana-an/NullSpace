@@ -53,6 +53,7 @@ namespace NullSpace.EditorTools
                 notes.Add(GroundShade(root.transform, yard, sun));
                 notes.Add(Nets(root.transform, sun));
                 notes.Add(Ball(root.transform, yard));
+                notes.Add(GoalSun(root.transform, ctx, yard, sun));
             }
             if (exteriorShown) notes.Add(FlagRope(root.transform));
             if (exteriorShown) notes.Add(DoorBacks(root.transform, ctx));
@@ -882,6 +883,72 @@ namespace NullSpace.EditorTools
             }
             go.AddComponent<SchoolLobbySun>().Configure(slats.ToArray(), lights.ToArray(), new Renderer[0]);
             return $"lobby: {windows} blinds ({slats.Count} slats), {lights.Count} sun shafts";
+        }
+
+        public const string GoalSunName = "SchoolGoalSun";
+        public const float GoalSunHeight = 22f, GoalSunRadius = 1.5f;
+
+        /// <summary>
+        /// Playtest 2026-12-07: "out of the building the pitch's centre circle did not read as the destination; I set off
+        /// the wrong way". The level goal (the centre circle) gets the chapter's own sign, the sun brought all the way down:
+        /// a column of afternoon light slanting in along the level sun onto the circle (crossed slabs, fading upward) and
+        /// a warm pool on the turf. Static, additive (SHD_School_SunShaft), no collider.
+        /// </summary>
+        static string GoalSun(Transform root, LevelBuildContext ctx, RoomLayout yard, Vector3 sun)
+        {
+            GoalLayout goal = ctx.Level.goal;
+            if (goal == null || goal.roomId != yard.roomId) return null;
+            Vector3 foot = yard.position + new Vector3(goal.center.x, 0.015f, goal.center.z);
+            Vector3 L = sun.normalized;
+            if (L.y > -0.2f) L = new Vector3(L.x, -0.2f, L.z).normalized;
+            Vector3 up = -L / -L.y;                                   // one metre of height back up the sun ray
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var cols = new List<Color>();
+            var norms = new List<Vector3>();
+            var tris = new List<int>();
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float aNear, float aFar)
+            {
+                int i = verts.Count;
+                verts.AddRange(new[] { a, b, c, d });
+                uvs.AddRange(new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
+                cols.AddRange(new[] { new Color(1, 1, 1, aNear), new Color(1, 1, 1, aNear), new Color(1, 1, 1, aFar), new Color(1, 1, 1, aFar) });
+                Vector3 nn = Vector3.Cross(b - a, d - a).normalized;
+                norms.AddRange(new[] { nn, nn, nn, nn });
+                tris.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+            }
+            // six slabs through the column's axis (every 30°), ground (bright) to GoalSunHeight (gone)
+            for (int k = 0; k < 6; k++)
+            {
+                float ang = k * Mathf.PI / 6f;
+                Vector3 across = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * GoalSunRadius;
+                Vector3 top = up * GoalSunHeight;
+                Quad(-across, across, across + top, -across + top, 0.55f, 0f);
+            }
+            // the pool on the turf
+            float r = GoalSunRadius * 1.35f;
+            Quad(new Vector3(-r, 0f, -r), new Vector3(r, 0f, -r), new Vector3(r, 0f, r), new Vector3(-r, 0f, r), 1.6f, 1.6f);
+            var mesh = new Mesh { name = GoalSunName };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(norms);
+            mesh.SetUVs(0, uvs);
+            mesh.SetColors(cols);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject(GoalSunName);
+            go.transform.SetParent(root, false);
+            go.transform.position = foot;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            Material mat = Mat("GoalSun", "NullSpace/SHD_School_SunShaft");
+            mat.SetFloat("_Intensity", 1.25f);
+            mat.SetFloat("_Edge", 0.45f);
+            mat.SetFloat("_Dust", 0.45f);
+            EditorUtility.SetDirty(mat);
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            return "goal sun column";
         }
 
         static Material Mat(string name, string shader) => GreyboxLevelStyle.GetOrCreateShaderMaterial($"{MaterialPrefix}{name}", shader);

@@ -51,6 +51,7 @@ namespace NullSpace.Tests.PlayMode
 
         /// <summary>无门之间: ① door through the paper, ② box vs door, ③ read the hidden lanes, re-link, send, find the door.</summary>
         [UnityTest, Timeout(600000)]
+        [Exhaustive] // 30 s (audit 2026-12-08)
         public IEnumerator SideQuest_A2S7_RoomWithoutDoors() => Run("A2S7", 300f);
 
         /// <summary>屋根裏: three buckets on one snow mouth (LOFT, then ATTIC, then UPPER); the nook's door seen from the

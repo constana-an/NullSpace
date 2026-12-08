@@ -181,7 +181,12 @@ namespace NullSpace.Puzzles
                     foreach (string id in p.floats)
                     {
                         MovingPlatform platform = platforms.FirstOrDefault(x => x != null && x.Id == id);
-                        if (platform != null) runtime.Floats.Add(platform);
+                        if (platform != null)
+                        {
+                            runtime.Floats.Add(platform);
+                            // Playtest 2026-12-07: show that the valve step worked (the float glows once it is up).
+                            if (platform.GetComponent<FloatArrivalCue>() == null) platform.gameObject.AddComponent<FloatArrivalCue>();
+                        }
                         else Debug.LogWarning($"[Water] pool '{p.id}': float '{id}' not in the scene.");
                     }
                     m_Pools[p.id] = runtime;

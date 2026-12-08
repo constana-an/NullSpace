@@ -213,7 +213,146 @@ namespace NullSpace.EditorTools
                 return best;
             }
 
-            public void Finish(LevelBuildContext ctx) { }
+            /// <summary>Name prefix of the tag beside a plate-powered wall door (a <see cref="PowerIndicator.SignPrefix"/> label).</summary>
+            public const string DoorTagPrefix = PowerIndicator.SignPrefix + "Door_";
+            public const float DoorTagScale = 0.6f, DoorTagHeight = 1.45f;
+
+            /// <summary>
+            /// Playtest 2026-12-07 (POND-2 high door, OFFLINE until the LANE plate): "give the high door a symbol it shares
+            /// with the plate". Beside every plate-powered wall door, on the room side, hang the same plaque the plate has
+            /// (door glyph + lamp, lit with the door) and under it the plate's name; the plate's plaque gets the names of
+            /// the doors it powers. The pair is the shared symbol; the text says which plate. Renderers only.
+            /// </summary>
+            public void Finish(LevelBuildContext ctx)
+            {
+                LevelLayout level = ctx.Level;
+                var platesOf = new Dictionary<string, List<string>>();
+                var doorsOf = new Dictionary<string, List<string>>();
+                foreach (RoomLayout room in level.rooms)
+                    foreach (FixtureLayout f in room.fixtures)
+                        if (f.HasPlate)
+                            foreach (string id in f.plate.powers)
+                            {
+                                if (!platesOf.TryGetValue(id, out var list)) platesOf[id] = list = new List<string>();
+                                string label = PlateLabel(f.plate.id);
+                                if (!list.Contains(label)) list.Add(label);
+                                if (!doorsOf.TryGetValue(f.plate.id, out var doors)) doorsOf[f.plate.id] = doors = new List<string>();
+                                doors.Add(id);
+                            }
+
+                foreach (RoomLayout room in level.rooms)
+                {
+                    if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                    Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+                    foreach (DoorLayout door in room.doors)
+                    {
+                        if (!platesOf.TryGetValue(door.socketId, out var plates) || door.IsHatch || door.IsCut || door.IsStandingFace) continue;
+                        Transform socket = sockets != null ? sockets.Find(door.socketId) : null;
+                        if (socket == null || !TagSpot(room, door, out float along)) continue;
+                        var tag = new GameObject(DoorTagPrefix + door.socketId).transform;
+                        tag.SetParent(socket, false);
+                        // Socket space: x across (its right), y up, z out of the room; the plaque's +z goes into the wall.
+                        float right = Vector3.Dot(AlongAxis(door.wall), socket.localRotation * Vector3.right) >= 0f ? 1f : -1f;
+                        tag.localPosition = new Vector3(along * right, DoorTagHeight, -(room.wallThickness * 0.5f + PowerIndicatorDecor.SignDepth * 0.5f + 0.005f));
+                        tag.localRotation = Quaternion.identity;
+                        tag.localScale = Vector3.one * DoorTagScale;
+                        Renderer lamp = BuildSign(tag, door);
+                        AddLabel(tag, string.Join(" / ", plates));
+                        tag.gameObject.AddComponent<PowerIndicator>().Configure(door.socketId, new[] { lamp }, Lit, Unlit, door.powered);
+                    }
+                    foreach (FixtureLayout f in room.fixtures)
+                    {
+                        if (!f.HasPlate || !doorsOf.TryGetValue(f.plate.id, out var doors)) continue;
+                        Transform sign = root.Find($"{GreyboxRoomBuilder.InteractionPointsName}/{PowerIndicator.SignPrefix}{f.plate.id}");
+                        if (sign == null) continue;
+                        var names = new List<string>();
+                        foreach (string id in doors)
+                        {
+                            string n = DoorName(ctx, level, id);
+                            if (n != null && !names.Contains(n)) names.Add(n);
+                        }
+                        if (names.Count > 0) AddLabel(sign, "→ " + string.Join(" · ", names));
+                    }
+                }
+            }
+
+            static string PlateLabel(string plateId) =>
+                plateId != null && plateId.StartsWith("Plate_", System.StringComparison.Ordinal) ? plateId.Substring("Plate_".Length) : plateId;
+
+            static Vector3 AlongAxis(string wall) => wall == "North" || wall == "South" ? Vector3.right : Vector3.forward;
+
+            /// <summary>The nameplate's name line of a door ("POND-2"), or null.</summary>
+            static string DoorName(LevelBuildContext ctx, LevelLayout level, string socketId)
+            {
+                foreach (RoomLayout room in level.rooms)
+                    foreach (DoorLayout d in room.doors)
+                        if (d.socketId == socketId && ctx.Rooms.TryGetValue(room.roomId, out Transform root))
+                        {
+                            Transform line = root.Find($"{GreyboxRoomBuilder.DoorSocketsName}/{socketId}/{GreyboxRoomBuilder.NameplateName}/{GreyboxRoomBuilder.NameplateNameLine}");
+                            return line != null && line.TryGetComponent(out TextMesh tm) ? tm.text : null;
+                        }
+                return null;
+            }
+
+            /// <summary>
+            /// Along-wall distance (from the door's centre line, along the wall's +X / +Z axis) of a free spot for the tag:
+            /// beside a jamb, inside the wall face, clear of every other door and window of that wall. False if none.
+            /// </summary>
+            public static bool TagSpot(RoomLayout room, DoorLayout door, out float along)
+            {
+                const float half = 0.36f * DoorTagScale + 0.05f;               // plaque half width + margin
+                float wallLength = door.wall == "North" || door.wall == "South" ? room.size.x : room.size.z;
+                float v0 = door.elevation + DoorTagHeight - 0.45f, v1 = door.elevation + DoorTagHeight + 0.3f;
+                float reach = door.width * 0.5f + door.frameThickness + 0.12f + half;
+                // The side towards the middle of the wall first: corners tend to carry posts, lattices and screens.
+                float first = door.offset > 0f ? -1f : 1f;
+                foreach (float side in new[] { first, -first })
+                {
+                    float u = door.offset + side * reach;
+                    if (Mathf.Abs(u) + half > wallLength * 0.5f - room.wallThickness || v1 > room.size.y - 0.1f) continue;
+                    bool clear = true;
+                    foreach (DoorLayout o in room.doors)
+                        if (o != door && o.wall == door.wall && !o.IsHatch
+                            && Overlaps(u, half, v0, v1, o.offset, o.width * 0.5f + o.frameThickness, o.elevation, o.elevation + o.height + o.frameThickness))
+                            clear = false;
+                    foreach (WindowLayout w in room.windows)
+                        if (w.wall == door.wall
+                            && Overlaps(u, half, v0, v1, w.offset, w.width * 0.5f + w.frameThickness, w.elevation, w.elevation + w.height + w.frameThickness))
+                            clear = false;
+                    if (!clear) continue;
+                    along = side * reach;
+                    return true;
+                }
+                along = 0f;
+                return false;
+            }
+
+            static bool Overlaps(float u, float hu, float v0, float v1, float ou, float ohu, float ov0, float ov1) =>
+                Mathf.Abs(u - ou) < hu + ohu && v0 < ov1 && ov0 < v1;
+
+            /// <summary>One line of ASCII under a plaque (sign space: below the board, facing out of the surface).</summary>
+            static void AddLabel(Transform sign, string text)
+            {
+                var go = new GameObject("PlateLabel");
+                go.transform.SetParent(sign, false);
+                Vector3 shift = Vector3.zero;
+                Transform board = sign.Find(NameplateDecor.BoardName);
+                if (board != null) shift = board.localPosition;   // follows OffIce's shift of the plaque
+                // Below the plaque, or (when OffIce moved the plaque off a slot) on its far side, away from the ice.
+                float dy = shift.y > 0.01f ? 0.48f : -0.48f;
+                go.transform.localPosition = shift + new Vector3(0f, dy, -(PowerIndicatorDecor.SignDepth * 0.5f + 0.01f));
+                var tm = go.AddComponent<TextMesh>();
+                tm.text = text;
+                tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                tm.fontSize = 64;
+                tm.characterSize = 0.26f / 6.4f;
+                tm.anchor = TextAnchor.MiddleCenter;
+                tm.alignment = TextAlignment.Center;
+                tm.color = Hex("#F2E6CF");
+                var r = go.GetComponent<MeshRenderer>();
+                r.sharedMaterial = tm.font.material;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
         }
     }
 }
