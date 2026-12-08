@@ -159,6 +159,7 @@ namespace NullSpace.UI
             if (connect != null)
             {
                 connect.Rejected -= OnConnectRejected;
+                connect.ThroughGlassAimed -= OnThroughGlass;
                 connect.Connected -= OnConnected;
             }
             if (traversal != null)
@@ -220,6 +221,7 @@ namespace NullSpace.UI
             if (connect != null)
             {
                 connect.Rejected += OnConnectRejected;
+                connect.ThroughGlassAimed += OnThroughGlass;
                 connect.Connected += OnConnected;
             }
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
@@ -905,6 +907,10 @@ namespace NullSpace.UI
         // Chapter 2: the player was stopped by a box-only door (ObjectOnly).
         void OnPassRefused(string socketId, PassBlock why) =>
             ShowToast(info: false, () => UiText.Get("toast.boxOnly", RoomGraphManager.ShortName(socketId)));
+
+        // Playtest 2026-12-07: a red door of another room seen through glass cannot be picked from here.
+        void OnThroughGlass(string socketId) =>
+            ShowToast(info: true, () => UiText.Get("toast.throughGlass", RoomGraphManager.ShortName(socketId)));
 
         // A floor hatch with a room right under it: it links and lets light through, but nobody drops through it.
         void OnLightOnlyHatch(string socketId) =>

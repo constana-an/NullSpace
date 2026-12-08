@@ -95,6 +95,18 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(1, Puzzle.Connects);
         }
 
+        /// <summary>Playtest 2026-12-07 (east wing: "the door is as wide, the box still catches on the frame"): the box
+        /// lined up 0.7 m (×1; 0.35 m at ×½) off the 1.1 m door's line overlaps its post by 0.1 m; pushed straight east,
+        /// the door funnel steers it through onto the chamber's plate.</summary>
+        [UnityTest, Timeout(600000)]
+        [Exhaustive] // ~35 s (2026-12-08), like the main zone E run
+        public IEnumerator ZoneE_BoxOffLine_FunnelsThroughTheSmallDoor()
+        {
+            yield return Run("E", "E", 200f, r => { r.E4BoxOffLine = 0.7f; r.NaturalStance = true; });
+            Assert.AreEqual("Room_H1", RoomName);
+            Assert.IsTrue(G.IsPowered("Socket_N2_N"), "the box reached the chamber's plate");
+        }
+
         /// <summary>Zone D: the slit hour lays the light strip, the stone down the object chute cuts it with its shadow,
         /// pushed aside behind the piers the strip comes back; out by climbing the 20 slabs of the well.</summary>
         [UnityTest, Timeout(600000)]

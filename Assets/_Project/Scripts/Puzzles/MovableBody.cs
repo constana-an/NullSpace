@@ -410,12 +410,22 @@ namespace NullSpace.Puzzles
             if (InStasis || !IsGrounded || dt <= 0f || axis.sqrMagnitude < 1e-6f) return 0f;
             if (PlayerPushBlocked) { PlayerPushRefused?.Invoke(this); return 0f; } // Ch6 P2 §7.1: hands full
             if (IsSliding) return 0f; // Ch6 §2.1: a sliding box runs ahead on its own; the push does not add to it
-            Vector3 from = transform.position;
+            Vector3 origin = transform.position;
+            Vector3 from = origin;
             float distance = MovableBodyMath.PushSpeed * dt;
             // Sweep from slightly above the resting pose: the body rests within PhysX's contact offset of the floor,
             // so a sweep from the resting pose reports the floor as an initial overlap and never moves. The lift is far
             // below any obstacle worth stopping at (the step-free rule still holds: a 0.02 m lip is not a step).
             Vector3 up = Room != null ? -Room.CellGravity.normalized : Vector3.up;
+            // Door funnel (playtest 2026-12-07): a box pushed straight at a tight door (ch5 E4 ×½, 0.25 m a side) a
+            // little off line is steered onto it instead of catching on the post.
+            if (CrossingAllowed && Room != null)
+            {
+                Vector3 side = Traversal.Funnel(Room, from, axis, distance);
+                float sideLength = side.magnitude;
+                if (sideLength > 1e-5f && !CastBox(from + up * PushSweepLift, side / sideLength, sideLength, out _))
+                    from += side;
+            }
             float flat = distance;
             if (CastBox(from + up * PushSweepLift, axis, distance, out RaycastHit hit))
                 flat = Mathf.Max(0f, hit.distance - SkinWidth);
@@ -446,7 +456,12 @@ namespace NullSpace.Puzzles
                     moved = Vector3.Dot(target - from, axis);
                 }
             }
-            if (moved <= 1e-5f) return 0f;
+            if (moved <= 1e-5f)
+            {
+                if (from == origin) return 0f;
+                target = from; // steered sideways only (door funnel): keep it, the next step goes through
+                moved = 0f;
+            }
             transform.position = target;
             // autoSyncTransforms is off: without this the collider lags the transform until the next physics step.
             Physics.SyncTransforms();

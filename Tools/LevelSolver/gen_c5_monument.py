@@ -276,6 +276,11 @@ def zone_d():
     for k in range(1, 21):                       # slab k: top at y = k, cycling the 12 ring cells
         cx, cz = ring[k % 12]            # step 20 = ring[8] = (-1, 3), right under the top door
         well.append(block(f'D1_Step{k:02d}', cx, k - 0.25, cz, 2, 0.5, 2))
+    # Playtest 2026-12-07 ("~20 jumps in a row repeat one move"): once the stone is out (D3_Sensor, latched) the well's
+    # shortcut opens: a door at the foot of the east wall comes out on a ledge by the top door (west wall, y 20), so the
+    # 20-slab climb is only ever needed before the puzzle is solved (never, on the main line). The ledge (x -4..-2,
+    # z -1..4) meets slab 20 (x -2..0, z 2..4) along x = -2; the only slabs on the west ring cells sit at y 9..11.
+    well.append(block('D1_TopLedge', -3, 19.75, 1.5, 2, 0.5, 5))
 
     # ---- D2 crypt (room-local = world + (0, 20, 0)); chasm z -7..7 between the near (south) and far (north) banks.
     b = D_BANK
@@ -316,7 +321,7 @@ def zone_d():
     ap_x, ap_z = round(sx - sun[0] / norm * t, 4), round(sz - sun[2] / norm * t, 4)
     end = [block('D3_NicheN', 1.525, 0.75, sz + 1.25, 1.05, 1.5, 1.0),    # flank the stone's west half: it slides east only
            block('D3_NicheS', 1.525, 0.75, sz - 1.25, 1.05, 1.5, 1.0),
-           {'id': 'D3_Sensor', 'type': 'Sensor', 'face': 'Floor', 'center': V(sx, 0, sz), 'powers': ['Socket_N3_N']}]
+           {'id': 'D3_Sensor', 'type': 'Sensor', 'face': 'Floor', 'center': V(sx, 0, sz), 'powers': ['Socket_N3_N', 'Socket_D1_LiftB', 'Socket_D1_LiftT']}]
     EXTRA['objects'].append(
         {'id': 'Box_D', 'type': 'Box', 'roomId': 'Room_D3', 'position': V(3 - D_BOX / 2, 0, sz), 'size': D_BOX})
     # The stone crosses D3_E 0.4 m below the door centre; the ceiling hatch's up (North) maps that to -0.4 m in z, so
@@ -325,7 +330,9 @@ def zone_d():
     # 2026-11-24).
     return [
         room('D1', (11, -20, -24), (8, 23, 8),
-             [door('D1_N', 'North', offset=-1, elevation=20), door('D1_C', 'North', offset=2.6)], fixtures=well),
+             [door('D1_N', 'North', offset=-1, elevation=20), door('D1_C', 'North', offset=2.6),
+              door('D1_LiftB', 'East', passes='PlayerOnly', powered=False),
+              door('D1_LiftT', 'West', offset=1.5, elevation=20, passes='PlayerOnly', powered=False)], fixtures=well),
         room('D2', (0, -20, 0), (30, 9, 30), [
             door('D2_S', 'South', offset=11),
             door('D2_N', 'North', elevation=b, passes='PlayerOnly'),
@@ -433,6 +440,7 @@ CONNECTIONS = [
     ('H1_W', 'W1_E'), ('W1_W', 'W2_E'), ('W2_W', 'W3_E'), ('W3_S', 'W4_N'), ('W4_E', 'W1_S'),
     ('H1_E', 'E1_W'), ('E1_E', 'E2_W'), ('E2_N', 'E3_S'), ('E2_S', 'E4_N'), ('E4_E', 'E5_W'),
     ('H1_D', 'D1_N'), ('D1_C', 'D2_S'), ('D2_N', 'D3_S'), ('D3_E', 'D2_H'),  # D3_E->D2_H: object-only chute
+    ('D1_LiftB', 'D1_LiftT'),  # the well's shortcut, open once D3_Sensor is lit (playtest 2026-12-07)
     ('H1_N', 'N1_S'), ('N1_N', 'N2_S'), ('N2_N', 'N3_S'), ('N3_N', 'N4_S'), ('N4_N', 'N5_S'), ('N5_N', 'N6_S'),
 ]
 

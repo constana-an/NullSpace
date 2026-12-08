@@ -4,6 +4,7 @@ using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
+using NullSpace.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -161,6 +162,38 @@ namespace NullSpace.Tests.PlayMode
 
             yield return ResetByKey();
             AssertStartState();
+        }
+
+        /// <summary>Playtest 2026-12-07: outside CONNECT, H's own red door under the crosshair glows; a red door of
+        /// another room seen through H's window (L_01) cannot be picked from here, and after a short look the HUD says so
+        /// once (not again within ThroughGlassRepeat).</summary>
+        [UnityTest]
+        public IEnumerator IdleCrosshair_OwnRedDoorGlows_RedDoorBehindGlassSaysSo()
+        {
+            yield return LoadAndSettle();
+            var connect = Object.FindAnyObjectByType<ConnectController>();
+            var hud = Object.FindAnyObjectByType<HUDController>();
+            int told = 0;
+            string toldId = null;
+            connect.ThroughGlassAimed += id => { told++; toldId = id; };
+
+            yield return WalkTo(new Vector3(1.5f, 0f, 0f));
+            yield return AimAt(Graph.FrameOf("Socket_H_01").Center);
+            yield return WaitSeconds(0.3f);
+            Assert.AreEqual("Socket_H_01", connect.IdleHintSocket, "H's own red door glows");
+            Assert.IsNull(connect.ThroughGlassSocket);
+
+            yield return AimAt(Graph.FrameOf("Socket_L_01").Center);
+            yield return WaitSeconds(0.2f);
+            Assert.AreEqual("Socket_L_01", connect.ThroughGlassSocket, "L_01 is in sight through the window");
+            Assert.IsNull(connect.IdleHintSocket, "not this room's door");
+            Assert.AreEqual(0, told, "not before the dwell");
+            yield return WaitSeconds(ConnectController.ThroughGlassDwell + 0.3f);
+            Assert.AreEqual(1, told);
+            Assert.AreEqual("Socket_L_01", toldId);
+            Assert.AreEqual(UiText.Get("toast.throughGlass", RoomGraphManager.ShortName("Socket_L_01")), hud.ToastText);
+            yield return WaitSeconds(1f);
+            Assert.AreEqual(1, told, "once per look");
         }
 
         /// <summary>

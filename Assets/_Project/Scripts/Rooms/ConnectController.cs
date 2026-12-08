@@ -48,6 +48,19 @@ namespace NullSpace.Rooms
         public int TargetIndex { get; private set; }
         public string Target => m_Targets.Count > 0 ? m_Targets[TargetIndex] : null;
         public ConnectResult LastResult { get; private set; }
+        /// <summary>Playtest 2026-12-07 ("I looked at the door and nothing happened; I thought I was missing something"):
+        /// outside CONNECT, the operable red door of the current room under the crosshair, whose frame then glows softly;
+        /// null otherwise (input blocked, CONNECT locked in this level, a fixed / disabled / concealed door).</summary>
+        public string IdleHintSocket { get; private set; }
+        /// <summary>Idle hint pulse (Hz) and how far the frame lifts from Signal Red towards Ivory (min, max).</summary>
+        public const float IdleHintHz = 1.2f, IdleHintLiftMin = 0.25f, IdleHintLiftMax = 0.55f;
+        /// <summary>Playtest 2026-12-07: outside CONNECT, another room's red door under the crosshair seen through glass
+        /// (it cannot be picked from here), or null.</summary>
+        public string ThroughGlassSocket { get; private set; }
+        /// <summary>Raised once the crosshair has rested <see cref="ThroughGlassDwell"/> s on <see cref="ThroughGlassSocket"/>
+        /// (at most every <see cref="ThroughGlassRepeat"/> s per door): the HUD says "behind glass".</summary>
+        public event Action<string> ThroughGlassAimed;
+        public const float ThroughGlassDwell = 0.6f, ThroughGlassRepeat = 30f;
 
         public event Action<ConnectMode> ModeChanged;
         /// <summary>The reason as a <see cref="UiText"/> key ("connect.reject.*"); subscribers resolve it in the
@@ -59,6 +72,14 @@ namespace NullSpace.Rooms
         readonly HashSet<Renderer> m_Lit = new HashSet<Renderer>();
         readonly HashSet<Renderer> m_WantLit = new HashSet<Renderer>();
         MaterialPropertyBlock m_Block;
+        MaterialPropertyBlock m_HintBlock;
+        readonly HashSet<Renderer> m_WantHint = new HashSet<Renderer>();
+        PlayerInputController m_Input;
+        LevelInfo m_Level;
+        SocketGazeDiscovery m_Gaze;
+        bool m_Searched;
+        float m_GlassSince;
+        readonly Dictionary<string, float> m_GlassToldAt = new Dictionary<string, float>();
         string m_FlashA, m_FlashB;
         float m_FlashUntil;
 
@@ -66,6 +87,7 @@ namespace NullSpace.Rooms
         {
             if (playerCamera == null) playerCamera = FindAnyObjectByType<PlayerCamera>();
             m_Block = new MaterialPropertyBlock();
+            m_HintBlock = new MaterialPropertyBlock();
         }
 
         void OnDisable()
@@ -215,7 +237,53 @@ namespace NullSpace.Rooms
         void Update()
         {
             AimedSocket = Mode == ConnectMode.SelectSource ? FindAimedSocket() : null;
+            bool idle = Mode == ConnectMode.Idle && IdleHintAllowed();
+            string aimed = idle ? FindAimedSocket() : null;
+            IdleHintSocket = IsOperableRed(aimed) ? aimed : null;
+            UpdateThroughGlass(idle && aimed == null ? FindRedThroughGlass() : null);
             UpdateHighlights();
+        }
+
+        bool IdleHintAllowed()
+        {
+            if (graph == null || graph.Graph == null || playerCamera == null) return false;
+            if (!m_Searched)
+            {
+                m_Searched = true;
+                m_Input = FindAnyObjectByType<PlayerInputController>();
+                m_Level = LevelInfo.Find();
+                m_Gaze = FindAnyObjectByType<SocketGazeDiscovery>();
+            }
+            // Only while the player walks freely (any pause, menu, transition or other mode sets a BlockReason).
+            return m_Input != null && m_Input.isActiveAndEnabled && m_Input.BlockReason.Length == 0
+                   && LevelInfo.IsAllowed(m_Level, PlayerVerb.Connect);
+        }
+
+        bool IsOperableRed(string id)
+        {
+            DoorSocketInfo info = id != null ? graph.Graph.Socket(id) : null;
+            return info != null && info.IsReconfigurable && info.IsEnabled && !info.IsConcealed;
+        }
+
+        string FindRedThroughGlass()
+        {
+            if (m_Gaze == null) return null;
+            string id = m_Gaze.FindSeenThroughGlass(playerCamera.transform.position, playerCamera.transform.forward);
+            return IsOperableRed(id) ? id : null;
+        }
+
+        void UpdateThroughGlass(string id)
+        {
+            if (id != ThroughGlassSocket)
+            {
+                ThroughGlassSocket = id;
+                m_GlassSince = Time.time;
+                return;
+            }
+            if (id == null || Time.time - m_GlassSince < ThroughGlassDwell) return;
+            if (m_GlassToldAt.TryGetValue(id, out float told) && Time.time - told < ThroughGlassRepeat) return;
+            m_GlassToldAt[id] = Time.time;
+            ThroughGlassAimed?.Invoke(id);
         }
 
         /// <summary>
@@ -282,13 +350,26 @@ namespace NullSpace.Rooms
                 AddFrame(Target);
             }
 
+            m_WantHint.Clear();
+            if (IdleHintSocket != null)
+                foreach (Renderer r in graph.FrameRenderers(IdleHintSocket)) m_WantHint.Add(r);
+
             foreach (Renderer r in m_Lit)
-                if (r != null && !m_WantLit.Contains(r)) r.SetPropertyBlock(null);
+                if (r != null && !m_WantLit.Contains(r) && !m_WantHint.Contains(r)) r.SetPropertyBlock(null);
             m_Block.SetColor(BaseColorId, NullSpacePalette.Navy);
             foreach (Renderer r in m_WantLit)
                 if (r != null) r.SetPropertyBlock(m_Block);
+            if (m_WantHint.Count > 0)
+            {
+                float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * IdleHintHz * 2f * Mathf.PI);
+                m_HintBlock.SetColor(BaseColorId, Color.Lerp(NullSpacePalette.SignalRed, NullSpacePalette.Ivory,
+                    Mathf.Lerp(IdleHintLiftMin, IdleHintLiftMax, wave)));
+                foreach (Renderer r in m_WantHint)
+                    if (r != null && !m_WantLit.Contains(r)) r.SetPropertyBlock(m_HintBlock);
+            }
             m_Lit.Clear();
             m_Lit.UnionWith(m_WantLit);
+            m_Lit.UnionWith(m_WantHint);
         }
 
         void AddFrame(string socketId)

@@ -1398,6 +1398,21 @@
           "socketId": "Socket_D1_C",
           "wall": "North",
           "offset": 2.6
+        },
+        {
+          "socketId": "Socket_D1_LiftB",
+          "wall": "East",
+          "offset": 0.0,
+          "passes": "PlayerOnly",
+          "powered": false
+        },
+        {
+          "socketId": "Socket_D1_LiftT",
+          "wall": "West",
+          "offset": 1.5,
+          "elevation": 20.0,
+          "passes": "PlayerOnly",
+          "powered": false
         }
       ],
       "fixtures": [
@@ -1679,6 +1694,20 @@
             "x": 2.0,
             "y": 0.5,
             "z": 2.0
+          }
+        },
+        {
+          "id": "D1_TopLedge",
+          "type": "Block",
+          "center": {
+            "x": -3.0,
+            "y": 19.75,
+            "z": 1.5
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.5,
+            "z": 5.0
           }
         }
       ]
@@ -2279,7 +2308,9 @@
             "z": 0.5
           },
           "powers": [
-            "Socket_N3_N"
+            "Socket_N3_N",
+            "Socket_D1_LiftB",
+            "Socket_D1_LiftT"
           ],
           "latch": true
         }
@@ -3400,6 +3431,10 @@
     {
       "a": "Socket_D3_E",
       "b": "Socket_D2_H"
+    },
+    {
+      "a": "Socket_D1_LiftB",
+      "b": "Socket_D1_LiftT"
     },
     {
       "a": "Socket_H1_N",
