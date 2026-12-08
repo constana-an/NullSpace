@@ -27,6 +27,8 @@ the same messages): room `scale`, door `concealed`, level `figures` / `pits` / `
 the new hint triggers / verbs and `abilities.scale`. Pass the raw text (main does) to catch duplicate keys too.
 Chapter 6 (check_ch6.py, P0 entry): unknown / duplicate keys in room `ice` / `iceFloors` / `standingDoors`; door `steam`
 and level `meltSeconds` / `slideSpeed` are accepted. Value rules come with the work packages (W1 / W2 / W3).
+Chapter 7 (check_ch7.py): items / item slots / cue desk / cues / follow spots / Stage doors / sensor colours and the
+chapter 7 part of act tables, with the C# messages.
 Not checked (needs Unity): JsonUtility parsing quirks, LevelStyles/Chapters registration, generator output,
 lighting / performance, art presentation contract.
 Usage: python3 check_level_json.py <level.json> [...]"""
@@ -35,6 +37,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_ch5  # noqa: E402
 import check_ch6  # noqa: E402
+import check_ch7  # noqa: E402
 
 # In the order of Core/LevelInfo.cs HintTrigger / HintVerb (the C# error lists them in that order).
 HINT_TRIGGERS = ('LevelStart', 'DoorSpotted', 'RedDoorSpotted', 'FirstTraversal', 'EnterRotatableRoom',
@@ -119,7 +122,7 @@ def check_door(room, door):
     w, h, f = g(door, 'width', 2.2), g(door, 'height', 2.2), g(door, 'frameThickness', 0.15)
     if w <= 0 or h <= 0 or f < 0:
         raise Err(f"Door '{sid}' has invalid dimensions.")
-    if g(door, 'kind', 'Fixed').lower() not in ('fixed', 'reconfigurable', 'fold', 'cut'):
+    if g(door, 'kind', 'Fixed').lower() not in ('fixed', 'reconfigurable', 'fold', 'cut', 'stage'):
         raise Err(f"Door '{sid}' has unknown kind.")
     wall = door.get('wall')
     if wall not in WALLS:
@@ -441,6 +444,10 @@ def check(level, text=None):
         check_ch6.check_keys(text if text is not None else level)
     except check_ch6.Ch6Error as e:
         raise Err(str(e)) from None
+    try:
+        check_ch7.check_keys(text if text is not None else level)
+    except check_ch7.Ch7Error as e:
+        raise Err(str(e)) from None
     if not level.get('levelId'):
         raise Err("Level is missing 'levelId'.")
     rooms = level.get('rooms') or []
@@ -511,6 +518,11 @@ def check(level, text=None):
         try:
             check_ch5.check(level, warnings)
         except check_ch5.Ch5Error as e:
+            raise Err(str(e)) from None
+    if check_ch7.has_ch7_data(level) or level.get('acts'):
+        try:
+            check_ch7.check(level, warnings)
+        except check_ch7.Ch7Error as e:
             raise Err(str(e)) from None
     goal = level.get('goal') or {}
     if goal.get('roomId'):

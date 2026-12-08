@@ -44,6 +44,9 @@ def format_move(move):
         return f'lamp-take {args[0]}'   # Ch6 P2 §7.6
     if verb in ('lamp-set', 'lamp-drop'):
         return f'{verb} {args[0]} {args[1]}'
+    if verb in ('item-take', 'item-place', 'item-swap', 'spot-aim', 'cue-go'):
+        from ch7_model import format_move as ch7_format   # Ch7 carry / stage machinery
+        return ch7_format(move)
     if verb == 'box':
         suffix = f' via {short(args[3])}->{short(args[4])}' if len(args) > 3 else ''
         return f'box {args[0]} {args[1]}->{args[2]}' + suffix
@@ -93,7 +96,7 @@ class Level:
         self.abilities.update(self.raw.get('abilities') or {})
         self.by_room = {r.rid: tuple(sorted(d.sid for d in r.doors)) for r in self.rooms.values()}
         self.kind = {sid: d.kind.lower() for sid, d in self.doors.items()}
-        if any(k not in ('fixed', 'reconfigurable', 'fold', 'cut') for k in self.kind.values()):
+        if any(k not in ('fixed', 'reconfigurable', 'fold', 'cut', 'stage') for k in self.kind.values()):
             raise ValueError('Unknown socket kind')
         for sid, d in self.doors.items():
             if min(d.w, d.h) <= 0 or d.raw.get('frameThickness', .15) < 0:
@@ -198,6 +201,9 @@ class Level:
                 if source:
                     self.sources[source['id']] = tuple(source.get('powers') or [])
                     self.source_room[source['id']] = room.rid
+            for slot in room.raw.get('itemSlots') or []:   # Ch7 carry §2.6: an occupied item slot powers its sockets
+                self.sources[slot['id']] = tuple(slot.get('powers') or [])
+                self.source_room[slot['id']] = room.rid
         for pid, data in sidecar.get('plates', {}).items():
             if 'powers' in data:
                 self.sources[pid] = tuple(data['powers'])
@@ -221,6 +227,7 @@ class Level:
         self.visibility_cache = {}
         self.frame_cache = {}
         self.collision_cache = {}
+        self.exit_cache, self.depart_cache = {}, {}
         self.power_cache = {}
         self._apply_scope()
         self.ch2 = None
@@ -240,8 +247,16 @@ class Level:
             from ch5_model import Ch5Model
             self.ch5 = Ch5Model(self)
         from ch6_model import Ch6Model, has_ch6_model
-        self.ch6 = None
-        if has_ch6_model(self.raw):
+        from ch7_model import Ch7Model, has_ch7_model
+        self.ch6 = self.ch7 = None
+        if has_ch7_model(self.raw):
+            # Chapter 7 (ch7_model.py): carry, prompt book, Stage doors, follow spots; it owns its platforms
+            if self.ch2 or self.ch5:
+                raise ValueError('chapter 7 data do not combine with ch2 sidecars or chapter 5 data')
+            if self.zone_scope or self.zone_reset:
+                raise ValueError('--zone / --zone-reset are not supported with chapter 7 data')
+            self.ch7 = Ch7Model(self)
+        elif has_ch6_model(self.raw):
             if self.ch2 or self.ch5:
                 raise ValueError('chapter 6 ice / footprints do not combine with ch2 or chapter 5 data (P1)')
             self.ch6 = Ch6Model(self)
@@ -516,6 +531,8 @@ class Level:
     def light_edges(self, state):
         """Edges light can pass: chapter 5 removes links with a concealed or size-locked end (RoomGraph.BlocksLight)."""
         edges = self.edges(state)
+        if self.ch7:
+            return self.ch7.light_edges(state, edges)
         return self.ch5.light_edges(state, edges) if self.ch5 else edges
 
     def is_goal(self, state):
@@ -624,6 +641,9 @@ class Level:
                     if self.scope_rooms is not None and (door.room.rid not in self.scope_rooms
                                                          or self.kind[sid] not in ('reconfigurable', 'fold')):
                         continue
+                    # Chapter 7: the same speed-up (the opera's stage is 14 x 12 x 10 m: gaze to every door took 60 s).
+                    if self.ch7 and self.kind[sid] not in ('reconfigurable', 'fold'):
+                        continue
                     if self.physical.visible(room, door, False):
                         visible.add(sid)
                     elif self.physical.visible(room, door, True):
@@ -661,6 +681,8 @@ class Level:
                 state = self.ch5.settle(state._replace(latched=state.latched | self.scope_latched))
         if self.ch6:
             state = self.ch6.initial(state)
+        if self.ch7:
+            state = self.ch7.initial(state)
         return state
 
     def frame(self, state, sid):
@@ -688,6 +710,8 @@ class Level:
     def active_sources(self, state):
         """Lit sensors and pressed plates (each source's own output; latching is on top, see powered)."""
         active = set(self.lit_sensors(state)) | self.pressed_plates(state)
+        if self.ch7:
+            active |= self.ch7.active_sources(state, frozenset(active))   # Ch7: occupied slots, spot-lit sensors
         if self.scope_rooms is not None:
             # Zone isolation: only plates / sensors inside the zone count; outside influence is assumed.
             active = {pid for pid in active if self.source_room.get(pid, next(iter(self.scope_rooms))) in self.scope_rooms}
@@ -697,6 +721,8 @@ class Level:
         key = state.poses, self.light_edges(state), state.cuts, state.boxes
         if self.ch6:
             key = key + (getattr(state, 'held', frozenset()),)   # Ch6 P2 §6.6: footprint replays hold plates
+        if self.ch7:
+            key = key + self.ch7.power_key(state)
         latched = getattr(state, 'latched', frozenset())
         if latched or (self.ch5 and self.ch5.night):
             key = key + self.beam_context(state) + (latched,)
@@ -705,6 +731,9 @@ class Level:
             powered = {s for s, d in self.doors.items() if self.kind[s] in ('fold', 'cut')
                        or (s not in self.controlled and d.raw.get('powered', True))}
             powered.update(t for pid in active for t in self.sources.get(pid, ()))
+            if self.ch7:   # act power pins (Ch6 phase 2 §1.1 sockets[].powered)
+                on, off = self.ch7.power_override(state)
+                powered = (powered | on) - off
             if self.scope_rooms is not None:
                 powered.update(s for s, d in self.doors.items() if d.room.rid not in self.scope_rooms)
                 powered |= self.forced_on
@@ -737,9 +766,16 @@ class Level:
         powered = self.powered(state)
         if a not in powered or b not in powered:
             return False
+        if self.ch7 and (a in state.concealed or b in state.concealed):
+            return False   # RoomGraph.IsTraversable: nothing passes a concealed end (enabled does not gate traversal)
         d = self.doors[a]
         pose = state.poses[self.room_index[d.room.rid]]
-        if not (self.ch6.departable(state, a) if self.ch6 and body == 'player' else d.departable(pose)):
+        if self.ch7:
+            if (a, pose) not in self.depart_cache:
+                self.depart_cache[a, pose] = d.departable(pose)
+            if not self.depart_cache[a, pose]:
+                return False
+        elif not (self.ch6.departable(state, a) if self.ch6 and body == 'player' else d.departable(pose)):
             return False
         for sid in (a, b):
             raw = self.doors[sid].raw
@@ -762,12 +798,25 @@ class Level:
         if key not in self.collision_cache:
             self.collision_cache[key] = room.boxes(target_pose)
         connected = self.partners(state)
+        concealed = state.concealed if self.ch7 else ()
+        if self.ch7:
+            # Chapter 7: the exit test depends only on these (the BFS asks it ~20 000 times in the opera slice)
+            exit_key = (b, moving_box, target_pose, state.boxes,
+                        frozenset(s for s in self.by_room[room.rid] if s in connected and s in powered
+                                  and connected[s] in powered and s not in concealed))
+            if exit_key in self.exit_cache:
+                return self.exit_cache[exit_key]
+        clear = True
         for kind, name, lo, hi, sid in self.collision_cache[key] + self.box_geometry(state.boxes):
-            if name == moving_box or (kind == 'membrane' and sid in connected and sid in powered and connected[sid] in powered):
+            if name == moving_box or (kind == 'membrane' and sid in connected and sid in powered and connected[sid] in powered
+                                      and sid not in concealed):
                 continue
             if np.all(center - half < hi - 1e-6) and np.all(center + half > lo + 1e-6):
-                return False
-        return True
+                clear = False
+                break
+        if self.ch7:
+            self.exit_cache[exit_key] = clear
+        return clear
 
     def replay(self, state, move):
         """Ch2 scene replay, including failed attempts; Reset is never a BFS edge."""
@@ -782,8 +831,16 @@ class Level:
             yield from self.ch5.moves(state)
         elif self.ch6:
             yield from self.ch6.moves(state)
+        elif self.ch7:
+            yield from self.ch7.moves(state)
         else:
             yield from self.legacy_moves(state)
+
+    def socket_enabled(self, state, sid):
+        """The socket's enabled flag now (chapter 7 cues and acts change it; otherwise the authored one)."""
+        if self.ch7:
+            return sid not in state.disabled
+        return self.doors[sid].raw.get('enabled', True)
 
     def legacy_moves(self, state, graph_only=False):
         partners = self.partners(state)
@@ -817,7 +874,9 @@ class Level:
                         if self.doors[a].standing and b in self.doors[a].standing_sids:
                             continue
                         da, db = self.doors[a].raw, self.doors[b].raw
-                        if not da.get('enabled', True) or not db.get('enabled', True) or da.get('type', 'Standard') != db.get('type', 'Standard'):
+                        if not self.socket_enabled(state, a) or not self.socket_enabled(state, b) or da.get('type', 'Standard') != db.get('type', 'Standard'):
+                            continue
+                        if self.ch7 and (a in state.concealed or b in state.concealed):
                             continue
                         if any(s in partners and self.kind[partners[s]] != 'reconfigurable' for s in (a, b)):
                             continue
@@ -900,6 +959,9 @@ def parse_forbid(spec, level):
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in known):
             raise ValueError(f'Use {verb} or {verb}:ID (a pool {verb} id)')
         return lambda move: move[0] == verb and (len(parts) == 1 or move[1] == parts[1])
+    if verb in ('item', 'cue', 'go', 'spot'):   # Ch7: item[:ID], cue[:CODE], go, spot[:ID[:AIM]]
+        from ch7_model import parse_forbid as ch7_forbid
+        return ch7_forbid(parts, level)
     if verb == 'zone-reset':
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in level.zone_index):
             raise ValueError('Use zone-reset or zone-reset:ZONE')
@@ -1098,6 +1160,9 @@ def state_json(state):
             result['region'] = state.region
     if hasattr(state, 'melted'):
         result['melted'] = sorted(state.melted)
+    if hasattr(state, 'aims'):   # Ch7
+        result.update(items=list(state.items), aims=list(state.aims), stops=list(state.stops),
+                      disabled=sorted(state.disabled), concealed=sorted(state.concealed), act=state.act)
     return result
 
 
@@ -1151,6 +1216,7 @@ def main(argv=None):
     parser.add_argument('--zone-goal-star', action='append', default=[], help='Night star that must be lit (with --zone)')
     parser.add_argument('--latched', default='', help='Latch sources already latched at the zone start, comma separated (with --zone)')
     parser.add_argument('--night-goal', action='store_true', help='Goal = the nightGoal room, reached at night (with --zone)')
+    parser.add_argument('--act', help='Chapter 7 levels with acts: solve from the start of this act')
     parser.add_argument('--physical-doors', action='store_true',
                         help='Refuse player departures that portal_clearance.py finds blocked by a neighbour room in that state')
     args = parser.parse_args(argv)
@@ -1177,6 +1243,10 @@ def main(argv=None):
               or args.zone_goal_star or args.night_goal):
             raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')
         level = Level(args.level, zone_scope=scope, zone_reset=args.zone_reset)
+        if args.act:
+            if not level.ch7:
+                raise ValueError('--act needs a chapter 7 level')
+            level.ch7.set_start_act(args.act)
         if args.physical_doors:
             if level.ch5:
                 raise ValueError('--physical-doors is not supported with chapter 5 data (the door departures are patch-based)')

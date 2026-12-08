@@ -20,7 +20,7 @@ whole play tier (Tools/test_timings.json), the decision is `play`: the scoped ru
 EditMode always runs whole (5 min) unless the decision is `none`.
 
 SOLVER_MODULES (also alone with --solver): the level-solver test modules this change can affect — the cheap all-level
-checks for any level JSON, plus the chapter's modules for a ch4 / ch5 / ch6 level, the module itself for a changed test
+checks for any level JSON, plus the chapter's modules for a ch4 / ch5 / ch6 / ch7 level, the module itself for a changed test
 module, everything for solver code. The GIANT modules (two ch5 night modules, the ch4 sixth-floor light) never run here: SOLVER=1 only.
 """
 import argparse, glob, json, os, re, subprocess, sys
@@ -190,7 +190,8 @@ def decide(files):
 # Level solver (Tools/LevelSolver/tests): the whole suite took 4.5 h on 2026-12-03 (test_c5_night_zone_d alone 62 min)
 # and verify waits for it, so a change runs only what it can affect. GIANT modules run only with SOLVER=1 (milestones).
 SOLVER_GENERIC = r"test_(solver|zones|portal_clearance|export_pars|ch2|ch4_extensions|ch\d_check)"
-SOLVER_CHAPTER = [(r"C4", r"test_c4_\w+"), (r"C5", r"test_(c5|ch5)_\w+"), (r"SnowInn|C6", r"test_ch6_\w+")]
+SOLVER_CHAPTER = [(r"C4", r"test_c4_\w+"), (r"C5", r"test_(c5|ch5)_\w+"), (r"SnowInn|C6", r"test_ch6_\w+"),
+                  (r"Opera|C7", r"test_ch7_\w+")]
 SOLVER_CORE = r"^Tools/LevelSolver/(?!tests/)"
 GIANT = ["test_c5_night_zone_d", "test_c5_night_crosstime", "test_c4_sixth_floor_light"]  # last: ~400-650 s (2026-12-05)
 

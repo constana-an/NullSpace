@@ -873,8 +873,13 @@ def _validate_figures(ctx):
             if fig.get('pit') and not any(p.get('id') == fig['pit'] for p in pits):
                 raise Ch5Error(f"{label} names unknown pit '{fig['pit']}'.")
     for sid, (room, door) in ctx.sockets.items():
-        if door.get('concealed') and sid not in figure_of_socket:
+        if door.get('concealed') and sid not in figure_of_socket and not _cue_reveals(ctx.level, sid):   # Ch7: or a cue reveals it
             raise Ch5Error(f"Level '{ctx.lid}': concealed socket '{sid}' (room '{room['roomId']}') has no door figure.")
+
+
+def _cue_reveals(level, sid):
+    """LevelLayout.CueReveals (Ch7 stage machinery): some cue page reveals the socket."""
+    return any(e.get('reveal') == sid for c in level.get('cues') or [] for e in (c or {}).get('effects') or [])
 
 
 def _validate_mirrors(ctx):

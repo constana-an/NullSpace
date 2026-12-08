@@ -38,6 +38,11 @@ transition from a live state into a dead region by source room and action. It
 includes the earliest action number, number of such transitions, and an example.
 An unsolvable initial state has no live-to-dead frontier: it is already dead.
 
+Chapter 7 levels (items / item slots / follow spots / a prompt book / Stage doors) use `ch7_model.py` (see its
+docstring): extra verbs `item-take` / `item-place` / `item-swap` / `spot-aim` / `cue-go`, forbid specs
+`item[:ID]` (an item or a slot), `cue[:CODE]`, `go`, `spot[:ID[:AIM]]` (never turn the spot to that aim), and
+`--act ID` to solve from the start of an act.
+
 Every shortest solution is listed by default. `--max-solutions N` limits listing
 and per-solution review flags, never exploration or the exact solution count.
 `--max-solutions 0` gives counts without listing. Equal-cost actions that merge

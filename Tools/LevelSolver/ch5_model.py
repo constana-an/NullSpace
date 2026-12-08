@@ -119,9 +119,13 @@ def has_ch5_data(raw):
     for r in raw.get('rooms') or []:
         if (r.get('scale') or {}).get('levels'):
             return True
-        if any(d.get('concealed') for d in r.get('doors') or []):
-            return True
+        if any(d.get('concealed') and not _cue_managed(raw, d.get('socketId')) for d in r.get('doors') or []):
+            return True   # Ch7: a door a cue reveals / conceals is chapter 7's (ch7_model), not an anamorph figure's
     return False
+
+
+def _cue_managed(raw, sid):
+    return any(e.get('reveal') == sid or e.get('conceal') == sid for c in raw.get('cues') or [] for e in (c or {}).get('effects') or [])
 
 
 class Patches:
