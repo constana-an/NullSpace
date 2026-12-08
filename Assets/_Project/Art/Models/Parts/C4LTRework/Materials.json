@@ -1,75 +1,82 @@
 {
- "source": "Tools/Blender/school/lt_rework/build_lt_blockout.py",
+ "source": "Tools/Blender/school/lt_rework/build_lt_final.py",
  "materialRecipes": {
-  "M_LTP_Tier": {
-   "baseColorSRGB": "#B4AEA2",
+  "M_LTF_DeskWood": {
+   "baseColorSRGB": "#C38C55",
+   "smoothness": 0.42,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_LTF_Wood.png"
+  },
+  "M_LTF_BenchWood": {
+   "baseColorSRGB": "#9A6538",
+   "smoothness": 0.34,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_LTF_Wood.png"
+  },
+  "M_LTF_PanelWood": {
+   "baseColorSRGB": "#7E5232",
+   "smoothness": 0.3,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_LTF_Wood.png"
+  },
+  "M_LTF_Tread": {
+   "baseColorSRGB": "#C9C2B4",
+   "smoothness": 0.3,
+   "metallic": 0,
+   "emissionMultiplier": 0,
+   "baseMap": "Textures/T_LTF_Terrazzo.png"
+  },
+  "M_LTF_Riser": {
+   "baseColorSRGB": "#A9A396",
    "smoothness": 0.12,
    "metallic": 0,
    "emissionMultiplier": 0,
-   "baseMap": null
+   "baseMap": "Textures/T_LTF_Painted.png"
   },
-  "M_LTP_Nosing": {
-   "baseColorSRGB": "#6F6A61",
-   "smoothness": 0.12,
+  "M_LTF_Nosing": {
+   "baseColorSRGB": "#5D6266",
+   "smoothness": 0.5,
    "metallic": 0,
    "emissionMultiplier": 0,
-   "baseMap": null
+   "baseMap": "Textures/T_LTF_Painted.png"
   },
-  "M_LTP_Desk": {
-   "baseColorSRGB": "#B98A5A",
-   "smoothness": 0.12,
+  "M_LTF_Frame": {
+   "baseColorSRGB": "#4A5A55",
+   "smoothness": 0.38,
    "metallic": 0,
    "emissionMultiplier": 0,
-   "baseMap": null
+   "baseMap": "Textures/T_LTF_Painted.png"
   },
-  "M_LTP_Steel": {
-   "baseColorSRGB": "#4B5058",
-   "smoothness": 0.25,
+  "M_LTF_Board": {
+   "baseColorSRGB": "#2F4A3B",
+   "smoothness": 0.18,
    "metallic": 0,
    "emissionMultiplier": 0,
-   "baseMap": null
+   "baseMap": "Textures/T_LTF_Board.png"
   },
-  "M_LTP_Seat": {
-   "baseColorSRGB": "#8E3A32",
-   "smoothness": 0.12,
+  "M_LTF_BoardFrame": {
+   "baseColorSRGB": "#7A5A3A",
+   "smoothness": 0.3,
    "metallic": 0,
    "emissionMultiplier": 0,
-   "baseMap": null
+   "baseMap": "Textures/T_LTF_Wood.png"
   },
-  "M_LTP_Panel": {
-   "baseColorSRGB": "#A07A55",
-   "smoothness": 0.12,
+  "M_LTF_Chalk": {
+   "baseColorSRGB": "#E6E2D6",
+   "smoothness": 0.1,
    "metallic": 0,
    "emissionMultiplier": 0,
-   "baseMap": null
+   "baseMap": "Textures/T_LTF_Painted.png"
   },
-  "M_LTP_Board": {
-   "baseColorSRGB": "#2F4236",
-   "smoothness": 0.25,
+  "M_LTF_Handrail": {
+   "baseColorSRGB": "#A8723F",
+   "smoothness": 0.45,
    "metallic": 0,
    "emissionMultiplier": 0,
-   "baseMap": null
-  },
-  "M_LTP_BoardFrame": {
-   "baseColorSRGB": "#6B5844",
-   "smoothness": 0.12,
-   "metallic": 0,
-   "emissionMultiplier": 0,
-   "baseMap": null
-  },
-  "M_LTP_Chalk": {
-   "baseColorSRGB": "#D9D5C8",
-   "smoothness": 0.12,
-   "metallic": 0,
-   "emissionMultiplier": 0,
-   "baseMap": null
-  },
-  "M_LTP_Lectern": {
-   "baseColorSRGB": "#8C6646",
-   "smoothness": 0.12,
-   "metallic": 0,
-   "emissionMultiplier": 0,
-   "baseMap": null
+   "baseMap": "Textures/T_LTF_Wood.png"
   }
  }
 }

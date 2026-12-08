@@ -62,6 +62,18 @@
    },
    "yaw": 95,
    "pitch": 2
+  },
+  {
+   "name": "lt3c_upright_rows",
+   "room": "Room_LT",
+   "roomTurns": "I",
+   "eye": {
+    "x": -0.6,
+    "y": 1.6,
+    "z": 0.2
+   },
+   "yaw": -15,
+   "pitch": 4
   }
  ]
 }
