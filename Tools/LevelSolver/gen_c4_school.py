@@ -360,7 +360,10 @@ def build():
         'rooms': L.dump(),
         'connections': L.connections,
         'cuts': L.cuts,
-        'goal': {'roomId': RID('YARD'), 'center': V(FIELD[0] - YARD_C[0], 0, FIELD[1] - YARD_C[1]), 'size': V(3.0, 2.0, 3.0)},
+        # the graduation-photo stand on the centre circle (user 2026-12-08): the goal is its three tiers plus a 0.6 m
+        # strip in front (stepping up / lining up for the photo), not the ground behind it
+        'goal': {'roomId': RID('YARD'), 'center': V(FIELD[0] - YARD_C[0], 0, PHOTO_FRONT - 0.6 + (PHOTO_BACK - PHOTO_FRONT + 0.6) / 2 - YARD_C[1]),
+                 'size': V(PHOTO_W, 2.0, PHOTO_BACK - PHOTO_FRONT + 0.6)},
         'zones': zones,
         'progressLamps': lamps,
     }
@@ -380,6 +383,10 @@ YARD_X0, YARD_X1, YARD_Z0, YARD_Z1 = -44.45, 74.45, -39.45, -9.0   # interior; o
 YARD_C = ((YARD_X0 + YARD_X1) / 2, (YARD_Z0 + YARD_Z1) / 2)
 YARD_Y = -0.15
 FIELD = (19.0, -22.5)                                     # centre circle of the pitch
+# graduation-photo stand (user 2026-12-08; art: Documentation/ArtBible/briefs/C4_PhotoStand.md): three 0.3 m tiers,
+# 0.6 m deep, 7.2 m wide, back to the school (north), front to the photographer's tripod in the south
+PHOTO_W, PHOTO_FRONT, PHOTO_BACK, PHOTO_RISE = 7.2, FIELD[1] - 0.9, FIELD[1] + 0.9, 0.3
+PHOTO_POLE_Z, PHOTO_POLE_X, PHOTO_TRIPOD_Z, PHOTO_POT_Z = FIELD[1] + 1.075, 3.4, FIELD[1] - 7.725, FIELD[1] - 0.525
 GOAL_W = 17.5                                             # half the pitch length (goal lines)
 COURT = (53.0, 68.0, -35.0, -11.0)                        # ball court x0, x1, z0, z1
 HEDGE_GAP = (34.25, 37.75)                                # opening in the front railing in front of the porch doorway
@@ -415,6 +422,16 @@ def yard_room(L, gate_x):
     for s_, gx in ((0, FIELD[0] - GOAL_W), (1, FIELD[0] + GOAL_W)):
         for p_, gz in ((0, FIELD[1] - 1.5), (1, FIELD[1] + 1.5)):
             blk(f'Yard_Goal_{s_}{p_}', gx - 0.06, gx + 0.06, gz - 0.06, gz + 0.06, 2.0)
+    # the photo stand: tiers stacked as blocks (each to the back), banner poles, the tripod, the two flower pots
+    for i in range(3):
+        blk(f'Yard_Photo_Tier{i}', FIELD[0] - PHOTO_W / 2, FIELD[0] + PHOTO_W / 2, PHOTO_FRONT + 0.6 * i, PHOTO_BACK,
+            PHOTO_RISE * (i + 1))
+    for s_, sx in (('W', -1), ('E', 1)):
+        px = FIELD[0] + sx * PHOTO_POLE_X
+        blk(f'Yard_Photo_Pole{s_}', px - 0.06, px + 0.06, PHOTO_POLE_Z - 0.06, PHOTO_POLE_Z + 0.06, 3.6)
+        ox = FIELD[0] + sx * (PHOTO_W / 2 + 0.5)
+        blk(f'Yard_Photo_Pot{s_}', ox - 0.3, ox + 0.3, PHOTO_POT_Z - 0.3, PHOTO_POT_Z + 0.3, 1.0)
+    blk('Yard_Photo_Tripod', FIELD[0] - 0.35, FIELD[0] + 0.35, PHOTO_TRIPOD_Z - 0.35, PHOTO_TRIPOD_Z + 0.35, 1.6)
     cx = (COURT[0] + COURT[1]) / 2
     for s_, hz in ((0, COURT[2] + 0.3), (1, COURT[3] - 0.3)):
         blk(f'Yard_Hoop_{s_}', cx - 0.08, cx + 0.08, hz - 0.08, hz + 0.08, 3.0)
