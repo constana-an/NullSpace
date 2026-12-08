@@ -112,6 +112,7 @@ namespace NullSpace.EditorTools
             int p2 = InstallFootprints(ctx, compiled) + InstallShoji();
             int water = InstallWater(ctx, compiled);
             InstallMech(ctx);   // C6-MECH (SnowInnLevelStyle.Mech.cs): paper lattice under the kumiko, gate plaques
+            BathWear(ctx);      // review 2026-12-08 (SnowInnLevelStyle.Review1208.cs): wet rim / margins / prints in the inner bath
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
                       $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}, {p2} footprint / shoji parts restyled, {water} water parts restyled");
         }

@@ -44,11 +44,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(vol, "SchoolVolume has URP Volume component");
 
             var dusts = Object.FindObjectsByType<SchoolSunDust>(FindObjectsSortMode.None);
-            Assert.AreEqual(3, dusts.Length, "502, 304, and LOBBY dust shafts");
+            Assert.AreEqual(4, dusts.Length, "502, 304, LOBBY and the yard goal's dust shafts");
+            Assert.IsTrue(dusts.Any(d => d.gameObject.name == "SunDust_YardGoal"), "yard goal dust shaft (review 2026-12-08)");
             var dust502 = dusts.First(d => d.gameObject.name == "SunDust_502");
             Assert.Greater(dust502.CurrentVisible, 0.9f, "502 skylight dust is visible at start");
 
-            var wash = Object.FindAnyObjectByType<SchoolLightWash>();
+            var wash = Object.FindObjectsByType<SchoolLightWash>(FindObjectsSortMode.None).First(w => w.gameObject.name == "LobbyLightWash");
             Assert.IsNotNull(wash, "Lobby LightWash present");
             Assert.AreEqual(0f, wash.Wash, 0.01f, "Lobby wash starts off before light arrives");
 
