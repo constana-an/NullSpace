@@ -1,0 +1,33 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR6/Production/SM_EarlyR6_C3_PackingCorner.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR6/SM_EarlyR6_C3_PackingCorner.fbx",
+      "pass": true,
+      "triangles": 936,
+      "size_m": [
+        0.57,
+        0.442,
+        0.358
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR6_Cream",
+        "M_EarlyR6_Ivory",
+        "M_EarlyR6_Navy",
+        "M_EarlyR6_Teal"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_EarlyR6_C3_PackingCorner (19 pairs) - delete to save tris"
+      ]
+    }
+  ]
+}

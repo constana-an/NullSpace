@@ -32,7 +32,29 @@
 - `C4_MarkingDesk_far_compare.jpg`：教室东侧约 5.2 m（dot 的 far 机位）。讲桌面在眼高下方 0.55 m、视线几乎贴着桌面，本子只剩一条很薄的浅色边——**按 §7.2b 这是近景件**，远景不算通过。摆位沿用 dot 的灰盒位置（用户已看过），没为远景挪。
 - far 这张 before 左下有一道窗光，after 没有：和 dot 那次一模一样的现象，两次分别生成场景，光照状态不同（不是这件引起的，物件只在讲桌上）。没追根因，见 §4。
 
-## 2. C3 打包角（只做灰盒 v2，**未提交**，等用户看图）
+## 2. C3 打包角
+
+**批准记录**：用户 2026-12-07 批准打包角灰盒 v2 做正式件，附带意见：接受近景件；下面的纸包改奶白。
+
+### 2a. 正式件（2026-12-07，分支 `art/early-details-r6-c3`）
+
+| 项 | 内容 |
+|---|---|
+| 件 | `Assets/_Project/Art/Models/Parts/EarlyDetailsR6/SM_EarlyR6_C3_PackingCorner.fbx`，源 `build_c3_packing_corner.py` → `Production/SM_EarlyR6_C3_PackingCorner.blend`（+ `BuildReport_C3_PackingCorner.json`） |
+| 位置 | 同灰盒 v2：`Level_C3_T2_SelfFold` / `Room_X`，原点 (2.43, 0, −1.66)，yaw 0；整组 0.57 × 0.44 × 0.36 m，柜北面 / 东墙都留 1–3 cm |
+| 构成 | 藏蓝叠被（三层软折边，各层错开 1 cm、转角 −2° / 0.5° / 2.5°，平滑法线，顶面微鼓）；下包奶白 #FBF5E4、青绿绳 #3E9E9A 十字捆、两头三角折角压在绳下（十字结在小包下面，不建）；上包米黄 #F3E6C4、藏蓝绳 + 扁蝴蝶结（两个扁环 + 两根短尾，全贴纸面）。两包靠纸色深浅、绳色（青绿 / 藏蓝）、大小、有无蝴蝶结区分 |
+| 三角形 / 槽位 | 936 / 1300；4 槽 `M_EarlyR6_Navy / Ivory / Cream / Teal`（ArtParts `colors`），无贴图、无 UV2、`addColliders: 0` |
+| 法线 | 被子全平滑；纸包 3 mm 倒角，> 35° 的边硬（折得挺的纸边） |
+| 防穿插 | 绳 3 mm 凸出，十字第二根再高 1.5 mm，折角 1.5 mm：所有同向平行面间距 ≥ 1.5 mm |
+
+QA（`AssetQA_C3_PackingCorner.json`，`--max-tris 1300`）：通过。警告「19 对背靠背面」都是真实接触（折角内面贴纸包端面、蝴蝶结贴纸面、上包底面压在下包的绳上），不是多余面，保留；「只有平涂色」是第 3 章风格本身。
+
+引擎图（`Tools/art_shots.sh Tools/ArtShots/early_details_r6_c3.json --before '^EarlyDetailsR6/SM_EarlyR6_C3'`，`Screenshots/art_shots/early_details_r6_c3/`，before | after | 参照第 3 章 scene G；图在本 worktree，git 忽略）：
+- `C3_PackingCorner_near_compare.jpg`（约 1.3 m）：柜脚藏蓝叠被 + 两个捆好的纸包，读得出是「打好的包」。
+- `C3_PackingCorner_close_compare.jpg`（新加，水平约 0.9 m、眼高 1.6 m 俯视）：被子的层次、下包奶白 + 青绿十字绳、上包米黄 + 藏蓝绳和蝴蝶结、端头折角都分得开；两包靠色温（下冷白、上暖黄）+ 绳色区分。
+- `C3_PackingCorner_far_compare.jpg`（约 5.3 m）、`C3_PackingCorner_door_compare.jpg`（北折门进来约 4.9 m）：柜脚一小块低矮的分层堆，没有竖线；按用户意见作近景件，不放大。
+
+### 2b. 灰盒 v2（历史，已退役）
 
 审阅：v1 远看像拉杆（柜脚一根斜立短杆）、近看像保温瓶（青绿垫上两根竖圆筒）。
 
@@ -47,11 +69,15 @@
 - `C3_PackingCorner_far_compare.jpg`：约 5.3 m（dot 的 far 机位），柜脚一块低矮的分层小堆，没有竖线。
 - `C3_PackingCorner_door_compare.jpg`：新加，从北折门进来的路线视角，约 4.9 m。
 
-代理：`Tools/Blender/EarlyDetailsR6/build_c3_packing_proxy.py`（已提交，只是脚本）→ `Production/SM_EarlyR6Proxy_C3_PackingCorner.{fbx,blend}`（不提交）；装进引擎用 `python3 Tools/Blender/EarlyDetailsR6/install_r6.py --proxy`（加一行 `EarlyR6Proxy/` 到 ArtParts，**这一行和 `Assets/.../EarlyR6Proxy/` 都不提交**）。工作树里现在留着代理 FBX（未跟踪），ArtParts 里没有代理行。代理 1380 三角形，只是灰盒（倒角段数多），正式件预算仍按 brief 的 1300。
+代理：`Tools/Blender/EarlyDetailsR6/build_c3_packing_proxy.py`（已提交，只是脚本）→ `Production/SM_EarlyR6Proxy_C3_PackingCorner.{fbx,blend}`（不提交）；当时装进引擎用 `install_r6.py --proxy`（正式件做好后该选项已删，`install_r6.py` 会清掉任何 `EarlyR6Proxy/` 行）（加一行 `EarlyR6Proxy/` 到 ArtParts，**这一行和 `Assets/.../EarlyR6Proxy/` 都不提交**）。工作树里现在留着代理 FBX（未跟踪），ArtParts 里没有代理行。代理 1380 三角形，只是灰盒（倒角段数多），正式件预算仍按 brief 的 1300。
 
 给用户看时要问的：① 这个构图（被子 + 两个纸包）读得对不对；② 远景（5 m）它只是柜脚一小块，接受当「近景件」还是要再放大 / 加高（比如再加一个包、或者被子换成卷起来的铺盖卷——但铺盖卷是圆柱，有回到「筒」的风险）；③ 牛皮纸色和地面赭色接近，正式件靠描边分开，或者下面那个包也改奶白。
 
 ## 3. 文件
+
+C3 正式件（`art/early-details-r6-c3`）提交：`build_c3_packing_corner.py`、`Production/SM_EarlyR6_C3_PackingCorner.blend`、`Production/BuildReport_C3_PackingCorner.json`、`AssetQA_C3_PackingCorner.json`、`install_r6.py`（加 C3 行、删 `--proxy`）、`Tools/ArtShots/early_details_r6_c3.json`、`Assets/.../EarlyDetailsR6/SM_EarlyR6_C3_PackingCorner.fbx(.meta)`、`ArtParts.json` 一行。不提交：`Production/*.fbx`。
+
+C4 那轮：
 
 - 提交：`build_r6_marking.py`（Blender 无界面一次生成模型 + 颜色图 + `.blend`）、`install_r6.py`（拷进 Assets、确定性 guid 的 .meta、重写 ArtParts 行，可重复跑）、`preview_r6.py`（过程图，不是验收图）、`build_c3_packing_proxy.py`、`Production/SM_EarlyR6_C4_MarkingDesk.blend`、`Production/Textures/T_EarlyR6_MarkingDesk_Color.png`、`Production/BuildReport.json`、`AssetQA_C4_MarkingDesk.json`、两个机位文件 `Tools/ArtShots/early_details_r6_c4.json` / `early_details_r6_c3_graybox.json`、`Assets/_Project/Art/Models/Parts/EarlyDetailsR6/**`、`ArtParts.json` 一行。
 - 不提交：Production 里的 FBX、C3 代理 FBX / .blend / ArtParts 行、`Screenshots/`（git 忽略，图只在本 worktree）。

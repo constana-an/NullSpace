@@ -1,0 +1,26 @@
+{
+  "name": "SM_EarlyR6_C3_PackingCorner",
+  "tris": 936,
+  "budget": 1300,
+  "size_m": [
+    0.5697,
+    0.4421,
+    0.3578
+  ],
+  "min_m": [
+    -0.0248,
+    -0.3023,
+    0.0
+  ],
+  "max_m": [
+    0.5449,
+    0.1398,
+    0.3578
+  ],
+  "slots": [
+    "M_EarlyR6_Navy",
+    "M_EarlyR6_Ivory",
+    "M_EarlyR6_Cream",
+    "M_EarlyR6_Teal"
+  ]
+}
