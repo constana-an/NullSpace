@@ -18,6 +18,7 @@
   "slideSpeed": 3.0,
   "footprintSpeed": 3.0,
   "meltSeconds": 4.0,
+  "remoteGlimpse": true,
   "hints": [
     {
       "on": "LevelStart",

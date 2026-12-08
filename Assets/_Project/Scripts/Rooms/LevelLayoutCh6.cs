@@ -17,6 +17,11 @@ namespace NullSpace.Rooms
         public float meltSeconds = DefaultMeltSeconds;
         /// <summary>Ch6 §2.3: speed of a box sliding on an ice floor (m/s). Range [1, 6].</summary>
         public float slideSpeed = DefaultSlideSpeed;
+        /// <summary>
+        /// Remote glimpse (ch6 review v1 §2-2): a box that goes through a door into a room the player is not in is shown in
+        /// a small inset until it comes to rest (<see cref="NullSpace.Puzzles.RemoteGlimpse"/>). Default off.
+        /// </summary>
+        public bool remoteGlimpse;
 
         public const float DefaultMeltSeconds = 4.0f;
         public const float DefaultSlideSpeed = 3f;

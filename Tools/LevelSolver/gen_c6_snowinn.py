@@ -495,6 +495,7 @@ def level():
         'slideSpeed': 3.0,
         'footprintSpeed': 3.0,
         'meltSeconds': 4.0,
+        'remoteGlimpse': True,  # review v1 §2-2: show a box delivered out of sight (act 1 lane plate, act 2 bath gate)
         'hints': [{'on': 'LevelStart', 'show': 'Move'}, {'on': 'RedDoorSpotted', 'show': 'Connect'},
                   {'on': 'DoorSpotted', 'show': 'Scan'}, {'on': 'EnterRotatableRoom', 'show': 'Rotate'}],
         'rooms': main + side,

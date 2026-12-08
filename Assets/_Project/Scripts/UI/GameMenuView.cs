@@ -257,6 +257,7 @@ namespace NullSpace.UI
             if (GetComponent<ChapterView>() == null) gameObject.AddComponent<ChapterView>();
             if (GetComponent<LevelCardView>() == null) gameObject.AddComponent<LevelCardView>();
             if (GetComponent<ChapterOutroView>() == null) gameObject.AddComponent<ChapterOutroView>();
+            if (GetComponent<RemoteGlimpseView>() == null) gameObject.AddComponent<RemoteGlimpseView>();
             if (GetComponent<WingSelectView>() == null) gameObject.AddComponent<WingSelectView>();
             if (m_Settings != null && input != null && input.Motor != null && input.Motor.Tuning != null)
             {
