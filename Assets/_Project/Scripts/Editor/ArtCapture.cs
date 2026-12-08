@@ -6,6 +6,7 @@ using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -91,6 +92,11 @@ namespace NullSpace.EditorTools
             public float yaw, pitch, roll;
             public bool endingCrane; // use the game's crane pose and lens instead of a free camera
             public float endingTime;
+            /// <summary>Optional, with <see cref="room"/>: put that rotatable room at a pose before the shot, as quarter
+            /// turns applied in order from upright ("I" = upright, e.g. "X-,Z+" = the ch4 lecture cube's start pose). The
+            /// eye is then in the room's unrotated cell frame (origin = the upright floor centre, yaw 0 = +Z), so the
+            /// camera stays put while the room turns around it, as in play.</summary>
+            public string roomTurns;
         }
 
         [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
@@ -111,7 +117,23 @@ namespace NullSpace.EditorTools
                 {
                     Vector3 eye = s.eye;
                     float yaw = s.yaw;
-                    if (s.local && !string.IsNullOrEmpty(s.room))
+                    if (!string.IsNullOrEmpty(s.roomTurns))
+                    {
+                        RoomShell shell = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
+                                              .FirstOrDefault(r => r.RoomId == s.room)
+                                          ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no room '{s.room}'");
+                        Quaternion rot = Quaternion.identity;
+                        foreach (string t in s.roomTurns.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "I"))
+                        {
+                            if (t.Length != 2 || !Enum.TryParse(t.Substring(0, 1), out RotationAxis axis) || (t[1] != '+' && t[1] != '-'))
+                                throw new InvalidDataException($"[ArtCapture] {file}: {s.name}: bad turn '{t}' in roomTurns");
+                            rot = RoomRotationMath.QuarterTurn(axis, t[1] == '+' ? 1 : -1) * rot;
+                        }
+                        shell.PlaceSavedPose(RoomPose.FromRotation(RoomRotationMath.SnapToAxisAligned(rot)).Index, 0);
+                        foreach (var m in shell.GetComponentsInChildren<NullSpace.Rendering.SchoolAxisMarkings>(true)) m.Refresh();
+                        eye = shell.PivotWorld - shell.LocalPivot + s.eye;
+                    }
+                    else if (s.local && !string.IsNullOrEmpty(s.room))
                     {
                         RoomShell shell = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
                                               .FirstOrDefault(r => r.RoomId == s.room)
