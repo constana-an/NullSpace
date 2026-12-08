@@ -97,6 +97,8 @@ namespace NullSpace.EditorTools
             /// eye is then in the room's unrotated cell frame (origin = the upright floor centre, yaw 0 = +Z), so the
             /// camera stays put while the room turns around it, as in play.</summary>
             public string roomTurns;
+            /// <summary>Optional: show chapter 4's zone-lit presentation (light washes, sun dust) as after every zone is lit.</summary>
+            public bool zonesLit;
         }
 
         [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
@@ -142,6 +144,11 @@ namespace NullSpace.EditorTools
                         yaw += shell.transform.eulerAngles.y;
                     }
                     string path = Path.Combine(folder, s.name + ".png");
+                    if (s.zonesLit)
+                    {
+                        foreach (var w in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.SchoolLightWash>(FindObjectsInactive.Include, FindObjectsSortMode.None)) w.ApplyForCapture(1f);
+                        foreach (var d in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.SchoolSunDust>(FindObjectsInactive.Include, FindObjectsSortMode.None)) d.ApplyForCapture(1f);
+                    }
                     var look = string.IsNullOrEmpty(s.act) ? null
                         : UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.SnowInnActLook>()
                           ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no SnowInnActLook for act '{s.act}'");
