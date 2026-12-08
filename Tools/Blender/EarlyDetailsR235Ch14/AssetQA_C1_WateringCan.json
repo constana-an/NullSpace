@@ -1,0 +1,31 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR235Ch14/Production/SM_EarlyR235_C1_WateringCan.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR235/SM_EarlyR235_C1_WateringCan.fbx",
+      "pass": true,
+      "triangles": 1168,
+      "size_m": [
+        0.441,
+        0.193,
+        0.351
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR235_Ivory",
+        "M_EarlyR235_Navy",
+        "M_EarlyR235_Salmon"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

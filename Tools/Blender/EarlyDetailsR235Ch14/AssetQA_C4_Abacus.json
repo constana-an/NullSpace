@@ -1,0 +1,31 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR235Ch14/Production/SM_EarlyR235_C4_Abacus.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR235/SM_EarlyR235_C4_Abacus.fbx",
+      "pass": true,
+      "triangles": 1040,
+      "size_m": [
+        0.32,
+        0.145,
+        0.025
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR235_AbacusBeads",
+        "M_EarlyR235_AbacusWood"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_EarlyR235_C4_Abacus: ~97.05% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_EarlyR235_C4_Abacus: duplicate verts=4 loose verts=0"
+      ]
+    }
+  ]
+}

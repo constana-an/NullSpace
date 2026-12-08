@@ -1,0 +1,48 @@
+{
+ "width": 1280,
+ "height": 720,
+ "shots": [
+  {
+   "name": "C1_WateringCan_near",
+   "level": "Level_C1M_02_ShedHall",
+   "room": "Room_Y",
+   "local": true,
+   "eye": {
+    "x": 3.0,
+    "y": 1.6,
+    "z": 2.2
+   },
+   "yaw": 45,
+   "pitch": -40,
+   "ref": "Documentation/ArtBible/img/v2/v2_L03_4_L_window_vista.jpg"
+  },
+  {
+   "name": "C1_WateringCan_close",
+   "level": "Level_C1M_02_ShedHall",
+   "room": "Room_Y",
+   "local": true,
+   "eye": {
+    "x": 4.03,
+    "y": 0.95,
+    "z": 3.1
+   },
+   "yaw": 45,
+   "pitch": -45,
+   "ref": "Documentation/ArtBible/img/v2/v2_L03_4_L_window_vista.jpg"
+  },
+  {
+   "name": "C1_WateringCan_far",
+   "level": "Level_C1M_02_ShedHall",
+   "room": "Room_Y",
+   "local": true,
+   "eye": {
+    "x": 0.0,
+    "y": 1.6,
+    "z": 0.0
+   },
+   "yaw": 52,
+   "pitch": -12,
+   "ref": "Documentation/ArtBible/img/v2/v2_L03_4_L_window_vista.jpg"
+  }
+ ]
+}

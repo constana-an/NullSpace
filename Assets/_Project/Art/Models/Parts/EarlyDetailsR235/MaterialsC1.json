@@ -1,0 +1,20 @@
+{
+  "materialRecipes": {
+    "M_EarlyR235_Ivory": {
+      "baseColorSRGB": "#F5F0E7",
+      "smoothness": 0
+    },
+    "M_EarlyR235_Peach": {
+      "baseColorSRGB": "#E9A08E",
+      "smoothness": 0
+    },
+    "M_EarlyR235_Salmon": {
+      "baseColorSRGB": "#F0B5A4",
+      "smoothness": 0
+    },
+    "M_EarlyR235_Navy": {
+      "baseColorSRGB": "#20243A",
+      "smoothness": 0
+    }
+  }
+}
