@@ -227,6 +227,12 @@ def update(rooms):
             opts["lanternGeometry"] = False
         if props:
             opts["props"] = [item for item,_ in props]
+        # keep props other scripts added to this room (e.g. NOMON's QuietBenchPaperCranes from
+        # build_village_finals_props.py); only C6-04's own props/C604_* rows are rewritten here
+        kept = [item for item in rooms_obj.get("Room_"+room, {}).get("props", [])
+                if not item.get("source", "").startswith("props/C604_")]
+        if kept:
+            opts["props"] = opts.get("props", []) + kept
         changes["Room_"+room] = opts
         total = 0
         rows = []
