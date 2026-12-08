@@ -13,6 +13,11 @@
 - 幕：按房间所在区的幕截图（GUESTC = A2S7 夜，SIDE = A1S 黄昏，BYARD = A3S6 清晨，STOREK = A3S1 清晨）。dot 截 STOREK 用的是黄昏，不对。
 - 距离都是水平距离，从件的外缘量到压板托盘外缘（托盘 inner 1.6 + rim 0.1，即半边 0.9 m）或拾取物区外缘。
 
+## 批准记录
+
+- **用户 2026-12-07 批准四件灰盒做正式件，附带意见：不加矮桌；擂钵放锅盖；竹筛挪到缘侧东段；柴墩斧柄压低、手套搭着。**
+- 正式件见文末「正式件（2026-12-07）」和 `Tools/Blender/ch6/inn/HANDOFF_village_regray_finals.md`。下面的摆位表是灰盒当时的记录，SIDE 晒筛和 BYARD 斧柄 / 手套以正式件一节为准。
+
 ## 摆位表
 
 | 件 | 房间 / 位置（房间局部） | 谁在这里做过什么 | 离最近压板 / 拾取物 | 相对 dot 灰盒改了什么 |
@@ -50,3 +55,13 @@
 1. 蜜柑：房间里没有被炉或矮桌，只能放柜面。要不要正式件时在坐垫前加一张矮桌（需要加碰撞，改动属于关卡布置），让茶盘放在房间中间、远景也能看见？
 2. 擂钵放在锅盖上，故事上是「顺手搁下」。如果觉得锅盖不该放东西，备选是 `TubRack` 中层（只有约 0.2 m 空档，要换小一号）或南墙 `ShelfCrocks` 长凳（离清晨拾取物约 1 m，不推荐）。
 3. 晒筛放在缘侧西端，玩家从西门进来时在身后左侧，主路线上不一定会回头看到。如果要放在必经视线里，备选是缘侧东段 x ≈ 3（离压板外缘约 2 m）。
+
+## 正式件（2026-12-07）
+
+| 件 | 入关方式 | 摆位（房间局部） | 离最近压板 / 拾取物（水平，外缘到外缘） |
+|---|---|---|---|
+| 蜜柑茶盘 | 托盘、染付碟、急须、两只汤吞 = 编译件 `props/Guest_MikanTeaTray.blend`（`SnowInnDressing.json` Room_GUESTC `CabinetMikanTeaTray`，随房间烘光）；四颗蜜柑 + 剥开的皮和果肉 = ArtParts `SnowInnVillageDetails/SM_C6V_GuestcMikans`（橙色不在第 6 章编译色板里） | 两者同一原点 (−3.46, 0.67, 2.40)，yaw −90；西北矮柜柜面，不加矮桌 | 房间无压板 / 拾取物；西门 GUESTC_02 门洞边约 1.15 m（件在 0.67 m 高的柜面上） |
+| 晒筛 | ArtParts `SnowInnVillageDetails/SM_C6V_SideDryingSieve`（SIDE 是雪院，编译器不读院子的 props） | (2.60, 0.102, 5.42)，yaw 0；缘侧东段，占 x 2.04–2.94（灯笼架东端 x 0.48，东侧雪灌木从 x 3.10 起） | Plate_SIDE 托盘外缘 **1.73 m**（≥ 1.5 m） |
+| 柴墩、斧头、手套 | ArtParts `SnowInnVillageDetails/SM_C6V_ByardStumpAxe`（BYARD 同为雪院） | (2.60, 0.102, 5.30)，yaw 0；斧刃咬在墩东沿，斧柄落到缘侧地板（柄尾 x ≈ 3.32）；手套一副叠着搭在南沿 | Plate_BYARD_2 托盘外缘 1.80 m |
+| 擂钵 | 编译件 `props/Storek_SuribachiOnLid.blend`（Room_STOREK `CauldronLidSuribachi`） | (2.08, 0.84, 1.91)，yaw 90；擂棒朝北搭在钵沿 | Plate_STOREK_1 托盘外缘 1.79 m；清晨拾取物 c6.side.steam 3.19 m；冰槽 IceF_STOREK_1 水平 1.19 m（件在 0.84 m 高的锅盖上） |
+

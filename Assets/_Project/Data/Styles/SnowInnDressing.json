@@ -595,6 +595,16 @@
               "z": 3.81
             },
             "yaw": 0
+          },
+          {
+            "id": "CabinetMikanTeaTray",
+            "source": "props/Guest_MikanTeaTray.blend",
+            "position": {
+              "x": -3.46,
+              "y": 0.67,
+              "z": 2.4
+            },
+            "yaw": -90
           }
         ]
       },
@@ -1367,6 +1377,16 @@
               "z": -2.79
             },
             "yaw": 180
+          },
+          {
+            "id": "CauldronLidSuribachi",
+            "source": "props/Storek_SuribachiOnLid.blend",
+            "position": {
+              "x": 2.08,
+              "y": 0.84,
+              "z": 1.91
+            },
+            "yaw": 90
           }
         ],
         "windowShoji": false

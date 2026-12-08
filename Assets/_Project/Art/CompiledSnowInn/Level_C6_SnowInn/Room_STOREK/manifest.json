@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_STOREK",
-  "hash": "d776ba9eb805f367e91bc605f93bf19eb01ba845c81e2f6fcae6c0ef294f68d8",
+  "hash": "2ccec4ab7e41b27d0c337254b63584ce802929b90f92d10d801b6a09d5525e2b",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 28.0,
-  "triangles": 9860,
+  "triangles": 10980,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
   "shafts": 3,
@@ -31,9 +31,13 @@
     "B1_ShelfCrocks_05": {
       "source": "props/B1_ShelfCrocks.blend",
       "triangles": 1092
+    },
+    "CauldronLidSuribachi": {
+      "source": "props/Storek_SuribachiOnLid.blend",
+      "triangles": 1120
     }
   },
   "samples": 256,
-  "bakeSeconds": 62.5,
-  "totalSeconds": 75.4
+  "bakeSeconds": 87.7,
+  "totalSeconds": 130.3
 }
