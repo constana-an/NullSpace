@@ -117,6 +117,7 @@ namespace NullSpace.Tests.PlayMode
 
         /// <summary>The sandbox has no level time: night rooms by the rig's bounds and the hall variants' looks.</summary>
         [UnityTest, Timeout(300000), AllowStuck("evaluates the light rigs for every room; the player stands still")]
+        [Exhaustive] // 26 s (2026-12-07)
         public IEnumerator SandboxBoullee02_EveryRoom_MainLightMatchesItsState()
         {
             m_Scene = "Sandbox_Boullee_02";
