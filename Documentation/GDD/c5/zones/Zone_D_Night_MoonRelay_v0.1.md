@@ -1,11 +1,11 @@
-# 第 5 章 · D 区夜任务「镜中月」v0.1（细设草稿，未改代码 / 关卡数据）
+# 第 5 章 · D 区夜任务「镜中月」v0.1（已实现，2026-12-07）
 
 | 字段 | 内容 |
 |---|---|
 | 依据 | 用户 2026-12-02 从三个方向里选「镜中月」；朋友试玩数据（夜里 D 区 4.5 分钟：46 s 对齐 F_D_N、D3 只待 4 s 没发现 Star_D、在墓室转 M_D 3 次约 2.5 分钟没反馈、掉坑 2 次）；夜线 `Level_C5_Night_v0.1.md` §2 / §3.5 / §7；契约 `Architecture/Ch5_Night_Amendment.md`（规则 C：三道锁都锁存后才入夜；规则 D：西 / 东翼门保持时段）；`zones/Zone_D_v0.1.md`、`zones/Zone_H_v0.1.md` |
 | 替换 | 夜线 §3.5「只有夜光」整节：删 `F_D_N`、删 D3 里的旧 `Star_D` 触发区 |
-| 求解器草案 | `Tools/LevelSolver/c5_moonrelay.py`（独立脚本，在内存里改关卡 + 给一个 `Ch5Model` 实例打补丁；不进测试集、不改现有求解器行为）。结果见 §4 |
-| 状态 | 草稿，等用户定 §5 |
+| 求解器 | 草案 `c5_moonrelay.py` 已删除（2026-12-07）。正式实现：关卡数据 `moonWells`（生成器 `Tools/LevelSolver/c5_night/zone_d.py`），求解器 `ch5_model.py`（M_H 窗口签名带井的伪连接）+ `solve.py --assume-mirror M_H=<yaw>`（Issue #81），证明在 `tests/test_c5_night_zone_d.py`；运行时 `Spatial/MoonWellMath`、`MirrorSystem`（井状态、`[Playtest] well`）、`Rendering/BoulleeMoonWell`；机器人 `LevelC5NightAutoplay.SegND` |
+| 状态 | 已实现（用户 2026-12-02 定方案 B，§5 全部按推荐）。下文 §4 的数字是草案时的合区求解，正式证明见 `test_c5_night_zone_d.py`（M_H = −114 / 57：2 步、死状态 0；−156.75 / 50：无解） |
 
 ---
 

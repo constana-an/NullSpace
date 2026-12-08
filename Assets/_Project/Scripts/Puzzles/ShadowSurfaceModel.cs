@@ -51,6 +51,11 @@ namespace NullSpace.Puzzles
         /// default; only the night director sets it. <see cref="SolidAtYaw"/> / <see cref="UnionOfSteps"/> stay Day.
         /// </summary>
         public TimeOfDay CurrentTime { get; set; } = TimeOfDay.Day;
+        /// <summary>
+        /// Zone_D_Night_MoonRelay §3.3: the moon well feeding this surface's mirror is lit (only read at night, and only
+        /// for a fed mirror: <see cref="LevelLayout.TryLightAt(MirrorLayout, float, TimeOfDay, bool, out Vector3)"/>).
+        /// </summary>
+        public bool WellLit { get; set; }
         /// <summary>The JSON <c>time</c> of the surface ("both" when unset).</summary>
         public string TimeText => m_TimeText;
         /// <summary>§4.2: the surface exists at <see cref="CurrentTime"/>.</summary>
@@ -124,7 +129,7 @@ namespace NullSpace.Puzzles
         /// §2.2: the mirror at <paramref name="yaw"/> catches light at <see cref="CurrentTime"/> (Day: always; Night: the moon on
         /// the plate's face and reflected steeply enough, <see cref="ShadowBridgeMath.TryLight"/>).
         /// </summary>
-        public bool HasLightAtYaw(float yaw) => CurrentTime == TimeOfDay.Day || m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, out _);
+        public bool HasLightAtYaw(float yaw) => CurrentTime == TimeOfDay.Day || m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, WellLit, out _);
 
         /// <summary>
         /// The runtime cells at <see cref="CurrentTime"/>: <see cref="SolidAtYaw"/> by day; at night with the moon's reflection.
@@ -133,7 +138,7 @@ namespace NullSpace.Puzzles
         public bool[] SolidNow(float yaw, IEnumerable<(Vector3 center, Vector3 size)> extra = null)
         {
             if (CurrentTime == TimeOfDay.Day && PresentNow) return SolidAtYaw(yaw, extra);
-            if (!PresentNow || !m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, out Vector3 light))
+            if (!PresentNow || !m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, WellLit, out Vector3 light))
                 return new bool[Grid.Nx * Grid.Nz];
             return ShadowMask.SolidCells(Grid, ShadowsUnder(light, extra), LightIsSolid);
         }
@@ -145,7 +150,7 @@ namespace NullSpace.Puzzles
         public List<Vector2[]> ShadowsNow(float yaw, IEnumerable<(Vector3 center, Vector3 size)> extra = null)
         {
             if (CurrentTime == TimeOfDay.Day && PresentNow) return ShadowsAtYaw(yaw, extra);
-            if (!PresentNow || !m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, out Vector3 light)) return null;
+            if (!PresentNow || !m_Level.TryLightAt(m_Mirror, yaw, CurrentTime, WellLit, out Vector3 light)) return null;
             return ShadowsUnder(light, extra);
         }
 

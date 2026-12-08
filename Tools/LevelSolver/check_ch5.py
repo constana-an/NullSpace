@@ -22,7 +22,6 @@ import math
 import numpy as np
 
 import ch5_geometry as G
-from pathlib import Path as _Path
 from pose24 import ALL24, turn, initial as initial_pose
 
 MIN_POS, MAX_POS = 0.15, 0.6          # AnamorphMath
@@ -61,7 +60,7 @@ def f02(v):
 # ---------------------------------------------------------------- unknown / duplicate keys (LevelJsonKeys.cs)
 
 CH5_KEYS = ('"scale"', '"figures"', '"pits"', '"mirrors"', '"shadowSurfaces"', '"casters"', '"nightStars"', '"timeSwitch"',
-            '"nightGoal"', '"night"')
+            '"nightGoal"', '"night"', '"moonWells"')
 VECTOR = ('x', 'y', 'z')
 SCALE_KEYS = ('levels', 'initial')
 FIGURE_KEYS = ('id', 'shape', 'socket', 'eye', 'lookAt', 'posTolerance', 'angleTolerance', 'hold', 'pose', 'timed',
@@ -80,29 +79,18 @@ TIME_SWITCH_KEYS = ('roomId', 'nightDoors', 'keepDoors', 'requires')
 TIME_SWITCH_REQUIRES_KEYS = ('latched',)
 STAR_KEYS = ('id', 'zone', 'trigger', 'sensor', 'when')
 TRIGGER_KEYS = ('roomId', 'center', 'size')
-
-
-# c5-p0 P0-1 (user 2026-11-30): the time switch's keep doors. A level JSON may write timeSwitch.keepDoors; chapter 5's
-# rule lives in Assets/_Project/Resources/TimeSwitchKeepDoors.json until its JSON is next rebuilt (editing the JSON
-# makes every compiled room STALE). Same reading as NullSpace.Rooms.TimeSwitchKeepDoors.
-KEEP_DOORS_FILE = _Path(__file__).resolve().parents[2] / 'Assets' / '_Project' / 'Resources' / 'TimeSwitchKeepDoors.json'
-_KEEP_ROWS = None
+# Zone_D_Night_MoonRelay_v0.1.md §3.2 (user 2026-12-02, scheme B): a moon well
+WELL_KEYS = ('id', 'time', 'catch', 'feeds', 'direction')
+WELL_CATCH_KEYS = ('mirror', 'roomId', 'center', 'size', 'planeY')
+WELL_CENTER_KEYS = ('x', 'z')
 
 
 def keep_doors(level):
-    """The keep doors of the level's timeSwitch: written ones, else the TimeSwitchKeepDoors.json row, else []."""
-    global _KEEP_ROWS
-    ts = level.get('timeSwitch') or {}
-    if not ts:
-        return []
-    if ts.get('keepDoors'):
-        return list(ts['keepDoors'])
-    if _KEEP_ROWS is None:
-        _KEEP_ROWS = json.loads(KEEP_DOORS_FILE.read_text())['levels'] if KEEP_DOORS_FILE.is_file() else []
-    for row in _KEEP_ROWS:
-        if row.get('levelId') == level.get('levelId'):
-            return list(row.get('keepDoors') or [])
-    return []
+    """The keep doors of the level's timeSwitch (c5-p0 P0-1, user 2026-11-30): arriving through one leaves the time as
+    it is. Chapter 5 writes them since its 2026-12-07 JSON rebuild (Resources/TimeSwitchKeepDoors.json is gone)."""
+    return list((level.get('timeSwitch') or {}).get('keepDoors') or [])
+
+
 NIGHT_GOAL_KEYS = ('roomId', 'center', 'size')
 
 
@@ -223,6 +211,16 @@ def check_keys(text_or_level):
             _vec(o.get('trigger'), 'size', where + ' trigger')
 
     each('nightStars', 'night star', STAR_KEYS, star)
+
+    def well(o, where):
+        c = o.get('catch')
+        if isinstance(c, Pairs):
+            _keys(c, where + ' catch', WELL_CATCH_KEYS)
+            if isinstance(c.get('center'), Pairs):
+                _keys(c.get('center'), where + ' catch center', WELL_CENTER_KEYS)
+        _vec(o, 'direction', where)
+
+    each('moonWells', 'moon well', WELL_KEYS, well)
     sun = root.get('sun')
     if isinstance(sun, Pairs) and isinstance(sun.get('night'), Pairs):
         _keys(sun.get('night'), f"Level '{level}': sun night", NIGHT_SUN_KEYS)
@@ -546,12 +544,17 @@ def initial_yaw(mirror):
     return float(mirror.get('initialYaw', 0.0))      # JsonUtility: a missing float is 0 (the C# cannot tell)
 
 
-def light_at(level, mirror, yaw, time='Day'):
+def light_at(level, mirror, yaw, time='Day', well_lit=False):
     """Reflected light of a mirror at a yaw. Day: the sun, always a light (validation keeps it falling). Night
     (Ch5_Night_Amendment §2.2): the moon, or None when the mirror catches no moonlight - it hits the mirror's back
-    (dot(moon, normal) >= 0) or the reflection is (nearly) flat or rising (L.y > NO_LIGHT_Y)."""
+    (dot(moon, normal) >= 0) or the reflection is (nearly) flat or rising (L.y > NO_LIGHT_Y). A mirror a moon well
+    feeds (Zone_D_Night_MoonRelay §3) reflects the well's light instead of the moon: none while the well is dark
+    (`well_lit` False), the well's axis while it is lit."""
     if time == 'Day':
         return G.step_light(sun_direction(level), g(mirror, 'tilt', 25.0), yaw)
+    well = well_feeding(level, mirror.get('id'))
+    if well is not None:
+        return well_light(level, well, mirror, yaw) if well_lit else None
     moon = night_direction(level)
     if moon is None:
         raise ValueError(f"Level '{level.get('levelId')}' has no sun.night")
@@ -1009,7 +1012,7 @@ def _validate_surfaces(ctx, warnings):
 
 def has_ch5_data(level):
     if any(level.get(k) for k in ('figures', 'pits', 'mirrors', 'shadowSurfaces', 'casters', 'nightStars', 'timeSwitch',
-                                  'nightGoal')):
+                                  'nightGoal', 'moonWells')):
         return True
     # night fields that may appear alone (C# LevelLayout.Validate always runs ValidateNight): sun.night, a latch, a
     # night hint, a per-aperture occlusion (Ch5_Night_Amendment §3)
@@ -1086,7 +1089,7 @@ def _validate_night(ctx):
         if figure_time(f) not in ('day', 'night'):
             raise Ch5Error(f"Level '{lid}': figure '{f.get('id')}' has unknown time '{f.get('time')}' (day | night).")
     if not night:
-        used = [k for k in ('timeSwitch', 'nightStars', 'nightGoal') if level.get(k)]
+        used = [k for k in ('timeSwitch', 'nightStars', 'nightGoal', 'moonWells') if level.get(k)]
         used += [f"figure '{f.get('id')}' time night" for f in figures if figure_time(f) == 'night']
         # C# FigureLayout.HasRequires: stars listed (an empty "requires" is the all-default instance)
         used += [f"figure '{f.get('id')}' requires" for f in figures if (f.get('requires') or {}).get('nightStars')]
@@ -1204,7 +1207,115 @@ def _validate_night(ctx):
             raise Ch5Error(f"Level '{lid}': nightGoal room '{gr['roomId']}' must not be rotatable.")
         if min(v3(goal.get('size'))) <= 0:
             raise Ch5Error(f"Level '{lid}': nightGoal size must be positive.")
+    _validate_wells(ctx)
     check_aperture_margins(level)
+
+
+WELL_MIN_SIZE, WELL_MAX_SIZE = 0.6, 2.2     # §3.2: the grate's side (m)
+WELL_MAX_Y = -0.5                           # §3.2: the well's light falls at least this steeply (direction.y)
+
+
+def _validate_wells(ctx):
+    """Zone_D_Night_MoonRelay_v0.1.md §3.2: each moon well. Same messages as C# LevelLayout.ValidateWells."""
+    level, lid = ctx.level, ctx.lid
+    mirrors = {m.get('id'): m for m in level.get('mirrors') or []}
+    ids, fed = set(), {}
+    catchers = {(w.get('catch') or {}).get('mirror') for w in level.get('moonWells') or []}
+    for k, w in enumerate(level.get('moonWells') or []):
+        wid = w.get('id')
+        if not wid:
+            raise Ch5Error(f"Level '{lid}': moon well #{k} is missing 'id'.")
+        label = f"Level '{lid}': moon well '{wid}'"
+        if wid in ids:
+            raise Ch5Error(f"Level '{lid}': duplicate moon well id '{wid}'.")
+        ids.add(wid)
+        if str(w.get('time') or '').lower() != 'night':
+            raise Ch5Error(f"{label}: time must be 'night'.")
+        c = w.get('catch') or {}
+        up = mirrors.get(c.get('mirror'))
+        if up is None:
+            raise Ch5Error(f"{label}: catch names unknown mirror '{c.get('mirror')}'.")
+        room = ctx.room(c.get('roomId'))
+        if room is None:
+            raise Ch5Error(f"{label}: catch names unknown room '{c.get('roomId')}'.")
+        if up.get('roomId') != room['roomId']:
+            raise Ch5Error(f"{label}: catch mirror '{up['id']}' is not in room '{room['roomId']}'.")
+        size = c.get('size')
+        size = 0.0 if isinstance(size, bool) or not isinstance(size, (int, float)) else float(size)   # JsonUtility: 0
+        if not WELL_MIN_SIZE <= size <= WELL_MAX_SIZE:
+            raise Ch5Error(f"{label}: catch size {fnum(size)} must be in [{fnum(WELL_MIN_SIZE)}, {fnum(WELL_MAX_SIZE)}].")
+        cx, cz = well_center(w)
+        pos, rs = v3(room.get('position')), v3(room.get('size'))
+        h = size / 2
+        if not (pos[0] - rs[0] / 2 <= cx - h and cx + h <= pos[0] + rs[0] / 2
+                and pos[2] - rs[2] / 2 <= cz - h and cz + h <= pos[2] + rs[2] / 2):
+            raise Ch5Error(f"{label}: the grate at ({fnum(cx)}, {fnum(cz)}) is not inside room '{room['roomId']}'.")
+        for f in room.get('fixtures') or []:
+            if str(f.get('type', 'Block')).lower() != 'block':
+                continue
+            fc, fs = pos + v3(f.get('center')), v3(f.get('size'))
+            if abs(cx - fc[0]) < fs[0] / 2 + h and abs(cz - fc[2]) < fs[2] / 2 + h:
+                raise Ch5Error(f"{label}: the grate overlaps block '{f.get('id')}' of room '{room['roomId']}'.")
+        down = mirrors.get(w.get('feeds'))
+        if down is None:
+            raise Ch5Error(f"{label} feeds unknown mirror '{w.get('feeds')}'.")
+        if down.get('roomId') == up.get('roomId'):
+            raise Ch5Error(f"{label}: fed mirror '{down['id']}' is in the catch mirror's room.")
+        if down['id'] in fed:
+            raise Ch5Error(f"{label}: mirror '{down['id']}' is already fed by moon well '{fed[down['id']]}'.")
+        if down['id'] in catchers:
+            raise Ch5Error(f"{label}: fed mirror '{down['id']}' may not catch for a moon well (no chains).")
+        fed[down['id']] = wid
+        d = v3(w.get('direction'))
+        if abs(float(np.linalg.norm(d)) - 1.0) > 1e-3 or d[1] > WELL_MAX_Y:
+            raise Ch5Error(f"{label}: direction {fvec(d)} must be a unit vector with y <= {fnum(WELL_MAX_Y)}.")
+
+
+# ---------------------------------------------------------------- moon wells (Zone_D_Night_MoonRelay_v0.1.md, scheme B)
+
+def moon_wells(level):
+    return list(level.get('moonWells') or [])
+
+
+def well_feeding(level, mirror_id):
+    """The moon well that feeds mirror_id, or None."""
+    return next((w for w in moon_wells(level) if w.get('feeds') == mirror_id), None)
+
+
+def wells_caught_by(level, mirror_id):
+    return [w for w in moon_wells(level) if (w.get('catch') or {}).get('mirror') == mirror_id]
+
+
+def well_center(well):
+    c = (well.get('catch') or {}).get('center') or {}
+    return float(c.get('x', 0.0)), float(c.get('z', 0.0))
+
+
+def grate_lit(level, well, yaw):
+    """Night: the catch mirror at `yaw` catches the moon and none of the grate's four corners is in the shadow of a
+    caster of the catch room on the light plane (catch.planeY). C# MoonWellMath.GrateLit."""
+    c = well.get('catch') or {}
+    mirror = next(m for m in level.get('mirrors') or [] if m.get('id') == c.get('mirror'))
+    light = light_at(level, mirror, yaw, 'Night')
+    if light is None:
+        return False
+    plane = float(c.get('planeY', 0.0))
+    polys = [G.box_shadow(v3(k.get('center')), v3(k.get('size')), light, plane)
+             for k in level.get('casters') or [] if k.get('roomId') == c.get('roomId')]
+    cx, cz = well_center(well)
+    h = float(c.get('size', 1.0)) / 2
+    corners = [np.array([cx + sx * h, cz + sz * h]) for sx in (-1, 1) for sz in (-1, 1)]
+    return not any(G.inside(p, q) for p in polys for q in corners)
+
+
+def well_light(level, well, mirror, yaw):
+    """The fed mirror's reflected light at `yaw` while its well is lit: the night rule applied to the well's axis."""
+    w = v3(well.get('direction'))
+    n = G.mirror_normal(g(mirror, 'tilt', 25.0), yaw)
+    if float(np.dot(w, n)) >= 0.0:
+        return None
+    light = G.reflect(w, n)
+    return None if light[1] > NO_LIGHT_Y else light
 
 
 def check_aperture_margins(level):

@@ -36,7 +36,10 @@ MOON = (-0.457, -0.407, 0.791)                # night light, user Q6 (Ch5_Night_
 LATCHES = ('Sensor_W4', 'Plate_E5', 'D3_Sensor')                    # the three lock sources (contract §3, Q2)
 # contract §1: enter H1 from the crypt = night, but only once all three locks latched (user 2026-11-27: the night
 # line must not route around a day puzzle - e.g. the D night bridge would replace the D mirror puzzle).
-TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D'], 'requires': {'latched': list(LATCHES)}}
+# c5-p0 P0-1 (user 2026-11-30): arriving through the west / east wing doors keeps the time (a wing done at night comes
+# home at night); only the south door gives Day back. Lived in Resources/TimeSwitchKeepDoors.json until this rebuild.
+TIME_SWITCH = {'roomId': 'Room_H1', 'nightDoors': ['Socket_H1_D'], 'keepDoors': ['Socket_H1_W', 'Socket_H1_E'],
+               'requires': {'latched': list(LATCHES)}}
 
 
 def V(x, y, z):
@@ -67,7 +70,8 @@ def room(rid, pos, size, doors, ceiling=True, fixtures=None, **kw):
 # ---------------------------------------------------------------- rooms (interface: boxes + cross-zone doors)
 
 # Level-level chapter-5 data collected from the zone functions (world coordinates, contract §2.2 / §3.2).
-EXTRA = {'figures': [], 'pits': [], 'mirrors': [], 'shadowSurfaces': [], 'casters': [], 'objects': [], 'hints': []}
+EXTRA = {'figures': [], 'pits': [], 'mirrors': [], 'shadowSurfaces': [], 'casters': [], 'objects': [], 'hints': [],
+         'moonWells': []}
 
 
 def zone_s():

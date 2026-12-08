@@ -204,6 +204,7 @@ namespace NullSpace.Puzzles
             if (m_Mirrors != null)
                 foreach (MirrorController mirror in m_Mirrors.Mirrors)
                     if (mirror != null) mirror.SetTime(time);
+            if (m_Mirrors != null) m_Mirrors.RefreshWells(); // Zone_D_Night_MoonRelay §3.3: wells follow the time
             if (m_Anamorph != null) m_Anamorph.SetTime(time, Stars);
             Physics.SyncTransforms();
             if (m_Beams != null) m_Beams.Recompute(immediate: true);

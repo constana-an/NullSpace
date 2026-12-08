@@ -19,6 +19,10 @@
     "nightDoors": [
       "Socket_H1_D"
     ],
+    "keepDoors": [
+      "Socket_H1_W",
+      "Socket_H1_E"
+    ],
     "requires": {
       "latched": [
         "Sensor_W4",
@@ -3901,33 +3905,6 @@
       }
     },
     {
-      "id": "F_D_N",
-      "shape": "Bridge",
-      "time": "night",
-      "from": {
-        "x": -4.6,
-        "y": -16.0,
-        "z": -7.0
-      },
-      "to": {
-        "x": -4.6,
-        "y": -16.0,
-        "z": 6.8
-      },
-      "width": 0.8,
-      "pit": "Pit_D",
-      "eye": {
-        "x": -4.6,
-        "y": -14.35,
-        "z": -8.75
-      },
-      "lookAt": {
-        "x": -4.6,
-        "y": -16.0,
-        "z": 0.0
-      }
-    },
-    {
       "id": "F_N_N",
       "shape": "Bridge",
       "time": "night",
@@ -4822,6 +4799,28 @@
       "size": 1.4
     }
   ],
+  "moonWells": [
+    {
+      "id": "Well_HD",
+      "time": "night",
+      "catch": {
+        "mirror": "M_H",
+        "roomId": "Room_H1",
+        "center": {
+          "x": -6.6,
+          "z": 14.6
+        },
+        "size": 1.0,
+        "planeY": 0.0
+      },
+      "feeds": "M_D",
+      "direction": {
+        "x": 0.469194,
+        "y": -0.844549,
+        "z": -0.258057
+      }
+    }
+  ],
   "nightStars": [
     {
       "id": "Star_S",
@@ -4873,16 +4872,16 @@
       "id": "Star_D",
       "zone": "D",
       "trigger": {
-        "roomId": "Room_D3",
+        "roomId": "Room_D2",
         "center": {
-          "x": 0.4,
-          "y": 0.0,
-          "z": 2.3
+          "x": -4.6,
+          "y": 4.0,
+          "z": 11.0
         },
         "size": {
           "x": 1.2,
           "y": 2.0,
-          "z": 1.4
+          "z": 1.2
         }
       }
     }

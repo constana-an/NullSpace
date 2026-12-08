@@ -53,13 +53,16 @@ NIGHT_WINDOWS_BEFORE = [            # base c39ebc3: the [-107, -105.25] sliver b
     (60.25, 90.0, None),
 ]
 NIGHT_WINDOWS_AFTER = [             # S_HN_N + S_HNW: one NW window, a 2 degree transition its neighbour covers, north
-    (-180.0, -120.5, None),
-    (-120.25, -107.5, {'H1_LandingNW'}),
-    (-107.25, -105.25, set()),
+    (-180.0, -120.5, None),             # 2026-12-07 moon well (zone D): the grate's lit / dark edge splits the transition
+    (-120.25, -107.5, {'H1_LandingNW'}),    # and the north window (45.25..53.5 obelisk shadow on the grate, 53.75..60 lit)
+    (-107.25, -106.0, set()),
+    (-105.75, -105.25, set()),
     (-105.0, 45.0, None),
-    (45.25, 60.0, {'H1_LandingN'}),
+    (45.25, 53.5, {'H1_LandingN'}),
+    (53.75, 60.0, {'H1_LandingN'}),
     (60.25, 90.0, None),
 ]
+WELL_LIT_WINDOWS = [(-120.25, -107.5), (-107.25, -106.0), (53.75, 60.0)]
 
 
 def scope(**kw):
@@ -78,11 +81,19 @@ def night_level(raw, **kw):
     return Level(raw, zone_scope=scope(time='Night', latched=sorted(LOCKS), **kw))
 
 
+WELL_TAG = 'well'   # ch5_model.WELL_TAG: ('well', id, 'lit') marks M_H windows that light the moon well (zone D night)
+
+
+def well_lit_windows(model):
+    return [(lo, hi) for lo, hi, links in model.time_windows('M_H', 'Night')
+            if links and any(t == WELL_TAG for t, _, _ in set().union(*links))]
+
+
 def short_links(links):
     """Non-trivial platforms a window's links reach (None = no light at all)."""
     if not links:
         return None
-    return {p for _, a, b in links for p in (a, b)} - TRIVIAL
+    return {p for t, a, b in links if t != WELL_TAG for p in (a, b)} - TRIVIAL
 
 
 def windows(model, time):
@@ -318,6 +329,7 @@ class ZoneHNightTests(unittest.TestCase):
     def test_night_windows_fixed(self):
         got = windows(self.night.ch5, 'Night')
         self.assertEqual(got, NIGHT_WINDOWS_AFTER)
+        self.assertEqual(well_lit_windows(self.night.ch5), WELL_LIT_WINDOWS)
         model = self.night.ch5
         C.check_windows('Level_C5_Monument', 'M_H', model.time_windows('M_H', 'Night'), time='Night')
         for lo, hi, links in got:
@@ -423,7 +435,7 @@ NIGHT_STAR_SOLUTION = ['mirror M_H -156.75->-114.00 @Crank_H_Island', 'star Star
 NIGHT_ROUTES = [  # (exit, a shortest solution, forbid that leaves no solution)
     ('Socket_H1_W', ['reveal F_HW_N', 'traverse H1_W->W1_E'], 'reveal:F_HW_N'),
     ('Socket_H1_E', ['reveal F_HE_N', 'traverse H1_E->E1_W'], 'reveal:F_HE_N'),
-    ('Socket_H1_N', ['mirror M_H -156.75->56.00 @Crank_H_Island', 'traverse H1_N->N1_S'], 'mirror:M_H'),
+    ('Socket_H1_N', ['mirror M_H -156.75->56.75 @Crank_H_Island', 'traverse H1_N->N1_S'], 'mirror:M_H'),
 ]
 
 if __name__ == '__main__':

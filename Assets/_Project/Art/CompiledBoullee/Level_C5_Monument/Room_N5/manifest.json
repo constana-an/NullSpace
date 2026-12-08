@@ -1,7 +1,7 @@
 {
  "levelId": "Level_C5_Monument",
  "roomId": "Room_N5",
- "hash": "aff5b64d6ac77d706a5b15561aa9b9c4327d964b462a0ad50b1accac92245935",
+ "hash": "af832463638bcd9a2e6e871e8b606d66b243660e53523c9bf8648b4037bd011f",
  "styleVersion": "boullee-compiled-1",
  "scriptVersion": "f594629188387b25d4a7b4ca3d0d4bd9b420418e1e9e221b3cf6cdd54287bff9",
  "form": "cenotaphSphere",
@@ -157,16 +157,16 @@
   ]
  },
  "bakeStats": {
-  "max": 38.384925842285156,
+  "max": 38.38492202758789,
   "p10": 0.02238328568637371,
   "p50": 0.07306085526943207,
   "p90": 0.32431188225746155,
-  "p99": 1.2178195714950562,
+  "p99": 1.2178196907043457,
   "invalid": 893
  },
  "samples": 512,
- "bakeSeconds": 221.6,
- "totalSeconds": 229.6,
+ "bakeSeconds": 219.1,
+ "totalSeconds": 225.6,
  "realtimeSun": true,
  "shellSun": 0.3,
  "envFloor": 0.06,

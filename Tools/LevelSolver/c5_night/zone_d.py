@@ -1,40 +1,42 @@
-"""Zone D night task "only night light" (design Documentation/GDD/c5/Level_C5_Night_v0.1.md §3.5; contract
-Documentation/Architecture/Ch5_Night_Amendment.md; proofs tests/test_c5_night_zone_d.py).
+"""Zone D night task "moon in the mirror" (镜中月; design Documentation/GDD/c5/zones/Zone_D_Night_MoonRelay_v0.1.md,
+user 2026-12-02: scheme B moon well, all recommended answers; contract Documentation/Architecture/Ch5_Night_Amendment.md;
+proofs tests/test_c5_night_zone_d.py). Replaces the v0.1 night task (painted bridge F_D_N + Star_D under D3's moon
+patch), which a playtest found too direct and left M_D without any night feedback.
 
-At night the moon never reaches M_D (every yaw of [130, 230] puts the moon on the mirror's back or reflects it
-upwards), so the light-rule surface S_D is all fog and the day's light strip is gone. What is left are night pieces
-painted on the screen piers and the chasm walls beside the 0.8 m slit: from the eye on the near bank, at the end where
-the day's strip lands, they assemble into a narrow glowing bridge F_D_N that runs along the slit's centre line, through
-the 4.75 m slit passage, to the far bank. The plank fills the slit exactly (contract §10 T1: 0.8 m, as the day strip).
+At night the moon never reaches M_D (every yaw of [130, 230] puts it on the plate's back or reflects it upwards). The
+hall mirror M_H catches the moon in two runs of its range; while it does and the obelisk's shadow (on H1's light plane
+y = 0) leaves the frosted grate in the north-west moat pocket of H1 uncovered, the grate is lit. A slanted well under
+the grate passes light only along its own axis, so its lower mouth in D2's ceiling throws one fixed steep beam onto
+M_D, which then has light: turned to a yaw the day never uses ([206.25, 221]) it lays a cold strip through the 0.8 m
+slit over the light-rule surface S_D, and on the far bank at M_D's foot is the night star Star_D.
 
-North bank -> D3: the moon also comes in through D3's skylight Sky_D3 (facing 0.407 > 0.2) and lands as a moon patch
-on D3's north wall about 2.5 m up; standing under it lights the night star Star_D (a trigger, so no sensor and no lock:
-the third lock source D3_Sensor stays dark at night and is held only by its latch).
-
-Nothing is added to the rooms (no fixture, no aperture): only the figure and the star. Day geometry and the day
-solution are untouched.
+Nothing is added to the rooms (no fixture, no aperture): the well, and the star on D2's far bank. Day geometry and the
+day solution are untouched (the well is night-only).
 """
 
-BRIDGE_ID = 'F_D_N'
+WELL_ID = 'Well_HD'
 STAR_ID = 'Star_D'
-BANK_Y = -16.0                                  # crypt bank top (world): D2 floor -20 + gen_c5_monument.D_BANK
-SLIT = (-5.0, -4.2)                             # gen_c5_monument.D_SLIT (the plank fills it)
-NEAR_EDGE, FAR_EDGE = -7.0, 7.0                 # chasm edges (z, world): near bank z -10..-7, far bank z 7..15
-# The plank stops 0.2 m short of the far edge: a stone left on the slit head (centre z 8.0, 1.4 m) is then
-# 1.2 m from the bridge's centre line end, clear of the §10 B "no box on a time-gated surface" test
-# (width / 2 + size / 2 = 1.1 m). The Unity plank adds PlankOverhang / 2 = 0.3 m at each end, so it still
-# overlaps both banks (z -7.3 .. 7.1).
-BRIDGE_TO_Z = 6.8
-EYE_Z = -8.75                                   # stand point on the near bank (z -10..-7), on the slit's centre line
-EYE_HEIGHT = 1.65                               # PlayerTuning.eyeHeight
-# Star_D trigger, D3-local bottom centre / size (like `goal`): the floor under the moon patch on the north wall.
-STAR_CENTER = (0.4, 0.0, 2.3)                   # x -0.2 .. 1.0 (clear of the niche block x >= 1.0), z 1.6 .. 3.0
-STAR_SIZE = (1.2, 2.0, 1.4)
+UPPER_MIRROR, LOWER_MIRROR = 'M_H', 'M_D'
+# Grate_H1: in H1's north-west moat pocket (x -10..-4, z 11..16, floor y -9), above D2's far bank. Moved 0.4 m west of
+# the first draft (-6.2): there the stone at the slit head left a 0.75 degree window, against the 5 degree rule.
+GRATE_CENTER = (-6.6, 14.6)
+GRATE_SIZE = 1.0
+GRATE_Y = -9.0                                  # H1 floor top (the grate's own height; the light is judged on PLANE_Y)
+PLANE_Y = 0.0                                   # H1's light plane (the shadow surfaces' plane)
+MD_CENTER = (-4.6, -12.6, 13.5)                 # M_D's plate centre (gen_c5_monument zone_d)
 
 
-def bridge_rect():
-    """The night plank as authored: (xMin, xMax, zMin, zMax, top y), world."""
-    return SLIT[0], SLIT[1], NEAR_EDGE, BRIDGE_TO_Z, BANK_Y
+def well_direction():
+    """Unit travel direction of the well's light: from the grate's centre to M_D's plate centre, 6 decimals."""
+    d = (MD_CENTER[0] - GRATE_CENTER[0], MD_CENTER[1] - GRATE_Y, MD_CENTER[2] - GRATE_CENTER[1])
+    n = sum(c * c for c in d) ** 0.5
+    return tuple(round(c / n, 6) for c in d)
+
+
+# Star_D trigger, D2-local bottom centre / size (like `goal`): the far bank just south of M_D's post, on the slit's
+# centre line (world x -5.2..-4.0, z 10.4..11.6, floor -16), seen through the slit from the near bank.
+STAR_CENTER = (-4.6, 4.0, 11.0)
+STAR_SIZE = (1.2, 2.0, 1.2)
 
 
 def _v(x, y, z):
@@ -42,16 +44,16 @@ def _v(x, y, z):
 
 
 def apply(rooms, extra, night):
-    if 'Room_D2' not in rooms or 'Room_D3' not in rooms:
+    if 'Room_D2' not in rooms or 'Room_H1' not in rooms:
         return
-    cx = round((SLIT[0] + SLIT[1]) / 2, 6)
-    extra['figures'].append({
-        'id': BRIDGE_ID, 'shape': 'Bridge', 'time': 'night',
-        'from': _v(cx, BANK_Y, NEAR_EDGE), 'to': _v(cx, BANK_Y, BRIDGE_TO_Z),
-        'width': round(SLIT[1] - SLIT[0], 6), 'pit': 'Pit_D',
-        'eye': _v(cx, BANK_Y + EYE_HEIGHT, EYE_Z), 'lookAt': _v(cx, BANK_Y, 0.0),
+    extra['moonWells'].append({
+        'id': WELL_ID, 'time': 'night',
+        'catch': {'mirror': UPPER_MIRROR, 'roomId': 'Room_H1', 'center': {'x': GRATE_CENTER[0], 'z': GRATE_CENTER[1]},
+                  'size': GRATE_SIZE, 'planeY': PLANE_Y},
+        'feeds': LOWER_MIRROR,
+        'direction': _v(*well_direction()),
     })
     night['nightStars'].append({
         'id': STAR_ID, 'zone': 'D',
-        'trigger': {'roomId': 'Room_D3', 'center': _v(*STAR_CENTER), 'size': _v(*STAR_SIZE)},
+        'trigger': {'roomId': 'Room_D2', 'center': _v(*STAR_CENTER), 'size': _v(*STAR_SIZE)},
     })

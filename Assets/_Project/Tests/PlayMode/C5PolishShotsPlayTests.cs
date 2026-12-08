@@ -71,7 +71,6 @@ namespace NullSpace.Tests.PlayMode
             NightDirector.Active.SetTimeForTest(TimeOfDay.Night);
             yield return Wait(0.5f);
             Camera cam = PrepareCamera();
-            Reveal("F_D_N");
             Reveal("F_HW_N");
             Reveal("F_HE_N");
             Material fog = Object.FindObjectsByType<BoulleeNightFog>(FindObjectsSortMode.None).Select(f => f.FogLook).First(m => m != null);

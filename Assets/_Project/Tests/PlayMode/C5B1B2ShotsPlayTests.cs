@@ -62,7 +62,7 @@ namespace NullSpace.Tests.PlayMode
             var view = Motor.GetComponentInChildren<PlayerViewMotion>();
             if (view != null) view.enabled = false;
 
-            // D2 (world: floor of the bank y = -16, pit -20..-16.2, z -7..7): F_D_N runs x = -4.6, z -7..6.8
+            // D2 (world: floor of the bank y = -16, pit -20..-16.2, z -7..7): the moon strip runs x = -4.6, z -7..7
             var d2 = new (string, Vector3, Vector3, Vector3)[]
             {
                 ("d2_bridge_eye", new Vector3(-4.6f, -15.1f, -8.75f), new Vector3(-4.6f, -14.35f, -8.75f), new Vector3(-4.6f, -16f, 0f)),
@@ -71,7 +71,9 @@ namespace NullSpace.Tests.PlayMode
                 ("d2_on_bridge", new Vector3(-4.6f, -15.1f, -1f), new Vector3(-4.6f, -14.35f, -1f), new Vector3(-3f, -17.5f, 5f)),
             };
             foreach (var s in d2) yield return Shoot(cam, outDir, s.Item1 + "_cue", s.Item2, s.Item3, s.Item4);
-            Reveal("F_D_N");
+            MirrorSystem.Find().Mirror("M_H").SetYawImmediate(LevelC5NightAutoplay.MoonNorthWest);   // the moon well lit
+            MirrorSystem.Find().Mirror("M_D").SetYawImmediate(LevelC5NightAutoplay.MoonWellBridge);
+            yield return Wait(0.3f);
             foreach (var s in d2) yield return Shoot(cam, outDir, s.Item1, s.Item2, s.Item3, s.Item4);
 
             // H1 night (islands y = 0, pit -9..-0.2): F_HW_N / F_HE_N at z = -2, the S_HN_N / S_HNW moon slabs north
