@@ -39,7 +39,11 @@
   - HALL（黄昏）：`HALL_Furoshiki_{near,close,far}_compare.jpg`，参照 `REF_HALL_dusk_desk`（大堂账台一侧）。
   - NOMON（夜）：`NOMON_PaperCranes_{near,close,far}_compare.jpg`，参照 `REF_GUESTC_night`（第一间编译客房 GUESTC 夜）。
   - 机位文件：`Tools/ArtShots/c6_village_finals.json`（带 `act`）；基线 + 参照：`c6_village_finals_baseline.json`。
-- `art_check.py --staged`、`verify.sh auto` 结果见提交说明 / lead 报告。
+- `python3 Tools/art_check.py --staged`：ok（390 处摆位）。
+- `BASE=main Tools/verify.sh auto`：EditMode 4526/4526 通过；PlayMode 3 片 472 项，1 项失败 =
+  `ChaptersV2PlayTests.MainMenu_GroupsTeachingWingsAndFinale_…` 180 s 超时（主菜单章节选择，与本改动无关）。
+  单独重跑：`FILTER='LevelC6SnowInnPlayTests|LevelC6SnowInnSidePlayTests|SnowInnArtParts|SnowInnActLook|ChaptersV2PlayTests' Tools/verify.sh play-only`
+  17 项全过（1 项原本就 Ignore），含第 6 章主解 `MainSolution_DuskNightDawn_WalkDown` 和四条支线（A2S7 就是 NOMON 所在的无门之间）、ChaptersV2 那一项（3 s 通过）。
 
 ## 注意
 
