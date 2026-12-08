@@ -150,7 +150,11 @@ namespace NullSpace.Puzzles
             }
             for (int i = visualIndex; i < m_Visuals.Count; i++) m_Visuals[i].SetActive(false);
             foreach (LightSensor sensor in m_Sensors)
-                if (sensor != null) sensor.Sample(m_Lit.Contains(sensor.Id), dt, immediate);
+                if (sensor != null)
+                {
+                    sensor.Sample(m_Lit.Contains(sensor.Id), dt, immediate);
+                    sensor.SetWrongColour(m_WrongColour.Contains(sensor.Id) && !m_Lit.Contains(sensor.Id));
+                }
             graph.RecomputePowered(); // snapshot restore can change power without changing the sensor's lit state
             Recomputed?.Invoke();
         }

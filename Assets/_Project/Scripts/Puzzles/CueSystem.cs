@@ -106,6 +106,7 @@ namespace NullSpace.Puzzles
                 {
                     if (door == null) continue;
                     stage.Enabled[door.socketId] = door.enabled;
+                    if (door.concealed && layout.CueReveals(door.socketId)) stage.Concealed[door.socketId] = true;
                     if (door.IsStage) stage.Links[door.socketId] = null;
                 }
             foreach (ConnectionLayout c in layout.connections)
@@ -169,9 +170,23 @@ namespace NullSpace.Puzzles
                 LastRejection = why;
                 Refusals++;
                 Log($"event=go lever={leverId} slots={slots} result=rejected reason={why}{(why == CueGoRejection.Requires ? ":" + read.BlockedCode : "")}");
-                string name = why == CueGoRejection.Requires ? UiText.Get(m_Layout.Cue(read.BlockedCode)?.nameKey ?? "c7.cue.generic") : "";
-                Notice?.Invoke(why == CueGoRejection.Busy ? "toast.cueBusy" : why == CueGoRejection.Requires ? "toast.cueBlocked" : "toast.cueNoChange",
-                    new object[] { name });
+                string key = why == CueGoRejection.Busy ? "toast.cueBusy" : "toast.cueNoChange", name = "";
+                if (why == CueGoRejection.Requires)
+                {
+                    // say what is missing: "the painted door has no power yet" (slice debug 2026-12-08)
+                    CueRequireLayout missing = m_Layout.Cue(read.BlockedCode)?.requires?.FirstOrDefault(r => r != null && !Met(r));
+                    if (missing != null && !string.IsNullOrEmpty(missing.powered))
+                    {
+                        key = "toast.cueNoPower";
+                        name = !string.IsNullOrEmpty(missing.nameKey) ? UiText.Get(missing.nameKey) : RoomGraphManager.ShortName(missing.powered);
+                    }
+                    else
+                    {
+                        key = "toast.cueNotActive";
+                        name = !string.IsNullOrEmpty(missing?.nameKey) ? UiText.Get(missing.nameKey) : missing?.active ?? "";
+                    }
+                }
+                Notice?.Invoke(key, new object[] { name });
                 RefreshLamps();
                 return why;
             }
@@ -194,6 +209,8 @@ namespace NullSpace.Puzzles
             }
             foreach (var e in target.Enabled)
                 if (Graph.Graph.Socket(e.Key) is DoorSocketInfo info && info.IsEnabled != e.Value) return true;
+            foreach (var c in target.Concealed)
+                if (Graph.Graph.IsConcealed(c.Key) != c.Value) return true;
             foreach (var l in target.Links)
                 if (Graph.Graph.PartnerOf(l.Key) != l.Value) return true;
             return false;
@@ -211,6 +228,9 @@ namespace NullSpace.Puzzles
                     else Graph.SetStageLink(l.Key, null);
                     graphChanged = true;
                 }
+            foreach (var c in target.Concealed.OrderBy(p => p.Key, StringComparer.Ordinal))
+                if (Graph.Graph.IsConcealed(c.Key) != c.Value)
+                    graphChanged |= c.Value ? Graph.Graph.Conceal(c.Key) : Graph.Graph.Reveal(c.Key); // ConcealedChanged swaps the wall panel
             if (graphChanged) Graph.RefreshMembranes();
             foreach (var p in target.Platforms.OrderBy(p => p.Key, StringComparer.Ordinal))
             {

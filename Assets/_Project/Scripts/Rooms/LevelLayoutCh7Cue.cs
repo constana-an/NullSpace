@@ -23,6 +23,16 @@ namespace NullSpace.Rooms
 
         public CueLayout Cue(string code) => code == null ? null : cues?.Find(c => c != null && c.code == code);
 
+        /// <summary>Some cue page reveals <paramref name="socketId"/> (a concealed door then needs no anamorph figure).</summary>
+        public bool CueReveals(string socketId)
+        {
+            if (cues == null || socketId == null) return false;
+            foreach (CueLayout c in cues)
+                foreach (CueEffectLayout e in c?.effects ?? new List<CueEffectLayout>())
+                    if (e != null && e.reveal == socketId) return true;
+            return false;
+        }
+
         /// <summary>Platforms some cue moves (they may not also be driven by a plate / sensor / slot).</summary>
         public HashSet<string> CuePlatformIds()
         {
@@ -114,8 +124,15 @@ namespace NullSpace.Rooms
                     string where = $"{prefix} effect #{j}";
                     int kinds = (string.IsNullOrEmpty(e?.platform) ? 0 : 1) + (string.IsNullOrEmpty(e?.enable) ? 0 : 1)
                                 + (string.IsNullOrEmpty(e?.disable) ? 0 : 1) + ((e?.connect?.Count ?? 0) > 0 ? 1 : 0)
-                                + (string.IsNullOrEmpty(e?.seal) ? 0 : 1);
-                    if (kinds != 1) throw new FormatException($"{where}: needs exactly one of platform, enable, disable, connect, seal.");
+                                + (string.IsNullOrEmpty(e?.seal) ? 0 : 1)
+                                + (string.IsNullOrEmpty(e?.reveal) ? 0 : 1) + (string.IsNullOrEmpty(e?.conceal) ? 0 : 1);
+                    if (kinds != 1) throw new FormatException($"{where}: needs exactly one of platform, enable, disable, connect, seal, reveal, conceal.");
+                    foreach (string id in new[] { e.reveal, e.conceal })
+                    {
+                        if (string.IsNullOrEmpty(id)) continue;
+                        if (!sockets.TryGetValue(id, out var hidden)) throw new FormatException($"{where}: socket '{id}' is not a door of this level.");
+                        if (!hidden.door.concealed) throw new FormatException($"{where}: socket '{id}' must set \"concealed\": true to be revealed / concealed.");
+                    }
                     if (!string.IsNullOrEmpty(e.platform))
                     {
                         PlatformLayout p = FindPlatform(e.platform).platform;
@@ -202,6 +219,8 @@ namespace NullSpace.Rooms
         public List<string> connect = new List<string>();
         /// <summary>Stage socket id to unlink.</summary>
         public string seal;
+        /// <summary>A door authored <c>concealed: true</c> to show (reads as a door) / hide again (reads as wall).</summary>
+        public string reveal, conceal;
     }
 
     /// <summary>A precondition: a socket powered now, or a power source active now.</summary>
@@ -210,5 +229,7 @@ namespace NullSpace.Rooms
     {
         public string powered;
         public string active;
+        /// <summary>UiText key of what is missing, for the refusal toast ("the painted door"); empty = the door's label / the source id.</summary>
+        public string nameKey;
     }
 }

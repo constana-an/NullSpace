@@ -304,7 +304,7 @@ namespace NullSpace.Rooms
 
             // Every concealed socket is revealed by exactly one door figure (otherwise it would stay a wall forever).
             foreach (var pair in sockets)
-                if (pair.Value.door.concealed && !figureOfSocket.ContainsKey(pair.Key))
+                if (pair.Value.door.concealed && !figureOfSocket.ContainsKey(pair.Key) && !CueReveals(pair.Key)) // Ch7: or a cue reveals it
                     throw new FormatException($"Level '{levelId}': concealed socket '{pair.Key}' (room '{pair.Value.room.roomId}') has no door figure.");
         }
 

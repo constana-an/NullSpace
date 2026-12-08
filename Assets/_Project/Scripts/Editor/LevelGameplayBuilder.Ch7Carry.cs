@@ -24,6 +24,8 @@ namespace NullSpace.EditorTools
 
         /// <summary>The item's pick box is at least this big on every axis, so small paper is easy to aim at.</summary>
         const float MinItemPickSide = 0.18f;
+        /// <summary>The bundled UI font (its subset keeps <see cref="ItemMarks.Symbols"/>).</summary>
+        const string ItemMarkFontPath = "Assets/ThirdParty/NotoSansSC/NullSpaceSansSC-Regular.ttf";
 
         /// <summary>
         /// Ch7 carry §4: per item slot <c>InteractionPoints/ItemSlot_&lt;id&gt;</c> (BoxCollider = the interaction box +
@@ -98,8 +100,8 @@ namespace NullSpace.EditorTools
                 label.transform.localPosition = new Vector3(0f, look.y + 0.002f, 0f);
                 label.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); // lying on the top face, reading from -Z
                 var text = label.AddComponent<TextMesh>();
-                text.text = item.code;
-                text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                text.text = ItemMarks.Mark(item.kind, item.code); // symbols, not English words (bilingual parity)
+                text.font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>(ItemMarkFontPath) ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 text.fontSize = 64;
                 text.characterSize = Mathf.Min(look.x, look.z) * 0.6f / 6.4f;
                 text.anchor = TextAnchor.MiddleCenter;

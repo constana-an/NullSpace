@@ -24,6 +24,8 @@ namespace NullSpace.Puzzles
     {
         public readonly Dictionary<string, int> Platforms = new Dictionary<string, int>(StringComparer.Ordinal);
         public readonly Dictionary<string, bool> Enabled = new Dictionary<string, bool>(StringComparer.Ordinal);
+        /// <summary>Doors a cue may reveal / conceal → concealed now.</summary>
+        public readonly Dictionary<string, bool> Concealed = new Dictionary<string, bool>(StringComparer.Ordinal);
         /// <summary>Stage socket → partner (null = sealed). Every Stage socket of the level has an entry.</summary>
         public readonly Dictionary<string, string> Links = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -32,6 +34,7 @@ namespace NullSpace.Puzzles
             var c = new CueStage();
             foreach (var p in Platforms) c.Platforms[p.Key] = p.Value;
             foreach (var p in Enabled) c.Enabled[p.Key] = p.Value;
+            foreach (var p in Concealed) c.Concealed[p.Key] = p.Value;
             foreach (var p in Links) c.Links[p.Key] = p.Value;
             return c;
         }
@@ -101,6 +104,8 @@ namespace NullSpace.Puzzles
             else if (!string.IsNullOrEmpty(e.disable)) { stage.Enabled[e.disable] = false; touched("e:" + e.disable); }
             else if (e.connect != null && e.connect.Count == 2) Link(stage, e.connect[0], e.connect[1], touched);
             else if (!string.IsNullOrEmpty(e.seal)) Link(stage, e.seal, null, touched);
+            else if (!string.IsNullOrEmpty(e.reveal)) { stage.Concealed[e.reveal] = false; touched("c:" + e.reveal); }
+            else if (!string.IsNullOrEmpty(e.conceal)) { stage.Concealed[e.conceal] = true; touched("c:" + e.conceal); }
         }
 
         /// <summary>Replace semantics: both ends lose their old partners (who become sealed), then a↔b.</summary>

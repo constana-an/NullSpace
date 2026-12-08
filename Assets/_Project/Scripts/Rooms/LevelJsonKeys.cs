@@ -70,8 +70,8 @@ namespace NullSpace.Rooms
         static readonly string[] CueDeskKeys = { "slots", "go" };
         static readonly string[] CueGoKeys = { "id", "roomId", "position", "yaw" };
         static readonly string[] CueKeys = { "code", "nameKey", "effects", "requires" };
-        static readonly string[] CueEffectKeys = { "platform", "stop", "enable", "disable", "connect", "seal" };
-        static readonly string[] CueRequireKeys = { "powered", "active" };
+        static readonly string[] CueEffectKeys = { "platform", "stop", "enable", "disable", "connect", "seal", "reveal", "conceal" };
+        static readonly string[] CueRequireKeys = { "powered", "active", "nameKey" };
         static readonly string[] FollowSpotKeys = { "id", "position", "aims", "initialAim", "gelSlot" };
         static readonly string[] SpotAimKeys = { "id", "yaw", "pitch" };
         static readonly string[] ShojiKeys = { "id", "wall", "offset", "elevation", "width", "height", "depth", "behind" };

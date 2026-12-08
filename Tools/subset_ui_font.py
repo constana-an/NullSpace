@@ -21,7 +21,8 @@ OUTPUT = ROOT / "Assets/ThirdParty/NotoSansSC/NullSpaceSansSC-Regular.ttf"
 
 # Printable ASCII covers dynamic room IDs, counters and device binding labels; the extras cover
 # degree/sign/arrows/minus used by HUD copy and binding labels.
-SYMBOLS = {0xA0, 0xB0, 0xD7, 0x2190, 0x2191, 0x2192, 0x2193, 0x2212}
+SYMBOLS = {0xA0, 0xB0, 0xD7, 0x2190, 0x2191, 0x2192, 0x2193, 0x2212,
+           0x25D0, 0x2229, 0x2261, 0x266B, 0x2600}  # Ch7 item marks (ItemMarks.cs)
 
 
 def ui_characters():

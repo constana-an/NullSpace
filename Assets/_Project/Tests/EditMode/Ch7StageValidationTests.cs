@@ -75,9 +75,11 @@ namespace NullSpace.Tests.EditMode
             AssertInvalid(With(@"""roomId"": ""Room_WINGR"", ""position"": { ""x"": -1.2", @"""roomId"": ""Room_NOPE"", ""position"": { ""x"": -1.2"), L + " cueDesk go 'Go_Desk': room 'Room_NOPE'");
             AssertInvalid(With(@"{ ""platform"": ""Fly_MoonL"", ""stop"": 0 }", @"{ ""platform"": ""Fly_MoonL"", ""stop"": 5 }"), L + " cue 'moon' effect #0: stop 5");
             AssertInvalid(With(@"{ ""platform"": ""Fly_MoonL"", ""stop"": 0 }", @"{ ""platform"": ""Fly_Nope"", ""stop"": 0 }"), L + " cue 'moon' effect #0: platform 'Fly_Nope'");
-            AssertInvalid(With(@"{ ""enable"": ""Socket_STAGE_Paint"" }", @"{ ""enable"": ""Socket_STAGE_Paint"", ""seal"": ""Socket_STAGE_Paint"" }"), L + " cue 'moon' effect #2: needs exactly one of");
+            AssertInvalid(With(@"{ ""reveal"": ""Socket_STAGE_Paint"" }", @"{ ""reveal"": ""Socket_STAGE_Paint"", ""seal"": ""Socket_STAGE_Paint"" }"), L + " cue 'moon' effect #2: needs exactly one of");
+            AssertInvalid(With(@"{ ""reveal"": ""Socket_STAGE_Paint"" }", @"{ ""reveal"": ""Socket_STAGE_Paint"" }, { ""conceal"": ""Socket_STAGE_R"" }"), L + " cue 'moon' effect #3: socket 'Socket_STAGE_R' must set \"concealed\": true");
+            AssertInvalid(With(@"{ ""reveal"": ""Socket_STAGE_Paint"" }", @"{ ""enable"": ""Socket_STAGE_Paint"" }"), "concealed socket 'Socket_STAGE_Paint' (room 'Room_STAGE') has no door figure");
             AssertInvalid(With(@"""connect"": [ ""Socket_STAGE_Paint"", ""Socket_FOY_Main"" ]", @"""connect"": [ ""Socket_STAGE_Paint"", ""Socket_STAGE_R"" ]"), L + " cue 'door' effect #0: socket 'Socket_STAGE_R' is not a Stage door");
-            AssertInvalid(With(@"{ ""powered"": ""Socket_STAGE_Paint"" }", @"{ ""active"": ""Nothing"" }"), L + " cue 'door' requires #0: 'Nothing' is not a plate, light sensor or item slot");
+            AssertInvalid(With(@"{ ""powered"": ""Socket_STAGE_Paint"", ""nameKey"": ""c7.thing.paintedDoor"" }", @"{ ""active"": ""Nothing"" }"), L + " cue 'door' requires #0: 'Nothing' is not a plate, light sensor or item slot");
             AssertInvalid(With(@"{ ""code"": ""door""", @"{ ""code"": ""moon"""), L + " cue 'moon': duplicate code");
             AssertInvalid(With(@"""go"": [ { ""id"": ""Go_Desk""", @"""lamp"": 1, ""go"": [ { ""id"": ""Go_Desk"""), L + ": cueDesk has unknown key 'lamp'");
         }

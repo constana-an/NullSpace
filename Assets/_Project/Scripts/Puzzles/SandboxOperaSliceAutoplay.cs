@@ -47,7 +47,7 @@ namespace NullSpace.Puzzles
             CarrySystem carry = CarrySystem.Find();
             CueSystem cue = CueSystem.Find();
             if (!Check(carry != null && cue != null, "level has Carry and Cue")) yield break;
-            if (!Check(!m_Graph.Graph.Socket(Painted).IsEnabled, "the painted door starts disabled")) yield break;
+            if (!Check(m_Graph.Graph.IsConcealed(Painted), "the painted door starts hidden (reads as wall)")) yield break;
 
             Step("1. Box corridor: the end door leads on into the second lap (13–24)");
             yield return WalkTo(CorridorEnd, 0.3f, 10f);
@@ -76,7 +76,7 @@ namespace NullSpace.Puzzles
             yield return Use(AtGo, GoAim, () => cue.Gos == 1, "GO");
             if (Passed == false) yield break;
             yield return Until(() => !cue.Busy, 15f);
-            if (!Check(m_Graph.Graph.Socket(Painted).IsEnabled, "the painted door is set")) yield break;
+            if (!Check(!m_Graph.Graph.IsConcealed(Painted), "the painted door appears")) yield break;
 
             Step("4. The moon-blue gel up to box 13's spot; turn it onto the moon");
             yield return Use(AtRack, Rack1Aim, () => carry.Held == GelMoon, "moon-blue gel taken");

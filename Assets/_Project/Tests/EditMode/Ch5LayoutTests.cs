@@ -83,7 +83,7 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsFalse(level.abilities.scale, file);
                 foreach (RoomLayout room in level.rooms)
                     foreach (DoorLayout door in room.doors)
-                        Assert.IsFalse(door.concealed, $"{file} {door.socketId}");
+                        Assert.IsFalse(door.concealed && !name.StartsWith("Sandbox_Opera_"), $"{file} {door.socketId}"); // ch7: a cue reveals the painted door
             }
         }
 

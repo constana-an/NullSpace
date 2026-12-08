@@ -65,7 +65,7 @@
       "doors": [
         { "socketId": "Socket_STAGE_W", "wall": "West", "offset": 0, "kind": "Fixed" },
         { "socketId": "Socket_STAGE_R", "wall": "West", "offset": -3.5, "kind": "Reconfigurable" },
-        { "socketId": "Socket_STAGE_Paint", "wall": "North", "offset": 0, "kind": "Stage", "enabled": false }
+        { "socketId": "Socket_STAGE_Paint", "wall": "North", "offset": 0, "kind": "Stage", "concealed": true }
       ],
       "windows": [
         { "wall": "East", "offset": 2, "elevation": 5.5, "width": 3, "height": 2 }
@@ -124,8 +124,8 @@
   },
   "cues": [
     { "code": "moon", "nameKey": "c7.cue.moon",
-      "effects": [ { "platform": "Fly_MoonL", "stop": 0 }, { "platform": "Fly_MoonR", "stop": 0 }, { "enable": "Socket_STAGE_Paint" } ] },
-    { "code": "door", "nameKey": "c7.cue.door", "requires": [ { "powered": "Socket_STAGE_Paint" } ],
+      "effects": [ { "platform": "Fly_MoonL", "stop": 0 }, { "platform": "Fly_MoonR", "stop": 0 }, { "reveal": "Socket_STAGE_Paint" } ] },
+    { "code": "door", "nameKey": "c7.cue.door", "requires": [ { "powered": "Socket_STAGE_Paint", "nameKey": "c7.thing.paintedDoor" } ],
       "effects": [ { "connect": [ "Socket_STAGE_Paint", "Socket_FOY_Main" ] } ] }
   ],
   "objects": [],

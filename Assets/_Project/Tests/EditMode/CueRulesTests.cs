@@ -96,6 +96,18 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void Reveal_ShowsAHiddenDoor_PullingThePageHidesItAgain()
+        {
+            CueStage d = Defaults();
+            d.Concealed["Paint"] = true;
+            var cues = new Dictionary<string, CueLayout> { { "show", Cue("show", new CueEffectLayout { reveal = "Paint" }) } };
+            CueResolution on = CueRules.Resolve(new[] { "show" }, c => cues.TryGetValue(c, out CueLayout x) ? x : null, d, r => true);
+            Assert.IsFalse(on.Stage.Concealed["Paint"]);
+            CueResolution off = CueRules.Resolve(new string[] { null }, c => cues.TryGetValue(c, out CueLayout x) ? x : null, d, r => true);
+            Assert.IsTrue(off.Stage.Concealed["Paint"]);
+        }
+
+        [Test]
         public void Resolve_DoesNotChangeTheDefaults()
         {
             CueStage d = Defaults();

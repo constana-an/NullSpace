@@ -30,7 +30,7 @@ namespace NullSpace.Tests.PlayMode
             yield return LoadAndSettle();
             Assert.IsNotNull(C);
             Assert.IsNotNull(Q);
-            Assert.IsFalse(G.Socket(A.Painted).IsEnabled);
+            Assert.IsTrue(G.IsConcealed(A.Painted), "the painted door reads as wall");
             Assert.IsFalse(G.Socket(A.Painted).IsPowered, "the moon is dark");
             Assert.AreEqual(1, P.Platform(A.FlyL).Motion.Target, "the moon flats start up");
         }
@@ -51,12 +51,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(CueGoRejection.Requires, Q.Go("Go_Desk"));
             Assert.IsNull(G.PartnerOf(A.Painted));
             Assert.AreEqual(1, Q.Refusals);
-            StringAssert.Contains(UiText.Get("c7.cue.door"), Hud.ToastText);
+            StringAssert.Contains(UiText.Get("c7.thing.paintedDoor"), Hud.ToastText, "the toast says what is missing");
 
             Put(A.PageMoon, A.Cue2);
             Assert.AreEqual(CueGoRejection.Requires, Q.Go("Go_Desk"), "atomic: the moon page does not run alone either");
             Assert.AreEqual(1, P.Platform(A.FlyL).Motion.Target, "nothing moved");
-            Assert.IsFalse(G.Socket(A.Painted).IsEnabled);
+            Assert.IsTrue(G.IsConcealed(A.Painted));
         }
 
         [UnityTest]
@@ -71,14 +71,14 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => !Q.Busy, 15f);
             Assert.AreEqual(0, P.Platform(A.FlyL).Motion.Target);
             Assert.AreEqual(0, P.Platform(A.FlyR).Motion.Target);
-            Assert.IsTrue(G.Socket(A.Painted).IsEnabled);
+            Assert.IsFalse(G.IsConcealed(A.Painted), "the painted door appears");
             Assert.AreEqual(CueGoRejection.NoChange, Q.Go("Go_Desk"));
 
             Assert.IsTrue(C.Take(A.PageMoon));
             Assert.AreEqual(CueGoRejection.None, Q.Go("Go_Desk"), "no page: back to the defaults");
             yield return WaitUntil(() => !Q.Busy, 15f);
             Assert.AreEqual(1, P.Platform(A.FlyL).Motion.Target);
-            Assert.IsFalse(G.Socket(A.Painted).IsEnabled);
+            Assert.IsTrue(G.IsConcealed(A.Painted));
         }
 
         [UnityTest]
@@ -98,6 +98,7 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.4f);
             Assert.IsFalse(G.Socket(A.Painted).IsPowered, "amber does not light it");
             Assert.IsTrue(beams.WrongColour.Contains(A.Sensor));
+            Assert.IsTrue(Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None).Single(x => x.Id == A.Sensor).WrongColourHit, "the moon flashes: wrong colour");
 
             Assert.IsTrue(C.Take(A.GelAmber));
             Assert.IsTrue(C.Place(A.Rack2));
@@ -128,7 +129,7 @@ namespace NullSpace.Tests.PlayMode
             Puzzle.RequestUndo();
             yield return WaitUntil(() => Puzzle.UndoCount > undos && Puzzle.State == PuzzleState.Playing, 5f);
             Assert.IsNull(G.PartnerOf(A.Painted), "undo the GO: unlinked");
-            Assert.IsFalse(G.Socket(A.Painted).IsEnabled);
+            Assert.IsTrue(G.IsConcealed(A.Painted));
             Assert.AreEqual(A.PageDoor, C.ItemIn(A.Cue2), "the pages stay where they were before the GO");
 
             yield return ResetByKey();
@@ -137,7 +138,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(A.GelMoon, C.ItemIn(A.Rack1));
             Assert.AreEqual(0, A.FindSpot().Aim, "Reset: spot at its initial aim");
             Assert.AreEqual(1, P.Platform(A.FlyL).Motion.Target);
-            Assert.IsFalse(G.Socket(A.Painted).IsEnabled);
+            Assert.IsTrue(G.IsConcealed(A.Painted));
         }
 
         [UnityTest]
