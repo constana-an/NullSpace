@@ -1,0 +1,35 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyChapterDetailsR1Rework/EarlyR1R_C4_ArmySatchel.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/EarlyChapterDetailsR1Rework/export/SM_EarlyR1R_C4_ArmySatchel.fbx",
+      "pass": true,
+      "triangles": 4118,
+      "size_m": [
+        0.344,
+        0.248,
+        0.489
+      ],
+      "lowest_z": -0.2434,
+      "materials": [
+        "M_EarlyR1R_Canvas",
+        "M_EarlyR1R_Star",
+        "M_EarlyR1R_Steel",
+        "M_EarlyR1R_Webbing"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_EarlyR1R_C4_ArmySatchel: duplicate verts=36 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_EarlyR1R_C4_ArmySatchel (17 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.2434 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}
