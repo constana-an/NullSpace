@@ -41,4 +41,6 @@
 
 ## 验证
 
-见提交说明里的 `Tools/verify.sh auto` 结果。
+`BASE=main Tools/verify.sh auto`（提交 a821a3a6 之后）：**退出码 0，全绿**。art_check ok（383 处摆放）；生成 ok；EditMode 4515/4515；PlayMode 冒烟 + SnowInnArtPartsBucket/Water（14 类）全过，墙钟 665 s。audit 报 2 条与本轮无关的旧慢测试（`ChaptersV2PlayTests.MainMenu_…` 82 s、`SnowInnArtPartsWaterPlayTests.InletLever_…` 28 s 应标 `[Exhaustive]`）。本 worktree 没有 24 h 内的绿灯 full（DAILY FULL DUE）。
+
+Unity 导入时改写的约 90 个 `.meta` 和 `Tools/test_timings.json` 已 `git restore`，未提交。
