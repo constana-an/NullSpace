@@ -57,6 +57,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(2, Puzzle.ActSwitchCount, "two act switches");
             Assert.AreEqual(2, Puzzle.Rotations, "act 2: +90 and back");
             Assert.AreEqual(4, Puzzle.Connects, "HALL_02, COURT_N, BATHG_01, LEDGE_01");
+            // Review v1 §2-2: both out-of-sight deliveries are shown in the remote glimpse, down to the plate.
+            string glimpses = string.Join(", ", RemoteGlimpse.History.Select(g => $"{g.RoomId}/{g.PlateId ?? "-"}"));
+            Assert.IsTrue(RemoteGlimpse.History.Any(g => g.RoomId == "Room_LANE" && g.PlateId == "Plate_LANE"),
+                $"act 1: the box onto the lane plate is glimpsed ({glimpses})");
+            Assert.IsTrue(RemoteGlimpse.History.Any(g => g.RoomId == "Room_BATHG" && g.PlateId == "Plate_BATHG"),
+                $"act 2: the box into the bath gate's tray is glimpsed ({glimpses})");
         }
 
         /// <summary>
