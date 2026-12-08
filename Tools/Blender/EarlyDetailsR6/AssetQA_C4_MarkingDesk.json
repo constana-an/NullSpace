@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR6/Production/SM_EarlyR6_C4_MarkingDesk.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/EarlyDetailsR6/Production/SM_EarlyR6_C4_MarkingDesk.fbx",
+      "pass": true,
+      "triangles": 312,
+      "size_m": [
+        0.558,
+        0.658,
+        0.038
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR6_Paper",
+        "M_EarlyR6_Pencil"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: SM_EarlyR6_C4_MarkingDesk (11 pairs) - delete to save tris"
+      ]
+    }
+  ]
+}

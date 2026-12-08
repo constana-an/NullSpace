@@ -1,0 +1,66 @@
+{
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "C4_MarkingDesk_near",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": -1.82,
+        "y": 1.6,
+        "z": 0.31
+      },
+      "yaw": -112.1,
+      "pitch": -19.6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "refLabel": "REFERENCE (ch5 bar: crescent day close)"
+    },
+    {
+      "name": "C4_MarkingDesk_close",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": -2.45,
+        "y": 1.6,
+        "z": -0.15
+      },
+      "yaw": -97.6,
+      "pitch": -35.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "refLabel": "REFERENCE (ch5 bar: crescent day close)"
+    },
+    {
+      "name": "C4_MarkingDesk_teacher",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": -3.72,
+        "y": 1.6,
+        "z": -0.05
+      },
+      "yaw": 111.0,
+      "pitch": -43.6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "refLabel": "REFERENCE (ch5 bar: crescent day close)"
+    },
+    {
+      "name": "C4_MarkingDesk_far",
+      "level": "Level_C4_School",
+      "room": "Room_304",
+      "local": true,
+      "eye": {
+        "x": 1.94,
+        "y": 1.6,
+        "z": -1.46
+      },
+      "yaw": -76.8,
+      "pitch": -5.7,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "refLabel": "REFERENCE (ch5 bar: crescent day close)"
+    }
+  ]
+}
