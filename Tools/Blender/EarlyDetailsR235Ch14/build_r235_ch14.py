@@ -2,7 +2,7 @@
 Documentation/ArtBible/briefs/Early_Details_R235_Placement.md).
 
   ch1 (Art_v2, flat NullSpacePalette colour per slot, no textures):
-    SM_EarlyR235_C1_WorkGloves   one ivory pair, peach sewn palm patch, soft slightly curled fingers   <= 900 tris
+    SM_EarlyR235_C1_WorkGloves   one ivory pair, peach sewn palm patch, soft slightly curled fingers   <= 1400 tris
     SM_EarlyR235_C1_WateringCan  ~7 L garden can, long spout + rose, top handle                         <= 1200 tris
   ch4 (School_v1, colour map with grain / wear / chips / AO painted in + one constant smoothness per slot):
     SM_EarlyR235_C4_Abacus       1990s 13-rod student abacus 32 x 14.5 x 2.5 cm, 2+5 beads            <= 1100 tris
@@ -17,6 +17,7 @@ import json, math, random
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Matrix
+import mathutils.geometry
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'Production'; OUT.mkdir(exist_ok=True)
@@ -155,10 +156,337 @@ def finish(o, budget, origin='footprint'):
 
 
 # ---------------------------------------------------------------------------------------------- ch1 work gloves
-def blob(name, centre, dims, rot=(0, 0, 0), seg=12, ring=8):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=ring, radius=1, location=centre)
-    o = bpy.context.object; o.name = name; o.scale = dims; o.rotation_euler = rot
+# Rework 2026-12-07 (lead review of the first pass): hand-built low poly instead of a decimated voxel remesh.
+# Art_v2's SHD_Stylized_Flat lights every pixel with its normal snapped to the dominant object axis and darkens normals
+# that are off-axis (facetDarken 0.65, full at ~41 deg). The remeshed blob had soft normals everywhere, so a wide ring
+# around each glove was partly off-axis -> a grey, fuzzy rim, and decimation folds made the outline faceted.
+# Now each glove is a flat-topped cloth slab: one plan outline (palm + fingers + thumb + cuff, smooth union, sampled
+# densest at the fingertips), a vertical side, a 4 mm two-step rounded edge (the only off-axis band: one crisp line),
+# and a flat top with split (sharp) normals at the edge, so the top stays one clean colour block. Finger separation,
+# the cuff seam and the rolled hem are shallow grooves in the top (thin bevel-dark lines, like the kit's panel seams).
+GL_R = .004            # rounded top edge (radius)
+GL_RES = .001          # contour grid
+
+
+def _np_box(x, y, cx, cy, hx, hy, r):
+    qx = np.abs(x - cx) - hx + r; qy = np.abs(y - cy) - hy + r
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def _np_seg(x, y, a, b):
+    """distance to segment ab and the parameter t along it"""
+    ax, ay = a; bx, by = b; dx, dy = bx - ax, by - ay
+    t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+    return np.hypot(x - ax - dx * t, y - ay - dy * t), t
+
+
+def _smin(a, b, k):
+    h = np.clip(.5 + .5 * (b - a) / k, 0, 1)
+    return b * (1 - h) + a * h - k * h * (1 - h)
+
+
+def glove_spec(palm_up, seed):
+    """Plan of one empty cotton work glove, local frame: fingers +Y, thumb -X, wrist / cuff -Y. Real size: 25 cm long,
+    palm 10 cm wide. Fingers short and fat, bunched at the root and parting a little toward the tips, unequal, each
+    with a slight bend, so the pair reads as gloves, not a hand and not comb teeth."""
+    rnd = random.Random(seed)
+    fingers = []   # polyline (3 points), radius, length
+    # index (thumb side) .. little
+    for bx, L, splay, r, bend in [(-.0345, .063, -6, .0118, 4), (-.0115, .072, -1.5, .0121, 3),
+                                  (.0115, .068, 3.5, .0118, 1), (.0340, .054, 9, .0108, -2)]:
+        a0 = math.radians(splay + rnd.uniform(-1.5, 1.5)); a1 = a0 + math.radians(bend + rnd.uniform(-2, 2))
+        p0 = (bx, .030); p1 = (bx + math.sin(a0) * L * .5, .030 + math.cos(a0) * L * .5)
+        p2 = (p1[0] + math.sin(a1) * L * .5, p1[1] + math.cos(a1) * L * .5)
+        fingers.append(([p0, p1, p2], r, L))
+    thumb = ([(-.036, -.022), (-.066, .004), (-.074, .033)], .0128, .068)
+    return {'palm_up': palm_up, 'fingers': fingers, 'thumb': thumb}
+
+
+def glove_sdf(S, x, y):
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    d = _np_box(x, y, 0, .002, .050, .042, .016)                       # palm (knuckles at y ~ .044)
+    # knit cuff, a touch wider at the mouth (y = -.115)
+    w = .046 + .004 * np.clip((-.040 - y) / .075, 0, 1); rc = .010
+    qx = np.abs(x - .001) - w + rc; qy = np.abs(y + .0725) - .0425 + rc
+    cuff = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - rc
+    d = _smin(d, cuff, .006)
+    for pts, r, _ in S['fingers'] + [S['thumb']]:
+        f = np.minimum(_np_seg(x, y, pts[0], pts[1])[0], _np_seg(x, y, pts[1], pts[2])[0])
+        d = _smin(d, f - r, .0045)
+    return d
+
+
+def _grad(S, x, y, e=2e-4):
+    gx = (glove_sdf(S, x + e, y) - glove_sdf(S, x - e, y)) / (2 * e)
+    gy = (glove_sdf(S, x, y + e) - glove_sdf(S, x, y - e)) / (2 * e)
+    n = np.hypot(gx, gy) + 1e-12
+    return gx / n, gy / n
+
+
+def contour(fn, lo=(-.14, -.15), hi=(.14, .14), res=GL_RES):
+    """Marching squares of fn(x, y) = 0 on a grid, longest closed loop, counter-clockwise."""
+    xs = np.arange(lo[0], hi[0], res); ys = np.arange(lo[1], hi[1], res)
+    X, Y = np.meshgrid(xs, ys); F = fn(X, Y)
+    pts = {}
+    def cross(key):
+        if key in pts: return
+        k, i, j = key
+        if k == 'h': a, b, pa, pb = F[j, i], F[j, i + 1], (xs[i], ys[j]), (xs[i + 1], ys[j])
+        else: a, b, pa, pb = F[j, i], F[j + 1, i], (xs[i], ys[j]), (xs[i], ys[j + 1])
+        t = a / (a - b); pts[key] = (pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t)
+    adj = {}
+    def link(u, v):
+        cross(u); cross(v); adj.setdefault(u, []).append(v); adj.setdefault(v, []).append(u)
+    I = F < 0
+    for j in range(len(ys) - 1):
+        row = I[j]; row1 = I[j + 1]
+        for i in np.nonzero((row[:-1] != row[1:]) | (row1[:-1] != row1[1:]) | (row[:-1] != row1[:-1]))[0]:
+            c = (I[j, i], I[j, i + 1], I[j + 1, i + 1], I[j + 1, i])
+            e = [('h', i, j), ('v', i + 1, j), ('h', i, j + 1), ('v', i, j)]   # bottom, right, top, left
+            cut = [k for k in range(4) if c[k] != c[(k + 1) % 4]]
+            if len(cut) == 2: link(e[cut[0]], e[cut[1]])
+            elif len(cut) == 4:   # saddle: decide by the centre
+                inside = (F[j, i] + F[j, i + 1] + F[j + 1, i + 1] + F[j + 1, i]) < 0
+                if inside == c[0]: link(e[0], e[1]); link(e[2], e[3])
+                else: link(e[0], e[3]); link(e[1], e[2])
+    seen = set(); loops = []
+    for s in adj:
+        if s in seen: continue
+        loop = [s]; seen.add(s); prev = None; cur = s
+        while True:
+            nxt = [v for v in adj[cur] if v != prev and v not in seen]
+            if not nxt: break
+            prev, cur = cur, nxt[0]; seen.add(cur); loop.append(cur)
+        loops.append([pts[k] for k in loop])
+    P = np.array(max(loops, key=len))
+    area = .5 * np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
+    return P if area > 0 else P[::-1]
+
+
+def resample(P, n, tip_weight=.05):
+    """n points along the closed polyline P, denser where it turns (fingertips) so the silhouette stays round."""
+    Q = np.roll(P, -1, 0) - P; L = np.hypot(Q[:, 0], Q[:, 1])
+    T = Q / L[:, None]; ang = np.arctan2(T[:, 1], T[:, 0])
+    turn = np.abs((np.diff(np.concatenate([ang, ang[:1]])) + np.pi) % (2 * np.pi) - np.pi)
+    k = np.convolve(np.concatenate([turn[-6:], turn, turn[:6]]), np.ones(13) / 13, 'valid') / np.maximum(L, 1e-6)
+    w = L * (1 + tip_weight * k)
+    s = np.concatenate([[0], np.cumsum(w)]); tot = s[-1]
+    out = []
+    for q in np.arange(n) * tot / n:
+        i = min(np.searchsorted(s, q, 'right') - 1, len(P) - 1); t = (q - s[i]) / max(w[i], 1e-12)
+        out.append(P[i] + Q[i] * t)
+    return np.array(out)
+
+
+def glove_height(S, x, y):
+    """Top of the flattened glove (local frame) without the drape: ~2 cm thick, fingers a little thinner,
+    shallow seams. Palm-up glove: the fingertips and thumb keep a little of the hand's curl and lift."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    palm = np.clip((.050 - y) / .012, 0, 1)                         # 1 on the palm / cuff, 0 out on the fingers
+    h = .0150 + .0025 * palm
+    groove = np.zeros_like(x)
+    F = S['fingers']
+    for a, b in zip(F, F[1:]):
+        # seam between neighbours, from the knuckle line out to where the fingers part
+        p = ((a[0][0][0] + b[0][0][0]) / 2, .036); q = ((a[0][1][0] + b[0][1][0]) / 2, (a[0][1][1] + b[0][1][1]) / 2)
+        dd, t = _np_seg(x, y, p, q)
+        groove = np.maximum(groove, .0036 * np.exp(-(dd / .0024) ** 2) * np.clip(t * 6, 0, 1))
+    # knuckle seam across the hand where the fingers start (only on the back: palm-down glove)
+    if not S['palm_up']:
+        groove = np.maximum(groove, .0018 * np.exp(-((y - .043) / .0022) ** 2) * (np.abs(x) < .046))
+    # cuff seam (where the knit cuff is sewn on) and the rolled hem at the mouth
+    groove = np.maximum(groove, .0030 * np.exp(-((y + .040) / .0022) ** 2))
+    h = h - groove
+    lift = np.zeros_like(x)
+    for pts, r, L in F + [S['thumb']]:
+        d1, t1 = _np_seg(x, y, pts[0], pts[1]); d2, t2 = _np_seg(x, y, pts[1], pts[2])
+        t = np.where(d1 < d2, t1 * .5, .5 + t2 * .5); near = np.minimum(d1, d2) < r + .004
+        if S['palm_up']: up = (.011 if L > .055 else .008) * np.clip((t - .3) / .7, 0, 1) ** 1.6
+        else: up = .0022 * np.sin(np.pi * np.clip(t * 1.6, 0, 1)) - .0016 * np.clip((t - .7) / .3, 0, 1)
+        lift = np.where(near, np.maximum(lift, up) if S['palm_up'] else up + lift * 0, lift)
+    return h + lift
+
+
+def _place2(frame, x, y):
+    cx, cy, ang = frame; c, s = math.cos(ang), math.sin(ang)
+    return cx + x * c - y * s, cy + x * s + y * c
+
+
+def _ring_inset(fn, gr, P, d):
+    """move outline points inward until fn = -d (Newton on the SDF)"""
+    x, y = P[:, 0].copy(), P[:, 1].copy()
+    for _ in range(4):
+        gx, gy = gr(x, y); f = fn(x, y) + d
+        x -= gx * f; y -= gy * f
+    return np.stack([x, y], 1)
+
+
+def slab(name, fn, gr, height, base, frame, n, interior, prof, m, lift=None):
+    """Open-bottom slab over the plan fn < 0 (local frame). prof = [(inset, drop)] rings above the foot ring:
+    a ring inset `inset` from the outline at top - drop. Foot ring at base(world xy). Every ring above the foot is a
+    hard edge (split normals), so side, edge chamfer and top each shade as one plane (SHD_Stylized_Flat snaps normals
+    to axes and darkens off-axis ones: soft normals there smear into a grey rim). The top is a constrained Delaunay
+    fill inside the last ring with `interior` points (seams, lift)."""
+    P = resample(contour(fn), n)
+    rings_xy = [P] + [P if d == 0 else _ring_inset(fn, gr, P, d) for d, _ in prof]
+    last = rings_xy[-1]; r_in = prof[-1][0]
+    pts = [p for p in interior if fn(p[0], p[1]) < -(r_in + .0035)]
+    cap_xy = np.concatenate([last, np.array(pts).reshape(-1, 2)])
+    def world(xy):
+        wx, wy = _place2(frame, xy[:, 0], xy[:, 1]); return np.stack([wx, wy], 1)
+    def top(xy):
+        z = height(xy[:, 0], xy[:, 1])
+        if lift is not None: w = world(xy); z = z + lift(w[:, 0], w[:, 1])
+        return z
+    zb = base(world(P))
+    rz = [zb] + [np.maximum(top(xy) - dr, zb + .0008) for xy, (_, dr) in zip(rings_xy[1:], prof)]
+    bm = bmesh.new(); rings = []
+    for xy, z in zip(rings_xy, rz):
+        w = world(xy); rings.append([bm.verts.new((w[i, 0], w[i, 1], z[i])) for i in range(n)])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            k = (i + 1) % n; bm.faces.new((a[i], a[k], b[k], b[i]))
+    res = mathutils.geometry.delaunay_2d_cdt([Vector((p[0], p[1])) for p in cap_xy],
+                                             [(i, (i + 1) % n) for i in range(n)], [], 1, 1e-7, True)
+    assert len(res[0]) == len(cap_xy), (name, 'cap triangulation added points')
+    w = world(cap_xy); zc = top(cap_xy)
+    cv = rings[-1] + [bm.verts.new((w[i, 0], w[i, 1], zc[i])) for i in range(n, len(cap_xy))]
+    for f in res[2]:
+        vs = [cv[i] for i in f]
+        if (vs[1].co - vs[0].co).cross(vs[2].co - vs[0].co).z < 0: vs = vs[::-1]
+        bm.faces.new(vs)
+    for f in bm.faces: f.smooth = True
+    hard = set(v for r in rings[1:] for v in r)
+    ring_of = {v: k for k, r in enumerate(rings) for v in r}
+    for e in bm.edges:
+        a, b = e.verts
+        if a in hard and b in hard and ring_of.get(a) == ring_of.get(b): e.smooth = False
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    me.materials.append(m)
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.update()   # ray_cast reads the evaluated mesh
     return o
+
+
+def grid_points(lo, hi, step, jitter=0.0, seed=1):
+    rnd = random.Random(seed); out = []
+    for y in np.arange(lo[1], hi[1], step):
+        for x in np.arange(lo[0], hi[0], step):
+            out.append((x + rnd.uniform(-jitter, jitter), y + rnd.uniform(-jitter, jitter)))
+    return out
+
+
+def seam_points(S):
+    """Extra top vertices along and beside the grooves and over the lifting fingertips."""
+    pts = []
+    F = S['fingers']
+    for a, b in zip(F, F[1:]):
+        p = Vector(((a[0][0][0] + b[0][0][0]) / 2, .036)); q = Vector(((a[0][1][0] + b[0][1][0]) / 2, (a[0][1][1] + b[0][1][1]) / 2))
+        d = (q - p); nrm = Vector((-d.y, d.x)).normalized()
+        for t in np.linspace(0, 1.1, 4):
+            c = p + d * t
+            for o in (-.0042, 0, .0042): pts.append(tuple(c + nrm * o))
+    for y0 in (-.040,):
+        for x in np.arange(-.042, .046, .014):
+            for o in (-.0038, 0, .0038): pts.append((x, y0 + o))
+    if not S['palm_up']:
+        for x in np.arange(-.040, .042, .014):
+            for o in (-.0035, 0, .0035): pts.append((x, .043 + o))
+    for pts_, r, L in F + [S['thumb']]:   # finger centre lines (lift / arch)
+        for t in (.35, .6, .82):
+            seg = 0 if t < .5 else 1; tt = t * 2 - seg
+            a, b = pts_[seg], pts_[seg + 1]; pts.append((a[0] + (b[0] - a[0]) * tt, a[1] + (b[1] - a[1]) * tt))
+    return pts
+
+
+def patch_sdf(x, y):
+    """Sewn leather palm patch on the palm-up glove: covers the palm, rounds over onto the base of the thumb."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    d = _np_box(x, y, .001, -.003, .041, .029, .012)
+    t = _np_seg(x, y, (-.030, -.026), (-.046, -.012))[0] - .0072
+    return _smin(d, t, .008)
+
+
+def patch_grad(x, y, e=2e-4):
+    gx = (patch_sdf(x + e, y) - patch_sdf(x - e, y)) / (2 * e); gy = (patch_sdf(x, y + e) - patch_sdf(x, y - e)) / (2 * e)
+    n = np.hypot(gx, gy) + 1e-12
+    return gx / n, gy / n
+
+
+def upright_side_normals(o, tilt=40):
+    """Custom normals on the vertical side walls: tilted only `tilt` deg off up (outward), so SHD_Stylized_Flat snaps
+    them to +Y like the top. A true sideways normal snaps to a horizontal axis and picks up the sky fill (+0.5 energy)
+    and the sun through the shadow map's acne on a 1.5 cm wall: a bright, dashed rim around a glove whose top is in
+    the bench's shadow (the "halo" of the first pass). Tilted 40 deg the wall is lit like the top and only darkened
+    by the facet term: a clean, slightly darker edge all round."""
+    me = o.data; me.calc_loop_triangles()
+    cur = [Vector(me.corner_normals[i].vector) for i in range(len(me.loops))]
+    t = math.tan(math.radians(tilt))
+    for p in me.polygons:
+        if abs(p.normal.z) < .35:
+            h = Vector((p.normal.x, p.normal.y, 0))
+            if h.length < 1e-6: continue
+            n = (h.normalized() * t + Vector((0, 0, 1))).normalized()
+            for li in p.loop_indices: cur[li] = n
+    me.normals_split_custom_set([tuple(n) for n in cur])
+
+
+LOW_FRAME = (-.045, .004, math.radians(-10))
+UP_FRAME = (.060, -.022, math.radians(17))
+
+
+def gloves():
+    ivory = mat('Ivory', .85); peach = mat('Peach', .8)
+    SL = glove_spec(True, 3); SU = glove_spec(False, 7)
+    fl = lambda x, y: glove_sdf(SL, x, y); gl = lambda x, y: _grad(SL, x, y)
+    fu = lambda x, y: glove_sdf(SU, x, y); gu = lambda x, y: _grad(SU, x, y)
+    interior = grid_points((-.09, -.13), (.09, .13), .020, .002)
+    lower = slab('Glove L', fl, gl, lambda x, y: glove_height(SL, x, y), lambda w: np.zeros(len(w)), LOW_FRAME,
+                 GL_N, interior + seam_points(SL), GL_PROF, ivory)
+    # Lower glove support height field (world), for the upper glove: exact for its feet, dilated + blurred for its top
+    res = .002; xs = np.arange(-.25, .25, res); ys = np.arange(-.25, .25, res)
+    H = np.zeros((len(ys), len(xs)))
+    for j, yy in enumerate(ys):
+        for i, xx in enumerate(xs):
+            hit, co, *_ = lower.ray_cast(Vector((xx, yy, .2)), Vector((0, 0, -1)))
+            if hit: H[j, i] = co.z
+    from numpy.lib.stride_tricks import sliding_window_view as sw
+    k = 4; D = sw(np.pad(H, k, mode='edge'), (2 * k + 1, 2 * k + 1)).max(axis=(2, 3))
+    g = np.exp(-np.linspace(-2, 2, 21) ** 2); g /= g.sum()   # ~1 cm: the cloth rides over, no lumps
+    for ax in (0, 1): D = np.apply_along_axis(lambda rr: np.convolve(np.pad(rr, 10, mode='edge'), g, 'valid'), ax, D)
+    D = np.maximum(D, H)
+    assert H.max() > .015, 'lower glove height field empty'
+    def sample(A, wx, wy):
+        i = np.clip(np.round((wx + .25) / res).astype(int), 0, len(xs) - 1); j = np.clip(np.round((wy + .25) / res).astype(int), 0, len(ys) - 1)
+        return A[j, i]
+    drape = lambda wx, wy: np.maximum(sample(D, wx, wy) - .0012, 0)
+    feet = lambda w: np.maximum(sample(H, w[:, 0], w[:, 1]) - .0015, 0)
+    upper = slab('Glove R', fu, gu, lambda x, y: glove_height(SU, x, y), feet, UP_FRAME,
+                 GL_N, interior + seam_points(SU), GL_PROF, ivory, lift=drape)
+    pc = contour(patch_sdf); margin = glove_sdf(SL, pc[:, 0], pc[:, 1]).max()
+    assert margin < -(GL_R + .002), ('palm patch runs onto the glove edge', margin, pc[np.argmax(glove_sdf(SL, pc[:, 0], pc[:, 1]))])
+    # Palm patch: 2.4 mm proud of the glove top (side wall = the sewn edge), sunk 1 mm below it (never coplanar).
+    pin = [p for p in grid_points((-.05, -.04), (.05, .03), .014, .002, 5)]
+    patch = slab('Palm patch', patch_sdf, patch_grad, lambda x, y: glove_height(SL, x, y) + .0024,
+                 lambda w: np.zeros(len(w)), LOW_FRAME, GL_PATCH_N, pin, [(0, 0)], peach)
+    # the patch's feet go 1 mm under the glove top, not down to the bench
+    for v in patch.data.vertices:
+        if v.co.z < 1e-6:
+            hit, co, *_ = lower.ray_cast(Vector((v.co.x, v.co.y, .2)), Vector((0, 0, -1))); assert hit, ('patch off the glove', tuple(v.co))
+            v.co.z = co.z - .001
+    for x in (lower, upper, patch):
+        x.data.materials.clear(); x.data.materials.append(ivory if x is not patch else peach)
+    o = join([lower, upper, patch])
+    o['oriented'] = True
+    o['upright_sides'] = True   # applied after finish(): its bmesh round trip would drop custom normals
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.004); bpy.ops.object.mode_set(mode='OBJECT')
+    o.data.uv_layers[0].name = 'UV0'
+    return o
+
+
+GL_N, GL_PATCH_N = 80, 40
+GL_PROF = [(0, .0026), (GL_R, 0)]   # vertical side, then a 4 mm wide / 2.6 mm high chamfer (31 deg off up)
 
 
 def join(objs):
@@ -168,156 +496,6 @@ def join(objs):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     if len(objs) > 1: bpy.ops.object.join()
     return bpy.context.object
-
-
-def apply_mod(o, kind, **kw):
-    bpy.context.view_layer.objects.active = o
-    m = o.modifiers.new(kind, kind)
-    for k, v in kw.items(): setattr(m, k, v)
-    bpy.ops.object.modifier_apply(modifier=m.name)
-
-
-def glove_shell(palm_up, seed):
-    """One empty work glove lying on a bench, local frame: fingers +Y, thumb -X, bottom z = 0.
-    palm_up: the fingers keep a little of the hand's curl and lift; palm down: knuckles arch, tips touch the bench."""
-    rnd = random.Random(seed); parts = []
-    th = .0108  # half thickness of the flattened, empty glove
-    parts.append(blob('Palm', (0, .002, th), (.051, .054, th), seg=18, ring=8))
-    parts.append(blob('Palm heel', (.003, -.036, th * .96), (.048, .034, th * .94), seg=16, ring=8))
-    # Knit cuff: one soft flattened sleeve, a touch wider at the mouth, with a rolled hem.
-    parts.append(blob('Cuff', (.002, -.086, th * .90), (.047, .044, th * .90), seg=18, ring=8))
-    parts.append(blob('Cuff hem', (.002, -.122, th * .98), (.045, .013, th * .98), seg=18, ring=6))
-    # Fingers: fat, short, bunched (they touch at the base and only part toward the tips), unequal and curled,
-    # so the pair reads as cotton work gloves, not a hand and not comb teeth. (x, length, splay deg, radius)
-    fingers = [(-.0335, .056, -7, .0118), (-.0112, .064, -1.5, .0121), (.0112, .060, 3.5, .0118), (.0330, .048, 9, .0110)]
-    for bx, L, splay, r in fingers:
-        a = math.radians(splay + rnd.uniform(-1.5, 1.5))
-        n = 6
-        for k in range(n + 1):
-            t = k / n; d = t * L
-            x = bx + math.sin(a) * d; y = .040 + d * math.cos(a)
-            if palm_up: z = th * .9 + .013 * t ** 1.7           # fingertips lift off the bench (curl up)
-            else: z = th * .9 + .005 * math.sin(math.pi * t) * (1 - t * .5) - .0015 * t  # knuckle arch, tips down
-            rr = r * (1 - .14 * t ** 3)
-            parts.append(blob('Finger', (x, y, max(z, rr * .74)), (rr, .0135, rr * .74), seg=12, ring=6))
-    # Thumb: from the palm side, angled out and curling in toward the index finger.
-    for k in range(6):
-        t = k / 5; ang = math.radians(50 - 28 * t)
-        x = -.042 - math.sin(ang) * .052 * t; y = -.012 + math.cos(ang) * .052 * t
-        z = th * .95 + (.008 * t ** 1.5 if palm_up else .002 * math.sin(math.pi * t))
-        rr = .0128 * (1 - .12 * t ** 3)
-        parts.append(blob('Thumb', (x, y, max(z, rr * .78)), (rr, .014, rr * .78), seg=12, ring=6))
-    o = join(parts)
-    o.data.remesh_voxel_size = .0024
-    bpy.ops.object.voxel_remesh()
-    apply_mod(o, 'SMOOTH', factor=.7, iterations=12)
-    for v in o.data.vertices:   # flat underside where the cloth sits on the bench
-        if v.co.z < .0012: v.co.z = 0.0
-    return o
-
-
-def decimate_to(o, tris):
-    # Orient while closed, cut away the hidden bench-side faces, then spend the whole budget on what is seen
-    # (decimating first left a zig-zag outline along the cut).
-    bm = bmesh.new(); bm.from_mesh(o.data)
-    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.co.z < 1e-5 for v in f.verts)], context='FACES')
-    bm.to_mesh(o.data); bm.free()
-    o.data.calc_loop_triangles(); cur = len(o.data.loop_triangles)
-    apply_mod(o, 'DECIMATE', ratio=min(1, tris / cur))
-
-
-def place(o, ang, dx, dy, dz=0.0):
-    o.matrix_world = Matrix.Translation((dx, dy, dz)) @ Matrix.Rotation(math.radians(ang), 4, 'Z')
-    bpy.context.view_layer.objects.active = o
-    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-
-
-def drape(top, under):
-    """Lift `top` over `under` (both world-applied) with a dilated + blurred height field, so the upper glove
-    lies over the lower one's fingers like cloth instead of cutting into them."""
-    res = .002; xs = np.arange(-.25, .25, res); ys = np.arange(-.25, .25, res)
-    H = np.zeros((len(ys), len(xs)))
-    dg = bpy.context.evaluated_depsgraph_get()
-    for j, y in enumerate(ys):
-        for i, x in enumerate(xs):
-            hit, co, *_ = under.ray_cast(Vector((x, y, .2)), Vector((0, 0, -1)))
-            if hit: H[j, i] = co.z
-    # dilate 6 mm, then blur ~9 mm
-    from numpy.lib.stride_tricks import sliding_window_view as sw
-    k = 3; P = np.pad(H, k, mode='edge'); H = sw(P, (2 * k + 1, 2 * k + 1)).max(axis=(2, 3))
-    g = np.exp(-np.linspace(-2, 2, 9) ** 2); g /= g.sum()
-    for ax in (0, 1): H = np.apply_along_axis(lambda r: np.convolve(np.pad(r, 4, mode='edge'), g, 'valid'), ax, H)
-    for v in top.data.vertices:
-        i = int(round((v.co.x + .25) / res)); j = int(round((v.co.y + .25) / res))
-        if 0 <= i < len(xs) and 0 <= j < len(ys):
-            lift = H[j, i]
-            # the underside of the upper glove follows the lower one; the top surface rides on it
-            v.co.z += lift * (1.0 if lift > 0 else 0) - (.0006 if lift > 0 else 0)
-
-
-def palm_patch(glove, frame, m):
-    """Sewn leather palm patch: 2 mm raised appliqué, ray-cast ring by ring onto the glove (R4 rabbit method).
-    frame = (cx, cy, angle) of the glove in the pair layout."""
-    cx, cy, ang = frame; ca, sa = math.cos(ang), math.sin(ang)
-    N = 18; rings = (.55, 1.0); hw, hh = .038, .041; ccy = -.003
-
-    def project(fx, fy):
-        # rounded rectangle (superellipse) in glove space
-        lx = fx * hw; ly = ccy + fy * hh
-        x = cx + lx * ca - ly * sa; y = cy + lx * sa + ly * ca
-        hit, co, *_ = glove.ray_cast(Vector((x, y, .2)), Vector((0, 0, -1))); assert hit, 'patch off the glove'
-        return Vector((x, y, co.z))
-    def sup(t):
-        c, s = math.cos(t), math.sin(t)
-        return math.copysign(abs(c) ** .45, c), math.copysign(abs(s) ** .45, s)
-    v = [project(0, 0) + Vector((0, 0, .0023))]
-    for r in rings:
-        for i in range(N):
-            fx, fy = sup(2 * math.pi * i / N); v.append(project(r * fx, r * fy) + Vector((0, 0, .0023)))
-    rim0 = 1 + N
-    for i in range(N): v.append(v[rim0 + i] - Vector((0, 0, .0042)))
-    bc = len(v); v.append(v[0] - Vector((0, 0, .0042)))
-    f = []
-    for i in range(N):
-        j = (i + 1) % N
-        f += [(0, 1 + i, 1 + j), (1 + i, rim0 + i, rim0 + j, 1 + j), (rim0 + i, rim0 + N + i, rim0 + N + j, rim0 + j),
-              (bc, rim0 + N + j, rim0 + N + i)]
-    me = bpy.data.meshes.new('Palm patch'); me.from_pydata([tuple(p) for p in v], [], f); me.update()
-    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces)); bm.to_mesh(me); bm.free()
-    o = bpy.data.objects.new('Palm patch', me); bpy.context.collection.objects.link(o)
-    me.materials.append(m)
-    for p in me.polygons: p.use_smooth = True
-    return o
-
-
-def gloves():
-    ivory = mat('Ivory', .85); peach = mat('Peach', .8)
-    lower = glove_shell(True, 3); decimate_to(lower, 394)
-    upper = glove_shell(False, 7); decimate_to(upper, 394)
-    for o in (lower, upper):
-        o.data.materials.clear(); o.data.materials.append(ivory)
-    # Lower glove (left hand, palm up) a little turned; upper (right, back up) laid partly over its little finger.
-    LOW = (-.045, .004, math.radians(-10)); UP = (.060, -.022, math.radians(17))
-    place(lower, math.degrees(LOW[2]), LOW[0], LOW[1])
-    place(upper, math.degrees(UP[2]), UP[0], UP[1])
-    drape(upper, lower)
-    patch = palm_patch(lower, LOW, peach)
-    # The flattened undersides sit on the bench and are never seen; where the two gloves overlap they would be
-    # coplanar (QA z-fighting). Drop every face lying in z = 0.
-    for g in (lower, upper):
-        bm = bmesh.new(); bm.from_mesh(g.data)
-        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))   # while still closed; finish() must not re-guess
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.co.z < 1e-5 for v in f.verts)], context='FACES')
-        bm.to_mesh(g.data); bm.free()
-    o = join([lower, upper, patch])
-    o['oriented'] = True
-    for p in o.data.polygons: p.use_smooth = True
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.004); bpy.ops.object.mode_set(mode='OBJECT')
-    o.data.uv_layers[0].name = 'UV0'
-    return o
 
 
 # ---------------------------------------------------------------------------------------------- ch1 watering can
@@ -767,6 +945,7 @@ def rebuild(name, fn, budget, origin='footprint'):
     for x in list(bpy.context.scene.objects):
         if x != o: bpy.data.objects.remove(x)
     tris = finish(o, budget, origin)
+    if o.get('upright_sides'): upright_side_normals(o)
     if 'UV0' not in o.data.uv_layers: o.data.uv_layers[0].name = 'UV0'
     while len(o.data.uv_layers) > 1: o.data.uv_layers.remove(o.data.uv_layers[1])
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
@@ -783,7 +962,7 @@ def rebuild(name, fn, budget, origin='footprint'):
 if __name__ == '__main__':
     import sys
     only = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    jobs = [('SM_EarlyR235_C1_WorkGloves', gloves, 900, 'footprint'),
+    jobs = [('SM_EarlyR235_C1_WorkGloves', gloves, 1400, 'footprint'),
             ('SM_EarlyR235_C1_WateringCan', watering_can, 1200, 'footprint'),
             ('SM_EarlyR235_C4_Abacus', abacus, 1100, 'footprint'),
             ('SM_EarlyR235_C4_PencilCup', pencil_cup, 700, (0, 0, 0))]

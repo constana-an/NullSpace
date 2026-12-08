@@ -10,11 +10,11 @@
     {
       "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR235/SM_EarlyR235_C1_WorkGloves.fbx",
       "pass": true,
-      "triangles": 894,
+      "triangles": 1250,
       "size_m": [
-        0.252,
-        0.277,
-        0.046
+        0.263,
+        0.261,
+        0.035
       ],
       "lowest_z": -0.0,
       "materials": [

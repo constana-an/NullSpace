@@ -1,0 +1,9 @@
+{
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {"name": "C1_Gloves_near", "level": "Level_C1M_07_WayBack", "room": "Room_C", "local": true, "eye": {"x": -2.4, "y": 1.6, "z": -5.0}, "yaw": -170, "pitch": -38, "ref": "Documentation/ArtBible/img/v2/v2_L03_4_L_window_vista.jpg", "refLabel": "REFERENCE (ch1 Art_v2: Level_03 L window vista)"},
+    {"name": "C1_Gloves_close", "level": "Level_C1M_07_WayBack", "room": "Room_C", "local": true, "eye": {"x": -2.3, "y": 1.3, "z": -5.85}, "yaw": -168, "pitch": -50, "ref": "Documentation/ArtBible/img/v2/v2_L03_4_L_window_vista.jpg", "refLabel": "REFERENCE (ch1 Art_v2: Level_03 L window vista)"},
+    {"name": "C1_Gloves_far", "level": "Level_C1M_07_WayBack", "room": "Room_C", "local": true, "eye": {"x": 1.5, "y": 1.6, "z": -2.5}, "yaw": -128, "pitch": -12, "ref": "Documentation/ArtBible/img/v2/v2_L03_4_L_window_vista.jpg", "refLabel": "REFERENCE (ch1 Art_v2: Level_03 L window vista)"}
+  ]
+}

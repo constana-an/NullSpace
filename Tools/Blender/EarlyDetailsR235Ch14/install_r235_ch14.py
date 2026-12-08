@@ -20,10 +20,11 @@ P.mkdir(exist_ok=True); (P / 'Textures').mkdir(exist_ok=True)
 meta(Path(str(P) + '.meta'), Path(str(R4) + '.meta'))
 meta(P / 'Textures.meta', R4 / 'Textures.meta')
 for name in ['SM_EarlyR235_C1_WorkGloves', 'SM_EarlyR235_C1_WateringCan', 'SM_EarlyR235_C4_Abacus', 'SM_EarlyR235_C4_PencilCup']:
-    shutil.copy2(D / (name + '.fbx'), P / (name + '.fbx'))
+    if (D / (name + '.fbx')).exists():   # only what was rebuilt (Production FBX are not kept in git)
+        shutil.copy2(D / (name + '.fbx'), P / (name + '.fbx'))
     meta(P / (name + '.fbx.meta'), R4 / 'SM_EarlyR4_C4_MeasuringSet.fbx.meta')
 for t in ['T_EarlyR235_Abacus_Color.png', 'T_EarlyR235_PencilCup_Color.png']:
-    shutil.copy2(D / 'Textures' / t, P / 'Textures' / t)
+    if (D / 'Textures' / t).exists(): shutil.copy2(D / 'Textures' / t, P / 'Textures' / t)
     meta(P / 'Textures' / (t + '.meta'), R4 / 'Textures' / 'T_EarlyR4_MeasuringWood_Color.png.meta')
 recipes = {"materialRecipes": {
     "M_EarlyR235_AbacusWood": {"baseColorSRGB": "#FFFFFF", "smoothness": .30, "metallic": 0, "baseMap": "Textures/T_EarlyR235_Abacus_Color.png"},
@@ -40,13 +41,13 @@ c1 = {"materialRecipes": {k: {"baseColorSRGB": v, "smoothness": 0} for k, v in [
 (P / 'MaterialsC1.json').write_text(json.dumps(c1, indent=2) + '\n')
 meta(P / 'MaterialsC1.json.meta', R4 / 'Materials.json.meta')
 rec1 = (P / 'MaterialsC1.json').as_posix()
-GLOVE_SHADE, CAN_SHADE = .62, .72
+GLOVE_SHADE, PATCH_SHADE, CAN_SHADE = .75, .62, .72
 rec = (P / 'Materials.json').as_posix()
 rows = [
     {"levelId": "Level_C1M_07_WayBack", "roomId": "Room_C", "model": "EarlyDetailsR235/SM_EarlyR235_C1_WorkGloves",
      "name": "ArtPart_SM_EarlyR235_C1_WorkGloves", "position": {"x": -2.44, "y": 0.501, "z": -6.5}, "euler": {"x": 0, "y": 18, "z": 0},
      "recipes": rec1, "artDetail": True,
-     "colors": [{"slot": "M_EarlyR235_Ivory", "hex": "#F5F0E7", "shade": GLOVE_SHADE}, {"slot": "M_EarlyR235_Peach", "hex": "#E9A08E", "shade": GLOVE_SHADE}],
+     "colors": [{"slot": "M_EarlyR235_Ivory", "hex": "#F5F0E7", "shade": GLOVE_SHADE}, {"slot": "M_EarlyR235_Peach", "hex": "#E9A08E", "shade": PATCH_SHADE}],
      "note": "Bench_C 东端，干完活摘下的一副象牙色布手套，下面一只掌心朝上露出桃色皮补片，上面一只搭在它小指上；约 25 x 28 cm。"},
     {"levelId": "Level_C1M_02_ShedHall", "roomId": "Room_Y", "model": "EarlyDetailsR235/SM_EarlyR235_C1_WateringCan",
      "name": "ArtPart_SM_EarlyR235_C1_WateringCan", "position": {"x": 4.53, "y": 0.002, "z": 3.6}, "euler": {"x": 0, "y": -90, "z": 0},
@@ -64,9 +65,10 @@ rows = [
      "note": "同一座位：当笔筒用的旧搪瓷杯（8 cm 径 x 10 cm），杯口和磕碰处掉瓷，插三支铅笔一支毛笔。"},
 ]
 text = A.read_text()
-text = re.sub(r'(?m)^    \{[^\n]*"model": "(?:EarlyR[235]Proxy|EarlyDetailsR235)/[^\n]*\n', '', text)
-head = '  "parts": [\n'
-assert text.count(head) == 1
-text = text.replace(head, head + ''.join('    ' + json.dumps(r, ensure_ascii=False) + ',\n' for r in rows))
+pat = re.compile(r'(?m)^    \{[^\n]*"model": "(?:EarlyR[235]Proxy|EarlyDetailsR235)/[^\n]*\n')
+first = pat.search(text)
+at = first.start() if first else text.index('  "parts": [\n') + len('  "parts": [\n')
+text = pat.sub('', text)   # rows go back where the first old one was (other rows keep their place)
+text = text[:at] + ''.join('    ' + json.dumps(r, ensure_ascii=False) + ',\n' for r in rows) + text[at:]
 json.loads(text); A.write_text(text)
 print('[install] 4 props, ArtParts rows rewritten')

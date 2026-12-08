@@ -17,12 +17,12 @@
   },
   "SM_EarlyR235_C1_WorkGloves": {
     "dimensions_m": [
-      0.2517,
-      0.277,
-      0.0456
+      0.2632,
+      0.2614,
+      0.0348
     ],
-    "tris": 894,
-    "budget": 900,
+    "tris": 1250,
+    "budget": 1400,
     "slots": [
       "M_EarlyR235_Ivory",
       "M_EarlyR235_Peach"
