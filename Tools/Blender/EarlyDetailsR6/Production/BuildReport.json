@@ -1,0 +1,28 @@
+{
+  "SM_EarlyR6_C4_MarkingDesk": {
+    "dimensions_m": [
+      0.5584,
+      0.6581,
+      0.0379
+    ],
+    "tris": 312,
+    "budget": 1150,
+    "slots": [
+      "M_EarlyR6_Paper",
+      "M_EarlyR6_Pencil"
+    ],
+    "uv": [
+      "UV0"
+    ],
+    "bounds_min": [
+      -0.2858,
+      -0.3284,
+      0.0
+    ],
+    "bounds_max": [
+      0.2726,
+      0.3298,
+      0.0379
+    ]
+  }
+}
