@@ -124,6 +124,14 @@ namespace NullSpace.Puzzles
         /// <c>roomId</c> for a slot (empty in hand). Items not listed are in their level-start slot. Locks are not stored:
         /// a locking slot is locked exactly while it holds an item.
         /// </summary>
+        /// <summary>Ch7 stage machinery §3 a follow spot's aim index (additive, still v4). Not listed = initial aim.</summary>
+        [Serializable]
+        public sealed class SpotData
+        {
+            public string id;
+            public int aim;
+        }
+
         [Serializable]
         public sealed class ItemData
         {
@@ -216,6 +224,8 @@ namespace NullSpace.Puzzles
         public List<LampData> lamps = new List<LampData>();
         /// <summary>Ch7 carry §4 (additive, still v4): every item's place, sorted by id. Older files = level start.</summary>
         public List<ItemData> items = new List<ItemData>();
+        /// <summary>Ch7 stage machinery §3 (additive, still v4): follow-spot aims, sorted by id. Older files = initial aims.</summary>
+        public List<SpotData> spots = new List<SpotData>();
         /// <summary>Ch6 P2 §8.0.8 (additive, still v4): every moving platform's stop, sorted by id. Older files = initial stops.</summary>
         public List<PlatformData> platforms = new List<PlatformData>();
         /// <summary>Ch6 P2 §8.6 (additive, still v4): snow buckets that hold snow, sorted by id. Older files = all empty.</summary>
@@ -416,6 +426,20 @@ namespace NullSpace.Puzzles
             poolInlets.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
         }
 
+        /// <summary>Ch7 stage machinery §3: replaces only <see cref="spots"/> (sorted by id).</summary>
+        public void RecordSpots(IReadOnlyDictionary<string, int> aims)
+        {
+            spots = aims != null ? aims.Select(p => new SpotData { id = p.Key, aim = p.Value }).ToList() : new List<SpotData>();
+            spots.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        }
+
+        public Dictionary<string, int> SpotAims()
+        {
+            var d = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (SpotData s in spots ?? new List<SpotData>()) if (s?.id != null) d[s.id] = s.aim;
+            return d;
+        }
+
         /// <summary>Ch7 carry §4: replaces only <see cref="items"/> (sorted by id); null = none.</summary>
         public void RecordItems(IEnumerable<ItemData> list)
         {
@@ -597,6 +621,15 @@ namespace NullSpace.Puzzles
                         throw new FormatException($"World snapshot item '{item.id}' is at '{item.at}' (hand | slot).");
                 }
             }
+            // Ch7 stage machinery §3: known spots, an aim they have, each id once.
+            foreach (SpotData spot in spots ?? new List<SpotData>())
+            {
+                FollowSpotLayout spotLayout = layout.FindFollowSpot(spot?.id).spot;
+                if (spotLayout == null) throw new FormatException($"World snapshot names unknown follow spot '{spot?.id}'.");
+                if (!seen.Add("spot " + spot.id)) throw new FormatException($"World snapshot lists follow spot '{spot.id}' twice.");
+                if (spot.aim < 0 || spot.aim >= spotLayout.aims.Count)
+                    throw new FormatException($"World snapshot turns follow spot '{spot.id}' to aim {spot.aim} (it has {spotLayout.aims.Count}).");
+            }
             // Ch6 P2 §8.0.8: known platforms in their own room, a stop it has, each id once.
             foreach (PlatformData platform in platforms ?? new List<PlatformData>())
             {
@@ -720,6 +753,7 @@ namespace NullSpace.Puzzles
             snapshot.footprints ??= new List<FootprintData>();
             snapshot.lamps ??= new List<LampData>();
             snapshot.items ??= new List<ItemData>(); // Ch7 carry §4 (additive)
+            snapshot.spots ??= new List<SpotData>(); // Ch7 stage machinery §3 (additive)
             snapshot.platforms ??= new List<PlatformData>();
             snapshot.snowBuckets ??= new List<SnowBucketData>();
             snapshot.schoolStars ??= new List<string>();
@@ -742,6 +776,7 @@ namespace NullSpace.Puzzles
             {
                 links = this.graph.links, folds = this.graph.folds, cut = this.graph.cut,
                 discovered = this.graph.discovered, revealed = this.graph.revealed,
+                hasEnabled = this.graph.hasEnabled, disabled = this.graph.disabled, // Ch7 (older files: left alone)
                 powered = authoredPower != null ? graph.Graph.Export(authoredPower).powered : new List<string>()
             };
             RoomGraph.Snapshot target = graph.Graph.Import(data); // throws FormatException, changes nothing
@@ -900,6 +935,9 @@ namespace NullSpace.Puzzles
                 foreach (ItemData item in items)
                     if (item != null && (item.at == "hand" ? zoneId == null : Room(item.roomId)))
                         lines.Add(item.at == "slot" ? $"item {item.id} slot {item.slot}" : $"item {item.id} hand");
+            if (spots != null) // Ch7 stage machinery §3 (only levels with follow spots write any; whole-level text)
+                foreach (SpotData spot in spots)
+                    if (spot != null && zoneId == null) lines.Add($"spot {spot.id} aim={spot.aim}");
             if (platforms != null) // Ch6 P2 §8.0.8 (only levels with platforms write any)
                 foreach (PlatformData platform in platforms)
                     if (platform != null && Room(platform.roomId)) lines.Add($"platform {platform.id} stop={platform.stop}");

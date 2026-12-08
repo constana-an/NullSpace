@@ -121,7 +121,8 @@ namespace NullSpace.Tests.EditMode
                 string name = Path.GetFileName(path);
                 if (name.StartsWith("Sandbox_SnowInn_", StringComparison.Ordinal)
                     || name.StartsWith("Sandbox_Platform_", StringComparison.Ordinal)
-                    || name.StartsWith("Level_C6_", StringComparison.Ordinal)) continue; // ch6 sandboxes and levels
+                    || name.StartsWith("Level_C6_", StringComparison.Ordinal)
+                    || name.StartsWith("Sandbox_Opera_", StringComparison.Ordinal)) continue; // ch6 sandboxes and levels; ch7 (platforms as fly bars)
                 if (name == "Sandbox_Impossible_01.json" || name == "Sandbox_Impossible_05.json" || name == "Sandbox_Impossible_06.json"
                     || name == "Level_C1M_02_ShedHall.json" || name == "Level_C1M_07_WayBack.json"
                     || name == "Level_C1M_09_Penrose.json" || name == "Level_06_Outside.json")

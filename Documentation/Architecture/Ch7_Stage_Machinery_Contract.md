@@ -120,3 +120,18 @@
 
 - EditMode：`CueRulesTests`（声明式解析、覆盖、前置条件、空页）、`Ch7StageValidationTests`（每条校验一正一反）、`StageSocketGraphTests`（`StageOnly`、`SetStageLink` 替换语义、Snapshot）。
 - PlayMode：切片 `Sandbox_Opera_Slice_01` 的主解（按键）、拔页复原、GO 被拒（前置条件 / 有人站在门洞）、Busy 时拉 GO、颜色不对的光、Undo / Reset / 读档、机器人主解。
+
+## 8. 实现修订（lead，2026-12-07，分支 `c7-carry`）
+
+| 条目 | v0.1 | 实际做法 | 理由 |
+|---|---|---|---|
+| 提示本状态 | 存「上次 GO 执行的页」 | `CueSystem` 不存状态。舞台本身就在房间图（Stage 连接、门洞启用）和升降台里，Reset / Undo / 存档都通过它们恢复；监督台指示灯按当前插着的页实时显示 | 少一份要同步的状态 |
+| 门洞启用的恢复 | — | 房间图快照新增「禁用的门」（`Snapshot.Disabled`，存档里 `graph.hasEnabled` + `graph.disabled`）。旧存档没有这两项 = 不动启用状态，行为同前；幕开局快照也不动它 | cue 的 `enable` / `disable` 要能被 Undo 和 Reset 还原 |
+| GO 的夹人预检 | GO 前预检 | 没有单独预检：升降台自带防夹（被挡就原地等，挡的东西走开后继续）；GO 期间 Busy | 升降台底座已有这条规则 |
+| 拒绝原因 | Requires / Crush / Busy | `Busy`（舞台还在动）、`Requires`（有页的前置条件不满足）、`NoChange`（舞台已经是这样）。HUD 各有一句提示 | — |
+| 门膜重新采集 | GO 后重采 | 灰盒没有门膜透视，暂不做；美术阶段接 `MembraneThroughView` 时补 | — |
+| §4 注视开口 | `gazeOpenings` | **不做**。包厢前沿用窗：玻璃 = 栏板上方的隐形挡板（防止掉进吊杆区），注视发现和光束本来就能穿过玻璃 | 少一个新机制；美术可以把玻璃做成看不见 |
+| 追光 | `FollowSpotSystem` | `FollowSpot` 组件自己注册成 `LightBeamSystem` 的光源（`IBeamSource`），关卡没有太阳时生成器补一个 `LightBeamSystem`。颜色不对的命中记在 `LightBeamSystem.WrongColour`（给表现层闪烁用） | 复用第 3 章光路和传感器去抖 |
+| 追光状态 | 四个出口 | Reset / 区域重置 / Undo / 存档（`WorldSnapshot.spots`）都接上；幕开局回初始瞄准位 | — |
+| 换景门框色 | 黄铜 | 灰盒里在生成器把 `DoorFrame_<id>_*` 换成黄铜材质；其他风格（Art_v2 等）暂沿用 Navy，第 7 章风格定下来时再做 | — |
+| 幕表扩展（§5）、求解器（§6） | P2b 前 | 未做 | 按计划 |

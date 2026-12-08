@@ -397,6 +397,7 @@ namespace NullSpace.Puzzles
             if (shoji != null) snapshot.RecordLamps(shoji.CaptureSaved());
             CarrySystem carry = CarrySystem.Find(); // Ch7 carry §4: items (in hand too: not Busy)
             if (carry != null) snapshot.RecordItems(carry.CaptureSaved());
+            if (FollowSpot.All.Count > 0) snapshot.RecordSpots(FollowSpot.CaptureAll()); // Ch7 stage machinery §3
             PlatformSystem platforms = PlatformSystem.Find(); // Ch6 P2 §8.0.8: stops (Busy while one moves)
             if (platforms != null) snapshot.RecordPlatforms(platforms.CaptureSaved());
             SnowSystem snow = SnowSystem.Find(); // Ch6 P2 §8.6: snow in the buckets

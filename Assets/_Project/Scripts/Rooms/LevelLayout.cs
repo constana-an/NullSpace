@@ -154,6 +154,8 @@ namespace NullSpace.Rooms
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}' sets 'open', which only cuts pairs use.");
                 if (a.IsFold != b.IsFold)
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Fold sockets can only connect to Fold sockets.");
+                if (a.IsStage != b.IsStage)
+                    throw new FormatException($"Connection '{c.a}' <-> '{c.b}': Stage sockets can only connect to Stage sockets.");
                 if (a.IsFold && !HasZones && ++initialFolds > maxActiveFolds)
                     throw new FormatException($"Connection '{c.a}' <-> '{c.b}': initial folds exceed maxActiveFolds {maxActiveFolds}.");
             }
@@ -217,6 +219,8 @@ namespace NullSpace.Rooms
             ValidateCh6(sockets); // Ch6 P0: hooks only (LevelLayoutCh6.cs)
             ValidateActs(sockets); // Ch6 phase 2 §1-§4 (LevelLayoutCh6Acts.cs)
             ValidateCarry(sockets); // Ch7 carry §3 (LevelLayoutCh7Carry.cs)
+            ValidateCues(sockets); // Ch7 stage machinery §1 (LevelLayoutCh7Cue.cs)
+            ValidateSpots(sockets); // Ch7 stage machinery §3 (LevelLayoutCh7Spot.cs)
 
             WarnObjectOnlySpawnExit();
 
@@ -552,6 +556,10 @@ namespace NullSpace.Rooms
                 {
                     if (za != zb) throw new FormatException($"{label}: Reconfigurable sockets can only link within one zone.");
                 }
+                else if (a.door.IsStage)
+                {
+                    if (za != zb) throw new FormatException($"{label}: Stage sockets can only link within one zone.");
+                }
                 else if (za != zb && objectTraversal
                          && (a.door.PassRule != DoorPasses.PlayerOnly || b.door.PassRule != DoorPasses.PlayerOnly))
                     throw new FormatException(
@@ -875,6 +883,8 @@ namespace NullSpace.Rooms
         public List<ItemLayout> items = new List<ItemLayout>();
         /// <summary>Ch7 carry §3.2 item slots (place points that take items; an occupied slot is a power source). Empty / missing = none.</summary>
         public List<ItemSlotLayout> itemSlots = new List<ItemSlotLayout>();
+        /// <summary>Ch7 stage machinery §3 follow spots. Empty / missing = none.</summary>
+        public List<FollowSpotLayout> followSpots = new List<FollowSpotLayout>();
         /// <summary>
         /// Impossible spaces #8 / #12 (Impossible_Spaces_v0.1.md §8.4): where the scanner's floor plan draws this room,
         /// as an offset from its real position (world metres). Missing / zero = drawn where it is (every level before
@@ -1194,6 +1204,8 @@ namespace NullSpace.Rooms
         public bool IsFixed => string.IsNullOrEmpty(kind) || string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase);
         public bool IsFold => string.Equals(kind, DoorKinds.Fold, StringComparison.OrdinalIgnoreCase);
         public bool IsCut => string.Equals(kind, DoorKinds.Cut, StringComparison.OrdinalIgnoreCase);
+        /// <summary>Ch7 stage machinery §2: linked only by cues (brass frame); CONNECT cannot pick it.</summary>
+        public bool IsStage => string.Equals(kind, DoorKinds.Stage, StringComparison.OrdinalIgnoreCase);
         /// <summary>
         /// Ch4 X1: a Cut socket whose <c>cuts</c> pair has <c>"open": true</c> — a real opening from the start (no panel,
         /// never cut, never closed). Set by <see cref="LevelLayout.Validate"/>; not a JSON key.
@@ -1309,8 +1321,8 @@ namespace NullSpace.Rooms
             if (width <= 0f || height <= 0f || frameThickness < 0f)
                 throw new FormatException($"Door '{socketId}' has invalid dimensions.");
 
-            if (!string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase) && !IsReconfigurable && !IsFold && !IsCut)
-                throw new FormatException($"Door '{socketId}' has unknown kind '{kind}' (Fixed | Reconfigurable | Fold | Cut).");
+            if (!string.Equals(kind, DoorKinds.Fixed, StringComparison.OrdinalIgnoreCase) && !IsReconfigurable && !IsFold && !IsCut && !IsStage)
+                throw new FormatException($"Door '{socketId}' has unknown kind '{kind}' (Fixed | Reconfigurable | Fold | Cut | Stage).");
             _ = PassRule; // Ch2: throws on unknown values
             if ((IsFold || IsCut) && (!Mathf.Approximately(width, StandardOpening)
                 || !Mathf.Approximately(height, StandardOpening) || !powered || PassRule != DoorPasses.Both || maxObjectSize != 0f))
@@ -1595,6 +1607,8 @@ namespace NullSpace.Rooms
         public List<string> powers = new List<string>();
         /// <summary>Sensor only, Ch5_Night_Amendment §4.4: once lit it stays powered until a full restart (night levels only).</summary>
         public bool latch;
+        /// <summary>Sensor only, Ch7 stage machinery §3: "" = any light; "amber" / "moonblue" = only that follow-spot gel.</summary>
+        public string color;
         /// <summary>True for a Tray that really has a plate. JsonUtility instantiates a missing <see cref="plate"/> as a non-null empty object, so test this, not null.</summary>
         public bool HasPlate => IsTray && plate != null && !string.IsNullOrEmpty(plate.id);
 
@@ -1641,6 +1655,8 @@ namespace NullSpace.Rooms
                     throw new FormatException(
                         $"Fixture '{id}' in room '{room.roomId}' has a look, but furniture is not allowed in a rotatable room (it turns).");
             }
+            if (!IsSensor && !string.IsNullOrEmpty(color))
+                throw new FormatException($"Fixture '{id}' in room '{room.roomId}' sets color, which only sensors use.");
             if (IsSensor)
             {
                 ValidateSensor(room);
@@ -1680,6 +1696,8 @@ namespace NullSpace.Rooms
 
         void ValidateSensor(RoomLayout room)
         {
+            if (!string.IsNullOrEmpty(color) && color != "amber" && color != "moonblue")
+                throw new FormatException($"Sensor fixture '{id}' in room '{room.roomId}' has color '{color}' (amber | moonblue, or none).");
             WallSide side = FaceSide;
             Vector3 normal = FaceGeometry.Normal(side);
             if (side == WallSide.Ceiling && !room.ceiling)
@@ -1806,5 +1824,7 @@ namespace NullSpace.Rooms
         public const string Reconfigurable = "Reconfigurable";
         public const string Fold = "Fold";
         public const string Cut = "Cut";
+        /// <summary>Ch7 stage machinery §2: a scene-change door; only the prompt book (cues) changes its link.</summary>
+        public const string Stage = "Stage";
     }
 }

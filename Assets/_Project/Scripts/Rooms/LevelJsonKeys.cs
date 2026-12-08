@@ -27,7 +27,8 @@ namespace NullSpace.Rooms
             "\"pools\"", "\"poolValves\"", "\"poolInlets\"",
             "\"acts\"", "\"sideQuests\"", // Ch6 phase 2 §1 / §3
             "\"boxTraps\"", // Issue #73
-            "\"items\"", "\"itemSlots\"" }; // Ch7 carry §3
+            "\"items\"", "\"itemSlots\"", // Ch7 carry §3
+            "\"cueDesk\"", "\"cues\"", "\"followSpots\"" }; // Ch7 stage machinery
 
         static readonly string[] Vector = { "x", "y", "z" };
         static readonly string[] ScaleKeys = { "levels", "initial" };
@@ -65,6 +66,14 @@ namespace NullSpace.Rooms
         static readonly string[] ItemKeys = { "id", "kind", "code", "slot" };
         static readonly string[] ItemSlotKeys = { "id", "position", "yaw", "accepts", "powers", "lock", "nameKey", "size" };
         static readonly string[] ItemAcceptsKeys = { "kind", "code" };
+        // Ch7 stage machinery §1
+        static readonly string[] CueDeskKeys = { "slots", "go" };
+        static readonly string[] CueGoKeys = { "id", "roomId", "position", "yaw" };
+        static readonly string[] CueKeys = { "code", "nameKey", "effects", "requires" };
+        static readonly string[] CueEffectKeys = { "platform", "stop", "enable", "disable", "connect", "seal" };
+        static readonly string[] CueRequireKeys = { "powered", "active" };
+        static readonly string[] FollowSpotKeys = { "id", "position", "aims", "initialAim", "gelSlot" };
+        static readonly string[] SpotAimKeys = { "id", "yaw", "pitch" };
         static readonly string[] ShojiKeys = { "id", "wall", "offset", "elevation", "width", "height", "depth", "behind" };
         // Ch6 P2 §8.0.3 moving platforms
         static readonly string[] PlatformKeys = { "id", "center", "size", "axis", "stops", "initialStop", "speed", "drivenBy" };
@@ -225,6 +234,24 @@ namespace NullSpace.Rooms
                         Vec(b, "size", $"{where} {box}");
                     }
             });
+            if (root.Get("cueDesk") is Obj desk) // Ch7 stage machinery §1
+            {
+                Keys(desk, $"Level '{level}': cueDesk", CueDeskKeys);
+                Each(desk, "go", level, "cueDesk go", CueGoKeys, (o, where) => Vec(o, "position", where));
+            }
+            Each(root, "cues", level, "cue", CueKeys, (o, where) => { });
+            if (root.Get("cues") is List<object> cueList)
+                foreach (object c in cueList)
+                    if (c is Obj cue)
+                    {
+                        string where = $"Level '{level}': cue '{cue.Get("code") as string}'";
+                        if (cue.Get("effects") is List<object> effects)
+                            for (int i = 0; i < effects.Count; i++)
+                                if (effects[i] is Obj e) Keys(e, $"{where} effect #{i}", CueEffectKeys);
+                        if (cue.Get("requires") is List<object> requires)
+                            for (int i = 0; i < requires.Count; i++)
+                                if (requires[i] is Obj r) Keys(r, $"{where} requires #{i}", CueRequireKeys);
+                    }
             Each(root, "boxTraps", level, "box trap", BoxTrapKeys, (o, where) =>
             {
                 Vec(o, "center", where);
@@ -269,6 +296,13 @@ namespace NullSpace.Rooms
             RoomEach(room, "lampSockets", label, "lamp socket", LampSocketKeys, (o, where) => Vec(o, "position", where));
             RoomEach(room, "shoji", label, "shoji", ShojiKeys, (o, where) => { });
             RoomEach(room, "items", label, "item", ItemKeys, (o, where) => { });
+            RoomEach(room, "followSpots", label, "follow spot", FollowSpotKeys, (o, where) =>
+            {
+                Vec(o, "position", where);
+                if (o.Get("aims") is List<object> aims)
+                    for (int i = 0; i < aims.Count; i++)
+                        if (aims[i] is Obj a) Keys(a, $"{where} aim #{i}", SpotAimKeys);
+            });
             RoomEach(room, "itemSlots", label, "item slot", ItemSlotKeys, (o, where) =>
             {
                 Vec(o, "position", where);

@@ -13,6 +13,10 @@ namespace NullSpace.Puzzles
         [SerializeField] Vector3 localCenter, localNormal;
         [SerializeField] List<string> powers = new List<string>();
         [SerializeField] Material unlit, lit;
+        /// <summary>Ch7 stage machinery §3.1.4: "" = any light; "amber" / "moonblue" = only a follow spot with that gel.</summary>
+        [SerializeField] string requiredColor = "";
+        public string RequiredColor => requiredColor ?? "";
+        public void SetRequiredColor(string colour) => requiredColor = colour ?? "";
         float m_Timer;
         Renderer m_Surface;
 

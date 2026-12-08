@@ -170,6 +170,7 @@ namespace NullSpace.UI
             LightOnlyHatch.SteppedOn -= OnLightOnlyHatch;
             ShojiSystem.Notice -= OnShojiNotice;
             CarrySystem.Notice -= OnCarryNotice;
+            CueSystem.Notice -= OnCarryNotice;
             ShojiSystem.DoorSpotted -= OnSpotted;
             WaterSystem.Notice -= OnShojiNotice;
             WaterSystem.DoorSpotted -= OnSpotted;
@@ -233,6 +234,7 @@ namespace NullSpace.UI
             // Ch6 P2 §7: a door seen on a lit shoji reads like one seen through a window; the lantern's refusals.
             ShojiSystem.Notice += OnShojiNotice;
             CarrySystem.Notice += OnCarryNotice; // Ch7 carry §2: does not fit, hands full, nowhere to put it
+            CueSystem.Notice += OnCarryNotice; // Ch7 stage machinery §1: GO refused (busy, a page blocked, nothing to change)
             ShojiSystem.DoorSpotted += OnSpotted;
             WaterSystem.Notice += OnShojiNotice; // Ch6 P2 §9: valve busy, water too deep; a door seen in the water
             WaterSystem.DoorSpotted += OnSpotted;

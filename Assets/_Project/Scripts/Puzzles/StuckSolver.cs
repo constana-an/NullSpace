@@ -325,6 +325,12 @@ namespace NullSpace.Puzzles
                 foreach (StuckSocket t in world.Sockets.Values)
                     if (t != s && t.Kind == SocketKind.Fold) yield return t;
             }
+            else if (s.Kind == SocketKind.Stage) // Ch7: the prompt book may link it to any Stage door (upper estimate)
+            {
+                if (!powered(s)) yield break;
+                foreach (StuckSocket t in world.Sockets.Values)
+                    if (t != s && t.Kind == SocketKind.Stage && powered(t)) yield return t;
+            }
         }
 
         /// <summary>Links <paramref name="s"/> may have now or after an action taken from a reachable room (power aside).</summary>
@@ -341,6 +347,10 @@ namespace NullSpace.Puzzles
                 case SocketKind.Reconfigurable:
                     foreach (StuckSocket t in world.Sockets.Values)
                         if (Compatible(s, t) && (here || reach.Contains(t.RoomId))) yield return t;
+                    break;
+                case SocketKind.Stage: // Ch7: any Stage door, whatever the prompt book holds now (upper estimate)
+                    foreach (StuckSocket t in world.Sockets.Values)
+                        if (t != s && t.Kind == SocketKind.Stage) yield return t;
                     break;
                 case SocketKind.Fold:
                     if (!foldInReach) break;
@@ -409,6 +419,8 @@ namespace NullSpace.Puzzles
             if (foldInReach)
                 foreach (StuckSocket s in world.Sockets.Values)
                     if (s.Kind == SocketKind.Fold) Changeable(s);
+            foreach (StuckSocket s in world.Sockets.Values) // Ch7: a cue may relink any Stage door at any time
+                if (s.Kind == SocketKind.Stage) Changeable(s);
             return rooms;
         }
 

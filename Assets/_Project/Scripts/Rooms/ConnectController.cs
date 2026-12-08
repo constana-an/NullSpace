@@ -164,6 +164,11 @@ namespace NullSpace.Rooms
                 Reject(info.Kind == SocketKind.Fold ? FoldPanelKey : CutPanelKey);
                 return;
             }
+            if (info.Kind == SocketKind.Stage) // Ch7 stage machinery §2: the prompt book's door
+            {
+                Reject(RejectionKey(ConnectRejection.StageOnly));
+                return;
+            }
             if (!info.IsReconfigurable)
             {
                 Reject(RejectionKey(ConnectRejection.NotReconfigurable));
@@ -331,6 +336,7 @@ namespace NullSpace.Rooms
                 case ConnectRejection.SameSocket: return "connect.reject.sameSocket";
                 case ConnectRejection.OtherZone: return "connect.reject.otherZone";
                 case ConnectRejection.SameStandingDoor: return "connect.reject.sameStandingDoor";
+                case ConnectRejection.StageOnly: return "connect.reject.stageOnly";
                 default: return "connect.reject.cannotLink";
             }
         }

@@ -649,7 +649,8 @@ namespace NullSpace.UI
             if (info.Kind == SocketKind.Cut) link = g.IsCut(socketId)
                 ? UiText.Get("scanner.cutOpen") : UiText.Get("scanner.cutSealed");
             string kind = UiText.Get(info.Kind == SocketKind.Cut ? (g.IsCut(socketId) ? "scanner.cutDone" : "scanner.cut")
-                : info.Kind == SocketKind.Fold ? "scanner.fold" : info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
+                : info.Kind == SocketKind.Fold ? "scanner.fold" : info.Kind == SocketKind.Stage ? "scanner.stage"
+                : info.IsReconfigurable ? "scanner.red" : "scanner.fixed");
             if (g.IsOpenDoorway(socketId)) // Ch4 X1: a plain opening, never a verb target
             {
                 kind = UiText.Get("scanner.opening");

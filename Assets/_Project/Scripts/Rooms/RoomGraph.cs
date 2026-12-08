@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace NullSpace.Rooms
 {
-    public enum SocketKind { Fixed, Reconfigurable, Fold, Cut }
+    public enum SocketKind { Fixed, Reconfigurable, Fold, Cut, Stage }
 
     /// <summary>A room node (GDD 7.6). Rotation state and gravity live on the RoomShell at runtime.</summary>
     public sealed class RoomNode
@@ -131,7 +131,9 @@ namespace NullSpace.Rooms
         /// <summary>Ch5 §2.3: an end is still concealed (its anamorph figure is not real yet).</summary>
         Concealed,
         /// <summary>Ch6 §3.3: the two ends are the front and back face of one standing door.</summary>
-        SameStandingDoor
+        SameStandingDoor,
+        /// <summary>Ch7 stage machinery §2: an end is a Stage door (only the prompt book links those).</summary>
+        StageOnly
     }
 
     /// <summary>What a successful connect changed: the new edge and the edges it replaced.</summary>
@@ -244,7 +246,7 @@ namespace NullSpace.Rooms
                     if (door.IsStandingFace) graph.m_StandingDoorOf[door.socketId] = door.StandingDoor.id;
                     node.m_SocketIds.Add(door.socketId);
                     graph.m_Sockets.Add(door.socketId, new DoorSocketInfo(door.socketId, room.roomId,
-                        door.IsFold ? SocketKind.Fold : door.IsCut ? SocketKind.Cut
+                        door.IsFold ? SocketKind.Fold : door.IsCut ? SocketKind.Cut : door.IsStage ? SocketKind.Stage
                             : door.IsReconfigurable ? SocketKind.Reconfigurable : SocketKind.Fixed,
                         door.type, door.enabled, door.discovered && !door.concealed, door.powered,
                         door.PassRule, door.maxObjectSize)
@@ -674,6 +676,7 @@ namespace NullSpace.Rooms
             if (sourceId == targetId) return ConnectRejection.SameSocket;
             if (StandingDoorOf(sourceId) is string standing && StandingDoorOf(targetId) == standing)
                 return ConnectRejection.SameStandingDoor;
+            if (source.Kind == SocketKind.Stage || target.Kind == SocketKind.Stage) return ConnectRejection.StageOnly;
             if (!source.IsEnabled || !target.IsEnabled) return ConnectRejection.Disabled;
             if (!source.IsReconfigurable || !target.IsReconfigurable) return ConnectRejection.NotReconfigurable;
             if (source.SocketType != target.SocketType) return ConnectRejection.IncompatibleType;
@@ -726,6 +729,45 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>
+        /// Ch7 stage machinery §2: the prompt book links two Stage doors (replace semantics as CONNECT: their old links go,
+        /// old partners become sealed), or with <paramref name="b"/> null only cuts <paramref name="a"/>'s link. No discovery,
+        /// type or zone rule (validated in the data). Raises <see cref="ConnectionsChanged"/> like CONNECT, but not
+        /// <see cref="ActionApplying"/>: the cue system records one restore point for the whole GO. Returns false (and
+        /// changes nothing) when an end is not a Stage door or the link is already so.
+        /// </summary>
+        public bool SetStageLink(string a, string b)
+        {
+            DoorSocketInfo sa = Socket(a), sb = b != null ? Socket(b) : null;
+            if (sa == null || sa.Kind != SocketKind.Stage || (b != null && (sb == null || sb.Kind != SocketKind.Stage || a == b))) return false;
+            if (PartnerOf(a) == b) return false;
+            var removed = new List<DoorConnection>();
+            var sealedSockets = new List<string>();
+            foreach (string id in b != null ? new[] { a, b } : new[] { a })
+            {
+                string old = PartnerOf(id);
+                if (old == null) continue;
+                var edge = new DoorConnection(id, old);
+                if (!removed.Contains(edge)) removed.Add(edge);
+                if (old != a && old != b && !sealedSockets.Contains(old)) sealedSockets.Add(old);
+            }
+            foreach (DoorConnection edge in removed)
+            {
+                m_Partner.Remove(edge.SourceSocketId);
+                m_Partner.Remove(edge.TargetSocketId);
+            }
+            if (b == null && !sealedSockets.Contains(a)) sealedSockets.Add(a);
+            DoorConnection added = default;
+            if (b != null)
+            {
+                m_Partner[a] = b;
+                m_Partner[b] = a;
+                added = new DoorConnection(a, b);
+            }
+            ConnectionsChanged?.Invoke(new ConnectResult(ConnectRejection.None, added, removed, sealedSockets));
+            return true;
+        }
+
+        /// <summary>
         /// Connections, discovery and power, for Reset Puzzle / checkpoints (GDD 7.11, SYS-16); Ch5: and which concealed
         /// sockets are concealed. Room scale is not part of it: shells own it and report it with <see cref="SetRoomScale"/>.
         /// </summary>
@@ -772,8 +814,11 @@ namespace NullSpace.Rooms
                 if (info.IsPowered) powered.Add(info.SocketId);
                 if (info.IsConcealed) concealed.Add(info.SocketId);
             }
+            var disabled = new HashSet<string>();
+            foreach (DoorSocketInfo info in m_Sockets.Values)
+                if (!info.IsEnabled) disabled.Add(info.SocketId);
             return new Snapshot(new Dictionary<string, string>(m_Partner), discovered, powered,
-                new List<DoorConnection>(m_ActiveFolds), new HashSet<string>(m_Cut), concealed);
+                new List<DoorConnection>(m_ActiveFolds), new HashSet<string>(m_Cut), concealed) { Disabled = disabled };
         }
 
         public void Restore(Snapshot snapshot)
@@ -789,6 +834,7 @@ namespace NullSpace.Rooms
             {
                 SetConcealed(info, snapshot.Concealed.Contains(info.SocketId));
                 info.IsDiscovered = snapshot.Discovered.Contains(info.SocketId);
+                if (snapshot.Disabled != null) info.IsEnabled = !snapshot.Disabled.Contains(info.SocketId); // Ch7: cues set it
                 bool wantPowered = snapshot.Powered.Contains(info.SocketId);
                 if (info.IsPowered != wantPowered)
                 {
@@ -893,6 +939,12 @@ namespace NullSpace.Rooms
             foreach (string id in m_Concealable)
                 if (!snapshot.Concealed.Contains(id)) data.revealed.Add(id);
             data.revealed.Sort(StringComparer.Ordinal);
+            if (snapshot.Disabled != null) // Ch7 stage machinery: cues enable / disable doors
+            {
+                data.hasEnabled = true;
+                data.disabled.AddRange(snapshot.Disabled);
+                data.disabled.Sort(StringComparer.Ordinal);
+            }
             return data;
         }
 
@@ -952,7 +1004,13 @@ namespace NullSpace.Rooms
             }
             foreach (string id in concealed)
                 if (discovered.Contains(id)) throw new FormatException($"Snapshot discovers concealed socket '{id}'.");
-            return new Snapshot(partners, discovered, powered, folds, cut, concealed);
+            HashSet<string> disabled = null;
+            if (data.hasEnabled)
+            {
+                disabled = new HashSet<string>();
+                foreach (string id in data.disabled ?? new List<string>()) { Known(id, "disabled"); disabled.Add(id); }
+            }
+            return new Snapshot(partners, discovered, powered, folds, cut, concealed) { Disabled = disabled };
         }
 
         /// <summary>One link of <see cref="SnapshotData"/>.</summary>
@@ -978,6 +1036,10 @@ namespace NullSpace.Rooms
             public List<string> powered = new List<string>();
             /// <summary>Ch5 §2.3: concealed sockets already revealed (sorted). Absent in older files = none.</summary>
             public List<string> revealed = new List<string>();
+            /// <summary>Ch7: <see cref="disabled"/> is recorded (older files: false = enabled flags left as they are).</summary>
+            public bool hasEnabled;
+            /// <summary>Ch7: disabled sockets (sorted), when <see cref="hasEnabled"/>.</summary>
+            public List<string> disabled = new List<string>();
         }
 
         public sealed class Snapshot
@@ -989,6 +1051,8 @@ namespace NullSpace.Rooms
             internal readonly HashSet<string> Cut;
             /// <summary>Ch5: sockets concealed at the time of the snapshot.</summary>
             internal readonly HashSet<string> Concealed;
+            /// <summary>Ch7: disabled sockets at the time of the snapshot; null = restoring leaves enabled flags alone.</summary>
+            internal HashSet<string> Disabled { get; set; }
 
             internal Snapshot(Dictionary<string, string> partners, List<string> discovered, List<string> powered,
                 List<DoorConnection> folds, HashSet<string> cut, HashSet<string> concealed = null)

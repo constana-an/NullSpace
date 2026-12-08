@@ -8,9 +8,24 @@ using UnityEngine.Rendering;
 
 namespace NullSpace.Puzzles
 {
+    /// <summary>Ch7 stage machinery §3: a beam that is not the sun (a follow spot). Colour "" = white.</summary>
+    public interface IBeamSource
+    {
+        string Id { get; }
+        /// <summary>False = no beam now.</summary>
+        bool TryGetBeam(out Vector3 origin, out Vector3 direction, out string color);
+    }
+
     [DefaultExecutionOrder(45)]
     public class LightBeamSystem : MonoBehaviour
     {
+        static readonly List<IBeamSource> s_Sources = new List<IBeamSource>();
+        public static void Register(IBeamSource source) { if (!s_Sources.Contains(source)) s_Sources.Add(source); }
+        public static void Unregister(IBeamSource source) => s_Sources.Remove(source);
+        /// <summary>Ch7 §3.1.4: sensors a coloured source hit with the wrong colour in the last evaluation (ids).</summary>
+        public IReadOnlyCollection<string> WrongColour => m_WrongColour;
+        readonly HashSet<string> m_WrongColour = new HashSet<string>(StringComparer.Ordinal);
+        MaterialPropertyBlock m_Tint;
         [SerializeField] RoomGraphManager graph;
         [SerializeField] Vector3 sunDirection = Vector3.down;
         [SerializeField] Material beamMaterial;
@@ -112,11 +127,48 @@ namespace NullSpace.Puzzles
                     if (trace.Segments.Count > 0)
                         DrawSpot(ref visualIndex, $"LightBeam_{aperture.Id}_Hit", trace);
                 }
+            // Ch7 stage machinery §3: follow spots, each with its gel's colour; a sensor that asks for a colour only
+            // takes a beam of that colour.
+            m_WrongColour.Clear();
+            foreach (IBeamSource source in s_Sources)
+            {
+                if (source == null || !source.TryGetBeam(out Vector3 origin, out Vector3 dir, out string colour)) continue;
+                BeamTrace trace = LightBeamSolver.Trace(origin, dir, m_World);
+                m_Traces.Add(trace);
+                if (trace.LitSensor != null)
+                {
+                    LightSensor hit = m_Sensors.Find(s => s != null && s.Id == trace.LitSensor);
+                    if (hit == null || string.IsNullOrEmpty(hit.RequiredColor) || hit.RequiredColor == colour) m_Lit.Add(trace.LitSensor);
+                    else m_WrongColour.Add(trace.LitSensor);
+                }
+                int first = visualIndex;
+                for (int i = 0; i < trace.Segments.Count; i++)
+                    DrawSegment(ref visualIndex, $"LightBeam_{source.Id}_{i}", trace.Segments[i]);
+                if (trace.Segments.Count > 0)
+                    DrawSpot(ref visualIndex, $"LightBeam_{source.Id}_Hit", trace);
+                Tint(first, visualIndex, BeamColour(colour));
+            }
             for (int i = visualIndex; i < m_Visuals.Count; i++) m_Visuals[i].SetActive(false);
             foreach (LightSensor sensor in m_Sensors)
                 if (sensor != null) sensor.Sample(m_Lit.Contains(sensor.Id), dt, immediate);
             graph.RecomputePowered(); // snapshot restore can change power without changing the sensor's lit state
             Recomputed?.Invoke();
+        }
+
+        /// <summary>Ch7: the beam's look by gel (white / amber / moon blue).</summary>
+        public static Color BeamColour(string colour) => colour switch
+        {
+            "amber" => new Color(1f, 0.7f, 0.3f, 0.3f),
+            "moonblue" => new Color(0.35f, 0.85f, 0.95f, 0.3f),
+            _ => new Color(1f, 0.97f, 0.9f, 0.25f),
+        };
+
+        void Tint(int from, int to, Color colour)
+        {
+            m_Tint ??= new MaterialPropertyBlock();
+            m_Tint.SetColor("_BaseColor", colour);
+            for (int i = from; i < to && i < m_Visuals.Count; i++)
+                if (m_Visuals[i].TryGetComponent(out Renderer r)) r.SetPropertyBlock(m_Tint);
         }
 
         bool IsOccluded(RoomShell room, RoomAperture aperture, Vector3 origin, Vector3 sun)

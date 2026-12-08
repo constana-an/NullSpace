@@ -121,6 +121,8 @@ namespace NullSpace.EditorTools
             BuildCh6Shoji(level, ctx); // Ch6 P2 §7 (LevelGameplayBuilder.Ch6Shoji.cs)
             BuildCh6Platforms(level, ctx); // Ch6 P2 §8.0 (LevelGameplayBuilder.Ch6Platforms.cs)
             BuildCh7Carry(level, ctx); // Ch7 carry §4 (LevelGameplayBuilder.Ch7Carry.cs)
+            BuildCh7Cue(level, ctx); // Ch7 stage machinery §1 / §2 (LevelGameplayBuilder.Ch7Cue.cs), after the slots
+            BuildCh7Spots(level, ctx); // Ch7 stage machinery §3 (LevelGameplayBuilder.Ch7Spot.cs), after the sensors
             BuildCh6Snow(level, ctx); // Ch6 P2 §8 (LevelGameplayBuilder.Ch6Snow.cs)
             BuildCh6Water(level, ctx); // Ch6 P2 §9 (LevelGameplayBuilder.Ch6Water.cs)
             // Ch4 §1: checkpoints and zone tracking, only in levels with zones (other scenes stay byte-identical).

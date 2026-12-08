@@ -347,6 +347,7 @@ namespace NullSpace.Puzzles
             m_Footprints?.ResetAll();
             m_Shoji?.ResetAll();
             m_Carry?.ResetAll();
+            FollowSpot.RestoreAll(null); // Ch7 stage machinery §3: every spot at its initial aim
             m_Platforms?.ResetAll();
             m_Snow?.ResetAll();
             graph.ApplyActDoors(act, m_Layout.ActConnections(index), m_LevelInitial);
@@ -877,6 +878,7 @@ namespace NullSpace.Puzzles
                 if (m_UndoPoint != null) m_Carry.RestoreState(m_UndoPoint.Items);
                 else m_Carry.ResetAll();
             }
+            if (FollowSpot.All.Count > 0) FollowSpot.RestoreAll(m_UndoPoint?.Spots); // Ch7 §3: Reset = initial aims
             // Ch6 P2 §8.0.8 / §8.6: platforms snap to the stop of the point (Reset: their initial stop), buckets to its snow
             // (Reset: empty); before the boxes, so a box restored onto a platform lands on it.
             if (m_Platforms != null)
@@ -993,6 +995,7 @@ namespace NullSpace.Puzzles
             if (m_Footprints != null) m_Footprints.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §6.5
             if (m_Shoji != null) m_Shoji.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §7.5: lanterns whose home is here
             if (m_Carry != null) m_Carry.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch7 carry §6: items whose home slot is here
+            FollowSpot.RestoreAll(null, s => s.GetComponentInParent<RoomShell>() is RoomShell r && graph.ZoneOfRoom(r.RoomId) == zone);
             if (m_Platforms != null) m_Platforms.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §8.0.8
             if (m_Snow != null) m_Snow.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §8.6
             if (m_Water != null) m_Water.ResetZone(roomId => graph.ZoneOfRoom(roomId) == zone); // Ch6 P2 §9.6
@@ -1137,6 +1140,7 @@ namespace NullSpace.Puzzles
             if (m_Footprints != null) m_Footprints.ApplySaved(snapshot.footprints); // Ch6 P2 §6.5
             if (m_Shoji != null) m_Shoji.ApplySaved(snapshot.lamps); // Ch6 P2 §7.5 (older files: level start)
             if (m_Carry != null) m_Carry.ApplySaved(snapshot.items); // Ch7 carry §4 (older files: level start)
+            if (FollowSpot.All.Count > 0) FollowSpot.RestoreAll(snapshot.SpotAims()); // Ch7 §3 (older files: initial aims)
             if (m_Platforms != null) m_Platforms.ApplySaved(snapshot.platforms); // Ch6 P2 §8.0.8 (older files: initial stops)
             if (m_Snow != null) m_Snow.ApplySaved(snapshot.snowBuckets); // Ch6 P2 §8.6 (older files: empty)
             if (m_Water != null) m_Water.ApplySaved(snapshot.poolValves, snapshot.poolInlets); // Ch6 P2 §9.6 (older files: level start)

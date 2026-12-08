@@ -642,6 +642,25 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>
+        /// Ch7 stage machinery §2: the prompt book links two Stage doors (<paramref name="b"/> null = cut
+        /// <paramref name="a"/>'s link). Same re-arm and same-frame membrane update as <see cref="TryConnect"/>; does not
+        /// raise <see cref="Connected"/> (that is CONNECT's: HUD toast, chime, playtest line).
+        /// </summary>
+        public bool SetStageLink(string a, string b)
+        {
+            string oldA = Graph.PartnerOf(a), oldB = b != null ? Graph.PartnerOf(b) : null;
+            if (!Graph.SetStageLink(a, b)) return false;
+            m_Touched.Clear();
+            foreach (string id in new[] { a, b, oldA, oldB }) if (id != null) m_Touched.Add(id);
+            foreach (string id in m_Touched)
+                if (m_Sockets.TryGetValue(id, out SocketView view)) view.ForcedSolid = false;
+            if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
+            if (traversal != null) traversal.Rearm(m_Touched);
+            RefreshMembranes();
+            return true;
+        }
+
+        /// <summary>
         /// SYS-21 condition: <paramref name="sourceId"/> and <paramref name="targetId"/> are in the same room, their
         /// world up vectors agree (dot &gt; 0.99) and the rigid map is gravity-compatible — a traversal between them is
         /// applied seamlessly. Pure pose test (does not look at the graph).
