@@ -69,6 +69,11 @@ namespace NullSpace.Rooms
                     if (b.min.x < -room.size.x * 0.5f - eps || b.max.x > room.size.x * 0.5f + eps || b.min.z < -room.size.z * 0.5f - eps
                         || b.max.z > room.size.z * 0.5f + eps || b.min.y < -eps || b.max.y > room.size.y + eps)
                         throw new FormatException($"{prefix}: at {s.position} its body must lie inside room '{room.roomId}'.");
+                    // slice batch 2: the gel port sits right against the lamp, but the two boxes must not share space
+                    // (the crosshair would pick either, and the beam would start inside the port)
+                    foreach (ItemSlotLayout other in room.itemSlots ?? new List<ItemSlotLayout>())
+                        if (other != null && Overlaps(other.Bounds, b))
+                            throw new FormatException($"{prefix}: its body overlaps item slot '{other.id}'.");
                     if (string.IsNullOrEmpty(s.gelSlot)) continue;
                     (RoomLayout slotRoom, ItemSlotLayout slot) = FindItemSlot(s.gelSlot);
                     if (slot == null) throw new FormatException($"{prefix}: gelSlot '{s.gelSlot}' is not an item slot of this level.");

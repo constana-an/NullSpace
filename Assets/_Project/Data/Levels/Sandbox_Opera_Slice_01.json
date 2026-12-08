@@ -37,8 +37,8 @@
     },
     {
       "roomId": "Room_LOGE13",
-      "position": { "x": 9, "y": 5, "z": 2 },
-      "size": { "x": 3, "y": 3.7, "z": 3 },
+      "position": { "x": 9.3, "y": 5, "z": 2 },
+      "size": { "x": 3.6, "y": 3.7, "z": 3.6 },
       "ceiling": true,
       "doors": [
         { "socketId": "Socket_L13_S", "wall": "South", "offset": 0, "kind": "Fixed", "label": "13" },
@@ -48,18 +48,24 @@
         { "wall": "West", "offset": 0, "elevation": 1.0, "width": 2.4, "height": 1.6 }
       ],
       "fixtures": [
-        { "id": "LEDGE13", "type": "Block", "center": { "x": -0.55, "y": 0.45, "z": 1.25 }, "size": { "x": 1.9, "y": 0.9, "z": 0.5 } }
+        { "id": "LEDGE13", "type": "Block", "center": { "x": -1.19, "y": 0.45, "z": 1.49 }, "size": { "x": 1.18, "y": 0.9, "z": 0.58 } },
+        { "id": "RACK13", "type": "Block", "center": { "x": 0.375, "y": 0.5, "z": 1.49 }, "size": { "x": 1.15, "y": 1.0, "z": 0.58 } }
       ],
       "itemSlots": [
-        { "id": "Seat_13", "position": { "x": -1.0, "y": 0.9, "z": 1.25 }, "yaw": 0, "accepts": { "kind": "score" }, "nameKey": "c7.slot.shelf" },
-        { "id": "GelPort_13", "position": { "x": 0.1, "y": 0.9, "z": 1.25 }, "yaw": 0, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gel" }
+        { "id": "Seat_13", "position": { "x": -1.2, "y": 0.9, "z": 1.5 }, "yaw": 0, "accepts": { "kind": "score" }, "nameKey": "c7.slot.shelf" },
+        { "id": "GelPort_13", "position": { "x": -0.8, "y": 1.45, "z": 0.6 }, "yaw": -90, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gel" },
+        { "id": "GelRack_1", "position": { "x": 0.1, "y": 1.0, "z": 1.5 }, "yaw": 0, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" },
+        { "id": "GelRack_2", "position": { "x": 0.65, "y": 1.0, "z": 1.5 }, "yaw": 0, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" }
       ],
       "items": [
-        { "id": "Page_Moon", "kind": "score", "code": "moon", "slot": "Seat_13" }
+        { "id": "Page_Moon", "kind": "score", "code": "moon", "slot": "Seat_13" },
+        { "id": "Gel_Moon", "kind": "gel", "code": "moonblue", "slot": "GelRack_1" },
+        { "id": "Gel_Amber", "kind": "gel", "code": "amber", "slot": "GelRack_2" }
       ],
       "followSpots": [
-        { "id": "Spot_13", "position": { "x": -0.9, "y": 2.2, "z": 0.6 },
-          "aims": [ { "id": "rest", "yaw": -8.75, "pitch": -63.03 }, { "id": "moon", "yaw": -62.45, "pitch": -7.68 } ],
+        { "id": "Spot_13", "position": { "x": -1.2, "y": 2.2, "z": 0.6 },
+          "aims": [ { "id": "rest", "yaw": 0, "pitch": -53 }, { "id": "badge", "yaw": -133.17, "pitch": -3.61 },
+                    { "id": "floor", "yaw": -107.8, "pitch": -40.24 }, { "id": "moon", "yaw": -62.45, "pitch": -7.68 } ],
           "initialAim": 0, "gelSlot": "GelPort_13" }
       ]
     },
@@ -77,7 +83,8 @@
         { "wall": "East", "offset": 2, "elevation": 5.5, "width": 3, "height": 2 }
       ],
       "fixtures": [
-        { "id": "Sensor_Moon", "type": "Sensor", "face": "North", "center": { "x": 3.5, "y": 6.5, "z": 5 }, "powers": [ "Socket_STAGE_Paint" ], "color": "moonblue" }
+        { "id": "Sensor_Moon", "type": "Sensor", "face": "North", "center": { "x": 3.5, "y": 6.5, "z": 5 }, "powers": [ "Socket_STAGE_Paint" ], "color": "moonblue" },
+        { "id": "Sensor_Badge", "type": "Sensor", "face": "South", "center": { "x": 0, "y": 6.5, "z": -5 }, "powers": [], "color": "amber" }
       ],
       "platforms": [
         { "id": "Fly_MoonL", "center": { "x": -4.0, "y": 0, "z": 4.5 }, "size": { "x": 4.0, "y": 4.0, "z": 0.2 }, "axis": "Y", "stops": [ 0, 7.5 ], "initialStop": 1, "speed": 1.5 },
@@ -93,20 +100,15 @@
         { "socketId": "Socket_WR_E", "wall": "East", "offset": 0, "kind": "Fixed" }
       ],
       "fixtures": [
-        { "id": "DESK", "type": "Block", "center": { "x": -2.2, "y": 0.45, "z": 0 }, "size": { "x": 1.2, "y": 0.9, "z": 4 } },
-        { "id": "RACK", "type": "Block", "center": { "x": 2.4, "y": 0.5, "z": -3.3 }, "size": { "x": 1.0, "y": 1.0, "z": 1.2 } }
+        { "id": "DESK", "type": "Block", "center": { "x": -2.2, "y": 0.45, "z": 0 }, "size": { "x": 1.2, "y": 0.9, "z": 4 } }
       ],
       "itemSlots": [
         { "id": "CueSlot_1", "position": { "x": -2.2, "y": 0.9, "z": -1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue1" },
         { "id": "CueSlot_2", "position": { "x": -2.2, "y": 0.9, "z": -0.4 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue2" },
-        { "id": "PageClip", "position": { "x": -2.2, "y": 0.9, "z": 1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.pageClip" },
-        { "id": "GelRack_1", "position": { "x": 2.1, "y": 1.0, "z": -3.5 }, "yaw": 180, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" },
-        { "id": "GelRack_2", "position": { "x": 2.7, "y": 1.0, "z": -3.5 }, "yaw": 180, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" }
+        { "id": "PageClip", "position": { "x": -2.2, "y": 0.9, "z": 1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.pageClip" }
       ],
       "items": [
-        { "id": "Page_Door", "kind": "score", "code": "door", "slot": "PageClip" },
-        { "id": "Gel_Moon", "kind": "gel", "code": "moonblue", "slot": "GelRack_1" },
-        { "id": "Gel_Amber", "kind": "gel", "code": "amber", "slot": "GelRack_2" }
+        { "id": "Page_Door", "kind": "score", "code": "door", "slot": "PageClip" }
       ]
     },
     {

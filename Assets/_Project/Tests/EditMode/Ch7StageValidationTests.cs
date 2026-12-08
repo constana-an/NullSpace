@@ -40,8 +40,15 @@ namespace NullSpace.Tests.EditMode
             Assert.IsNull(level.Cue("rain"));
             CollectionAssert.AreEquivalent(new[] { "Fly_MoonL", "Fly_MoonR" }, level.CuePlatformIds());
             (RoomLayout _, FollowSpotLayout spot) = level.FindFollowSpot("Spot_13");
-            Assert.AreEqual(2, spot.aims.Count);
+            CollectionAssert.AreEqual(new[] { "rest", "badge", "floor", "moon" }, spot.aims.ConvertAll(a => a.id), "batch 2: four aims, the moon last");
             Assert.AreEqual("moonblue", level.Room("Room_STAGE").fixtures.Find(f => f.id == "Sensor_Moon").color);
+            FixtureLayout badge = level.Room("Room_STAGE").fixtures.Find(f => f.id == "Sensor_Badge");
+            Assert.AreEqual("amber", badge.color, "batch 2: the proscenium badge only takes amber");
+            Assert.AreEqual(0, badge.powers.Count, "batch 2: in the slice the badge powers nothing (M13 later)");
+            RoomLayout box = level.Room("Room_LOGE13");
+            CollectionAssert.IsSubsetOf(new[] { "Seat_13", "GelPort_13", "GelRack_1", "GelRack_2" }, box.itemSlots.ConvertAll(x => x.id),
+                "batch 2: page, gel rack and the spot's port are all in box 13");
+            Assert.IsNull(level.Room("Room_WINGR").itemSlots.Find(x => x.accepts?.kind == "gel"), "batch 2: no gel rack in the wing");
             Assert.IsTrue(level.Room("Room_FOYER").doors[0].IsStage);
         }
 
@@ -95,12 +102,14 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void FollowSpots_AndSensorColour_EachRule()
         {
-            AssertInvalid(With(@"""initialAim"": 0, ""gelSlot"": ""GelPort_13""", @"""initialAim"": 2, ""gelSlot"": ""GelPort_13"""), "follow spot 'Spot_13': initialAim 2");
+            AssertInvalid(With(@"""initialAim"": 0, ""gelSlot"": ""GelPort_13""", @"""initialAim"": 4, ""gelSlot"": ""GelPort_13"""), "follow spot 'Spot_13': initialAim 4");
             AssertInvalid(With(@"""gelSlot"": ""GelPort_13""", @"""gelSlot"": ""Seat_13"""), "follow spot 'Spot_13': gelSlot 'Seat_13' must accept kind 'gel'");
-            AssertInvalid(With(@"""gelSlot"": ""GelPort_13""", @"""gelSlot"": ""GelRack_1"""), "follow spot 'Spot_13': gelSlot 'GelRack_1' must be in room 'Room_LOGE13'");
+            AssertInvalid(With(@"""gelSlot"": ""GelPort_13""", @"""gelSlot"": ""CueSlot_1"""), "follow spot 'Spot_13': gelSlot 'CueSlot_1' must be in room 'Room_LOGE13'");
+            // batch 2: the port sits right under the lamp's body but must not share its box
+            AssertInvalid(With(@"""x"": -0.8, ""y"": 1.45, ""z"": 0.6 }", @"""x"": -0.8, ""y"": 1.8, ""z"": 0.6 }"), "follow spot 'Spot_13': its body overlaps item slot 'GelPort_13'");
             AssertInvalid(With(@"""color"": ""moonblue""", @"""color"": ""red"""), "Sensor fixture 'Sensor_Moon' in room 'Room_STAGE' has color 'red'");
             AssertInvalid(With(@"{ ""id"": ""moon"", ""yaw"": -62.45, ""pitch"": -7.68 }", @"{ ""id"": ""moon"", ""yaw"": -62.45, ""pitch"": -7.68, ""roll"": 1 }"),
-                "follow spot 'Spot_13' aim #1 has unknown key 'roll'");
+                "follow spot 'Spot_13' aim #3 has unknown key 'roll'");
         }
     }
 }
