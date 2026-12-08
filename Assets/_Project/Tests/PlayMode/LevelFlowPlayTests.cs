@@ -52,6 +52,7 @@ namespace NullSpace.Tests.PlayMode
             Object.Destroy(session.gameObject);
         }
 
+        [Exhaustive] // 27 s (audit 2026-12-08)
         [UnityTest]
         public IEnumerator FromMainMenu_NewGame_PlaysOneToFourThenEntersFive_AfterRestartContinueOpensFive()
         {

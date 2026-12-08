@@ -87,6 +87,7 @@ namespace NullSpace.EditorTools
             public string act;     // optional: a chapter 6 act look for this shot (SnowInnActLook: dusk / night / dawn)
             public bool waterRippling; // optional capture state; the default is calm
             public string water;   // optional: chapter 6 pools shown calm at a level for this shot, "Pool_A:0.8[,Pool_B:0.8]"
+            public string poses;   // optional: rotatable rooms snapped to a pose for this shot, "Room_T:19[,Room_X:5]" (RoomPose index)
             public bool local;
             public Vector3 eye;
             public float yaw, pitch, roll;
@@ -117,6 +118,7 @@ namespace NullSpace.EditorTools
                 EditorSceneManager.OpenScene(ScenePathOf(group.Key), OpenSceneMode.Single);
                 foreach (ShotSpec s in group)
                 {
+                    List<(RoomShell shell, RoomShell.Snapshot was)> posed = PlacePoses(file, group.Key, s.poses);
                     Vector3 eye = s.eye;
                     float yaw = s.yaw;
                     if (!string.IsNullOrEmpty(s.roomTurns))
@@ -186,11 +188,34 @@ namespace NullSpace.EditorTools
                     finally
                     {
                         foreach ((string pool, float _) in water) presenter.Advance(pool, 0f, false, true, 1f);
+                        foreach ((RoomShell shell, RoomShell.Snapshot was) in posed) shell.RestoreSnapshot(was);
+                        if (posed.Count > 0) NullSpace.Rendering.FaceDownMarks.RefreshAll();
                         look?.RestoreAfterCapture();
                     }
                     Debug.Log($"[ArtCapture] shot {s.name} {group.Key} eye={eye} yaw={yaw:0.#} pitch={s.pitch:0.#} -> {path}");
                 }
             }
+        }
+
+        /// <summary>Snaps the named rotatable rooms to RoomPose indices for one shot (restored after it); the pose-gated
+        /// presentation (<see cref="NullSpace.Rendering.FaceDownMarks"/>) follows at once, as it would in play.</summary>
+        static List<(RoomShell, RoomShell.Snapshot)> PlacePoses(string file, string level, string spec)
+        {
+            var list = new List<(RoomShell, RoomShell.Snapshot)>();
+            if (string.IsNullOrEmpty(spec)) return list;
+            RoomShell[] shells = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None);
+            foreach (string part in spec.Split(','))
+            {
+                string[] kv = part.Split(':');
+                if (kv.Length != 2 || !int.TryParse(kv[1], out int pose))
+                    throw new InvalidDataException($"[ArtCapture] {file}: poses '{spec}' is not 'Room:index[,Room:index]'");
+                RoomShell shell = shells.FirstOrDefault(r => r.RoomId == kv[0].Trim())
+                                  ?? throw new InvalidDataException($"[ArtCapture] {file}: {level} has no room '{kv[0].Trim()}'");
+                list.Add((shell, shell.TakeSnapshot()));
+                shell.PlaceSavedPose(pose, 0);
+            }
+            NullSpace.Rendering.FaceDownMarks.RefreshAll();
+            return list;
         }
 
         static List<(string, float)> ParseWater(string file, string spec)

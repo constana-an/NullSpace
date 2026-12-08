@@ -84,7 +84,10 @@ namespace NullSpace.Tests.EditMode
                 Assert.AreEqual(first || second, graph.IsPowered("Controlled"));
                 Assert.IsTrue(graph.IsPowered("UncontrolledOn"));
                 Assert.IsFalse(graph.IsPowered("UncontrolledOff"));
-                Assert.AreEqual("A", manager.PoweredBy("Controlled"), "legacy Plate_ display prefix preserved");
+                string expectFirst = !first && second ? "B" : "A";
+                Assert.AreEqual(expectFirst, manager.PoweredBy("Controlled"), "legacy Plate_ display prefix preserved; an active source first");
+                CollectionAssert.AreEqual(expectFirst == "A" ? new[] { "A", "B" } : new[] { "B", "A" }, manager.PowerSources("Controlled"),
+                    "every source of an OR-powered door is listed (playtest 2026-12-07, 403 ← 401 / 404)");
                 int changed = 0;
                 graph.PoweredChanged += (_, __) => changed++;
                 recompute.Invoke(manager, null);

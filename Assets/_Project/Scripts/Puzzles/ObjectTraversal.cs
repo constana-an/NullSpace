@@ -115,6 +115,55 @@ namespace NullSpace.Puzzles
             m_NextRefusal.Clear();
         }
 
+        /// <summary>Door funnel (playtest 2026-12-07, ch5 E4 ×½): only doors whose side margin for this box is below this.</summary>
+        public const float FunnelTightMargin = 0.35f;
+        /// <summary>Door funnel: the box centre must be within this of the door plane (plus half the box).</summary>
+        public const float FunnelReach = 1.0f;
+        /// <summary>Door funnel: largest overlap with a post that is still steered (beyond it the push is plainly off line).</summary>
+        public const float FunnelCapture = 0.3f;
+        /// <summary>Door funnel: sideways steer per metre pushed (a soft chamfer, not a snap).</summary>
+        public const float FunnelRate = 0.75f;
+        /// <summary>Door funnel: the box is steered until it clears each post by this much.</summary>
+        public const float FunnelClear = 0.05f;
+
+        /// <summary>
+        /// Door funnel, pure maths: the signed sideways shift (along the door's right) for one push step of
+        /// <paramref name="distance"/> towards a door. <paramref name="lateral"/> = box centre along the door's right
+        /// from the opening centre, <paramref name="depth"/> = along the door normal (negative = still inside),
+        /// <paramref name="facing"/> = dot(push axis, door normal). Zero unless the push is straight at a tight door,
+        /// the box is close, and it overlaps a post by at most <see cref="FunnelCapture"/>.
+        /// </summary>
+        public static float FunnelShift(float lateral, float depth, float facing, float width, float size, float distance)
+        {
+            float half = size * 0.5f;
+            float margin = width * 0.5f - half;
+            if (margin <= 0f || margin >= FunnelTightMargin) return 0f;
+            if (facing < 0.95f || depth >= 0f || depth < -(FunnelReach + half)) return 0f;
+            float off = Mathf.Abs(lateral);
+            float goal = Mathf.Max(0f, margin - FunnelClear);
+            if (off <= goal || off > margin + FunnelCapture) return 0f;
+            return -Mathf.Sign(lateral) * Mathf.Min(off - goal, FunnelRate * distance);
+        }
+
+        /// <summary>Door funnel: the sideways shift for a push of <paramref name="distance"/> along <paramref name="axis"/>
+        /// from <paramref name="from"/> (zero when no open tight door is just ahead).</summary>
+        public Vector3 Funnel(RoomShell room, Vector3 from, Vector3 axis, float distance)
+        {
+            RoomGraph g = Graph;
+            if (g == null || room == null) return Vector3.zero;
+            foreach (DoorOpening door in room.Doors)
+            {
+                if (door.socket == null || !IsOpen(door.socketId)) continue;
+                DoorFrame frame = room.GetDoorFrame(door.socketId);
+                Vector3 d = from - frame.Center;
+                if (Mathf.Abs(Vector3.Dot(d, frame.Up)) > frame.Height * 0.5f - m_Body.Size * 0.5f + FitTolerance) continue;
+                float shift = FunnelShift(Vector3.Dot(d, frame.Right), Vector3.Dot(d, frame.Normal),
+                    Vector3.Dot(axis, frame.Normal), frame.Width, m_Body.Size, distance);
+                if (shift != 0f) return frame.Right * shift;
+            }
+            return Vector3.zero;
+        }
+
         /// <summary>The whole box fits inside the opening rectangle of <paramref name="door"/> at <paramref name="center"/>.</summary>
         public static bool Fits(in DoorFrame door, Vector3 center, float size)
         {

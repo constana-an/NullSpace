@@ -96,10 +96,11 @@ namespace NullSpace.EditorTools
                     else ComicLevelStyle.RemoveSkylightShaft(geometry);   // no valid spot: no decorative shaft here
                 }
             }
+            int marks = ComicLandingMarks.Apply(ctx, m_Inner.Mat("Plate"));
             int plinths = RestylePlainBlocks(ctx);
             bool exterior = ApplyExterior(ctx.Level.levelId);
             if (compiled.Count > 0) RestyleLettering(ctx);
-            Debug.Log($"[ComicCompiledStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior}, {doors} wooden doors, {shafts} beam systems, {sensors} sensor rings, {plinths} plain blocks restyled");
+            Debug.Log($"[ComicCompiledStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior}, {doors} wooden doors, {shafts} beam systems, {sensors} sensor rings, {plinths} plain blocks restyled, {marks} landing frames");
         }
 
         /// <summary>

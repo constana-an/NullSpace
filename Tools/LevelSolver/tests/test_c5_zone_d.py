@@ -100,7 +100,15 @@ class ZoneDSolutionTests(unittest.TestCase):
         lvl = level_json()
         d3 = next(r for r in lvl['rooms'] if r['roomId'] == 'Room_D3')
         sensor = next(f for f in d3['fixtures'] if f['id'] == 'D3_Sensor')
-        self.assertEqual(sensor['powers'], ['Socket_N3_N'])
+        # + the well's shortcut (playtest 2026-12-07): both ends unpowered until the sensor is lit, then latched
+        self.assertEqual(sensor['powers'], ['Socket_N3_N', 'Socket_D1_LiftB', 'Socket_D1_LiftT'])
+        self.assertTrue(sensor.get('latch'))
+        d1 = next(r for r in lvl['rooms'] if r['roomId'] == 'Room_D1')
+        lifts = {d['socketId']: d for d in d1['doors'] if d['socketId'].startswith('Socket_D1_Lift')}
+        self.assertEqual(sorted(lifts), ['Socket_D1_LiftB', 'Socket_D1_LiftT'])
+        for d in lifts.values():
+            self.assertIs(d.get('powered'), False)
+            self.assertEqual(d.get('passes'), 'PlayerOnly')
         level = zone_d()
         st = level.initial()
         self.assertFalse(level.goal_light <= level.light_reached(st))     # the stone shades it at the start

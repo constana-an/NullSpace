@@ -59,7 +59,6 @@ namespace NullSpace.EditorTools
             notes.Add(GlassHatches(ctx));
             notes.Add(SunDust(ctx));
             notes.Add(LobbyWash(ctx));
-            notes.Add(YardGoalWash(ctx));
             notes.Add(Window304Sill(ctx));
             notes.Add(ArchitecturalRichness(ctx));
             return "dressing: " + string.Join("; ", notes.Where(n => !string.IsNullOrEmpty(n)));
@@ -925,47 +924,6 @@ namespace NullSpace.EditorTools
             Box(g, "WarmTube", tube, new Vector3(2.0f, 3.3f, 2.6f), new Vector3(1.15f, 0.05f, 0.07f));
             Box(g, "WarmTubeHousing", Lit("Tube304Housing", new Color(0.86f, 0.85f, 0.80f), 0.3f), new Vector3(2.0f, 3.34f, 2.6f), new Vector3(1.22f, 0.04f, 0.14f));
             return "304 window sill";
-        }
-
-        /// <summary>
-        /// Review 2026-12-08: the yard's goal (the football pitch's centre circle) read as an ordinary circle after the
-        /// lobby's lit finale. Once the lobby is lit (zone L, as the lobby wash), a shaft of warm sun falls on the circle:
-        /// a floor wash, a mote shaft and a soft fill light, so the eye is drawn to it from the yard door. No label.
-        /// </summary>
-        static string YardGoalWash(LevelBuildContext ctx)
-        {
-            if (Shader.Find("NullSpace/SHD_Boullee_LightWash") == null) return null;
-            GoalLayout goal = ctx.Level.goal;
-            if (goal == null || goal.roomId != "Room_YARD") return null;
-            Transform root = Root(ctx, "Room_YARD");
-            if (root == null) return null;
-            Transform g = Group(root, "YardGoalWash");
-            Vector3 c = goal.center;
-
-            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "YardWash", "NullSpace/SHD_Boullee_LightWash");
-            mat.SetColor("_Colour", new Color(1.0f, 0.84f, 0.56f, 1f));
-            mat.SetFloat("_Gain", 1.25f);
-            mat.SetFloat("_Mode", 0f);
-            mat.SetVector("_Size", new Vector4(6.0f, 6.0f, 0f, 0f));
-            mat.SetFloat("_Soft", 1.6f);
-            mat.SetFloat("_TopBias", 0f);
-            EditorUtility.SetDirty(mat);
-            Renderer wash = Card(g, "WashCircle", mat, c + Vector3.up * 0.09f, Vector3.right, Vector3.forward, 6.0f, 6.0f);
-
-            var lightGo = new GameObject("WashFillLight");
-            lightGo.transform.SetParent(g, false);
-            lightGo.transform.localPosition = c + Vector3.up * 2.4f;
-            var fill = lightGo.AddComponent<Light>();
-            fill.type = LightType.Point;
-            fill.range = 7f;
-            fill.color = new Color(1.0f, 0.86f, 0.62f);
-            fill.shadows = LightShadows.None;
-            fill.intensity = 0f;
-            fill.enabled = false;
-            g.gameObject.AddComponent<SchoolLightWash>().Configure("L", new[] { wash }, fill, 1.8f);
-
-            int motes = BuildDustShaft(ctx, "Room_YARD", "SunDust_YardGoal", c + new Vector3(-1.2f, 9.0f, 0.8f), c + Vector3.up * 0.15f, 1.1f, 520, "L");
-            return $"yard goal wash ({motes} motes)";
         }
 
         static string ArchitecturalRichness(LevelBuildContext ctx)

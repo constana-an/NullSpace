@@ -257,5 +257,28 @@ namespace NullSpace.Tests.EditMode
                 finally { Object.DestroyImmediate(root); }
             }
         }
+
+        // Door funnel (playtest 2026-12-07, ch5 E4 ×½): a 0.6 m box at a 1.1 m door has 0.25 m a side.
+        [Test]
+        public void Funnel_SteersOnlyANearOffLineBoxAtATightDoor()
+        {
+            const float W = 1.1f, S = 0.6f, Step = 0.04f;
+            // 0.1 m onto the post, 0.5 m short of the plane, pushed straight: steered towards the centre, softly.
+            float shift = ObjectTraversal.FunnelShift(0.35f, -0.5f, 1f, W, S, Step);
+            Assert.That(shift, Is.EqualTo(-ObjectTraversal.FunnelRate * Step).Within(Epsilon));
+            Assert.That(ObjectTraversal.FunnelShift(-0.35f, -0.5f, 1f, W, S, Step), Is.EqualTo(-shift).Within(Epsilon));
+            // Last bit: stops once it clears the post by FunnelClear (never past the centre line).
+            Assert.That(ObjectTraversal.FunnelShift(0.21f, -0.5f, 1f, W, S, 1f), Is.EqualTo(-0.01f).Within(Epsilon));
+            Assert.That(ObjectTraversal.FunnelShift(0.2f, -0.5f, 1f, W, S, Step), Is.EqualTo(0f));
+            Assert.That(ObjectTraversal.FunnelShift(0f, -0.5f, 1f, W, S, Step), Is.EqualTo(0f));
+            // Plainly off line, too far back, already through, pushed at an angle: untouched.
+            Assert.That(ObjectTraversal.FunnelShift(0.6f, -0.5f, 1f, W, S, Step), Is.EqualTo(0f));
+            Assert.That(ObjectTraversal.FunnelShift(0.35f, -1.5f, 1f, W, S, Step), Is.EqualTo(0f));
+            Assert.That(ObjectTraversal.FunnelShift(0.35f, 0.1f, 1f, W, S, Step), Is.EqualTo(0f));
+            Assert.That(ObjectTraversal.FunnelShift(0.35f, -0.5f, 0.7f, W, S, Step), Is.EqualTo(0f));
+            // Ordinary doors (2.2 m, 0.8 m box: 0.7 m a side) and doors the box cannot fit: never steered.
+            Assert.That(ObjectTraversal.FunnelShift(0.8f, -0.5f, 1f, 2.2f, 0.8f, Step), Is.EqualTo(0f));
+            Assert.That(ObjectTraversal.FunnelShift(0.1f, -0.5f, 1f, 0.5f, S, Step), Is.EqualTo(0f));
+        }
     }
 }

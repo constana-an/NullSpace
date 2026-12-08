@@ -45,6 +45,11 @@ namespace NullSpace.Puzzles
         public bool WrongStandInS3 { get; set; }
         /// <summary>E4 at ×½: try to walk through the 1.1 m door into the pyramid chamber (too small for the player).</summary>
         public bool TrySmallDoorInE4 { get; set; }
+        /// <summary>Climb the crypt well's 20 slabs even when the shortcut (D1_LiftB → D1_LiftT) is open.</summary>
+        public bool ClimbTheWell { get; set; }
+        /// <summary>Playtest 2026-12-07: line the box up this far (×1 metres, north) off the east door's line in pavilion 3,
+        /// so at ×½ it overlaps the 1.1 m door's post; the door funnel must steer it through.</summary>
+        public float E4BoxOffLine { get; set; }
         /// <summary>
         /// E2 / N4 at ×½: jump onto the ledge straight in front of the small door (the natural spot), first try to scale
         /// from inside the opening (refused: doorway), then scale from 1 m in front of the wall (the doorway zone scales
@@ -408,7 +413,7 @@ namespace NullSpace.Puzzles
             // pavilion 3: box on the east door's line, ×½ (only a box fits the 1.1 m door), push it onto the plate
             yield return Wait(0.5f);
             Step($"box in pavilion 3 at {box.transform.position} (nudges {box.NudgeCount})");
-            yield return LineUpBox(box, new Vector3(56f, 0f, -25.5f));
+            yield return LineUpBox(box, new Vector3(56f, 0f, -25.5f + E4BoxOffLine));
             if (Passed == false) yield break;
             yield return Nav(new Vector3(56f - 2.2f, 0f, -25.5f));
             if (Passed == false) yield break;
@@ -512,13 +517,27 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
         }
 
-        /// <summary>From the near bank's slit end: down the stair, into D1 and up the 20 slabs to the hall.</summary>
+        /// <summary>From the near bank's slit end: down the stair, into D1 and up to the hall (the shortcut once it is open,
+        /// else the 20 slabs).</summary>
         protected IEnumerator DAscend()
         {
             yield return RunPath(20f, new Vector3(-1.5f, -16f, -12.5f), new Vector3(8.6f, -20f, -12.5f), new Vector3(11f, -20f, -13.6f));
             if (Passed == false) yield break;
             yield return Go("Socket_D2_S", "Room_D1");
             if (Passed == false) yield break;
+
+            // Playtest 2026-12-07: with the stone out (D3_Sensor latched) the shortcut at the foot of the east wall comes
+            // out on the ledge by the top door: no climb. ClimbTheWell keeps the 20 slabs (night line, regression).
+            if (!ClimbTheWell && m_Graph.IsTraversable("Socket_D1_LiftB"))
+            {
+                yield return Go("Socket_D1_LiftB", "Room_D1");
+                if (Passed == false) yield break;
+                if (!Check(m_Motor.FeetPosition.y > -0.5f, $"the shortcut came out by the top door (feet {m_Motor.FeetPosition})")) yield break;
+                yield return RunPath(8f, new Vector3(9.4f, 0f, -21.2f), Slab(20));
+                if (Passed == false) yield break;
+                yield return Go("Socket_D1_N", "Room_H1");
+                yield break;
+            }
 
             // up the spiral: a jump onto every 1 m slab (jump apex 1.1 m)
             yield return RunPath(8f, new Vector3(11.5f, -20f, -23.5f));

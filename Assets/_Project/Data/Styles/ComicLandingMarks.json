@@ -1,0 +1,24 @@
+{
+  "frames": [
+    {
+      "levelId": "Level_C3_A1_Crosswise",
+      "roomId": "Room_T",
+      "face": "East",
+      "id": "T_FoldReturn",
+      "why": "Playtest 2026-12-07: back through P_f1 -> T_f1 (pose 19, T_02 in the floor) the drop carries the player onto T_02 and back to P. Solid floor to the right of the arrival heading (+Z), clear of the hatch: world x -0.6..2.8 (room-frame y 3.4..6.8), z 1.6..3.2.",
+      "from": {
+        "x": 0,
+        "y": 3.4,
+        "z": 1.6
+      },
+      "to": {
+        "x": 0,
+        "y": 6.8,
+        "z": 3.2
+      },
+      "arm": 1.0,
+      "width": 0.12,
+      "color": "#ECEBE2"
+    }
+  ]
+}

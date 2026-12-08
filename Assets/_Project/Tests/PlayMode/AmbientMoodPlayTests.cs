@@ -93,7 +93,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreSame(expected, field.GetValue(director), fieldName + " points to the current source clip");
         }
 
-        [UnityTest, Exhaustive] // 30 s (audit 2026-12-08)
+        [Exhaustive] // 32 s (audit 2026-12-08)
+        [UnityTest]
         public IEnumerator AllSixLevels_ApplyTheirTableMood_AndKeepExactNamedEightSecondLoops()
         {
             Dictionary<string, LevelAudioMood> moods = ShippedTable();

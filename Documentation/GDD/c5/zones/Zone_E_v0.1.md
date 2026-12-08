@@ -106,3 +106,9 @@ scale E4 ½ | box-via Box_E E4_E->E5_W | scale E4 1 | E4_N->E2_S | E2_W->E1_E
 - **发现**：×½ 时站在小门正前方的台面上缩放会被拒（`InDoorway`）。根因：`RoomRotationTransaction.IsInDoorway` 的门口区进深 `DoorwayInnerDepth` = 0.8 m 是固定的，不随房间缩放（只有半宽随门洞缩放），×½ 时 0.8 m 等于台面到墙的大半。**已改（用户 2026-11-24 定，方案 a）**：门口区里外两个进深都乘房间当前的 `ScaleFactor`（不缩放的房间是 1，旋转和第 1–4 章不变）。×½ 时离墙 1 m 站在小门正前方可以缩放，站进门洞仍被拒（机器人 `NaturalStance` 两样都走；主解仍站门侧）。
 - 3.8 m 跳下不卡（机器人从 1.9 m 平台下到亭 2 地面：落地会前冲约 1 m，是正常惯性）。
 - 门牌 / 扫描器文案、高窗观感没看。
+
+## 试玩反馈 2026-12-07：小门前的自动对中
+
+- 反馈：门已经和箱子等宽（×½ 时 1.1 m 门、0.6 m 箱子），箱子还是卡在门框边，要放大房间绕到侧面摆正。
+- 改法（通用，但只作用于窄门）：`ObjectTraversal.Funnel` / `FunnelShift`。箱子被正对着一扇**每侧余量 < 0.35 m** 的开着的门推、离门面不到 1 m（加半个箱宽）、横向压到门柱上不超过 0.3 m 时，每推 1 m 侧移 0.75 m，直到离门柱 0.05 m。普通 2.2 m 门（0.8 m 箱子每侧 0.7 m）、斜着推、离得远、偏得太多都不动。只影响推，不影响冰面滑行。
+- 负面对照：关掉对中后，箱子偏离门线 0.35 m（×½）时卡在 z −24.40；打开后穿门落到压板（`LevelC5MonumentPlayTests.ZoneE_BoxOffLine_FunnelsThroughTheSmallDoor`，`[Exhaustive]`）。纯数学在 EditMode `ObjectDoorsTests.Funnel_SteersOnlyANearOffLineBoxAtATightDoor`。

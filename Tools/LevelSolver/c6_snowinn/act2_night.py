@@ -64,7 +64,7 @@ for k in ('platforms', 'pools', 'poolValves'):
     POND_NIGHT.pop(k)
 POND_NIGHT['fixtures'] += [
     block('IceB_POND', (5.5, 0.4, 2.5), (5, 0.8, 4)),          # the frozen B (approximation: a block; §6.4)
-    block('FloatB_POND', (4.5, 1.15, 3.15), (2.6, 0.9, 2.5)),  # frozen in at its high stop, top 1.6
+    block('FloatB_POND', (4.5, 1.25, 3.15), (2.6, 0.9, 2.5)),  # frozen in at its high stop, top 1.7
 ]
 door([POND_NIGHT], 'Socket_POND_UP').pop('powered')
 POND_NIGHT['doors'].append(  # 浴场门口 door over the frozen B (sealed by day: no partner in the act-1 table)
@@ -84,6 +84,11 @@ COURT = {  # 中庭: a 2.6 m snow wall splits it into S and N halves; no gap
          'passes': 'ObjectOnly'},                                                            # snow chute: loop gate
         {'socketId': 'Socket_COURT_N', 'wall': 'West', 'offset': 5, 'kind': 'Reconfigurable'},  # N half: fold target
         {'socketId': 'Socket_COURT_FL', 'wall': 'North', 'offset': 0, 'kind': 'Fixed'},      # -> FLIP_02
+        # playtest 2026-12-07: staff door S half -> bath entrance, lit by Plate_BATHG (only once the box is delivered):
+        # the direct delivery (§3.1 step 10) no longer ends in the walk court -> 2F -> pond -> ice -> bath entrance.
+        # South of the ice lane (z -5 ± 0.6) so no sliding box meets it; night table only (dawn leaves it sealed).
+        {'socketId': 'Socket_COURT_STAFF', 'wall': 'East', 'offset': -7.5, 'kind': 'Fixed', 'passes': 'PlayerOnly',
+         'powered': False},
     ],
     'standingDoors': [{
         'id': 'TF_COURT', 'center': V(TF_X, 0, LANE_Z), 'facing': 'West',
@@ -127,10 +132,13 @@ BATHG = {  # 浴场门口: the receiving chute BATHG_01 (box only) slides onto t
         {'socketId': 'Socket_BATHG_01', 'wall': 'West', 'offset': -2, 'kind': 'Reconfigurable', 'passes': 'ObjectOnly'},
         {'socketId': 'Socket_BATHG_02', 'wall': 'South', 'offset': -3, 'kind': 'Fixed'},      # <- POND_E
         {'socketId': 'Socket_BATHG_X', 'wall': 'East', 'offset': 2, 'kind': 'Fixed', 'powered': False},
+        {'socketId': 'Socket_BATHG_STAFF', 'wall': 'North', 'offset': 2.5, 'kind': 'Fixed', 'passes': 'PlayerOnly',
+         'powered': False},                                                                   # <- COURT_STAFF
     ],
     'fixtures': [{'id': 'Tray_BATHG', 'type': 'Tray', 'face': 'Floor', 'center': V(2.0, 0, -2), 'inner': 1.6,
                   'rim': 0.1, 'depth': 0.02,
-                  'plate': {'id': 'Plate_BATHG', 'powers': ['Socket_BATHG_X', 'Socket_BATH_01']}}],
+                  'plate': {'id': 'Plate_BATHG', 'powers': ['Socket_BATHG_X', 'Socket_BATH_01',
+                                                             'Socket_COURT_STAFF', 'Socket_BATHG_STAFF']}}],
     'iceFloors': [ice('IceF_BATHG_1', (-1.75, -2), (6.5, 1.2))],  # x from the west wall to 1.5 = plate - half a box
 }
 
@@ -146,6 +154,7 @@ NIGHT_CONNECTIONS = [  # the act-2 start table (doc §0.2): act-1 fixed links + 
     ('Socket_YARD_N', 'Socket_POND_S'), ('Socket_POND_UP', 'Socket_UP_01'),
     ('Socket_UP_02', 'Socket_COURT_S'), ('Socket_LANE_02', 'Socket_FLIP_01'), ('Socket_FLIP_02', 'Socket_COURT_FL'),
     ('Socket_FLIP_H', 'Socket_COURT_SB'), ('Socket_POND_E', 'Socket_BATHG_02'), ('Socket_BATHG_X', 'Socket_BATH_01'),
+    ('Socket_COURT_STAFF', 'Socket_BATHG_STAFF'),
 ]
 
 
@@ -192,7 +201,7 @@ def pond_level(frozen=True):
     pond['doors'].append({'socketId': 'Socket_POND_E', 'wall': 'East', 'offset': 2.5, 'elevation': 0.8,
                           'kind': 'Fixed'})
     if frozen:
-        pond['platforms'][0]['stops'] = [0.7]  # frozen in at the high stop
+        pond['platforms'][0]['stops'] = [0.8]  # frozen in at the high stop
         pond['pools'] = []
         pond['fixtures'].append(block('IceB_POND', (5.5, 0.4, 2.5), (5, 0.8, 4)))
     else:
