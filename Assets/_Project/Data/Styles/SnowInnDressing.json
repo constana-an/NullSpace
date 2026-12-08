@@ -311,6 +311,16 @@
             },
             "yaw": 270,
             "source": "props/C604_Relief.blend"
+          },
+          {
+            "id": "QuietBenchPaperCranes",
+            "source": "props/Nomon_PaperCranes.blend",
+            "position": {
+              "x": 2.58,
+              "y": 0.382,
+              "z": -0.1
+            },
+            "yaw": 90
           }
         ]
       },
@@ -720,6 +730,16 @@
               "z": 2.48
             },
             "yaw": 90
+          },
+          {
+            "id": "Genkan_FuroshikiBundle",
+            "source": "props/Genkan_FuroshikiBundle.blend",
+            "position": {
+              "x": -4.636,
+              "y": 0.484,
+              "z": 2.38
+            },
+            "yaw": -96
           }
         ]
       },

@@ -1,0 +1,67 @@
+{
+ "Genkan_FuroshikiBundle": {
+  "maxTris": 1300,
+  "pass": true,
+  "results": [
+   {
+    "file": "Tools/Blender/ch6/inn/props/Genkan_FuroshikiBundle.blend",
+    "pass": true,
+    "errors": [],
+    "warnings": []
+   },
+   {
+    "file": "<qa fbx>/Genkan_FuroshikiBundle.fbx",
+    "pass": true,
+    "triangles": 874,
+    "size_m": [
+     0.572,
+     0.271,
+     0.17
+    ],
+    "lowest_z": -0.0,
+    "materials": [
+     "indigo",
+     "indigo_l",
+     "scroll"
+    ],
+    "errors": [],
+    "warnings": [
+     "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+     "qa_check: hidden back-to-back faces: Genkan_FuroshikiBundle (11 pairs) - delete to save tris"
+    ]
+   }
+  ]
+ },
+ "Nomon_PaperCranes": {
+  "maxTris": 420,
+  "pass": true,
+  "results": [
+   {
+    "file": "Tools/Blender/ch6/inn/props/Nomon_PaperCranes.blend",
+    "pass": true,
+    "errors": [],
+    "warnings": []
+   },
+   {
+    "file": "<qa fbx>/Nomon_PaperCranes.fbx",
+    "pass": true,
+    "triangles": 120,
+    "size_m": [
+     0.388,
+     0.239,
+     0.088
+    ],
+    "lowest_z": 0.0004,
+    "materials": [
+     "clerestory",
+     "scroll"
+    ],
+    "errors": [],
+    "warnings": [
+     "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+     "qa_check: hidden back-to-back faces: Nomon_PaperCranes (2 pairs) - delete to save tris"
+    ]
+   }
+  ]
+ }
+}
