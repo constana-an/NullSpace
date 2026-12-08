@@ -50,7 +50,12 @@
   - UV overlap：ArtParts 件用世界米制盒投影 UV 平铺木纹，不烘焙，重叠是有意的；编译件的 UV 由房间编译器重新打图集。
   - hidden back-to-back faces（晒筛 52 对、柴墩 11 对）：萝卜片 / 柿饼压在筛面上、手套压在墩面和彼此身上的接触面（压入 1–1.5 mm），属于「放在上面」的正常接触。
   - 蜜柑 lowest point z=0.0105：果子放在托盘底上（托盘是编译件），原点和托盘共用。
-- 碰撞：没有新碰撞体、没改关卡 JSON。`LevelSceneFingerprint` 前后各导一份（`Logs/fp_before`、`Logs/fp_after`），结果见 lead 报告。
+- 碰撞：没有新碰撞体、没改关卡 JSON。`LevelSceneFingerprint` 前后各导一份（`Logs/fp_before`、`Logs/fp_after`，91 个场景）：
+  `Level_C6_SnowInn` 的 `Collision/` 行（978 行）完全一致；全文只多了三行（三件 ArtParts 的 Geometry 渲染器），其他 90 个场景逐字节相同。
+- `python3 Tools/art_check.py --staged`：ok（394 处摆位）。
+- `BASE=main Tools/verify.sh auto`：EditMode 4526/4526；PlayMode 3 片 463 项全过（60 项 Ignore/跳过），rc 0。
+  audit 报一条与本改动无关的旧问题：`LevelC2B2PlayTests.AlternativeViaE_ReconnectAfterSecondTurn_Completes` 33 s 未标 `[Exhaustive]`。
+- `FILTER='LevelC6SnowInnPlayTests|LevelC6SnowInnSidePlayTests|SnowInnArtParts|SnowInnActLook' Tools/verify.sh play-only`：12 项，11 过 1 原本 Ignore，rc 0（含第 6 章主解和支线）。
 - 三联图（before = 合入 main 后、加件前的同机位基线；参照 = 本房间同时段的实机广角）：`Screenshots/art_shots/c6_village_regray_finals/`
   - 机位文件 `Tools/ArtShots/c6_village_regray_finals.json`（带 `act`：GUESTC 夜、SIDE 黄昏、BYARD 清晨、STOREK 清晨；`refLabel` 写本章房间）。
   - `GUESTC_MikanTray_{near,close,far}`、`SIDE_DryingSieve_{near,close,far,context}`、`BYARD_StumpAxe_{near,close,far}`、`STOREK_Suribachi_{near,close,far}`，以及 `REF_*` 四张参照。
