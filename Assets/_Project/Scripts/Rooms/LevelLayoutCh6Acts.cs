@@ -143,7 +143,8 @@ namespace NullSpace.Rooms
                 {
                     if (!string.IsNullOrEmpty(act.startVia) || act.HasTable)
                         throw new FormatException($"{label} is the first act: it starts with the level itself, so it takes no " +
-                                                  "'startVia', 'connections', 'sockets', 'bodies', 'valves', 'inlets' or 'frozen'.");
+                                                  "'startVia', 'connections', 'sockets', 'bodies', 'valves', 'inlets', 'frozen', " +
+                                                  "'items', 'platforms' or 'spots'.");
                 }
                 else
                 {
@@ -195,11 +196,20 @@ namespace NullSpace.Rooms
                     throw new FormatException($"{label}: sockets names unknown socket '{s.id}'.");
                 if (!seen.Add(s.id))
                     throw new FormatException($"{label}: socket '{s.id}' is listed twice.");
-                if (s.enabled == null && s.powered == null && s.discovered == null)
-                    throw new FormatException($"{label}: socket '{s.id}' sets none of enabled / powered / discovered.");
+                if (s.enabled == null && s.powered == null && s.discovered == null && s.revealed == null)
+                    throw new FormatException($"{label}: socket '{s.id}' sets none of enabled / powered / discovered / revealed.");
                 if (s.discovered == true)
                     throw new FormatException($"{label}: socket '{s.id}' may only set discovered to false.");
+                if (s.revealed != null)
+                {
+                    // Ch7 stage machinery §5: a concealed door (cue-revealed); an anamorph figure owns its own door's look
+                    if (!sockets[s.id].door.concealed)
+                        throw new FormatException($"{label}: socket '{s.id}' sets revealed but is not a concealed door (\"concealed\": true).");
+                    if (figures != null && figures.Exists(f => f != null && f.IsDoor && f.socket == s.id))
+                        throw new FormatException($"{label}: socket '{s.id}' is revealed by an anamorph figure; an act cannot set its revealed.");
+                }
             }
+            ValidateActStage(act, label);
             seen.Clear();
             foreach (ActBodyLayout b in act.bodies ?? new List<ActBodyLayout>())
             {
@@ -253,6 +263,94 @@ namespace NullSpace.Rooms
                 if (!seen.Add(n.id))
                     throw new FormatException($"{label}: inlet '{n.id}' is listed twice.");
             }
+        }
+
+        /// <summary>
+        /// Ch7 stage machinery §5: the act's <c>items</c> (each names an item and a slot that takes it; with the level's
+        /// slots for the items it does not name, no slot holds two), <c>platforms</c> (a stop of a platform nothing else
+        /// drives) and <c>spots</c> (an aim id of the spot).
+        /// </summary>
+        void ValidateActStage(ActLayout act, string label)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var slotOf = new Dictionary<string, string>(StringComparer.Ordinal); // item → its slot at this act's start
+            foreach (RoomLayout room in rooms)
+                foreach (ItemLayout i in room?.items ?? new List<ItemLayout>())
+                    if (!string.IsNullOrEmpty(i?.id)) slotOf[i.id] = i.slot ?? "";
+            foreach (ActItemLayout a in act.items ?? new List<ActItemLayout>())
+            {
+                if (a == null || string.IsNullOrEmpty(a.id))
+                    throw new FormatException($"{label} has an item entry without 'id'.");
+                ItemLayout item = FindItem(a.id).item;
+                if (item == null)
+                    throw new FormatException($"{label}: items names unknown item '{a.id}'.");
+                if (!seen.Add(a.id))
+                    throw new FormatException($"{label}: item '{a.id}' is listed twice.");
+                if (string.IsNullOrEmpty(a.slot))
+                    throw new FormatException($"{label}: item '{a.id}' is missing 'slot' (an act item always starts in a slot).");
+                ItemSlotLayout slot = FindItemSlot(a.slot).slot;
+                if (slot == null)
+                    throw new FormatException($"{label}: item '{a.id}' names unknown item slot '{a.slot}'.");
+                if (!slot.Accepts(item.kind, item.code))
+                    throw new FormatException($"{label}: item '{a.id}': slot '{a.slot}' does not take it ({slot.AcceptsText}).");
+                slotOf[a.id] = a.slot;
+            }
+            var holder = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pair in slotOf)
+            {
+                if (string.IsNullOrEmpty(pair.Value)) continue;
+                if (holder.TryGetValue(pair.Value, out string other))
+                {
+                    string named = act.Item(pair.Key) != null ? pair.Key : other, kept = named == pair.Key ? other : pair.Key;
+                    throw new FormatException($"{label}: item '{named}' starts in slot '{pair.Value}', which item '{kept}' also starts in this act.");
+                }
+                holder[pair.Value] = pair.Key;
+            }
+            seen.Clear();
+            foreach (ActPlatformLayout a in act.platforms ?? new List<ActPlatformLayout>())
+            {
+                if (a == null || string.IsNullOrEmpty(a.id))
+                    throw new FormatException($"{label} has a platform entry without 'id'.");
+                (RoomLayout room, PlatformLayout p) = FindPlatform(a.id);
+                if (p == null)
+                    throw new FormatException($"{label}: platforms names unknown platform '{a.id}'.");
+                if (!seen.Add(a.id))
+                    throw new FormatException($"{label}: platform '{a.id}' is listed twice.");
+                int stops = p.stops?.Count ?? 0;
+                if (a.stop < 0 || a.stop >= stops)
+                    throw new FormatException($"{label}: platform '{a.id}' stop {a.stop} (it has {stops} stops).");
+                // a driven platform goes where its driver says every frame: an act start there would not hold
+                if (!string.IsNullOrEmpty(p.drivenBy))
+                    throw new FormatException($"{label}: platform '{a.id}' is drivenBy '{p.drivenBy}'; an act cannot set its stop.");
+                foreach (SnowBucketLayout bucket in room.snowBuckets ?? new List<SnowBucketLayout>())
+                    if (bucket != null && bucket.platform == a.id)
+                        throw new FormatException($"{label}: platform '{a.id}' hangs on bucket '{bucket.id}'; an act cannot set its stop.");
+                foreach (PoolLayout pool in room.pools ?? new List<PoolLayout>())
+                    if (pool?.floats != null && pool.floats.Contains(a.id))
+                        throw new FormatException($"{label}: platform '{a.id}' floats in pool '{pool.id}'; an act cannot set its stop (use valves).");
+            }
+            seen.Clear();
+            foreach (ActSpotLayout a in act.spots ?? new List<ActSpotLayout>())
+            {
+                if (a == null || string.IsNullOrEmpty(a.id))
+                    throw new FormatException($"{label} has a spot entry without 'id'.");
+                FollowSpotLayout spot = FindFollowSpot(a.id).spot;
+                if (spot == null)
+                    throw new FormatException($"{label}: spots names unknown follow spot '{a.id}'.");
+                if (!seen.Add(a.id))
+                    throw new FormatException($"{label}: spot '{a.id}' is listed twice.");
+                if (string.IsNullOrEmpty(a.aim))
+                    throw new FormatException($"{label}: spot '{a.id}' is missing 'aim'.");
+                if (ActSpotAimIndex(a) < 0)
+                    throw new FormatException($"{label}: spot '{a.id}' names unknown aim '{a.aim}'.");
+            }
+        }
+
+        /// <summary>Ch7 §5: the index of an act spot entry's aim in its follow spot (-1 = unknown spot or aim).</summary>
+        public int ActSpotAimIndex(ActSpotLayout entry)
+        {
+            FollowSpotLayout spot = entry != null ? FindFollowSpot(entry.id).spot : null;
+            return spot?.aims == null ? -1 : spot.aims.FindIndex(x => x != null && x.id == entry.aim);
         }
 
         void ValidateSideQuests()
@@ -339,21 +437,55 @@ namespace NullSpace.Rooms
         public List<ActInletLayout> inlets = new List<ActInletLayout>();
         /// <summary>§2: pools frozen at their current level for this act.</summary>
         public List<string> frozen = new List<string>();
+        /// <summary>Ch7 stage machinery §5: the slot each named item starts the act in (the others: their level slot).</summary>
+        public List<ActItemLayout> items = new List<ActItemLayout>();
+        /// <summary>Ch7 §5: the stop each named platform starts the act on (the others: their <c>initialStop</c>).</summary>
+        public List<ActPlatformLayout> platforms = new List<ActPlatformLayout>();
+        /// <summary>Ch7 §5: the aim (an aim id) each named follow spot starts the act at (the others: their <c>initialAim</c>).</summary>
+        public List<ActSpotLayout> spots = new List<ActSpotLayout>();
 
         public bool HasConnections => connections != null && connections.Count > 0;
 
         public bool HasTable => HasConnections || sockets?.Count > 0 || bodies?.Count > 0 || valves?.Count > 0
-                                || inlets?.Count > 0 || frozen?.Count > 0;
+                                || inlets?.Count > 0 || frozen?.Count > 0
+                                || items?.Count > 0 || platforms?.Count > 0 || spots?.Count > 0;
 
         public ActSocketLayout Socket(string id) => sockets?.Find(s => s != null && s.id == id);
         public ActBodyLayout Body(string id) => bodies?.Find(b => b != null && b.id == id);
         public ActValveLayout Valve(string id) => valves?.Find(v => v != null && v.id == id);
         public ActInletLayout Inlet(string id) => inlets?.Find(n => n != null && n.id == id);
         public bool IsFrozen(string poolId) => frozen != null && frozen.Contains(poolId);
+        public ActItemLayout Item(string id) => items?.Find(i => i != null && i.id == id);
+        public ActPlatformLayout Platform(string id) => platforms?.Find(p => p != null && p.id == id);
+        public ActSpotLayout Spot(string id) => spots?.Find(s => s != null && s.id == id);
+    }
+
+    /// <summary>Ch7 stage machinery §5: an item's slot at the act start.</summary>
+    [Serializable]
+    public class ActItemLayout
+    {
+        public string id;
+        public string slot;
+    }
+
+    /// <summary>Ch7 §5: a platform's stop (index into its <c>stops</c>) at the act start.</summary>
+    [Serializable]
+    public class ActPlatformLayout
+    {
+        public string id;
+        public int stop;
+    }
+
+    /// <summary>Ch7 §5: a follow spot's aim (one of its aim ids) at the act start.</summary>
+    [Serializable]
+    public class ActSpotLayout
+    {
+        public string id;
+        public string aim;
     }
 
     /// <summary>
-    /// §1.1 a door override. JsonUtility has no nullable fields, so the three optional flags are parsed by
+    /// §1.1 a door override. JsonUtility has no nullable fields, so the optional flags are parsed by
     /// <see cref="LevelJsonKeys.ReadActSocketFlags"/> after <see cref="JsonUtility"/>: null = not written.
     /// </summary>
     [Serializable]
@@ -363,6 +495,8 @@ namespace NullSpace.Rooms
         [NonSerialized] public bool? enabled;
         [NonSerialized] public bool? powered;
         [NonSerialized] public bool? discovered;
+        /// <summary>Ch7 stage machinery §5: a concealed door revealed (true) or concealed (false) at the act start.</summary>
+        [NonSerialized] public bool? revealed;
     }
 
     [Serializable]

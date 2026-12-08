@@ -134,7 +134,8 @@
 | 追光 | `FollowSpotSystem` | `FollowSpot` 组件自己注册成 `LightBeamSystem` 的光源（`IBeamSource`），关卡没有太阳时生成器补一个 `LightBeamSystem`。颜色不对的命中记在 `LightBeamSystem.WrongColour`（给表现层闪烁用） | 复用第 3 章光路和传感器去抖 |
 | 追光状态 | 四个出口 | Reset / 区域重置 / Undo / 存档（`WorldSnapshot.spots`）都接上；幕开局回初始瞄准位 | — |
 | 换景门框色 | 黄铜 | 灰盒里在生成器把 `DoorFrame_<id>_*` 换成黄铜材质；其他风格（Art_v2 等）暂沿用 Navy，第 7 章风格定下来时再做 | — |
-| 幕表扩展（§5）、求解器（§6） | P2b 前 | 未做 | 按计划 |
+| 幕表扩展（§5）（2026-12-08） | `items` + `cue: { slots, applied }` | 幕表新增四项：`items: [{ id, slot }]`（必须写插槽；插槽要收这件；和没写的道具的关卡插槽合起来，一个插槽开局只能有一件）、`platforms: [{ id, stop }]`（`stop` = `stops` 下标；被 `drivenBy` / 雪斗 / 浮台驱动的升降台不能写）、`spots: [{ id, aim }]`（`aim` = 瞄准位 id）、`sockets[].revealed`（可空布尔；只能写 `concealed` 且不由变形画显形的门）。**不做 `cue` 项**：提示本本来不存状态，提示槽里插什么用 `items` 写，舞台状态用 `platforms` / `revealed` / 已有的 `connections` / `sockets.enabled` 写。语义同其他幕表项：套用幕开局时先改「初始值」（`CarrySystem.ApplyAct`、`MovingPlatform.SetActInitialStop`、`FollowSpot.SetActInitialAim`，`null` = 关卡值），再照常 `ResetAll`；所以幕内整关重置 / 区域重置 / 撤销 / 读档都回到这一幕的开局，手里的道具换幕时放进它这一幕的插槽（没写 = 关卡插槽）。`CueSystem` 的缺省舞台（空提示本 GO 回到的状态）也换成这一幕的开局（`CueSystem.ApplyAct`）。没写 `revealed` 时幕开局快照与以前完全相同；写了的门开局被藏起时同时清掉「已发现」。报错带关卡 id 和幕 id（未知键 / 重复键 `Level '<id>': act '<act>' item / platform / spot '<id>' …`）。沙盒 `Sandbox_Opera_Acts_01`，测试 `Ch7ActsTests`（EditMode）、`SandboxOperaActsPlayTests` | 提示本 = 插槽里的道具 + 舞台，两样都已有幕表项，`cue` 项会是重复的状态 |
+| 求解器（§6） | P2b 前 | 未做；幕表扩展也还没有 Python 镜像（`Tools/LevelSolver` 目前不读 `acts`） | 按计划 |
 | 门牌 | — | 门新增可选 `label`（门牌、扫描器、HUD 用它代替自动的「房间-序号」，可以故意重名）；切片同时开 `hideFixedDoorLinks` | 自动门牌会写出 `LCORR → LCORRX`，说破「第二圈」（切片 debug，2026-12-08） |
 | 空提示本（第一批，切片试玩 2026-12-08） | — | 所有提示槽都空、舞台也已是缺省状态时 GO 被拒，原因 `Empty`，toast「提示本是空的：先插一页」。提示槽都空但舞台不是缺省状态时 GO 照常执行（拔光页再 GO = 复原，§1.1.2） | 原来的「舞台已经是这样了」让人以为 GO 坏了 |
 | `NoChange` 文案（第一批） | 「舞台已经是这样了」 | 「插着的页没有带来新变化」 | 不误导 |

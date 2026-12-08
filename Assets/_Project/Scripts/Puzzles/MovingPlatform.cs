@@ -59,6 +59,17 @@ namespace NullSpace.Puzzles
         public PlatformMotion Motion { get { EnsureMotion(); return m_Motion; } }
         public int StopCount => stops.Count;
         public int InitialStop => initialStop;
+        int m_AuthoredStop = -1;
+
+        /// <summary>
+        /// Ch7 stage machinery §5 (act start): the initial stop = <paramref name="stop"/>, or the generated one when null.
+        /// Only the initial stop changes: callers then <see cref="Snap"/> (<see cref="PlatformSystem.ResetAll"/>).
+        /// </summary>
+        public void SetActInitialStop(int? stop)
+        {
+            if (m_AuthoredStop < 0) m_AuthoredStop = initialStop;
+            initialStop = stop.HasValue ? Mathf.Clamp(stop.Value, 0, Mathf.Max(0, stops.Count - 1)) : m_AuthoredStop;
+        }
         /// <summary>Not standing on its target stop (moving, or waiting halfway).</summary>
         public bool IsMoving => Motion.IsMoving;
         public bool IsBlocked => Motion.IsBlocked;

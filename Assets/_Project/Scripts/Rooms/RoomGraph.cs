@@ -786,9 +786,12 @@ namespace NullSpace.Rooms
         /// <summary>
         /// Ch6 phase 2 §1.3.1: a snapshot of the act start: <paramref name="links"/> as the only connections (no folds,
         /// nothing cut), discovery = the current one minus <paramref name="undiscover"/>, power and concealment as in
-        /// <paramref name="levelStart"/> (callers recompute power after restoring it).
+        /// <paramref name="levelStart"/> (callers recompute power after restoring it). Ch7 stage machinery §5:
+        /// <paramref name="concealed"/> overrides the concealment of concealable sockets (true = concealed); a socket
+        /// concealed at the act start is never discovered.
         /// </summary>
-        public Snapshot ActStartSnapshot(Snapshot levelStart, IEnumerable<(string a, string b)> links, ICollection<string> undiscover)
+        public Snapshot ActStartSnapshot(Snapshot levelStart, IEnumerable<(string a, string b)> links, ICollection<string> undiscover,
+            IReadOnlyDictionary<string, bool> concealed = null)
         {
             var partners = new Dictionary<string, string>();
             foreach ((string a, string b) in links)
@@ -796,11 +799,21 @@ namespace NullSpace.Rooms
                 partners[a] = b;
                 partners[b] = a;
             }
+            var hidden = new HashSet<string>(levelStart.Concealed);
+            if (concealed != null)
+                foreach (var pair in concealed)
+                {
+                    if (!m_Concealable.Contains(pair.Key)) continue;
+                    if (pair.Value) hidden.Add(pair.Key);
+                    else hidden.Remove(pair.Key);
+                }
             var discovered = new List<string>();
             foreach (DoorSocketInfo info in m_Sockets.Values)
-                if (info.IsDiscovered && (undiscover == null || !undiscover.Contains(info.SocketId))) discovered.Add(info.SocketId);
+                if (info.IsDiscovered && (undiscover == null || !undiscover.Contains(info.SocketId))
+                    && (concealed == null || !hidden.Contains(info.SocketId)))
+                    discovered.Add(info.SocketId);
             return new Snapshot(partners, discovered, new List<string>(levelStart.Powered), new List<DoorConnection>(),
-                new HashSet<string>(), new HashSet<string>(levelStart.Concealed));
+                new HashSet<string>(), hidden);
         }
 
         public Snapshot TakeSnapshot()

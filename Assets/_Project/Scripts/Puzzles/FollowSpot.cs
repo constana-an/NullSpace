@@ -25,6 +25,17 @@ namespace NullSpace.Puzzles
         public int Aim { get; private set; }
         public int AimCount => aims.Count;
         public int InitialAim => initialAim;
+        int m_AuthoredAim = -1;
+
+        /// <summary>
+        /// Ch7 stage machinery §5 (act start): the initial aim = <paramref name="aim"/>, or the generated one when null.
+        /// Only the initial aim changes: callers then <see cref="RestoreAll"/>.
+        /// </summary>
+        public void SetActInitialAim(int? aim)
+        {
+            if (m_AuthoredAim < 0) m_AuthoredAim = initialAim;
+            initialAim = aim.HasValue ? Mathf.Clamp(aim.Value, 0, Mathf.Max(0, aims.Count - 1)) : m_AuthoredAim;
+        }
         public int Turns { get; private set; }
 
         public void Configure(string id, IList<Vector3> localDirections, int initial, string gelSlotId, Transform headTransform)

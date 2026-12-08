@@ -40,8 +40,9 @@ namespace NullSpace.Puzzles
         sealed class Item
         {
             public string Id, Kind, Code;
-            public ItemLocation Initial, Current;
-            public string HomeRoom;
+            /// <summary>Initial = the start of the current act (Ch7 stage machinery §5); Authored = the level JSON's slot.</summary>
+            public ItemLocation Initial, Current, Authored;
+            public string HomeRoom, AuthoredHomeRoom;
             public CarryItem View;
             public Collider Collider;
             public Renderer[] Renderers;
@@ -153,10 +154,11 @@ namespace NullSpace.Puzzles
                     CarryItem view = items.FirstOrDefault(v => v != null && v.Id == l.id);
                     if (view == null) Debug.LogWarning($"[Carry] item '{l.id}' not in the scene.");
                     ItemLocation initial = ItemLocation.InSlot(l.slot);
+                    string homeRoom = m_Slots.TryGetValue(l.slot ?? "", out Slot home) ? home.RoomId : room.roomId;
                     m_Items[l.id] = new Item
                     {
-                        Id = l.id, Kind = l.kind, Code = l.code ?? "", Initial = initial, Current = initial,
-                        HomeRoom = m_Slots.TryGetValue(l.slot ?? "", out Slot home) ? home.RoomId : room.roomId,
+                        Id = l.id, Kind = l.kind, Code = l.code ?? "", Initial = initial, Current = initial, Authored = initial,
+                        HomeRoom = homeRoom, AuthoredHomeRoom = homeRoom,
                         View = view, Collider = view != null ? view.GetComponent<Collider>() : null,
                         Renderers = view != null ? view.GetComponentsInChildren<Renderer>(true) : Array.Empty<Renderer>(),
                     };
@@ -456,7 +458,34 @@ namespace NullSpace.Puzzles
 
         // ---------------------------------------------------------------- reset / undo / checkpoints
 
-        /// <summary>Reset Puzzle: every item back to its level-start slot, every lock released.</summary>
+        /// <summary>
+        /// Ch7 stage machinery §5 (act start): each item's initial slot = the act's <c>items</c> entry, or the level JSON's
+        /// slot (null act = the level itself); its home room (zone reset) follows. Only the initial places change: callers
+        /// then <see cref="ResetAll"/>, which also puts an item in hand into its (new) initial slot.
+        /// </summary>
+        public void ApplyAct(ActLayout act)
+        {
+            EnsureReady();
+            foreach (Item item in m_Items.Values)
+            {
+                ActItemLayout over = act?.Item(item.Id);
+                if (over != null && m_Slots.TryGetValue(over.slot ?? "", out Slot slot))
+                {
+                    item.Initial = ItemLocation.InSlot(over.slot);
+                    item.HomeRoom = slot.RoomId;
+                }
+                else
+                {
+                    item.Initial = item.Authored;
+                    item.HomeRoom = item.AuthoredHomeRoom;
+                }
+            }
+        }
+
+        /// <summary>The initial place of <paramref name="itemId"/> (the current act's start; tests).</summary>
+        public ItemLocation InitialLocation(string itemId) { EnsureReady(); return m_Items.TryGetValue(itemId ?? "", out Item i) ? i.Initial : default; }
+
+        /// <summary>Reset Puzzle: every item back to its initial slot (the current act's start), every lock released.</summary>
         public void ResetAll()
         {
             EnsureReady();

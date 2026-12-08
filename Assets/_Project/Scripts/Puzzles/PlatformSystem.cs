@@ -113,6 +113,17 @@ namespace NullSpace.Puzzles
 
         // ---------------------------------------------------------------- Reset / Undo / checkpoints
 
+        /// <summary>
+        /// Ch7 stage machinery §5 (act start): every platform's initial stop = the act's <c>platforms</c> entry, or its
+        /// generated <c>initialStop</c> (null act = the level itself). Callers then <see cref="ResetAll"/>.
+        /// </summary>
+        public void ApplyAct(ActLayout act)
+        {
+            EnsureReady();
+            foreach (MovingPlatform p in m_Platforms.Values)
+                if (p != null) p.SetActInitialStop(act?.Platform(p.Id)?.stop);
+        }
+
         /// <summary>Reset Puzzle: every platform on its initial stop, at once.</summary>
         public void ResetAll() => ResetZone(null);
 

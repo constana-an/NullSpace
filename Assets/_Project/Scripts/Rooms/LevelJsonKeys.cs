@@ -85,9 +85,13 @@ namespace NullSpace.Rooms
         static readonly string[] PoolValveKeys = { "id", "position", "pools", "full", "seconds" };
         static readonly string[] PoolInletKeys = { "id", "pool", "position", "spout", "open" };
         // Ch6 phase 2 §1.1 acts, §3.1 side quests
-        static readonly string[] ActKeys = { "id", "nameKey", "startVia", "connections", "sockets", "bodies", "valves", "inlets", "frozen" };
+        static readonly string[] ActKeys =
+            { "id", "nameKey", "startVia", "connections", "sockets", "bodies", "valves", "inlets", "frozen", "items", "platforms", "spots" };
         static readonly string[] ActConnectionKeys = { "a", "b" };
-        static readonly string[] ActSocketKeys = { "id", "enabled", "powered", "discovered" };
+        static readonly string[] ActSocketKeys = { "id", "enabled", "powered", "discovered", "revealed" };
+        static readonly string[] ActItemKeys = { "id", "slot" }; // Ch7 stage machinery §5
+        static readonly string[] ActPlatformKeys = { "id", "stop" };
+        static readonly string[] ActSpotKeys = { "id", "aim" };
         static readonly string[] ActBodyKeys = { "id", "roomId", "position", "yaw" };
         static readonly string[] ActValveKeys = { "id", "full", "locked" };
         static readonly string[] ActInletKeys = { "id", "open" };
@@ -223,6 +227,9 @@ namespace NullSpace.Rooms
                 Items(o, "bodies", where + " body", ActBodyKeys, (b, w) => Vec(b, "position", w));
                 Items(o, "valves", where + " valve", ActValveKeys, null);
                 Items(o, "inlets", where + " inlet", ActInletKeys, null);
+                Items(o, "items", where + " item", ActItemKeys, null);
+                Items(o, "platforms", where + " platform", ActPlatformKeys, null);
+                Items(o, "spots", where + " spot", ActSpotKeys, null);
             });
             Each(root, "sideQuests", level, "side quest", SideQuestKeys, (o, where) =>
             {
@@ -354,7 +361,7 @@ namespace NullSpace.Rooms
         }
 
         /// <summary>
-        /// Ch6 phase 2 §1.1: the optional <c>enabled / powered / discovered</c> flags of each act's <c>sockets</c> entry
+        /// Ch6 phase 2 §1.1: the optional <c>enabled / powered / discovered</c> (Ch7 §5: <c>revealed</c>) flags of each act's <c>sockets</c> entry
         /// (JsonUtility has no nullable bool: unwritten must stay null). Acts and entries are matched by array index.
         /// </summary>
         public static void ReadActSocketFlags(string json, LevelLayout layout)
@@ -374,6 +381,7 @@ namespace NullSpace.Rooms
                     target.enabled = s.Get("enabled") as bool?;
                     target.powered = s.Get("powered") as bool?;
                     target.discovered = s.Get("discovered") as bool?;
+                    target.revealed = s.Get("revealed") as bool?; // Ch7 stage machinery §5
                 }
             }
         }

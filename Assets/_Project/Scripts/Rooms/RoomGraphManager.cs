@@ -726,7 +726,8 @@ namespace NullSpace.Rooms
         /// <summary>
         /// Ch6 phase 2 §1.3.1 step 2: the doors of act <paramref name="act"/> (null = the level itself): every door's
         /// enabled flag = the act's override or the JSON value; power pins = the act's; connections = the act's table
-        /// (<paramref name="links"/>); discovery kept except the act's <c>discovered: false</c>. Power recomputed,
+        /// (<paramref name="links"/>); discovery kept except the act's <c>discovered: false</c>; concealment = the level
+        /// start's except the act's <c>revealed</c> (Ch7 §5). Power recomputed,
         /// membranes and indicators refreshed. <paramref name="levelStart"/> is the level-start snapshot (power, concealment).
         /// </summary>
         public void ApplyActDoors(ActLayout act, IEnumerable<ConnectionLayout> links, RoomGraph.Snapshot levelStart)
@@ -735,6 +736,7 @@ namespace NullSpace.Rooms
                 foreach (DoorSocketInfo info in Graph.Sockets) m_AuthoredEnabled[info.SocketId] = info.IsEnabled;
             m_PowerOverride.Clear();
             var undiscover = new HashSet<string>(StringComparer.Ordinal);
+            Dictionary<string, bool> concealed = null;
             foreach (DoorSocketInfo info in Graph.Sockets)
             {
                 ActSocketLayout over = act?.Socket(info.SocketId);
@@ -742,10 +744,12 @@ namespace NullSpace.Rooms
                 Graph.SetEnabled(info.SocketId, over?.enabled ?? authored);
                 if (over?.powered != null) m_PowerOverride[info.SocketId] = over.powered.Value;
                 if (over?.discovered == false) undiscover.Add(info.SocketId);
+                if (over?.revealed != null) // Ch7 stage machinery §5
+                    (concealed ??= new Dictionary<string, bool>(StringComparer.Ordinal))[info.SocketId] = !over.revealed.Value;
             }
             var pairs = new List<(string, string)>();
             foreach (ConnectionLayout c in links ?? Array.Empty<ConnectionLayout>()) pairs.Add((c.a, c.b));
-            RestoreSnapshot(Graph.ActStartSnapshot(levelStart, pairs, undiscover));
+            RestoreSnapshot(Graph.ActStartSnapshot(levelStart, pairs, undiscover, concealed));
             RecomputePowered();
             RefreshMembranes();
             RefreshIndicators();

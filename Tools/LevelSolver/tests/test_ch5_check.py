@@ -429,7 +429,8 @@ class Ch5CheckTests(unittest.TestCase):
         # Every level without chapter 5 data skips the chapter 5 checks entirely.
         for path in sorted(glob.glob(os.path.join(LEVELS, '*.json'))):
             level = json.loads(read(path))
-            if not check_ch5.has_ch5_data(level):
+            # ch7: a cue reveals the painted door (mirrors Ch5LayoutTests' Sandbox_Opera_ skip)
+            if not check_ch5.has_ch5_data(level) and not os.path.basename(path).startswith('Sandbox_Opera_'):
                 self.assertFalse(any(d.get('concealed') for r in level.get('rooms', []) for d in r.get('doors', [])), path)
 
     def test_formatting_matches_unity(self):

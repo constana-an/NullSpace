@@ -1,0 +1,81 @@
+{
+  "levelId": "Sandbox_Opera_Acts_01",
+  "playerSpawn": { "position": { "x": 0, "y": 0, "z": -2 }, "yawDegrees": 0 },
+  "abilities": { "scan": true, "rotate": false, "connect": false },
+  "hints": [ { "on": "LevelStart", "show": "Move" } ],
+  "rooms": [
+    {
+      "roomId": "Room_A",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": { "x": 8, "y": 4, "z": 8 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "A_X", "wall": "North", "offset": 0, "kind": "Fixed" }
+      ],
+      "fixtures": [
+        { "id": "SHELF", "type": "Block", "center": { "x": -3.4, "y": 0.5, "z": 0 }, "size": { "x": 0.8, "y": 1.0, "z": 3 } }
+      ],
+      "itemSlots": [
+        { "id": "Shelf_1", "position": { "x": -3.4, "y": 1.0, "z": -1 }, "yaw": 90, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" },
+        { "id": "Shelf_2", "position": { "x": -3.4, "y": 1.0, "z": 1 }, "yaw": 90, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" },
+        { "id": "CueSlot_1", "position": { "x": 3, "y": 0, "z": -3 }, "yaw": 0, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue1" }
+      ],
+      "items": [
+        { "id": "Gel_Amber", "kind": "gel", "code": "amber", "slot": "Shelf_1" }
+      ],
+      "followSpots": [
+        { "id": "Spot_A", "position": { "x": 2.5, "y": 2.5, "z": 2.5 },
+          "aims": [ { "id": "rest", "yaw": 0, "pitch": -60 }, { "id": "up", "yaw": 180, "pitch": 30 } ],
+          "initialAim": 0 }
+      ]
+    },
+    {
+      "roomId": "Room_B",
+      "position": { "x": 0, "y": 0, "z": 20 },
+      "size": { "x": 8, "y": 4, "z": 8 },
+      "ceiling": true,
+      "doors": [
+        { "socketId": "B_01", "wall": "South", "offset": 0, "kind": "Fixed" },
+        { "socketId": "B_Paint", "wall": "North", "offset": 0, "kind": "Stage", "concealed": true }
+      ],
+      "platforms": [
+        { "id": "Lift_B", "center": { "x": 2.5, "y": 0, "z": 1.5 }, "size": { "x": 2, "y": 0.2, "z": 2 }, "axis": "Y", "stops": [ 0, 1 ], "initialStop": 0, "speed": 1.5 }
+      ]
+    }
+  ],
+  "connections": [
+    { "a": "A_X", "b": "B_01" }
+  ],
+  "cueDesk": {
+    "slots": [ "CueSlot_1" ],
+    "go": [ { "id": "Go_A", "roomId": "Room_A", "position": { "x": 1.5, "y": 0, "z": -3 }, "yaw": 0 } ]
+  },
+  "cues": [
+    { "code": "show", "nameKey": "c7.cue.moon",
+      "effects": [ { "platform": "Lift_B", "stop": 1 }, { "reveal": "B_Paint" } ] }
+  ],
+  "objects": [],
+  "zones": [
+    {
+      "id": "MAIN",
+      "rooms": [ "Room_A", "Room_B" ],
+      "checkpoints": [
+        { "id": "cp_one", "roomId": "Room_A", "act": "one", "center": { "x": 0, "y": 0, "z": -2 }, "size": { "x": 2, "y": 2, "z": 2 },
+          "spawn": { "x": 0, "y": 0, "z": -2 }, "yaw": 0 },
+        { "id": "cp_two", "roomId": "Room_B", "act": "two", "center": { "x": -1.5, "y": 0, "z": -2 }, "size": { "x": 2, "y": 2, "z": 2 },
+          "spawn": { "x": -1.5, "y": 0, "z": -2 }, "yaw": 0 }
+      ]
+    }
+  ],
+  "acts": [
+    { "id": "one", "nameKey": "c6.act.dusk" },
+    { "id": "two", "nameKey": "c6.act.night", "startVia": "B_01",
+      "sockets": [ { "id": "B_Paint", "revealed": true } ],
+      "items": [ { "id": "Gel_Amber", "slot": "Shelf_2" } ],
+      "platforms": [ { "id": "Lift_B", "stop": 1 } ],
+      "spots": [ { "id": "Spot_A", "aim": "up" } ] }
+  ],
+  "goal": { "roomId": "Room_B", "center": { "x": -2.5, "y": 0, "z": 2.5 }, "size": { "x": 2, "y": 2, "z": 2 } },
+  "signs": [],
+  "interactables": []
+}

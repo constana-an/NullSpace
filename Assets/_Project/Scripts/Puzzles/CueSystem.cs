@@ -35,6 +35,8 @@ namespace NullSpace.Puzzles
         PlatformSystem m_Platforms;
         PuzzleDirector m_Puzzle;
         CueStage m_Defaults;
+        ActLayout m_Act;
+        List<ConnectionLayout> m_ActLinks;
         readonly List<MovingPlatform> m_Moving = new List<MovingPlatform>();
         readonly Dictionary<string, Renderer> m_Lamps = new Dictionary<string, Renderer>(StringComparer.Ordinal);
         MaterialPropertyBlock m_Block;
@@ -80,7 +82,7 @@ namespace NullSpace.Puzzles
             m_Carry = CarrySystem.Find();
             m_Platforms = PlatformSystem.Find();
             m_Puzzle = FindAnyObjectByType<PuzzleDirector>();
-            m_Defaults = Defaults(m_Layout);
+            m_Defaults = Defaults(m_Layout, m_Act, m_ActLinks);
             foreach (string slot in m_Layout.cueDesk.slots)
             {
                 ItemSlot view = m_Carry != null ? m_Carry.SlotView(slot) : null;
@@ -92,24 +94,44 @@ namespace NullSpace.Puzzles
             RefreshLamps();
         }
 
+        /// <summary>
+        /// Ch7 stage machinery §5: the act that just started (null = the level itself) and its connections; the default
+        /// stage (what an empty book returns to) becomes that act's start.
+        /// </summary>
+        public void ApplyAct(ActLayout act, List<ConnectionLayout> links)
+        {
+            m_Act = act;
+            m_ActLinks = links;
+            if (!m_Ready) return;
+            m_Defaults = Defaults(m_Layout, m_Act, m_ActLinks);
+            RefreshLamps();
+        }
+
         /// <summary>The level's default stage: initial stops of cue platforms, authored enabled flags, authored Stage links.</summary>
-        public static CueStage Defaults(LevelLayout layout)
+        public static CueStage Defaults(LevelLayout layout) => Defaults(layout, null, null);
+
+        /// <summary>
+        /// The default stage at the start of <paramref name="act"/> (null = the level itself): its platform stops, door
+        /// enabled / revealed overrides and connections (<paramref name="links"/>; null = the level's) over the level's.
+        /// </summary>
+        public static CueStage Defaults(LevelLayout layout, ActLayout act, List<ConnectionLayout> links)
         {
             var stage = new CueStage();
             foreach (string id in layout.CuePlatformIds())
             {
                 PlatformLayout p = layout.FindPlatform(id).platform;
-                if (p != null) stage.Platforms[id] = p.initialStop;
+                if (p != null) stage.Platforms[id] = act?.Platform(id)?.stop ?? p.initialStop;
             }
             foreach (RoomLayout room in layout.rooms)
                 foreach (DoorLayout door in room.doors)
                 {
                     if (door == null) continue;
-                    stage.Enabled[door.socketId] = door.enabled;
-                    if (door.concealed && layout.CueReveals(door.socketId)) stage.Concealed[door.socketId] = true;
+                    ActSocketLayout over = act?.Socket(door.socketId);
+                    stage.Enabled[door.socketId] = over?.enabled ?? door.enabled;
+                    if (door.concealed && layout.CueReveals(door.socketId)) stage.Concealed[door.socketId] = !(over?.revealed ?? false);
                     if (door.IsStage) stage.Links[door.socketId] = null;
                 }
-            foreach (ConnectionLayout c in layout.connections)
+            foreach (ConnectionLayout c in links ?? layout.connections)
                 if (stage.Links.ContainsKey(c.a) && stage.Links.ContainsKey(c.b))
                 {
                     stage.Links[c.a] = c.b;

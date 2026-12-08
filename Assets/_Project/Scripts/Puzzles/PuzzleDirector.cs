@@ -334,7 +334,8 @@ namespace NullSpace.Puzzles
         /// <summary>
         /// Ch6 phase 2 §1.3.1: the start state of act <paramref name="index"/> (0 = the level itself): every shell in its
         /// initial pose, steam / footprints / lanterns / platforms / snow / figures / mirrors as the level starts, the act's
-        /// doors (links, enabled, power pins, undiscovered), water (valves, locks, inlets, frozen pools) and box poses.
+        /// doors (links, enabled, power pins, undiscovered, revealed), water (valves, locks, inlets, frozen pools), box
+        /// poses and (Ch7 §5) item slots, platform stops and spot aims.
         /// That state becomes the one Reset, zone reset and checkpoints restore to. The player is not moved.
         /// </summary>
         internal void ApplyActStart(int index)
@@ -346,11 +347,21 @@ namespace NullSpace.Puzzles
             m_Steam?.ResetAll();
             m_Footprints?.ResetAll();
             m_Shoji?.ResetAll();
+            // Ch7 stage machinery §5: the act's item slots, platform stops and spot aims become the initial ones first,
+            // so this reset (an item in hand included), Reset, zone reset, Undo and checkpoint loads all start from them.
+            m_Carry?.ApplyAct(act);
             m_Carry?.ResetAll();
+            foreach (FollowSpot spot in FollowSpot.All)
+            {
+                ActSpotLayout aim = act?.Spot(spot.Id);
+                spot.SetActInitialAim(aim != null ? m_Layout.ActSpotAimIndex(aim) : (int?)null);
+            }
             FollowSpot.RestoreAll(null); // Ch7 stage machinery §3: every spot at its initial aim
+            m_Platforms?.ApplyAct(act);
             m_Platforms?.ResetAll();
             m_Snow?.ResetAll();
             graph.ApplyActDoors(act, m_Layout.ActConnections(index), m_LevelInitial);
+            CueSystem.Find()?.ApplyAct(act, act != null && act.HasConnections ? act.connections : null);
             m_Water?.ApplyAct(act);
             m_Anamorph?.ResetAll();
             foreach (MovableBody body in MovableBody.All)
