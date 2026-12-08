@@ -8,7 +8,7 @@ using UnityEngine;
 namespace NullSpace.Puzzles
 {
     /// <summary>Why GO did nothing (Ch7 stage machinery §1.1.5).</summary>
-    public enum CueGoRejection { None, Busy, Requires, NoChange }
+    public enum CueGoRejection { None, Busy, Requires, NoChange, Empty }
 
     /// <summary>
     /// Ch7 stage machinery §1 the prompt book (scene object <c>Cue</c>, only in levels with <c>cueDesk</c>). Declarative:
@@ -137,8 +137,9 @@ namespace NullSpace.Puzzles
             return CueRules.Resolve(SlotCodes(), m_Layout.Cue, m_Defaults, Met);
         }
 
-        bool Met(CueRequireLayout r)
+        bool Met(CueRequireLayout r, CueStage soFar)
         {
+            if (!string.IsNullOrEmpty(r.revealed)) return CueRules.Revealed(r.revealed, soFar, Graph.Graph.IsConcealed);
             if (!string.IsNullOrEmpty(r.powered)) return Graph.Graph.Socket(r.powered)?.IsPowered == true;
             if (!string.IsNullOrEmpty(r.active))
             {
@@ -164,18 +165,26 @@ namespace NullSpace.Puzzles
             if (Busy || (m_Platforms != null && m_Layout.CuePlatformIds().Any(id => m_Platforms.Platform(id)?.IsMoving == true)))
                 why = CueGoRejection.Busy;
             else if (read.Blocked) why = CueGoRejection.Requires;
-            else if (!Differs(read.Stage)) why = CueGoRejection.NoChange;
+            else if (!Differs(read.Stage))
+                why = SlotIds.All(id => m_Carry == null || m_Carry.ItemIn(id) == null)
+                    ? CueGoRejection.Empty : CueGoRejection.NoChange; // batch 1: an empty book says so
+            // (an empty book that differs from the stage still runs: pulling every page and GO restores the defaults)
             if (why != CueGoRejection.None)
             {
                 LastRejection = why;
                 Refusals++;
                 Log($"event=go lever={leverId} slots={slots} result=rejected reason={why}{(why == CueGoRejection.Requires ? ":" + read.BlockedCode : "")}");
-                string key = why == CueGoRejection.Busy ? "toast.cueBusy" : "toast.cueNoChange", name = "";
+                string key = why == CueGoRejection.Busy ? "toast.cueBusy" : why == CueGoRejection.Empty ? "toast.cueEmpty" : "toast.cueNoChange", name = "";
                 if (why == CueGoRejection.Requires)
                 {
                     // say what is missing: "the painted door has no power yet" (slice debug 2026-12-08)
-                    CueRequireLayout missing = m_Layout.Cue(read.BlockedCode)?.requires?.FirstOrDefault(r => r != null && !Met(r));
-                    if (missing != null && !string.IsNullOrEmpty(missing.powered))
+                    CueRequireLayout missing = read.BlockedRequire;
+                    if (missing != null && !string.IsNullOrEmpty(missing.revealed))
+                    {
+                        key = "toast.cueNotRevealed"; // batch 1: "GO refused: the painted door has not appeared yet"
+                        name = !string.IsNullOrEmpty(missing.nameKey) ? UiText.Get(missing.nameKey) : RoomGraphManager.ShortName(missing.revealed);
+                    }
+                    else if (missing != null && !string.IsNullOrEmpty(missing.powered))
                     {
                         key = "toast.cueNoPower";
                         name = !string.IsNullOrEmpty(missing.nameKey) ? UiText.Get(missing.nameKey) : RoomGraphManager.ShortName(missing.powered);

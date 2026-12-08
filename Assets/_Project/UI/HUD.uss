@@ -281,11 +281,11 @@
 }
 
 .scanner-col-marker { width: 18px; }
-.scanner-col-id { width: 64px; }
+.scanner-col-id { width: 104px; }
 .scanner-col-kind { width: 64px; }
 .scanner-col-class { width: 190px; }
 .scanner-col-link { width: 104px; }
-.scanner-col-link-a { width: 64px; }
+.scanner-col-link-a { width: 104px; }
 .scanner-col-link-arrow { width: 40px; -unity-text-align: middle-center; }
 
 /* First-minutes hints (move / scan). */

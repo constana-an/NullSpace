@@ -45,6 +45,13 @@ namespace NullSpace.Puzzles
             return ItemPlaceRejection.None;
         }
 
+        /// <summary>
+        /// Batch 1 (slice playtest 2026-12-08, "one hand"): the held item may be swapped with <paramref name="occupant"/>
+        /// (the held one goes in, the occupant comes to hand) when the slot is occupied, not locked and takes the held item.
+        /// </summary>
+        public static bool CanSwap(string acceptKind, string acceptCode, string kind, string code, string occupant, bool locked) =>
+            kind != null && occupant != null && !locked && Accepts(acceptKind, acceptCode, kind, code);
+
         /// <summary>The kind-and-code tells apart only by code (a tag in the wrong locker): the HUD shows the code it wants.</summary>
         public static bool Accepts(string acceptKind, string acceptCode, string kind, string code) =>
             CanPlace(acceptKind, acceptCode, kind, code, null, false) == ItemPlaceRejection.None;

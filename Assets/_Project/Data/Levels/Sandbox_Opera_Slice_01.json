@@ -15,6 +15,9 @@
         { "socketId": "Socket_LC_N", "wall": "North", "offset": 0, "kind": "Fixed", "label": "LOGES" },
         { "socketId": "Socket_LC_11", "wall": "East", "offset": -2.5, "kind": "Fixed", "label": "11" },
         { "socketId": "Socket_LC_12", "wall": "East", "offset": 2.5, "kind": "Fixed", "label": "12" }
+      ],
+      "fixtures": [
+        { "id": "BENCH_LC", "type": "Block", "center": { "x": -1.2, "y": 0.225, "z": 0 }, "size": { "x": 0.6, "y": 0.45, "z": 1.8 } }
       ]
     },
     {
@@ -27,6 +30,9 @@
         { "socketId": "Socket_LX_S", "wall": "South", "offset": 0, "kind": "Fixed", "label": "LOGES" },
         { "socketId": "Socket_LX_13", "wall": "East", "offset": -2.5, "kind": "Fixed", "label": "13" },
         { "socketId": "Socket_LX_14", "wall": "East", "offset": 2.5, "kind": "Fixed", "label": "14" }
+      ],
+      "fixtures": [
+        { "id": "BENCH_LX", "type": "Block", "center": { "x": -1.2, "y": 0.225, "z": 0 }, "size": { "x": 0.6, "y": 0.45, "z": 1.8 } }
       ]
     },
     {
@@ -91,8 +97,8 @@
         { "id": "RACK", "type": "Block", "center": { "x": 2.4, "y": 0.5, "z": -3.3 }, "size": { "x": 1.0, "y": 1.0, "z": 1.2 } }
       ],
       "itemSlots": [
-        { "id": "CueSlot_1", "position": { "x": -2.2, "y": 0.9, "z": -1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue" },
-        { "id": "CueSlot_2", "position": { "x": -2.2, "y": 0.9, "z": -0.4 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue" },
+        { "id": "CueSlot_1", "position": { "x": -2.2, "y": 0.9, "z": -1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue1" },
+        { "id": "CueSlot_2", "position": { "x": -2.2, "y": 0.9, "z": -0.4 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.cue2" },
         { "id": "PageClip", "position": { "x": -2.2, "y": 0.9, "z": 1.2 }, "yaw": -90, "accepts": { "kind": "score" }, "nameKey": "c7.slot.pageClip" },
         { "id": "GelRack_1", "position": { "x": 2.1, "y": 1.0, "z": -3.5 }, "yaw": 180, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" },
         { "id": "GelRack_2", "position": { "x": 2.7, "y": 1.0, "z": -3.5 }, "yaw": 180, "accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack" }
@@ -125,11 +131,14 @@
   "cues": [
     { "code": "moon", "nameKey": "c7.cue.moon",
       "effects": [ { "platform": "Fly_MoonL", "stop": 0 }, { "platform": "Fly_MoonR", "stop": 0 }, { "reveal": "Socket_STAGE_Paint" } ] },
-    { "code": "door", "nameKey": "c7.cue.door", "requires": [ { "powered": "Socket_STAGE_Paint", "nameKey": "c7.thing.paintedDoor" } ],
+    { "code": "door", "nameKey": "c7.cue.door", "requires": [ { "revealed": "Socket_STAGE_Paint", "nameKey": "c7.thing.paintedDoor" }, { "powered": "Socket_STAGE_Paint", "nameKey": "c7.thing.paintedDoor" } ],
       "effects": [ { "connect": [ "Socket_STAGE_Paint", "Socket_FOY_Main" ] } ] }
   ],
   "objects": [],
   "goal": { "roomId": "Room_FOYER", "center": { "x": 0, "y": 0, "z": 0 }, "size": { "x": 2, "y": 2, "z": 2 } },
-  "signs": [],
+  "signs": [
+    { "text": "I", "position": { "x": 20.53, "y": 1.75, "z": 0 }, "yawDegrees": -90, "letterHeight": 0.7 },
+    { "text": "II", "position": { "x": 26.53, "y": 1.75, "z": 0 }, "yawDegrees": -90, "letterHeight": 0.7 }
+  ],
   "interactables": []
 }

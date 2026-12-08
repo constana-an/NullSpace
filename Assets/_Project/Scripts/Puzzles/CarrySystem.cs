@@ -89,7 +89,10 @@ namespace NullSpace.Puzzles
         public int Places { get; private set; }
         public int Rejections { get; private set; }
         public int PushRefusals { get; private set; }
+        public int Swaps { get; private set; }
         public ItemPlaceRejection LastRejection { get; private set; }
+
+        HandsFullTarget m_HandsFull;
 
         void Awake() => s_Active = this;
 
@@ -207,6 +210,55 @@ namespace NullSpace.Puzzles
             return !Paused && Holding && m_Slots.ContainsKey(slotId ?? "");
         }
 
+        /// <summary>Batch 1: the held item can be swapped with the one in <paramref name="slotId"/> (see <see cref="CarryRules.CanSwap"/>).</summary>
+        public bool CanSwap(string slotId)
+        {
+            EnsureReady();
+            string held = Held;
+            if (Paused || held == null || !m_Slots.TryGetValue(slotId ?? "", out Slot slot)) return false;
+            Item item = m_Items[held];
+            string occupant = ItemIn(slotId);
+            return CarryRules.CanSwap(slot.AcceptKind, slot.AcceptCode, item.Kind, item.Code, occupant, slot.Locked)
+                   && occupant != null && CanTakeOut(occupant);
+        }
+
+        /// <summary>Batch 1: empty-handed on an empty slot, the crosshair offers it (its name + "empty"; interact says what it takes).</summary>
+        public bool CanBrowse(string slotId)
+        {
+            EnsureReady();
+            return !Paused && !Holding && m_Slots.ContainsKey(slotId ?? "") && ItemIn(slotId) == null;
+        }
+
+        /// <summary>Batch 1: toast "this one takes: …" for an empty slot (empty-handed interact).</summary>
+        public void DescribeSlot(string slotId)
+        {
+            EnsureReady();
+            if (!CanBrowse(slotId)) return;
+            Log($"slot={slotId} event=look");
+            Notice?.Invoke("toast.itemSlotWants", new object[] { WantsText(m_Slots[slotId], true) });
+        }
+
+        /// <summary>HUD name of an item's kind ("cue page"), or empty.</summary>
+        public string KindName(string itemId)
+        {
+            string kind = KindOf(itemId);
+            return string.IsNullOrEmpty(kind) ? "" : UiText.Get("item.kind." + kind);
+        }
+
+        /// <summary>What a slot takes: its kind (and code), "any item" for a slot that takes anything.</summary>
+        static string WantsText(Slot slot, bool withCode)
+        {
+            if (string.IsNullOrEmpty(slot.AcceptKind)) return UiText.Get("item.kind.any");
+            string wants = UiText.Get("item.kind." + slot.AcceptKind);
+            if (withCode && !string.IsNullOrEmpty(slot.AcceptCode)) wants += " " + slot.AcceptCode;
+            return wants;
+        }
+
+        /// <summary>An item in a slot that could come out (the slot is not locked).</summary>
+        bool CanTakeOut(string itemId) =>
+            m_Items.TryGetValue(itemId ?? "", out Item item) && item.Current.Place == ItemPlace.Slot
+            && !(m_Slots.TryGetValue(item.Current.SlotId ?? "", out Slot slot) && slot.Locked);
+
         public bool Take(string itemId)
         {
             if (!CanTake(itemId)) return false;
@@ -227,13 +279,13 @@ namespace NullSpace.Puzzles
             if (Paused || !Holding || !m_Slots.TryGetValue(slotId ?? "", out Slot slot)) return false;
             Item item = m_Items[Held];
             ItemPlaceRejection why = Rejection(slotId);
+            if (why == ItemPlaceRejection.Occupied && CanSwap(slotId)) return Swap(slotId);
             if (why != ItemPlaceRejection.None)
             {
                 LastRejection = why;
                 Rejections++;
                 Log($"item={item.Id} event=place_rejected slot={slotId} reason={why}");
-                string wants = string.IsNullOrEmpty(slot.AcceptKind) ? "" : UiText.Get("item.kind." + slot.AcceptKind);
-                if (why == ItemPlaceRejection.WrongCode && !string.IsNullOrEmpty(slot.AcceptCode)) wants += " " + slot.AcceptCode;
+                string wants = WantsText(slot, why == ItemPlaceRejection.WrongCode);
                 Notice?.Invoke(why == ItemPlaceRejection.Occupied || why == ItemPlaceRejection.Locked ? "toast.itemSlotFull" : "toast.itemNoFit",
                     new object[] { wants });
                 return false;
@@ -245,11 +297,59 @@ namespace NullSpace.Puzzles
             return true;
         }
 
-        /// <summary>Interaction target while an item is held: an item slot under the crosshair, nothing else (§2.5).</summary>
+        /// <summary>
+        /// Batch 1: the held item goes into <paramref name="slotId"/> and the item there comes to hand, as one move (one
+        /// Undo point). Callers check <see cref="CanSwap"/>.
+        /// </summary>
+        bool Swap(string slotId)
+        {
+            Item held = m_Items[Held];
+            Item other = m_Items[ItemIn(slotId)];
+            m_Puzzle?.PushRestorePoint("item");
+            other.Current = ItemLocation.Hand;
+            held.Current = ItemLocation.InSlot(slotId);
+            if (m_Slots.TryGetValue(slotId, out Slot slot) && slot.Locks) slot.Locked = true;
+            m_Inspecting = false;
+            Place(held);
+            Place(other);
+            ApplyHands();
+            RefreshPower();
+            Swaps++;
+            Log($"item={held.Id} event=swap slot={slotId} took={other.Id}");
+            Changed?.Invoke(held.Id);
+            Changed?.Invoke(other.Id);
+            return true;
+        }
+
+        /// <summary>
+        /// Interaction target while an item is held (§2.5, one hand): an item slot under the crosshair (an item sitting in
+        /// a slot stands for its slot, so a full slot offers the swap). Any other interactable gets a "hands full" stand-in
+        /// (batch 1: the prompt says why nothing else works; interact = a toast), not a blank crosshair.
+        /// </summary>
         IInteractable IInteractionOverride.Resolve(IInteractable probed, bool hasHit, in RaycastHit hit)
         {
             if (!Holding || Paused) return null;
-            return probed is ItemSlot slot && slot.CanInteract ? slot : null;
+            if (probed is CarryItem carried && m_Items.TryGetValue(carried.Id ?? "", out Item item)
+                && item.Current.Place == ItemPlace.Slot && m_Slots.TryGetValue(item.Current.SlotId ?? "", out Slot home) && home.View != null)
+                probed = home.View;
+            if (probed is ItemSlot slot) return slot.CanInteract ? slot : null;
+            if (probed == null) return null;
+            m_HandsFull ??= new HandsFullTarget(this);
+            return m_HandsFull;
+        }
+
+        /// <summary>Batch 1: what the crosshair offers on a lever, a spot, … while something is held.</summary>
+        sealed class HandsFullTarget : IInteractable
+        {
+            readonly CarrySystem m_System;
+            public HandsFullTarget(CarrySystem system) => m_System = system;
+            public string Verb => UiText.Get("verb.itemHandsFull");
+            public bool CanInteract => m_System.Holding;
+            public void Interact()
+            {
+                m_System.Log($"item={m_System.Held} event=hands_full");
+                Notice?.Invoke("toast.itemHandsFull", Array.Empty<object>());
+            }
         }
 
         void OnPushRefused(MovableBody body)

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NullSpace.Core;
+using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NUnit.Framework;
@@ -72,7 +73,11 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0, P.Platform(A.FlyL).Motion.Target);
             Assert.AreEqual(0, P.Platform(A.FlyR).Motion.Target);
             Assert.IsFalse(G.IsConcealed(A.Painted), "the painted door appears");
+            yield return null;
+            Assert.IsFalse(Object.FindObjectsByType<CueDoorHint>(FindObjectsSortMode.None).Single(h => h.SocketId == A.Painted).OutlineVisible,
+                "batch 1: the real frame is there, the outline hides");
             Assert.AreEqual(CueGoRejection.NoChange, Q.Go("Go_Desk"));
+            Assert.AreEqual(UiText.Get("toast.cueNoChange"), Hud.ToastText);
 
             Assert.IsTrue(C.Take(A.PageMoon));
             Assert.AreEqual(CueGoRejection.None, Q.Go("Go_Desk"), "no page: back to the defaults");
@@ -106,6 +111,10 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.4f);
             Assert.IsTrue(G.Socket(A.Painted).IsPowered, "moon blue lights the moon: the painted door has power");
             Assert.IsFalse(beams.WrongColour.Contains(A.Sensor));
+            yield return null;
+            CueDoorHint hint = Object.FindObjectsByType<CueDoorHint>(FindObjectsSortMode.None).Single(h => h.SocketId == A.Painted);
+            Assert.IsTrue(hint.Powered, "batch 1: the outline on the north wall lights with the power");
+            Assert.IsTrue(hint.OutlineVisible, "still wall: the outline shows where the door will be");
 
             spot.SetAim(0);
             yield return WaitSeconds(0.4f);
@@ -139,6 +148,64 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0, A.FindSpot().Aim, "Reset: spot at its initial aim");
             Assert.AreEqual(1, P.Platform(A.FlyL).Motion.Target);
             Assert.IsTrue(G.IsConcealed(A.Painted));
+        }
+
+        /// <summary>
+        /// Batch 1 (slice playtest 2026-12-08): an empty book's GO says so; an empty cue slot names itself and says what it
+        /// takes; the Door page alone is refused because the painted door has not appeared; a full slot swaps (one Undo
+        /// point); with a page in hand the GO lever offers "hands full" instead of a blank crosshair.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Batch1_EmptyBook_EmptySlot_NotRevealed_Swap_HandsFull()
+        {
+            yield return Begin();
+            Assert.AreEqual(CueGoRejection.Empty, Q.Go("Go_Desk"), "nothing in the book");
+            Assert.AreEqual(UiText.Get("toast.cueEmpty"), Hud.ToastText);
+
+            Motor.Teleport(A.AtCue1, Quaternion.Euler(0f, -90f, 0f));
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual("Room_WINGR", RoomName);
+            yield return AimAt(A.Cue1Aim);
+            var interaction = Motor.GetComponent<InteractionController>();
+            interaction.RefreshTarget();
+            Assert.IsInstanceOf<ItemSlot>(interaction.CurrentTarget, "empty-handed, the empty cue slot is offered");
+            Assert.AreEqual(UiText.Get("verb.itemSlotEmpty", UiText.Get("c7.slot.cue1")), interaction.CurrentTarget.Verb);
+            yield return Tap(m_Keyboard.eKey);
+            yield return null;
+            Assert.AreEqual(UiText.Get("toast.itemSlotWants", UiText.Get("item.kind.score")), Hud.ToastText, "says what it takes");
+            Assert.IsNull(C.ItemIn(A.Cue1));
+            Assert.IsFalse(C.Holding);
+
+            Put(A.PageDoor, A.Cue1);
+            Assert.AreEqual(CueGoRejection.Requires, Q.Go("Go_Desk"), "the Door page alone: the painted door is still wall");
+            Assert.AreEqual(UiText.Get("toast.cueNotRevealed", UiText.Get("c7.thing.paintedDoor")), Hud.ToastText);
+
+            Assert.IsTrue(C.Take(A.PageMoon));
+            Assert.IsTrue(C.CanSwap(A.Cue1));
+            Assert.AreEqual(UiText.Get("verb.itemSwap", UiText.Get("item.kind.score").ToUpperInvariant()), C.SlotView(A.Cue1).Verb);
+            int depth = Puzzle.UndoDepth;
+            Assert.IsTrue(C.Place(A.Cue1), "a full slot that takes the page swaps");
+            Assert.AreEqual(A.PageMoon, C.ItemIn(A.Cue1));
+            Assert.AreEqual(A.PageDoor, C.Held);
+            Assert.AreEqual(depth + 1, Puzzle.UndoDepth);
+
+            Motor.Teleport(A.AtGo, Quaternion.Euler(0f, -90f, 0f));
+            yield return WaitSeconds(0.4f);
+            yield return AimAt(A.GoAim);
+            interaction.RefreshTarget();
+            Assert.AreEqual(UiText.Get("verb.itemHandsFull"), interaction.CurrentTarget?.Verb, "hands full: the lever is not blank");
+            int gos = Q.Gos;
+            yield return Tap(m_Keyboard.eKey);
+            yield return null;
+            Assert.AreEqual(UiText.Get("toast.itemHandsFull"), Hud.ToastText);
+            Assert.AreEqual(gos, Q.Gos, "no GO with a page in hand");
+            Camera.SetPitch(0f);
+
+            int undos = Puzzle.UndoCount;
+            Puzzle.RequestUndo();
+            yield return WaitUntil(() => Puzzle.UndoCount > undos && Puzzle.State == PuzzleState.Playing, 3f);
+            Assert.AreEqual(A.PageDoor, C.ItemIn(A.Cue1), "undo the swap");
+            Assert.AreEqual(A.PageMoon, C.Held);
         }
 
         [UnityTest]

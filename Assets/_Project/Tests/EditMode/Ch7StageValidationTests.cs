@@ -79,7 +79,15 @@ namespace NullSpace.Tests.EditMode
             AssertInvalid(With(@"{ ""reveal"": ""Socket_STAGE_Paint"" }", @"{ ""reveal"": ""Socket_STAGE_Paint"" }, { ""conceal"": ""Socket_STAGE_R"" }"), L + " cue 'moon' effect #3: socket 'Socket_STAGE_R' must set \"concealed\": true");
             AssertInvalid(With(@"{ ""reveal"": ""Socket_STAGE_Paint"" }", @"{ ""enable"": ""Socket_STAGE_Paint"" }"), "concealed socket 'Socket_STAGE_Paint' (room 'Room_STAGE') has no door figure");
             AssertInvalid(With(@"""connect"": [ ""Socket_STAGE_Paint"", ""Socket_FOY_Main"" ]", @"""connect"": [ ""Socket_STAGE_Paint"", ""Socket_STAGE_R"" ]"), L + " cue 'door' effect #0: socket 'Socket_STAGE_R' is not a Stage door");
-            AssertInvalid(With(@"{ ""powered"": ""Socket_STAGE_Paint"", ""nameKey"": ""c7.thing.paintedDoor"" }", @"{ ""active"": ""Nothing"" }"), L + " cue 'door' requires #0: 'Nothing' is not a plate, light sensor or item slot");
+            AssertInvalid(With(@"{ ""powered"": ""Socket_STAGE_Paint"", ""nameKey"": ""c7.thing.paintedDoor"" }", @"{ ""active"": ""Nothing"" }"), L + " cue 'door' requires #1: 'Nothing' is not a plate, light sensor or item slot");
+            // batch 1: revealed
+            Assert.AreEqual("Socket_STAGE_Paint", LevelLayout.FromJson(Slice).Cue("door").requires[0].revealed);
+            AssertInvalid(With(@"{ ""revealed"": ""Socket_STAGE_Paint"", ""nameKey"": ""c7.thing.paintedDoor"" }", @"{ ""revealed"": ""Socket_STAGE_R"" }"),
+                L + " cue 'door' requires #0: socket 'Socket_STAGE_R' must set \"concealed\": true");
+            AssertInvalid(With(@"{ ""revealed"": ""Socket_STAGE_Paint"", ""nameKey"": ""c7.thing.paintedDoor"" }", @"{ ""revealed"": ""Socket_Nope"" }"),
+                L + " cue 'door' requires #0: socket 'Socket_Nope' is not a door of this level");
+            AssertInvalid(With(@"{ ""revealed"": ""Socket_STAGE_Paint"", ""nameKey"": ""c7.thing.paintedDoor"" }", @"{ ""revealed"": ""Socket_STAGE_Paint"", ""powered"": ""Socket_STAGE_Paint"" }"),
+                L + " cue 'door' requires #0: needs exactly one of powered, active, revealed");
             AssertInvalid(With(@"{ ""code"": ""door""", @"{ ""code"": ""moon"""), L + " cue 'moon': duplicate code");
             AssertInvalid(With(@"""go"": [ { ""id"": ""Go_Desk""", @"""lamp"": 1, ""go"": [ { ""id"": ""Go_Desk"""), L + ": cueDesk has unknown key 'lamp'");
         }

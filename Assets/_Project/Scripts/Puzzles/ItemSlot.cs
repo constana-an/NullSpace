@@ -7,8 +7,10 @@ namespace NullSpace.Puzzles
 {
     /// <summary>
     /// Ch7 carry §4 an item slot (<c>InteractionPoints/ItemSlot_&lt;id&gt;</c>: BoxCollider = the interaction box, renderer
-    /// <c>_Base</c>; items set here are parented to <see cref="Seat"/>). With an item in hand: "place" (or "does not fit"
-    /// with the reason toast); empty-handed with an item here that is not locked in: "take". While it holds an item it is
+    /// <c>_Base</c>; items set here are parented to <see cref="Seat"/>). With an item in hand: "place", "swap" when it holds
+    /// another item it would take the held one instead of (batch 1), or "does not fit" with the reason toast; empty-handed
+    /// with an item here that is not locked in: "take"; empty-handed on an empty slot: its name + "(empty)", interact = a
+    /// toast saying what it takes (batch 1, slice playtest 2026-12-08). While it holds an item it is
     /// an active <see cref="IPowerSource"/> (state set by <see cref="CarrySystem"/>).
     /// </summary>
     public class ItemSlot : MonoBehaviour, IInteractable, IPowerSource
@@ -52,18 +54,24 @@ namespace NullSpace.Puzzles
             ActiveChanged?.Invoke(this, active);
         }
 
+        /// <summary>The slot's HUD name (<c>nameKey</c>, or the generic "SLOT").</summary>
+        public string DisplayName => UiText.Get(string.IsNullOrEmpty(nameKey) ? "c7.slot.generic" : nameKey);
+
         public string Verb
         {
             get
             {
                 CarrySystem system = CarrySystem.Find();
                 if (system == null) return "";
-                string name = UiText.Get(string.IsNullOrEmpty(nameKey) ? "c7.slot.generic" : nameKey);
+                string name = DisplayName;
                 if (system.Holding)
-                    return system.Rejection(slotId) == ItemPlaceRejection.None
-                        ? UiText.Get("verb.itemPlace", name)
-                        : UiText.Get("verb.itemNoFit", name);
-                return UiText.Get("verb.itemTake");
+                {
+                    if (system.Rejection(slotId) == ItemPlaceRejection.None) return UiText.Get("verb.itemPlace", name);
+                    if (system.CanSwap(slotId)) return UiText.Get("verb.itemSwap", system.KindName(system.ItemIn(slotId)).ToUpperInvariant());
+                    return UiText.Get("verb.itemNoFit", name);
+                }
+                // batch 1 (slice playtest 2026-12-08): an empty slot names itself, so the player can find it
+                return system.ItemIn(slotId) == null ? UiText.Get("verb.itemSlotEmpty", name) : UiText.Get("verb.itemTake");
             }
         }
 
@@ -75,7 +83,7 @@ namespace NullSpace.Puzzles
                 if (system == null) return false;
                 if (system.Holding) return system.CanAim(slotId);
                 string item = system.ItemIn(slotId);
-                return item != null && system.CanTake(item);
+                return item != null ? system.CanTake(item) : system.CanBrowse(slotId);
             }
         }
 
@@ -83,8 +91,9 @@ namespace NullSpace.Puzzles
         {
             CarrySystem system = CarrySystem.Find();
             if (system == null) return;
-            if (system.Holding) system.Place(slotId);
+            if (system.Holding) system.Place(slotId); // places, swaps, or says why not
             else if (system.ItemIn(slotId) is string item) system.Take(item);
+            else system.DescribeSlot(slotId);
         }
     }
 }

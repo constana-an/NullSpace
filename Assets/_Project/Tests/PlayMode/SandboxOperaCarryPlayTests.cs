@@ -12,7 +12,7 @@ namespace NullSpace.Tests.PlayMode
     /// <summary>
     /// Ch7 carry on <c>Sandbox_Opera_Carry_01</c> (<c>Ch7_Carry_Contract.md</c> §7 / §8): the main solution by keys, the
     /// wrong locker refused, taking the tag back cuts the power, no pushing with an item in hand, carrying through a
-    /// seamless door, ROTATE with an item in hand and a slot turning with its shell, Reset, Undo, checkpoint data, the
+    /// seamless door, swapping with a full slot (batch 1), ROTATE with an item in hand and a slot turning with its shell, Reset, Undo, checkpoint data, the
     /// ticket gate's lock, and inspect. World: see <see cref="SandboxOperaCarryAutoplay"/>.
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
@@ -142,10 +142,30 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(A.Tag, S.Held, "still in hand after the door");
             Assert.AreEqual(Camera.transform, S.ItemView(A.Tag).transform.parent);
 
-            // the shelf already holds the ticket: refused as occupied
-            yield return UseByKey(A.AtShelf, A.ShelfAim);
+            // batch 1: the shelf already holds the ticket and takes anything: E swaps (tag in, ticket to hand), one Undo point
+            int depth = Puzzle.UndoDepth;
+            yield return WalkTo(A.AtShelf, 0.25f, 10f);
+            yield return AimAt(A.ShelfAim);
+            var interaction = Motor.GetComponent<InteractionController>();
+            interaction.RefreshTarget();
+            Assert.AreEqual(UiText.Get("verb.itemSwap", UiText.Get("item.kind.ticket").ToUpperInvariant()), interaction.CurrentTarget?.Verb);
+            yield return Tap(m_Keyboard.eKey);
+            yield return null;
+            Assert.AreEqual(A.Ticket, S.Held, "swapped: the ticket comes to hand");
+            Assert.AreEqual(A.Tag, S.ItemIn(A.Shelf), "and the tag goes onto the shelf");
+            Assert.AreEqual(1, S.Swaps);
+            Assert.AreEqual(depth + 1, Puzzle.UndoDepth, "one Undo point for the swap");
+            Assert.AreEqual(Camera.transform, S.ItemView(A.Ticket).transform.parent);
+            Assert.IsFalse(S.ItemView(A.Ticket).GetComponent<Collider>().enabled);
+            Assert.IsTrue(S.ItemView(A.Tag).GetComponent<Collider>().enabled);
+            // and back: the tag in hand again for the rest of the test
+            yield return AimAt(A.ShelfAim);
+            yield return Tap(m_Keyboard.eKey);
+            yield return null;
+            Camera.SetPitch(0f);
             Assert.AreEqual(A.Tag, S.Held);
-            Assert.AreEqual(ItemPlaceRejection.Occupied, S.LastRejection);
+            Assert.AreEqual(A.Ticket, S.ItemIn(A.Shelf));
+            Assert.AreEqual(2, S.Swaps);
 
             Vector3 ticketBefore = S.ItemView(A.Ticket).transform.position;
             yield return WalkTo(A.InR, 0.3f);

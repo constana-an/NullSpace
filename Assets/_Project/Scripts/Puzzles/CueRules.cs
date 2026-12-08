@@ -47,6 +47,8 @@ namespace NullSpace.Puzzles
         public readonly List<CuePageState> Slots = new List<CuePageState>();
         /// <summary>First blocked page's code (null = none): GO is refused.</summary>
         public string BlockedCode;
+        /// <summary>The first precondition of that page that does not hold (for the refusal toast).</summary>
+        public CueRequireLayout BlockedRequire;
         public bool Blocked => BlockedCode != null;
     }
 
@@ -59,9 +61,13 @@ namespace NullSpace.Puzzles
         /// <param name="codes">Page code per slot, slot order (null = empty slot).</param>
         /// <param name="cueOf">The cue for a code (null = blank page).</param>
         /// <param name="defaults">The level's default stage (not changed).</param>
-        /// <param name="met">Whether a precondition holds now.</param>
+        /// <param name="met">
+        /// Whether a precondition holds. Gets the stage declared so far in this GO (the defaults plus the earlier slots'
+        /// pages), so <c>revealed</c> can count a door an earlier page reveals (batch 1, slice playtest 2026-12-08);
+        /// conditions on live state (<c>powered</c>, <c>active</c>) ignore it.
+        /// </param>
         public static CueResolution Resolve(IReadOnlyList<string> codes, Func<string, CueLayout> cueOf, CueStage defaults,
-            Func<CueRequireLayout, bool> met)
+            Func<CueRequireLayout, CueStage, bool> met)
         {
             var result = new CueResolution { Stage = defaults.Clone() };
             var owner = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -73,13 +79,17 @@ namespace NullSpace.Puzzles
                 if (code == null) { result.Slots.Add(CuePageState.Empty); continue; }
                 CueLayout cue = cueOf(code);
                 if (cue == null) { result.Slots.Add(CuePageState.Blank); continue; }
-                bool blocked = false;
+                CueRequireLayout failed = null;
                 foreach (CueRequireLayout r in cue.requires ?? new List<CueRequireLayout>())
-                    if (r != null && !met(r)) blocked = true;
-                if (blocked)
+                    if (r != null && !met(r, result.Stage)) { failed = r; break; }
+                if (failed != null)
                 {
                     result.Slots.Add(CuePageState.Blocked);
-                    result.BlockedCode ??= code;
+                    if (result.BlockedCode == null)
+                    {
+                        result.BlockedCode = code;
+                        result.BlockedRequire = failed;
+                    }
                     continue;
                 }
                 result.Slots.Add(CuePageState.Active); // may turn Overridden below
@@ -95,6 +105,13 @@ namespace NullSpace.Puzzles
             }
             return result;
         }
+
+        /// <summary>
+        /// A <c>revealed</c> precondition against the stage declared so far: a door some cue reveals / conceals has an entry
+        /// there (default or set by an earlier page); otherwise <paramref name="concealedNow"/> decides.
+        /// </summary>
+        public static bool Revealed(string socketId, CueStage soFar, Func<string, bool> concealedNow) =>
+            soFar != null && soFar.Concealed.TryGetValue(socketId ?? "", out bool concealed) ? !concealed : !concealedNow(socketId);
 
         static void Apply(CueStage stage, CueEffectLayout e, Action<string> touched)
         {

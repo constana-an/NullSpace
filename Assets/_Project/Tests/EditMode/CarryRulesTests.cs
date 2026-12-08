@@ -20,6 +20,18 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void CanSwap_OnlyAnOccupiedUnlockedSlotThatTakesTheHeldItem()
+        {
+            Assert.IsTrue(CarryRules.CanSwap("score", "", "score", "door", "Page_Moon", false));
+            Assert.IsTrue(CarryRules.CanSwap("", "", "tag", "03", "Ticket_1", false), "a slot taking anything swaps anything");
+            Assert.IsFalse(CarryRules.CanSwap("score", "", "score", "door", null, false), "empty: place, not swap");
+            Assert.IsFalse(CarryRules.CanSwap("score", "", "score", "door", "Page_Moon", true), "locked in");
+            Assert.IsFalse(CarryRules.CanSwap("gel", "", "score", "door", "Gel_Moon", false), "wrong kind");
+            Assert.IsFalse(CarryRules.CanSwap("tag", "01", "tag", "03", "Tag_01", false), "wrong code");
+            Assert.IsFalse(CarryRules.CanSwap("score", "", null, null, "Page_Moon", false), "nothing held");
+        }
+
+        [Test]
         public void Location_LogForm()
         {
             Assert.AreEqual("hand", ItemLocation.Hand.ToString());

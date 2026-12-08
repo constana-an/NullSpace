@@ -157,8 +157,15 @@ namespace NullSpace.Rooms
                 {
                     CueRequireLayout r = c.requires[j];
                     string where = $"{prefix} requires #{j}";
-                    bool powered = !string.IsNullOrEmpty(r?.powered), active = !string.IsNullOrEmpty(r?.active);
-                    if (powered == active) throw new FormatException($"{where}: needs exactly one of powered, active.");
+                    bool powered = !string.IsNullOrEmpty(r?.powered), active = !string.IsNullOrEmpty(r?.active),
+                        revealed = !string.IsNullOrEmpty(r?.revealed);
+                    if ((powered ? 1 : 0) + (active ? 1 : 0) + (revealed ? 1 : 0) != 1)
+                        throw new FormatException($"{where}: needs exactly one of powered, active, revealed.");
+                    if (revealed)
+                    {
+                        if (!sockets.TryGetValue(r.revealed, out var hidden)) throw new FormatException($"{where}: socket '{r.revealed}' is not a door of this level.");
+                        if (!hidden.door.concealed) throw new FormatException($"{where}: socket '{r.revealed}' must set \"concealed\": true to be required revealed.");
+                    }
                     if (powered && !sockets.ContainsKey(r.powered)) throw new FormatException($"{where}: socket '{r.powered}' is not a door of this level.");
                     if (active && !sources.Contains(r.active)) throw new FormatException($"{where}: '{r.active}' is not a plate, light sensor or item slot of this level.");
                 }
@@ -223,12 +230,16 @@ namespace NullSpace.Rooms
         public string reveal, conceal;
     }
 
-    /// <summary>A precondition: a socket powered now, or a power source active now.</summary>
+    /// <summary>
+    /// A precondition: a socket powered now, a power source active now, or a concealed door revealed (batch 1: by an
+    /// earlier page of the same GO, or else already revealed on stage).
+    /// </summary>
     [Serializable]
     public class CueRequireLayout
     {
         public string powered;
         public string active;
+        public string revealed;
         /// <summary>UiText key of what is missing, for the refusal toast ("the painted door"); empty = the door's label / the source id.</summary>
         public string nameKey;
     }

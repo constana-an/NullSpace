@@ -186,13 +186,30 @@ namespace NullSpace.EditorTools
         {
             var texts = UnityEngine.Object.FindObjectsByType<TextMesh>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (texts.Length == 0) return;
-            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(WorldTextMaterialName, NullSpace.Rendering.WorldTextFont.ShaderName);
+            // One material per font: the material carries the font's atlas, so two fonts sharing one material read each
+            // other's atlas (ch7 slice 2026-12-08: door numbers on the builtin font drew glyph scraps from the CJK atlas
+            // of the item marks). The builtin font keeps the original material, so other levels are unchanged.
+            Font builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var byFont = new Dictionary<Font, Material>();
             foreach (TextMesh text in texts)
             {
                 if (text.font == null) continue;
-                if (mat.mainTexture == null) mat.mainTexture = text.font.material.mainTexture;
+                if (!byFont.TryGetValue(text.font, out Material mat))
+                {
+                    string name = text.font == builtin ? WorldTextMaterialName : $"{WorldTextMaterialName}_{SafeName(text.font.name)}";
+                    mat = GreyboxLevelStyle.GetOrCreateShaderMaterial(name, NullSpace.Rendering.WorldTextFont.ShaderName);
+                    if (mat.mainTexture != text.font.material.mainTexture) mat.mainTexture = text.font.material.mainTexture;
+                    byFont[text.font] = mat;
+                }
                 text.GetComponent<MeshRenderer>().sharedMaterial = mat;
             }
+        }
+
+        static string SafeName(string name)
+        {
+            var chars = (name ?? "Font").ToCharArray();
+            for (int i = 0; i < chars.Length; i++) if (!char.IsLetterOrDigit(chars[i])) chars[i] = '_';
+            return new string(chars);
         }
 
         static string ColliderSignature()

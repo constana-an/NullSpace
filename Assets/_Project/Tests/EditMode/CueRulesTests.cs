@@ -34,7 +34,7 @@ namespace NullSpace.Tests.EditMode
         };
 
         static CueResolution Read(bool winch, params string[] codes) =>
-            CueRules.Resolve(codes, c => Cues.TryGetValue(c, out CueLayout cue) ? cue : null, Defaults(), r => winch);
+            CueRules.Resolve(codes, c => Cues.TryGetValue(c, out CueLayout cue) ? cue : null, Defaults(), (r, _) => winch);
 
         [Test]
         public void NoPages_IsTheDefaultStage()
@@ -101,17 +101,52 @@ namespace NullSpace.Tests.EditMode
             CueStage d = Defaults();
             d.Concealed["Paint"] = true;
             var cues = new Dictionary<string, CueLayout> { { "show", Cue("show", new CueEffectLayout { reveal = "Paint" }) } };
-            CueResolution on = CueRules.Resolve(new[] { "show" }, c => cues.TryGetValue(c, out CueLayout x) ? x : null, d, r => true);
+            CueResolution on = CueRules.Resolve(new[] { "show" }, c => cues.TryGetValue(c, out CueLayout x) ? x : null, d, (r, _) => true);
             Assert.IsFalse(on.Stage.Concealed["Paint"]);
-            CueResolution off = CueRules.Resolve(new string[] { null }, c => cues.TryGetValue(c, out CueLayout x) ? x : null, d, r => true);
+            CueResolution off = CueRules.Resolve(new string[] { null }, c => cues.TryGetValue(c, out CueLayout x) ? x : null, d, (r, _) => true);
             Assert.IsTrue(off.Stage.Concealed["Paint"]);
+        }
+
+        /// <summary>Batch 1: "door" needs the painted door revealed: an earlier page of the same GO counts; a later one does not.</summary>
+        [Test]
+        public void Revealed_CountsAnEarlierPageOfTheSameGo_ElseTheLiveState()
+        {
+            CueStage d = Defaults();
+            d.Concealed["Paint"] = true;
+            var cues = new Dictionary<string, CueLayout>
+            {
+                { "moon", Cue("moon", new CueEffectLayout { reveal = "Paint" }) },
+                { "door", new CueLayout { code = "door", effects = new List<CueEffectLayout> { Link("Paint", "Foyer") },
+                    requires = new List<CueRequireLayout> { new CueRequireLayout { revealed = "Paint" } } } },
+                { "far", new CueLayout { code = "far", effects = new List<CueEffectLayout> { Plat("Fly", 0) },
+                    requires = new List<CueRequireLayout> { new CueRequireLayout { revealed = "Hidden" } } } },
+            };
+            bool liveConcealed = true;
+            CueResolution Run(params string[] codes) => CueRules.Resolve(codes, c => cues.TryGetValue(c, out CueLayout x) ? x : null, d,
+                (r, soFar) => r.revealed == null || CueRules.Revealed(r.revealed, soFar, _ => liveConcealed));
+
+            CueResolution alone = Run(null, "door");
+            Assert.IsTrue(alone.Blocked, "the door page alone: the painted door is still wall");
+            Assert.AreEqual("door", alone.BlockedCode);
+            Assert.AreEqual("Paint", alone.BlockedRequire.revealed);
+
+            CueResolution moonFirst = Run("moon", "door");
+            Assert.IsFalse(moonFirst.Blocked, "the moon page in an earlier slot reveals it in the same GO");
+            Assert.AreEqual("Foyer", moonFirst.Stage.Links["Paint"]);
+
+            Assert.IsTrue(Run("door", "moon").Blocked, "a later slot does not count");
+
+            // a door no cue reveals has no entry in the declared stage: the live state decides
+            Assert.IsTrue(Run("far").Blocked);
+            liveConcealed = false;
+            Assert.IsFalse(Run("far").Blocked);
         }
 
         [Test]
         public void Resolve_DoesNotChangeTheDefaults()
         {
             CueStage d = Defaults();
-            CueRules.Resolve(new[] { "moon", "door" }, c => Cues.TryGetValue(c, out CueLayout cue) ? cue : null, d, r => true);
+            CueRules.Resolve(new[] { "moon", "door" }, c => Cues.TryGetValue(c, out CueLayout cue) ? cue : null, d, (r, _) => true);
             Assert.AreEqual(1, d.Platforms["Fly"]);
             Assert.IsNull(d.Links["Paint"]);
         }
