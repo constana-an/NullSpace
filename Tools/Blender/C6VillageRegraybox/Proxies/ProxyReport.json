@@ -1,0 +1,92 @@
+{
+  "MikanTeaTray": {
+    "tris": 1362,
+    "budget": 2400,
+    "min_m": [
+      -0.22,
+      -0.135,
+      0.0
+    ],
+    "max_m": [
+      0.22,
+      0.135,
+      0.147
+    ],
+    "slots": {
+      "M_C6Regray_wood": "#3A2A24",
+      "M_C6Regray_scroll": "#E8E0CC",
+      "M_C6Regray_indigo_l": "#3D4C96",
+      "M_C6Regray_mikan": "#E8781E",
+      "M_C6Regray_leaf": "#3E6B2C",
+      "M_C6Regray_mikan_in": "#F2A54A",
+      "M_C6Regray_indigo": "#2F3566",
+      "M_C6Regray_wood_m": "#4E3A2E",
+      "M_C6Regray_work_oak": "#896747"
+    }
+  },
+  "DryingSieve": {
+    "tris": 3756,
+    "budget": 4000,
+    "min_m": [
+      -0.334,
+      -0.319,
+      0.0
+    ],
+    "max_m": [
+      0.354,
+      0.502,
+      0.528
+    ],
+    "slots": {
+      "M_C6Regray_coffer": "#8A6A4C",
+      "M_C6Regray_bamboo_d": "#8C7044",
+      "M_C6Regray_bamboo": "#C9AC6E",
+      "M_C6Regray_daikon": "#EEE8D6",
+      "M_C6Regray_kaki": "#A8622E",
+      "M_C6Regray_wood": "#3A2A24"
+    }
+  },
+  "StumpAxeGloves": {
+    "tris": 588,
+    "budget": 2000,
+    "min_m": [
+      -0.662,
+      -0.319,
+      -0.0
+    ],
+    "max_m": [
+      0.444,
+      0.264,
+      0.877
+    ],
+    "slots": {
+      "M_C6Regray_bark": "#33241E",
+      "M_C6Regray_endgrain": "#C29A68",
+      "M_C6Regray_ring": "#94704A",
+      "M_C6Regray_iron": "#2B3140",
+      "M_C6Regray_work_oak": "#896747",
+      "M_C6Regray_glove": "#DCCFB2",
+      "M_C6Regray_indigo": "#2F3566"
+    }
+  },
+  "SuribachiOnLid": {
+    "tris": 664,
+    "budget": 1200,
+    "min_m": [
+      -0.18,
+      -0.12,
+      0.0
+    ],
+    "max_m": [
+      0.12,
+      0.12,
+      0.141
+    ],
+    "slots": {
+      "M_C6Regray_glaze": "#3B2620",
+      "M_C6Regray_clay": "#C0875A",
+      "M_C6Regray_comb": "#8E5A38",
+      "M_C6Regray_hinoki": "#B48F66"
+    }
+  }
+}
