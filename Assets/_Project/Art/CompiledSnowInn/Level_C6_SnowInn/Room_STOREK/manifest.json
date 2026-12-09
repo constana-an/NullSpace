@@ -1,14 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_STOREK",
-  "hash": "2ccec4ab7e41b27d0c337254b63584ce802929b90f92d10d801b6a09d5525e2b",
+  "hash": "16d07e74d9f5b1a70081a4a00087d9a29d14ffc0cfa239db0b4cd31bc9250016",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 28.0,
-  "triangles": 10980,
+  "triangles": 11000,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
-  "shafts": 3,
+  "shafts": 2,
   "furniture": [],
   "dressingKind": "ice_gallery",
   "dressingAssets": {
@@ -38,6 +38,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 87.7,
-  "totalSeconds": 130.3
+  "bakeSeconds": 40.4,
+  "totalSeconds": 60.2
 }

@@ -1,14 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BATHG",
-  "hash": "309cd8e6f34da3ae2a9ce42a2665e3095c65b0c3cb09a6545794672712c93b05",
+  "hash": "89d7eed1e8f7df5a4d123f3d4cb699eca84eb057840657da362a11cbcb01413e",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 22.5,
-  "triangles": 12632,
+  "texelsPerMetre": 22.1,
+  "triangles": 12652,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
-  "shafts": 2,
+  "shafts": 1,
   "furniture": [],
   "dressingKind": "bath_entry",
   "dressingAssets": {
@@ -42,6 +42,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 73.0,
-  "totalSeconds": 110.1
+  "bakeSeconds": 72.6,
+  "totalSeconds": 89.6
 }

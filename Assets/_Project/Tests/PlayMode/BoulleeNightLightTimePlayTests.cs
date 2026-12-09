@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using NullSpace.Core;
 using NullSpace.Rendering;
@@ -17,15 +18,19 @@ namespace NullSpace.Tests.PlayMode
         GameObject m_Root;
         LevelTime m_Time;
         Color m_Sky;
-        readonly System.Collections.Generic.List<BoulleeNightLight> m_Others = new System.Collections.Generic.List<BoulleeNightLight>();
+        readonly System.Collections.Generic.List<Behaviour> m_Others = new System.Collections.Generic.List<Behaviour>();
 
         [SetUp]
         public void SetUp()
         {
             m_Sky = RenderSettings.ambientSkyColor;
             // the ambient is global: a night light in a scene an earlier test left loaded would write it too
-            foreach (BoulleeNightLight other in Object.FindObjectsByType<BoulleeNightLight>(FindObjectsSortMode.None))
+            // (2026-12-09: so does chapter 6's act look - AudioP2SnowInnPlayTests leaves the snow inn loaded and its dawn
+            // ambient, 1.0, landed in this test when the shard plan put the two back to back)
+            foreach (Behaviour other in Object.FindObjectsByType<BoulleeNightLight>(FindObjectsSortMode.None).Cast<Behaviour>()
+                         .Concat(Object.FindObjectsByType<SnowInnActLook>(FindObjectsSortMode.None)))
             {
+                if (!other.enabled) continue;
                 other.enabled = false;
                 m_Others.Add(other);
             }
@@ -38,7 +43,7 @@ namespace NullSpace.Tests.PlayMode
             m_Time = null;
             if (m_Root != null) Object.Destroy(m_Root);
             RenderSettings.ambientSkyColor = m_Sky;
-            foreach (BoulleeNightLight other in m_Others)
+            foreach (Behaviour other in m_Others)
                 if (other != null) other.enabled = true;
             m_Others.Clear();
         }

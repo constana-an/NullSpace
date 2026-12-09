@@ -49,10 +49,16 @@ C6_KEYS = {**C6_MAIN_GALLERIES, "guest_corridor": (("North", .26, .20, -.08, 132
 MOON_BEAM = "#7E97FF"
 BEAM_SPREAD = 1.2          # degrees: the patch keeps the clerestory's shape, edges crisp
 BEAM_GAIN = 0.068
-BEAM_WALL = 0.42           # the second patch (opposite wall), relative to the floor patch
+BEAM_WALL = 0.2            # the second patch (opposite wall), relative to the floor patch (review 2026-12-08 c: was 0.42)
+# Review 2026-12-08 c (art direction: "some light reads like gallery lighting, not like it grew out of this place"): one
+# clerestory per room keeps a clear window-grid patch (bake-only bars in front of its beam = the pane's mullions and
+# transom); every other clerestory beam is dimmed and loses its shaft; the fills drop so the cabinet bottoms and the
+# beam corners stay properly dark.
+BEAM_SECONDARY = 0.35      # the other clerestories' floor beams, relative to their old power
+GRID = []                  # bake-only occluder boxes (centre, size): the primary beam's window grid, never exported
 BEAM_SIZE = (1.62, .64)    # the lit rectangle (= the pane)
 FILL = "#FFEFE0"           # near-neutral (the act look's neutral band)
-FILL_W = {"main": 40.0, "guest": 34.0}
+FILL_W = {"main": 30.0, "guest": 28.0}    # review 2026-12-08 c: was 40 / 34
 DUSK_WORLD_C6 = 0.10       # the dusk sky through the door gaps (was 0.19)
 LAMP_POOL = "#FFD6A8"      # warm white-amber lamp pools (the act look's warm band; less orange than the lamps)
 # a lamp pool = a crisp-edged dim cone + a narrower soft-edged bright core: brightest under the lamp, fading out to a
@@ -570,7 +576,10 @@ def slabs(R, B):
     ch = R.hatch("Ceiling")
     choles = [(ch[0] + W / 2, ch[1] + W / 2, ch[2] + D / 2, ch[3] + D / 2)] if ch else []
     if R.flat("Ceiling"):
-        G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, "coffer", (0, 0, -1))
+        # review 2026-12-08 c (45-degree half-turn check): a band face can become the floor, so no relief, but the old
+        # single-colour plane read as a sheet the moment the room turned; paint the coffer grid in (flush, like the tatami)
+        G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, Pt.coffer_key(), (0, 0, -1),
+               Pt.coffer_cuts(W), Pt.coffer_cuts(D))
     else:
         G.grid(B["shell"], V((-W / 2, -D / 2, H)), V((1, 0, 0)), V((0, 1, 0)), W, D, choles, Pt.coffer_key(), (0, 0, -1),
                Pt.coffer_cuts(W), Pt.coffer_cuts(D))
@@ -786,18 +795,20 @@ def dressing(R, B, rng, drawn):
         fill = FILL_W["guest" if R.kind == "guest_corridor" else "main"]
         lights.append(("area", ((0, 0, H - .58), (0, 0, 0), fill, min(W, D) * .68, FILL)))
         if R.kind == "reception":
-            lights.append(("area", ((-1.0, .80, H-.86), (-1.21, 3.52, 1.45), 36.0, 2.3, FILL)))
+            lights.append(("area", ((-1.0, .80, H-.86), (-1.21, 3.52, 1.45), 20.0, 2.3, FILL)))   # review 2026-12-08 c: was 36
         elif R.kind == "service_gallery":
             lights.append(("area", ((.26, -.32*D, H-.90), (-1.79, -.28*D, 1.12), 18.0, 1.35, FILL)))
         pw, ph = BEAM_SIZE
         sun_spots = []
-        for side, ratio, tx, tz, power, angle in C6_KEYS[R.kind]:
+        for idx, (side, ratio, tx, tz, power, angle) in enumerate(C6_KEYS[R.kind]):
+            primary = idx == 0
             o, U, Vv, N, length, _, _, _ = wall_frame(R, side, True)
             c = o + U * (length*(.5+ratio)) + Vv * (H-.86)
             G.box(B["relief"], c + N*.025, _size(U,Vv,N,pw+.16,ph+.14,.05), "wood", skip=_back(N))
             G.box(B["relief"], c + N*.06, _size(U,Vv,N,pw,ph,.022), "moon_glass", skip=_back(N))
             for k in (-1, 1):                                   # two mullions, dark (no paper grid)
                 G.box(B["relief"], c + U*(k*pw/6) + N*.072, _size(U,Vv,N,.045,ph,.03), "wood", skip=_back(N))
+            G.box(B["relief"], c + N*.074, _size(U,Vv,N,pw,.04,.026), "wood", skip=_back(N))   # transom (review 2026-12-08 c)
             G.box(B["relief"], c - Vv*(ph/2+.08) + N*.042, _size(U,Vv,N,pw+.24,.05,.084), "wood_l", skip=_back(N))
             src = c + N*.36
             # C6-L2: the clerestory beam is the dusk sun (sun layer), lower than L1's moon: the patch lands SUN_STRETCH
@@ -806,9 +817,17 @@ def dressing(R, B, rng, drawn):
             foot = V((c.x, c.y, 0.0))
             land = foot + (V((W*tx, D*tz, 0.0)) - foot) * SUN_STRETCH
             land = V((max(-W/2 + .5, min(W/2 - .5, land.x)), max(-D/2 + .5, min(D/2 - .5, land.y)), .015))
-            lights.append(("beam", (f"C6_SunBeam_{side}", src, land.to_tuple(), U, power * BEAM_GAIN, BEAM_SIZE, MOON_BEAM)))
+            lights.append(("beam", (f"C6_SunBeam_{side}", src, land.to_tuple(), U,
+                                    power * BEAM_GAIN * (1.0 if primary else BEAM_SECONDARY), BEAM_SIZE, MOON_BEAM)))
             lights.append(("rect", (f"C6_PaneSky_{side}", c + N*.09, (c + N*3.0 - Vv*1.4).to_tuple(), U, PANE_SKY_W, BEAM_SIZE)))
-            SHAFTS.append((c + N*.07, land.copy(), U.copy(), pw*.85, ph*.85))
+            if primary:
+                # the window grid in the beam: the pane's two mullions and its transom, just in front of the source
+                # (bake-only occluders; the collimated beam turns them into a crisp grid on the floor patch)
+                g = src + N * .1
+                for k in (-1, 1):
+                    GRID.append((g + U * (k * pw / 6), _size(U, Vv, N, .05, ph + .2, .02)))
+                GRID.append((g, _size(U, Vv, N, pw + .2, .045, .02)))
+                SHAFTS.append((c + N*.07, land.copy(), U.copy(), pw*.85, ph*.85))
             sun_spots.append(land)
             far = c + N * (D if side in ("North", "South") else W)          # N points into the room: the opposite wall
             wall = V((max(-W/2 + .9, min(W/2 - .9, far.x)), max(-D/2 + .9, min(D/2 - .9, far.y)), 1.15))
@@ -975,6 +994,12 @@ def main():
         G.box(B["relief"], (0, 0, -R.pos[1] + 0.06), (W + 2 * t + 0.5, D + 2 * t + 0.5, 0.12), "stone_d", skip=("-z",))
     objs = [B[k].build() for k in ("shell", "relief") if not B[k].empty()]
     fill = door_fillers(R)
+    grid = None
+    if GRID:                                     # review 2026-12-08 c: bake-only window-grid bars
+        gb = G.Buf("Grid")
+        for c, size in GRID:
+            G.box(gb, c, size, "wood")
+        grid = gb.build()
 
     res, got = G.pack(objs, density)
     neutral_interior = R.kind == "guest_corridor" or R.kind in C6_MAIN_GALLERIES
@@ -1026,10 +1051,11 @@ def main():
             ob = G.area("Fill", *args)
         made.append((ob, layer))
     tb = time.time()
-    img = bake_layers(objs, [fill] if fill else [], res, samples, made, world, os.path.join(out, "Light.exr"))
+    img = bake_layers(objs, [o for o in (fill, grid) if o], res, samples, made, world, os.path.join(out, "Light.exr"))
     bake_s = time.time() - tb
-    if fill:
-        bpy.data.objects.remove(fill)
+    for o in (fill, grid):
+        if o:
+            bpy.data.objects.remove(o)
     shafts = shaft_mesh(SHAFTS)
     shell = G.join(objs, "Shell")
     tris = sum(len(p.vertices) - 2 for p in shell.data.polygons)

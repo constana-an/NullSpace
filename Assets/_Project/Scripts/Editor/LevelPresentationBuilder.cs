@@ -190,8 +190,13 @@ namespace NullSpace.EditorTools
             foreach (TextMesh text in texts)
             {
                 if (text.font == null) continue;
+                var r = text.GetComponent<MeshRenderer>();
+                // a style that set its own depth-tested lettering material for another font keeps it (one material
+                // can only carry one font's atlas; chapter 6's place plaques use their own serif font)
+                if (r.sharedMaterial != null && r.sharedMaterial != mat && r.sharedMaterial.shader != null
+                    && r.sharedMaterial.shader.name == NullSpace.Rendering.WorldTextFont.ShaderName) continue;
                 if (mat.mainTexture == null) mat.mainTexture = text.font.material.mainTexture;
-                text.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                r.sharedMaterial = mat;
             }
         }
 

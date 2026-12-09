@@ -100,6 +100,9 @@ namespace NullSpace.EditorTools
             public string roomTurns;
             /// <summary>Optional: show chapter 4's zone-lit presentation (light washes, sun dust) as after every zone is lit.</summary>
             public bool zonesLit;
+            /// <summary>Optional, with <see cref="room"/>: turn that rotatable room this many degrees about its axis for the
+            /// shot (mid-rotation; e.g. 45 = the half-turn view the review 2026-12-08 asks for). Eye stays in world space.</summary>
+            public float roomAngle;
         }
 
         [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
@@ -167,7 +170,7 @@ namespace NullSpace.EditorTools
                     }
                     try
                     {
-                        var shot = new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room };
+                        var shot = new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room, RoomBAngle = s.roomAngle };
                         if (s.endingCrane)
                         {
                             if (group.Key != EndingLevel) throw new InvalidDataException($"[ArtCapture] {s.name}: endingCrane requires {EndingLevel}");

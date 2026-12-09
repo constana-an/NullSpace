@@ -1,0 +1,44 @@
+{
+  "_comment": "Review 2026-12-08: player-facing place names for the chapter 6 door plaques (the wall names the place a door leads to; the door codes POND-2 / UP-1 stay in the scanner). Names follow the chapter 6 zone docs (GDD/c6/zones). Presentation data only: SnowInnLevelStyle.PlacePlaques reads it, and Tools/subset_place_font.py builds the plaque font from every zh / en character here.",
+  "levels": [
+    {
+      "levelId": "Level_C6_SnowInn",
+      "places": [
+        {"roomId": "Room_GATE", "zh": "山门石阶", "en": "GATE STEPS"},
+        {"roomId": "Room_YARD", "zh": "雪院", "en": "SNOW YARD"},
+        {"roomId": "Room_HALL", "zh": "大堂", "en": "FRONT HALL"},
+        {"roomId": "Room_LANE", "zh": "冰槽回廊", "en": "ICE GALLERY"},
+        {"roomId": "Room_POND", "zh": "庭池", "en": "GARDEN POOL"},
+        {"roomId": "Room_UP", "zh": "二楼回廊", "en": "UPPER GALLERY"},
+        {"roomId": "Room_LEDGE", "zh": "露台", "en": "TERRACE"},
+        {"roomId": "Room_COURT", "zh": "中庭", "en": "COURTYARD"},
+        {"roomId": "Room_FLIP", "zh": "松之间", "en": "PINE ROOM"},
+        {"roomId": "Room_BATHG", "zh": "浴场门口", "en": "BATH ENTRANCE"},
+        {"roomId": "Room_BATH", "zh": "内汤", "en": "INNER BATH"},
+        {"roomId": "Room_SVC", "zh": "检修通道", "en": "SERVICE WAY"},
+        {"roomId": "Room_DESCENT", "zh": "后山石阶", "en": "BACK STEPS"},
+        {"roomId": "Room_SIDE", "zh": "侧院", "en": "SIDE YARD"},
+        {"roomId": "Room_SHED", "zh": "柴房", "en": "WOODSHED"},
+        {"roomId": "Room_GUESTC", "zh": "客房廊", "en": "GUEST WING"},
+        {"roomId": "Room_GUESTD", "zh": "竹之间", "en": "BAMBOO ROOM"},
+        {"roomId": "Room_CLOSET", "zh": "壁橱", "en": "CLOSET"},
+        {"roomId": "Room_GUESTE", "zh": "梅之间", "en": "PLUM ROOM"},
+        {"roomId": "Room_HIDE", "zh": "夹间", "en": "NARROW ROOM"},
+        {"roomId": "Room_NOMON", "zh": "无门之间", "en": "DOORLESS ROOM"},
+        {"roomId": "Room_LOFT", "zh": "阁楼下", "en": "BELOW THE LOFT"},
+        {"roomId": "Room_EAVES", "zh": "屋檐", "en": "EAVES"},
+        {"roomId": "Room_ATTIC", "zh": "物置", "en": "STOREROOM"},
+        {"roomId": "Room_UPPER", "zh": "上层物置", "en": "UPPER STORE"},
+        {"roomId": "Room_NOOK", "zh": "小阁", "en": "NOOK"},
+        {"roomId": "Room_STOREF", "zh": "仓库前室", "en": "STORE ANTEROOM"},
+        {"roomId": "Room_STORE", "zh": "仓库", "en": "STOREHOUSE"},
+        {"roomId": "Room_STOREIN", "zh": "地窖", "en": "CELLAR"},
+        {"roomId": "Room_STOREK", "zh": "冰室", "en": "ICE ROOM"},
+        {"roomId": "Room_BFRONT", "zh": "后门", "en": "BACK DOOR"},
+        {"roomId": "Room_BYARD", "zh": "后院", "en": "BACK YARD"},
+        {"roomId": "Room_BVEST", "zh": "门廊", "en": "PORCH"},
+        {"roomId": "Room_BHUT", "zh": "小屋", "en": "HUT"}
+      ]
+    }
+  ]
+}

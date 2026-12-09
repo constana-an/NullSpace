@@ -1,14 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_BHUT",
-  "hash": "61a1c5f4f3381ecbecd0ad417079bd19f170355474c4ac5c923ad946a0cb4913",
+  "hash": "7acbbab59cb7b264753409503dd218a08efca8205b42262bab4ca3288b1aaf1b",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
   "texelsPerMetre": 24.5,
-  "triangles": 17032,
+  "triangles": 17052,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
-  "shafts": 2,
+  "shafts": 1,
   "furniture": [],
   "dressingKind": "bath_entry",
   "dressingAssets": {
@@ -58,6 +58,6 @@
     }
   },
   "samples": 256,
-  "bakeSeconds": 75.4,
-  "totalSeconds": 118.6
+  "bakeSeconds": 53.1,
+  "totalSeconds": 59.2
 }

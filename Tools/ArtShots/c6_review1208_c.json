@@ -1,0 +1,237 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {
+      "name": "pond_gallery_close_dawn",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": 2.6,
+        "y": 2.5,
+        "z": 2.4
+      },
+      "yaw": 28,
+      "pitch": 6,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "pond_gallery_close_dusk",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": 2.6,
+        "y": 2.5,
+        "z": 2.4
+      },
+      "yaw": 28,
+      "pitch": 6,
+      "act": "dusk",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "pond_up_door_dawn",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": 4.2,
+        "y": 4.1,
+        "z": 3.4
+      },
+      "yaw": 35,
+      "pitch": 0,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "pond_edge_dawn",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": -2.5,
+        "y": 2.5,
+        "z": 0.5
+      },
+      "yaw": -90,
+      "pitch": -20.5,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "pond_edge_wide_dawn",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": 0.6,
+        "y": 2.5,
+        "z": -4.6
+      },
+      "yaw": -40,
+      "pitch": -16,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "yard_north_door_dawn",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": 1.5,
+        "y": 1.6,
+        "z": 3.5
+      },
+      "yaw": -8,
+      "pitch": -14,
+      "act": "dawn"
+    },
+    {
+      "name": "yard_west_door_dusk",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": -4.5,
+        "y": 1.6,
+        "z": -2.0
+      },
+      "yaw": -70,
+      "pitch": -14,
+      "act": "dusk"
+    },
+    {
+      "name": "flip_0",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": 2.6,
+        "y": 1.6,
+        "z": -2.6
+      },
+      "yaw": -40,
+      "pitch": 18,
+      "act": "dusk"
+    },
+    {
+      "name": "flip_45",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": 2.6,
+        "y": 1.6,
+        "z": -2.6
+      },
+      "yaw": -40,
+      "pitch": 18,
+      "act": "dusk",
+      "roomAngle": 45
+    },
+    {
+      "name": "flip_45_hatch",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": -1.0,
+        "y": 1.6,
+        "z": -2.8
+      },
+      "yaw": 10,
+      "pitch": 40,
+      "act": "dusk",
+      "roomAngle": 45
+    },
+    {
+      "name": "flip_45_door",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": 1.0,
+        "y": 1.6,
+        "z": 1.5
+      },
+      "yaw": -120,
+      "pitch": 5,
+      "act": "dusk",
+      "roomAngle": -45
+    },
+    {
+      "name": "hall_dusk",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": -3.8,
+        "y": 1.6,
+        "z": -3.0
+      },
+      "yaw": 50,
+      "pitch": -18,
+      "act": "dusk"
+    },
+    {
+      "name": "hall_dusk_b",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": 4.0,
+        "y": 1.6,
+        "z": -2.8
+      },
+      "yaw": -55,
+      "pitch": -15,
+      "act": "dusk"
+    },
+    {
+      "name": "flip_door_close",
+      "room": "Room_FLIP",
+      "local": true,
+      "eye": {
+        "x": 1.6,
+        "y": 1.6,
+        "z": -1.2
+      },
+      "yaw": -110,
+      "pitch": 5,
+      "act": "dusk"
+    },
+    {
+      "name": "pond_boxonly_close_dawn",
+      "room": "Room_POND",
+      "local": true,
+      "eye": {
+        "x": 1.2,
+        "y": 2.5,
+        "z": 3.6
+      },
+      "yaw": 5,
+      "pitch": 5,
+      "act": "dawn",
+      "water": "Pool_A:0.8"
+    },
+    {
+      "name": "hall_patch_dusk",
+      "room": "Room_HALL",
+      "local": true,
+      "eye": {
+        "x": 0.5,
+        "y": 1.6,
+        "z": -1.5
+      },
+      "yaw": -56,
+      "pitch": -27,
+      "act": "dusk"
+    },
+    {
+      "name": "yard_tf_posts_dusk",
+      "room": "Room_YARD",
+      "local": true,
+      "eye": {
+        "x": 3.6,
+        "y": 1.6,
+        "z": -0.5
+      },
+      "yaw": -60,
+      "pitch": -18,
+      "act": "dusk"
+    }
+  ]
+}

@@ -369,6 +369,8 @@ namespace NullSpace.EditorTools
                         if (names.Count > 0) AddLabel(sign, "→ " + string.Join(" · ", names));
                     }
                 }
+                PlacePlateLabels(ctx);   // review 2026-12-08 c: place names instead of plate ids / door codes
+                ClearPlaquesOffPowerTags(ctx);
             }
 
             static string PlateLabel(string plateId) =>
