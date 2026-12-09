@@ -705,7 +705,11 @@ class Level:
         key = state.poses, self.light_edges(state), state.cuts, state.boxes
         if not self.has_beams:
             return frozenset()
-        return self.beams.lit(*key, time=time, factors=factors) if factors is not None else self.beams.lit(*key)
+        lit = self.beams.lit(*key, time=time, factors=factors) if factors is not None else self.beams.lit(*key)
+        if self.ch7 and self.ch7.colour:
+            # LightBeamSystem (2026-12-08): sunlight is white, so a sensor that asks for a colour ignores it
+            lit = frozenset(s for s in lit if not self.ch7.colour.get(s))
+        return lit
 
     def active_sources(self, state):
         """Lit sensors and pressed plates (each source's own output; latching is on top, see powered)."""
@@ -766,8 +770,10 @@ class Level:
         powered = self.powered(state)
         if a not in powered or b not in powered:
             return False
+        if not self.socket_enabled(state, a) or not self.socket_enabled(state, b):
+            return False   # RoomGraph.IsTraversable (2026-12-08): a disabled end seals the doorway
         if self.ch7 and (a in state.concealed or b in state.concealed):
-            return False   # RoomGraph.IsTraversable: nothing passes a concealed end (enabled does not gate traversal)
+            return False   # RoomGraph.IsTraversable: nothing passes a concealed end
         d = self.doors[a]
         pose = state.poses[self.room_index[d.room.rid]]
         if self.ch7:

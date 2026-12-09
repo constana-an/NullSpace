@@ -442,10 +442,15 @@ namespace NullSpace.Rooms
         /// is concealed (§2.3), and the link is not size-locked (§1.1.5). Levels without chapter 5 data never have either,
         /// so for them this is exactly the old rule.
         /// </summary>
+        bool IsEnabledSocket(string socketId) => Socket(socketId)?.IsEnabled ?? false;
+
         public bool IsTraversable(string socketId)
         {
             string partner = PartnerOf(socketId);
+            // Ch7 stage machinery (2026-12-08): a disabled end seals the doorway too, as SetEnabled always documented —
+            // before this a cue `disable` only stopped CONNECT, so a linked, powered, disabled door stayed walkable.
             return partner != null && IsPowered(socketId) && IsPowered(partner)
+                   && IsEnabledSocket(socketId) && IsEnabledSocket(partner)
                    && !IsConcealed(socketId) && !IsConcealed(partner) && !IsSizeLocked(socketId);
         }
 

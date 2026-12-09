@@ -28,14 +28,14 @@ Moves (room abstraction: anything in the player's room is in reach when its box 
                                      declared stage = platform stops, enabled flags, concealment, Stage links (replace).
                                      A revealed socket is discovered (RoomGraph.Reveal), a concealed one undiscovered.
   legacy traverse / rotate / connect (an item in hand travels with the player; CONNECT skips disabled and concealed
-  sockets; nothing passes a concealed socket; `enabled` does not gate traversal, as RoomGraph.IsTraversable).
+  sockets; nothing passes a concealed or disabled socket, as RoomGraph.IsTraversable).
   Arriving through the next act's `startVia` starts that act (PuzzleDirector.ApplyActStart): poses back to initial,
   the act's links / enabled / power pins / undiscovered / revealed, items / platform stops / spot aims, the player in
   the act's start checkpoint room.
 
 Power: an occupied item slot is an active source (CarrySystem.RefreshPower; its `powers` are in Level.sources); a
 sensor is active when a sun beam or a follow-spot beam of its colour hits it (LightBeamSystem: a sensor with a colour
-takes only a spot beam of that colour; sun beams light it whatever its colour).
+takes only a spot beam of that colour; sunlight is white, so it never lights a coloured sensor).
 
 Follow-spot beams are traced with beam_model.trace (the chapter 3 centre ray, the same door hops, sensors and walls)
 from the lamp centre + 0.45 m along the aim, through the room geometry at the current poses plus the chapter 7

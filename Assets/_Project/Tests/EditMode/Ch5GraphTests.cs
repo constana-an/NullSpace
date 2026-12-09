@@ -124,7 +124,7 @@ namespace NullSpace.Tests.EditMode
             level.Room("Room_A").doors[0].enabled = false;
             RoomGraph g = RoomGraph.FromLayout(level);
             Assert.IsFalse(g.IsOpen(new DoorConnection("S_1", "A_1")));
-            Assert.IsTrue(g.IsTraversable("S_1"), "IsTraversable keeps its old rule (enabled only gates CONNECT)");
+            Assert.IsFalse(g.IsTraversable("S_1"), "a disabled end seals the doorway (Ch7 2026-12-08; it used to gate CONNECT only)");
             Assert.IsFalse(g.IsOpen(new DoorConnection("S_1", "B_2")), "not a current link");
             g = RoomGraph.FromLayout(Layout());
             g.SetPowered("A_1", false);
