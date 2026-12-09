@@ -205,6 +205,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(done.ClassListContains("wing-card--done"));
             Button finale = Root(Wings).Q<Button>("wing-card-finale");
             Assert.IsTrue(finale.visible && finale.enabledSelf);
+            // Unlocked, not played: level progress, never "COMPLETE" (ch3 review 2026-12-09).
+            AssertCardText(finale, "0/1");
+            Assert.IsFalse(finale.Query<Label>().ToList().Any(label => label.text == "COMPLETE"));
+            Assert.IsFalse(finale.ClassListContains("wing-card--done"));
             finale.Focus();
             yield return WaitSeconds(0.05f);
             Assert.AreSame(finale, Root(Wings).focusController.focusedElement);

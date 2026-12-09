@@ -122,6 +122,8 @@
     { "key": "complete.prototype", "en": "PROTOTYPE COMPLETE", "zh": "原型完成" },
     { "key": "complete.replay", "en": "PLAY AGAIN", "zh": "再玩一次" },
     { "key": "complete.stats", "en": "TIME {0}:{1:00}    ROTATIONS {2}    LINKS {3}", "zh": "用时 {0}:{1:00}    旋转 {2}    连接 {3}" },
+    { "key": "complete.folds", "en": "FOLDS {0}", "zh": "折叠 {0}" },
+    { "key": "complete.cuts", "en": "CUTS {0}", "zh": "剪开 {0}" },
     { "key": "complete.keys", "en": "[{0}] or [{1}] play again", "zh": "[{0}] 或 [{1}] 再玩一次" },
     { "key": "complete.moves", "en": "MOVES {0}  ·  PAR {1}", "zh": "步数 {0}  ·  标准 {1}" },
     { "key": "complete.newBest", "en": "NEW BEST", "zh": "新纪录" },
