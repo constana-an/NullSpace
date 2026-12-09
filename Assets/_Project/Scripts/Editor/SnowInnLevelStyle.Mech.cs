@@ -52,6 +52,7 @@ namespace NullSpace.EditorTools
                     Transform pt = plate.transform;
                     pt.localPosition = new Vector3(0f, MechGatePlaqueY, pt.localPosition.z);
                     pt.localScale = Vector3.one * MechGatePlaqueScale;
+                    MountGateSign(socket);   // review 2026-12-08: the rule text on its own lintel board (SnowInnLevelStyle.Review1208.cs)
                     ClearGateSign(socket, pt);
                     tags++;
                 }
@@ -160,7 +161,7 @@ namespace NullSpace.EditorTools
         /// same face: lift the plaque above it inside the band, smaller if it must be (DoorLabelOverlapTests).</summary>
         static void ClearGateSign(Transform socket, Transform plate)
         {
-            Transform sign = socket.Find(GreyboxRoomBuilder.GateSignName);
+            Transform sign = socket.Find(GateSignBoardName) ?? socket.Find(GreyboxRoomBuilder.GateSignName);
             Renderer sr = sign != null ? sign.GetComponent<Renderer>() : null;
             if (sr == null) return;
             float signTop = socket.InverseTransformPoint(sr.bounds.max).y;

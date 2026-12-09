@@ -60,7 +60,7 @@ namespace NullSpace.EditorTools
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
         public static readonly Color Lacquer = Hex("#C8322B"), FixedNavy = Hex("#1F2A3C"), Moon = Hex("#FFE0CC"), Amber = Hex("#FFC27A");
-        public static readonly Color Wood = Hex("#3A2A24"), Indigo = Hex("#2F3566"), FogColour = Hex("#8B786D");
+        public static readonly Color Wood = Hex("#3A2A24"), Indigo = Hex("#2F3566"), FogColour = Hex("#978784");
 
         readonly ILevelStyle m_Inner;
 
@@ -112,6 +112,7 @@ namespace NullSpace.EditorTools
             int p2 = InstallFootprints(ctx, compiled) + InstallShoji();
             int water = InstallWater(ctx, compiled);
             InstallMech(ctx);   // C6-MECH (SnowInnLevelStyle.Mech.cs): paper lattice under the kumiko, gate plaques
+            BathWear(ctx);      // review 2026-12-08 (SnowInnLevelStyle.Review1208.cs): wet rim / margins / prints in the inner bath
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +
                       $"{restyled} gameplay renderers restyled, {tags} wooden door tags, {exits} exit mats, {posts} standing-door frame parts widened, {vents} steam vents, door steam {(steam ? "SnowInn" : "none")}, {p2} footprint / shoji parts restyled, {water} water parts restyled");
         }
@@ -480,6 +481,24 @@ namespace NullSpace.EditorTools
                     Transform h = z.Find(hide);
                     if (h != null && h.TryGetComponent(out Renderer hr)) hr.enabled = false;
                 }
+                if (goal.IsWalkOutro)
+                {
+                    // Review 2026-12-08: at the end of the walk down the mat read as a yellow plate. The exit there is the
+                    // stone threshold + lantern pair of ArtParts SM_R8_ExitThreshold, so no mat; the peach skylight spot
+                    // becomes the lanterns' warm pool (a low point light at the uphill edge, where the walk arrives).
+                    Transform sky = z.Find("Skylight");
+                    if (sky != null && sky.TryGetComponent(out Light l))
+                    {
+                        sky.localPosition = new Vector3(0f, 0.85f, goal.size.z / 2f - 0.35f);
+                        sky.localRotation = Quaternion.identity;
+                        l.type = LightType.Point;
+                        l.color = Hex("#FFC27A");
+                        l.intensity = 1.6f;
+                        l.range = 4.5f;
+                    }
+                    n++;
+                    continue;
+                }
                 float sx = goal.size.x, sz = goal.size.z, b = 0.12f;
                 Part("SnowInnExit_Mat", z, new Vector3(0f, 0.003f, 0f), new Vector3(sx - 2 * b, 0.006f, sz - 2 * b), mat);
                 Part("SnowInnExit_FrameN", z, new Vector3(0f, 0.006f, (sz - b) / 2), new Vector3(sx, 0.012f, b), frame);
@@ -743,10 +762,12 @@ namespace NullSpace.EditorTools
             Material sky = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Sky", SkyShader);
             sky.SetFloat("_Exposure", 1f);
             // = igeom.py SKY_STOPS (set here: an existing material keeps old property values)
-            sky.SetColor("_Horizon", Hex("#EE9080"));
-            sky.SetColor("_Low", Hex("#DE7E92"));
-            sky.SetColor("_Mid", Hex("#A8649A"));
-            sky.SetColor("_Zenith", Hex("#563C7C"));
+            // Review 2026-12-08: the dusk ramp was a saturated red block over the gate; one step toward rose-grey (the
+            // compiled rooms' bake keeps igeom SKY_STOPS, which only light the interiors).
+            sky.SetColor("_Horizon", Hex("#E29A8E"));
+            sky.SetColor("_Low", Hex("#C98C9A"));
+            sky.SetColor("_Mid", Hex("#96709A"));
+            sky.SetColor("_Zenith", Hex("#4E4474"));
             sky.SetVector("_GlowDir", new Vector4(0.35f, 0f, 1f, 0f));   // review r1 P1-1: the rose glow ahead of the player (yard looks north)
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
@@ -756,8 +777,10 @@ namespace NullSpace.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = FogColour;
-            RenderSettings.fogStartDistance = 45f;
-            RenderSettings.fogEndDistance = 420f;
+            // Dusk fog (review 2026-12-08: the far ridges recede a step, greyer); night / dawn keep
+            // SnowInnActLook.NightDawnFog (45-420 m).
+            RenderSettings.fogStartDistance = 26f;
+            RenderSettings.fogEndDistance = 300f;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Hex("#EBD7C5") * 0.9f;

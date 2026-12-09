@@ -452,22 +452,39 @@ namespace NullSpace.EditorTools
             return mesh;
         }
 
-        // ---------------------------------------------------------------- shaft floor numbers
+        // ---------------------------------------------------------------- shaft
 
         public const string ShaftRoom = "Room_SHAFT";
-        public const float ShaftCap = 0.8f, BladeCap = 0.4f;
+        public const float ShaftCap = 0.42f;
         static readonly Color ShaftPaint = new Color(0.16f, 0.32f, 0.36f);
-        static readonly Color BladeBoard = new Color(0.20f, 0.38f, 0.33f);
-        static readonly Color BladeInk = new Color(0.95f, 0.94f, 0.88f);
+        static readonly Color ShaftSteel = new Color(0.36f, 0.38f, 0.40f);
+        static readonly Color ShaftSteelWorn = new Color(0.58f, 0.60f, 0.60f);
+        static readonly Color ShaftConcrete = new Color(0.74f, 0.73f, 0.70f);
+        static readonly Color ShaftTread = new Color(0.40f, 0.42f, 0.44f);
+        static readonly Color ShaftLamp = new Color(1.0f, 0.86f, 0.62f);
+        static readonly Color ShaftSill = new Color(1.0f, 0.82f, 0.52f);
+
+        /// <summary>Guide rails: distance of each rail from the side wall it runs along, and its clamp spacing.</summary>
+        public const float ShaftRailInset = 0.16f, ShaftClampStep = 1.25f, ShaftPlateScale = 0.85f;
 
         /// <summary>World floor of a height (main block floors every 4 m from y = 0).</summary>
         public static int FloorOf(float y) => Mathf.Clamp(Mathf.FloorToInt(y / 4f + 0.001f) + 1, 1, 5);
 
         /// <summary>
-        /// Room_SHAFT has side gravity (−X): its long axis (world y) is the corridor the player walks along. In front of every
-        /// wall door of the shaft a big "nF" is painted on the shaft's floor (the −X wall), reading toward the door; and
-        /// over each door level a double-sided blade sign hangs from the shaft's ceiling (the +X wall), square to the
-        /// corridor and off its centre line (the lamp row), so the floor reads from either end of the shaft.
+        /// Room_SHAFT has side gravity (−X): its long axis (world y) is what the player walks along. Review 2026-12-08: with
+        /// the floor numbers painted on the walking face and blade signs hung square to the player's up, the shaft read as
+        /// an ordinary corridor turned on its side. Now two orientations are kept apart on purpose:
+        /// <list type="bullet">
+        /// <item>The building's up (world +Y): two steel guide rails run the shaft's whole height in the corners of the
+        /// walking face (they pass right under the 3F / 4F / 5F landing sills), clamped every 1.25 m, with a heavier
+        /// bracket at each storey line; the storey number ("3F") is old paint on the wall beside each landing door, upright
+        /// in world space, so it lies on its side for the player; each landing reveal is lined in steel angle (the landing's
+        /// terrazzo stops at the threshold) and its sill is a lit strip, so the way out reads as a lit threshold and not as
+        /// one more rectangle.</item>
+        /// <item>The player's up (−gravity): the walking face is bare concrete (over the compiled terrazzo), a narrow
+        /// checker-plate inspection tread runs down its middle, and low caged lamps sit at its edges.</item>
+        /// </list>
+        /// Renderers only (no collider: the rails sit in the corners, the tread is 12 mm, below the 0.3 m step).
         /// </summary>
         static string ShaftNumbers(Transform root, LevelBuildContext ctx)
         {
@@ -479,70 +496,113 @@ namespace NullSpace.EditorTools
             Transform sockets = shaftRoot.Find(GreyboxRoomBuilder.DoorSocketsName);
             var go = new GameObject("SchoolShaftNumbers");
             go.transform.SetParent(root, false);
-            Material paint = Mat("ShaftPaint", "NullSpace/SHD_School_Prop");
-            paint.SetColor("_Color", ShaftPaint);
-            Material board = Mat("ShaftBoard", "NullSpace/SHD_School_Prop");
-            board.SetColor("_Color", BladeBoard);
-            Material ink = Mat("ShaftInk", "NullSpace/SHD_School_Prop");
-            ink.SetColor("_Color", BladeInk);
-            Vector3 up = -room.gravity.normalized;                       // player up in the shaft
+            Material Prop(string name, Color c)
+            {
+                Material m = Mat(name, "NullSpace/SHD_School_Prop");
+                m.SetColor("_Color", c);
+                return m;
+            }
+            Material paint = Prop("ShaftPaint", ShaftPaint);
+            Material steel = Prop("ShaftSteel", ShaftSteel);
+            Material worn = Prop("ShaftSteelWorn", ShaftSteelWorn);
+            Material concrete = Prop("ShaftConcrete", ShaftConcrete);
+            Material tread = Prop("ShaftTread", ShaftTread);
+            Material lamp = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{MaterialPrefix}ShaftLamp", ShaftLamp);
+            Material sill = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{MaterialPrefix}ShaftSill", ShaftSill);
+
+            Vector3 up = -room.gravity.normalized;                       // the player's up in the shaft (+X)
             if (up.sqrMagnitude < 0.5f) up = Vector3.up;
-            Vector3 lo = room.position - new Vector3(room.size.x * 0.5f, 0f, room.size.z * 0.5f);
-            Vector3 hi = room.position + new Vector3(room.size.x * 0.5f, room.size.y, room.size.z * 0.5f);
-            var doors = new List<(Transform s, DoorLayout d)>();
+            Vector3 along = Vector3.up;                                  // the shaft's length = the building's up
+            Vector3 across = Vector3.Cross(up, along).normalized;        // the walking face's width (±Z)
+            float t = room.wallThickness;
+            float floorUp = Vector3.Dot(room.position, up) - Vector3.Dot(Vector3.Scale(room.size, Abs(up)), Vector3.one) * 0.5f;
+            float halfAcross = Vector3.Dot(Vector3.Scale(room.size, Abs(across)), Vector3.one) * 0.5f;
+            float midAcross = Vector3.Dot(room.position, across);
+            float y0 = room.position.y, y1 = room.position.y + room.size.y;
+            Vector3 OnFloor(float y, float a, float lift) => up * (floorUp + lift) + across * (midAcross + a) + along * y;
+            Quaternion flat = Quaternion.LookRotation(along, up);       // boxes: x across, y = player's up, z along the shaft
+
+            // the walking face: bare concrete over the compiled terrazzo, a checker-plate tread down the middle
+            Place(go.transform, "Floor_Concrete", Box(new Vector3(2f * halfAcross, 0.004f, room.size.y)), OnFloor((y0 + y1) * 0.5f, 0f, 0.002f), flat, concrete);
+            Place(go.transform, "Tread", Box(new Vector3(0.62f, 0.012f, room.size.y - 0.3f)), OnFloor((y0 + y1) * 0.5f, 0f, 0.006f), flat, tread);
+            foreach (int k in new[] { -1, 1 })
+                Place(go.transform, $"Tread_Edge{k}", Box(new Vector3(0.03f, 0.016f, room.size.y - 0.3f)), OnFloor((y0 + y1) * 0.5f, 0.325f * k, 0.008f), flat, worn);
+            int ribs = 0;
+            for (float y = y0 + 0.4f; y < y1 - 0.3f; y += 0.3f, ribs++)
+                Place(go.transform, $"Tread_Rib{ribs}", Box(new Vector3(0.56f, 0.016f, 0.025f)), OnFloor(y, 0f, 0.01f), flat, worn);
+
+            // two guide rails in the corners of the walking face, full height, clamps + a heavier storey bracket
+            int clamps = 0;
+            foreach (int k in new[] { -1, 1 })
+            {
+                float a = k * (halfAcross - ShaftRailInset);
+                Place(go.transform, $"Rail{k}_Web", Box(new Vector3(0.016f, 0.09f, room.size.y - 0.1f)), OnFloor((y0 + y1) * 0.5f, a, 0.045f), flat, worn);
+                Place(go.transform, $"Rail{k}_Foot", Box(new Vector3(0.12f, 0.012f, room.size.y - 0.1f)), OnFloor((y0 + y1) * 0.5f, a, 0.006f), flat, steel);
+                for (float y = y0 + 0.6f; y < y1 - 0.2f; y += ShaftClampStep)
+                {
+                    bool storey = Mathf.Abs(y - Mathf.Round(y / 4f) * 4f) < ShaftClampStep * 0.5f && Mathf.Round(y / 4f) >= 1f;
+                    float yy = storey ? Mathf.Round(y / 4f) * 4f : y;
+                    Vector3 size = storey ? new Vector3(0.30f, 0.05f, 0.22f) : new Vector3(0.18f, 0.03f, 0.07f);
+                    Place(go.transform, $"Rail{k}_Clamp{clamps++}", Box(size), OnFloor(yy, a, size.y * 0.5f), flat, steel);
+                    if (storey)
+                        foreach (int b in new[] { -1, 1 })
+                            Place(go.transform, $"Rail{k}_Bolt{clamps}_{b}", Box(new Vector3(0.03f, 0.03f, 0.03f)), OnFloor(yy + 0.07f * b, a + 0.11f, 0.065f), flat, worn);
+                }
+            }
+            // low caged lamps at the walking face's edges (staggered), footing light only
+            int lamps = 0;
+            for (float y = y0 + 1.4f; y < y1 - 0.6f; y += 2.6f, lamps++)
+            {
+                float a = (lamps % 2 == 0 ? 1 : -1) * (halfAcross - 0.03f);
+                Place(go.transform, $"Lamp{lamps}_Base", Box(new Vector3(0.05f, 0.16f, 0.22f)), OnFloor(y, a, 0.32f), flat, steel);
+                Place(go.transform, $"Lamp{lamps}_Glow", Box(new Vector3(0.07f, 0.09f, 0.14f)), OnFloor(y, a - Mathf.Sign(a) * 0.03f, 0.32f), flat, lamp);
+            }
+
+            // landing doors (side-lying wall doors whose up is the player's up): steel reveal liners, a lit sill, and the
+            // storey number upright in world space on the wall beside the door
+            int numbered = 0, movedPlates = 0;
             foreach (DoorLayout d in room.doors)
             {
                 Transform s = sockets != null ? sockets.Find(d.socketId) : null;
-                if (s == null) continue;
-                doors.Add((s, d));
-            }
-            var bladeYs = new List<float>();
-            int painted = 0;
-            float ceilingUp = Mathf.Max(Vector3.Dot(hi, up), Vector3.Dot(lo, up));
-            foreach ((Transform s, DoorLayout d) in doors)
-            {
-                // wall doors whose "up" is the player's up only (the ceiling doors are not on a wall the player faces)
-                if (Vector3.Dot(s.up, up) < 0.9f || Mathf.Abs(Vector3.Dot(s.forward, up)) > 0.1f) continue;
-                Vector3 centre = s.position + s.up * (d.height * 0.5f);
-                string text = $"{FloorOf(centre.y)}F";
-                // on the shaft's floor in front of the door, reading toward it (as a car park's bay numbers): each number
-                // belongs to one door and never meets the door plates or the next number (beside the doors, "5F" and "4F"
-                // ended up side by side and read as one word from the top end; over the lintels the plates hid them)
-                Mesh mesh = Glyphs(set, text, ShaftCap, out _);
-                float floorUp = Mathf.Min(Vector3.Dot(hi, up), Vector3.Dot(lo, up));
-                Vector3 inner = s.position - s.forward * (room.wallThickness * 0.5f + FloorNumberOut);
-                Vector3 pos = inner + up * (floorUp + 0.006f - Vector3.Dot(inner, up));
-                if (Vector3.Dot(pos, up) + 0.5f > ceilingUp)
-                {
-                    Debug.LogWarning($"[SchoolExterior] {d.socketId}: no floor in front of the door for {text}");
-                    continue;
-                }
-                Place(go.transform, $"Paint_{d.socketId}", mesh, pos, Quaternion.LookRotation(-up, s.forward), paint);
-                painted++;
-                if (!bladeYs.Any(y => Mathf.Abs(y - centre.y) < 1.5f)) bladeYs.Add(centre.y);
-            }
-            // blade signs: hung from the shaft's ceiling (the wall the player's up points at), mid-width
-            float ceiling = ceilingUp;
-            Vector3 across = Vector3.Cross(up, Vector3.up).normalized;   // the shaft's width direction
-            // off the centre line, where the ceiling lamps run: toward one side so the lamps stay in view down the shaft
-            float midAcross = Vector3.Dot(room.position, across) + BladeOffset;
-            Mesh boardMesh = Box(new Vector3(1.3f, 0.62f, 0.04f));
-            Mesh rod = Box(new Vector3(0.02f, 0.3f, 0.02f));
-            foreach (float y in bladeYs)
-            {
-                string text = $"{FloorOf(y)}F";
-                Vector3 c = up * (ceiling - 0.62f) + across * midAcross + Vector3.up * y;
-                // board: wide across the shaft, tall along the player's up, thin along the corridor
-                Quaternion rot = Quaternion.LookRotation(Vector3.up, up);
-                Place(go.transform, $"Blade_{text}", boardMesh, c, rot, board);
+                if (s == null || Vector3.Dot(s.up, up) < 0.9f || Mathf.Abs(Vector3.Dot(s.forward, up)) > 0.1f) continue;
+                float w = d.width, h = d.height;
+                Vector3 r = s.right;
+                Quaternion inReveal = Quaternion.LookRotation(s.forward, s.up);
+                bool landing = d.kind == DoorKinds.Fixed;
+                // sill (the side on the walking face) and head; jambs run along the door's height
+                Place(go.transform, $"Reveal_{d.socketId}_Sill", Box(new Vector3(w + 0.1f, 0.018f, t + 0.02f)), s.position + s.up * 0.009f, inReveal, landing ? sill : steel);
+                Place(go.transform, $"Reveal_{d.socketId}_Head", Box(new Vector3(w + 0.1f, 0.018f, t + 0.02f)), s.position + s.up * (h - 0.009f), inReveal, steel);
                 foreach (int k in new[] { -1, 1 })
-                    Place(go.transform, $"Blade_{text}_Rod{k}", rod, c + up * 0.46f + across * (0.5f * k), rot, board);
-                Mesh glyph = Glyphs(set, text, BladeCap, out _);
-                Place(go.transform, $"Blade_{text}_Up", glyph, c - Vector3.up * 0.025f, Quaternion.LookRotation(Vector3.up, up), ink);
-                Place(go.transform, $"Blade_{text}_Down", glyph, c + Vector3.up * 0.025f, Quaternion.LookRotation(Vector3.down, up), ink);
+                    Place(go.transform, $"Reveal_{d.socketId}_Jamb{k}", Box(new Vector3(0.018f, h, t + 0.02f)), s.position + s.up * (h * 0.5f) + r * (k * (w * 0.5f + 0.041f)), inReveal, steel);
+                if (!landing) continue;
+                Vector3 centre = s.position + s.up * (h * 0.5f);
+                string text = $"{FloorOf(centre.y)}F";
+                Mesh glyph = Glyphs(set, text, ShaftCap, out _);
+                // on the shaft side of the wall, below the opening in world terms (toward −Y), reading upright in world space
+                Vector3 inner = s.position - s.forward * (t * 0.5f + 0.004f);
+                float side = Vector3.Dot(r, Vector3.up) >= 0f ? 1f : -1f;   // r * side = world +Y
+                Vector3 pos = inner + s.up * (h * 0.5f) - r * side * (w * 0.5f + 0.3f);
+                Place(go.transform, $"Paint_{d.socketId}", glyph, pos, Quaternion.LookRotation(s.forward, Vector3.up), paint);
+                numbered++;
+                // its door plate: beside the opening toward world +Y instead of "above" along the door's up (which put
+                // every plate in the corner with the shaft's ceiling, over the ceiling hatches' plates); 0.85x so plate,
+                // gap and the next storey's number fit in the 1.8 m between landings
+                Transform plate = s.Find(GreyboxRoomBuilder.NameplateName);
+                if (plate != null)
+                {
+                    const float k = ShaftPlateScale;
+                    bool wasAbove = plate.localPosition.y > h;   // "above" blocks hang from their bottom edge
+                    float px = side * (w * 0.5f + d.frameThickness + GreyboxRoomBuilder.NameplateWidth * 0.5f * k + 0.05f);   // local x = r
+                    float py = h * 0.5f - (wasAbove ? GreyboxRoomBuilder.NameplateHeight * 0.5f * k : 0f);
+                    plate.localPosition = new Vector3(px, py, plate.localPosition.z);
+                    plate.localScale = Vector3.one * k;
+                    movedPlates++;
+                }
             }
-            return $"shaft numbers: {painted} painted, {bladeYs.Count} blade signs";
+            return $"shaft: {numbered} storey numbers, {movedPlates} plates beside, {clamps} rail clamps, {lamps} low lamps, {ribs} tread ribs";
         }
+
+        static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
 
         /// <summary>
         /// Seen from the playground, the shaft's south face (and a few other outer walls) showed the backs of portal

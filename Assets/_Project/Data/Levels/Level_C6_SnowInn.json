@@ -1064,20 +1064,6 @@
           }
         },
         {
-          "id": "LedgeRock_S",
-          "type": "Block",
-          "center": {
-            "x": 2.4,
-            "y": 1.05,
-            "z": -2.825
-          },
-          "size": {
-            "x": 0.85,
-            "y": 2.1,
-            "z": 2.35
-          }
-        },
-        {
           "id": "LedgePlinth",
           "type": "Block",
           "center": {

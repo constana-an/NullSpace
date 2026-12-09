@@ -182,6 +182,12 @@ namespace NullSpace.Rendering
 
         Light m_Moon;
         Color m_Sky, m_Equator, m_Ground, m_Fog, m_MoonColour;
+        float m_FogStart, m_FogEnd;
+        Vector2 m_FogFrom, m_FogTo;
+
+        /// <summary>Linear fog start / end (m) for night and dawn. Dusk keeps the built (nearer) fog: the 2026-12-08 review
+        /// asked for the far ridges at dusk to recede a step; night (the chapter's benchmark) and dawn stay as they were.</summary>
+        public static readonly Vector2 NightDawnFog = new Vector2(45f, 420f);
         float m_MoonIntensity;
         bool m_Captured;
         readonly System.Collections.Generic.List<(Light light, Color colour, float intensity)> m_RoomLights =
@@ -232,6 +238,8 @@ namespace NullSpace.Rendering
             m_Equator = RenderSettings.ambientEquatorColor;
             m_Ground = RenderSettings.ambientGroundColor;
             m_Fog = RenderSettings.fogColor;
+            m_FogStart = RenderSettings.fogStartDistance;
+            m_FogEnd = RenderSettings.fogEndDistance;
             m_Moon = FindMoon();
             if (m_Moon != null)
             {
@@ -262,6 +270,7 @@ namespace NullSpace.Rendering
             {
                 m_From = Current();
                 m_SkyFrom = CurrentSky();
+                m_FogFrom = new Vector2(RenderSettings.fogStartDistance, RenderSettings.fogEndDistance);
                 m_T = 0f;
                 m_Delay = TransitionDelay;
                 TransitionCount++;
@@ -269,6 +278,7 @@ namespace NullSpace.Rendering
             else m_T = 1f;
             m_To = target;
             m_SkyTo = sky;
+            m_FogTo = a == Dusk ? new Vector2(m_FogStart, m_FogEnd) : NightDawnFog;
             if (AppliedAct != a) Debug.Log($"[SnowInnActLook] act={a}{(blend ? $" blend={TransitionSeconds:F1}s" : "")}");
             AppliedAct = a;
             ApplyCount++;
@@ -309,6 +319,9 @@ namespace NullSpace.Rendering
                 RenderSettings.ambientEquatorColor = m_Equator * look.AmbientGain;
                 RenderSettings.ambientGroundColor = m_Ground * look.AmbientGain;
                 RenderSettings.fogColor = look.Fog.a > 0f ? look.Fog : m_Fog;
+                Vector2 fog = m_T >= 1f ? m_FogTo : Vector2.Lerp(m_FogFrom, m_FogTo, TWindow);
+                RenderSettings.fogStartDistance = fog.x;
+                RenderSettings.fogEndDistance = fog.y;
                 if (m_Moon != null)
                 {
                     m_Moon.color = look.MoonColour.a > 0f ? look.MoonColour : m_MoonColour;
@@ -422,6 +435,8 @@ namespace NullSpace.Rendering
             RenderSettings.ambientEquatorColor = m_Equator;
             RenderSettings.ambientGroundColor = m_Ground;
             RenderSettings.fogColor = m_Fog;
+            RenderSettings.fogStartDistance = m_FogStart;
+            RenderSettings.fogEndDistance = m_FogEnd;
             if (m_Moon != null)
             {
                 m_Moon.color = m_MoonColour;

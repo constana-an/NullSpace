@@ -1,0 +1,13 @@
+{
+  "level": "Level_C6_SnowInn",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {"name": "tfyard_back_dusk", "room": "Room_YARD", "local": true, "eye": {"x": -3.6, "y": 1.6, "z": 2.0}, "yaw": 90, "pitch": 9, "act": "dusk"},
+    {"name": "tfyard_back_side_night", "room": "Room_YARD", "local": true, "eye": {"x": -3.0, "y": 1.6, "z": 0.2}, "yaw": 70, "pitch": 8, "act": "night"},
+    {"name": "tfyard_front_dusk", "room": "Room_YARD", "local": true, "eye": {"x": 3.6, "y": 1.6, "z": 2.0}, "yaw": 270, "pitch": 9, "act": "dusk"},
+    {"name": "bath_enter_dawn", "room": "Room_BATH", "local": true, "eye": {"x": -5.2, "y": 1.6, "z": 0.0}, "yaw": 125, "pitch": -14, "act": "dawn"},
+    {"name": "bath_pool_dawn", "room": "Room_BATH", "local": true, "eye": {"x": 0.5, "y": 1.6, "z": 1.2}, "yaw": 215, "pitch": -24, "act": "dawn"},
+    {"name": "bath_bench_dawn", "room": "Room_BATH", "local": true, "eye": {"x": 0.5, "y": 1.6, "z": 0.5}, "yaw": 40, "pitch": -20, "act": "dawn"}
+  ]
+}

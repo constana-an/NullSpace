@@ -1,0 +1,14 @@
+{
+  "level": "Level_C4_School",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {"name": "shaft1_from_4F", "room": "Room_Q4", "local": true, "eye": {"x": -0.75, "y": 1.6, "z": 0.7}, "yaw": 180, "pitch": -4},
+    {"name": "shaft2_inside_sideways", "room": "Room_SHAFT", "local": true, "eye": {"x": -0.4, "y": 13.0, "z": 0.6}, "yaw": 90, "pitch": -84},
+    {"name": "shaft3_toward_3F", "room": "Room_SHAFT", "local": true, "eye": {"x": -0.4, "y": 11.8, "z": 0.0}, "yaw": 90, "pitch": -72, "roll": 0},
+    {"name": "w304_from_N3G", "room": "Room_N3G", "local": true, "eye": {"x": 9.5, "y": 1.6, "z": 0.2}, "yaw": 180, "pitch": 3},
+    {"name": "w304_from_G3", "room": "Room_G3", "local": true, "eye": {"x": 13.2, "y": 1.6, "z": 1.1}, "yaw": 165, "pitch": 16},
+    {"name": "yard_out_door", "room": "Room_YARD", "local": true, "eye": {"x": 21.0, "y": 1.6, "z": 14.0}, "yaw": 180, "pitch": -3},
+    {"name": "yard_to_goal", "room": "Room_YARD", "local": true, "eye": {"x": 21.0, "y": 1.6, "z": 14.0}, "yaw": -128, "pitch": -5}
+  ]
+}

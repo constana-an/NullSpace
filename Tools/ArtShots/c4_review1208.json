@@ -1,0 +1,169 @@
+{
+ "level": "Level_C4_School",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "lt1_enter_start",
+   "room": "Room_LT",
+   "roomTurns": "X-,Z+",
+   "eye": {
+    "x": -2.7,
+    "y": 1.6,
+    "z": -1.35
+   },
+   "yaw": 55,
+   "pitch": 4
+  },
+  {
+   "name": "lt1b_enter_left",
+   "room": "Room_LT",
+   "roomTurns": "X-,Z+",
+   "eye": {
+    "x": -2.2,
+    "y": 1.6,
+    "z": -1.6
+   },
+   "yaw": 10,
+   "pitch": 6
+  },
+  {
+   "name": "lt2_turned_zminus",
+   "room": "Room_LT",
+   "roomTurns": "X-,Z+,Z-",
+   "eye": {
+    "x": 0.5,
+    "y": 1.6,
+    "z": -0.8
+   },
+   "yaw": -25,
+   "pitch": 32
+  },
+  {
+   "name": "lt3_upright",
+   "room": "Room_LT",
+   "roomTurns": "I",
+   "eye": {
+    "x": 1.4,
+    "y": 1.6,
+    "z": -2.2
+   },
+   "yaw": -40,
+   "pitch": 6
+  },
+  {
+   "name": "lt3b_upright_front",
+   "room": "Room_LT",
+   "roomTurns": "I",
+   "eye": {
+    "x": -1.2,
+    "y": 1.6,
+    "z": -0.6
+   },
+   "yaw": 95,
+   "pitch": 2
+  },
+  {
+   "name": "shaft1_from_4F",
+   "room": "Room_Q4",
+   "local": true,
+   "eye": {
+    "x": -0.75,
+    "y": 1.6,
+    "z": 0.7
+   },
+   "yaw": 180,
+   "pitch": -4
+  },
+  {
+   "name": "shaft2_inside_sideways",
+   "room": "Room_SHAFT",
+   "local": true,
+   "eye": {
+    "x": -0.4,
+    "y": 13.0,
+    "z": 0.6
+   },
+   "yaw": 90,
+   "pitch": -84
+  },
+  {
+   "name": "shaft3_toward_3F",
+   "room": "Room_SHAFT",
+   "local": true,
+   "eye": {
+    "x": -0.4,
+    "y": 11.8,
+    "z": 0.0
+   },
+   "yaw": 90,
+   "pitch": -72,
+   "roll": 0
+  },
+  {
+   "name": "w304_from_N3G",
+   "room": "Room_N3G",
+   "local": true,
+   "eye": {
+    "x": 9.5,
+    "y": 1.6,
+    "z": 0.2
+   },
+   "yaw": 180,
+   "pitch": 3,
+   "zonesLit": true
+  },
+  {
+   "name": "w304_from_G3",
+   "room": "Room_G3",
+   "local": true,
+   "eye": {
+    "x": 13.2,
+    "y": 1.6,
+    "z": 1.1
+   },
+   "yaw": 165,
+   "pitch": 16,
+   "zonesLit": true
+  },
+  {
+   "name": "yard_out_door",
+   "room": "Room_YARD",
+   "local": true,
+   "eye": {
+    "x": 21.0,
+    "y": 1.6,
+    "z": 14.0
+   },
+   "yaw": 180,
+   "pitch": -3,
+   "zonesLit": true
+  },
+  {
+   "name": "yard_to_goal",
+   "room": "Room_YARD",
+   "local": true,
+   "eye": {
+    "x": 21.0,
+    "y": 1.6,
+    "z": 14.0
+   },
+   "yaw": -128,
+   "pitch": -5,
+   "zonesLit": true
+  },
+  {
+   "name": "w304_from_N3G_close",
+   "room": "Room_N3G",
+   "local": true,
+   "eye": {
+    "x": 10.0,
+    "y": 1.6,
+    "z": 0.6
+   },
+   "yaw": 180,
+   "pitch": 5,
+   "zonesLit": true
+  }
+ ]
+}
