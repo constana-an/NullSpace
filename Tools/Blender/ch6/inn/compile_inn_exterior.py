@@ -55,8 +55,18 @@ def main():
     density, samples = opt("--density", 12.0), opt("--samples", 128)
     t0 = time.time()
     level = json.load(open(level_json))
+    # Open-air rooms (review v2 2026-12-09, the "black lid"): exterior rooms, rooms without a ceiling (POND) and the
+    # footprint courtyards (SIDE / BFRONT / BYARD, compile_inn_room.py courtyard mode) show the sky, so the inn must not
+    # roof them. Read from the full level JSON: ihash.level_inputs drops "ceiling" / "footprints" for these rooms and
+    # widening it would re-hash (re-bake) every compiled room; flipping one of these flags therefore does not mark the
+    # exterior stale by itself - recompile it (compile_level.sh <level> Exterior) when a room opens or closes.
+    open_air = [r.get("type", "").lower() == "exterior" or not r.get("ceiling", False) or bool(r.get("footprints"))
+                for r in level["rooms"]]
     out = os.path.abspath(opt("--out", os.path.join(ROOT, "Assets/_Project/Art/CompiledSnowInn", level["levelId"], "Exterior")))
     level = dict(ihash.level_inputs(level, "Exterior"), levelId=level["levelId"])
+    assert len(level["rooms"]) == len(open_air)          # level_inputs keeps every room, in order (no roomId on rooms)
+    for r, is_open in zip(level["rooms"], open_air):
+        r["_openAir"] = is_open
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     rng = G.rng(6)
@@ -74,7 +84,7 @@ def main():
             grounded.append((r, Rect(p[0] - s[0] / 2 - t, p[0] + s[0] / 2 + t, p[2] - s[2] / 2 - t, p[2] + s[2] / 2 + t),
                              p[1] + s[1] + t))
     # the inn wraps the rooms just behind the yard's north edge; other grounded rooms are annexes (own roof)
-    attached = [gr for gr in grounded if gr[1].x1 > Y.x0 and gr[1].x0 < Y.x1 and Y.y1 - 0.5 <= gr[1].y0 <= Y.y1 + 3.0]
+    attached = [gr for gr in grounded if not gr[0]["_openAir"] and gr[1].x1 > Y.x0 and gr[1].x0 < Y.x1 and Y.y1 - 0.5 <= gr[1].y0 <= Y.y1 + 3.0]
     annexes = [gr for gr in grounded if gr not in attached]
     inn = attached or [(None, Rect(Y.x0 + 3.0, Y.x1 - 3.0, Y.y1 + 1.2, Y.y1 + 9.0), 4.2)]   # decorative inn if none
     blocks = [g for (_, g, _) in grounded] + [g for (_, g, _) in inn]
@@ -188,7 +198,9 @@ def main():
 
     # ---- the inn: wings beside every grounded room, an upper storey over them, one hip roof
     build_inn(B, inn, lights, rng)
-    for (r, g, top) in annexes:      # rooms away from the yard: a hip roof of their own
+    for (r, g, top) in annexes:      # rooms away from the yard: a hip roof of their own (never over an open-air one)
+        if r["_openAir"]:
+            continue
         Pt.hip_roof(B["build"], ((g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2, top), g.x1 - g.x0, g.y1 - g.y0,
                     min(2.4, 0.3 * min(g.x1 - g.x0, g.y1 - g.y0)), overhang=0.8, eave=0.28, lip=0.3)
 
