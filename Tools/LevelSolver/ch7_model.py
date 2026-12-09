@@ -16,7 +16,9 @@ State = solve.State plus:
   act       index of the current act (0 = the level itself, or a level without acts).
 Stage links live in State.links like every other link (CONNECT never touches a Stage socket: kind 'stage').
 
-Moves (room abstraction: anything in the player's room is in reach when its box comes within REACH of the floor):
+Moves (room abstraction: anything in the player's room is in reach when its box comes within REACH of the floor, and an
+item slot is out of reach while a platform at its current stop covers it, covered(); HighWall doors are left over a
+chain of Block tops, departable()):
   ('item-take', item, slot)          hands empty, the slot holds the item and is not locked;
   ('item-place', item, slot)         the item in hand, CarryRules.CanPlace == None (accepts, empty, not locked);
   ('item-swap', item, slot, other)   the item in hand, CarryRules.CanSwap (occupied by `other`, not locked, accepts);
@@ -62,6 +64,7 @@ ITEM_LOOK = {'tag': (0.08, 0.012, 0.12), 'programme': (0.15, 0.012, 0.21), 'scor
              'ticket': (0.08, 0.008, 0.16), 'gel': (0.25, 0.025, 0.25), 'baton': (0.035, 0.035, 0.42),
              'prop': (0.2, 0.2, 0.2)}   # LevelGameplayBuilder.s_ItemLook
 MIN_ITEM_PICK_SIDE = 0.18
+COVER_GAP = 0.15            # covered(): a platform this close to a slot's box closes it (locker door 0.1 m in front)
 CH6_OTHER_KEYS = ('ice', 'iceFloors', 'footprints', 'lamps', 'lampSockets', 'shoji', 'snowSources', 'snowBuckets',
                   'pools', 'poolValves', 'poolInlets')
 
@@ -143,6 +146,7 @@ class Ch7Model:
         self.platforms = {p['id']: (r['roomId'], p) for r in rooms for p in r.get('platforms') or []}
         self.driven = {pid: p['drivenBy'] for pid, (_r, p) in self.platforms.items() if p.get('drivenBy')}
         self.free = tuple(sorted(pid for pid in self.platforms if pid not in self.driven))
+        self.covering = self._any_cover(rooms)
         self.cue_platforms = frozenset(e['platform'] for c in self.cues.values() for e in c.get('effects') or [] if e.get('platform'))
         for pid in self.cue_platforms & set(self.driven):
             raise ValueError(f'platform {pid} is driven by {self.driven[pid]} and moved by a cue')
@@ -172,7 +176,19 @@ class Ch7Model:
             raise ValueError('a goal above 1.0 m is not modelled by the chapter 7 solver')
         if any(r.get('apertures') for r in rooms):
             self.warnings.append('chapter 7 colliders (slots, spots, platforms) do not block sun beams in the solver')
-        self.beam_cache, self.extra_cache, self.reach_cache = {}, {}, {}
+        self.beam_cache, self.extra_cache, self.reach_cache, self.depart_cache = {}, {}, {}, {}
+
+    def _any_cover(self, rooms):
+        """True when some platform passes within COVER_GAP of an item slot of its room (otherwise covered() is skipped)."""
+        for r in rooms:
+            for p in r.get('platforms') or []:
+                for st in p.get('stops') or [0.0]:
+                    lo, hi = bounds_at_offset(p, float(st))
+                    for s in r.get('itemSlots') or []:
+                        slo, shi = check_ch7.slot_bounds(s)
+                        if all(lo[i] < shi[i] + COVER_GAP and slo[i] < hi[i] + COVER_GAP for i in range(3)):
+                            return True
+        return False
 
     def _cue_manages(self, sid):
         return any(e.get('reveal') == sid or e.get('conceal') == sid
@@ -288,6 +304,51 @@ class Ch7Model:
         up = -room.gravity
         floor = room.floor_point(pose)
         return float(np.min((world - floor) @ up)) <= REACH
+
+    def covered(self, state, slot):
+        """A slot behind a platform's face (P2b act 0: the cloakroom's locker 07 door). The runtime truth is the
+        interaction ray: it stops at the nearest non-trigger collider, so a platform standing in front of a slot whose
+        other sides are Blocks hides it. Modelled as: some platform of the slot's room, at its current stop, comes within
+        COVER_GAP of the slot's box on every axis (validation keeps platform paths out of slot boxes, so 'within' means
+        'pressed against its open side'). The level must close the slot's other sides with Blocks."""
+        active = self.active_sources(state)
+        for pid, (rid, p) in self.platforms.items():
+            if rid != slot.room:
+                continue
+            stop = self.platform_stop(state, pid, active)
+            lo, hi = bounds_at_offset(p, float((p.get('stops') or [0.0])[stop]))
+            if all(lo[i] < slot.box[1][i] + COVER_GAP and slot.box[0][i] < hi[i] + COVER_GAP for i in range(3)):
+                return True
+        return False
+
+    def departable(self, state, sid):
+        """Like ch6_model.departable for static Blocks: a HighWall door (sill above 1.0 m, the foyer's stair tops) can be
+        left when a chain of Block tops, each at most SURE_CLIMB above the last, reaches a top at the door's inner edge
+        (physical_model.supported_departure). Platforms are not stood on in the chapter 7 model."""
+        from ch6_water import SURE_CLIMB
+        from pose24 import ALL24
+        door = self.L.doors[sid]
+        room = door.room
+        pose = state.poses[self.L.room_index[room.rid]]
+        if door.door_class(pose) != 'HighWall' or door.threshold(pose) <= SURE_CLIMB + 1e-6:
+            return door.supported_departure(pose, SURE_CLIMB, 0, ())
+        key = sid, pose
+        if key not in self.depart_cache:
+            boxes = [(np.asarray(lo, float), np.asarray(hi, float)) for _k, _n, lo, hi, _s in room.fixture_boxes()]
+            best, changed = 0.0, True
+            while changed:   # room-local heights (non-rotating rooms: only a rotatable room changes its floor)
+                changed = False
+                for _lo, hi in boxes:
+                    if best < float(hi[1]) <= best + SURE_CLIMB + 1e-6:
+                        best, changed = float(hi[1]), True
+            surfaces = []
+            grow = np.array([0.005, 0.0, 0.005])   # blocks are kept 1 mm off the walls (float32 inside-room check)
+            for lo, hi in boxes:
+                center = room.world_point((lo + hi) / 2, pose)
+                half = np.abs(ALL24[pose]) @ ((hi - lo) / 2 + grow)
+                surfaces.append((center - half, center + half))
+            self.depart_cache[key] = door.supported_departure(pose, SURE_CLIMB, best, surfaces)
+        return self.depart_cache[key]
 
     def spot_box(self, spot):
         return check_ch7.spot_bounds({'position': {'x': spot.position[0], 'y': spot.position[1], 'z': spot.position[2]}})
@@ -537,7 +598,8 @@ class Ch7Model:
             yield move, self.settle(nxt)
         held = self.held(state)
         holder = self.holder(state)
-        here = [s for s in self.slots.values() if s.room == state.room and self.reachable(state, s.room, s.box)]
+        here = [s for s in self.slots.values() if s.room == state.room and self.reachable(state, s.room, s.box)
+                and not (self.covering and self.covered(state, s))]
         if held is None:
             for s in here:
                 item = holder.get(s.id)

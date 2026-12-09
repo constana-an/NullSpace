@@ -230,7 +230,7 @@ namespace NullSpace.Tests.EditMode
             {
                 string id = Path.GetFileNameWithoutExtension(path);
                 if (id.StartsWith("Sandbox_Impossible_") || System.Array.IndexOf(ImpossibleLevels, id) >= 0) continue; // the impossible-space levels of chapter 1 (2026-12-04)
-                if (id == "Sandbox_Opera_Slice_01") continue; // ch7 concept v0.2 §4.3: the second-lap corridor (LCORRX) must not be named on a plate
+                if (id == "Sandbox_Opera_Slice_01" || id == "Level_C7_Opera") continue; // ch7 concept v0.2 §4.3: the second-lap corridor (LCORRX) must not be named on a plate
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 Assert.IsFalse(level.hideFixedDoorLinks, id);
                 Assert.IsEmpty(DoorNameplate.HiddenLinkSockets(level), id);

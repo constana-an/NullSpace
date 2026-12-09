@@ -18,7 +18,7 @@ namespace NullSpace.EditorTools
     /// through the painted door from a few steps away: a marble checker floor, a red runner from the stage door, a low
     /// brass chandelier with warm bulbs and its own light, two wall sconces.</item>
     /// </list>
-    /// Only levels with cues or follow spots: every other scene is unchanged.
+    /// Only levels with cues, follow spots or carry (ch7): every other scene is unchanged.
     /// </summary>
     public static class C7GreyboxDressing
     {
@@ -32,7 +32,8 @@ namespace NullSpace.EditorTools
 
         public static void Apply(LevelBuildContext ctx)
         {
-            if (ctx?.Level == null || (!ctx.Level.HasCues && !ctx.Level.HasFollowSpots)) return;
+            // P2b (2026-12-08): the big level's overture has carry but no cues / spots yet; its foyer is the same foyer
+            if (ctx?.Level == null || (!ctx.Level.HasCues && !ctx.Level.HasFollowSpots && !ctx.Level.HasCarry)) return;
             BuildEmblems(ctx);
             if (ctx.Rooms.TryGetValue(FoyerRoomId, out Transform foyer))
                 foreach (RoomLayout room in ctx.Level.rooms)

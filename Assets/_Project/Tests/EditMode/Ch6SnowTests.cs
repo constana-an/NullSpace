@@ -174,7 +174,8 @@ namespace NullSpace.Tests.EditMode
             {
                 if (path.EndsWith("Sandbox_SnowInn_Snow_01.json", StringComparison.Ordinal)
                     || path.EndsWith("Sandbox_Platform_01.json", StringComparison.Ordinal) || Path.GetFileName(path).StartsWith("Level_C6_", StringComparison.Ordinal)
-                    || Path.GetFileName(path).StartsWith("Sandbox_Opera_", StringComparison.Ordinal)) continue; // ch6 levels use it; ch7 fly bars
+                    || Path.GetFileName(path).StartsWith("Sandbox_Opera_", StringComparison.Ordinal)
+                    || Path.GetFileName(path).StartsWith("Level_C7_", StringComparison.Ordinal)) continue; // ch6 levels use it; ch7 fly bars, locker door
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 if (!level.HasWater) // Ch6 P2 §9: the water sandbox's float is a platform
                     Assert.IsFalse(level.HasPlatforms, path);

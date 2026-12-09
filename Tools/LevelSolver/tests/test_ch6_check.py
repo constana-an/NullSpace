@@ -99,7 +99,7 @@ class Ch6P0KeysTest(unittest.TestCase):
                         'Level_06_Outside.json'):
                 continue
             # ch7 sandboxes use platforms as fly bars (mirrors Ch6P0Tests' Sandbox_Opera_ skip)
-            if not name.startswith(('Sandbox_SnowInn_', 'Sandbox_Platform_', 'Level_C6_', 'Sandbox_Opera_')):
+            if not name.startswith(('Sandbox_SnowInn_', 'Sandbox_Platform_', 'Level_C6_', 'Sandbox_Opera_', 'Level_C7_')):
                 self.assertFalse(check_ch6.has_ch6_data(json.loads(text)), path)
 
 

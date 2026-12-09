@@ -777,9 +777,7 @@ class Level:
         d = self.doors[a]
         pose = state.poses[self.room_index[d.room.rid]]
         if self.ch7:
-            if (a, pose) not in self.depart_cache:
-                self.depart_cache[a, pose] = d.departable(pose)
-            if not self.depart_cache[a, pose]:
+            if not self.ch7.departable(state, a):   # HighWall doors over Block stairs (P2b act 0's foyer stair tops)
                 return False
         elif not (self.ch6.departable(state, a) if self.ch6 and body == 'player' else d.departable(pose)):
             return False
