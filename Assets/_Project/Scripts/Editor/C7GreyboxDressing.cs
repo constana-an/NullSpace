@@ -25,6 +25,12 @@ namespace NullSpace.EditorTools
         public const string FoyerRoomId = "Room_FOYER";
         public const string FoyerRootName = "C7_FoyerDressing";
         public const string ChandelierName = "C7_Foyer_Chandelier";
+        public const string CompartmentPrefix = "C7_Compartment_";
+
+        /// <summary>Foyer chandelier (P2b act 0 review, user 2026-12-09): room-local x / z of its rod and the bottom of its
+        /// drop (≈4 m). Off the spawn → ticket-gate sightline (to the right of it, near the north wall) and still in
+        /// front of the main door (101), so through the painted door (P8, act 2) it shows a few steps back.</summary>
+        public static readonly Vector3 ChandelierLocal = new Vector3(2.0f, 4.0f, 3.7f);
         public const string EmblemPrefix = "SensorEmblem_";
 
         /// <summary>Moon emblem: outer radius, bite offset / radius (m); the sensor centre sits mid-way across the thick part.</summary>
@@ -39,6 +45,89 @@ namespace NullSpace.EditorTools
                 foreach (RoomLayout room in ctx.Level.rooms)
                     if (room.roomId == FoyerRoomId) BuildFoyer(foyer, room);
             PaintFlats(ctx);
+            BuildCompartments(ctx);
+        }
+
+        // ------------------------------------------------------------------------------------------ compartments
+
+        /// <summary>
+        /// Cloakroom lockers (P2b act 0 review, user 2026-12-09): a platform driven by a coded item slot (locker 07's
+        /// door, <c>drivenBy: Locker_07</c>) is one compartment of a row; every other slot of that room taking the same
+        /// kind with a code gets a matching render-only door at the same offset from its slot, with its code on it, and
+        /// thin dividers separate the columns from the slot height up to the tallest Block behind them. The moving
+        /// door carries its own number (a child of the platform), so opening it never hides the number.
+        /// </summary>
+        static void BuildCompartments(LevelBuildContext ctx)
+        {
+            var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh cube = temp.GetComponent<MeshFilter>().sharedMesh;
+            Object.DestroyImmediate(temp);
+            Material divider = Lit("MAT_Greybox_C7_LockerDivider", new Color(0.2f, 0.17f, 0.15f), 0.3f);
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.platforms == null || room.itemSlots == null || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                foreach (PlatformLayout p in room.platforms)
+                {
+                    ItemSlotLayout driver = room.itemSlots.Find(s => s.id == p.drivenBy);
+                    if (driver?.accepts == null || string.IsNullOrEmpty(driver.accepts.code)) continue;
+                    MovingPlatform moving = null;
+                    foreach (MovingPlatform m in root.GetComponentsInChildren<MovingPlatform>(true)) if (m.Id == p.id) moving = m;
+                    if (moving == null) continue;
+                    Renderer deck = moving.transform.Find($"Platform_{p.id}_Deck")?.GetComponent<Renderer>();
+                    Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName) ?? root;
+                    Vector3 offset = p.center + Vector3.up * (p.size.y * 0.5f) - driver.position; // door centre from its slot
+                    float front = -p.size.z * 0.5f - 0.004f;
+                    float letter = Mathf.Min(p.size.x, p.size.y) * 0.42f;
+                    Number(moving.transform, $"{CompartmentPrefix}Number_{driver.accepts.code}", new Vector3(0f, 0f, front), driver.accepts.code, letter);
+                    var columns = new List<float> { driver.position.x };
+                    foreach (ItemSlotLayout s in room.itemSlots)
+                    {
+                        if (s == driver || s.accepts == null || s.accepts.kind != driver.accepts.kind || string.IsNullOrEmpty(s.accepts.code)) continue;
+                        columns.Add(s.position.x);
+                        Vector3 c = s.position + offset;
+                        Renderer panel = Box(geometry, $"{CompartmentPrefix}Door_{s.accepts.code}", c, p.size - new Vector3(0.002f, 0.002f, 0.002f), cube,
+                            deck != null ? deck.sharedMaterial : divider, false);
+                        Number(panel.transform.parent, $"{CompartmentPrefix}Number_{s.accepts.code}", c + new Vector3(0f, 0f, front), s.accepts.code, letter);
+                    }
+                    columns.Sort();
+                    float half = columns.Count > 1 ? (columns[1] - columns[0]) * 0.5f : p.size.x * 0.5f;
+                    float faceZ = p.center.z + p.size.z * 0.5f;      // the lockers' face (the door stands in front of it)
+                    float bottom = driver.position.y;
+                    var edges = new List<float>();
+                    for (int i = 0; i < columns.Count; i++) edges.Add(columns[i] - half);
+                    edges.Add(columns[columns.Count - 1] + half);
+                    foreach (float x in edges)
+                    {
+                        float top = bottom + p.size.y;
+                        foreach (FixtureLayout f in room.fixtures)
+                        {
+                            if (!f.IsBlock) continue;
+                            Vector3 lo = f.center - f.size * 0.5f, hi = f.center + f.size * 0.5f;
+                            if (lo.z >= faceZ - 0.01f && lo.x <= x + 0.01f && hi.x >= x - 0.01f) top = Mathf.Max(top, hi.y);
+                        }
+                        Box(geometry, $"{CompartmentPrefix}Divider_{x:0.00}", new Vector3(x, (bottom + top) * 0.5f, faceZ - p.size.z * 0.6f),
+                            new Vector3(0.025f, top - bottom, p.size.z * 1.2f), cube, divider, false);
+                    }
+                }
+            }
+        }
+
+        static void Number(Transform parent, string name, Vector3 localPosition, string text, float letterHeight)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            var mesh = go.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mesh.fontSize = 64;
+            mesh.characterSize = letterHeight / 6.4f;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.color = NullSpacePalette.Navy;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mesh.font.material;
+            r.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         // ------------------------------------------------------------------------------------------ scenery flats
@@ -172,12 +261,15 @@ namespace NullSpace.EditorTools
             // a red runner from the south (stage) door to the north wall
             Box(root, "C7_Foyer_Runner", new Vector3(0f, 0.006f, 0f), new Vector3(1.8f, 0.008f, d), cube, runner, false);
 
-            // the chandelier: low enough (bulbs at ~2.6 m, its drop at ~2 m) to show through the painted door from 5 m back on the stage
+            // the chandelier (user 2026-12-09): its drop's bottom at ~4 m (it hung at head height in the spawn's view of
+            // the ticket gate), right of the main door's axis near the north wall: from a few steps back through the
+            // painted door it still sits inside the doorway's view, above the runner
             float h = room.size.y;
             var chandelier = new GameObject(ChandelierName).transform;
             chandelier.SetParent(root, false);
-            chandelier.localPosition = new Vector3(0f, 0f, 1f);
-            const float ringY = 2.5f, ringR = 0.8f;
+            chandelier.localPosition = new Vector3(ChandelierLocal.x, 0f, ChandelierLocal.z);
+            float ringY = ChandelierLocal.y + 0.5f;
+            const float ringR = 1.0f;
             Box(chandelier, "C7_Foyer_ChandelierRod", new Vector3(0f, (h + ringY) * 0.5f, 0f), new Vector3(0.05f, h - ringY, 0.05f), cube, brass, false);
             Box(chandelier, "C7_Foyer_ChandelierHub", new Vector3(0f, ringY, 0f), new Vector3(0.28f, 0.34f, 0.28f), sphere, brass, false);
             Box(chandelier, "C7_Foyer_ChandelierDrop", new Vector3(0f, ringY - 0.35f, 0f), new Vector3(0.2f, 0.3f, 0.2f), sphere, bulb, false);
@@ -197,8 +289,8 @@ namespace NullSpace.EditorTools
             lamp.transform.localPosition = new Vector3(0f, ringY - 0.1f, 0f);
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.8f, 0.55f);
-            lamp.range = 7f;
-            lamp.intensity = 3f;
+            lamp.range = 9f;
+            lamp.intensity = 3.5f;
             lamp.shadows = LightShadows.None;
 
             // two wall sconces on the north wall, either side of the runner

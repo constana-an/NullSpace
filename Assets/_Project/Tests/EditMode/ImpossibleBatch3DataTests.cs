@@ -214,7 +214,7 @@ namespace NullSpace.Tests.EditMode
             foreach (string path in Directory.GetFiles(LevelsFolder, "*.json"))
             {
                 string id = Path.GetFileNameWithoutExtension(path);
-                if (id == "Sandbox_Impossible_11" || id == "Level_C4_School") continue;   // C4: the sixth floor (§11)
+                if (id == "Sandbox_Impossible_11" || id == "Level_C4_School" || id == "Level_C7_Opera") continue;   // C4: the sixth floor (§11); C7: LCORRX / box 13
                 LevelLayout level = LevelLayout.FromJson(File.ReadAllText(path));
                 foreach (RoomLayout room in level.rooms)
                     Assert.IsFalse(room.HasPlanOffset, $"{id}/{room.roomId}");

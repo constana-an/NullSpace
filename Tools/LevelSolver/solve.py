@@ -256,6 +256,7 @@ class Level:
             if self.zone_scope or self.zone_reset:
                 raise ValueError('--zone / --zone-reset are not supported with chapter 7 data')
             self.ch7 = Ch7Model(self)
+            self.physical.opening_cull = True   # exact gaze cull (physical_model._through_openings), 30-room opera
         elif has_ch6_model(self.raw):
             if self.ch2 or self.ch5:
                 raise ValueError('chapter 6 ice / footprints do not combine with ch2 or chapter 5 data (P1)')
@@ -644,6 +645,11 @@ class Level:
                     # Chapter 7: the same speed-up (the opera's stage is 14 x 12 x 10 m: gaze to every door took 60 s).
                     if self.ch7 and self.kind[sid] not in ('reconfigurable', 'fold'):
                         continue
+                    # Chapter 7 (P2b act 1, 2026-12-09, 30 rooms): exact culls before the ray test. Gaze crosses a pane
+                    # of this (fixed) room, so the door must lie beyond the plane of one of its windowed walls, and
+                    # within the gaze range of the room's box.
+                    if self.ch7 and not self._gaze_possible(room, door, poses):
+                        continue
                     if self.physical.visible(room, door, False):
                         visible.add(sid)
                     elif self.physical.visible(room, door, True):
@@ -653,8 +659,26 @@ class Level:
             self.visibility_cache[key] = frozenset(visible)
         return self.visibility_cache[key]
 
+    def _gaze_possible(self, room, door, poses):
+        from physical_model import NORMAL, RANGE
+        centre = np.asarray(door.frame(poses[self.room_index[door.room.rid]])['center'], float)
+        pos, size = np.asarray(room.pos, float), np.asarray(room.size, float)
+        lo, hi = pos - np.array([size[0] / 2, 0, size[2] / 2]), pos + np.array([size[0] / 2, size[1], size[2] / 2])
+        if np.linalg.norm(np.maximum(np.maximum(lo - centre, centre - hi), 0)) > RANGE + 2.0:   # targets lie within 1.6 m of the centre
+            return False
+        for w in room.windows:
+            n = np.asarray(NORMAL[w.wall], float)
+            half = size[0] / 2 if w.wall in ('East', 'West') else size[2] / 2
+            if float((centre - pos) @ n) > half:
+                return True
+        return False
+
     def enter(self, state):
         seen = frozenset(self.by_room[state.room]) | self.visible(state.room, state.poses)
+        if self.ch7:
+            # Chapter 7 (P2b act 1, 2026-12-09): only red / Stage sockets' discovery changes a move (CONNECT targets, cue
+            # reveal); dropping Fixed ones keeps the visited-room history out of the state (the opera has 30 rooms).
+            seen = frozenset(s for s in seen if self.kind[s] != 'fixed')
         if self.ch5 and hasattr(state, 'revealed'):
             seen -= self.ch5.concealed(state)   # a concealed socket is never discovered (RoomGraph.Reveal)
         return state._replace(discovered=state.discovered | seen)

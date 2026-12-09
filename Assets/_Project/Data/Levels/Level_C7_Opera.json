@@ -48,25 +48,29 @@
           "socketId": "Socket_FOY_Main",
           "wall": "South",
           "offset": 0.0,
-          "kind": "Stage"
+          "kind": "Stage",
+          "label": "101"
         },
         {
           "socketId": "Socket_FOY_W",
           "wall": "West",
           "offset": -1.82,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "102"
         },
         {
           "socketId": "Socket_FOY_E",
           "wall": "East",
           "offset": -1.82,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "103"
         },
         {
           "socketId": "Socket_FOY_N",
           "wall": "North",
           "offset": 0.0,
           "kind": "Fixed",
+          "label": "104",
           "powered": false
         },
         {
@@ -74,6 +78,7 @@
           "wall": "North",
           "offset": -6.5,
           "kind": "Fixed",
+          "label": "201",
           "elevation": 3.2
         },
         {
@@ -81,6 +86,7 @@
           "wall": "North",
           "offset": 6.5,
           "kind": "Fixed",
+          "label": "202",
           "elevation": 3.2
         }
       ],
@@ -608,19 +614,22 @@
           "socketId": "Socket_MEZZ_SW",
           "wall": "South",
           "offset": -6.5,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "201"
         },
         {
           "socketId": "Socket_MEZZ_SE",
           "wall": "South",
           "offset": 6.5,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "202"
         },
         {
           "socketId": "Socket_MEZZ_NW",
           "wall": "North",
           "offset": -12.6,
           "kind": "Fixed",
+          "label": "203",
           "enabled": false
         },
         {
@@ -628,13 +637,15 @@
           "wall": "North",
           "offset": 12.6,
           "kind": "Fixed",
+          "label": "204",
           "enabled": false
         },
         {
           "socketId": "Socket_MEZZ_R",
           "wall": "North",
           "offset": -9.5,
-          "kind": "Reconfigurable"
+          "kind": "Reconfigurable",
+          "label": "205"
         }
       ],
       "windows": [
@@ -673,19 +684,22 @@
           "socketId": "Socket_WC_E",
           "wall": "East",
           "offset": 0.405,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "102"
         },
         {
           "socketId": "Socket_WC_N",
           "wall": "North",
           "offset": 2.495,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "105"
         },
         {
           "socketId": "Socket_WC_W",
           "wall": "West",
           "offset": 0.405,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "106"
         }
       ]
     },
@@ -708,7 +722,8 @@
           "socketId": "Socket_CLOAK_S",
           "wall": "South",
           "offset": 0.22,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "105"
         }
       ],
       "fixtures": [
@@ -842,7 +857,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_02",
@@ -861,7 +877,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_03",
@@ -880,7 +897,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_04",
@@ -899,7 +917,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_05",
@@ -918,7 +937,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_06",
@@ -937,7 +957,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_07",
@@ -956,7 +977,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_08",
@@ -975,7 +997,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_09",
@@ -994,7 +1017,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_10",
@@ -1013,7 +1037,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_11",
@@ -1032,7 +1057,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker_12",
@@ -1051,7 +1077,8 @@
             "x": 0.3,
             "y": 0.25,
             "z": 0.3
-          }
+          },
+          "lock": true
         },
         {
           "id": "Locker07_Niche",
@@ -1129,7 +1156,16 @@
           "socketId": "Socket_STALLS_S",
           "wall": "South",
           "offset": 0.0,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "104"
+        },
+        {
+          "socketId": "Socket_STALLS_PIT",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "107",
+          "powered": false
         }
       ],
       "windows": [
@@ -1139,6 +1175,97 @@
           "elevation": 2.8,
           "width": 2.4,
           "height": 2.8
+        },
+        {
+          "wall": "West",
+          "offset": -7.25,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "East",
+          "offset": -7.25,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "West",
+          "offset": -4.399999999999999,
+          "elevation": 4.1000000000000005,
+          "width": 1.6,
+          "height": 1.8
+        },
+        {
+          "wall": "East",
+          "offset": -3.174999999999997,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "West",
+          "offset": 0.8999999999999986,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "East",
+          "offset": 0.8999999999999986,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "West",
+          "offset": 4.5,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "East",
+          "offset": 4.5,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "West",
+          "offset": 7.800000000000004,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "East",
+          "offset": 7.800000000000004,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "West",
+          "offset": 11.100000000000001,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "East",
+          "offset": 11.100000000000001,
+          "elevation": 4.1000000000000005,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "South",
+          "offset": -4.0,
+          "elevation": 8.5,
+          "width": 2.4,
+          "height": 2.0
         }
       ],
       "fixtures": [
@@ -1423,32 +1550,101 @@
           }
         },
         {
-          "id": "ApronFront",
+          "id": "ApronFrontW",
           "type": "Block",
           "center": {
-            "x": 0.0,
+            "x": -4.4995,
             "y": 0.425,
             "z": 12.2495
           },
           "size": {
-            "x": 14.998,
+            "x": 5.999,
             "y": 0.85,
             "z": 1.499
           }
         },
         {
-          "id": "ApronRail",
+          "id": "ApronRailW",
           "type": "Block",
           "center": {
-            "x": 0.0,
+            "x": -4.4995,
             "y": 0.95,
             "z": 11.45
           },
           "size": {
-            "x": 14.998,
+            "x": 5.999,
             "y": 1.9,
             "z": 0.1
           }
+        },
+        {
+          "id": "ApronFrontE",
+          "type": "Block",
+          "center": {
+            "x": 4.4995,
+            "y": 0.425,
+            "z": 12.2495
+          },
+          "size": {
+            "x": 5.999,
+            "y": 0.85,
+            "z": 1.499
+          }
+        },
+        {
+          "id": "ApronRailE",
+          "type": "Block",
+          "center": {
+            "x": 4.4995,
+            "y": 0.95,
+            "z": 11.45
+          },
+          "size": {
+            "x": 5.999,
+            "y": 1.9,
+            "z": 0.1
+          }
+        },
+        {
+          "id": "ApronRailAisleW",
+          "type": "Block",
+          "center": {
+            "x": -1.55,
+            "y": 0.95,
+            "z": 12.2495
+          },
+          "size": {
+            "x": 0.1,
+            "y": 1.9,
+            "z": 1.499
+          }
+        },
+        {
+          "id": "ApronRailAisleE",
+          "type": "Block",
+          "center": {
+            "x": 1.55,
+            "y": 0.95,
+            "z": 12.2495
+          },
+          "size": {
+            "x": 0.1,
+            "y": 1.9,
+            "z": 1.499
+          }
+        },
+        {
+          "id": "Sensor_Pit",
+          "type": "Sensor",
+          "face": "North",
+          "center": {
+            "x": 0.0,
+            "y": 3.0,
+            "z": 13.0
+          },
+          "powers": [
+            "Socket_STALLS_PIT"
+          ]
         }
       ]
     },
@@ -1462,7 +1658,7 @@
       },
       "size": {
         "x": 3.0,
-        "y": 3.5,
+        "y": 3.8,
         "z": 12.0
       },
       "ceiling": true,
@@ -1472,19 +1668,45 @@
           "wall": "South",
           "offset": 0.0,
           "kind": "Fixed",
+          "label": "203",
           "enabled": false
         },
         {
           "socketId": "Socket_LC1_R",
           "wall": "West",
           "offset": -3.5,
-          "kind": "Reconfigurable"
+          "kind": "Reconfigurable",
+          "label": "206"
         },
         {
           "socketId": "Socket_LC1_N",
           "wall": "North",
           "offset": 0.0,
-          "kind": "Fixed"
+          "kind": "Fixed",
+          "label": "×"
+        },
+        {
+          "socketId": "Socket_LC1_W",
+          "wall": "West",
+          "offset": 4.6,
+          "kind": "Fixed",
+          "label": "207"
+        },
+        {
+          "socketId": "Socket_LC1_01",
+          "wall": "East",
+          "offset": -0.25,
+          "kind": "Reconfigurable",
+          "label": "01",
+          "enabled": false
+        },
+        {
+          "socketId": "Socket_LC1_02",
+          "wall": "East",
+          "offset": 3.6,
+          "kind": "Reconfigurable",
+          "label": "02",
+          "enabled": false
         }
       ],
       "windows": [
@@ -1494,6 +1716,1551 @@
           "elevation": 0.2,
           "width": 2.4,
           "height": 2.4
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Lectern_LC1",
+          "type": "Block",
+          "center": {
+            "x": -1.249,
+            "y": 0.5,
+            "z": 1.5
+          },
+          "size": {
+            "x": 0.5,
+            "y": 1.0,
+            "z": 0.6
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Clip_LC1",
+          "position": {
+            "x": -1.249,
+            "y": 1.0,
+            "z": 1.5
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.3,
+            "y": 0.3,
+            "z": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE01",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": -9.175,
+        "y": 3.2,
+        "z": 20.15
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_L01_B",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Reconfigurable",
+          "label": "01",
+          "enabled": false
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "North",
+          "offset": -0.5,
+          "elevation": 0.9,
+          "width": 1.1,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE02",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": -9.175,
+        "y": 3.2,
+        "z": 24.225
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 4.35
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_L02_B",
+          "wall": "West",
+          "offset": -0.225,
+          "kind": "Reconfigurable",
+          "label": "02",
+          "enabled": false
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": -1.2250000000000014,
+          "elevation": 0.9,
+          "width": 1.6,
+          "height": 1.8
+        },
+        {
+          "wall": "North",
+          "offset": -0.5,
+          "elevation": 0.9,
+          "width": 1.1,
+          "height": 1.6
+        },
+        {
+          "wall": "South",
+          "offset": -0.5,
+          "elevation": 0.9,
+          "width": 1.1,
+          "height": 1.6
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE03",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": -9.8,
+        "y": 3.2,
+        "z": 28.3
+      },
+      "size": {
+        "x": 3.6,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_L03_B",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Reconfigurable",
+          "label": "03",
+          "enabled": false
+        },
+        {
+          "socketId": "Socket_L03_N",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "×"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": -3.552713678800501e-15,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        },
+        {
+          "wall": "South",
+          "offset": 0.125,
+          "elevation": 0.9,
+          "width": 1.1,
+          "height": 1.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Curtain_L03",
+          "type": "Block",
+          "center": {
+            "x": 1.624,
+            "y": 2.2995,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.35,
+            "y": 2.999,
+            "z": 2.798
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE04",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": -9.175,
+        "y": 3.2,
+        "z": 31.9
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE05",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": -9.175,
+        "y": 3.2,
+        "z": 35.2
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE06",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": -9.175,
+        "y": 3.2,
+        "z": 38.5
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE07",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": 9.175,
+        "y": 3.2,
+        "z": 38.5
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE08",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": 9.175,
+        "y": 3.2,
+        "z": 35.2
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE09",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": 9.175,
+        "y": 3.2,
+        "z": 31.9
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE10",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": 9.175,
+        "y": 3.2,
+        "z": 28.3
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": -3.552713678800501e-15,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE11",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": 9.175,
+        "y": 3.2,
+        "z": 24.225
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 4.35
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE12",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": 9.175,
+        "y": 3.2,
+        "z": 20.15
+      },
+      "size": {
+        "x": 2.35,
+        "y": 3.8,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [],
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 0.9,
+          "width": 2.0,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LCORRX",
+      "nameKey": "c7.room.logeCorridor",
+      "position": {
+        "x": -43.5,
+        "y": 3.2,
+        "z": 32.9
+      },
+      "size": {
+        "x": 3.0,
+        "y": 3.8,
+        "z": 12.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_LX_S",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "×"
+        },
+        {
+          "socketId": "Socket_LX_13",
+          "wall": "East",
+          "offset": -1.0,
+          "kind": "Fixed",
+          "label": "13"
+        },
+        {
+          "socketId": "Socket_LX_14",
+          "wall": "East",
+          "offset": 2.3,
+          "kind": "Fixed",
+          "label": "14"
+        }
+      ],
+      "planOffset": {
+        "x": 30.4,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "fixtures": [
+        {
+          "id": "Bench_LX",
+          "type": "Block",
+          "center": {
+            "x": -1.1995,
+            "y": 0.225,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.599,
+            "y": 0.45,
+            "z": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_LOGE13",
+      "nameKey": "c7.room.box",
+      "position": {
+        "x": 14.3,
+        "y": 7.6,
+        "z": 49.9
+      },
+      "size": {
+        "x": 3.6,
+        "y": 3.7,
+        "z": 3.6
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_L13_S",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "13"
+        },
+        {
+          "socketId": "Socket_L13_R",
+          "wall": "East",
+          "offset": 0.0,
+          "kind": "Reconfigurable",
+          "label": "13",
+          "enabled": false
+        }
+      ],
+      "planOffset": {
+        "x": -23.475,
+        "y": -4.4,
+        "z": -18.0
+      },
+      "windows": [
+        {
+          "wall": "West",
+          "offset": 0,
+          "elevation": 1.0,
+          "width": 2.4,
+          "height": 1.6
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "LEDGE13",
+          "type": "Block",
+          "center": {
+            "x": -1.19,
+            "y": 0.45,
+            "z": 1.49
+          },
+          "size": {
+            "x": 1.18,
+            "y": 0.9,
+            "z": 0.58
+          }
+        },
+        {
+          "id": "RACK13",
+          "type": "Block",
+          "center": {
+            "x": 0.375,
+            "y": 0.5,
+            "z": 1.49
+          },
+          "size": {
+            "x": 1.15,
+            "y": 1.0,
+            "z": 0.58
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Seat_13",
+          "position": {
+            "x": -1.2,
+            "y": 0.9,
+            "z": 1.5
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "score"
+          },
+          "nameKey": "c7.slot.shelf"
+        },
+        {
+          "id": "GelPort_13",
+          "position": {
+            "x": -0.8,
+            "y": 1.45,
+            "z": 0.6
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "gel"
+          },
+          "nameKey": "c7.slot.gel"
+        },
+        {
+          "id": "GelRack_1",
+          "position": {
+            "x": 0.1,
+            "y": 1.0,
+            "z": 1.5
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "gel"
+          },
+          "nameKey": "c7.slot.gelRack"
+        },
+        {
+          "id": "GelRack_2",
+          "position": {
+            "x": 0.65,
+            "y": 1.0,
+            "z": 1.5
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "gel"
+          },
+          "nameKey": "c7.slot.gelRack"
+        }
+      ],
+      "items": [
+        {
+          "id": "Page_Moon",
+          "kind": "score",
+          "code": "moon",
+          "slot": "Seat_13"
+        },
+        {
+          "id": "Gel_Moon",
+          "kind": "gel",
+          "code": "moonblue",
+          "slot": "GelCrate_1"
+        },
+        {
+          "id": "Gel_Amber",
+          "kind": "gel",
+          "code": "amber",
+          "slot": "GelCrate_2"
+        }
+      ],
+      "followSpots": [
+        {
+          "id": "Spot_13",
+          "position": {
+            "x": -1.2,
+            "y": 2.2,
+            "z": 0.6
+          },
+          "aims": [
+            {
+              "id": "rest",
+              "yaw": 0,
+              "pitch": -53
+            },
+            {
+              "id": "badge",
+              "yaw": -113.15,
+              "pitch": -11.12
+            },
+            {
+              "id": "floor",
+              "yaw": -92.62,
+              "pitch": -34.31
+            },
+            {
+              "id": "moon",
+              "yaw": -65.38,
+              "pitch": -13.06
+            }
+          ],
+          "initialAim": 0,
+          "gelSlot": "GelPort_13"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_USHER",
+      "nameKey": "c7.room.usher",
+      "position": {
+        "x": -17.4,
+        "y": 3.2,
+        "z": 20.4
+      },
+      "size": {
+        "x": 4.9,
+        "y": 7.6,
+        "z": 12.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_US_E",
+          "wall": "East",
+          "offset": 4.6,
+          "kind": "Fixed",
+          "label": "207"
+        },
+        {
+          "socketId": "Socket_US_T",
+          "wall": "East",
+          "offset": -4.65,
+          "kind": "Fixed",
+          "label": "301",
+          "elevation": 4.7
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "StairU_01",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.098,
+            "z": 3.35
+          },
+          "size": {
+            "x": 2.5,
+            "y": 0.196,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_02",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.196,
+            "z": 3.05
+          },
+          "size": {
+            "x": 2.5,
+            "y": 0.392,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_03",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.294,
+            "z": 2.75
+          },
+          "size": {
+            "x": 2.5,
+            "y": 0.588,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_04",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.3915,
+            "z": 2.45
+          },
+          "size": {
+            "x": 2.5,
+            "y": 0.783,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_05",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.4895,
+            "z": 2.15
+          },
+          "size": {
+            "x": 2.5,
+            "y": 0.979,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_06",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.5875,
+            "z": 1.85
+          },
+          "size": {
+            "x": 2.5,
+            "y": 1.175,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_07",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.6855,
+            "z": 1.55
+          },
+          "size": {
+            "x": 2.5,
+            "y": 1.371,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_08",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.7835,
+            "z": 1.25
+          },
+          "size": {
+            "x": 2.5,
+            "y": 1.567,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_09",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.881,
+            "z": 0.95
+          },
+          "size": {
+            "x": 2.5,
+            "y": 1.762,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_10",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 0.979,
+            "z": 0.65
+          },
+          "size": {
+            "x": 2.5,
+            "y": 1.958,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_11",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.077,
+            "z": 0.35
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.154,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_12",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.175,
+            "z": 0.05
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.35,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_13",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.273,
+            "z": -0.25
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.546,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_14",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.371,
+            "z": -0.55
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.742,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_15",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.469,
+            "z": -0.85
+          },
+          "size": {
+            "x": 2.5,
+            "y": 2.938,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_16",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.5665,
+            "z": -1.15
+          },
+          "size": {
+            "x": 2.5,
+            "y": 3.133,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_17",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.6645,
+            "z": -1.45
+          },
+          "size": {
+            "x": 2.5,
+            "y": 3.329,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_18",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.7625,
+            "z": -1.75
+          },
+          "size": {
+            "x": 2.5,
+            "y": 3.525,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_19",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.8605,
+            "z": -2.05
+          },
+          "size": {
+            "x": 2.5,
+            "y": 3.721,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_20",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 1.9585,
+            "z": -2.35
+          },
+          "size": {
+            "x": 2.5,
+            "y": 3.917,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_21",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 2.056,
+            "z": -2.65
+          },
+          "size": {
+            "x": 2.5,
+            "y": 4.112,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_22",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 2.154,
+            "z": -2.95
+          },
+          "size": {
+            "x": 2.5,
+            "y": 4.308,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_23",
+          "type": "Block",
+          "center": {
+            "x": -1.199,
+            "y": 2.252,
+            "z": -3.25
+          },
+          "size": {
+            "x": 2.5,
+            "y": 4.504,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "StairU_Landing",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 2.3495,
+            "z": -4.6995
+          },
+          "size": {
+            "x": 4.898,
+            "y": 4.699,
+            "z": 2.599
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_GALLERY",
+      "nameKey": "c7.room.gallery",
+      "position": {
+        "x": 0.0,
+        "y": 7.9,
+        "z": 12.35
+      },
+      "size": {
+        "x": 14.0,
+        "y": 3.8,
+        "z": 3.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_GAL_W",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "301"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "North",
+          "offset": -4.0,
+          "elevation": 0.6,
+          "width": 2.4,
+          "height": 2.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "GalleryRow",
+          "type": "Block",
+          "center": {
+            "x": 0.7495,
+            "y": 0.225,
+            "z": -1.199
+          },
+          "size": {
+            "x": 12.499,
+            "y": 0.45,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "UsherDesk",
+          "type": "Block",
+          "center": {
+            "x": -5.5,
+            "y": 0.475,
+            "z": 1.074
+          },
+          "size": {
+            "x": 1.0,
+            "y": 0.95,
+            "z": 0.85
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "UsherDesk",
+          "position": {
+            "x": -5.5,
+            "y": 0.95,
+            "z": 1.074
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "baton"
+          },
+          "nameKey": "c7.slot.usherDesk",
+          "size": {
+            "x": 0.5,
+            "y": 0.3,
+            "z": 0.5
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "Baton",
+          "kind": "baton",
+          "slot": "UsherDesk"
+        }
+      ],
+      "followSpots": [
+        {
+          "id": "Spot_Gallery",
+          "position": {
+            "x": -4.0,
+            "y": 1.6,
+            "z": 0.9
+          },
+          "aims": [
+            {
+              "id": "rest",
+              "yaw": 0,
+              "pitch": -50
+            },
+            {
+              "id": "floor",
+              "yaw": 15.78,
+              "pitch": -32.86
+            },
+            {
+              "id": "lintel",
+              "yaw": 8.38,
+              "pitch": -13.33
+            }
+          ],
+          "initialAim": 0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_PIT",
+      "nameKey": "c7.room.pit",
+      "position": {
+        "x": 0.0,
+        "y": -2.15,
+        "z": 42.65
+      },
+      "size": {
+        "x": 14.0,
+        "y": 5.5,
+        "z": 3.5
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_PIT_S",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "107",
+          "elevation": 2.15
+        },
+        {
+          "socketId": "Socket_PIT_N",
+          "wall": "North",
+          "offset": 4.25,
+          "kind": "Fixed",
+          "label": "108",
+          "elevation": 3.0
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "PitLanding",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.0745,
+            "z": -1.249
+          },
+          "size": {
+            "x": 2.8,
+            "y": 2.149,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_01",
+          "type": "Block",
+          "center": {
+            "x": -1.55,
+            "y": 0.9775,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 1.955,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_02",
+          "type": "Block",
+          "center": {
+            "x": -1.85,
+            "y": 0.8795,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 1.759,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_03",
+          "type": "Block",
+          "center": {
+            "x": -2.15,
+            "y": 0.782,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 1.564,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_04",
+          "type": "Block",
+          "center": {
+            "x": -2.45,
+            "y": 0.684,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 1.368,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_05",
+          "type": "Block",
+          "center": {
+            "x": -2.75,
+            "y": 0.5865,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 1.173,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_06",
+          "type": "Block",
+          "center": {
+            "x": -3.05,
+            "y": 0.4885,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 0.977,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_07",
+          "type": "Block",
+          "center": {
+            "x": -3.35,
+            "y": 0.391,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 0.782,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_08",
+          "type": "Block",
+          "center": {
+            "x": -3.65,
+            "y": 0.293,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 0.586,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_09",
+          "type": "Block",
+          "center": {
+            "x": -3.95,
+            "y": 0.1955,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 0.391,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "PitStair_10",
+          "type": "Block",
+          "center": {
+            "x": -4.25,
+            "y": 0.0975,
+            "z": -1.249
+          },
+          "size": {
+            "x": 0.3,
+            "y": 0.195,
+            "z": 1.0
+          }
+        },
+        {
+          "id": "Podium",
+          "type": "Block",
+          "center": {
+            "x": 0.8,
+            "y": 0.5,
+            "z": 1.249
+          },
+          "size": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Podium",
+          "position": {
+            "x": 0.8,
+            "y": 1.0,
+            "z": 1.249
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "baton"
+          },
+          "lock": true,
+          "nameKey": "c7.slot.podium"
+        }
+      ],
+      "platforms": [
+        {
+          "id": "PitLift",
+          "center": {
+            "x": 4.2495,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "size": {
+            "x": 5.499,
+            "y": 0.2,
+            "z": 3.498
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            2.799
+          ],
+          "initialStop": 0,
+          "speed": 1.0,
+          "drivenBy": "Podium"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_STAGE",
+      "nameKey": "c7.room.stage",
+      "position": {
+        "x": 0.0,
+        "y": 0.85,
+        "z": 49.9
+      },
+      "size": {
+        "x": 24.0,
+        "y": 11.0,
+        "z": 10.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_STAGE_S",
+          "wall": "South",
+          "offset": 4.25,
+          "kind": "Fixed",
+          "label": "108"
+        },
+        {
+          "socketId": "Socket_STAGE_W",
+          "wall": "West",
+          "offset": 3.0,
+          "kind": "Fixed",
+          "label": "109"
+        },
+        {
+          "socketId": "Socket_STAGE_E",
+          "wall": "East",
+          "offset": -3.0,
+          "kind": "Fixed",
+          "label": "110"
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 7.105427357601002e-15,
+          "elevation": 7.75,
+          "width": 2.4,
+          "height": 1.6
+        },
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 8.05,
+          "width": 2.4,
+          "height": 1.4
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "Sensor_Badge",
+          "type": "Sensor",
+          "face": "South",
+          "center": {
+            "x": 0.0,
+            "y": 6.15,
+            "z": -5.0
+          },
+          "powers": [],
+          "color": "amber"
+        },
+        {
+          "id": "Sensor_Moon",
+          "type": "Sensor",
+          "face": "North",
+          "center": {
+            "x": 3.5,
+            "y": 6.5,
+            "z": 5.0
+          },
+          "powers": [],
+          "color": "moonblue"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_FLY",
+      "nameKey": "c7.room.fly",
+      "position": {
+        "x": -14.25,
+        "y": 7.6,
+        "z": 49.9
+      },
+      "size": {
+        "x": 3.5,
+        "y": 3.5,
+        "z": 6.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_FLY_R",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Reconfigurable",
+          "label": "302",
+          "enabled": false
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 0,
+          "elevation": 1.3,
+          "width": 2.4,
+          "height": 1.4
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "GelCrate",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.4,
+            "z": 2.699
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.8,
+            "z": 0.6
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "GelCrate_1",
+          "position": {
+            "x": -0.5,
+            "y": 0.8,
+            "z": 2.699
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "gel"
+          },
+          "nameKey": "c7.slot.gelRack"
+        },
+        {
+          "id": "GelCrate_2",
+          "position": {
+            "x": 0.5,
+            "y": 0.8,
+            "z": 2.699
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "gel"
+          },
+          "nameKey": "c7.slot.gelRack"
         }
       ]
     }
@@ -1523,6 +3290,38 @@
     {
       "a": "Socket_MEZZ_NW",
       "b": "Socket_LC1_S"
+    },
+    {
+      "a": "Socket_LC1_01",
+      "b": "Socket_L01_B"
+    },
+    {
+      "a": "Socket_LC1_02",
+      "b": "Socket_L02_B"
+    },
+    {
+      "a": "Socket_L03_N",
+      "b": "Socket_LX_S"
+    },
+    {
+      "a": "Socket_LX_13",
+      "b": "Socket_L13_S"
+    },
+    {
+      "a": "Socket_LC1_W",
+      "b": "Socket_US_E"
+    },
+    {
+      "a": "Socket_US_T",
+      "b": "Socket_GAL_W"
+    },
+    {
+      "a": "Socket_STALLS_PIT",
+      "b": "Socket_PIT_S"
+    },
+    {
+      "a": "Socket_PIT_N",
+      "b": "Socket_STAGE_S"
     }
   ],
   "zones": [
@@ -1534,7 +3333,26 @@
         "Room_WCORR",
         "Room_CLOAK",
         "Room_STALLS",
-        "Room_LCORR1"
+        "Room_LCORR1",
+        "Room_LOGE01",
+        "Room_LOGE02",
+        "Room_LOGE03",
+        "Room_LOGE04",
+        "Room_LOGE05",
+        "Room_LOGE06",
+        "Room_LOGE07",
+        "Room_LOGE08",
+        "Room_LOGE09",
+        "Room_LOGE10",
+        "Room_LOGE11",
+        "Room_LOGE12",
+        "Room_LCORRX",
+        "Room_LOGE13",
+        "Room_USHER",
+        "Room_GALLERY",
+        "Room_PIT",
+        "Room_STAGE",
+        "Room_FLY"
       ],
       "checkpoints": [
         {
@@ -1557,6 +3375,27 @@
             "z": -3.5
           },
           "yaw": 0
+        },
+        {
+          "id": "cp_act1",
+          "roomId": "Room_LCORR1",
+          "act": "act1",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.8
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.0,
+            "z": 2.0
+          },
+          "spawn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.8
+          },
+          "yaw": 0
         }
       ]
     }
@@ -1565,14 +3404,125 @@
     {
       "id": "overture",
       "nameKey": "c7.act.overture"
+    },
+    {
+      "id": "act1",
+      "nameKey": "c7.act.act1",
+      "startVia": "Socket_LC1_R",
+      "connections": [
+        {
+          "a": "Socket_FOY_W",
+          "b": "Socket_WC_E"
+        },
+        {
+          "a": "Socket_WC_N",
+          "b": "Socket_CLOAK_S"
+        },
+        {
+          "a": "Socket_FOY_N",
+          "b": "Socket_STALLS_S"
+        },
+        {
+          "a": "Socket_FOY_SW",
+          "b": "Socket_MEZZ_SW"
+        },
+        {
+          "a": "Socket_FOY_SE",
+          "b": "Socket_MEZZ_SE"
+        },
+        {
+          "a": "Socket_MEZZ_NW",
+          "b": "Socket_LC1_S"
+        },
+        {
+          "a": "Socket_LC1_01",
+          "b": "Socket_L01_B"
+        },
+        {
+          "a": "Socket_LC1_02",
+          "b": "Socket_L02_B"
+        },
+        {
+          "a": "Socket_L03_N",
+          "b": "Socket_LX_S"
+        },
+        {
+          "a": "Socket_LX_13",
+          "b": "Socket_L13_S"
+        },
+        {
+          "a": "Socket_LC1_W",
+          "b": "Socket_US_E"
+        },
+        {
+          "a": "Socket_US_T",
+          "b": "Socket_GAL_W"
+        },
+        {
+          "a": "Socket_STALLS_PIT",
+          "b": "Socket_PIT_S"
+        },
+        {
+          "a": "Socket_PIT_N",
+          "b": "Socket_STAGE_S"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "Socket_MEZZ_NW",
+          "enabled": true
+        },
+        {
+          "id": "Socket_LC1_S",
+          "enabled": true
+        },
+        {
+          "id": "Socket_LC1_01",
+          "enabled": true
+        },
+        {
+          "id": "Socket_LC1_02",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L01_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L02_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L03_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_MEZZ_R",
+          "enabled": false
+        },
+        {
+          "id": "Socket_LC1_R",
+          "enabled": false
+        }
+      ],
+      "items": [
+        {
+          "id": "Tag_07",
+          "slot": "Locker_07"
+        },
+        {
+          "id": "Ticket_07",
+          "slot": "Gate_Foyer"
+        }
+      ]
     }
   ],
   "goal": {
-    "roomId": "Room_LCORR1",
+    "roomId": "Room_STAGE",
     "center": {
-      "x": 0.0,
+      "x": 4.25,
       "y": 0.0,
-      "z": 3.0
+      "z": -2.5
     },
     "size": {
       "x": 2.0,
@@ -1584,122 +3534,122 @@
     {
       "text": "01",
       "position": {
-        "x": -15.71,
-        "y": 2.45,
-        "z": 9.84
+        "x": -7.47,
+        "y": 3.8,
+        "z": 20.15
       },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "02",
-      "position": {
-        "x": -15.29,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "03",
-      "position": {
-        "x": -14.87,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "04",
-      "position": {
-        "x": -14.45,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "05",
-      "position": {
-        "x": -14.03,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "06",
-      "position": {
-        "x": -13.61,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "07",
-      "position": {
-        "x": -13.19,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "08",
-      "position": {
-        "x": -12.77,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "09",
-      "position": {
-        "x": -12.35,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "10",
-      "position": {
-        "x": -11.93,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
-    },
-    {
-      "text": "11",
-      "position": {
-        "x": -11.51,
-        "y": 2.45,
-        "z": 9.84
-      },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
+      "yawDegrees": -90,
+      "letterHeight": 0.32
     },
     {
       "text": "12",
       "position": {
-        "x": -11.09,
-        "y": 2.45,
-        "z": 9.84
+        "x": 7.47,
+        "y": 3.8,
+        "z": 20.15
       },
-      "yawDegrees": 0,
-      "letterHeight": 0.14
+      "yawDegrees": 90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "02",
+      "position": {
+        "x": -7.47,
+        "y": 3.8,
+        "z": 23.0
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "11",
+      "position": {
+        "x": 7.47,
+        "y": 3.8,
+        "z": 24.225
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "03",
+      "position": {
+        "x": -7.47,
+        "y": 3.8,
+        "z": 28.3
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "10",
+      "position": {
+        "x": 7.47,
+        "y": 3.8,
+        "z": 28.3
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "04",
+      "position": {
+        "x": -7.47,
+        "y": 3.8,
+        "z": 31.9
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "09",
+      "position": {
+        "x": 7.47,
+        "y": 3.8,
+        "z": 31.9
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "05",
+      "position": {
+        "x": -7.47,
+        "y": 3.8,
+        "z": 35.2
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "08",
+      "position": {
+        "x": 7.47,
+        "y": 3.8,
+        "z": 35.2
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "06",
+      "position": {
+        "x": -7.47,
+        "y": 3.8,
+        "z": 38.5
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.32
+    },
+    {
+      "text": "07",
+      "position": {
+        "x": 7.47,
+        "y": 3.8,
+        "z": 38.5
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.32
     }
   ],
   "interactables": []

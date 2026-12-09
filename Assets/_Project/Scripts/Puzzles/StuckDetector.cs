@@ -79,6 +79,7 @@ namespace NullSpace.Puzzles
         readonly HashSet<string> m_LightOnlySockets = new HashSet<string>(StringComparer.Ordinal);
         PressurePlate[] m_Plates = new PressurePlate[0];
         LightSensor[] m_Sensors = new LightSensor[0];
+        bool m_HasFollowSpots; // Ch7 stage machinery §3
         ItemSlot[] m_Slots = new ItemSlot[0]; // Ch7 carry
         bool m_Ready, m_Dirty;
         float m_DueTime, m_StuckSince;
@@ -144,6 +145,7 @@ namespace NullSpace.Puzzles
                     m_FigureBridgeRooms.Add(bridgeRoom.roomId);
             m_Plates = FindObjectsByType<PressurePlate>(FindObjectsSortMode.None);
             m_Sensors = FindObjectsByType<LightSensor>(FindObjectsSortMode.None);
+            m_HasFollowSpots = FindObjectsByType<FollowSpot>(FindObjectsSortMode.None).Length > 0;
             foreach (PressurePlate plate in m_Plates) m_Controlled.UnionWith(plate.Powers);
             foreach (LightSensor sensor in m_Sensors) m_Controlled.UnionWith(sensor.Powers);
             m_Slots = FindObjectsByType<ItemSlot>(FindObjectsSortMode.None);
@@ -475,7 +477,11 @@ namespace NullSpace.Puzzles
                 world.PowerSources.Add(new StuckPowerSource
                 {
                     Id = sensor.Id, RoomId = sensor.Room != null ? sensor.Room.RoomId : null,
-                    Active = sensor.IsActive || beamLit.Contains(sensor.Id) || sensor.Room == null,
+                    // Ch7 (P2b act 1, 2026-12-09): a follow spot can be turned to another aim at any time, so with spots
+                    // in the level every sensor may light (an upper bound, like the item slots below; the level solver
+                    // proves the real routes). Only the current beams were counted before: the gallery spot at rest
+                    // made the pit unreachable and the act-1 robot saw a stuck hint.
+                    Active = sensor.IsActive || beamLit.Contains(sensor.Id) || sensor.Room == null || m_HasFollowSpots,
                     AssumeLatched = m_LatchSources.Contains(sensor.Id), Powers = sensor.Powers
                 });
             }

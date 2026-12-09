@@ -658,9 +658,19 @@ class LevelModel:
         if not ok.any():
             return (False, None) if want_witness else False
         E, D, stop = E[ok], D[ok], stop[ok]
+        if getattr(self, 'opening_cull', False) and not room.axes:
+            # Chapter 7 (2026-12-09, opt-in): a sight line from inside a fixed room leaves it through one of its windows
+            # or door openings (a membrane only blocks the claim, guard rays may pass it), so a ray that crosses none of
+            # them is blocked by a wall: dropped before the box test (exact). Eyes outside the interior (doorway
+            # recess points) are kept.
+            keep = self._through_openings(room, E, D, stop + fr['thickness'] + 0.05)
+            if not keep.any():
+                return (False, None) if want_witness else False
+            E, D, stop = E[keep], D[keep], stop[keep]
         # Only boxes overlapping the bounding box of all eye and target points can meet a sight segment (exact cull).
-        hull_lo = np.minimum(eyes.min(axis=0), tgts.min(axis=0)) - 1e-6
-        hull_hi = np.maximum(eyes.max(axis=0), tgts.max(axis=0)) + 1e-6
+        cull = getattr(self, 'opening_cull', False)
+        hull_lo = np.minimum((E if cull else eyes).min(axis=0), tgts.min(axis=0)) - 1e-6
+        hull_hi = np.maximum((E if cull else eyes).max(axis=0), tgts.max(axis=0)) + 1e-6
         mask = np.all(self.lo <= hull_hi, axis=1) & np.all(self.hi >= hull_lo, axis=1)
         good = np.zeros(len(E), bool)
         CH = 4000
@@ -668,6 +678,8 @@ class LevelModel:
             solid, mem, glass = self.ray_hits(E[i:i + CH], D[i:i + CH], stop[i:i + CH], mask)
             blocked = solid | (mem if not guard else False)
             good[i:i + CH] = glass & ~blocked
+            if cull and not want_witness and good[i:i + CH].any():
+                return True   # chapter 7 (opt-in): the first clear line settles the claim
         if want_witness:
             if good.any():
                 k = int(np.argmax(good))
@@ -675,6 +687,28 @@ class LevelModel:
                 return True, (E[k], D[k], float(eye_ok.mean()))
             return False, None
         return bool(good.any())
+
+    def _through_openings(self, room, E, D, L):
+        lo = room.pos + np.array([-room.size[0] / 2, 0.0, -room.size[2] / 2])
+        hi = room.pos + np.array([room.size[0] / 2, room.size[1], room.size[2] / 2])
+        keep = ~np.all((E >= lo - 1e-6) & (E <= hi + 1e-6), axis=1)
+        rects = []
+        for w in room.windows:
+            n, tan = np.array(NORMAL[w.wall], float), np.array(TANGENT[w.wall], float)
+            half_in = (room.size[0] if w.wall in ('East', 'West') else room.size[2]) / 2
+            c = room.pos + n * (half_in + room.t / 2) + tan * w.offset + np.array([0, w.elevation + w.h / 2, 0])
+            rects.append((c, n, tan, np.array([0.0, 1.0, 0.0]), w.w / 2 + 0.02, w.h / 2 + 0.02))
+        for d in room.doors:
+            fr = d.frame(room.pose)
+            rects.append((np.asarray(fr['center'], float), np.asarray(fr['normal'], float), np.asarray(fr['right'], float),
+                          np.asarray(fr['up'], float), fr['w'] / 2 + 0.02, fr['h'] / 2 + 0.02))
+        for c, n, r, u, hw, hh in rects:
+            denom = D @ n
+            with np.errstate(divide='ignore', invalid='ignore'):
+                t = ((c - E) @ n) / denom
+            p = E + D * t[:, None]
+            keep |= (denom > 1e-9) & (t > 0) & (t <= L) & (np.abs((p - c) @ r) <= hw) & (np.abs((p - c) @ u) <= hh)
+        return keep
 
     def visibility_table(self, verbose=True):
         table = {}

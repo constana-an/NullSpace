@@ -44,8 +44,8 @@ from the lamp centre + 0.45 m along the aim, through the room geometry at the cu
 colliders: item slot boxes, items in slots (pick boxes), follow-spot bodies, GO levers and platforms at their stops.
 Light passes linked doors unless an end is concealed (RoomGraph.BlocksLight; power never gates light).
 
-Not modelled: the platforms' heights for standing (ch7 platforms are scenery flats and lifts below the goal height;
-a goal above 1.0 m is refused), crush checks, GO Busy timing, sun beams blocked by chapter 7 colliders (a warning is
+Platforms are stood on only to leave a HighWall door (departable(): the pit lift, act 1); otherwise not modelled
+(a goal above 1.0 m is refused), crush checks, GO Busy timing, sun beams blocked by chapter 7 colliders (a warning is
 added when a ch7 level also has apertures), side quests.
 """
 from collections import namedtuple
@@ -322,9 +322,12 @@ class Ch7Model:
         return False
 
     def departable(self, state, sid):
-        """Like ch6_model.departable for static Blocks: a HighWall door (sill above 1.0 m, the foyer's stair tops) can be
-        left when a chain of Block tops, each at most SURE_CLIMB above the last, reaches a top at the door's inner edge
-        (physical_model.supported_departure). Platforms are not stood on in the chapter 7 model."""
+        """Like ch6_model.departable: a HighWall door (sill above 1.0 m: the foyer's stair tops, the pit's doors) can be
+        left when a chain of tops, each at most SURE_CLIMB above the last, reaches a top within a step of the sill at
+        the door's inner edge (physical_model.supported_departure). Tops are the Block fixtures and the room's
+        platforms at their current stop (act 1's pit lift, 2026-12-09): a platform counts once its lowest-stop top or
+        its current top is within a climb of what is already reached (one rode it up, or steps across onto it), the
+        same rule as ch6_model.reach. Static platforms only move with GO / act starts / their source, all in the state."""
         from ch6_water import SURE_CLIMB
         from pose24 import ALL24
         door = self.L.doors[sid]
@@ -332,15 +335,30 @@ class Ch7Model:
         pose = state.poses[self.L.room_index[room.rid]]
         if door.door_class(pose) != 'HighWall' or door.threshold(pose) <= SURE_CLIMB + 1e-6:
             return door.supported_departure(pose, SURE_CLIMB, 0, ())
-        key = sid, pose
+        plats = []
+        active = None
+        for pid, (rid, p) in sorted(self.platforms.items()):
+            if rid != room.rid:
+                continue
+            if active is None:
+                active = self.active_sources(state)
+            stops = p.get('stops') or [0.0]
+            plats.append((pid, bounds_at_offset(p, float(stops[self.platform_stop(state, pid, active)])),
+                          float(bounds_at_offset(p, float(min(stops)))[1][1])))
+        key = sid, pose, tuple((pid, tuple(b[0]), tuple(b[1])) for pid, b, _low in plats)
         if key not in self.depart_cache:
             boxes = [(np.asarray(lo, float), np.asarray(hi, float)) for _k, _n, lo, hi, _s in room.fixture_boxes()]
+            boxes += [(np.asarray(b[0], float), np.asarray(b[1], float)) for _pid, b, _low in plats]
+            lows = {len(boxes) - len(plats) + i: low for i, (_pid, _b, low) in enumerate(plats)}
             best, changed = 0.0, True
             while changed:   # room-local heights (non-rotating rooms: only a rotatable room changes its floor)
                 changed = False
-                for _lo, hi in boxes:
-                    if best < float(hi[1]) <= best + SURE_CLIMB + 1e-6:
-                        best, changed = float(hi[1]), True
+                for i, (_lo, hi) in enumerate(boxes):
+                    top = float(hi[1])
+                    if top <= best:
+                        continue
+                    if top <= best + SURE_CLIMB + 1e-6 or (i in lows and lows[i] <= best + SURE_CLIMB + 1e-6):
+                        best, changed = top, True
             surfaces = []
             grow = np.array([0.005, 0.0, 0.005])   # blocks are kept 1 mm off the walls (float32 inside-room check)
             for lo, hi in boxes:

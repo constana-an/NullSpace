@@ -39,7 +39,7 @@ namespace NullSpace.Tests.EditMode
                     if (!string.IsNullOrEmpty(doors[i].label))
                     {
                         Assert.AreEqual(doors[i].label, name, doors[i].socketId);
-                        StringAssert.IsMatch(@"^[A-Z0-9-]+$", name, level.levelId); // ASCII: world plates use the legacy font
+                        StringAssert.IsMatch("^[A-Z0-9\u00D7-]+$", name, level.levelId); // ASCII (+ × for the ch7 fire door, Latin-1): world plates use the legacy font
                     }
                     else
                     {

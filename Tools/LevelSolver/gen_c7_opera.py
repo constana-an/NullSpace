@@ -14,14 +14,25 @@ engine's 0.5 m between interiors (two 0.25 m walls). The art builder (C7OperaRef
 
 Acts (built so far):
   act 0 序曲 overture: P1 进池座 (tag 07 -> locker 07 -> ticket -> foyer ticket gate -> stalls door) and
-                       P2 上包厢层 (mezzanine red door CONNECT -> box-level corridor LCORR1). Temporary goal in LCORR1.
+                       P2 上包厢层 (mezzanine red door CONNECT -> box-level corridor LCORR1; arriving there starts act 1).
+  act 1 第一幕 act1:   P3 找到 13 号包厢 (the box corridor is cut by a fire door; box 02's partition window shows box
+                       03's red back door; CONNECT a box door to it, through box 03's side door into LCORRX, whose box
+                       doors start at 13; box 13 hangs over the fly tower: the FLY red door through its window, the 「月」
+                       page) and P4 上舞台 (gallery follow spot white on the pit lintel -> pit door powered; the baton
+                       from the usher's desk into the podium rest -> the pit lift rises to stage level -> the stage).
+                       Temporary goal on the forestage.
 Later acts are added as functions (act_tables() returns the list; each act appends its rooms in rooms()).
+
+Door nameplates (user 2026-12-09): every door has an authored `label`, numbers / symbols only, never the destination:
+three-digit door numbers by level (1xx ground, 2xx box level, 3xx gallery / fly), box doors 01-13 like real boxes,
+the fire door "×" (also on the two sides of box 03's side door, which is the fire door seen from behind).
 
 Usage (repo root):
   /opt/miniconda3/bin/python3 Tools/LevelSolver/gen_c7_opera.py          # write the JSON
   /opt/miniconda3/bin/python3 Tools/LevelSolver/gen_c7_opera.py --check  # exit 1 if the JSON differs
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -55,9 +66,31 @@ def room(rid, x0, x1, z0, z1, y, h, name=None, **extra):
 
 
 def door(sid, wall, offset, kind='Fixed', **extra):
-    d = {'socketId': sid, 'wall': wall, 'offset': r4(offset), 'kind': kind}
+    d = {'socketId': sid, 'wall': wall, 'offset': r4(offset), 'kind': kind, 'label': LABELS[sid]}
     d.update(extra)
     return d
+
+
+FIRE = '\u00d7'   # ×: the fire door (in the UI font subset, Tools/subset_ui_font.py SYMBOLS)
+# One number per doorway: both sides of a door carry the same plate. Authored labels may repeat (DoorLabels).
+LABELS = {
+    # act 0
+    'Socket_FOY_Main': '101', 'Socket_FOY_W': '102', 'Socket_FOY_E': '103', 'Socket_FOY_N': '104',
+    'Socket_FOY_SW': '201', 'Socket_FOY_SE': '202',
+    'Socket_MEZZ_SW': '201', 'Socket_MEZZ_SE': '202', 'Socket_MEZZ_NW': '203', 'Socket_MEZZ_NE': '204', 'Socket_MEZZ_R': '205',
+    'Socket_WC_E': '102', 'Socket_WC_N': '105', 'Socket_WC_W': '106', 'Socket_CLOAK_S': '105',
+    'Socket_STALLS_S': '104', 'Socket_STALLS_PIT': '107',
+    'Socket_LC1_S': '203', 'Socket_LC1_R': '206', 'Socket_LC1_N': FIRE, 'Socket_LC1_W': '207',
+    'Socket_LC1_01': '01', 'Socket_LC1_02': '02',
+    # act 1
+    'Socket_L01_B': '01', 'Socket_L02_B': '02', 'Socket_L03_B': '03', 'Socket_L03_N': FIRE,
+    'Socket_LX_S': FIRE, 'Socket_LX_13': '13', 'Socket_LX_14': '14',
+    'Socket_L13_S': '13', 'Socket_L13_R': '13',
+    'Socket_US_E': '207', 'Socket_US_T': '301', 'Socket_GAL_W': '301',
+    'Socket_PIT_S': '107', 'Socket_PIT_N': '108',
+    'Socket_STAGE_S': '108', 'Socket_STAGE_W': '109', 'Socket_STAGE_E': '110',
+    'Socket_FLY_R': '302',
+}
 
 
 def block(fid, x0, x1, y0, y1, z0, z1):
@@ -111,7 +144,7 @@ STALLS = (-7.5, 7.5, 14.4, 40.4, 11.4)
 # LCORR1: the west box-level corridor (04_PrivateBoxes; the .blend's corridor behind the boxes is x -12.5..-10.6, 1.9 m).
 # DEVIATION: 3 m wide at x -14.1..-11.1 (the slice's corridor width, concept §3 "包厢放宽"), 1.6 m outside the house
 # shell; the strip x -10.85..-7.75 between it and the stalls is left for the boxes / dress circle of act 1.
-LCORR1 = (-14.1, -11.1, 14.4, 26.4, 3.5)
+LCORR1 = (-14.1, -11.1, 14.4, 26.4, 3.8)   # 3.8 high (2026-12-09): room for door plates above the doors
 SPY_Z = 16.9         # the stalls' high west window and LCORR1's east window line up here; LCORR1's red door faces them
 
 
@@ -217,8 +250,10 @@ def cloak():
     slots = [{'id': 'Counter_C', 'position': V(-0.8, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag'},
               'nameKey': 'c7.slot.counter'}]
     for i in range(1, LOCKERS + 1):
+        # lock (2026-12-09): the attendant keeps the tag, the compartment stays open (and the act-1 state stays small)
         slots.append({'id': f'Locker_{i:02d}', 'position': V(locker_x(i), LEDGE_TOP, 1.8), 'yaw': 180,
-                      'accepts': {'kind': 'tag', 'code': f'{i:02d}'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.25, 0.3)})
+                      'accepts': {'kind': 'tag', 'code': f'{i:02d}'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.25, 0.3),
+                      'lock': True})
     slots.append({'id': 'Locker07_Niche', 'position': V(locker_x(TICKET_LOCKER), NICHE[0] + 0.01, (LOCKER_FACE + hz - 0.1) / 2),
                   'yaw': 180, 'accepts': {'kind': 'ticket'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.3, 0.3)})
     r['itemSlots'] = slots
@@ -233,32 +268,99 @@ def cloak():
     return r
 
 
-def cloak_signs(r):
-    """Locker numbers above the lockers (world coordinates; yaw 0 faces south, into the room)."""
-    px, pz = r['position']['x'], r['position']['z']
-    return [{'text': f'{i:02d}', 'position': V(px + locker_x(i), 2.45, pz + LOCKER_FACE - 0.01), 'yawDegrees': 0,
-             'letterHeight': 0.14} for i in range(1, LOCKERS + 1)]
+# Numbers (user 2026-12-09): no signs above the lockers any more. Each compartment carries its number on its own small
+# door (greybox dressing, Editor/C7GreyboxDressing.cs: render-only panels, dividers and numbers cloned from locker 07's
+# moving door, whose number rides on it), so the opened door never hides "07".
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Box level (act 0 shell, act 1 content)
+# ---------------------------------------------------------------------------------------------------------------------
+# Boxes (04_PrivateBoxes; the .blend has 22 bays on a horseshoe, this greybox keeps 12 numbered boxes, 6 a side, like
+# the house plan). DEVIATION: straight rows in the strip between LCORR1 and the stalls (concept §3 "包厢放宽"):
+# interiors x -10.35..-8.0 (west) / 8.0..10.35 (east), 2.35 m deep and 2.8 m along the house. The strip is kept clear
+# south of z 18.5: the act-0 spy line (stalls window -> LCORR1 window -> its red door) and MEZZ_R's back need it.
+# Between LCORR1's east wall and the boxes' back walls there is 0.25 m (red doors need room behind them, #43).
+BOX_Y, BOX_H = MEZZ_Y, 3.8   # 3.8: a door plate fits above a door (GreyboxRoomBuilder: else beside it, in the wall)
+BOX_X = (-10.35, -8.0)
+BOX03_X = (-11.6, -8.0)       # box 03 is past LCORR1's north end, so it can be wider (its side door needs 2.5 m)
+# west boxes 01-06, south to north; box 02 runs to LCORR1's end, box 03 is behind the fire door, 04 keeps 0.8 m off
+# box 03's side door (#43)
+BOX_Z = [(18.75, 21.55), (22.05, 26.4), (26.9, 29.7), (30.5, 33.3), (33.8, 36.6), (37.1, 39.9)]
+BALUSTRADE = (0.9, 1.8)       # box front opening (elevation, height): world y 4.1-5.9
+# box 02's front opening sits in its south part: otherwise a line from the stalls through it and both partition panes
+# reaches box 03's red back door (solver gaze, 2026-12-09); only box 02's own floor may see it
+FRONT_02 = (23.0, 1.6)        # world z centre, width
+PARTITION_X = -9.675          # the partition windows between boxes 01/02 and 02/03 (world x centre, 1.1 m wide)
+PARTITION = (0.9, 1.6, 1.1)   # elevation, height, width
+
+# LCORR1 (act 1 doors): box doors 01 / 02 on the east wall, the usher's stair (207) on the west wall, the fire door at
+# the north end, a lectern with a page clip (the act's free-the-hands place for the 「月」 page).
+LC1_DOOR_Z = {1: 20.15, 2: 24.0}
+LC1_W_Z = 25.0
 
 
 def stalls():
     x0, x1, z0, z1, h = STALLS
     r = room('Room_STALLS', x0, x1, z0, z1, 0.0, h, name='c7.room.stalls')
-    r['doors'] = [door('Socket_STALLS_S', 'South', 0)]
-    # high on the west wall: look up through it and across into the box-level corridor (P2's target red door)
-    r['windows'] = [{'wall': 'West', 'offset': local_z(r, SPY_Z), 'elevation': 2.8, 'width': 2.4, 'height': 2.8}]
     hz = (z1 - z0) / 2
+    r['doors'] = [
+        door('Socket_STALLS_S', 'South', 0),
+        # act 1 P4: the pit door in the north wall under the stage front; the gallery spot on its lintel powers it
+        door('Socket_STALLS_PIT', 'North', 0, powered=False),
+    ]
+    # high on the west wall: look up through it and across into the box-level corridor (P2's target red door)
+    wins = [{'wall': 'West', 'offset': local_z(r, SPY_Z), 'elevation': 2.8, 'width': 2.4, 'height': 2.8}]
+    # each box's front (balustrade opening) on the side walls; box 03's curtain is drawn (a Block inside it)
+    for i, (a, b) in enumerate(BOX_Z):
+        for wall in ('West', 'East'):
+            zc, w = front_of(i + 1 if wall == 'West' else 12 - i, a, b)
+            wins.append({'wall': wall, 'offset': local_z(r, zc), 'elevation': BOX_Y + BALUSTRADE[0],
+                         'width': w, 'height': BALUSTRADE[1]})
+    # the gallery (楼座) above the mezzanine looks in high on the south wall, clear of the stalls door's span
+    wins.append({'wall': 'South', 'offset': GALLERY_WIN_X, 'elevation': GALLERY_Y + GALLERY_WIN[0], 'width': GALLERY_WIN[2],
+                 'height': GALLERY_WIN[1]})
+    r['windows'] = wins
     fx = []
     # seat rows either side of a 2.4 m centre aisle (greybox; 0.45 m: step-on height needs a jump, the aisle is clear)
     for k in range(10):
         zc = 20.0 + 1.6 * k - r['position']['z']
         fx.append(block(f'RowW_{k:02d}', -6.8, -1.2, 0, 0.45, zc - 0.3, zc + 0.3))
         fx.append(block(f'RowE_{k:02d}', 1.2, 6.8, 0, 0.45, zc - 0.3, zc + 0.3))
-    # the stage front (overture: sealed by the rail, concept §4.4); the pit / apron come with act 1
+    # the stage front (sealed by the rail, concept §4.4), split by the aisle to the pit door; side rails keep the apron
+    # out of reach from the aisle
     ax = (x1 - x0) / 2 - 0.001
-    fx.append(block('ApronFront', -ax, ax, 0, 0.85, hz - 1.5, hz - 0.001))
-    fx.append(block('ApronRail', -ax, ax, 0, 1.9, hz - 1.6, hz - 1.5))
+    for side, (a, b) in (('W', (-ax, -PIT_AISLE)), ('E', (PIT_AISLE, ax))):
+        fx.append(block(f'ApronFront{side}', a, b, 0, 0.85, hz - 1.5, hz - 0.001))
+        fx.append(block(f'ApronRail{side}', a, b, 0, 1.9, hz - 1.6, hz - 1.5))
+    fx.append(block('ApronRailAisleW', -PIT_AISLE - 0.1, -PIT_AISLE, 0, 1.9, hz - 1.5, hz - 0.001))
+    fx.append(block('ApronRailAisleE', PIT_AISLE, PIT_AISLE + 0.1, 0, 1.9, hz - 1.5, hz - 0.001))
+    # P4: the pit lintel sensor (white light is enough: no colour), above the pit door
+    fx.append({'id': 'Sensor_Pit', 'type': 'Sensor', 'face': 'North', 'center': V(0, PIT_SENSOR_Y, hz),
+               'powers': ['Socket_STALLS_PIT']})
     r['fixtures'] = fx
     return r
+
+
+def box_front_width(a, b):
+    return min(2.0, (b - a) - 0.6)
+
+
+def front_of(i, a, b):
+    """(world z centre, width) of box i's front opening."""
+    return FRONT_02 if i == 2 else ((a + b) / 2, box_front_width(a, b))
+
+
+def stalls_signs(r):
+    """Box numbers under each box front, on the stalls' side walls (west 01-06 from the back, east 07-12 from the stage)."""
+    signs = []
+    for i, (a, b) in enumerate(BOX_Z):
+        zc = (a + b) / 2
+        signs.append({'text': f'{i + 1:02d}', 'position': V(STALLS[0] + 0.03, BOX_Y + BALUSTRADE[0] - 0.3, front_of(i + 1, a, b)[0]),
+                      'yawDegrees': -90, 'letterHeight': 0.32})
+        signs.append({'text': f'{12 - i:02d}', 'position': V(STALLS[1] - 0.03, BOX_Y + BALUSTRADE[0] - 0.3, zc),
+                      'yawDegrees': 90, 'letterHeight': 0.32})
+    return signs
 
 
 def lcorr1():
@@ -267,27 +369,326 @@ def lcorr1():
     r['doors'] = [
         door('Socket_LC1_S', 'South', 0, enabled=False),             # to the mezzanine (rope-sealed in the overture)
         door('Socket_LC1_R', 'West', local_z(r, SPY_Z), 'Reconfigurable'),
-        door('Socket_LC1_N', 'North', 0),                            # on along the box level (act 1): sealed for now
+        # the fire door (act 1 P3): Fixed, never linked, so it never opens
+        door('Socket_LC1_N', 'North', 0),
+        door('Socket_LC1_W', 'West', local_z(r, LC1_W_Z)),            # the usher's stair up to the gallery (act 1)
+        # box back doors: red on both sides (concept §4.1 M4); sealed in the overture (enabled false), act 1 opens them
+        door('Socket_LC1_01', 'East', local_z(r, LC1_DOOR_Z[1]), 'Reconfigurable', enabled=False),
+        door('Socket_LC1_02', 'East', local_z(r, LC1_DOOR_Z[2]), 'Reconfigurable', enabled=False),
     ]
     r['windows'] = [{'wall': 'East', 'offset': local_z(r, SPY_Z), 'elevation': 0.2, 'width': 2.4, 'height': 2.4}]
+    hx = (x1 - x0) / 2 - 0.001
+    lz = local_z(r, LECTERN_Z)
+    r['fixtures'] = [block('Lectern_LC1', -hx, -hx + 0.5, 0, 1.0, lz - 0.3, lz + 0.3)]
+    r['itemSlots'] = [{'id': 'Clip_LC1', 'position': V(-hx + 0.25, 1.0, lz), 'yaw': -90, 'accepts': {'kind': 'score'},
+                       'nameKey': 'c7.slot.pageClip', 'size': V(0.3, 0.3, 0.4)}]
+    return r
+
+
+LECTERN_Z = 21.9
+
+
+def box(i):
+    """Box i (1-12). West 01-06, east 07-12 (07 nearest the stage). Only 01-03 have doors (the act-1 puzzle); 04-12
+    are seen from the stalls only. DEVIATION: they have no back doors (their corridors are not built; a door would put
+    them on the scanner plan as discovered rooms, and box 13 is drawn where box 04 is: the plan must not show a 13th
+    place)."""
+    west = i <= 6
+    a, b = BOX_Z[i - 1] if west else BOX_Z[12 - i]
+    x0, x1 = (BOX03_X if i == 3 else BOX_X) if west else (-BOX_X[1], -BOX_X[0])
+    r = room(f'Room_LOGE{i:02d}', x0, x1, a, b, BOX_Y, BOX_H, name='c7.room.box')
+    front = 'East' if west else 'West'
+    zc, w = front_of(i, a, b)
+    r['windows'] = [{'wall': front, 'offset': local_z(r, zc), 'elevation': BALUSTRADE[0], 'width': w,
+                     'height': BALUSTRADE[1]}]
+    if i in (1, 2, 3):
+        doors = []
+        if i in (1, 2):
+            doors.append(door(f'Socket_L{i:02d}_B', 'West', local_z(r, LC1_DOOR_Z[i]), 'Reconfigurable', enabled=False))
+        else:
+            doors.append(door('Socket_L03_B', 'West', 0, 'Reconfigurable', enabled=False))
+            # the side door to where box 04 should be: it is the fire door seen from behind (LCORRX's south door)
+            doors.append(door('Socket_L03_N', 'North', 0))
+        r['doors'] = doors
+        # partition windows (low partitions between neighbouring boxes): 01|02 and 02|03
+        px = local_x(r, PARTITION_X)
+        if i in (1, 2):
+            r['windows'].append({'wall': 'North', 'offset': px, 'elevation': PARTITION[0], 'width': PARTITION[2], 'height': PARTITION[1]})
+        if i in (2, 3):
+            r['windows'].append({'wall': 'South', 'offset': px, 'elevation': PARTITION[0], 'width': PARTITION[2], 'height': PARTITION[1]})
+        if i == 3:
+            # its curtain is drawn: nobody sees its red back door from the stalls, only from box 02 next door
+            hx, hz = (x1 - x0) / 2 - 0.001, (b - a) / 2 - 0.001
+            r['fixtures'] = [block('Curtain_L03', hx - 0.35, hx, BALUSTRADE[0] - 0.1, BOX_H - 0.001, -hz, hz)]
+    return r
+
+
+# LCORRX: the corridor behind the fire door, box numbers from 13 (impossible space ①, concept §4.3). It is somewhere
+# else entirely (x -45); the scanner plan draws it where LCORR1's continuation would be (planOffset), so the plan still
+# shows one corridor and twelve box places. Box 03's side door (north) leads seamlessly into its south door.
+LCORRX = (-45.0, -42.0, 26.9, 38.9, 3.8)
+LCORRX_DRAWN_X = -13.1        # drawn centre x (between LCORR1's line and box 03)
+LX_13_Z, LX_14_Z = 31.9, 35.2  # drawn next to box 04 / 05's places
+
+
+def lcorrx():
+    x0, x1, z0, z1, h = LCORRX
+    r = room('Room_LCORRX', x0, x1, z0, z1, MEZZ_Y, h, name='c7.room.logeCorridor')
+    r['planOffset'] = V(LCORRX_DRAWN_X - (x0 + x1) / 2, 0, 0)
+    r['doors'] = [
+        door('Socket_LX_S', 'South', 0),
+        door('Socket_LX_13', 'East', local_z(r, LX_13_Z)),
+        door('Socket_LX_14', 'East', local_z(r, LX_14_Z)),           # sealed: behind it would be box 14
+    ]
+    r['fixtures'] = [block('Bench_LX', -1.499, -0.9, 0, 0.45, -1.5, 1.5)]
+    return r
+
+
+# LOGE13: the slice's box 13 (Sandbox_Opera_Slice_01, user-approved P2a), unchanged inside: 3.6 x 3.7 x 3.6, the gel
+# rack (moon-blue, amber) on the north wall, the follow spot over the ledge with its port under it, the 「月」 page on
+# the ledge. It hangs east of the stage tower at the fly gallery's height (stage floor + 6.75); the window in its west
+# wall looks through the stage's east window across the stage to the FLY red door. Its own red door (P7, act 2) is
+# sealed until then (enabled false; act 2's table opens it).
+LOGE13 = (12.5, 16.1, 48.1, 51.7, 7.6, 3.7)
+
+
+def loge13():
+    x0, x1, z0, z1, y, h = LOGE13
+    r = room('Room_LOGE13', x0, x1, z0, z1, y, h, name='c7.room.box')
+    bx0, bx1 = BOX_X
+    bz0, bz1 = BOX_Z[3]
+    r['planOffset'] = V((bx0 + bx1) / 2 - (x0 + x1) / 2, BOX_Y - y, (bz0 + bz1) / 2 - (z0 + z1) / 2)
+    r['doors'] = [
+        door('Socket_L13_S', 'South', 0),
+        door('Socket_L13_R', 'East', 0, 'Reconfigurable', enabled=False),
+    ]
+    r['windows'] = [{'wall': 'West', 'offset': 0, 'elevation': 1.0, 'width': 2.4, 'height': 1.6}]
+    r['fixtures'] = [
+        {'id': 'LEDGE13', 'type': 'Block', 'center': V(-1.19, 0.45, 1.49), 'size': V(1.18, 0.9, 0.58)},
+        {'id': 'RACK13', 'type': 'Block', 'center': V(0.375, 0.5, 1.49), 'size': V(1.15, 1.0, 0.58)},
+    ]
+    r['itemSlots'] = [
+        {'id': 'Seat_13', 'position': V(-1.2, 0.9, 1.5), 'yaw': 0, 'accepts': {'kind': 'score'}, 'nameKey': 'c7.slot.shelf'},
+        {'id': 'GelPort_13', 'position': V(-0.8, 1.45, 0.6), 'yaw': -90, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gel'},
+        {'id': 'GelRack_1', 'position': V(0.1, 1.0, 1.5), 'yaw': 0, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gelRack'},
+        {'id': 'GelRack_2', 'position': V(0.65, 1.0, 1.5), 'yaw': 0, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gelRack'},
+    ]
+    r['items'] = [
+        {'id': 'Page_Moon', 'kind': 'score', 'code': 'moon', 'slot': 'Seat_13'},
+        # DEVIATION: in acts 0-1 the gels wait in the fly gallery's crate (FLY is sealed until act 2, whose table puts
+        # them on this rack): act 1 does not use them, and loose gels multiplied the solver's act-1 states by ~12.
+        {'id': 'Gel_Moon', 'kind': 'gel', 'code': 'moonblue', 'slot': 'GelCrate_1'},
+        {'id': 'Gel_Amber', 'kind': 'gel', 'code': 'amber', 'slot': 'GelCrate_2'},
+    ]
+    spot = (-1.2, 2.2, 0.6)
+    world = (r['position']['x'] + spot[0], y + spot[1], r['position']['z'] + spot[2])
+    aims = [{'id': 'rest', 'yaw': 0, 'pitch': -53}]
+    for aid, target in (('badge', STAGE_BADGE), ('floor', STAGE_FLOOR_MARK), ('moon', STAGE_MOON)):
+        aims.append(aim_at(aid, world, target))
+    r['followSpots'] = [{'id': 'Spot_13', 'position': V(*spot), 'aims': aims, 'initialAim': 0, 'gelSlot': 'GelPort_13'}]
+    return r
+
+
+def aim_at(aid, src, dst):
+    """SpotAimLayout: direction = Euler(-pitch, yaw, 0) * forward; yaw from +Z toward +X."""
+    dx, dy, dz = (dst[i] - src[i] for i in range(3))
+    return {'id': aid, 'yaw': round(math.degrees(math.atan2(dx, dz)), 2),
+            'pitch': round(math.degrees(math.atan2(dy, math.hypot(dx, dz))), 2)}
+
+
+# USHER: the usher's stair hall west of LCORR1 (concept §3 "USHER"; the .blend reaches the upper tier by stairs at the
+# corridor ends). DEVIATION: a stair room outside the house shell, 0.6 m off LCORR1 (LCORR1's red door needs room behind
+# it). 24 risers of 0.196 m up to a landing at the gallery's floor (7.9). DEVIATION: the usher's desk (the baton) is
+# just inside the gallery, not on the landing: the solver reaches what is within 4.1 m of a room's floor, and the spot
+# needs empty hands (pick the baton up on the way out).
+USHER = (-19.85, -14.95, 14.4, 26.4, 7.6)
+GALLERY_Y = 7.9
+USHER_RISE = GALLERY_Y - MEZZ_Y           # 4.7
+USHER_STEPS = 24
+USHER_LANDING_Z = 17.0                    # landing z 14.4..17.0
+USHER_T_Z = 15.75                         # the top door (east wall) on the landing
+
+
+def usher():
+    x0, x1, z0, z1, h = USHER
+    r = room('Room_USHER', x0, x1, z0, z1, MEZZ_Y, h, name='c7.room.usher')
+    r['doors'] = [
+        door('Socket_US_E', 'East', local_z(r, LC1_W_Z)),
+        door('Socket_US_T', 'East', local_z(r, USHER_T_Z), elevation=USHER_RISE),
+    ]
+    hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
+    rise = USHER_RISE / USHER_STEPS
+    land = local_z(r, USHER_LANDING_Z)
+    fx = []
+    sx1 = -hx + 2.5
+    for k in range(1, USHER_STEPS):
+        # step k (top k * rise) runs north from the landing: step 23 touches the landing, step 1 is the foot
+        za = land + 0.3 * (USHER_STEPS - 1 - k)
+        fx.append(block(f'StairU_{k:02d}', -hx, sx1, 0, round(rise * k, 3), za, za + 0.3))   # 3 decimals: exact halves
+    # 1 mm under the sill (float32 top == sill overlaps the door's trigger zone)
+    fx.append(block('StairU_Landing', -hx, hx, 0, USHER_RISE - 0.001, -hz, land))
+    r['fixtures'] = fx
+    return r
+
+
+# GALLERY (楼座): the upper tier, above the mezzanine (the .blend's gallery deck is at 6.24 over the stalls' rear; an
+# engine room cannot sit inside the stalls' volume). DEVIATION: x -7..7 over the mezzanine, floor 7.9. Its follow spot
+# looks through a window in its north wall and the stalls' high south window down the house to the pit lintel.
+GALLERY = (-7.0, 7.0, 10.85, 13.85, 3.8)   # 3.8: door plate above door 301
+GALLERY_WIN_X = -4.0
+GALLERY_WIN = (0.6, 2.0, 2.4)             # elevation, height, width (world y 8.5-10.5)
+
+
+def gallery():
+    x0, x1, z0, z1, h = GALLERY
+    r = room('Room_GALLERY', x0, x1, z0, z1, GALLERY_Y, h, name='c7.room.gallery')
+    r['doors'] = [door('Socket_GAL_W', 'West', 0)]
+    r['windows'] = [{'wall': 'North', 'offset': GALLERY_WIN_X, 'elevation': GALLERY_WIN[0], 'width': GALLERY_WIN[2],
+                     'height': GALLERY_WIN[1]}]
+    hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
+    r['fixtures'] = [block('GalleryRow', -5.5, hx, 0, 0.45, -hz, -hz + 0.6),   # clear of the west door
+                     block('UsherDesk', -6.0, -5.0, 0, 0.95, hz - 0.85, hz)]
+    r['itemSlots'] = [{'id': 'UsherDesk', 'position': V(-5.5, 0.95, hz - 0.425), 'yaw': 90,
+                       'accepts': {'kind': 'baton'}, 'nameKey': 'c7.slot.usherDesk', 'size': V(0.5, 0.3, 0.5)}]
+    r['items'] = [{'id': 'Baton', 'kind': 'baton', 'slot': 'UsherDesk'}]
+    spot = (GALLERY_WIN_X, 1.6, 0.9)
+    world = (spot[0], GALLERY_Y + spot[1], r['position']['z'] + spot[2])
+    aims = [{'id': 'rest', 'yaw': 0, 'pitch': -50}, aim_at('floor', world, STALLS_FLOOR_MARK),
+            aim_at('lintel', world, (0.0, PIT_SENSOR_Y, STALLS[3]))]
+    r['followSpots'] = [{'id': 'Spot_Gallery', 'position': V(*spot), 'aims': aims, 'initialAim': 0}]
+    return r
+
+
+STALLS_FLOOR_MARK = (0.0, 0.0, 27.4)
+
+# PIT: the orchestra pit under the stage front (.blend: x ±7.18, z 40.12-43.82, floor -2.13). Its door from the stalls
+# (107) is high in its south wall; a landing and a stair down along the south wall (west of the landing); the lift
+# covers the pit's east part (x 1.5..7) and rises 2.8 m to the stage floor (0.85) under the stage door (108); the
+# conductor's podium (a 1 m stand) at the lift's west edge holds the podium rest. A player who sends the lift up from
+# the floor climbs the stair to the landing and steps up 0.85 m onto it (landing and lift 0.1 m apart).
+PIT = (-7.0, 7.0, 40.9, 44.4, -2.15, 5.5)
+PIT_AISLE = 1.5                           # half-width of the stalls' aisle to the pit door
+PIT_SENSOR_Y = 3.0
+STAGE_Y = 0.85
+PIT_LIFT_X = (1.5, 7.0)
+PIT_STAGE_DOOR_X = 4.25
+
+
+def pit():
+    x0, x1, z0, z1, y, h = PIT
+    r = room('Room_PIT', x0, x1, z0, z1, y, h, name='c7.room.pit')
+    sill_s, sill_n = -y, STAGE_Y - y          # 2.15, 3.0
+    r['doors'] = [
+        door('Socket_PIT_S', 'South', 0, elevation=sill_s),
+        door('Socket_PIT_N', 'North', PIT_STAGE_DOOR_X, elevation=sill_n),
+    ]
+    hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
+    fx = [block('PitLanding', -1.4, 1.4, 0, sill_s - 0.001, -hz, -hz + 1.0)]
+    steps = 10
+    rise = sill_s / (steps + 1)
+    for j in range(1, steps + 1):
+        fx.append(block(f'PitStair_{j:02d}', -1.4 - 0.3 * j, -1.4 - 0.3 * (j - 1), 0, round(sill_s - rise * j, 3), -hz, -hz + 1.0))
+    fx.append(block('Podium', 0.3, 1.3, 0, 1.0, hz - 1.0, hz))
+    r['fixtures'] = fx
+    r['itemSlots'] = [{'id': 'Podium', 'position': V(0.8, 1.0, hz - 0.5), 'yaw': 90, 'accepts': {'kind': 'baton'},
+                       'lock': True, 'nameKey': 'c7.slot.podium'}]
+    r['platforms'] = [{'id': 'PitLift', 'center': V((PIT_LIFT_X[0] + hx) / 2, 0, 0), 'size': V(hx - PIT_LIFT_X[0], 0.2, 2 * hz),
+                       'axis': 'Y', 'stops': [0, r4(sill_n - 0.2 - 0.001)], 'initialStop': 0, 'speed': 1.0, 'drivenBy': 'Podium'}]
+    return r
+
+
+# STAGE: stage floor 0.85 (.blend 06_BowedStageDeck), 24 x 10 m, 11 m to the grid. DEVIATION: z 44.9-54.9 (the .blend's
+# 42.1-51.7 moved 2.8 m upstage: the pit needs its own room in front). Act 1 only: the forestage door from the pit (108);
+# the wing doors (109 / 110) stay sealed (concept §4.4); high windows east (box 13) and west (fly gallery); the badge
+# (amber) over the proscenium and the moon target (moon blue) on the back wall, both unwired until act 2.
+STAGE = (-12.0, 12.0, 44.9, 54.9, 11.0)
+STAGE_BADGE = (0.0, 7.0, 44.9)
+STAGE_MOON = (3.5, 7.35, 54.9)
+STAGE_FLOOR_MARK = (0.0, STAGE_Y, 49.9)
+
+
+def stage():
+    x0, x1, z0, z1, h = STAGE
+    r = room('Room_STAGE', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.stage')
+    r['doors'] = [
+        door('Socket_STAGE_S', 'South', PIT_STAGE_DOOR_X),
+        door('Socket_STAGE_W', 'West', 3.0),
+        door('Socket_STAGE_E', 'East', -3.0),
+    ]
+    zc = r['position']['z']
+    r['windows'] = [
+        {'wall': 'East', 'offset': local_z(r, (LOGE13[2] + LOGE13[3]) / 2), 'elevation': LOGE13[4] + 1.0 - STAGE_Y,
+         'width': 2.4, 'height': 1.6},
+        {'wall': 'West', 'offset': local_z(r, (FLY[2] + FLY[3]) / 2), 'elevation': FLY[4] + FLY_WIN[0] - STAGE_Y,
+         'width': 2.4, 'height': FLY_WIN[1]},
+    ]
+    hz = (z1 - z0) / 2
+    r['fixtures'] = [
+        {'id': 'Sensor_Badge', 'type': 'Sensor', 'face': 'South', 'center': V(STAGE_BADGE[0], STAGE_BADGE[1] - STAGE_Y, -hz),
+         'powers': [], 'color': 'amber'},
+        {'id': 'Sensor_Moon', 'type': 'Sensor', 'face': 'North', 'center': V(STAGE_MOON[0], STAGE_MOON[1] - STAGE_Y, hz),
+         'powers': [], 'color': 'moonblue'},
+    ]
+    assert abs(STAGE_BADGE[2] - (zc - hz)) < 1e-6 and abs(STAGE_MOON[2] - (zc + hz)) < 1e-6
+    return r
+
+
+# FLY: the fly gallery (吊杆天桥) west of the stage tower at box 13's height (.blend FlyGalleryDeck 7.77). Act 1 only
+# needs its red door, seen from box 13 across the stage: the door is on its far (west) wall and its window is high,
+# so from the stage floor the line through the windows passes above the door (only box 13 sees it, concept §4.3).
+# Sealed until act 2 (enabled false; CONNECT FLY <-> box 13 is P7).
+FLY = (-16.0, -12.5, 46.9, 52.9, 7.6, 3.5)
+FLY_WIN = (1.3, 1.4)
+
+
+def fly():
+    x0, x1, z0, z1, y, h = FLY
+    r = room('Room_FLY', x0, x1, z0, z1, y, h, name='c7.room.fly')
+    r['doors'] = [door('Socket_FLY_R', 'West', 0, 'Reconfigurable', enabled=False)]
+    r['windows'] = [{'wall': 'East', 'offset': 0, 'elevation': FLY_WIN[0], 'width': 2.4, 'height': FLY_WIN[1]}]
+    hz = (z1 - z0) / 2 - 0.001
+    r['fixtures'] = [block('GelCrate', -1.0, 1.0, 0, 0.8, hz - 0.6, hz)]
+    r['itemSlots'] = [{'id': f'GelCrate_{i}', 'position': V(x, 0.8, hz - 0.3), 'yaw': 0, 'accepts': {'kind': 'gel'},
+                       'nameKey': 'c7.slot.gelRack'} for i, x in ((1, -0.5), (2, 0.5))]
     return r
 
 
 def act0_rooms():
-    rs = [foyer(), mezz(), wcorr(), cloak(), stalls(), lcorr1()]
-    return rs
+    return [foyer(), mezz(), wcorr(), cloak(), stalls(), lcorr1()]
+
+
+def act1_rooms():
+    return [box(i) for i in range(1, 13)] + [lcorrx(), loge13(), usher(), gallery(), pit(), stage(), fly()]
 
 
 ACT0_LINKS = [('Socket_FOY_W', 'Socket_WC_E'), ('Socket_WC_N', 'Socket_CLOAK_S'), ('Socket_FOY_N', 'Socket_STALLS_S'),
               ('Socket_FOY_SW', 'Socket_MEZZ_SW'), ('Socket_FOY_SE', 'Socket_MEZZ_SE'), ('Socket_MEZZ_NW', 'Socket_LC1_S')]
+# act 1 rooms are linked from the start (their doors are sealed in the overture or out of its reach)
+ACT1_LINKS = [('Socket_LC1_01', 'Socket_L01_B'), ('Socket_LC1_02', 'Socket_L02_B'), ('Socket_L03_N', 'Socket_LX_S'),
+              ('Socket_LX_13', 'Socket_L13_S'), ('Socket_LC1_W', 'Socket_US_E'), ('Socket_US_T', 'Socket_GAL_W'),
+              ('Socket_STALLS_PIT', 'Socket_PIT_S'), ('Socket_PIT_N', 'Socket_STAGE_S')]
+# act 1's table opens the rope passage (concept §4.4: the foyer stairs to the box level open in act 1) and the box doors
+ACT1_ENABLED = ['Socket_MEZZ_NW', 'Socket_LC1_S', 'Socket_LC1_01', 'Socket_LC1_02', 'Socket_L01_B', 'Socket_L02_B',
+                'Socket_L03_B']
+ACT1_DISABLED = ['Socket_MEZZ_R', 'Socket_LC1_R']
+ACT1_START = (-12.6, 18.6)   # LCORR1, a few steps north of the red door the act starts through, facing the fire door
 
 SPAWN = (0.0, 1.8)   # foyer, just inside the main entrance, facing the stalls door
 
 
 def act_tables():
-    # act 0 is the level JSON itself (Ch6 phase 2 §1.1). Act 1 (第一幕, startVia TBD: concept §4.6 says the stalls door)
-    # is added with its rooms.
-    return [{'id': 'overture', 'nameKey': 'c7.act.overture'}]
+    # act 0 is the level JSON itself (Ch6 phase 2 §1.1). Act 1 starts on arriving through LCORR1's red door (user
+    # 2026-12-09: crossing the mezzanine red door into LCORR1; concept §4.6 said the stalls door). Its table keeps the
+    # overture's results: tag 07 on its holder, the ticket in the gate (the stalls door powered).
+    # The overture's red pair (mezzanine 205 <-> corridor 206) is sealed in act 1: the rope passage (203) is the way
+    # back now, and the act's red doors are the box doors only (fewer CONNECT targets: the solver's state space).
+    links = ACT0_LINKS + ACT1_LINKS
+    return [{'id': 'overture', 'nameKey': 'c7.act.overture'},
+            {'id': 'act1', 'nameKey': 'c7.act.act1', 'startVia': 'Socket_LC1_R',
+             'connections': [{'a': a, 'b': b} for a, b in links],
+             'sockets': [{'id': sid, 'enabled': True} for sid in ACT1_ENABLED]
+                        + [{'id': sid, 'enabled': False} for sid in ACT1_DISABLED],
+             'items': [{'id': 'Tag_07', 'slot': 'Locker_07'}, {'id': 'Ticket_07', 'slot': 'Gate_Foyer'}]}]
 
 
 def cp(cid, rooms_, rid, act, wx, wz, yaw):
@@ -298,12 +699,13 @@ def cp(cid, rooms_, rid, act, wx, wz, yaw):
 
 def zones(rooms_):
     return [{'id': 'MAIN', 'rooms': [r['roomId'] for r in rooms_],
-             'checkpoints': [cp('cp_overture', rooms_, 'Room_FOYER', 'overture', SPAWN[0], SPAWN[1], 0)]}]
+             'checkpoints': [cp('cp_overture', rooms_, 'Room_FOYER', 'overture', SPAWN[0], SPAWN[1], 0),
+                             cp('cp_act1', rooms_, 'Room_LCORR1', 'act1', ACT1_START[0], ACT1_START[1], 0)]}]
 
 
 def level():
-    rooms_ = act0_rooms()
-    cl = next(r for r in rooms_ if r['roomId'] == 'Room_CLOAK')
+    rooms_ = act0_rooms() + act1_rooms()
+    st = next(r for r in rooms_ if r['roomId'] == 'Room_STALLS')
     return {
         'levelId': LEVEL_ID,
         'playerSpawn': {'position': V(SPAWN[0], 0, SPAWN[1]), 'yawDegrees': 0},
@@ -313,12 +715,13 @@ def level():
                   {'on': 'DoorSpotted', 'show': 'Scan'}],
         'rooms': rooms_,
         'objects': [],
-        'connections': [{'a': a, 'b': b} for a, b in ACT0_LINKS],
+        'connections': [{'a': a, 'b': b} for a, b in ACT0_LINKS + ACT1_LINKS],
         'zones': zones(rooms_),
         'acts': act_tables(),
-        # TEMPORARY (act 0 only): the act ends on the box level; act 1 replaces this with its own goal / startVia.
-        'goal': {'roomId': 'Room_LCORR1', 'center': V(0, 0, 3.0), 'size': V(2, 2, 2)},
-        'signs': cloak_signs(cl),
+        # TEMPORARY (act 1): the act ends on the forestage, a few steps in from the pit's stage door; later acts replace
+        # it with their own goal / startVia.
+        'goal': {'roomId': 'Room_STAGE', 'center': V(PIT_STAGE_DOOR_X, 0, -2.5), 'size': V(2, 2, 2)},
+        'signs': stalls_signs(st),
         'interactables': [],
     }
 
