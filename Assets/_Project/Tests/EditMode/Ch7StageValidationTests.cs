@@ -79,7 +79,7 @@ namespace NullSpace.Tests.EditMode
             AssertInvalid(With(@"""slots"": [ ""CueSlot_1"", ""CueSlot_2"" ]", @"""slots"": [ ""CueSlot_1"", ""CueSlot_1"" ]"), L + " cueDesk slot 'CueSlot_1': listed twice");
             AssertInvalid(With(@"""slots"": [ ""CueSlot_1"", ""CueSlot_2"" ]", @"""slots"": [ ""CueSlot_1"", ""GelRack_1"" ]"), L + " cueDesk slot 'GelRack_1': a cue slot must accept kind 'score'");
             AssertInvalid(With(@"""slots"": [ ""CueSlot_1"", ""CueSlot_2"" ]", @"""slots"": [ ""CueSlot_1"", ""Nope"" ]"), L + " cueDesk slot 'Nope': is not an item slot");
-            AssertInvalid(With(@"""roomId"": ""Room_WINGR"", ""position"": { ""x"": -1.2", @"""roomId"": ""Room_NOPE"", ""position"": { ""x"": -1.2"), L + " cueDesk go 'Go_Desk': room 'Room_NOPE'");
+            AssertInvalid(With(@"""roomId"": ""Room_WINGR"", ""position"": { ""x"": 2.2", @"""roomId"": ""Room_NOPE"", ""position"": { ""x"": 2.2"), L + " cueDesk go 'Go_Desk': room 'Room_NOPE'");
             AssertInvalid(With(@"{ ""platform"": ""Fly_MoonL"", ""stop"": 0 }", @"{ ""platform"": ""Fly_MoonL"", ""stop"": 5 }"), L + " cue 'moon' effect #0: stop 5");
             AssertInvalid(With(@"{ ""platform"": ""Fly_MoonL"", ""stop"": 0 }", @"{ ""platform"": ""Fly_Nope"", ""stop"": 0 }"), L + " cue 'moon' effect #0: platform 'Fly_Nope'");
             AssertInvalid(With(@"{ ""reveal"": ""Socket_STAGE_Paint"" }", @"{ ""reveal"": ""Socket_STAGE_Paint"", ""seal"": ""Socket_STAGE_Paint"" }"), L + " cue 'moon' effect #2: needs exactly one of");

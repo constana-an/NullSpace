@@ -111,6 +111,7 @@ namespace NullSpace.EditorTools
             style.Decorate(ctx);
             TryDressSidewaysCrate(ctx);
             if (ArtParts.Apply(style, ctx) is string parts) Debug.Log(parts); // hand-made parts (Data/Styles/ArtParts.json)
+            if (style is GreyboxLevelStyle) C7GreyboxDressing.Apply(ctx); // ch7 slice fixes 2026-12-08: moon target, foyer
             if (ctx.Level.levelId == "Level_C1M_A2_BoxOnly" && style is ArtLevelStyle art)
                 foreach (Transform room in ctx.Rooms.Values) art.DressC1F1Access(room);
             // C1-F1: keep the two live standing-door labels above the new Penrose lintel.

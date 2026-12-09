@@ -3,6 +3,7 @@ using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using NUnit.Framework;
@@ -172,6 +173,110 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(G.Socket(A.Painted).IsPowered, "white light all the way round: the moon stays dark");
         }
 
+        /// <summary>
+        /// Slice fix 2026-12-08 (concept v0.2 §0 item 1): the lever stands in front of the wing's stage door, whose film
+        /// shows the stage and is re-captured while the flats fly in; after the GO the painted door's film shows the foyer
+        /// (its chandelier and checker floor are there), before it the door shows nothing.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PaintedDoor_ShowsTheFoyerAfterGo_TheLeverSeesTheFlatsComeIn()
+        {
+            yield return Begin();
+            MembraneThroughView view = Object.FindAnyObjectByType<MembraneThroughView>();
+            Assert.IsNotNull(view, "the slice's films show their partner rooms (Data/Styles/GreyboxThroughView.json)");
+            Transform foyer = Graph.RoomOf(A.Foyer).transform;
+            Assert.IsNotNull(foyer.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "C7_Foyer_Chandelier"), "the foyer has its chandelier");
+            Assert.IsNotNull(foyer.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == "C7_Foyer_TilesDark"), "and its checker floor");
+            Assert.IsTrue(foyer.GetComponentsInChildren<Collider>(true).All(c => !c.name.StartsWith("C7_")), "dressing only, no colliders");
+
+            Put(A.GelMoon, A.GelPort);
+            A.FindSpot().SetAim(A.AimMoon);
+            yield return WaitSeconds(0.4f);
+            Put(A.PageMoon, A.Cue1);
+            Put(A.PageDoor, A.Cue2);
+
+            Motor.Teleport(A.AtGo, Quaternion.Euler(0f, 45f, 0f));
+            Vector3 doorCentre = Graph.FrameOf("Socket_WR_E").Center;
+            Vector3 toLever = A.GoAim - A.AtGo, toDoor = doorCentre - A.AtGo;
+            toLever.y = toDoor.y = 0f;
+            Assert.Less(Vector3.Angle(toLever, toDoor), 30f, "facing the lever, the stage door is straight ahead");
+            yield return WaitUntil(() => view.HasViewFor("Socket_WR_E"), 5f);
+            Assert.IsTrue(view.HasViewFor("Socket_WR_E"), "from the lever the wing door shows the stage");
+            Assert.IsFalse(view.HasViewFor(A.Painted), "before the GO the painted door shows nothing");
+
+            int marks = view.PlatformStaleMarks, captures = view.CaptureCount;
+            Assert.AreEqual(CueGoRejection.None, Q.Go("Go_Desk"));
+            yield return WaitUntil(() => !Q.Busy, 15f);
+            Assert.Greater(view.PlatformStaleMarks, marks + 10, "the flats keep the stage's view stale while they fly in");
+            Assert.Greater(view.CaptureCount, captures + 6, "and it is re-captured during the move");
+            Assert.AreEqual(A.Foyer, G.PartnerOf(A.Painted));
+
+            Motor.Teleport(new Vector3(0f, 0f, 0f), Quaternion.identity); // 5 m in front of the painted door
+            yield return WaitUntil(() => view.HasViewFor(A.Painted), 5f);
+            Assert.IsTrue(view.HasViewFor(A.Painted), "after the GO the painted door shows the foyer");
+        }
+
+        /// <summary>
+        /// Slice fix 2026-12-08 (concept v0.2 §0 item 2): the moon sensor is drawn as a large crescent; the spot's landing
+        /// pool is large and in the gel's colour. Wrong gel on the moon: the crescent pulses (Wrong) with the amber pool
+        /// inside it. Off-aim: the pool is somewhere else and the crescent stays Idle. Right gel and aim: Lit.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator MoonTarget_TellsWrongColourFromOffAim()
+        {
+            yield return Begin();
+            SensorEmblem moon = SensorEmblem.All.SingleOrDefault(e => e.Sensor != null && e.Sensor.Id == A.Sensor);
+            Assert.IsNotNull(moon, "the moon sensor is drawn as a crescent");
+            Assert.IsTrue(moon.Outline.enabled && moon.Face.enabled);
+            FollowSpot spot = A.FindSpot();
+            LightBeamSystem beams = Object.FindAnyObjectByType<LightBeamSystem>();
+            yield return null;
+            Assert.AreEqual(SensorEmblem.EmblemState.Idle, moon.State);
+
+            Put(A.GelAmber, A.GelPort);
+            spot.SetAim(A.AimMoon);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual(SensorEmblem.EmblemState.Wrong, moon.State, "amber on the moon: wrong colour");
+            Transform pool = Pool(beams);
+            Assert.IsNotNull(pool, "the beam lands in a pool of light");
+            Assert.Less(Vector3.Distance(pool.position, A.MoonPoint), 0.3f, "on the moon");
+            Assert.GreaterOrEqual(pool.localScale.x, 0.9f, "a pool, not a dot");
+            AssertColour(LightBeamSystem.PoolColour("amber"), PoolColour(pool), "in the gel's colour");
+            Vector3 local = moon.transform.InverseTransformPoint(pool.position);
+            Assert.IsTrue(SensorEmblem.InCrescent(new Vector2(local.x, local.y), 1.0f, 0.75f, 1.0f), $"inside the crescent ({local})");
+
+            Assert.IsTrue(C.Take(A.GelAmber));
+            Assert.IsTrue(C.Place(A.Rack2));
+            Put(A.GelMoon, A.GelPort);
+            spot.SetAim(A.AimFloor);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual(SensorEmblem.EmblemState.Idle, moon.State, "off aim: the crescent stays dark");
+            pool = Pool(beams);
+            Assert.IsNotNull(pool);
+            Assert.Less(Vector3.Distance(pool.position, A.FloorPoint), 0.3f, "the pool is on the stage floor instead");
+            AssertColour(LightBeamSystem.PoolColour("moonblue"), PoolColour(pool), "moon blue pool");
+
+            spot.SetAim(A.AimMoon);
+            yield return WaitSeconds(0.4f);
+            Assert.AreEqual(SensorEmblem.EmblemState.Lit, moon.State, "moon blue on the moon: lit");
+        }
+
+        static Transform Pool(LightBeamSystem beams) =>
+            beams.transform.Cast<Transform>().FirstOrDefault(t => t.name == $"LightBeam_{A.Spot}_Hit" && t.gameObject.activeSelf);
+
+        static void AssertColour(Color expected, Color actual, string what)
+        {
+            Vector4 d = (Vector4)expected - (Vector4)actual;
+            Assert.Less(d.magnitude, 0.01f, $"{what}: expected {expected}, was {actual}");
+        }
+
+        static Color PoolColour(Transform pool)
+        {
+            var block = new MaterialPropertyBlock();
+            pool.GetComponent<Renderer>().GetPropertyBlock(block);
+            return block.GetColor("_BaseColor");
+        }
+
         static LightSensor SensorById(string id) =>
             Object.FindObjectsByType<LightSensor>(FindObjectsSortMode.None).Single(x => x.Id == id);
 
@@ -246,7 +351,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(A.PageDoor, C.Held);
             Assert.AreEqual(depth + 1, Puzzle.UndoDepth);
 
-            Motor.Teleport(A.AtGo, Quaternion.Euler(0f, -90f, 0f));
+            Motor.Teleport(A.AtGo, Quaternion.Euler(0f, 45f, 0f));
             yield return WaitSeconds(0.4f);
             yield return AimAt(A.GoAim);
             interaction.RefreshTarget();

@@ -353,6 +353,8 @@ namespace NullSpace.Rendering
                 dirty = true;
             }
 
+            MarkMovingPlatforms();
+
             if (NullSpace.Core.GameClock.UnscaledTime >= m_NextBodyCheck)
             {
                 m_NextBodyCheck = NullSpace.Core.GameClock.UnscaledTime + 0.25f;
@@ -388,6 +390,33 @@ namespace NullSpace.Rendering
             // (none in a frame that already paid for an immediate capture).
             ApplyPartnerDoor(transitioning || immediate ? 0 : CaptureCount == 0 ? int.MaxValue : 1);
         }
+
+        readonly HashSet<MovingPlatform> m_PlatformsMoving = new HashSet<MovingPlatform>();
+
+        /// <summary>
+        /// Ch7 slice fix (2026-12-08): a moving platform (a scenery flat flying in on a cue) keeps the cubes that capture
+        /// its room stale while it moves and once more when it stops, so a film onto that room shows the flat travelling
+        /// (re-captured one face a frame) and then its final place. Rooms without platforms are untouched.
+        /// </summary>
+        void MarkMovingPlatforms()
+        {
+            IReadOnlyList<MovingPlatform> all = MovingPlatform.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                MovingPlatform p = all[i];
+                if (p == null) continue;
+                bool moving = p.IsMoving;
+                if (!moving && !m_PlatformsMoving.Remove(p)) continue; // at rest, and was at rest
+                if (moving) m_PlatformsMoving.Add(p);
+                RoomShell room = p.GetComponentInParent<RoomShell>();
+                if (room == null) continue;
+                MarkRoomDirty(room);
+                PlatformStaleMarks++;
+            }
+        }
+
+        /// <summary>Frames in which a moving platform marked its room's cubes stale (for tests).</summary>
+        public int PlatformStaleMarks { get; private set; }
 
         readonly List<SocketEntry> m_NewlyOpen = new List<SocketEntry>();
         readonly Dictionary<RoomShell, float> m_ScalesSeen = new Dictionary<RoomShell, float>();

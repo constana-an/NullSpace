@@ -128,7 +128,7 @@
   ],
   "cueDesk": {
     "slots": [ "CueSlot_1", "CueSlot_2" ],
-    "go": [ { "id": "Go_Desk", "roomId": "Room_WINGR", "position": { "x": -1.2, "y": 0, "z": -2.8 }, "yaw": 0 } ]
+    "go": [ { "id": "Go_Desk", "roomId": "Room_WINGR", "position": { "x": 2.2, "y": 0, "z": -1.9 }, "yaw": 225 } ]
   },
   "cues": [
     { "code": "moon", "nameKey": "c7.cue.moon",

@@ -42,7 +42,8 @@ namespace NullSpace.Puzzles
             AtCue1 = new Vector3(-18.85f, 0f, -1.2f), Cue1Aim = new Vector3(-20.20f, 0.95f, -1.2f),
             AtCue2 = new Vector3(-18.85f, 0f, -0.4f), Cue2Aim = new Vector3(-20.20f, 0.95f, -0.4f),
             AtClip = new Vector3(-18.85f, 0f, 1.2f), ClipAim = new Vector3(-20.20f, 0.95f, 1.2f),
-            AtGo = new Vector3(-18.25f, 0f, -2.0f), GoAim = new Vector3(-19.20f, 0.95f, -2.8f),
+            // slice fix 2026-12-08: the lever stands by the stage door, so pulling it you face the door and see the flats come in
+            AtGo = new Vector3(-16.7f, 0f, -2.7f), GoAim = new Vector3(-15.8f, 0.95f, -1.9f),
             WingDoorInside = new Vector3(-16.35f, 0f, 0f), BeyondWrE = new Vector3(-4f, 0f, 0f),
             BeforePainted = new Vector3(0f, 0f, 3.4f), BeyondPainted = new Vector3(0f, 0f, 8f);
 

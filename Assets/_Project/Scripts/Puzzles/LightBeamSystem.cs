@@ -106,7 +106,7 @@ namespace NullSpace.Puzzles
             foreach (RoomShell room in graph.Rooms)
                 if (room.IsBusy) return; // mid-turn or mid-scale (Ch5): trace once it settles
             Physics.SyncTransforms();
-            m_Traces.Clear(); m_Lit.Clear(); m_Occluded.Clear();
+            m_Traces.Clear(); m_Lit.Clear(); m_Occluded.Clear(); m_WrongColour.Clear();
             int visualIndex = 0;
             Vector3 sun = CurrentSun;
             foreach (RoomShell room in graph.Rooms)
@@ -121,7 +121,7 @@ namespace NullSpace.Puzzles
                     }
                     BeamTrace trace = LightBeamSolver.Trace(origin, sun, m_World);
                     m_Traces.Add(trace);
-                    if (trace.LitSensor != null) m_Lit.Add(trace.LitSensor);
+                    LightSensorHit(trace, ""); // Ch7 §3.1.4 (2026-12-08): sunlight is white; a coloured sensor ignores it
                     for (int i = 0; i < trace.Segments.Count; i++)
                         DrawSegment(ref visualIndex, $"LightBeam_{aperture.Id}_{i}", trace.Segments[i]);
                     if (trace.Segments.Count > 0)
@@ -129,24 +129,22 @@ namespace NullSpace.Puzzles
                 }
             // Ch7 stage machinery §3: follow spots, each with its gel's colour; a sensor that asks for a colour only
             // takes a beam of that colour.
-            m_WrongColour.Clear();
             foreach (IBeamSource source in s_Sources)
             {
                 if (source == null || !source.TryGetBeam(out Vector3 origin, out Vector3 dir, out string colour)) continue;
                 BeamTrace trace = LightBeamSolver.Trace(origin, dir, m_World);
                 m_Traces.Add(trace);
-                if (trace.LitSensor != null)
-                {
-                    LightSensor hit = m_Sensors.Find(s => s != null && s.Id == trace.LitSensor);
-                    if (hit == null || string.IsNullOrEmpty(hit.RequiredColor) || hit.RequiredColor == colour) m_Lit.Add(trace.LitSensor);
-                    else m_WrongColour.Add(trace.LitSensor);
-                }
+                LightSensorHit(trace, colour);
                 int first = visualIndex;
                 for (int i = 0; i < trace.Segments.Count; i++)
                     DrawSegment(ref visualIndex, $"LightBeam_{source.Id}_{i}", trace.Segments[i]);
+                int pool = visualIndex;
                 if (trace.Segments.Count > 0)
-                    DrawSpot(ref visualIndex, $"LightBeam_{source.Id}_Hit", trace);
+                    DrawSpot(ref visualIndex, $"LightBeam_{source.Id}_Hit", trace, SpotPoolSize);
                 Tint(first, visualIndex, BeamColour(colour));
+                // slice fix 2026-12-08: the pool where a follow spot lands is large and dense, so an off-aim beam visibly
+                // lights some other surface (the target stays dark) and a wrong gel shows its colour on the target
+                if (visualIndex > pool) Tint(pool, visualIndex, PoolColour(colour));
             }
             for (int i = visualIndex; i < m_Visuals.Count; i++) m_Visuals[i].SetActive(false);
             foreach (LightSensor sensor in m_Sensors)
@@ -160,6 +158,15 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>Ch7: the beam's look by gel (white / amber / moon blue).</summary>
+        /// <summary>A sensor that asks for a colour only takes a beam of that colour ("" = white: the sun, an empty spot).</summary>
+        void LightSensorHit(BeamTrace trace, string colour)
+        {
+            if (trace.LitSensor == null) return;
+            LightSensor hit = m_Sensors.Find(s => s != null && s.Id == trace.LitSensor);
+            if (hit == null || string.IsNullOrEmpty(hit.RequiredColor) || hit.RequiredColor == colour) m_Lit.Add(trace.LitSensor);
+            else m_WrongColour.Add(trace.LitSensor);
+        }
+
         public static Color BeamColour(string colour) => colour switch
         {
             // slice playtest 2026-12-08: at 0.3 the moon-blue beam read as white across the stage; denser and more saturated
@@ -167,6 +174,17 @@ namespace NullSpace.Puzzles
             "moonblue" => new Color(0.2f, 0.72f, 1f, 0.45f),
             _ => new Color(1f, 0.97f, 0.9f, 0.25f),
         };
+
+        /// <summary>Edge (m) of the pool of light where a follow spot's beam lands (the sun's hit stays 0.38).</summary>
+        public const float SpotPoolSize = 1.0f;
+
+        /// <summary>The landing pool's look: the beam colour, much denser than the shaft.</summary>
+        public static Color PoolColour(string colour)
+        {
+            Color c = BeamColour(colour);
+            c.a = 0.9f;
+            return c;
+        }
 
         void Tint(int from, int to, Color colour)
         {
@@ -242,14 +260,14 @@ namespace NullSpace.Puzzles
             go.transform.localScale = new Vector3(0.3f, 0.3f, delta.magnitude);
         }
 
-        void DrawSpot(ref int index, string objectName, BeamTrace trace)
+        void DrawSpot(ref int index, string objectName, BeamTrace trace, float size = 0.38f)
         {
             BeamSegment last = trace.Segments[trace.Segments.Count - 1];
             Vector3 dir = (last.To - last.From).normalized;
             if (!m_World.Raycast(last.From, dir, Vector3.Distance(last.From, last.To) + 0.02f, out BeamHit hit)) return;
             GameObject go = Visual(ref index, objectName, true);
             go.transform.SetPositionAndRotation(hit.Point + hit.Normal * 0.012f, Quaternion.LookRotation(hit.Normal));
-            go.transform.localScale = Vector3.one * 0.38f;
+            go.transform.localScale = Vector3.one * size;
         }
 
         static Mesh CreateMesh(bool spot)
