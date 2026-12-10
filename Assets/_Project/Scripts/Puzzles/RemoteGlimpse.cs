@@ -55,6 +55,8 @@ namespace NullSpace.Puzzles
         public RoomShell Room { get; private set; }
         /// <summary>The plate the box came to rest on, once it is down; null otherwise.</summary>
         public PressurePlate Plate { get; private set; }
+        public string BlockedEntrance { get; private set; }
+        string m_TargetSocket;
         public Vector3 CameraPosition => m_Camera != null ? m_Camera.transform.position : Vector3.zero;
 
         RoomGraphManager m_Graph;
@@ -125,6 +127,8 @@ namespace NullSpace.Puzzles
             Body = body;
             Room = target;
             Plate = null;
+            BlockedEntrance = null;
+            m_TargetSocket = toSocket;
             State = Phase.Following;
             m_Age = fresh ? 0f : m_Age;
             m_Still = m_Held = m_Fade = 0f;
@@ -191,11 +195,29 @@ namespace NullSpace.Puzzles
                     Opacity = Mathf.Min(1f, Opacity + dt / FadeSeconds);
                     bool still = !Body.IsSliding && !Body.IsBeingPushed && Body.IsGrounded;
                     m_Still = still ? m_Still + dt : 0f;
-                    if (m_Still >= SettleSeconds) State = Phase.Arrived;
+                    if (m_Still >= SettleSeconds)
+                    {
+                        State = Phase.Arrived;
+                        if (m_TargetSocket == "Socket_YARD_W" && m_Graph.Layout?.levelId == "Level_C6_SnowInn")
+                        {
+                            var entry = m_Graph.FrameOf(m_TargetSocket);
+                            if (Vector3.Dot(Body.transform.position - entry.InnerCenter, -entry.Normal) <= Body.Size + .45f)
+                            {
+                                BlockedEntrance = m_TargetSocket;
+                                Changed?.Invoke();
+                            }
+                        }
+                    }
                     break;
                 case Phase.Arrived:
                     Opacity = Mathf.Min(1f, Opacity + dt / FadeSeconds);
-                    if (Body.IsSliding || Body.IsBeingPushed) { State = Phase.Following; m_Held = 0f; break; }
+                    if (Body.IsSliding || Body.IsBeingPushed)
+                    {
+                        State = Phase.Following;
+                        m_Held = m_Still = 0f;
+                        if (BlockedEntrance != null) { BlockedEntrance = null; Changed?.Invoke(); }
+                        break;
+                    }
                     m_Held += dt;
                     // The plate is debounced: wait for it a little longer before calling it a plain stop.
                     if (m_Held >= HoldSeconds) State = Phase.Fading;

@@ -344,14 +344,13 @@ namespace NullSpace.Puzzles
             Step("2. Deck → float → gallery, close the inlet");
             yield return UpToGallery();
             if (Passed == false) yield break;
-            yield return WalkTo(W("Room_POND", 4.5f, 2.5f, 6.25f), 0.25f, 5f);
-            yield return WalkTo(W("Room_POND", 6.4f, 2.5f, 6.25f), 0.2f, 5f);
-            yield return Use(W("Room_POND", 7.4f, 3.8f, 6.6f), "inlet");
+            yield return WalkTo(W("Room_POND", 6.15f, 2.5f, 4.74f), 0.20f, 5f);
+            yield return Use(W("Room_POND", 7.05f, 3.8f, 5.08f), "inlet");
             if (Passed == false) yield break;
             if (!Check(!rules.IsOpen(Inlet), "inlet closed")) yield break;
 
             Step("3. Down again, valve: A fills");
-            yield return WalkTo(W("Room_POND", 4.5f, 2.5f, 6.25f), 0.25f, 5f);
+            yield return WalkTo(W("Room_POND", 4.5f, 2.5f, 5.4f), 0.25f, 5f);
             yield return WalkTo(W("Room_POND", 1.8f, 0.9f, 6.2f), 0.3f, 8f);
             yield return TurnValve(PoolA);
             if (Passed == false) yield break;

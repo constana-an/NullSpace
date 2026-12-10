@@ -371,6 +371,17 @@ namespace NullSpace.Puzzles
                 }
 
                 Vector3 arrival = ExitPosition(frame, target, to, m_Body.Size);
+                // The lobby's first freight transfer lands on a 1.2 m ice throat, narrower than the door.
+                // Its entry rails catch a slight sideways error, not a deliberately off-track crate.
+                // Exit occupancy was already checked for the full doorway above, including this centered pose.
+                if (m_Body.Graph.Layout?.levelId == "Level_C6_SnowInn"
+                    && door.socketId == "Socket_HALL_02" && partner == "Socket_YARD_W"
+                    && Vector3.Dot((to - from).normalized, frame.Normal) >= .98f)
+                {
+                    float lateral = Vector3.Dot(arrival - target.InnerCenter, target.Right);
+                    if (Mathf.Abs(lateral) <= .30f)
+                        arrival -= lateral * target.Right;
+                }
                 bool compatible = DoorTraversalSolver.IsCompatible(frame, target);
                 m_Disarmed.Add(partner);
                 // Ch6 §2.1.3: a sliding box keeps its slide, turned by the same rigid map as its position.

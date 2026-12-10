@@ -63,18 +63,38 @@ namespace NullSpace.EditorTools
                         }
                     }
 
+                if (room.roomId == "Room_POND" && ctx.Level.levelId == "Level_C6_SnowInn")
+                {
+                    // The switch now sits on the approach side of the screen. The spout remains above Pool A.
+                    Vector3 handle = room.poolInlets.Single(p => p.id == "Inlet_A").position;
+                    Material bracket = Lit("InletScreenMount", Hex("#6F503B"), .22f);
+                    Part("InletScreenMount", Group(), handle + new Vector3(0f, 0f, .118f),
+                        new Vector3(.48f, .42f, .25f), bracket);
+                    n++;
+                }
                 if (room.roomId == "Room_DESCENT")
                 {
-                    Material wetStone = WetMaterial("DescentTreadDamp", new Color(.085f, .070f, .064f, .48f), .75f);
+                    Material wetStone = WetMaterial("DescentTreadDamp", new Color(.081f, .069f, .063f, .32f), .63f);
+                    // Melt runs down one exposed flank, not six dark stamps through the middle.
                     foreach (FixtureLayout tread in room.fixtures.Where(f =>
                         f.id.StartsWith("DescentStep_") && f.size.z < .4f && f.center.z > 5.6f))
                     {
-                        // Wet inset well back from the rounded nosing; no overlay along the snow banks.
-                        float influence = Mathf.InverseLerp(5.45f, 7.61f, tread.center.z);
+                        float t = Mathf.InverseLerp(5.55f, 7.61f, tread.center.z);
                         n += Patch(Group(), $"Wet_{tread.id}", wetStone,
-                            Blob(-.10f + .17f * R(), tread.center.z, .112f + .018f * influence,
-                                R, 5.8f), tread.center.y + tread.size.y * .5f + .008f);
+                            Blob(.48f + .22f * t, tread.center.z - .015f, .106f, R, 2.5f + 2f * t),
+                            tread.center.y + tread.size.y * .5f + .0075f);
                     }
+                    // The old landing already bends east; give its continuation the same soft lamp motif
+                    // as the preceding route. No light or dressing in the goal trigger.
+                    var bend = new GameObject("DescentExitBendLight").AddComponent<Light>();
+                    bend.transform.SetParent(Group(), false);
+                    bend.transform.localPosition = new Vector3(2.22f, .78f, -7.80f);
+                    bend.type = LightType.Point;
+                    bend.color = Hex("#FFE0B2");
+                    bend.intensity = 1.35f;
+                    bend.range = 3.6f;
+                    bend.shadows = LightShadows.None;
+                    n++;
                 }
 
                 Drape(deck.Where(t => t != null).ToList(), root);
