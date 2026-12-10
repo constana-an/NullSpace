@@ -469,6 +469,29 @@ namespace NullSpace.Tests.PlayMode
             yield return AssertHidden("Socket_X_f1", -3.64f, 3.64f, -3.64f, 3.64f, 1.65f, 2.2f, 2.75f);
             yield return SeeFrom(new Vector3(-3.64f, 0f, -1.64f), "Socket_P_f1");
         }
+
+        [UnityTest]
+        public IEnumerator SpawnView_DiscoversP1WithoutMovingOrTurning_WithinOneAndHalfSeconds()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            float start = RobotTime;
+            Vector3 spawn = Motor.FeetPosition;
+            Vector3 forward = Camera.transform.forward;
+            Assert.AreEqual(SceneName, ActiveScene);
+
+            yield return WaitUntil(() => G.Socket("Socket_P_f1").IsDiscovered, 1.5f);
+            Assert.IsTrue(G.Socket("Socket_P_f1").IsDiscovered,
+                $"P-1 must be discovered from spawn facing without moving or turning (elapsed={RobotTime - start:F2}s)");
+            Assert.LessOrEqual(RobotTime - start, 1.5f);
+            Assert.Less(Vector3.Distance(spawn, Motor.FeetPosition), 0.05f, "player did not move");
+            Assert.Less(Vector3.Angle(forward, Camera.transform.forward), 1f, "player did not turn");
+            yield return null;
+
+            string foldKey = Motor.GetComponent<PlayerInputController>().BindingLabel("FoldMode");
+            Assert.AreEqual(UiText.Get("hint.fold", foldKey), Hud.TutorialText);
+            StringAssert.Contains("through a window", Hud.TutorialText);
+            StringAssert.Contains("隔着窗户", UiText.Get(UiLanguage.Chinese, "hint.fold", foldKey));
+        }
     }
 
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
@@ -688,6 +711,23 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(Vector3.Distance(KeyBox.transform.position, new Vector3(24f, 0.5f, 2f)), 0.25f);
             Motor.GetComponent<PlayerInputController>().enabled = true;
             yield return WalkOntoGoal();
+        }
+
+        [UnityTest]
+        public IEnumerator SpawnView_DiscoversR1WithoutMovingOrTurning_WithinOneAndHalfSeconds()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            float start = RobotTime;
+            Vector3 spawn = Motor.FeetPosition;
+            Vector3 forward = Camera.transform.forward;
+            Assert.AreEqual(SceneName, ActiveScene);
+
+            yield return WaitUntil(() => G.Socket("Socket_R_f1").IsDiscovered, 1.5f);
+            Assert.IsTrue(G.Socket("Socket_R_f1").IsDiscovered,
+                $"R-1 must be discovered from spawn facing without moving or turning (elapsed={RobotTime - start:F2}s)");
+            Assert.LessOrEqual(RobotTime - start, 1.5f);
+            Assert.Less(Vector3.Distance(spawn, Motor.FeetPosition), 0.05f, "player did not move");
+            Assert.Less(Vector3.Angle(forward, Camera.transform.forward), 1f, "player did not turn");
         }
     }
 }

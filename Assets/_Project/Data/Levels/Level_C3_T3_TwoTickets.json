@@ -4,9 +4,9 @@
     "position": {
       "x": 0,
       "y": 0,
-      "z": -1.5
+      "z": 0.9
     },
-    "yawDegrees": 0
+    "yawDegrees": 100
   },
   "maxActiveFolds": 1,
   "abilities": {
