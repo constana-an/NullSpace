@@ -690,14 +690,15 @@ namespace NullSpace.EditorTools
             if (ctx.RotationPreview != null)
             {
                 ctx.RotationPreview.SetAxisColours(AxisX, AxisNeutral, AxisZ);
+                ctx.RotationPreview.UseLandingPreviewFor(room.roomId);
                 EditorUtility.SetDirty(ctx.RotationPreview);
             }
             Color Fill(Color c, float a) => new Color(c.r, c.g, c.b, a);
             var fills = new[]
             {
-                Unlit("BandFillX", Fill(AxisX, 0.20f), null, Blend.Transparent, null, 10),
+                Unlit("BandFillX", Fill(AxisX, 0.12f), null, Blend.Transparent, null, 10),
                 Unlit("BandFillY", Fill(AxisNeutral, 0.0f), null, Blend.Transparent, null, 10),
-                Unlit("BandFillZ", Fill(AxisZ, 0.20f), null, Blend.Transparent, null, 10),
+                Unlit("BandFillZ", Fill(AxisZ, 0.12f), null, Blend.Transparent, null, 10),
             };
             var lines = new[]
             {

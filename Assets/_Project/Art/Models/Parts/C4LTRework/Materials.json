@@ -37,7 +37,7 @@
    "baseMap": "Textures/T_LTF_Painted.png"
   },
   "M_LTF_Nosing": {
-   "baseColorSRGB": "#5D6266",
+   "baseColorSRGB": "#43514D",
    "smoothness": 0.5,
    "metallic": 0,
    "emissionMultiplier": 0,

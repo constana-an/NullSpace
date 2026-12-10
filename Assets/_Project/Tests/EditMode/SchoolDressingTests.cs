@@ -3,6 +3,7 @@ using System.Linq;
 using NullSpace.EditorTools;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -72,6 +73,19 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsTrue(preview.TryGetAxisColour(NullSpace.Spatial.RotationAxis.X, out Color x));
                 Assert.IsTrue(preview.TryGetAxisColour(NullSpace.Spatial.RotationAxis.Z, out Color z));
                 Assert.Greater(Vector4.Distance(x, z), 0.5f, "the two axes read apart");
+                RoomShell lecture = markings.GetComponent<RoomShell>();
+                Assert.IsTrue(preview.UsesLandingPreview(lecture));
+                Assert.IsFalse(preview.UsesLandingPreview(roots.SelectMany(r => r.GetComponentsInChildren<RoomShell>(true))
+                    .First(r => r.RoomId == "Room_SHAFT")), "the theatre's visual simplification cannot leak into other rooms");
+                var player = new RotationOccupant(lecture.PivotWorld + new Vector3(0f, -1f, -1f), Vector3.up,
+                    1.8f, .32f, 1.65f);
+                preview.SetAxes(lecture.Axes, RotationAxis.Z);
+                preview.Show(lecture, 1, true, true, player);
+                Assert.AreEqual(1, preview.LandingCueCount, "there is one floor indication, even when both turns are allowed");
+                Assert.AreEqual(0, preview.FixtureOutlineCount, "the selected landing replaces the old fixture wireframes");
+                preview.Show(lecture, 1, false, true, player);
+                Assert.IsFalse(preview.IsShowing, "a blocked selected direction never promises a landing");
+                Assert.AreEqual(0, preview.LandingCueCount);
             }
             finally { EditorSceneManager.CloseScene(scene, true); }
         }
