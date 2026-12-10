@@ -20,7 +20,11 @@ Acts (built so far):
                        doors start at 13; box 13 hangs over the fly tower: the FLY red door through its window, the 「月」
                        page) and P4 上舞台 (gallery follow spot white on the pit lintel -> pit door powered; the baton
                        from the usher's desk into the podium rest -> the pit lift rises to stage level -> the stage).
-                       Temporary goal on the forestage.
+  intermission 幕间:   act 1 ends by putting the 「月」 page into its holder by the forestage work door (110), which
+                       then opens into WINGR (arriving there starts the intermission). P5 拿到「街」 (the scenery cube's
+                       only ROTATE turns its high north door into a floor hatch down to the under-stage) and P6 拿到「门」
+                       (the foyer programme into the green salon painting's matching holder opens the hidden door). Both
+                       pages on the WINGR page clip open door 406: the fly stair. Temporary goal there.
 Later acts are added as functions (act_tables() returns the list; each act appends its rooms in rooms()).
 
 Door nameplates (user 2026-12-09): every door has an authored `label`, numbers / symbols only, never the destination:
@@ -90,6 +94,13 @@ LABELS = {
     'Socket_PIT_S': '107', 'Socket_PIT_N': '108',
     'Socket_STAGE_S': '108', 'Socket_STAGE_W': '109', 'Socket_STAGE_E': '110',
     'Socket_FLY_R': '302',
+    # intermission (2026-12-09). Backstage at stage level (wings, back corridor, store, cube, fly stair) is 4xx, the
+    # under-stage 5xx; the house-side green salon stays on the ground-floor 1xx. The work door keeps its stage number 110.
+    'Socket_WR_W': '110', 'Socket_WL_E': '109', 'Socket_WR_N': '401', 'Socket_XC_WR': '401', 'Socket_WL_N': '402',
+    'Socket_XC_WL': '402', 'Socket_XC_ST': '403', 'Socket_ST_S': '403', 'Socket_ST_N': '404', 'Socket_CUBE_S': '404',
+    'Socket_CUBE_H': '405', 'Socket_UND_C': '405', 'Socket_UND_W': '501', 'Socket_PIT_W': '501',
+    'Socket_WL_W': '406', 'Socket_FS_E': '406',
+    'Socket_FOY_G': '111', 'Socket_GR_W': '111', 'Socket_GR_P': '112', 'Socket_AL_W': '112',
 }
 
 
@@ -120,6 +131,10 @@ STAIR_X = 6.5        # the two flights' centre lines (COL_99_01_GrandStair±1: x
 STAIR_W = 3.0
 STAIR_Z0 = 4.25      # foot of the flights (GrandStair y 4.19)
 STAIR_LANDING = 1.3  # top landing depth in front of the stair-top doors
+PROG_RACK_Z = (0.9, 1.7)   # the programme rack by the main entrance, on the west wall (world z)
+PROG_RACK_H = 1.1
+PROGRAMME_CODE = 'mss'     # ItemMarks: programme:mss = "◐★★" (moon, star, star), P6's row on the green salon's painting
+GREEN_Z = 7.85             # the green salon's door in the foyer's east wall (world z, its centre)
 
 # MEZZ (02_FoyerMezzanine, platforms y 10.6–14.13 at 3.2). It runs on past the foyer's side walls to the box-level
 # corridors (x ±14.1) because the box level is reached from its two ends.
@@ -160,6 +175,9 @@ def foyer():
         door('Socket_FOY_N', 'North', 0, powered=False),            # the stalls door: P1's ticket gate powers it
         door('Socket_FOY_SW', 'North', -STAIR_X, elevation=MEZZ_Y),  # stair tops into the mezzanine
         door('Socket_FOY_SE', 'North', STAIR_X, elevation=MEZZ_Y),
+        # intermission P6: the green salon (07_SalonsAndService's green salon, east of the foyer). Linked only from the
+        # intermission's table: unlinked = sealed in the overture and act 1.
+        door('Socket_FOY_G', 'East', GREEN_Z - zc),
     ]
     # the mezzanine above, seen through two glazed bays either side of the stalls door (a window may not share its span
     # along the wall with a door, even far above it)
@@ -179,10 +197,16 @@ def foyer():
     # the ticket gate: a waist-high stand in front of the stalls door, between the flights
     gate_z = 7.6 - zc
     fx.append(block('TicketGate', -0.45, 0.45, 0, 0.95, gate_z - 0.3, gate_z + 0.3))
+    # the programme rack by the main entrance (concept §4.5: the programme, P6). A waist-high stand on the west wall.
+    rz0, rz1 = PROG_RACK_Z
+    rx = -FOYER_X + 0.001
+    fx.append(block('ProgrammeRack', rx, rx + 0.5, 0, PROG_RACK_H, rz0 - zc, rz1 - zc))
     r['fixtures'] = fx
     r['itemSlots'] = [
         {'id': 'Gate_Foyer', 'position': V(0, 0.95, gate_z), 'yaw': 180, 'accepts': {'kind': 'ticket'},
          'powers': ['Socket_FOY_N'], 'lock': True, 'nameKey': 'c7.slot.ticketGate', 'size': V(0.5, 0.3, 0.4)},
+        {'id': 'Rack_FOY', 'position': V(rx + 0.25, PROG_RACK_H, (rz0 + rz1) / 2 - zc), 'yaw': 90,
+         'accepts': {'kind': 'programme'}, 'nameKey': 'c7.slot.programmeRack', 'size': V(0.4, 0.3, 0.5)},
     ]
     return r
 
@@ -336,8 +360,10 @@ def stalls():
     fx.append(block('ApronRailAisleW', -PIT_AISLE - 0.1, -PIT_AISLE, 0, 1.9, hz - 1.5, hz - 0.001))
     fx.append(block('ApronRailAisleE', PIT_AISLE, PIT_AISLE + 0.1, 0, 1.9, hz - 1.5, hz - 0.001))
     # P4: the pit lintel sensor (white light is enough: no colour), above the pit door
+    # latch (user 2026-12-09, decision 2): once the gallery spot has lit it, the pit door keeps its power (until a full
+    # restart / the next act's start, Ch7_Stage_Machinery_Contract §8)
     fx.append({'id': 'Sensor_Pit', 'type': 'Sensor', 'face': 'North', 'center': V(0, PIT_SENSOR_Y, hz),
-               'powers': ['Socket_STALLS_PIT']})
+               'powers': ['Socket_STALLS_PIT'], 'latch': True})
     r['fixtures'] = fx
     return r
 
@@ -572,6 +598,7 @@ PIT_SENSOR_Y = 3.0
 STAGE_Y = 0.85
 PIT_LIFT_X = (1.5, 7.0)
 PIT_STAGE_DOOR_X = 4.25
+PIT_W_SILL = 1.8
 
 
 def pit():
@@ -581,6 +608,9 @@ def pit():
     r['doors'] = [
         door('Socket_PIT_S', 'South', 0, elevation=sill_s),
         door('Socket_PIT_N', 'North', PIT_STAGE_DOOR_X, elevation=sill_n),
+        # intermission P5: the under-stage's way out (one way). From the pit its sill is 1.8 m up the west wall, far from
+        # every stair step (a jump reaches about 1.1 m): nobody climbs into UNDER from here; out of UNDER one drops 1.8 m.
+        door('Socket_PIT_W', 'West', 0, elevation=PIT_W_SILL),
     ]
     hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
     fx = [block('PitLanding', -1.4, 1.4, 0, sill_s - 0.001, -hz, -hz + 1.0)]
@@ -605,6 +635,9 @@ STAGE = (-12.0, 12.0, 44.9, 54.9, 11.0)
 STAGE_BADGE = (0.0, 7.0, 44.9)
 STAGE_MOON = (3.5, 7.35, 54.9)
 STAGE_FLOOR_MARK = (0.0, STAGE_Y, 49.9)
+WORK_DOOR_Z = 46.9                        # the work door 110 (east wall)
+MOON_STAND = (10.6, 11.4, 44.9, 45.5)     # local x0, x1; world z0, z1 (against the south wall, clear of the door's span)
+MOON_STAND_H = 1.0
 
 
 def stage():
@@ -613,7 +646,9 @@ def stage():
     r['doors'] = [
         door('Socket_STAGE_S', 'South', PIT_STAGE_DOOR_X),
         door('Socket_STAGE_W', 'West', 3.0),
-        door('Socket_STAGE_E', 'East', -3.0),
+        # the forestage work door into WINGR (110): the act 1 -> intermission switch (concept §4.6). Powered by the
+        # 「月」 page holder beside it (user 2026-12-09, decision 1: P3 is mandatory); the intermission's table pins it.
+        door('Socket_STAGE_E', 'East', WORK_DOOR_Z - (z0 + z1) / 2, powered=False),
     ]
     zc = r['position']['z']
     r['windows'] = [
@@ -623,12 +658,22 @@ def stage():
          'width': 2.4, 'height': FLY_WIN[1]},
     ]
     hz = (z1 - z0) / 2
+    hx = (x1 - x0) / 2
+    mx0, mx1, mz0, mz1 = MOON_STAND
     r['fixtures'] = [
         {'id': 'Sensor_Badge', 'type': 'Sensor', 'face': 'South', 'center': V(STAGE_BADGE[0], STAGE_BADGE[1] - STAGE_Y, -hz),
          'powers': [], 'color': 'amber'},
         {'id': 'Sensor_Moon', 'type': 'Sensor', 'face': 'North', 'center': V(STAGE_MOON[0], STAGE_MOON[1] - STAGE_Y, hz),
          'powers': [], 'color': 'moonblue'},
+        # the 「月」 page holder's stand, on the forestage south of the work door (seen on arrival up the pit lift)
+        block('MoonStand', mx0, mx1, 0, MOON_STAND_H, local_z(r, mz0) if mz0 > z0 + 0.001 else -hz + 0.001, local_z(r, mz1)),
     ]
+    # decision 1 (user 2026-12-09): a lock-free holder that takes only the 「月」 page; it powers the work door. The
+    # page can be taken again (the door then loses power in act 1; from the intermission on the door is pinned on).
+    r['itemSlots'] = [{'id': 'MoonHolder', 'position': V((mx0 + mx1) / 2, MOON_STAND_H, local_z(r, (mz0 + mz1) / 2)), 'yaw': 0,
+                       'accepts': {'kind': 'score', 'code': 'moon'}, 'powers': ['Socket_STAGE_E'],
+                       'nameKey': 'c7.slot.pageHolder'}]
+    assert mx1 < hx
     assert abs(STAGE_BADGE[2] - (zc - hz)) < 1e-6 and abs(STAGE_MOON[2] - (zc + hz)) < 1e-6
     return r
 
@@ -653,6 +698,214 @@ def fly():
     return r
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Intermission · 幕间 (P5 拿到「街」, P6 拿到「门」; 2026-12-09)
+# ---------------------------------------------------------------------------------------------------------------------
+# Backstage at stage level (floor 0.85), from the .blend's 07_SalonsAndService / 11_SceneryStore moved 2.8 m upstage
+# with the stage: the back corridor (service hall y 51.9-55.8) behind the stage, the scenery store (x -12.5..-2.3,
+# y 55.8-61.0) behind it. DEVIATION: the wings are rooms of their own outside the stage (the .blend's wings are part of
+# the 25 m stage deck, which this greybox's STAGE already spans): WINGR (prompt side, east, under box 13) and WINGL
+# (west, under the fly gallery). The back corridor runs the full width behind stage and wings so it meets both wings'
+# north walls (concept §4.4: back corridor <-> both wings open from the intermission). DRESS / CALL (dressing and call
+# rooms north of the corridor) are not built yet (S6, act 2). New: CUBE (8 m, the chapter's only ROTATE) north of the
+# store, UNDER (under-stage) below the stage, FLYST (the fly stair west of WINGL).
+WINGR = (12.5, 18.5, 44.9, 54.9, 4.0)
+WINGL = (-18.5, -12.5, 44.9, 54.9, 5.0)   # 5.0: its ceiling stays 1.25 m below the fly gallery (floor 7.6)
+# Leave a capsule-width recess behind the painted sill; the back corridor stays continuous.
+XCORR = (-18.5, 18.5, 56.15, 59.0, 3.4)
+STORE = (-12.0, -2.5, 59.5, 64.5, 3.4)
+CUBE = (-11.25, -3.25, 65.0, 73.0, 8.0)   # x centre -7.25 = the store's
+CUBE_H_SILL = 5.0                          # the high north door: a HighWall door nobody reaches until it turns into a hatch
+UNDER = (-10.0, 10.0, 44.9, 54.9, -3.4, 3.75)   # top 0.35: 0.5 m under the stage floor
+FLYST = (-24.5, -19.0, 46.9, 52.9, 4.0)
+# GREEN: the green salon (07_SalonsAndService's SalonSides x 10.57-15.10, y 7.06-11.89, h 3.37), east of the foyer.
+# DEVIATION: z 5.35-10.35 (the .blend's runs to 11.9, under the mezzanine; an engine room cannot reach under another
+# room's floor). The painting hangs on its east wall (the .blend's portrait); the hidden door beside it opens into
+# ALCOVE (new), where the 「门」 page is.
+GREEN = (10.85, 15.35, 5.35, 10.35, 3.3)
+ALCOVE = (15.85, 18.35, 5.45, 8.25, 2.7)
+GREEN_DOOR_Z = 6.85                        # the hidden door's centre (east wall)
+PAINT_Z = 8.95                             # the painting's centre (east wall), north of the hidden door
+PAINT_ROWS = ((2.45, '★◐★'), (1.9, '◐★★'), (1.35, '★★◐'))   # ★◐★ / ◐★★ / ★★◐
+PAINT_RIGHT_ROW = 1                        # ◐★★ = the programme's mark (ItemMarks programme:mss)
+HOLDER_Z = 9.95                            # the three holders north of the rows (left, facing the painting; world z)
+CLIP_CODES = (('moon', '◐'), ('street', '≡'), ('door', '∩'), ('curtain', '♫'))   # ItemMarks
+
+
+def wingr():
+    """WINGR, the prompt side (监督台, concept §3 / §4.5): the work door 110 from the forestage (arriving through it starts
+    the intermission), door 401 to the back corridor. Along its east wall the prompt desk: three cue slots in cubbies
+    behind a roll front (a platform: closed in the intermission, act 2's table opens it; the solver's covered() rule) and
+    the GO lever by the work door. On the north end of the desk the page clip: four clips,
+    one per page (◐ ≡ ∩ ♫, ItemMarks), the act's place to leave pages. Clips 「街」 and 「门」 power the two ends of the
+    fly-stair door 406 (WINGL): both pages clipped open the way to the fly gallery."""
+    x0, x1, z0, z1, h = WINGR
+    r = room('Room_WINGR', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.wingR')
+    r['doors'] = [door('Socket_WR_W', 'West', local_z(r, WORK_DOOR_Z)), door('Socket_WR_N', 'North', 0)]
+    hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
+    dx0 = hx - DESK_D                         # desk front (west face)
+    fx = [block('PromptDesk', dx0, hx, 0, DESK_H, DESK_Z0, DESK_Z1)]
+    # cue cubbies: a shelf over the three cue slots, dividers between them, the desk itself below and the wall behind
+    cz = [DESK_Z0 + 0.35 + 0.55 * i for i in range(3)]
+    top = DESK_H + CUBBY_H
+    fx.append(block('CueShelf', dx0, hx, top, top + 0.06, DESK_Z0, cz[-1] + 0.3))
+    for k, b in enumerate([DESK_Z0 + 0.075] + [c + 0.275 for c in cz]):
+        fx.append(block(f'CueDivider_{k}', dx0, hx, DESK_H, top, b - 0.025, b + 0.025))
+    r['fixtures'] = fx
+    slots = []
+    for i, zc in enumerate(cz):
+        slots.append({'id': f'CueSlot_{i + 1}', 'position': V(dx0 + 0.3, DESK_H, zc), 'yaw': -90, 'accepts': {'kind': 'score'},
+                      'nameKey': f'c7.slot.cue{i + 1}', 'size': V(0.34, 0.3, 0.34)})
+    for i, (code, _mark) in enumerate(CLIP_CODES):
+        slot = {'id': f'Clip_{code.capitalize()}', 'position': V(dx0 + 0.3, DESK_H, CLIP_Z0 + 0.5 * i), 'yaw': -90,
+                'accepts': {'kind': 'score', 'code': code}, 'nameKey': 'c7.slot.pageClip', 'size': V(0.34, 0.3, 0.34)}
+        if code == 'street':
+            slot['powers'] = ['Socket_WL_W']
+        elif code == 'door':
+            slot['powers'] = ['Socket_FS_E']
+        slots.append(slot)
+    r['itemSlots'] = slots
+    # the roll front: 0.1 m in front of the cubbies, up 0.6 m when open (act 2), static (stops set by act starts only)
+    r['platforms'] = [{'id': 'PromptRoll', 'center': V(dx0 - 0.06, DESK_H + CUBBY_H / 2, (DESK_Z0 + cz[-1] + 0.3) / 2),
+                       'size': V(0.1, CUBBY_H, cz[-1] + 0.3 - DESK_Z0), 'axis': 'Y', 'stops': [0, 0.6], 'initialStop': 0,
+                       'speed': 1.0}]
+    return r
+
+
+DESK_D, DESK_H = 0.7, 0.9
+DESK_Z0, DESK_Z1 = -3.2, 2.6              # WINGR-local: the desk runs along the east wall
+CUBBY_H = 0.4
+CLIP_Z0 = 0.7                             # the four clips on the desk's north half
+
+
+def wingl():
+    """WINGL (west wing, under the fly gallery): stage door 109, back-corridor door 402, and the fly stair's door 406 in
+    its west wall, whose two ends are powered by the 「街」 and 「门」 clips (both must be clipped: RoomGraph.IsTraversable
+    needs power at both ends)."""
+    x0, x1, z0, z1, h = WINGL
+    r = room('Room_WINGL', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.wingL')
+    r['doors'] = [door('Socket_WL_E', 'East', 3.0), door('Socket_WL_N', 'North', 0),
+                  door('Socket_WL_W', 'West', 0, powered=False)]
+    return r
+
+
+def flyst():
+    """FLYST, the fly stair leading up to the fly gallery for act 2."""
+    x0, x1, z0, z1, h = FLYST
+    r = room('Room_FLYST', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.flyStair')
+    r['doors'] = [door('Socket_FS_E', 'East', 0, powered=False)]
+    return r
+
+
+def xcorr():
+    """XCORR, the back corridor behind stage and wings: 401 (WINGR), 402 (WINGL), 403 to the scenery store."""
+    x0, x1, z0, z1, h = XCORR
+    r = room('Room_XCORR', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.backCorridor')
+    r['doors'] = [door('Socket_XC_WR', 'South', (WINGR[0] + WINGR[1]) / 2), door('Socket_XC_WL', 'South', (WINGL[0] + WINGL[1]) / 2),
+                  door('Socket_XC_ST', 'North', (STORE[0] + STORE[1]) / 2)]
+    return r
+
+
+def store():
+    """STORE, the scenery store (11_SceneryStore): 403 from the corridor, 404 into the cube. Flats racked along its west
+    wall (greybox Blocks, clear of both doors)."""
+    x0, x1, z0, z1, h = STORE
+    r = room('Room_STORE', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.store')
+    r['doors'] = [door('Socket_ST_S', 'South', 0), door('Socket_ST_N', 'North', 0)]
+    hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
+    r['fixtures'] = [block('FlatRack', -hx, -hx + 0.6, 0, 2.6, -1.6, 1.6), block('Crates', hx - 1.2, hx, 0, 0.8, -1.4, 0.2)]
+    return r
+
+
+def cube():
+    """CUBE (P5, concept M8, the chapter's only ROTATE; CLAUDE.md ROTATE rules: an 8 m cube, ceiling, axis X ⟂ gravity,
+    no windows). 404 (south wall, low) is the way in from the store; 405 high in the north wall (sill 5 m) is linked to
+    the under-stage's ceiling hatch. A quarter turn (+90° about X: the north wall rolls down to the floor) makes 405 a
+    floor hatch: step on it and drop into UNDER. Turned back, 404 is a door again (no dead end: turned the wrong way 404
+    is the floor hatch and drops one back into the store). The east and west walls stay blank for S12's posters."""
+    x0, x1, z0, z1, h = CUBE
+    r = room('Room_CUBE', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.cube')
+    r['rotation'] = {'allowedAxes': ['X'], 'initialQuarterTurns': 0, 'safetyMargin': 0.4}
+    r['doors'] = [door('Socket_CUBE_S', 'South', 0), door('Socket_CUBE_H', 'North', 0, elevation=CUBE_H_SILL)]
+    return r
+
+
+def under():
+    """UNDER, the under-stage (new): reached only by dropping through the cube's hatch (its ceiling hatch 405 is 3.75 m up);
+    the 「街」 page on a trap-room shelf; out through 501 in its west wall, which opens 1.8 m up the pit's west wall."""
+    x0, x1, z0, z1, y, h = UNDER
+    r = room('Room_UNDER', x0, x1, z0, z1, y, h, name='c7.room.under')
+    r['doors'] = [door('Socket_UND_C', 'Ceiling', 0, offsetZ=0, up='North'), door('Socket_UND_W', 'West', 0)]
+    hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
+    r['fixtures'] = [block('TrapShelf', -2.0, -0.4, 0, 1.0, hz - 0.6, hz)]
+    r['itemSlots'] = [{'id': 'Shelf_U', 'position': V(-1.2, 1.0, hz - 0.3), 'yaw': 180, 'accepts': {'kind': 'score'},
+                       'nameKey': 'c7.slot.shelf'}]
+    r['items'] = [{'id': 'Page_Street', 'kind': 'score', 'code': 'street', 'slot': 'Shelf_U'}]
+    return r
+
+
+def green():
+    """GREEN (P6, concept M9): the green salon. On its east wall a painting of three rows of moons and stars (signs), a
+    programme holder at the right end of each row; only the row the programme's mark matches (◐★★, the middle one)
+    powers the hidden door 112 beside the painting."""
+    x0, x1, z0, z1, h = GREEN
+    r = room('Room_GREEN', x0, x1, z0, z1, 0.0, h, name='c7.room.green')
+    r['doors'] = [door('Socket_GR_W', 'West', 0), door('Socket_GR_P', 'East', local_z(r, GREEN_DOOR_Z), powered=False)]
+    hx = (x1 - x0) / 2 - 0.001
+    fx, slots = [], []
+    for i, (y, _row) in enumerate(PAINT_ROWS):
+        hy = y - 0.15                         # the holder's floor: just below its row
+        fx.append(block(f'HolderLedge_{i + 1}', hx - 0.35, hx, hy - 0.05, hy - 0.01, local_z(r, HOLDER_Z) - 0.2, local_z(r, HOLDER_Z) + 0.2))
+        slot = {'id': f'Holder_{i + 1}', 'position': V(hx - 0.18, hy, local_z(r, HOLDER_Z)), 'yaw': 90,
+                'accepts': {'kind': 'programme'}, 'nameKey': 'c7.slot.programmeHolder', 'size': V(0.3, 0.26, 0.34)}
+        if i == PAINT_RIGHT_ROW:
+            slot['powers'] = ['Socket_GR_P']
+        slots.append(slot)
+    # the programme's level slot: the first holder (sealed away until the intermission, whose table puts it in the
+    # foyer rack; see act_tables)
+    r['items'] = [{'id': 'Programme', 'kind': 'programme', 'code': PROGRAMME_CODE, 'slot': 'Holder_1'}]
+    # a settee against the south wall (the .blend's is by the painting; moved off the holders' standing place)
+    hz = (z1 - z0) / 2 - 0.001
+    fx.append(block('Settee', -1.0, 1.0, 0, 0.45, -hz, -hz + 0.7))
+    r['fixtures'] = fx
+    r['itemSlots'] = slots
+    return r
+
+
+def alcove():
+    """ALCOVE (new), behind the painting's hidden door: a shelf with the 「门」 page."""
+    x0, x1, z0, z1, h = ALCOVE
+    r = room('Room_ALCOVE', x0, x1, z0, z1, 0.0, h, name='c7.room.alcove')
+    r['doors'] = [door('Socket_AL_W', 'West', 0)]
+    hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001
+    r['fixtures'] = [block('AlcoveShelf', hx - 0.5, hx, 0, 1.0, -0.6, 0.6)]
+    r['itemSlots'] = [{'id': 'Shelf_A', 'position': V(hx - 0.25, 1.0, 0), 'yaw': 90, 'accepts': {'kind': 'score'},
+                       'nameKey': 'c7.slot.shelf'}]
+    r['items'] = [{'id': 'Page_Door', 'kind': 'score', 'code': 'door', 'slot': 'Shelf_A'}]
+    return r
+
+
+def intermission_signs():
+    """Symbol signs (no words): the painting's rows, the clips' marks, the 「月」 holder's mark, the fly-stair door's two
+    marks (which pages open it). Greybox TextMesh; C7GreyboxDressing gives signs with ItemMarks symbols the UI font."""
+    out = []
+    for y, row in PAINT_ROWS:
+        out.append({'text': row, 'position': V(GREEN[1] - 0.03, y, PAINT_Z), 'yawDegrees': 90, 'letterHeight': 0.34})
+    wx = WINGR[1] - 0.03
+    for i, (_code, mark) in enumerate(CLIP_CODES):
+        out.append({'text': mark, 'position': V(wx, STAGE_Y + 1.45, (WINGR[2] + WINGR[3]) / 2 + CLIP_Z0 + 0.5 * i),
+                    'yawDegrees': 90, 'letterHeight': 0.26})
+    out.append({'text': '◐', 'position': V((MOON_STAND[0] + MOON_STAND[1]) / 2, STAGE_Y + 1.7, STAGE[2] + 0.03),
+                'yawDegrees': 180, 'letterHeight': 0.4})
+    out.append({'text': '≡ ∩', 'position': V(WINGL[0] + 0.03, STAGE_Y + 2.9, (WINGL[2] + WINGL[3]) / 2),
+                'yawDegrees': -90, 'letterHeight': 0.3})
+    return out
+
+
+def intermission_rooms():
+    return [wingr(), wingl(), flyst(), xcorr(), store(), cube(), under(), green(), alcove()]
+
+
 def act0_rooms():
     return [foyer(), mezz(), wcorr(), cloak(), stalls(), lcorr1()]
 
@@ -666,12 +919,24 @@ ACT0_LINKS = [('Socket_FOY_W', 'Socket_WC_E'), ('Socket_WC_N', 'Socket_CLOAK_S')
 # act 1 rooms are linked from the start (their doors are sealed in the overture or out of its reach)
 ACT1_LINKS = [('Socket_LC1_01', 'Socket_L01_B'), ('Socket_LC1_02', 'Socket_L02_B'), ('Socket_L03_N', 'Socket_LX_S'),
               ('Socket_LX_13', 'Socket_L13_S'), ('Socket_LC1_W', 'Socket_US_E'), ('Socket_US_T', 'Socket_GAL_W'),
-              ('Socket_STALLS_PIT', 'Socket_PIT_S'), ('Socket_PIT_N', 'Socket_STAGE_S')]
+              ('Socket_STALLS_PIT', 'Socket_PIT_S'), ('Socket_PIT_N', 'Socket_STAGE_S'),
+              ('Socket_STAGE_E', 'Socket_WR_W')]   # the work door (unpowered until the 「月」 page is in its holder)
+# intermission links: only in its table (the green salon's door is in the foyer, which the overture uses)
+INTER_LINKS = [('Socket_STAGE_W', 'Socket_WL_E'), ('Socket_WR_N', 'Socket_XC_WR'), ('Socket_WL_N', 'Socket_XC_WL'),
+               ('Socket_XC_ST', 'Socket_ST_S'), ('Socket_ST_N', 'Socket_CUBE_S'), ('Socket_CUBE_H', 'Socket_UND_C'),
+               ('Socket_UND_W', 'Socket_PIT_W'), ('Socket_WL_W', 'Socket_FS_E'), ('Socket_FOY_G', 'Socket_GR_W'),
+               ('Socket_GR_P', 'Socket_AL_W')]
 # act 1's table opens the rope passage (concept §4.4: the foyer stairs to the box level open in act 1) and the box doors
 ACT1_ENABLED = ['Socket_MEZZ_NW', 'Socket_LC1_S', 'Socket_LC1_01', 'Socket_LC1_02', 'Socket_L01_B', 'Socket_L02_B',
                 'Socket_L03_B']
 ACT1_DISABLED = ['Socket_MEZZ_R', 'Socket_LC1_R']
 ACT1_START = (-12.6, 18.6)   # LCORR1, a few steps north of the red door the act starts through, facing the fire door
+INTER_START = (15.0, 46.9)   # WINGR, 1.5 m in from the work door the act starts through, facing the prompt desk
+# DEVIATION (concept §4.4 says the foyer stairs -> box level stay open from act 1 on): the intermission ropes the
+# passage (203) off again. Nothing of the act is upstairs, and the upper floors (the gallery spot's three aims, the
+# lectern clip, the box doors' re-linking) would multiply the solver's intermission states about tenfold.
+INTER_DISABLED = ACT1_DISABLED + ['Socket_MEZZ_NW', 'Socket_LC1_S']
+INTER_ENABLED = [sid for sid in ACT1_ENABLED if sid not in INTER_DISABLED]
 
 SPAWN = (0.0, 1.8)   # foyer, just inside the main entrance, facing the stalls door
 
@@ -683,12 +948,27 @@ def act_tables():
     # The overture's red pair (mezzanine 205 <-> corridor 206) is sealed in act 1: the rope passage (203) is the way
     # back now, and the act's red doors are the box doors only (fewer CONNECT targets: the solver's state space).
     links = ACT0_LINKS + ACT1_LINKS
+    act1_items = [{'id': 'Tag_07', 'slot': 'Locker_07'}, {'id': 'Ticket_07', 'slot': 'Gate_Foyer'}]
+    # The intermission starts on arriving through the work door into WINGR (concept §4.6). Its table keeps act 1's
+    # results: the baton in the podium rest (the pit lift up at the stage), the gallery spot on the pit lintel (the pit
+    # door lit, and latched), the 「月」 page in its holder, the work door pinned on (decision 1: the page can be taken
+    # on without shutting the way back), and the programme put out in the foyer rack (it waits in the green salon's
+    # first holder until then: DEVIATION, programmes come out at the interval; carried around in acts 0-1 it only
+    # doubled the solver's states). Backstage, the green salon and the under-stage are linked from now on.
     return [{'id': 'overture', 'nameKey': 'c7.act.overture'},
             {'id': 'act1', 'nameKey': 'c7.act.act1', 'startVia': 'Socket_LC1_R',
              'connections': [{'a': a, 'b': b} for a, b in links],
              'sockets': [{'id': sid, 'enabled': True} for sid in ACT1_ENABLED]
                         + [{'id': sid, 'enabled': False} for sid in ACT1_DISABLED],
-             'items': [{'id': 'Tag_07', 'slot': 'Locker_07'}, {'id': 'Ticket_07', 'slot': 'Gate_Foyer'}]}]
+             'items': act1_items},
+            {'id': 'intermission', 'nameKey': 'c7.act.intermission', 'startVia': 'Socket_WR_W',
+             'connections': [{'a': a, 'b': b} for a, b in links + INTER_LINKS],
+             'sockets': [{'id': sid, 'enabled': True} for sid in INTER_ENABLED]
+                        + [{'id': sid, 'enabled': False} for sid in INTER_DISABLED]
+                        + [{'id': 'Socket_STAGE_E', 'powered': True}],
+             'items': act1_items + [{'id': 'Baton', 'slot': 'Podium'}, {'id': 'Page_Moon', 'slot': 'MoonHolder'},
+                                    {'id': 'Programme', 'slot': 'Rack_FOY'}],
+             'spots': [{'id': 'Spot_Gallery', 'aim': 'lintel'}]}]
 
 
 def cp(cid, rooms_, rid, act, wx, wz, yaw):
@@ -700,28 +980,34 @@ def cp(cid, rooms_, rid, act, wx, wz, yaw):
 def zones(rooms_):
     return [{'id': 'MAIN', 'rooms': [r['roomId'] for r in rooms_],
              'checkpoints': [cp('cp_overture', rooms_, 'Room_FOYER', 'overture', SPAWN[0], SPAWN[1], 0),
-                             cp('cp_act1', rooms_, 'Room_LCORR1', 'act1', ACT1_START[0], ACT1_START[1], 0)]}]
+                             cp('cp_act1', rooms_, 'Room_LCORR1', 'act1', ACT1_START[0], ACT1_START[1], 0),
+                             cp('cp_intermission', rooms_, 'Room_WINGR', 'intermission', INTER_START[0], INTER_START[1], 90)]}]
 
 
 def level():
-    rooms_ = act0_rooms() + act1_rooms()
+    rooms_ = act0_rooms() + act1_rooms() + intermission_rooms()
     st = next(r for r in rooms_ if r['roomId'] == 'Room_STALLS')
+    wr = next(r for r in rooms_ if r['roomId'] == 'Room_WINGR')
     return {
         'levelId': LEVEL_ID,
         'playerSpawn': {'position': V(SPAWN[0], 0, SPAWN[1]), 'yawDegrees': 0},
         'abilities': {'scan': True, 'rotate': True, 'connect': True},
         'hideFixedDoorLinks': True,
         'hints': [{'on': 'LevelStart', 'show': 'Move'}, {'on': 'RedDoorSpotted', 'show': 'Connect'},
-                  {'on': 'DoorSpotted', 'show': 'Scan'}],
+                  {'on': 'DoorSpotted', 'show': 'Scan'}, {'on': 'EnterRotatableRoom', 'show': 'Rotate'}],
         'rooms': rooms_,
         'objects': [],
         'connections': [{'a': a, 'b': b} for a, b in ACT0_LINKS + ACT1_LINKS],
         'zones': zones(rooms_),
         'acts': act_tables(),
-        # TEMPORARY (act 1): the act ends on the forestage, a few steps in from the pit's stage door; later acts replace
-        # it with their own goal / startVia.
-        'goal': {'roomId': 'Room_STAGE', 'center': V(PIT_STAGE_DOOR_X, 0, -2.5), 'size': V(2, 2, 2)},
-        'signs': stalls_signs(st),
+        # the prompt desk (P8 / P10, act 2): built now, its cubbies closed (PromptRoll), no cues yet, so GO is inert
+        'cueDesk': {'slots': ['CueSlot_1', 'CueSlot_2', 'CueSlot_3'],
+                    'go': [{'id': 'Go_Desk', 'roomId': 'Room_WINGR', 'position': V(-1.6, 0, local_z(wr, WORK_DOOR_Z) - 1.55),
+                            'yaw': 135}]},
+        # TEMPORARY (intermission): the act ends in the fly stair, behind door 406 that opens only with both the 「街」
+        # and the 「门」 page on the WINGR page clip; act 2 replaces it (its startVia: the fly gallery's door).
+        'goal': {'roomId': 'Room_FLYST', 'center': V(-1.2, 0, 0), 'size': V(2, 2, 2)},
+        'signs': stalls_signs(st) + intermission_signs(),
         'interactables': [],
     }
 

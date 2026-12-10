@@ -150,6 +150,18 @@ namespace NullSpace.Tests.EditMode
             yield return new TestCaseData((Action<LevelLayout>)(l => l.hints.Add(new LevelHint { on = "LevelStart", show = "Night" })), "hint on LevelStart needs sun.night").SetName("NoNight_HintNight");
         }
 
+        /// <summary>Ch7_Stage_Machinery_Contract §8 (user 2026-12-09): a chapter 7 level latches without a night (the
+        /// opera's pit lintel); the night rule still holds for every other level (NoNight_SensorLatch above).</summary>
+        [Test]
+        public void Ch7Level_MayLatchWithoutNight()
+        {
+            LevelLayout opera = LevelLayout.FromJson(System.IO.File.ReadAllText("Assets/_Project/Data/Levels/Level_C7_Opera.json"));
+            Assert.IsTrue(opera.IsCh7Level);
+            Assert.IsFalse(opera.HasTimeSwitch);
+            CollectionAssert.Contains(opera.LatchSourceIds(), "Sensor_Pit");
+            Assert.IsFalse(Day(l => { }).IsCh7Level, "the ch5 test level is not a chapter 7 level");
+        }
+
         [TestCaseSource(nameof(DayLevelNightFields))]
         public void LevelWithoutNight_RejectsNightFields(Action<LevelLayout> change, string message)
         {

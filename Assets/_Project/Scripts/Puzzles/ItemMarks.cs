@@ -17,11 +17,12 @@ namespace NullSpace.Puzzles
                 case "score:curtain": return "♫"; // ♫
                 case "gel:amber": return "☀";     // ☀
                 case "gel:moonblue": return "◐";  // ◐
+                case "programme:mss": return "◐★★"; // moon, star, star: the green salon painting's middle row (P6)
                 default: return code;
             }
         }
 
         /// <summary>Every symbol <see cref="Mark"/> can print (the font subset keeps them).</summary>
-        public static readonly string[] Symbols = { "◐", "∩", "≡", "♫", "☀" };
+        public static readonly string[] Symbols = { "◐", "∩", "≡", "♫", "☀", "★" };
     }
 }

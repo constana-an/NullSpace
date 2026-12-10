@@ -12,7 +12,10 @@ namespace NullSpace.Tests.PlayMode
     /// Ch7 big level <c>Level_C7_Opera</c> (P2b, generator <c>Tools/LevelSolver/gen_c7_opera.py</c>), act 0 序曲: the
     /// robot's main solution (P1 tag 07 -> locker 07 -> ticket -> gate -> stalls; P2 mezzanine red door -> box-level
     /// corridor), and the cloakroom's "open a box, get an item": the ticket cannot be picked through locker 07's closed
-    /// door; tag 07 on its holder slides it up; the tag taken back closes it.
+    /// door; tag 07 on its holder slides it up; the tag taken back closes it. Act 1 and the intermission (2026-12-09):
+    /// the robot plays on through act 1 (the 「月」 page into its holder powers the work door) and the intermission to the
+    /// fly stair; focused tests for the page holder, the pit lintel latch, the cube's rotate-to-hatch (P5) and the
+    /// painting's hidden door (P6).
     /// </summary>
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
     public class LevelC7OperaPlayTests : LevelRobotFixture
@@ -20,14 +23,106 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => A.Id;
 
         [UnityTest]
-        public IEnumerator MainSolution_OvertureAndAct1()
+        public IEnumerator MainSolution_OvertureAct1Intermission()
         {
             yield return LoadAndSettle();
             AutoplayRunner run = LevelAutoplays.Create(A.Id);
             Assert.IsNotNull(run);
-            yield return WaitUntil(() => run.Passed.HasValue, 600f);
+            yield return WaitUntil(() => run.Passed.HasValue, 900f);
             Assert.IsTrue(run.Passed == true, run.FailReason);
-            Debug.Log($"[LevelC7OperaPlayTests] overture + act 1 robot {run.RunSeconds:0.0} s");
+            Assert.AreEqual(A.Intermission, ActDirector.Active.CurrentId);
+            Debug.Log($"[LevelC7OperaPlayTests] overture + act 1 + intermission robot {run.RunSeconds:0.0} s");
+        }
+
+        IEnumerator SwitchTo(string act)
+        {
+            var director = Object.FindAnyObjectByType<PuzzleDirector>();
+            var acts = ActDirector.Active;
+            int index = acts.Layout.acts.FindIndex(a => a.id == act);
+            Assert.IsTrue(director.RequestActSwitch(index, acts.Layout.acts[index].startVia));
+            yield return WaitUntil(() => acts.CurrentId == act && director.State == PuzzleState.Playing && director.FadeAlpha <= 0f, 10f);
+        }
+
+        /// <summary>Decision 1 (2026-12-09): the work door (110) has power only while the 「月」 page is in its holder; the
+        /// holder takes the page back (no lock). The intermission's table pins the door on.</summary>
+        [UnityTest]
+        public IEnumerator Act1_MoonPageHolder_PowersTheWorkDoor()
+        {
+            yield return LoadAndSettle();
+            yield return SwitchTo(A.Act1);
+            var graph = Object.FindAnyObjectByType<NullSpace.Rooms.RoomGraphManager>().Graph;
+            CarrySystem carry = CarrySystem.Find();
+            Assert.IsFalse(graph.Socket(A.WorkDoor).IsPowered, "no page: no power");
+            Assert.IsTrue(carry.Take(A.Page));
+            Assert.IsTrue(carry.Place(A.MoonHolder), "the page into its holder");
+            yield return WaitSeconds(0.3f);
+            Assert.IsTrue(graph.Socket(A.WorkDoor).IsPowered, "the page powers the work door");
+            Assert.IsTrue(carry.Take(A.Page), "the holder gives the page back");
+            yield return WaitSeconds(0.3f);
+            Assert.IsFalse(graph.Socket(A.WorkDoor).IsPowered, "page taken: no power in act 1");
+            yield return SwitchTo(A.Intermission);
+            Assert.AreEqual(A.Page, carry.ItemIn(A.MoonHolder), "the intermission starts with the page in its holder");
+            Assert.IsTrue(carry.Take(A.Page));
+            yield return WaitSeconds(0.3f);
+            Assert.IsTrue(graph.Socket(A.WorkDoor).IsPowered, "pinned on in the intermission: the page can be taken on");
+        }
+
+        /// <summary>Decision 2 (2026-12-09): once the gallery spot has lit the pit lintel, the pit door keeps its power with
+        /// the spot turned away (sensor latch without a night).</summary>
+        [UnityTest]
+        public IEnumerator Act1_PitDoor_LatchesOnceLit()
+        {
+            yield return LoadAndSettle();
+            yield return SwitchTo(A.Act1);
+            var manager = Object.FindAnyObjectByType<NullSpace.Rooms.RoomGraphManager>();
+            FollowSpot spot = null;
+            foreach (FollowSpot s in FollowSpot.All) if (s != null && s.Id == A.GallerySpot) spot = s;
+            Assert.IsNotNull(spot);
+            Assert.IsNotNull(manager.Latch, "the level latches");
+            Assert.IsFalse(manager.Graph.Socket(A.PitDoor).IsPowered);
+            spot.SetAim(A.GalleryLintel);
+            yield return WaitUntil(() => manager.Graph.Socket(A.PitDoor).IsPowered, 3f);
+            Assert.IsTrue(manager.Graph.Socket(A.PitDoor).IsPowered, "lit: powered");
+            spot.SetAim(0);
+            yield return WaitSeconds(1.0f);
+            Assert.IsTrue(manager.Graph.Socket(A.PitDoor).IsPowered, "latched: still powered with the spot turned away");
+        }
+
+        /// <summary>P5: the cube's high north door (405) turns into a floor hatch after ROTATE +90° about X; dropping through
+        /// it lands in the under-stage with the 「街」 page.</summary>
+        [UnityTest]
+        public IEnumerator Intermission_P5_CubeRotatesDoorIntoHatch()
+        {
+            yield return LoadAndSettle();
+            var run = (A)LevelAutoplays.Create(A.Id);
+            run.Segment = "P5";
+            yield return WaitUntil(() => run.Passed.HasValue, 240f);
+            Assert.IsTrue(run.Passed == true, run.FailReason);
+            Assert.AreEqual("Room_UNDER", Object.FindAnyObjectByType<NullSpace.Rooms.RoomGraphManager>().PlayerRoom.RoomId);
+            Assert.AreEqual(A.Street, CarrySystem.Find().Held);
+            Debug.Log($"[LevelC7OperaPlayTests] intermission P5 robot {run.RunSeconds:0.0} s");
+        }
+
+        /// <summary>P6: the programme in the painting's middle holder (◐★★) opens the hidden door; the outer holders do
+        /// not.</summary>
+        [UnityTest]
+        public IEnumerator Intermission_P6_OnlyTheMatchingRowOpensTheHiddenDoor()
+        {
+            yield return LoadAndSettle();
+            yield return SwitchTo(A.Intermission);
+            var graph = Object.FindAnyObjectByType<NullSpace.Rooms.RoomGraphManager>().Graph;
+            CarrySystem carry = CarrySystem.Find();
+            Assert.IsTrue(carry.Take(A.Programme), "the programme from the foyer rack");
+            foreach (string wrong in new[] { "Holder_1", "Holder_3" })
+            {
+                Assert.IsTrue(carry.Place(wrong), wrong);
+                yield return WaitSeconds(0.3f);
+                Assert.IsFalse(graph.Socket(A.HiddenDoor).IsPowered, $"{wrong}: the row does not match");
+                Assert.IsTrue(carry.Take(A.Programme));
+            }
+            Assert.IsTrue(carry.Place(A.PaintingHolder));
+            yield return WaitSeconds(0.3f);
+            Assert.IsTrue(graph.Socket(A.HiddenDoor).IsPowered, "the middle row matches: the hidden door has power");
         }
 
         /// <summary>Act 1 P3: the fire door never opens; box 03's red back door is reached by CONNECT through the boxes,

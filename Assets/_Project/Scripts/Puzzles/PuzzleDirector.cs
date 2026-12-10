@@ -378,7 +378,23 @@ namespace NullSpace.Puzzles
             Physics.SyncTransforms();
             graph.RecomputePowered();
             FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+            // Ch7 §8 (2026-12-09): an act starts like a full restart for latches (a night level has no acts): released,
+            // then whatever is active in this act's start world latches again (the intermission's spot on the pit lintel).
+            if (m_Night == null) ReleaseLatches();
             m_Initial = graph.Graph.TakeSnapshot();
+        }
+
+        /// <summary>
+        /// Ch7 §8: a level that latches without a night (no <see cref="NightDirector"/>) releases its latches on a full
+        /// restart and an act start, as <see cref="NightDirector.FinishRestart"/>: plates read now (not after their
+        /// debounce), then every latch released; a source re-latches only if it is active in the start world.
+        /// </summary>
+        void ReleaseLatches()
+        {
+            if (graph.Latch == null) return;
+            foreach (PressurePlate plate in FindObjectsByType<PressurePlate>(FindObjectsSortMode.None))
+                if (plate != null) plate.ResyncImmediate();
+            graph.ClearLatches();
         }
 
         /// <summary>The act switch on its black frame (§1.3).</summary>
@@ -959,6 +975,7 @@ namespace NullSpace.Puzzles
                     if (plate != null) plate.ResyncImmediate();
             FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
             if (m_Night != null && m_UndoPoint == null) m_Night.FinishRestart();
+            else if (m_UndoPoint == null) ReleaseLatches(); // Ch7 §8: a full restart releases latches without a night too
 
             m_ResetApplied = true;
             if (m_UndoPoint != null)
@@ -985,6 +1002,7 @@ namespace NullSpace.Puzzles
         void RestoreResetOnlyState(UndoHistory.RestorePoint point)
         {
             if (m_Night != null && point.Night != null) m_Night.Apply(point.Night);
+            else if (m_Night == null && point.Latched != null) graph.RestoreLatches(point.Latched); // Ch7 §8
             if (point.SchoolStars != null) FindAnyObjectByType<SchoolCampusStarsDirector>()?.ApplySaved(point.SchoolStars);
             if (point.VisitedRooms != null) FindAnyObjectByType<RoomVisitLog>()?.Restore(point.VisitedRooms);
         }
@@ -1167,6 +1185,9 @@ namespace NullSpace.Puzzles
             graph.RecomputePowered();
             RelaxStrandedScales(checkpoint);
             FindAnyObjectByType<LightBeamSystem>()?.Recompute(immediate: true);
+            // Ch7 §8: latches without a night, after the beams (sources read the saved world): the saved ones plus
+            // whatever is active now; older saves without the list latch only what is active now
+            if (m_Night == null) graph.RestoreLatches(snapshot.latched);
             m_Undo.Clear();
             m_RotationPoint = m_UndoPoint = null;
             m_RotationRoom = null;

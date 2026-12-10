@@ -490,6 +490,13 @@ namespace NullSpace.Puzzles
             latched.Sort(StringComparer.Ordinal);
         }
 
+        /// <summary>Ch7 §8: the latched sources of a level that latches without a night (sorted; null = none).</summary>
+        public void RecordLatched(IEnumerable<string> latchedSources)
+        {
+            latched = latchedSources != null ? new List<string>(latchedSources) : new List<string>();
+            latched.Sort(StringComparer.Ordinal);
+        }
+
         /// <summary>
         /// Ch5 §3.3: the saved mirror yaws by id (a mirror not listed is at its initial yaw). A v2 file's <c>step</c>
         /// can no longer be converted: that mirror goes to its <see cref="MirrorLayout.initialYaw"/> with one warning.

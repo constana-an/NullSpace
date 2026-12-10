@@ -389,6 +389,7 @@ namespace NullSpace.Puzzles
             AnamorphSystem anamorph = AnamorphSystem.Find(); // Ch5 §2.3 (v2): permanent real figures
             if (anamorph != null) snapshot.RecordRealFigures(anamorph.CaptureRealFigures());
             NightDirector.Active?.Record(snapshot); // Ch5 night §4.8: time, lit stars, latched sources
+            if (NightDirector.Active == null && m_Graph.Latch != null) snapshot.RecordLatched(m_Graph.Latch.Sorted()); // Ch7 §8
             SteamSystem steam = SteamSystem.Find(); // Ch6 §1.4 (v4): melted ice (melting in progress is not saved)
             if (steam != null) snapshot.RecordMelted(steam.CaptureMelted());
             FootprintSystem footprints = FootprintSystem.Find(); // Ch6 P2 §6.5: settled trails (Busy while active)

@@ -622,7 +622,7 @@ class Level:
         return boxes
 
     def visible(self, rid, poses):
-        key = rid, poses
+        key = rid, (self._gaze_poses(rid, poses) if self.ch7 else poses)
         if key not in self.visibility_cache:
             room = self.rooms[rid]
             visible = set()
@@ -658,6 +658,35 @@ class Level:
                             self.warnings.append(warning)
             self.visibility_cache[key] = frozenset(visible)
         return self.visibility_cache[key]
+
+    def _gaze_poses(self, rid, poses):
+        """Chapter 7 (2026-12-09, the intermission's cube): the poses the gaze from `rid` can depend on. A ray from the
+        room to a red / fold door stays inside the box around the room and those doors' rooms; a rotatable room whose
+        bounding sphere (about its pivot, any pose) misses that box can neither block nor carry a target, so its pose is
+        dropped from the cache key (exact: the result is the same at every pose of it)."""
+        cache = self.__dict__.setdefault('_gaze_rel', {})
+        if rid not in cache:
+            room = self.rooms[rid]
+            pts = [room.pos + np.array([sx * room.size[0] / 2, sy * (room.size[1] + 1), sz * room.size[2] / 2])
+                   for sx in (-1, 1) for sy in (0, 1) for sz in (-1, 1)]
+            for sid, door in self.doors.items():
+                if door.room is not room and self.kind[sid] in ('reconfigurable', 'fold'):
+                    r = door.room
+                    rad = float(np.linalg.norm(r.size)) / 2 + 1.0
+                    c = r.pos + r.pivot
+                    pts += [c - rad, c + rad]
+            lo, hi = np.min(pts, axis=0), np.max(pts, axis=0)
+            keep = []
+            for i, r in enumerate(self.physical.rooms):
+                if not r.axes:
+                    continue
+                rad = float(np.linalg.norm(r.size)) / 2 + 1.0
+                c = r.pos + r.pivot
+                if np.all(c + rad >= lo) and np.all(c - rad <= hi):
+                    keep.append(i)
+            cache[rid] = tuple(keep)
+        keep = cache[rid]
+        return tuple(poses[i] for i in keep)
 
     def _gaze_possible(self, room, door, poses):
         from physical_model import NORMAL, RANGE

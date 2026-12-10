@@ -5,10 +5,16 @@ solvable (P1 tag 07 -> locker 07 -> ticket -> foyer gate -> stalls; P2 mezzanine
 the --forbid proofs: tag 07, the ticket, the gate, the stalls (where the target red door is spotted) and CONNECT are each
 necessary; the rope-sealed passage from the mezzanine to the box level is not a bypass.
 
-Act 1 第一幕 (the level's goal, the forestage): solvable from the level start and from act 1's start (--act); P4 needs
-the baton, the podium rest, the gallery spot (on the lintel) and the pit door; P3 (goal: the Moon page in hand): the
-fire door never opens, box 03's red back door is seen only from box 02, the page is reached only through box 03's side
-door into LCORRX and door 13, and CONNECT is needed for it.
+Act 1 第一幕 (goal moved to WINGR for these proofs: arriving there through the work door starts the intermission):
+solvable from the level start and from act 1's start (--act); P4 needs the baton, the podium rest, the gallery spot (on
+the lintel) and the pit door; the work door needs the 「月」 page in its holder (2026-12-09 decision 1: P3 is mandatory);
+P3 (goal: the Moon page in hand): the fire door never opens, box 03's red back door is seen only from box 02, the page is
+reached only through box 03's side door into LCORRX and door 13, and CONNECT is needed for it. The pit lintel sensor
+latches (decision 2): the door keeps its power when the spot turns away.
+
+Intermission 幕间 (the level's goal, the fly stair behind door 406): solvable from its start and from the game start,
+no dead ends; ROTATE (the cube), the programme, its rack, the painting's middle holder (only that row powers the hidden
+door), both pages, both clips, the hatch 405 and the hidden door 112 are each necessary.
 
 One visibility cache for the whole module: gaze (about 100 s for the stalls, foyer, gallery and boxes) is the slow part;
 the explorations themselves take seconds."""
@@ -131,11 +137,13 @@ class OperaAct0Tests(unittest.TestCase):
         self.assertTrue(analyze(open_level, max_solutions=0, forbid='connect')['solvable'])
 
     def test_acts_zone_and_checkpoints(self):
-        self.assertEqual(['overture', 'act1'], [a['id'] for a in self.raw['acts']])
+        self.assertEqual(['overture', 'act1', 'intermission'], [a['id'] for a in self.raw['acts']])
         self.assertEqual('Socket_LC1_R', self.raw['acts'][1]['startVia'])
+        self.assertEqual('Socket_WR_W', self.raw['acts'][2]['startVia'])
         self.assertEqual(['MAIN'], [z['id'] for z in self.raw['zones']])
         cps = self.raw['zones'][0]['checkpoints']
-        self.assertEqual([('cp_overture', 'Room_FOYER', 'overture'), ('cp_act1', 'Room_LCORR1', 'act1')],
+        self.assertEqual([('cp_overture', 'Room_FOYER', 'overture'), ('cp_act1', 'Room_LCORR1', 'act1'),
+                          ('cp_intermission', 'Room_WINGR', 'intermission')],
                          [(c['id'], c['roomId'], c['act']) for c in cps])
 
     def test_every_door_has_a_number_or_symbol_label(self):
@@ -149,33 +157,60 @@ class OperaAct1Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.raw = load()
-        cls.act1 = level(cls.raw, act='act1')
+        cls.act1 = level(cls.raw, act='act1', goal_room='Room_WINGR')
         cls.main = analyze(cls.act1, max_solutions=1)
 
-    def test_whole_level_from_the_overture(self):
-        r = analyze(level(self.raw), max_solutions=1)
+    def test_overture_and_act1_from_the_level_start(self):
+        r = analyze(level(self.raw, goal_room='Room_WINGR'), max_solutions=1)
         self.assertTrue(r['solvable'])
         sol = r['solutions'][0]
-        self.assertEqual(26, r['shortest_length'], sol)
+        self.assertEqual(46, r['shortest_length'], sol)
         self.assertLess(sol.index('traverse MEZZ_R->LC1_R'), sol.index('place Baton in Podium'))
-        self.assertEqual('traverse PIT_N->STAGE_S', sol[-1])
+        self.assertEqual(['place Page_Moon in MoonHolder', 'traverse STAGE_E->WR_W'], sol[-2:])
         self.assertEqual(0, r['dead_state_count'])
 
-    def test_act1_from_its_start_13_steps(self):
+    def test_act1_from_its_start_33_steps(self):
         r = self.main
         self.assertTrue(r['solvable'])
-        self.assertEqual(13, r['shortest_length'])
+        self.assertEqual(33, r['shortest_length'])
         sol = r['solutions'][0]
         order = ['aim Spot_Gallery -> lintel', 'take Baton from UsherDesk', 'traverse STALLS_PIT->PIT_S',
-                 'place Baton in Podium', 'traverse PIT_N->STAGE_S']
+                 'place Baton in Podium', 'take Page_Moon from Seat_13', 'traverse PIT_N->STAGE_S',
+                 'place Page_Moon in MoonHolder', 'traverse STAGE_E->WR_W']
         for a, b in zip(order, order[1:]):
             self.assertLess(sol.index(a), sol.index(b), f'{a} before {b}: {sol}')
         self.assertEqual(0, r['dead_state_count'], 'no dead end in act 1 (red doors can always be re-linked)')
 
-    def test_forbid_p4_each_step_is_necessary(self):
+    def test_forbid_each_step_is_necessary(self):
+        # P4, and P3's page in its holder (decision 1: the work door needs it)
         for spec in ('item:Baton', 'item:Podium', 'spot:Spot_Gallery', 'spot:Spot_Gallery:lintel', 'traverse:STALLS_PIT',
-                     'traverse:US_T'):
+                     'traverse:US_T', 'item:Page_Moon', 'item:MoonHolder', 'connect'):
             self.assertFalse(analyze(self.act1, max_solutions=0, forbid=spec)['solvable'], spec)
+
+    def test_work_door_powered_by_the_moon_page_only(self):
+        L, m = self.act1, self.act1.ch7
+        s = L.initial()
+        self.assertNotIn('Socket_STAGE_E', L.powered(s))
+        self.assertIn('Socket_STAGE_E', L.powered(put(L, s, 'Page_Moon', 'MoonHolder')))
+        self.assertFalse(m.slots['MoonHolder'].lock, 'the page can be taken on (2026-12-09 decision 1)')
+        holder = next(sl for r in self.raw['rooms'] for sl in r.get('itemSlots') or [] if sl['id'] == 'MoonHolder')
+        self.assertEqual({'kind': 'score', 'code': 'moon'}, holder['accepts'])
+
+    def test_pit_lintel_latches(self):
+        # decision 2 (2026-12-09): once lit, the pit door keeps its power when the gallery spot turns away
+        L, m = self.act1, self.act1.ch7
+        s = L.initial()
+        i = m.spot_ids.index('Spot_Gallery')
+        lintel = m.spots['Spot_Gallery'].aim_ids.index('lintel')
+        aims = list(s.aims)
+        aims[i] = lintel
+        lit = m.settle(s._replace(aims=tuple(aims)))
+        self.assertIn('Sensor_Pit', lit.latched)
+        self.assertIn('Socket_STALLS_PIT', L.powered(lit))
+        aims[i] = 0
+        away = m.settle(lit._replace(aims=tuple(aims)))
+        self.assertIn('Socket_STALLS_PIT', L.powered(away), 'latched: still powered with the spot turned away')
+        self.assertNotIn('Socket_STALLS_PIT', L.powered(s._replace(aims=tuple(aims))), 'never lit: no power')
 
     def test_spot_13_cannot_light_the_pit_lintel(self):
         L, m = self.act1, self.act1.ch7
@@ -234,6 +269,67 @@ class OperaAct1Tests(unittest.TestCase):
         L = self.act1
         s = L.initial()
         self.assertEqual(['Room_LOGE13'], [rid for rid in L.rooms if 'Socket_FLY_R' in L.visible(rid, s.poses)])
+
+
+class OperaIntermissionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = load()
+        cls.inter = level(cls.raw, act='intermission')
+        cls.main = analyze(cls.inter, max_solutions=1)
+
+    def test_intermission_from_its_start_29_steps(self):
+        r = self.main
+        self.assertTrue(r['solvable'])
+        self.assertEqual(29, r['shortest_length'])
+        sol = r['solutions'][0]
+        for a, b in (('rotate CUBE X+', 'traverse CUBE_H->UND_C'), ('traverse CUBE_H->UND_C', 'take Page_Street from Shelf_U'),
+                     ('take Programme from Rack_FOY', 'place Programme in Holder_2'),
+                     ('place Programme in Holder_2', 'take Page_Door from Shelf_A')):
+            self.assertLess(sol.index(a), sol.index(b), f'{a} before {b}: {sol}')
+        self.assertEqual('traverse WL_W->FS_E', sol[-1])
+        self.assertEqual(0, r['dead_state_count'], 'no dead end (the cube turns back; 501 drops into the pit)')
+
+    def test_whole_level_from_the_overture(self):
+        r = analyze(level(self.raw), max_solutions=1)
+        self.assertTrue(r['solvable'])
+        self.assertEqual(75, r['shortest_length'])
+        self.assertEqual(0, r['dead_state_count'])
+
+    def test_forbid_each_step_is_necessary(self):
+        for spec in ('rotate', 'rotate:Room_CUBE:X', 'traverse:CUBE_H', 'item:Page_Street', 'item:Clip_Street',
+                     'item:Programme', 'item:Rack_FOY', 'item:Holder_2', 'traverse:GR_P', 'item:Page_Door', 'item:Clip_Door'):
+            self.assertFalse(analyze(self.inter, max_solutions=0, forbid=spec)['solvable'], spec)
+
+    def test_only_the_matching_row_opens_the_hidden_door(self):
+        L = self.inter
+        s = L.initial()
+        self.assertNotIn('Socket_GR_P', L.powered(s))
+        for holder, opens in (('Holder_1', False), ('Holder_2', True), ('Holder_3', False)):
+            self.assertEqual(opens, 'Socket_GR_P' in L.powered(put(L, s, 'Programme', holder)), holder)
+
+    def test_fly_stair_door_needs_both_pages(self):
+        L = self.inter
+        s = L.initial()
+        street = put(L, s, 'Page_Street', 'Clip_Street')
+        both = put(L, street, 'Page_Door', 'Clip_Door')
+        self.assertFalse({'Socket_WL_W', 'Socket_FS_E'} & L.powered(s))
+        self.assertIn('Socket_WL_W', L.powered(street))
+        self.assertNotIn('Socket_FS_E', L.powered(street), 'one page powers only one end')
+        self.assertTrue({'Socket_WL_W', 'Socket_FS_E'} <= L.powered(both))
+
+    def test_intermission_start_keeps_act_1_results(self):
+        L, m = self.inter, self.inter.ch7
+        s = L.initial()
+        self.assertEqual('Room_WINGR', s.room)
+        self.assertEqual('MoonHolder', s.items[m.item_ids.index('Page_Moon')])
+        self.assertEqual('Podium', s.items[m.item_ids.index('Baton')])
+        self.assertEqual('Rack_FOY', s.items[m.item_ids.index('Programme')])
+        self.assertIn('Socket_STAGE_E', L.powered(s), 'the work door is pinned on')
+        self.assertIn('Socket_STALLS_PIT', L.powered(s), 'the gallery spot on the pit lintel')
+
+    def test_cube_is_the_only_rotatable_room(self):
+        self.assertEqual(['Room_CUBE'], [r['roomId'] for r in self.raw['rooms'] if (r.get('rotation') or {}).get('allowedAxes')])
 
 
 if __name__ == '__main__':

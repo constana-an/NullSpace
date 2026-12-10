@@ -26,6 +26,10 @@
     {
       "on": "DoorSpotted",
       "show": "Scan"
+    },
+    {
+      "on": "EnterRotatableRoom",
+      "show": "Rotate"
     }
   ],
   "rooms": [
@@ -88,6 +92,13 @@
           "kind": "Fixed",
           "label": "202",
           "elevation": 3.2
+        },
+        {
+          "socketId": "Socket_FOY_G",
+          "wall": "East",
+          "offset": 2.55,
+          "kind": "Fixed",
+          "label": "111"
         }
       ],
       "windows": [
@@ -568,6 +579,20 @@
             "y": 0.95,
             "z": 0.6
           }
+        },
+        {
+          "id": "ProgrammeRack",
+          "type": "Block",
+          "center": {
+            "x": -10.099,
+            "y": 0.55,
+            "z": -4.0
+          },
+          "size": {
+            "x": 0.5,
+            "y": 1.1,
+            "z": 0.8
+          }
         }
       ],
       "itemSlots": [
@@ -591,6 +616,24 @@
             "x": 0.5,
             "y": 0.3,
             "z": 0.4
+          }
+        },
+        {
+          "id": "Rack_FOY",
+          "position": {
+            "x": -10.099,
+            "y": 1.1,
+            "z": -4.0
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "programme"
+          },
+          "nameKey": "c7.slot.programmeRack",
+          "size": {
+            "x": 0.4,
+            "y": 0.3,
+            "z": 0.5
           }
         }
       ]
@@ -1644,7 +1687,8 @@
           },
           "powers": [
             "Socket_STALLS_PIT"
-          ]
+          ],
+          "latch": true
         }
       ]
     },
@@ -2894,6 +2938,14 @@
           "kind": "Fixed",
           "label": "108",
           "elevation": 3.0
+        },
+        {
+          "socketId": "Socket_PIT_W",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "501",
+          "elevation": 1.8
         }
       ],
       "fixtures": [
@@ -3140,7 +3192,8 @@
           "wall": "East",
           "offset": -3.0,
           "kind": "Fixed",
-          "label": "110"
+          "label": "110",
+          "powered": false
         }
       ],
       "windows": [
@@ -3183,6 +3236,39 @@
           },
           "powers": [],
           "color": "moonblue"
+        },
+        {
+          "id": "MoonStand",
+          "type": "Block",
+          "center": {
+            "x": 11.0,
+            "y": 0.5,
+            "z": -4.6995
+          },
+          "size": {
+            "x": 0.8,
+            "y": 1.0,
+            "z": 0.599
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "MoonHolder",
+          "position": {
+            "x": 11.0,
+            "y": 1.0,
+            "z": -4.7
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "score",
+            "code": "moon"
+          },
+          "powers": [
+            "Socket_STAGE_E"
+          ],
+          "nameKey": "c7.slot.pageHolder"
         }
       ]
     },
@@ -3263,6 +3349,777 @@
           "nameKey": "c7.slot.gelRack"
         }
       ]
+    },
+    {
+      "roomId": "Room_WINGR",
+      "nameKey": "c7.room.wingR",
+      "position": {
+        "x": 15.5,
+        "y": 0.85,
+        "z": 49.9
+      },
+      "size": {
+        "x": 6.0,
+        "y": 4.0,
+        "z": 10.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_WR_W",
+          "wall": "West",
+          "offset": -3.0,
+          "kind": "Fixed",
+          "label": "110"
+        },
+        {
+          "socketId": "Socket_WR_N",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "401"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "PromptDesk",
+          "type": "Block",
+          "center": {
+            "x": 2.649,
+            "y": 0.45,
+            "z": -0.3
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.9,
+            "z": 5.8
+          }
+        },
+        {
+          "id": "CueShelf",
+          "type": "Block",
+          "center": {
+            "x": 2.649,
+            "y": 1.33,
+            "z": -2.325
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.06,
+            "z": 1.75
+          }
+        },
+        {
+          "id": "CueDivider_0",
+          "type": "Block",
+          "center": {
+            "x": 2.649,
+            "y": 1.1,
+            "z": -3.125
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.4,
+            "z": 0.05
+          }
+        },
+        {
+          "id": "CueDivider_1",
+          "type": "Block",
+          "center": {
+            "x": 2.649,
+            "y": 1.1,
+            "z": -2.575
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.4,
+            "z": 0.05
+          }
+        },
+        {
+          "id": "CueDivider_2",
+          "type": "Block",
+          "center": {
+            "x": 2.649,
+            "y": 1.1,
+            "z": -2.025
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.4,
+            "z": 0.05
+          }
+        },
+        {
+          "id": "CueDivider_3",
+          "type": "Block",
+          "center": {
+            "x": 2.649,
+            "y": 1.1,
+            "z": -1.475
+          },
+          "size": {
+            "x": 0.7,
+            "y": 0.4,
+            "z": 0.05
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "CueSlot_1",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": -2.85
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score"
+          },
+          "nameKey": "c7.slot.cue1",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
+        },
+        {
+          "id": "CueSlot_2",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": -2.3
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score"
+          },
+          "nameKey": "c7.slot.cue2",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
+        },
+        {
+          "id": "CueSlot_3",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": -1.75
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score"
+          },
+          "nameKey": "c7.slot.cue3",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
+        },
+        {
+          "id": "Clip_Moon",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": 0.7
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score",
+            "code": "moon"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
+        },
+        {
+          "id": "Clip_Street",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": 1.2
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score",
+            "code": "street"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          },
+          "powers": [
+            "Socket_WL_W"
+          ]
+        },
+        {
+          "id": "Clip_Door",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": 1.7
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score",
+            "code": "door"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          },
+          "powers": [
+            "Socket_FS_E"
+          ]
+        },
+        {
+          "id": "Clip_Curtain",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": 2.2
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score",
+            "code": "curtain"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
+        }
+      ],
+      "platforms": [
+        {
+          "id": "PromptRoll",
+          "center": {
+            "x": 2.239,
+            "y": 1.1,
+            "z": -2.325
+          },
+          "size": {
+            "x": 0.1,
+            "y": 0.4,
+            "z": 1.75
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            0.6
+          ],
+          "initialStop": 0,
+          "speed": 1.0
+        }
+      ]
+    },
+    {
+      "roomId": "Room_WINGL",
+      "nameKey": "c7.room.wingL",
+      "position": {
+        "x": -15.5,
+        "y": 0.85,
+        "z": 49.9
+      },
+      "size": {
+        "x": 6.0,
+        "y": 5.0,
+        "z": 10.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_WL_E",
+          "wall": "East",
+          "offset": 3.0,
+          "kind": "Fixed",
+          "label": "109"
+        },
+        {
+          "socketId": "Socket_WL_N",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "402"
+        },
+        {
+          "socketId": "Socket_WL_W",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "406",
+          "powered": false
+        }
+      ]
+    },
+    {
+      "roomId": "Room_FLYST",
+      "nameKey": "c7.room.flyStair",
+      "position": {
+        "x": -21.75,
+        "y": 0.85,
+        "z": 49.9
+      },
+      "size": {
+        "x": 5.5,
+        "y": 4.0,
+        "z": 6.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_FS_E",
+          "wall": "East",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "406",
+          "powered": false
+        }
+      ]
+    },
+    {
+      "roomId": "Room_XCORR",
+      "nameKey": "c7.room.backCorridor",
+      "position": {
+        "x": 0.0,
+        "y": 0.85,
+        "z": 57.575
+      },
+      "size": {
+        "x": 37.0,
+        "y": 3.4,
+        "z": 2.85
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_XC_WR",
+          "wall": "South",
+          "offset": 15.5,
+          "kind": "Fixed",
+          "label": "401"
+        },
+        {
+          "socketId": "Socket_XC_WL",
+          "wall": "South",
+          "offset": -15.5,
+          "kind": "Fixed",
+          "label": "402"
+        },
+        {
+          "socketId": "Socket_XC_ST",
+          "wall": "North",
+          "offset": -7.25,
+          "kind": "Fixed",
+          "label": "403"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_STORE",
+      "nameKey": "c7.room.store",
+      "position": {
+        "x": -7.25,
+        "y": 0.85,
+        "z": 62.0
+      },
+      "size": {
+        "x": 9.5,
+        "y": 3.4,
+        "z": 5.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_ST_S",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "403"
+        },
+        {
+          "socketId": "Socket_ST_N",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "404"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "FlatRack",
+          "type": "Block",
+          "center": {
+            "x": -4.449,
+            "y": 1.3,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.6,
+            "y": 2.6,
+            "z": 3.2
+          }
+        },
+        {
+          "id": "Crates",
+          "type": "Block",
+          "center": {
+            "x": 4.149,
+            "y": 0.4,
+            "z": -0.6
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.8,
+            "z": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_CUBE",
+      "nameKey": "c7.room.cube",
+      "position": {
+        "x": -7.25,
+        "y": 0.85,
+        "z": 69.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 8.0,
+        "z": 8.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_CUBE_S",
+          "wall": "South",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "404"
+        },
+        {
+          "socketId": "Socket_CUBE_H",
+          "wall": "North",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "405",
+          "elevation": 5.0
+        }
+      ],
+      "rotation": {
+        "allowedAxes": [
+          "X"
+        ],
+        "initialQuarterTurns": 0,
+        "safetyMargin": 0.4
+      }
+    },
+    {
+      "roomId": "Room_UNDER",
+      "nameKey": "c7.room.under",
+      "position": {
+        "x": 0.0,
+        "y": -3.4,
+        "z": 49.9
+      },
+      "size": {
+        "x": 20.0,
+        "y": 3.75,
+        "z": 10.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_UND_C",
+          "wall": "Ceiling",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "405",
+          "offsetZ": 0,
+          "up": "North"
+        },
+        {
+          "socketId": "Socket_UND_W",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "501"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "TrapShelf",
+          "type": "Block",
+          "center": {
+            "x": -1.2,
+            "y": 0.5,
+            "z": 4.699
+          },
+          "size": {
+            "x": 1.6,
+            "y": 1.0,
+            "z": 0.6
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Shelf_U",
+          "position": {
+            "x": -1.2,
+            "y": 1.0,
+            "z": 4.699
+          },
+          "yaw": 180,
+          "accepts": {
+            "kind": "score"
+          },
+          "nameKey": "c7.slot.shelf"
+        }
+      ],
+      "items": [
+        {
+          "id": "Page_Street",
+          "kind": "score",
+          "code": "street",
+          "slot": "Shelf_U"
+        }
+      ]
+    },
+    {
+      "roomId": "Room_GREEN",
+      "nameKey": "c7.room.green",
+      "position": {
+        "x": 13.1,
+        "y": 0.0,
+        "z": 7.85
+      },
+      "size": {
+        "x": 4.5,
+        "y": 3.3,
+        "z": 5.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_GR_W",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "111"
+        },
+        {
+          "socketId": "Socket_GR_P",
+          "wall": "East",
+          "offset": -1.0,
+          "kind": "Fixed",
+          "label": "112",
+          "powered": false
+        }
+      ],
+      "items": [
+        {
+          "id": "Programme",
+          "kind": "programme",
+          "code": "mss",
+          "slot": "Holder_1"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "HolderLedge_1",
+          "type": "Block",
+          "center": {
+            "x": 2.074,
+            "y": 2.27,
+            "z": 2.1
+          },
+          "size": {
+            "x": 0.35,
+            "y": 0.04,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "HolderLedge_2",
+          "type": "Block",
+          "center": {
+            "x": 2.074,
+            "y": 1.72,
+            "z": 2.1
+          },
+          "size": {
+            "x": 0.35,
+            "y": 0.04,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "HolderLedge_3",
+          "type": "Block",
+          "center": {
+            "x": 2.074,
+            "y": 1.17,
+            "z": 2.1
+          },
+          "size": {
+            "x": 0.35,
+            "y": 0.04,
+            "z": 0.4
+          }
+        },
+        {
+          "id": "Settee",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.225,
+            "z": -2.149
+          },
+          "size": {
+            "x": 2.0,
+            "y": 0.45,
+            "z": 0.7
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Holder_1",
+          "position": {
+            "x": 2.069,
+            "y": 2.3,
+            "z": 2.1
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "programme"
+          },
+          "nameKey": "c7.slot.programmeHolder",
+          "size": {
+            "x": 0.3,
+            "y": 0.26,
+            "z": 0.34
+          }
+        },
+        {
+          "id": "Holder_2",
+          "position": {
+            "x": 2.069,
+            "y": 1.75,
+            "z": 2.1
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "programme"
+          },
+          "nameKey": "c7.slot.programmeHolder",
+          "size": {
+            "x": 0.3,
+            "y": 0.26,
+            "z": 0.34
+          },
+          "powers": [
+            "Socket_GR_P"
+          ]
+        },
+        {
+          "id": "Holder_3",
+          "position": {
+            "x": 2.069,
+            "y": 1.2,
+            "z": 2.1
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "programme"
+          },
+          "nameKey": "c7.slot.programmeHolder",
+          "size": {
+            "x": 0.3,
+            "y": 0.26,
+            "z": 0.34
+          }
+        }
+      ]
+    },
+    {
+      "roomId": "Room_ALCOVE",
+      "nameKey": "c7.room.alcove",
+      "position": {
+        "x": 17.1,
+        "y": 0.0,
+        "z": 6.85
+      },
+      "size": {
+        "x": 2.5,
+        "y": 2.7,
+        "z": 2.8
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_AL_W",
+          "wall": "West",
+          "offset": 0.0,
+          "kind": "Fixed",
+          "label": "112"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "AlcoveShelf",
+          "type": "Block",
+          "center": {
+            "x": 0.999,
+            "y": 0.5,
+            "z": 0.0
+          },
+          "size": {
+            "x": 0.5,
+            "y": 1.0,
+            "z": 1.2
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Shelf_A",
+          "position": {
+            "x": 0.999,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "score"
+          },
+          "nameKey": "c7.slot.shelf"
+        }
+      ],
+      "items": [
+        {
+          "id": "Page_Door",
+          "kind": "score",
+          "code": "door",
+          "slot": "Shelf_A"
+        }
+      ]
     }
   ],
   "objects": [],
@@ -3322,6 +4179,10 @@
     {
       "a": "Socket_PIT_N",
       "b": "Socket_STAGE_S"
+    },
+    {
+      "a": "Socket_STAGE_E",
+      "b": "Socket_WR_W"
     }
   ],
   "zones": [
@@ -3352,7 +4213,16 @@
         "Room_GALLERY",
         "Room_PIT",
         "Room_STAGE",
-        "Room_FLY"
+        "Room_FLY",
+        "Room_WINGR",
+        "Room_WINGL",
+        "Room_FLYST",
+        "Room_XCORR",
+        "Room_STORE",
+        "Room_CUBE",
+        "Room_UNDER",
+        "Room_GREEN",
+        "Room_ALCOVE"
       ],
       "checkpoints": [
         {
@@ -3396,6 +4266,27 @@
             "z": -1.8
           },
           "yaw": 0
+        },
+        {
+          "id": "cp_intermission",
+          "roomId": "Room_WINGR",
+          "act": "intermission",
+          "center": {
+            "x": -0.5,
+            "y": 0.0,
+            "z": -3.0
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.0,
+            "z": 2.0
+          },
+          "spawn": {
+            "x": -0.5,
+            "y": 0.0,
+            "z": -3.0
+          },
+          "yaw": 90
         }
       ]
     }
@@ -3465,6 +4356,10 @@
         {
           "a": "Socket_PIT_N",
           "b": "Socket_STAGE_S"
+        },
+        {
+          "a": "Socket_STAGE_E",
+          "b": "Socket_WR_W"
         }
       ],
       "sockets": [
@@ -3515,14 +4410,210 @@
           "slot": "Gate_Foyer"
         }
       ]
+    },
+    {
+      "id": "intermission",
+      "nameKey": "c7.act.intermission",
+      "startVia": "Socket_WR_W",
+      "connections": [
+        {
+          "a": "Socket_FOY_W",
+          "b": "Socket_WC_E"
+        },
+        {
+          "a": "Socket_WC_N",
+          "b": "Socket_CLOAK_S"
+        },
+        {
+          "a": "Socket_FOY_N",
+          "b": "Socket_STALLS_S"
+        },
+        {
+          "a": "Socket_FOY_SW",
+          "b": "Socket_MEZZ_SW"
+        },
+        {
+          "a": "Socket_FOY_SE",
+          "b": "Socket_MEZZ_SE"
+        },
+        {
+          "a": "Socket_MEZZ_NW",
+          "b": "Socket_LC1_S"
+        },
+        {
+          "a": "Socket_LC1_01",
+          "b": "Socket_L01_B"
+        },
+        {
+          "a": "Socket_LC1_02",
+          "b": "Socket_L02_B"
+        },
+        {
+          "a": "Socket_L03_N",
+          "b": "Socket_LX_S"
+        },
+        {
+          "a": "Socket_LX_13",
+          "b": "Socket_L13_S"
+        },
+        {
+          "a": "Socket_LC1_W",
+          "b": "Socket_US_E"
+        },
+        {
+          "a": "Socket_US_T",
+          "b": "Socket_GAL_W"
+        },
+        {
+          "a": "Socket_STALLS_PIT",
+          "b": "Socket_PIT_S"
+        },
+        {
+          "a": "Socket_PIT_N",
+          "b": "Socket_STAGE_S"
+        },
+        {
+          "a": "Socket_STAGE_E",
+          "b": "Socket_WR_W"
+        },
+        {
+          "a": "Socket_STAGE_W",
+          "b": "Socket_WL_E"
+        },
+        {
+          "a": "Socket_WR_N",
+          "b": "Socket_XC_WR"
+        },
+        {
+          "a": "Socket_WL_N",
+          "b": "Socket_XC_WL"
+        },
+        {
+          "a": "Socket_XC_ST",
+          "b": "Socket_ST_S"
+        },
+        {
+          "a": "Socket_ST_N",
+          "b": "Socket_CUBE_S"
+        },
+        {
+          "a": "Socket_CUBE_H",
+          "b": "Socket_UND_C"
+        },
+        {
+          "a": "Socket_UND_W",
+          "b": "Socket_PIT_W"
+        },
+        {
+          "a": "Socket_WL_W",
+          "b": "Socket_FS_E"
+        },
+        {
+          "a": "Socket_FOY_G",
+          "b": "Socket_GR_W"
+        },
+        {
+          "a": "Socket_GR_P",
+          "b": "Socket_AL_W"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "Socket_LC1_01",
+          "enabled": true
+        },
+        {
+          "id": "Socket_LC1_02",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L01_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L02_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L03_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_MEZZ_R",
+          "enabled": false
+        },
+        {
+          "id": "Socket_LC1_R",
+          "enabled": false
+        },
+        {
+          "id": "Socket_MEZZ_NW",
+          "enabled": false
+        },
+        {
+          "id": "Socket_LC1_S",
+          "enabled": false
+        },
+        {
+          "id": "Socket_STAGE_E",
+          "powered": true
+        }
+      ],
+      "items": [
+        {
+          "id": "Tag_07",
+          "slot": "Locker_07"
+        },
+        {
+          "id": "Ticket_07",
+          "slot": "Gate_Foyer"
+        },
+        {
+          "id": "Baton",
+          "slot": "Podium"
+        },
+        {
+          "id": "Page_Moon",
+          "slot": "MoonHolder"
+        },
+        {
+          "id": "Programme",
+          "slot": "Rack_FOY"
+        }
+      ],
+      "spots": [
+        {
+          "id": "Spot_Gallery",
+          "aim": "lintel"
+        }
+      ]
     }
   ],
+  "cueDesk": {
+    "slots": [
+      "CueSlot_1",
+      "CueSlot_2",
+      "CueSlot_3"
+    ],
+    "go": [
+      {
+        "id": "Go_Desk",
+        "roomId": "Room_WINGR",
+        "position": {
+          "x": -1.6,
+          "y": 0.0,
+          "z": -4.55
+        },
+        "yaw": 135
+      }
+    ]
+  },
   "goal": {
-    "roomId": "Room_STAGE",
+    "roomId": "Room_FLYST",
     "center": {
-      "x": 4.25,
+      "x": -1.2,
       "y": 0.0,
-      "z": -2.5
+      "z": 0.0
     },
     "size": {
       "x": 2.0,
@@ -3650,6 +4741,96 @@
       },
       "yawDegrees": 90,
       "letterHeight": 0.32
+    },
+    {
+      "text": "★◐★",
+      "position": {
+        "x": 15.32,
+        "y": 2.45,
+        "z": 8.95
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.34
+    },
+    {
+      "text": "◐★★",
+      "position": {
+        "x": 15.32,
+        "y": 1.9,
+        "z": 8.95
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.34
+    },
+    {
+      "text": "★★◐",
+      "position": {
+        "x": 15.32,
+        "y": 1.35,
+        "z": 8.95
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.34
+    },
+    {
+      "text": "◐",
+      "position": {
+        "x": 18.47,
+        "y": 2.3,
+        "z": 50.6
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.26
+    },
+    {
+      "text": "≡",
+      "position": {
+        "x": 18.47,
+        "y": 2.3,
+        "z": 51.1
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.26
+    },
+    {
+      "text": "∩",
+      "position": {
+        "x": 18.47,
+        "y": 2.3,
+        "z": 51.6
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.26
+    },
+    {
+      "text": "♫",
+      "position": {
+        "x": 18.47,
+        "y": 2.3,
+        "z": 52.1
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.26
+    },
+    {
+      "text": "◐",
+      "position": {
+        "x": 11.0,
+        "y": 2.55,
+        "z": 44.93
+      },
+      "yawDegrees": 180,
+      "letterHeight": 0.4
+    },
+    {
+      "text": "≡ ∩",
+      "position": {
+        "x": -18.47,
+        "y": 3.75,
+        "z": 49.9
+      },
+      "yawDegrees": -90,
+      "letterHeight": 0.3
     }
   ],
   "interactables": []

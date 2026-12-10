@@ -25,7 +25,7 @@ namespace NullSpace.EditorTools
         /// <summary>The item's pick box is at least this big on every axis, so small paper is easy to aim at.</summary>
         const float MinItemPickSide = 0.18f;
         /// <summary>The bundled UI font (its subset keeps <see cref="ItemMarks.Symbols"/>).</summary>
-        const string ItemMarkFontPath = "Assets/ThirdParty/NotoSansSC/NullSpaceSansSC-Regular.ttf";
+        internal const string ItemMarkFontPath = "Assets/ThirdParty/NotoSansSC/NullSpaceSansSC-Regular.ttf";
 
         /// <summary>
         /// Ch7 carry §4: per item slot <c>InteractionPoints/ItemSlot_&lt;id&gt;</c> (BoxCollider = the interaction box +
@@ -103,7 +103,8 @@ namespace NullSpace.EditorTools
                 text.text = ItemMarks.Mark(item.kind, item.code); // symbols, not English words (bilingual parity)
                 text.font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>(ItemMarkFontPath) ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 text.fontSize = 64;
-                text.characterSize = Mathf.Min(look.x, look.z) * 0.6f / 6.4f;
+                // a row of marks (the programme's ◐★★) shrinks to stay on the sheet
+                text.characterSize = Mathf.Min(look.x, look.z) * 0.6f / 6.4f * Mathf.Min(1f, 1.5f / Mathf.Max(1, text.text.Length));
                 text.anchor = TextAnchor.MiddleCenter;
                 text.alignment = TextAlignment.Center;
                 text.color = NullSpacePalette.Navy;

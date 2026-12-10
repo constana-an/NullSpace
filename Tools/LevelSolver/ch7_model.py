@@ -14,6 +14,8 @@ State = solve.State plus:
   disabled  frozenset of sockets not enabled now (cue enable / disable, act sockets[].enabled).
   concealed frozenset of concealed sockets now (doors authored concealed: true that a cue reveals / conceals).
   act       index of the current act (0 = the level itself, or a level without acts).
+  latched   frozenset of `latch: true` sources that have been active (Ch7 §8, 2026-12-09: PowerLatch without a night;
+            they keep powering until a full restart or the next act's start, which re-latches what is active there).
 Stage links live in State.links like every other link (CONNECT never touches a Stage socket: kind 'stage').
 
 Moves (room abstraction: anything in the player's room is in reach when its box comes within REACH of the floor, and an
@@ -104,7 +106,7 @@ class Ch7Model:
     def __init__(self, level):
         self.L = L = level
         from solve import State
-        self.State = namedtuple('Ch7State', State._fields + ('items', 'aims', 'stops', 'disabled', 'concealed', 'act'))
+        self.State = namedtuple('Ch7State', State._fields + ('items', 'aims', 'stops', 'disabled', 'concealed', 'act', 'latched'))
         raw = L.raw
         rooms = raw.get('rooms') or []
         if any(r.get(k) for r in rooms for k in CH6_OTHER_KEYS):
@@ -137,6 +139,8 @@ class Ch7Model:
         self.spot_ids = tuple(sorted(self.spots))
         self.colour = {f['id']: f.get('color') or '' for r in rooms for f in r.get('fixtures') or []
                        if str(f.get('type', '')).lower() == 'sensor'}
+        from check_ch5 import _sources
+        self.latch_sources = frozenset(sid for sid, (_, o, _) in _sources(raw).items() if o.get('latch'))
         # ---- prompt book
         desk = raw.get('cueDesk') or {}
         self.cue_slots = tuple(desk.get('slots') or ())
@@ -263,7 +267,8 @@ class Ch7Model:
     def initial(self, state):
         index = self.start_act
         items, aims, stops, disabled, concealed = self.start_values(index)
-        state = self.State(*state, items=items, aims=aims, stops=stops, disabled=disabled, concealed=concealed, act=index)
+        state = self.State(*state, items=items, aims=aims, stops=stops, disabled=disabled, concealed=concealed, act=index,
+                           latched=frozenset())
         if index:
             state = self.apply_act(state, index)
         return self.settle(state)
@@ -278,13 +283,21 @@ class Ch7Model:
         state = state._replace(room=self.act_room[index], links=self.act_links(index), folds=(), cuts=L.open_pairs,
                                poses=poses, boxes=tuple(L.start_spots),
                                discovered=state.discovered - undiscover - concealed,
-                               items=items, aims=aims, stops=stops, disabled=disabled, concealed=concealed, act=index)
+                               items=items, aims=aims, stops=stops, disabled=disabled, concealed=concealed, act=index,
+                               latched=frozenset())   # PuzzleDirector.ApplyActStart: latches released, settle re-latches
         return L.enter(state)
 
     def settle(self, state):
-        """A concealed socket is never discovered (RoomGraph.Reveal / Conceal)."""
+        """A concealed socket is never discovered (RoomGraph.Reveal / Conceal); a latch source that is active now latches
+        (PowerLatch.Observe; Ch7 §8)."""
         hidden = state.discovered & state.concealed
-        return state._replace(discovered=state.discovered - hidden) if hidden else state
+        if hidden:
+            state = state._replace(discovered=state.discovered - hidden)
+        if self.latch_sources:
+            add = (self.L.active_sources(state) & self.latch_sources) - state.latched
+            if add:
+                state = state._replace(latched=state.latched | add)
+        return state
 
     # ------------------------------------------------------------------ reach
 
@@ -387,7 +400,7 @@ class Ch7Model:
         return state.stops[self.free.index(pid)]
 
     def power_key(self, state):
-        return state.items, state.aims, state.stops, state.concealed, state.act
+        return state.items, state.aims, state.stops, state.concealed, state.act, state.latched
 
     def light_edges(self, state, edges):
         return frozenset(e for e in edges if e[0] not in state.concealed and e[1] not in state.concealed)
@@ -622,13 +635,13 @@ class Ch7Model:
             for s in here:
                 item = holder.get(s.id)
                 if item is not None and not s.lock:   # a locking slot holding an item is locked
-                    yield ('item-take', item, s.id), self._place(state, item, 'hand')
+                    yield ('item-take', item, s.id), self.settle(self._place(state, item, 'hand'))
             for i, sid in enumerate(self.spot_ids):
                 spot = self.spots[sid]
                 if spot.room == state.room and len(spot.dirs) > 1 and self.reachable(state, spot.room, self.spot_box(spot)):
                     aims = list(state.aims)
                     aims[i] = (aims[i] + 1) % len(spot.dirs)
-                    yield ('spot-aim', sid, spot.aim_ids[aims[i]]), state._replace(aims=tuple(aims))
+                    yield ('spot-aim', sid, spot.aim_ids[aims[i]]), self.settle(state._replace(aims=tuple(aims)))
             lever = next((gid for gid, rid, box in self.gos if rid == state.room and self.reachable(state, rid, box)), None)
             if lever is not None:
                 nxt = self.go(state)
@@ -641,10 +654,10 @@ class Ch7Model:
                 continue
             occupant = holder.get(s.id)
             if occupant is None:
-                yield ('item-place', held, s.id), self._place(state, held, s.id)
+                yield ('item-place', held, s.id), self.settle(self._place(state, held, s.id))
             elif not s.lock:
                 nxt = self._place(state, occupant, 'hand')
-                yield ('item-swap', held, s.id, occupant), self._place(nxt, held, s.id)
+                yield ('item-swap', held, s.id, occupant), self.settle(self._place(nxt, held, s.id))
 
     def _place(self, state, item, place):
         items = list(state.items)

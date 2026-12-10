@@ -23,6 +23,25 @@ namespace NullSpace.Rooms
             }
         }
 
+        /// <summary>
+        /// A chapter 7 level (check_ch7.has_ch7_data): items or item slots, follow spots, a prompt book, or a Stage door.
+        /// Ch7_Stage_Machinery_Contract §8 (user 2026-12-09): such a level may give power sources <c>latch: true</c>
+        /// without <c>sun.night</c> (the opera's pit door stays powered once the gallery spot has lit its lintel).
+        /// </summary>
+        public bool IsCh7Level
+        {
+            get
+            {
+                if (HasCarry || HasFollowSpots || HasCues) return true;
+                if (rooms == null) return false;
+                foreach (RoomLayout room in rooms)
+                    if (room?.doors != null)
+                        foreach (DoorLayout d in room.doors)
+                            if (d != null && d.IsStage) return true;
+                return false;
+            }
+        }
+
         public (RoomLayout room, FollowSpotLayout spot) FindFollowSpot(string id)
         {
             if (rooms != null && id != null)

@@ -182,6 +182,15 @@ class Ch5NightCheckTests(unittest.TestCase):
         level['shadowSurfaces'][0]['time'] = 'night'
         self.invalid(level, "shadow surface 'S_Chasm' time night", 'needs sun.night')
 
+    def test_ch7_level_may_latch_without_night(self):
+        # Ch7_Stage_Machinery_Contract §8 (2026-12-09): C# LevelLayout.IsCh7Level mirror (check_ch7.has_ch7_data)
+        import check_ch7
+        with open(os.path.join(ROOT, 'Assets', '_Project', 'Data', 'Levels', 'Level_C7_Opera.json')) as f:
+            opera = json.load(f)
+        self.assertTrue(check_ch7.has_ch7_data(opera))
+        self.assertTrue(any(fx.get('latch') for r in opera['rooms'] for fx in r.get('fixtures') or []))
+        self.assertFalse((opera.get('sun') or {}).get('night'))
+
     def test_no_night_forbids_source_latch(self):
         level = base_day()
         add_sensor(level)

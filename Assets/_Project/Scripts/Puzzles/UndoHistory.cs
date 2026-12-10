@@ -84,6 +84,8 @@ namespace NullSpace.Puzzles
             public List<string> RealFigures;
             /// <summary>Ch5 night §4.8: time, lit stars, latches (a whole reset is Day / none / none).</summary>
             public WorldSnapshot Night;
+            /// <summary>Ch7 §8: latched sources of a level that latches without a night (null = none / a night level).</summary>
+            public List<string> Latched;
             /// <summary>Ch4: campus stars earned and rooms visited (a whole reset clears both).</summary>
             public List<string> SchoolStars, VisitedRooms;
 
@@ -130,6 +132,8 @@ namespace NullSpace.Puzzles
                     point.Night = new WorldSnapshot();
                     NightDirector.Active.Record(point.Night);
                 }
+                else if (graph.Latch != null)
+                    point.Latched = graph.Latch.Sorted(); // Ch7 §8: latches without a night
                 if (fullReset)
                 {
                     point.SchoolStars = Object.FindAnyObjectByType<SchoolCampusStarsDirector>()?.CaptureEarned();

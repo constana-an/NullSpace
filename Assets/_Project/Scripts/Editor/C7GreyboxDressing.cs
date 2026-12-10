@@ -46,6 +46,28 @@ namespace NullSpace.EditorTools
                     if (room.roomId == FoyerRoomId) BuildFoyer(foyer, room);
             PaintFlats(ctx);
             BuildCompartments(ctx);
+            SymbolSigns();
+        }
+
+        /// <summary>
+        /// Level signs made of item marks (P2b intermission, 2026-12-09: the green salon painting's rows ★◐★ / ◐★★ / ★★◐,
+        /// the page clip's ◐ ≡ ∩ ♫, the fly-stair door's ≡ ∩) need the UI font: the greybox sign font (LegacyRuntime)
+        /// has no ◐ or ★. Signs without those symbols keep their font.
+        /// </summary>
+        static void SymbolSigns()
+        {
+            GameObject signs = GameObject.Find(GreyboxLevelStyle.SignsRootName);
+            if (signs == null) return;
+            Font font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>(LevelGameplayBuilder.ItemMarkFontPath);
+            if (font == null) return;
+            foreach (TextMesh mesh in signs.GetComponentsInChildren<TextMesh>(true))
+            {
+                bool symbol = false;
+                foreach (string mark in ItemMarks.Symbols) symbol |= mesh.text != null && mesh.text.Contains(mark);
+                if (!symbol) continue;
+                mesh.font = font;
+                mesh.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
         }
 
         // ------------------------------------------------------------------------------------------ compartments

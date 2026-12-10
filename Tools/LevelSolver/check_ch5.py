@@ -1096,7 +1096,10 @@ def _validate_night(ctx):
         # C# FigureLayout.HasRequires: stars listed (an empty "requires" is the all-default instance)
         used += [f"figure '{f.get('id')}' requires" for f in figures if (f.get('requires') or {}).get('nightStars')]
         used += [f"shadow surface '{s.get('id')}' time {s.get('time')}" for s in surfaces if s.get('time')]
-        used += [f"source '{sid}' latch" for sid, (_, o, _) in sources.items() if o.get('latch')]
+        # Ch7 §8 (2026-12-09): chapter 7 levels latch without a night (C# LevelLayout.IsCh7Level)
+        import check_ch7
+        if not check_ch7.has_ch7_data(level):
+            used += [f"source '{sid}' latch" for sid, (_, o, _) in sources.items() if o.get('latch')]
         used += [f"hint on {h.get('on')}" for h in level.get('hints') or [] if is_night_hint(h)]
         if used:
             raise Ch5Error(f"Level '{lid}': {used[0]} needs sun.night (a level without night may not use night fields).")

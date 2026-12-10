@@ -154,7 +154,8 @@ namespace NullSpace.Rooms
                 foreach (FigureLayout f in figures) if (f.HasRequires) used.Add($"figure '{f.id}' requires");
                 foreach (ShadowSurfaceLayout s in shadowSurfaces)
                     if (!string.IsNullOrEmpty(s.time)) used.Add($"shadow surface '{s.id}' time {s.time}");
-                foreach (string id in latchUsers) used.Add($"source '{id}' latch");
+                // Ch7 §8 (2026-12-09): chapter 7 levels latch without a night (no time switch, no stars)
+                if (!IsCh7Level) foreach (string id in latchUsers) used.Add($"source '{id}' latch");
                 if (hints != null)
                     foreach (LevelHint h in hints)
                         if (h != null && (IsNightFallHint(h) || IsNightVerbHint(h))) used.Add($"hint on {h.on}");
