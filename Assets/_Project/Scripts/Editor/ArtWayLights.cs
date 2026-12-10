@@ -42,6 +42,7 @@ namespace NullSpace.EditorTools
         public class Spill
         {
             public string socketId;
+            public bool softPoint;
             public float open = 6f, closed = 1f, range = 7f, angle = 110f, depth = 0.35f;
         }
 
@@ -129,11 +130,14 @@ namespace NullSpace.EditorTools
             go.transform.localPosition = new Vector3(0f, door.height * 0.5f, -s.depth);
             go.transform.localRotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
             var light = go.AddComponent<Light>();
-            light.type = LightType.Spot;
+            light.type = s.softPoint ? LightType.Point : LightType.Spot;
             light.color = LightColor;
             light.range = s.range;
-            light.spotAngle = s.angle;
-            light.innerSpotAngle = Mathf.Max(1f, s.angle - 40f);
+            if (!s.softPoint)
+            {
+                light.spotAngle = s.angle;
+                light.innerSpotAngle = Mathf.Max(1f, s.angle - 40f);
+            }
             light.shadows = LightShadows.None;
             light.intensity = s.closed;
             go.AddComponent<DoorLightSpill>().Configure(door.socketId, light, s.open, s.closed);
