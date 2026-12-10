@@ -483,7 +483,19 @@ namespace NullSpace.Tests.PlayMode
             yield return RunMain();
         }
 
-        [UnityTest, Timeout(900000)]
+        IEnumerator ExpectStuckPrompt(string room)
+        {
+            yield return WaitUntil(() => Hud.StuckPromptVisible, 4f);
+            StuckDetector detector = StuckDetector.Active;
+            Assert.IsNotNull(detector, "level has a stuck detector");
+            Assert.IsTrue(detector.IsStuck, $"StuckDetector judged {room} stuck within 4 s");
+            Assert.IsTrue(Hud.StuckPromptVisible, $"stuck prompt within 4 s in {room} (stuck={detector.IsStuck}, " +
+                $"verdict: {detector.LastVerdict?.Reason}, reach {string.Join(",", detector.LastVerdict?.Reachable ?? new HashSet<string>())})");
+            Assert.AreEqual(room, detector.StuckRoom);
+            Assert.AreEqual(1, detector.PromptCount, "[Playtest] stuck logged once");
+        }
+
+        [UnityTest, Timeout(900000), AllowStuck("T is undiscovered and no reachable window or link can reveal it")]
         public IEnumerator Fatal_PrematureLightFold_DeadInH_B_AndReturnedH_ResetThenMain()
         {
             yield return StartLevel();
@@ -492,6 +504,7 @@ namespace NullSpace.Tests.PlayMode
             yield return FoldFromAim("Socket_H_f1", "Socket_B_f1");
             yield return LightIs(true);
             Assert.AreEqual("Room_H", RoomName);
+            yield return ExpectStuckPrompt("Room_H");
             yield return AssertDiscoveryBridgeLost(); // dead state 2: power is on but T is unreachable
             yield return Cross("Socket_H_f1", "Room_B", "Socket_B_f1");
             yield return HighDoorCannotDepart("Socket_B_f1");
@@ -503,6 +516,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0, Puzzle.Connects);
             Assert.AreEqual(0, Puzzle.ResetCount);
             yield return ResetAndAssertInitial();
+            Assert.IsFalse(Hud.StuckPromptVisible, "stuck prompt hidden after Reset");
+            Assert.IsFalse(StuckDetector.Active.IsStuck, "not stuck at the start");
+            Assert.IsFalse(StuckDetector.Active.PromptVisible, "detector prompt cleared after Reset");
             yield return RunMain();
         }
 
