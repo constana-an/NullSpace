@@ -88,14 +88,14 @@ namespace NullSpace.EditorTools
                     // not down it: the approach rock, shelter and second landing stay in ambient light.
                     var rake = new GameObject("DescentThresholdMorningRake").AddComponent<Light>();
                     rake.transform.SetParent(Group(), false);
-                    rake.transform.localPosition = new Vector3(-1.03f, 3.53f, 7.34f);
-                    rake.transform.localRotation = Quaternion.LookRotation(new Vector3(1f, -.39f, -.14f));
+                    rake.transform.localPosition = new Vector3(-1.92f, 3.71f, 7.25f);
+                    rake.transform.localRotation = Quaternion.LookRotation(new Vector3(1f, -.28f, -.08f));
                     rake.type = LightType.Spot;
                     rake.color = Hex("#CDDDF6");
-                    rake.range = 2.25f;
-                    rake.intensity = 3.8f;
-                    rake.spotAngle = 76f;
-                    rake.innerSpotAngle = 26f;
+                    rake.range = 3.6f;
+                    rake.intensity = 5f;
+                    rake.spotAngle = 56f;
+                    rake.innerSpotAngle = 36f;
                     rake.shadows = LightShadows.None;
                     n++;
                     // The old landing already bends east; give its continuation the same soft lamp motif
