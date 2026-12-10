@@ -184,6 +184,103 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Room_S", Body("Box_A").Room.RoomId);
             Assert.Less(Body("Box_A").transform.position.y, 1f, "the box is still on 1F: it needs its own way up");
         }
+
+        IEnumerator PushBoxTo4FAndArrive()
+        {
+            yield return Load();
+            MovableBody box = Body("Box_A");
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Graph.FrameOf("Socket_S_box").Normal,
+                (ok, why) => Assert.IsTrue(ok, why));
+            var outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_S_box", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            yield return WaitUntil(() => box.IsGrounded && !box.IsBeingPushed, 5f);
+            Assert.Greater(box.transform.position.y, LevelC1MA2Autoplay.TopY + 0.4f, "box arrived on 4F");
+
+            DoorFrame walk = Graph.FrameOf("Socket_S_walk");
+            yield return Drive(walk.Center - walk.Normal * 1.8f);
+            yield return CrossDoor(walk.Normal);
+            Assert.AreEqual("Room_M", RoomName);
+
+            DoorFrame up = Graph.FrameOf("Socket_M_up");
+            yield return Drive(up.Center - up.Normal * 1.8f);
+            yield return CrossDoor(up.Normal);
+            Assert.AreEqual("Room_S", RoomName);
+            Assert.Greater(Motor.FeetPosition.y, LevelC1MA2Autoplay.TopY - 0.2f, "arrived on 4F ledge");
+        }
+
+        IEnumerator HoldPushAlong(Vector3 axis, float seconds)
+        {
+            float end = RobotTime + seconds;
+            try
+            {
+                while (RobotTime < end)
+                {
+                    float angle = ObjectPushRobot.TurnToward(Motor, Camera, axis);
+                    Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                }
+            }
+            finally { Motor.ClearInput(); }
+            yield return WaitSeconds(0.4f);
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator OverPushNorthOn4F_StopsAtCurbAlignedWithExitDoor_NoStuck_AndSendsToP()
+        {
+            yield return PushBoxTo4FAndArrive();
+            MovableBody box = Body("Box_A");
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.forward, (ok, why) => Assert.IsTrue(ok, why));
+            yield return HoldPushAlong(Vector3.forward, 2.5f);
+            Assert.Less(box.transform.position.z, 2.65f, $"Curb_4F prevents reaching the NW corner; box={box.transform.position}");
+            yield return WaitSeconds(StuckDetector.SettleSeconds + StuckDetector.PromptDelaySeconds + 0.5f);
+            Assert.IsFalse(StuckDetector.Active.IsStuck, $"not stuck behind Curb_4F ({StuckDetector.Active.LastVerdict?.Reason})");
+            Assert.IsFalse(Hud.StuckPromptVisible);
+
+            var outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.left, (ok, why) => Assert.IsTrue(ok, why));
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_S_p", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            Assert.AreEqual("Room_P", box.Room.RoomId);
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator OverPushWestInP_StopsAtCurbOnPlate_PowersExit_NoStuck_AndCompletes()
+        {
+            yield return PushBoxTo4FAndArrive();
+            MovableBody box = Body("Box_A");
+            Vector3 b = box.transform.position;
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.forward, new Vector3(b.x, b.y, 2f),
+                (ok, why) => Assert.IsTrue(ok, why));
+            var outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.left, (ok, why) => Assert.IsTrue(ok, why));
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_S_p", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            yield return WaitUntil(() => box.IsGrounded && !box.IsBeingPushed, 5f);
+
+            DoorFrame sp = Graph.FrameOf("Socket_S_p");
+            yield return Drive(sp.Center - sp.Normal * 1.8f);
+            yield return CrossDoor(sp.Normal);
+            Assert.AreEqual("Room_P", RoomName);
+
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.left, (ok, why) => Assert.IsTrue(ok, why));
+            yield return HoldPushAlong(Vector3.left, 2.5f);
+            Assert.Greater(box.transform.position.x, LevelC1MA2Autoplay.PlateCenter.x - 0.85f,
+                $"Curb_P prevents pushing past Plate_P onto the dead exit door; box={box.transform.position}");
+            yield return WaitUntil(() => PlateOf("Plate_P").IsPressed && G.IsPowered("Socket_P_exit"), 2f);
+            Assert.IsTrue(PlateOf("Plate_P").IsPressed && G.IsPowered("Socket_P_exit"));
+            yield return WaitSeconds(StuckDetector.SettleSeconds + StuckDetector.PromptDelaySeconds + 0.5f);
+            Assert.IsFalse(StuckDetector.Active.IsStuck, $"not stuck behind Curb_P ({StuckDetector.Active.LastVerdict?.Reason})");
+            Assert.IsFalse(Hud.StuckPromptVisible);
+
+            DoorFrame exit = Graph.FrameOf("Socket_P_exit");
+            yield return Drive(new Vector3(Motor.FeetPosition.x, 0f, 0.2f));
+            yield return Drive(exit.Center - exit.Normal * 1.8f);
+            yield return CrossDoor(exit.Normal);
+            Assert.AreEqual("Room_X", RoomName);
+            Motor.GetComponent<PlayerInputController>().enabled = true;
+            yield return WalkOntoGoal();
+        }
     }
 
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
