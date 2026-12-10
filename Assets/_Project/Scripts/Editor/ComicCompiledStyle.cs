@@ -87,7 +87,7 @@ namespace NullSpace.EditorTools
                     if (why != null) Debug.LogWarning($"[ComicCompiledStyle] {ctx.Level.levelId}/{room.roomId}: {why}; Comic_v1 room kept.");
                     continue;
                 }
-                if (Apply(ctx.Rooms[room.roomId], room, asset))
+                if (Apply(ctx.Rooms[room.roomId], ctx.Level.levelId, room, asset))
                 {
                     compiled.Add(room.roomId);
                     // the real-time shaft follows the skylight the compiler placed (Comic_v4: kept off door approaches)
@@ -316,7 +316,7 @@ namespace NullSpace.EditorTools
             return g.Width;
         }
 
-        static bool Apply(Transform root, RoomLayout room, ComicCompiledRoom asset)
+        static bool Apply(Transform root, string levelId, RoomLayout room, ComicCompiledRoom asset)
         {
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
             Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
@@ -362,13 +362,51 @@ namespace NullSpace.EditorTools
             var go = new GameObject(ShellName);
             go.transform.SetParent(geometry, false);
             SetLocal(go.transform, best * LocalOf(shell));
-            go.AddComponent<MeshFilter>().sharedMesh = shell.sharedMesh;
+            var filter = go.AddComponent<MeshFilter>();
+            filter.sharedMesh = shell.sharedMesh;
+            if (levelId == "Level_C3_T1_FirstCrease" && room.roomId == "Room_P")
+                ShiftFirstCreaseMullion(filter);
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = asset.CreateMaterial();
             renderer.shadowCastingMode = ShadowCastingMode.Off;   // closed rooms: the world key light must still reach real-time objects
             renderer.receiveShadows = true;
             Debug.Log($"[ComicCompiledStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), axis fix {best.rotation.eulerAngles} x{best.lossyScale.x}, worst opening error {bestErr:F3} m, {hidden} Comic_v1 renderers hidden, {furniture} furniture blocks drawn by the shell");
             return true;
+        }
+
+        // Window trim is part of the compiled visual mesh. Move only this bar's eight corners on a
+        // scene-owned copy; the opening, glass collider, light atlas and discovery ray stay unchanged.
+        static void ShiftFirstCreaseMullion(MeshFilter filter)
+        {
+            const float barHalf = 0.03f, tolerance = 0.001f;
+            const float centreX = -2f, centreZ = 4.125f, sill = 0.8f, head = 3.2f;
+            const float shift = 0.36f; // east: clear the sightline arriving from the player's left
+            Mesh source = filter.sharedMesh;
+            Vector3[] vertices = source.vertices;
+            Transform mesh = filter.transform;
+            var toRoom = Matrix4x4.TRS(mesh.localPosition, mesh.localRotation, mesh.localScale);
+            Vector3 delta = toRoom.inverse.MultiplyVector(Vector3.right * shift);
+            int cornerMask = 0;
+            for (int index = 0; index < vertices.Length; index++)
+            {
+                Vector3 p = toRoom.MultiplyPoint3x4(vertices[index]);
+                if (Mathf.Abs(Mathf.Abs(p.x - centreX) - barHalf) > tolerance ||
+                    Mathf.Abs(Mathf.Abs(p.z - centreZ) - barHalf) > tolerance ||
+                    Mathf.Min(Mathf.Abs(p.y - sill), Mathf.Abs(p.y - head)) > tolerance) continue;
+                int corner = (p.x > centreX ? 1 : 0) | (p.z > centreZ ? 2 : 0) | (p.y > sill + tolerance ? 4 : 0);
+                cornerMask |= 1 << corner;
+                vertices[index] += delta;
+            }
+            if (cornerMask != 0xff)
+            {
+                Debug.LogWarning("[ComicCompiledStyle] First Crease P window mullion no longer matches its authored profile; trim kept.");
+                return;
+            }
+            Mesh copy = UnityEngine.Object.Instantiate(source);
+            copy.name = "ComicShell_FirstCrease_ClearSightline";
+            copy.vertices = vertices;
+            copy.RecalculateBounds();
+            filter.sharedMesh = copy;
         }
 
         static Matrix4x4 LocalOf(MeshFilter f)

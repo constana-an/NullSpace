@@ -127,6 +127,18 @@ namespace NullSpace.EditorTools
                     }
                 }
             NameplateDecor.Build();
+            if (ctx.Level.levelId == "Level_C1M_02_ShedHall" && style is ArtLevelStyle &&
+                ctx.Rooms.TryGetValue("Room_Y", out Transform shedYard))
+            {
+                // The generic standing-door plaque straddles the shed's layered eave. Mount it on the
+                // fascia between the 2.2 m opening and 3 m eave, just in front of the facade trim.
+                Transform plate = shedYard.Find($"{GreyboxRoomBuilder.DoorSocketsName}/Socket_Y_01/{GreyboxRoomBuilder.NameplateName}");
+                if (plate != null)
+                {
+                    plate.localPosition = new Vector3(0f, 2.43f, -0.19f);
+                    plate.localScale = Vector3.one * 0.62f;
+                }
+            }
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
             PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);
             DoorLabelLayout.Arrange(ctx); // last: sees every label the style and the level placed
