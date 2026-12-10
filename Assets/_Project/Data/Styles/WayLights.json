@@ -15,8 +15,7 @@
     {
       "levelId": "Level_C1M_02_ShedHall",
       "spills": [
-        { "socketId": "Socket_HALL_01", "open": 13, "closed": 0, "range": 5.5, "angle": 108 },
-        { "socketId": "Socket_Y_03", "open": 7, "closed": 0, "range": 4, "angle": 104 }
+        { "socketId": "Socket_HALL_01", "open": 13, "closed": 0, "range": 5.5, "angle": 108 }
       ]
     }
   ]
