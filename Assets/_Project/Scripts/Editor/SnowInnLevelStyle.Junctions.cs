@@ -63,6 +63,20 @@ namespace NullSpace.EditorTools
                         }
                     }
 
+                if (room.roomId == "Room_DESCENT")
+                {
+                    Material wetStone = WetMaterial("DescentTreadDamp", new Color(.085f, .070f, .064f, .48f), .75f);
+                    foreach (FixtureLayout tread in room.fixtures.Where(f =>
+                        f.id.StartsWith("DescentStep_") && f.size.z < .4f && f.center.z > 5.6f))
+                    {
+                        // Wet inset well back from the rounded nosing; no overlay along the snow banks.
+                        float influence = Mathf.InverseLerp(5.45f, 7.61f, tread.center.z);
+                        n += Patch(Group(), $"Wet_{tread.id}", wetStone,
+                            Blob(-.10f + .17f * R(), tread.center.z, .112f + .018f * influence,
+                                R, 5.8f), tread.center.y + tread.size.y * .5f + .008f);
+                    }
+                }
+
                 Drape(deck.Where(t => t != null).ToList(), root);
                 if (!room.IsExterior || sockets == null) continue;
                 var drape = new List<Transform>();   // snow patches laid on the real snow surface afterwards
@@ -88,13 +102,29 @@ namespace NullSpace.EditorTools
                     LampPool("CourtyardLanternPool", new Vector3(7.9f, 0.98f, -8.8f), 4.0f, 1.60f);
                     LampPool("CourtyardStandingGatePool", new Vector3(3.1f, 0.34f, -5.9f), 2.6f, 0.46f);
                     LampPool("PineRoomThresholdPool", new Vector3(-7.9f, 0.42f, -8.9f), 2.8f, 0.60f);
-                    for (int k = 0; k < 6; k++)
+                    // Split tread marks on the snow flank the launch spur; the east-west ice stays clean.
+                    for (int side = -1; side <= 1; side += 2)
+                    for (int k = 0; k < 9; k++)
                     {
-                        Vector2 p = new Vector2(-9.38f + k * 0.12f, -5.92f - 0.27f * k);
-                        if (OnIce(p)) continue;
-                        string id = $"CourtyardHandlingSnow{k}";
-                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.23f + 0.075f * R(), R, 1.3f, 0.30f), 0.004f);
+                        Vector2 p = new Vector2(-8f + side * (1.30f + .07f * R()), -8.85f + .32f * k);
+                        string id = $"CourtyardFreightTread_{side}_{k}";
+                        n += Patch(Group(), id, k % 3 == 0 ? thin : packed,
+                            Blob(p.x, p.y, .12f + .04f * R(), R, 1.55f, .06f), .004f);
                         drape.Add(Group().Find(id));
+                    }
+                    string recovery = "CourtyardFreightWestFooting";
+                    n += Patch(Group(), recovery, thin, Blob(-9.37f, -5.01f, .27f, R, 1.25f, .02f), .027f);
+                    // Unlike the other marks, this one sits ON the glazed lane to mark the short side-push stance.
+                    // The ice's original renderer is still visible under the transparent worn patch.
+                    // A timber rub rail caps the existing stone kerb, not a new obstruction on the ice.
+                    FixtureLayout kerb = room.fixtures.First(f => f.id == "Kerb_COURT_N");
+                    Material cap = Lit("FreightRubWood", Hex("#785B47"), .28f);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        Part($"CourtyardRubRail_{k}", Group(),
+                            new Vector3(kerb.center.x - 5.12f + k * .77f, kerb.center.y + kerb.size.y * .5f + .022f, kerb.center.z),
+                            new Vector3(.72f, .048f, .20f), cap);
+                        n++;
                     }
                 }
                 if (room.roomId == "Room_YARD")

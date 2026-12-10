@@ -220,6 +220,8 @@ namespace NullSpace.EditorTools
                     if (door.PassRule == DoorPasses.Both || door.maxObjectSize > 0f) continue;
                     Transform socket = sockets.Find(door.socketId);
                     if (socket == null) continue;
+                    if (door.socketId == "Socket_FLIP_H" && door.IsHatch)
+                        TrimFreightHatch(socket, room, door);
                     foreach (string dark in new[] { GreyboxRoomBuilder.GateSignName, GateSignBoardName })
                     {
                         Transform t = socket.Find(dark);
@@ -252,6 +254,25 @@ namespace NullSpace.EditorTools
             return n;
         }
 
+        // The aperture is cut into the shell. Apply a deep lining outside its clear width and height,
+        // with a worn edge at the sill that becomes horizontal only after rotation. No colliders.
+        static void TrimFreightHatch(Transform socket, RoomLayout room, DoorLayout door)
+        {
+            Material oak = Shaded("FreightHatchOak", LacquerShader, Hex("#5F4336"), Hex("#796862"), .17f);
+            Material worn = Shaded("FreightHatchWear", LacquerShader, Hex("#B39979"), Hex("#8E8278"), .24f);
+            float w = door.width, h = door.height;
+            float depth = room.wallThickness + .14f;
+            foreach (float side in new[] { -1f, 1f })
+                Part(side < 0f ? "FreightHatchJambL" : "FreightHatchJambR", socket,
+                    new Vector3(side * (w * .5f + .065f), h * .5f, -.05f), new Vector3(.13f, h, depth), oak);
+            Part("FreightHatchLintel", socket, new Vector3(0f, h + .07f, -.05f),
+                new Vector3(w + .26f, .14f, depth), oak);
+            Part("FreightHatchSill", socket, new Vector3(0f, -.075f, -.05f),
+                new Vector3(w + .26f, .15f, depth), oak);
+            Part("FreightHatchSillWear", socket, new Vector3(0f, -.021f, -.05f - depth * .5f - .003f),
+                new Vector3(w + .08f, .034f, .012f), worn);
+        }
+
         /// <summary>Socket-space centre of the pictogram: on the room face of a jamb at 1.45 m (the side away from the
         /// place plaque), or for a hatch on the room face of its sill bar.</summary>
         static Vector3 RuleIconSpot(Transform socket, Transform geometry, RoomLayout room, DoorLayout door)
@@ -261,7 +282,7 @@ namespace NullSpace.EditorTools
             {
                 // This ceiling hatch becomes a vertical freight opening. Mark its head rather than the icy sill.
                 if (room.roomId == "Room_FLIP" && door.PassRule == DoorPasses.ObjectOnly)
-                    return new Vector3(0f, door.height + 0.16f, face);
+                    return new Vector3(0f, door.height + 0.23f, face);
                 return new Vector3(0f, -door.frameThickness * 0.5f, face);
             }
             Transform plaque = socket.Find(PlacePlaquePrefix + door.socketId);

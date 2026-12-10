@@ -210,6 +210,11 @@ namespace NullSpace.Rendering
                 p.Renderer.enabled = !frozen;
                 if (p.Mirror != null) p.Mirror.enabled = !frozen;
                 ApplyPondLook(p.Block, act);
+                // Only the dawn viewing pocket at the low window loses direct specular glare.
+                // Keep the actual mirrored gate, its tint and the discovery thresholds untouched.
+                Vector3 slit = p.Root.TransformPoint(new Vector3(3f, 2.55f, 0f));
+                p.Block.SetVector("_ClueLook", new Vector4(slit.x, slit.y, slit.z,
+                    poolId == "Pool_A" && act == SnowInnActLook.Dawn ? 1f : 0f));
                 if (!frozen && act == SnowInnActLook.Dawn)
                     SyncVapour(p, level);
             }

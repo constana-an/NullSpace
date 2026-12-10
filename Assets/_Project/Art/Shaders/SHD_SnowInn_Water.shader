@@ -24,6 +24,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
         _ChopGlare ("Broken-water glare control", Range(0, 1)) = 0
         _FrostColor ("Rim frost", Color) = (0.9, 0.93, 1.0, 1)
         _FrostWidth ("Rim frost width (m)", Float) = 0.035
+        [HideInInspector] _ClueLook ("Dawn observation pocket", Vector) = (0, 0, 0, 0)
         _RippleScale ("Ripple distortion", Float) = 0.055
         _CalmReflect ("Reflectance floor when calm", Range(0, 1)) = 0.62
         [HideInInspector] _ReflectionOn ("Reflection valid", Float) = 0
@@ -67,6 +68,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 half4 _FrostColor;
                 float _FrostWidth;
                 float _RippleScale;
+                float4 _ClueLook;
                 half _CalmReflect;
                 float _ReflectionOn;
                 float _Disturb;
@@ -193,7 +195,15 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 half reflectLum = dot(refl, half3(0.2126h, 0.7152h, 0.0722h));
                 half glare = _ChopGlare * (1.0h - calm) * smoothstep(0.16h, 0.75h, reflectLum);
                 refl = lerp(refl, lerp(refl, reflectLum.xxx, 0.48h) * 0.57h, glare);
-                half3 col = refl * fres + bodyCol * (one - trans) * (one - fres) + spec * (1.0h - glare * 0.55h);
+                float3 eyeFromSlit = GetCameraPositionWS() - _ClueLook.xyz;
+                half clue = _ClueLook.w * calm * smoothstep(0.72, 0.92, v.x)
+                    * (1.0 - smoothstep(0.45, 1.12, length(eyeFromSlit)));
+                // Tone down only the neutral peak of bright reflections here; preserve the red frame's colour.
+                half chromaRed = max(0.0h, refl.r - max(refl.g, refl.b));
+                half neutralPeak = smoothstep(.46h, .94h, reflectLum) * (1.0h - smoothstep(.015h, .13h, chromaRed));
+                refl *= 1.0h - .25h * clue * neutralPeak;
+                half3 col = refl * fres + bodyCol * (one - trans) * (one - fres)
+                    + spec * (1.0h - glare * 0.55h) * (1.0h - 0.84h * clue);
                 half alpha = one - trans * (one - fres);
                 col *= one - seam * 0.25;
                 half3 frostCol = _FrostColor.rgb * (lightIn + 0.12);
