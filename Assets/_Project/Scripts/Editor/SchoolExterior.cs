@@ -567,7 +567,7 @@ namespace NullSpace.EditorTools
                 for (int i = 0; i < 14; i++)
                     Place(service, $"Rung_{i}", ladderRung, Back(ladderX, low + .19f + i * .33f, .167f), face, worn);
                 Mesh levelStencil = Glyphs(set, "4F", .34f, out _);
-                Place(service, "BuildingUp_4F_Stencil", levelStencil, Back(ladderX + .57f, q4.position.y + .92f, .011f),
+                Place(service, "BuildingUp_4F_Stencil", levelStencil, Back(ladderX + .68f, q4.position.y + .92f, .011f),
                     Quaternion.LookRotation(-across, along), paint);
 
                 // Two low floor-edge markers continue toward the lower storeys, not onto the structural ladder.
