@@ -408,6 +408,20 @@ namespace NullSpace.Puzzles
             return false;
         }
 
+        // The ice rail only meters lateral correction after this specific doorway has refused the crate.
+        // A sideways nudge can then stop at the centreline instead of skating across the whole chute.
+        public bool IsFreightRealignment(RoomShell room, Vector3 center, Vector3 direction)
+        {
+            const string source = "Socket_HALL_02", target = "Socket_YARD_W";
+            if (LastRejection != ObjectTraversalRejection.Misaligned || room == null
+                || room.RoomId != "Room_HALL" || m_Body.Graph.Layout?.levelId != "Level_C6_SnowInn"
+                || Graph?.PartnerOf(source) != target)
+                return false;
+            DoorFrame frame = room.GetDoorFrame(source);
+            return Mathf.Abs(Vector3.Dot(center - frame.Center, frame.Normal)) <= 1.0f
+                && Mathf.Abs(Vector3.Dot(direction, frame.Normal)) < .1f;
+        }
+
         /// <summary>
         /// §2 landing point: the rigid map of the box centre, clamped into the target's exit box (2.2 × 2.2 × 1.0 m
         /// inside the target door) so the whole box is inside the opening laterally and inside the room in depth.
