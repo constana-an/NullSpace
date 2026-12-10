@@ -375,7 +375,7 @@ namespace NullSpace.Puzzles
             if (Passed == false || Segment == "P6") { if (Passed == null) Pass(); yield break; }
             yield return DoorPageToTheClip();
             if (Passed == false) yield break;
-            Step("I-9. Both pages clipped: door 406 opens; the fly stair (temporary goal)");
+            Step("I-9. Both pages clipped: door 406 opens; up the fly stair to act 2");
             yield return Until(() => g.IsTraversable(FlyStairDoor), 2f);
             if (!Check(g.IsTraversable(FlyStairDoor), "door 406 is open")) yield break;
             yield return Through(WingRNorth, BeyondWingRN, "Room_XCORR");
@@ -384,7 +384,10 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Through(AtFlyStairDoor, BeyondFlyStairDoor, "Room_FLYST");
             if (Passed == false) yield break;
-            yield return CompleteOnGoal();
+            var flyDoor = m_Graph.FrameOf("Socket_FS_N");
+            yield return WalkTo(flyDoor.Center - flyDoor.Normal * 1.4f, 0.3f, 10f);
+            yield return WalkThrough(flyDoor.Center + flyDoor.Normal * 2f, m_Traversal.TraversalCount + 1, 10f);
+            yield return WaitAct("act2");
             if (Passed == false) yield break;
             Pass();
         }

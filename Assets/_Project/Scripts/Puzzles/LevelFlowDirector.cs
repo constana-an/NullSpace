@@ -40,7 +40,8 @@ namespace NullSpace.Puzzles
         /// the chapter has no wings — or null, when completing this level hands over to the wing select screen
         /// (teaching end / wing end of a winged chapter). Chapters without a structure keep the v1 in-chapter next.
         /// </summary>
-        public string AdvanceTarget => level != null ? Chapters.NextLevel(level.LevelId) : null;
+        string GoalScene => puzzle != null ? puzzle.Graph?.Layout?.goal?.nextScene : null;
+        public string AdvanceTarget => !string.IsNullOrEmpty(GoalScene) ? GoalScene : level != null ? Chapters.NextLevel(level.LevelId) : null;
 
         /// <summary>Completing this level shows the wing select screen (teaching end or wing end of a winged chapter).</summary>
         public bool WingSelectPoint =>
@@ -135,7 +136,16 @@ namespace NullSpace.Puzzles
 
         void OnStateChanged(PuzzleState state)
         {
-            if (level == null || !level.InSequence) return;
+            if (level == null) return;
+            if (!level.InSequence)
+            {
+                if (!string.IsNullOrEmpty(GoalScene))
+                {
+                    Advancing = state == PuzzleState.Completing || state == PuzzleState.Complete;
+                    if (state == PuzzleState.Complete) LevelFlow.LoadLevel(GoalScene);
+                }
+                return;
+            }
             if (state == PuzzleState.Completing)
             {
                 int moves = puzzle.Moves;
@@ -155,7 +165,7 @@ namespace NullSpace.Puzzles
                 bool chapterEnd = NextLevelInChapter == null;
                 // A wing-select point stops here: no auto-advance, the wing select screen takes over
                 // (Chapters_V2_Design §3). Everything else with a v2 next level advances as before.
-                Advancing = !chapterEnd && !WingSelectPoint && AdvanceTarget != null;
+                Advancing = !string.IsNullOrEmpty(GoalScene) || (!chapterEnd && !WingSelectPoint && AdvanceTarget != null);
                 // An ending goal moves on to the EndingDirector right after this state; the chapter is marked
                 // complete when the show is over (OnEndingFinished), not here.
                 bool endingGoal = puzzle.Goals.Any(g => g != null && g.IsEnding);

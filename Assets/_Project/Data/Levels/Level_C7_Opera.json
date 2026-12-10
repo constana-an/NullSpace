@@ -3194,6 +3194,15 @@
           "kind": "Fixed",
           "label": "110",
           "powered": false
+        },
+        {
+          "socketId": "Socket_STAGE_Paint",
+          "wall": "North",
+          "offset": 0,
+          "kind": "Stage",
+          "label": "◐",
+          "concealed": true,
+          "powered": false
         }
       ],
       "windows": [
@@ -3234,8 +3243,11 @@
             "y": 6.5,
             "z": 5.0
           },
-          "powers": [],
-          "color": "moonblue"
+          "powers": [
+            "Socket_STAGE_Paint"
+          ],
+          "color": "moonblue",
+          "latch": true
         },
         {
           "id": "MoonStand",
@@ -3270,6 +3282,68 @@
           ],
           "nameKey": "c7.slot.pageHolder"
         }
+      ],
+      "platforms": [
+        {
+          "id": "Fly_MoonL",
+          "center": {
+            "x": -4.0,
+            "y": 0.0,
+            "z": 4.5
+          },
+          "size": {
+            "x": 3.6,
+            "y": 4.0,
+            "z": 0.2
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            7
+          ],
+          "initialStop": 1,
+          "speed": 2.0
+        },
+        {
+          "id": "Fly_MoonR",
+          "center": {
+            "x": 4.0,
+            "y": 0.0,
+            "z": 4.5
+          },
+          "size": {
+            "x": 3.6,
+            "y": 4.0,
+            "z": 0.2
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            7
+          ],
+          "initialStop": 1,
+          "speed": 2.0
+        },
+        {
+          "id": "GrandCurtain",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.8
+          },
+          "size": {
+            "x": 6.8,
+            "y": 3.9,
+            "z": 0.16
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            5
+          ],
+          "initialStop": 1,
+          "speed": 2.0
+        }
       ]
     },
     {
@@ -3294,6 +3368,13 @@
           "kind": "Reconfigurable",
           "label": "302",
           "enabled": false
+        },
+        {
+          "socketId": "Socket_FLY_S",
+          "wall": "South",
+          "offset": 0,
+          "kind": "Fixed",
+          "label": "407"
         }
       ],
       "windows": [
@@ -3664,6 +3745,147 @@
           "label": "406",
           "powered": false
         }
+      ],
+      "followSpots": [
+        {
+          "id": "Spot_Wing",
+          "position": {
+            "x": 1.4,
+            "y": 1.4,
+            "z": 4.0
+          },
+          "aims": [
+            {
+              "id": "rest",
+              "yaw": 90,
+              "pitch": -45
+            },
+            {
+              "id": "badge",
+              "yaw": 122.55,
+              "pitch": 15.85
+            }
+          ],
+          "gelSlot": "GelPort_Wing"
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "GelPort_Wing",
+          "position": {
+            "x": 1.4,
+            "y": 1.0,
+            "z": 3.55
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "gel"
+          },
+          "nameKey": "c7.slot.gel"
+        },
+        {
+          "id": "WinchShelf",
+          "position": {
+            "x": 0.0,
+            "y": 0.96,
+            "z": -4.68
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "score",
+            "code": "curtain"
+          },
+          "nameKey": "c7.slot.shelf"
+        }
+      ],
+      "fixtures": [
+        {
+          "id": "WinchBase",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 0.475,
+            "z": -4.695
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.95,
+            "z": 0.59
+          }
+        },
+        {
+          "id": "WinchTop",
+          "type": "Block",
+          "center": {
+            "x": 0.0,
+            "y": 1.58,
+            "z": -4.695
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.12,
+            "z": 0.59
+          }
+        },
+        {
+          "id": "WinchLeft",
+          "type": "Block",
+          "center": {
+            "x": -0.54,
+            "y": 1.235,
+            "z": -4.695
+          },
+          "size": {
+            "x": 0.12,
+            "y": 0.57,
+            "z": 0.59
+          }
+        },
+        {
+          "id": "WinchRight",
+          "type": "Block",
+          "center": {
+            "x": 0.54,
+            "y": 1.235,
+            "z": -4.695
+          },
+          "size": {
+            "x": 0.12,
+            "y": 0.57,
+            "z": 0.59
+          }
+        }
+      ],
+      "platforms": [
+        {
+          "id": "WinchCover",
+          "center": {
+            "x": 0.0,
+            "y": 0.95,
+            "z": -4.33
+          },
+          "size": {
+            "x": 1.2,
+            "y": 0.57,
+            "z": 0.11
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            0.7
+          ],
+          "initialStop": 0,
+          "speed": 2.0,
+          "drivenBy": "Sensor_Badge"
+        }
+      ],
+      "items": [
+        {
+          "id": "Page_Curtain",
+          "kind": "score",
+          "code": "curtain",
+          "slot": "WinchShelf"
+        }
       ]
     },
     {
@@ -3688,6 +3910,13 @@
           "kind": "Fixed",
           "label": "406",
           "powered": false
+        },
+        {
+          "socketId": "Socket_FS_N",
+          "wall": "North",
+          "offset": 0,
+          "kind": "Fixed",
+          "label": "407"
         }
       ]
     },
@@ -4120,6 +4349,33 @@
           "slot": "Shelf_A"
         }
       ]
+    },
+    {
+      "roomId": "Room_STREET",
+      "nameKey": "c7.room.street",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -16.0
+      },
+      "size": {
+        "x": 8.0,
+        "y": 5.0,
+        "z": 6.0
+      },
+      "ceiling": true,
+      "doors": [
+        {
+          "socketId": "Socket_STREET_S",
+          "wall": "South",
+          "offset": 0,
+          "kind": "Stage",
+          "label": "≡",
+          "concealed": true,
+          "enabled": false,
+          "powered": false
+        }
+      ]
     }
   ],
   "objects": [],
@@ -4222,7 +4478,8 @@
         "Room_CUBE",
         "Room_UNDER",
         "Room_GREEN",
-        "Room_ALCOVE"
+        "Room_ALCOVE",
+        "Room_STREET"
       ],
       "checkpoints": [
         {
@@ -4287,6 +4544,48 @@
             "z": -3.0
           },
           "yaw": 90
+        },
+        {
+          "id": "cp_act2",
+          "roomId": "Room_FLY",
+          "act": "act2",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.5
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.0,
+            "z": 2.0
+          },
+          "spawn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.5
+          },
+          "yaw": 0
+        },
+        {
+          "id": "cp_finale",
+          "roomId": "Room_FOYER",
+          "act": "finale",
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.5
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.0,
+            "z": 2.0
+          },
+          "spawn": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.5
+          },
+          "yaw": 0
         }
       ]
     }
@@ -4515,6 +4814,10 @@
         {
           "a": "Socket_GR_P",
           "b": "Socket_AL_W"
+        },
+        {
+          "a": "Socket_FS_N",
+          "b": "Socket_FLY_S"
         }
       ],
       "sockets": [
@@ -4587,6 +4890,477 @@
           "aim": "lintel"
         }
       ]
+    },
+    {
+      "id": "act2",
+      "nameKey": "c7.act.act2",
+      "startVia": "Socket_FLY_S",
+      "connections": [
+        {
+          "a": "Socket_FOY_W",
+          "b": "Socket_WC_E"
+        },
+        {
+          "a": "Socket_WC_N",
+          "b": "Socket_CLOAK_S"
+        },
+        {
+          "a": "Socket_FOY_N",
+          "b": "Socket_STALLS_S"
+        },
+        {
+          "a": "Socket_FOY_SW",
+          "b": "Socket_MEZZ_SW"
+        },
+        {
+          "a": "Socket_FOY_SE",
+          "b": "Socket_MEZZ_SE"
+        },
+        {
+          "a": "Socket_MEZZ_NW",
+          "b": "Socket_LC1_S"
+        },
+        {
+          "a": "Socket_LC1_01",
+          "b": "Socket_L01_B"
+        },
+        {
+          "a": "Socket_LC1_02",
+          "b": "Socket_L02_B"
+        },
+        {
+          "a": "Socket_L03_N",
+          "b": "Socket_LX_S"
+        },
+        {
+          "a": "Socket_LX_13",
+          "b": "Socket_L13_S"
+        },
+        {
+          "a": "Socket_LC1_W",
+          "b": "Socket_US_E"
+        },
+        {
+          "a": "Socket_US_T",
+          "b": "Socket_GAL_W"
+        },
+        {
+          "a": "Socket_STALLS_PIT",
+          "b": "Socket_PIT_S"
+        },
+        {
+          "a": "Socket_PIT_N",
+          "b": "Socket_STAGE_S"
+        },
+        {
+          "a": "Socket_STAGE_E",
+          "b": "Socket_WR_W"
+        },
+        {
+          "a": "Socket_STAGE_W",
+          "b": "Socket_WL_E"
+        },
+        {
+          "a": "Socket_WR_N",
+          "b": "Socket_XC_WR"
+        },
+        {
+          "a": "Socket_WL_N",
+          "b": "Socket_XC_WL"
+        },
+        {
+          "a": "Socket_XC_ST",
+          "b": "Socket_ST_S"
+        },
+        {
+          "a": "Socket_ST_N",
+          "b": "Socket_CUBE_S"
+        },
+        {
+          "a": "Socket_CUBE_H",
+          "b": "Socket_UND_C"
+        },
+        {
+          "a": "Socket_UND_W",
+          "b": "Socket_PIT_W"
+        },
+        {
+          "a": "Socket_WL_W",
+          "b": "Socket_FS_E"
+        },
+        {
+          "a": "Socket_FOY_G",
+          "b": "Socket_GR_W"
+        },
+        {
+          "a": "Socket_GR_P",
+          "b": "Socket_AL_W"
+        },
+        {
+          "a": "Socket_FS_N",
+          "b": "Socket_FLY_S"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "Socket_LC1_01",
+          "enabled": true
+        },
+        {
+          "id": "Socket_LC1_02",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L01_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L02_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L03_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_MEZZ_R",
+          "enabled": false
+        },
+        {
+          "id": "Socket_LC1_R",
+          "enabled": false
+        },
+        {
+          "id": "Socket_MEZZ_NW",
+          "enabled": false
+        },
+        {
+          "id": "Socket_LC1_S",
+          "enabled": false
+        },
+        {
+          "id": "Socket_STAGE_E",
+          "powered": true
+        },
+        {
+          "id": "Socket_FLY_R",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L13_R",
+          "enabled": true
+        },
+        {
+          "id": "Socket_WL_W",
+          "powered": true
+        },
+        {
+          "id": "Socket_FS_E",
+          "powered": true
+        }
+      ],
+      "items": [
+        {
+          "id": "Tag_07",
+          "slot": "Locker_07"
+        },
+        {
+          "id": "Ticket_07",
+          "slot": "Gate_Foyer"
+        },
+        {
+          "id": "Baton",
+          "slot": "Podium"
+        },
+        {
+          "id": "Page_Moon",
+          "slot": "MoonHolder"
+        },
+        {
+          "id": "Programme",
+          "slot": "Rack_FOY"
+        },
+        {
+          "id": "Page_Street",
+          "slot": "Clip_Street"
+        },
+        {
+          "id": "Page_Door",
+          "slot": "Clip_Door"
+        },
+        {
+          "id": "Gel_Moon",
+          "slot": "GelRack_1"
+        },
+        {
+          "id": "Gel_Amber",
+          "slot": "GelRack_2"
+        }
+      ],
+      "spots": [
+        {
+          "id": "Spot_Gallery",
+          "aim": "lintel"
+        }
+      ],
+      "platforms": [
+        {
+          "id": "PromptRoll",
+          "stop": 1
+        }
+      ]
+    },
+    {
+      "id": "finale",
+      "nameKey": "c7.act.finale",
+      "startVia": "Socket_FOY_Main",
+      "connections": [
+        {
+          "a": "Socket_FOY_W",
+          "b": "Socket_WC_E"
+        },
+        {
+          "a": "Socket_WC_N",
+          "b": "Socket_CLOAK_S"
+        },
+        {
+          "a": "Socket_FOY_N",
+          "b": "Socket_STALLS_S"
+        },
+        {
+          "a": "Socket_FOY_SW",
+          "b": "Socket_MEZZ_SW"
+        },
+        {
+          "a": "Socket_FOY_SE",
+          "b": "Socket_MEZZ_SE"
+        },
+        {
+          "a": "Socket_MEZZ_NW",
+          "b": "Socket_LC1_S"
+        },
+        {
+          "a": "Socket_LC1_01",
+          "b": "Socket_L01_B"
+        },
+        {
+          "a": "Socket_LC1_02",
+          "b": "Socket_L02_B"
+        },
+        {
+          "a": "Socket_L03_N",
+          "b": "Socket_LX_S"
+        },
+        {
+          "a": "Socket_LX_13",
+          "b": "Socket_L13_S"
+        },
+        {
+          "a": "Socket_LC1_W",
+          "b": "Socket_US_E"
+        },
+        {
+          "a": "Socket_US_T",
+          "b": "Socket_GAL_W"
+        },
+        {
+          "a": "Socket_STALLS_PIT",
+          "b": "Socket_PIT_S"
+        },
+        {
+          "a": "Socket_PIT_N",
+          "b": "Socket_STAGE_S"
+        },
+        {
+          "a": "Socket_STAGE_E",
+          "b": "Socket_WR_W"
+        },
+        {
+          "a": "Socket_STAGE_W",
+          "b": "Socket_WL_E"
+        },
+        {
+          "a": "Socket_WR_N",
+          "b": "Socket_XC_WR"
+        },
+        {
+          "a": "Socket_WL_N",
+          "b": "Socket_XC_WL"
+        },
+        {
+          "a": "Socket_XC_ST",
+          "b": "Socket_ST_S"
+        },
+        {
+          "a": "Socket_ST_N",
+          "b": "Socket_CUBE_S"
+        },
+        {
+          "a": "Socket_CUBE_H",
+          "b": "Socket_UND_C"
+        },
+        {
+          "a": "Socket_UND_W",
+          "b": "Socket_PIT_W"
+        },
+        {
+          "a": "Socket_WL_W",
+          "b": "Socket_FS_E"
+        },
+        {
+          "a": "Socket_FOY_G",
+          "b": "Socket_GR_W"
+        },
+        {
+          "a": "Socket_GR_P",
+          "b": "Socket_AL_W"
+        },
+        {
+          "a": "Socket_FS_N",
+          "b": "Socket_FLY_S"
+        },
+        {
+          "a": "Socket_STAGE_Paint",
+          "b": "Socket_FOY_Main"
+        },
+        {
+          "a": "Socket_FLY_R",
+          "b": "Socket_L13_R"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "Socket_LC1_01",
+          "enabled": true
+        },
+        {
+          "id": "Socket_LC1_02",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L01_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L02_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L03_B",
+          "enabled": true
+        },
+        {
+          "id": "Socket_MEZZ_R",
+          "enabled": false
+        },
+        {
+          "id": "Socket_LC1_R",
+          "enabled": false
+        },
+        {
+          "id": "Socket_MEZZ_NW",
+          "enabled": false
+        },
+        {
+          "id": "Socket_LC1_S",
+          "enabled": false
+        },
+        {
+          "id": "Socket_STAGE_E",
+          "powered": true
+        },
+        {
+          "id": "Socket_FLY_R",
+          "enabled": true
+        },
+        {
+          "id": "Socket_L13_R",
+          "enabled": true
+        },
+        {
+          "id": "Socket_WL_W",
+          "powered": true
+        },
+        {
+          "id": "Socket_FS_E",
+          "powered": true
+        },
+        {
+          "id": "Socket_STAGE_Paint",
+          "powered": true,
+          "revealed": true
+        },
+        {
+          "id": "Socket_STREET_S",
+          "powered": true
+        }
+      ],
+      "items": [
+        {
+          "id": "Tag_07",
+          "slot": "Locker_07"
+        },
+        {
+          "id": "Ticket_07",
+          "slot": "Gate_Foyer"
+        },
+        {
+          "id": "Baton",
+          "slot": "Podium"
+        },
+        {
+          "id": "Page_Moon",
+          "slot": "CueSlot_1"
+        },
+        {
+          "id": "Programme",
+          "slot": "Rack_FOY"
+        },
+        {
+          "id": "Page_Street",
+          "slot": "Clip_Street"
+        },
+        {
+          "id": "Page_Door",
+          "slot": "CueSlot_2"
+        },
+        {
+          "id": "Gel_Moon",
+          "slot": "GelPort_13"
+        },
+        {
+          "id": "Gel_Amber",
+          "slot": "GelRack_2"
+        }
+      ],
+      "spots": [
+        {
+          "id": "Spot_Gallery",
+          "aim": "lintel"
+        },
+        {
+          "id": "Spot_13",
+          "aim": "moon"
+        }
+      ],
+      "platforms": [
+        {
+          "id": "PromptRoll",
+          "stop": 1
+        },
+        {
+          "id": "Fly_MoonL",
+          "stop": 0
+        },
+        {
+          "id": "Fly_MoonR",
+          "stop": 0
+        },
+        {
+          "id": "GrandCurtain",
+          "stop": 0
+        }
+      ]
     }
   ],
   "cueDesk": {
@@ -4607,19 +5381,6 @@
         "yaw": 135
       }
     ]
-  },
-  "goal": {
-    "roomId": "Room_FLYST",
-    "center": {
-      "x": -1.2,
-      "y": 0.0,
-      "z": 0.0
-    },
-    "size": {
-      "x": 2.0,
-      "y": 2.0,
-      "z": 2.0
-    }
   },
   "signs": [
     {
@@ -4833,5 +5594,94 @@
       "letterHeight": 0.3
     }
   ],
-  "interactables": []
+  "interactables": [],
+  "cues": [
+    {
+      "code": "moon",
+      "nameKey": "c7.cue.moon",
+      "effects": [
+        {
+          "platform": "Fly_MoonL",
+          "stop": 0
+        },
+        {
+          "platform": "Fly_MoonR",
+          "stop": 0
+        },
+        {
+          "reveal": "Socket_STAGE_Paint"
+        },
+        {
+          "enable": "Socket_STREET_S"
+        }
+      ]
+    },
+    {
+      "code": "door",
+      "nameKey": "c7.cue.door",
+      "requires": [
+        {
+          "revealed": "Socket_STAGE_Paint",
+          "nameKey": "c7.thing.paintedDoor"
+        },
+        {
+          "powered": "Socket_STAGE_Paint",
+          "nameKey": "c7.thing.paintedDoor"
+        }
+      ],
+      "effects": [
+        {
+          "connect": [
+            "Socket_STAGE_Paint",
+            "Socket_FOY_Main"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "street",
+      "nameKey": "c7.cue.street",
+      "requires": [
+        {
+          "powered": "Socket_STAGE_Paint",
+          "nameKey": "c7.thing.paintedDoor"
+        }
+      ],
+      "effects": [
+        {
+          "connect": [
+            "Socket_STAGE_Paint",
+            "Socket_STREET_S"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "curtain",
+      "nameKey": "c7.cue.curtain",
+      "effects": [
+        {
+          "platform": "GrandCurtain",
+          "stop": 1
+        },
+        {
+          "reveal": "Socket_STREET_S"
+        }
+      ]
+    }
+  ],
+  "goal": {
+    "roomId": "Room_STREET",
+    "center": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -2.35
+    },
+    "size": {
+      "x": 2.6,
+      "y": 3.2,
+      "z": 1.3
+    },
+    "nextScene": "Level_ParadoxSanctuary"
+  }
 }

@@ -61,6 +61,9 @@ Thumbs.db
 # Level scenes, Build Settings scene list and the greybox style's materials. PF_Player stays tracked.
 /Assets/_Project/Scenes/*.unity
 /Assets/_Project/Scenes/*.unity.meta
+# The authored sanctuary bake retains a dependency on its source scene.
+!/Assets/_Project/Scenes/Sandbox_ParadoxSanctuary_V103.unity
+!/Assets/_Project/Scenes/Sandbox_ParadoxSanctuary_V103.unity.meta
 /ProjectSettings/EditorBuildSettings.asset
 /Assets/_Project/Art/Materials/MAT_Greybox_*
 /Assets/_Project/Art/Materials/MAT_Preview_Line.*

@@ -261,7 +261,8 @@ namespace NullSpace.EditorTools
             // An ending goal (SYS-33) on a facade is a trigger at its edge: no EXIT pad or skylight. One on level ground
             // (ch1 finale's roof yard) gets the usual pad.
             foreach (var (goal, room, zone) in ctx.Goals)
-                if (!goal.ending || GoalStandsOnFloor(ctx.Level, goal)) DecorateGoal(goal, room, zone.transform);
+                if (string.IsNullOrEmpty(goal.nextScene) && (!goal.ending || GoalStandsOnFloor(ctx.Level, goal)))
+                    DecorateGoal(goal, room, zone.transform);
 
             if (ctx.Level.signs.Count > 0)
             {

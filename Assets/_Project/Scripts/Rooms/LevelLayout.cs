@@ -743,6 +743,9 @@ namespace NullSpace.Rooms
         /// </summary>
         public string outro;
 
+        /// <summary>Optional authored scene loaded after walking into this goal and fading out.</summary>
+        public string nextScene;
+
         public const string WalkOutro = "walk";
         public bool IsWalkOutro => string.Equals(outro, WalkOutro, StringComparison.Ordinal);
         public static bool IsKnownOutro(string value) => string.IsNullOrEmpty(value) || value == WalkOutro;

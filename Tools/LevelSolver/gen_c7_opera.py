@@ -24,7 +24,9 @@ Acts (built so far):
                        then opens into WINGR (arriving there starts the intermission). P5 拿到「街」 (the scenery cube's
                        only ROTATE turns its high north door into a floor hatch down to the under-stage) and P6 拿到「门」
                        (the foyer programme into the green salon painting's matching holder opens the hidden door). Both
-                       pages on the WINGR page clip open door 406: the fly stair. Temporary goal there.
+                       pages on the WINGR page clip open door 406: the fly stair.
+  act2: return to box 13, light the moon, then cross the painted door to the foyer.
+  finale: release the curtain page, change the prompt book, and walk into the sanctuary street.
 Later acts are added as functions (act_tables() returns the list; each act appends its rooms in rooms()).
 
 Door nameplates (user 2026-12-09): every door has an authored `label`, numbers / symbols only, never the destination:
@@ -971,6 +973,89 @@ def act_tables():
              'spots': [{'id': 'Spot_Gallery', 'aim': 'lintel'}]}]
 
 
+def add_opera_finale(data):
+    """P7–P10 share the moon flat. GO changes its graph partner; the goal sits beyond the street-side sill."""
+    from copy import deepcopy
+    by_id = {r['roomId']: r for r in data['rooms']}
+    stage, wing, stair, gallery = (by_id[i] for i in ('Room_STAGE', 'Room_WINGL', 'Room_FLYST', 'Room_FLY'))
+    paint, foyer_end, street_end = 'Socket_STAGE_Paint', 'Socket_FOY_Main', 'Socket_STREET_S'
+    def opening(sid, wall, label, **state):
+        return dict(socketId=sid, wall=wall, offset=0, kind='Fixed', label=label) | state
+
+    def lift(pid, xyz, size, upper, initial=0, **state):
+        return dict(id=pid, center=V(*xyz), size=V(*size), axis='Y', stops=[0, upper],
+                    initialStop=initial, speed=2.0) | state
+
+    stair['doors'].append(opening('Socket_FS_N', 'North', '407'))
+    gallery['doors'].append(opening('Socket_FLY_S', 'South', '407'))
+    stage['doors'].append(opening(paint, 'North', '◐', kind='Stage', concealed=True, powered=False))
+    moon_sensor = next(f for f in stage['fixtures'] if f['id'] == 'Sensor_Moon')
+    moon_sensor.update(powers=[paint], latch=True)
+    stage['platforms'] = [lift('Fly_MoonL', (-4, 0, 4.5), (3.6, 4, 0.2), 7, 1),
+                          lift('Fly_MoonR', (4, 0, 4.5), (3.6, 4, 0.2), 7, 1),
+                          lift('GrandCurtain', (0, 0, 2.8), (6.8, 3.9, 0.16), 5, 1)]
+    # The street endpoint needs three independent changes: Moon enables it, Street links it, Curtain reveals it.
+    street = room('Room_STREET', -4, 4, -19, -13, 0, 5, name='c7.room.street')
+    street['doors'] = [opening(street_end, 'South', '≡', kind='Stage', concealed=True, enabled=False, powered=False)]
+    data['rooms'].append(street)
+    zone = data['zones'][0]
+    zone['rooms'].append(street['roomId'])
+
+    # Place the amber follow spot at the wing's open stage door. Its beam clears the frame at door 109.
+    sx, sy, sz = -14.1, 2.25, 53.90
+    wing['followSpots'] = [{'id': 'Spot_Wing', 'position': V(local_x(wing, sx), sy-STAGE_Y, local_z(wing, sz)),
+                            'aims': [{'id': 'rest', 'yaw': 90, 'pitch': -45},
+                                     aim_at('badge', (sx, sy, sz), STAGE_BADGE)], 'gelSlot': 'GelPort_Wing'}]
+    wing['itemSlots'] = [{'id': 'GelPort_Wing', 'position': V(local_x(wing, sx), 1, local_z(wing, sz)-0.45),
+                          'yaw': 0, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gel'},
+                         {'id': 'WinchShelf', 'position': V(0, 0.96, -4.68), 'yaw': 0,
+                          'accepts': {'kind': 'score', 'code': 'curtain'}, 'nameKey': 'c7.slot.shelf'}]
+    wing['fixtures'] = [block('WinchBase', -0.6, 0.6, 0, 0.95, -4.99, -4.4),
+                        block('WinchTop', -0.6, 0.6, 1.52, 1.64, -4.99, -4.4),
+                        block('WinchLeft', -0.6, -0.48, 0.95, 1.52, -4.99, -4.4),
+                        block('WinchRight', 0.48, 0.6, 0.95, 1.52, -4.99, -4.4)]
+    wing['platforms'] = [lift('WinchCover', (0, 0.95, -4.33), (1.2, 0.57, 0.11), 0.7, drivenBy='Sensor_Badge')]
+    wing['items'] = [{'id': 'Page_Curtain', 'kind': 'score', 'code': 'curtain', 'slot': 'WinchShelf'}]
+    require_paint = {'powered': paint, 'nameKey': 'c7.thing.paintedDoor'}
+    data['cues'] = [
+        {'code': 'moon', 'nameKey': 'c7.cue.moon', 'effects': [{'platform': p, 'stop': 0} for p in ('Fly_MoonL','Fly_MoonR')]
+         + [{'reveal': paint}, {'enable': street_end}]},
+        {'code': 'door', 'nameKey': 'c7.cue.door',
+         'requires': [{'revealed': paint, 'nameKey': 'c7.thing.paintedDoor'}, require_paint],
+         'effects': [{'connect': [paint, foyer_end]}]},
+        {'code': 'street', 'nameKey': 'c7.cue.street', 'requires': [require_paint],
+         'effects': [{'connect': [paint, street_end]}]},
+        {'code': 'curtain', 'nameKey': 'c7.cue.curtain',
+         'effects': [{'platform': 'GrandCurtain', 'stop': 1}, {'reveal': street_end}]}]
+    # After the interval each table starts from the earned items; the finale starts through the real foyer door.
+    second = deepcopy(data['acts'][-1])
+    second.update(id='act2', nameKey='c7.act.act2', startVia='Socket_FLY_S')
+    second['connections'].append({'a': 'Socket_FS_N', 'b': 'Socket_FLY_S'})
+    for sid in ('Socket_FLY_R', 'Socket_L13_R'):
+        second['sockets'].append({'id': sid, 'enabled': True})
+    for sid in ('Socket_WL_W','Socket_FS_E'):
+        second['sockets'].append({'id': sid, 'powered': True})
+    second['items'] += [{'id': i, 'slot': s} for i,s in [('Page_Street','Clip_Street'),('Page_Door','Clip_Door'),
+                         ('Gel_Moon','GelRack_1'),('Gel_Amber','GelRack_2')]]
+    second['platforms'] = [{'id': 'PromptRoll', 'stop': 1}]
+    data['acts'][-1]['connections'].append({'a': 'Socket_FS_N', 'b': 'Socket_FLY_S'})
+    finale = deepcopy(second)
+    finale.update(id='finale', nameKey='c7.act.finale', startVia=foyer_end)
+    finale['connections'] += [{'a': paint, 'b': foyer_end}, {'a':'Socket_FLY_R','b':'Socket_L13_R'}]
+    finale['sockets'] += [{'id': paint, 'powered': True, 'revealed': True}, {'id': street_end, 'powered': True}]
+    for item in finale['items']:
+        item['slot'] = {'Page_Moon':'CueSlot_1','Page_Door':'CueSlot_2','Gel_Moon':'GelPort_13'}.get(item['id'],item['slot'])
+    finale['platforms'] += [{'id': p, 'stop': 0} for p in ('Fly_MoonL','Fly_MoonR')]
+    finale['platforms'].append({'id': 'GrandCurtain', 'stop': 0})
+    finale['spots'].append({'id':'Spot_13','aim':'moon'})
+    data['acts'].extend([second, finale])
+    zone['checkpoints'].extend([cp('cp_act2', data['rooms'], 'Room_FLY', 'act2', -14.25, 48.4, 0),
+                                cp('cp_finale', data['rooms'], 'Room_FOYER', 'finale', 0, 1.8, 0)])
+    data['goal'] = {'roomId': 'Room_STREET', 'center': V(0, 0, -2.35), 'size': V(2.6, 3.2, 1.3),
+                    'nextScene': 'Level_ParadoxSanctuary'}
+    return data
+
+
 def cp(cid, rooms_, rid, act, wx, wz, yaw):
     r = next(x for x in rooms_ if x['roomId'] == rid)
     lx, lz = local_x(r, wx), local_z(r, wz)
@@ -988,7 +1073,7 @@ def level():
     rooms_ = act0_rooms() + act1_rooms() + intermission_rooms()
     st = next(r for r in rooms_ if r['roomId'] == 'Room_STALLS')
     wr = next(r for r in rooms_ if r['roomId'] == 'Room_WINGR')
-    return {
+    return add_opera_finale({
         'levelId': LEVEL_ID,
         'playerSpawn': {'position': V(SPAWN[0], 0, SPAWN[1]), 'yawDegrees': 0},
         'abilities': {'scan': True, 'rotate': True, 'connect': True},
@@ -1004,12 +1089,9 @@ def level():
         'cueDesk': {'slots': ['CueSlot_1', 'CueSlot_2', 'CueSlot_3'],
                     'go': [{'id': 'Go_Desk', 'roomId': 'Room_WINGR', 'position': V(-1.6, 0, local_z(wr, WORK_DOOR_Z) - 1.55),
                             'yaw': 135}]},
-        # TEMPORARY (intermission): the act ends in the fly stair, behind door 406 that opens only with both the 「街」
-        # and the 「门」 page on the WINGR page clip; act 2 replaces it (its startVia: the fly gallery's door).
-        'goal': {'roomId': 'Room_FLYST', 'center': V(-1.2, 0, 0), 'size': V(2, 2, 2)},
         'signs': stalls_signs(st) + intermission_signs(),
         'interactables': [],
-    }
+    })
 
 
 def render():

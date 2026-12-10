@@ -124,6 +124,11 @@ namespace NullSpace.EditorTools
         public static List<string> BuildOrder(IEnumerable<string> scenePaths)
         {
             var all = scenePaths.ToList();
+            if (all.Contains($"{ScenesFolder}/Level_C7_Opera.unity") && !all.Contains(OperaFinaleLook.StreetScene))
+            {
+                if (!File.Exists(OperaFinaleLook.StreetScene)) throw new FileNotFoundException(OperaFinaleLook.StreetScene);
+                all.Add(OperaFinaleLook.StreetScene);
+            }
             var ordered = new List<string>();
             void Take(string path)
             {
@@ -198,6 +203,7 @@ namespace NullSpace.EditorTools
             {
                 LevelBuildContext ctx = LevelGameplayBuilder.Build(level, Load<TextAsset>(jsonPath), shared, style.PartRenderer);
                 LevelPresentationBuilder.Decorate(style, ctx);
+                if (level.levelId == "Level_C7_Opera") OperaFinaleLook.Build(ctx);
                 AnamorphGameplayBuilder.BakePaint(ctx); // Ch5 §2.3: onto the final render meshes (no-op without figures)
                 GlyphFillBake.Bake(ctx); // Ch5 flow marks: the compiled walls' light at each mark (no-op without marks)
                 if (style is SchoolLevelStyle && SchoolProps.Build(ctx) is string props) Debug.Log(props); // ch4 interactive props (own colliders)

@@ -1,0 +1,142 @@
+using System.Collections;
+using System.Linq;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Puzzles;
+using NullSpace.Playtests;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace NullSpace.Tests.PlayMode
+{
+    [PrebuildSetup(typeof(GeneratedScenesSetup))]
+    public class OperaStreetPassageTests : LevelRobotFixture
+    {
+        protected override string SceneName => "Level_C7_Opera";
+        const string Paint = "Socket_STAGE_Paint", Street = "Socket_STREET_S", Foyer = "Socket_FOY_Main";
+        static CarrySystem Carry => CarrySystem.Find();
+        static CueSystem Desk => CueSystem.Find();
+
+        static void Put(string item, string slot)
+        {
+            Assert.IsTrue(Carry.Take(item), "take " + item);
+            Assert.IsTrue(Carry.Place(slot), "place in " + slot);
+        }
+
+        IEnumerator Go()
+        {
+            Assert.AreEqual(CueGoRejection.None, Desk.Go("Go_Desk"));
+            yield return WaitUntil(() => !Desk.Busy, 12f);
+            Assert.IsFalse(Desk.Busy);
+            Assert.AreEqual(SceneName, ActiveScene, "GO must leave the player at the desk");
+        }
+
+        IEnumerator Approach(string socket)
+        {
+            var frame = Graph.FrameOf(socket);
+            var sill = frame.Center + Vector3.Project(frame.FloorPoint - frame.Center, Vector3.up);
+            var approach = sill - frame.Normal * 1.4f + Vector3.up * 0.02f;
+            Motor.Teleport(approach, Quaternion.LookRotation(frame.Normal));
+            Camera.SetPitch(0);
+            yield return WaitSeconds(0.4f);
+        }
+
+        [UnityTest]
+        public IEnumerator FoyerFirst_ThenWalkIntoSanctuary()
+        {
+            yield return LoadAndSettle();
+            var acts = ActDirector.Active;
+            var puzzle = Puzzle;
+            int interval = acts.Layout.acts.FindIndex(a => a.id == "intermission");
+            Assert.IsTrue(puzzle.RequestActSwitch(interval, acts.Layout.acts[interval].startVia));
+            yield return WaitUntil(() => acts.CurrentId == "intermission" && puzzle.State == PuzzleState.Playing, 12f);
+            Put("Page_Street","Clip_Street");
+            Put("Page_Door","Clip_Door");
+            Assert.IsTrue(G.IsTraversable("Socket_WL_W"));
+            yield return Approach("Socket_FS_N");
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => acts.CurrentId == "act2", 10f);
+            Release(m_Keyboard.wKey);
+            Assert.AreEqual("act2", acts.CurrentId);
+            yield return WaitUntil(() => puzzle.State == PuzzleState.Playing && puzzle.FadeAlpha <= 0f, 10f);
+            Assert.IsFalse(G.IsTraversable(Paint));
+            Put("Gel_Moon","GelPort_13");
+            FollowSpot.All.Single(s => s.Id == "Spot_13").SetAim(3);
+            yield return WaitUntil(() => G.IsPowered(Paint), 5f);
+            Assert.IsTrue(G.IsPowered(Paint), "moon-blue spot lights the actual moon sensor");
+            Put("Page_Moon","CueSlot_1");
+            Put("Page_Door","CueSlot_2");
+            yield return Go();
+            Assert.AreEqual(Foyer,G.PartnerOf(Paint));
+            Assert.IsTrue(Graph.IsTraversable(Paint), "the foyer passage is open");
+            yield return Approach(Paint);
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => acts.CurrentId == "finale", 10f);
+            Release(m_Keyboard.wKey);
+            Assert.AreEqual("finale", acts.CurrentId, "crossing the painted door starts the finale in the foyer");
+            yield return WaitUntil(() => puzzle.State == PuzzleState.Playing && puzzle.FadeAlpha <= 0f, 10f);
+            Assert.AreEqual("Room_FOYER",RoomName);
+            Assert.AreEqual(Foyer,G.PartnerOf(Paint));
+            var front = Graph.FrameOf(Foyer);
+            yield return WalkThrough(front.Center + front.Normal * 2f, Traversal.TraversalCount + 1);
+            Assert.AreEqual("Room_STAGE", RoomName);
+            // Walk around the lowered curtain, then through the work door to the prompt desk.
+            yield return WalkTo(new Vector3(7, 0.85f, 53.5f));
+            var work = Graph.FrameOf("Socket_STAGE_E");
+            yield return WalkTo(work.Center - work.Normal * 1.5f);
+            yield return WalkThrough(work.Center + work.Normal * 2f, Traversal.TraversalCount + 1);
+            Assert.AreEqual("Room_WINGR", RoomName);
+            Put("Page_Door","Clip_Door");
+            Put("Page_Street","CueSlot_2");
+            yield return Go();
+            Assert.IsFalse(G.IsTraversable(Paint), "no curtain, no street");
+            Put("Gel_Amber","GelPort_Wing");
+            FollowSpot.All.Single(s => s.Id == "Spot_Wing").SetAim(1);
+            var cover = PlatformSystem.Find().Platform("WinchCover");
+            yield return WaitUntil(() => cover.Motion.Target == 1 && !cover.IsMoving, 6f);
+            Assert.AreEqual(1, cover.Motion.Target, "the amber beam releases the winch cover");
+            Put("Page_Curtain","CueSlot_3");
+            Put("Page_Moon","Clip_Moon");
+            yield return Go();
+            Assert.IsFalse(G.IsTraversable(Paint), "no moon, no street");
+            Put("Page_Moon","CueSlot_1");
+            var lever = Object.FindAnyObjectByType<CueGo>();
+            yield return WalkTo(new Vector3(14.3f, 0.85f, 46.75f));
+            yield return AimAt(lever.transform.position + Vector3.up * 0.8f);
+            var interaction = Motor.GetComponent<InteractionController>();
+            interaction.RefreshTarget();
+            Assert.AreSame(lever, interaction.CurrentTarget, "the GO lever is reachable from the work door");
+            yield return Tap(m_Keyboard.eKey);
+            yield return WaitUntil(() => !Desk.Busy, 12f);
+            Assert.AreEqual(SceneName, ActiveScene);
+            Assert.AreEqual(Street, G.PartnerOf(Paint));
+            Assert.IsTrue(G.IsTraversable(Paint));
+            var wing = Graph.FrameOf("Socket_WR_W");
+            yield return WalkThrough(wing.Center + wing.Normal * 2f, Traversal.TraversalCount + 1);
+            Assert.AreEqual("Room_STAGE", RoomName);
+            yield return WalkTo(new Vector3(0, 0.85f, 51.0f), 0.2f);
+            var door = Graph.FrameOf(Paint);
+            yield return WalkTo(door.Center - door.Normal * 1.4f, 0.12f);
+            FaceToward(door.Center);
+            Assert.AreEqual(SceneName,ActiveScene, "approaching the sill is still inside the opera");
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => ActiveScene == "Level_ParadoxSanctuary", 12f);
+            Release(m_Keyboard.wKey);
+            Assert.AreEqual("Level_ParadoxSanctuary", ActiveScene);
+            yield return WaitSeconds(0.8f);
+            Assert.IsFalse(LevelFlow.PendingFadeIn);
+            Assert.IsNull(ActDirector.Active);
+            Assert.IsFalse(Object.FindAnyObjectByType<ParadoxWalkTest>().enabled);
+            var arrival = Motor.FeetPosition;
+            Assert.Less(Vector2.Distance(new Vector2(3.3f,26.15f), new Vector2(arrival.x,arrival.z)), 1f);
+            Assert.Less(Motor.transform.forward.z, -0.9f, "looking toward the watercourt");
+            Press(m_Keyboard.wKey);
+            yield return WaitSeconds(0.5f);
+            Release(m_Keyboard.wKey);
+            Assert.Less(Motor.FeetPosition.z, arrival.z-0.45f, "control returns after the crossing");
+            Motor.GetComponent<PlayerRespawn>().Respawn();
+            Assert.Less(Vector3.Distance(arrival, Motor.FeetPosition), 0.7f);
+        }
+    }
+}
