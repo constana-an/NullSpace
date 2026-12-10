@@ -8,7 +8,7 @@ namespace NullSpace.Tests.PlayMode
 {
     /// <summary>
     /// The slow tier. A test gets this tag when it walks a wrong route, a dead end or a full matrix of cases whose claim
-    /// the level solver also proves (<c>Tools/LevelSolver/tests/test_level_claims.py</c>), or when it takes 20 s or
+    /// the level solver also proves (<c>Tools/LevelSolver/tests/</c>), or when it takes 20 s or
     /// more (testing policy, 2026-12-03: CLAUDE.md "测试分级"). The one exception is a level's main solution: one per
     /// level stays untagged so every `play` run still finishes every level once.
     /// Such a test runs only when the environment variable <c>NULLSPACE_TEST_EXHAUSTIVE</c> holds a regex that matches
