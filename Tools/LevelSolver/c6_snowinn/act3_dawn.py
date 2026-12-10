@@ -57,7 +57,7 @@ POND_ALL['doors'] += [
 ]
 POND_ALL['windows'] = [{'wall': 'West', 'offset': 0.5, 'elevation': 0.85, 'width': 3, 'height': 0.5}]
 POND_ALL['fixtures'].append(block('Screen', (7.25, 3.6, 5.4), (1.5, 2.2, 0.2)))  # x 6.5-8: clear of POND_UP (4.4-6.6)
-POND_ALL['poolInlets'] = [{'id': 'Inlet_A', 'pool': 'Pool_A', 'position': V(7.4, 3.8, 6.6),
+POND_ALL['poolInlets'] = [{'id': 'Inlet_A', 'pool': 'Pool_A', 'position': V(7.05, 3.8, 5.08),
                            'spout': V(-3.6, 1.3, 3.6), 'open': True}]
 
 # 山门背面的平台: physically just west of the bath's low window (the reflection shows the gate's back face "behind the

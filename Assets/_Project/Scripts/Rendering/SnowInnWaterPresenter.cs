@@ -210,6 +210,11 @@ namespace NullSpace.Rendering
                 p.Renderer.enabled = !frozen;
                 if (p.Mirror != null) p.Mirror.enabled = !frozen;
                 ApplyPondLook(p.Block, act);
+                // Only the dawn viewing pocket at the low window loses direct specular glare.
+                // Keep the actual mirrored gate, its tint and the discovery thresholds untouched.
+                Vector3 slit = p.Root.TransformPoint(new Vector3(3f, 2.55f, 0f));
+                p.Block.SetVector("_ClueLook", new Vector4(slit.x, slit.y, slit.z,
+                    poolId == "Pool_A" && act == SnowInnActLook.Dawn ? 1f : 0f));
                 if (!frozen && act == SnowInnActLook.Dawn)
                     SyncVapour(p, level);
             }
@@ -240,6 +245,7 @@ namespace NullSpace.Rendering
             block.SetFloat(ReflectMinId, n ? .34f : .32f);
             block.SetFloat(FrostWidthId, d ? .026f : .020f);
             block.SetFloat(RippleScaleId, .071f);
+            block.SetFloat("_ChopGlare", n || d ? .62f : .90f);
         }
 
         void SyncVapour(PoolParts p, float level)
@@ -320,14 +326,15 @@ namespace NullSpace.Rendering
                     m_CaptureIceMaterial.SetColor("_BaseColor", new Color(.71f, .83f, .90f));
                     m_CaptureIceMaterial.SetFloat("_Smoothness", .4f);
                 }
-                mr.sharedMaterial = m_CaptureIceMaterial;
+                mr.sharedMaterial = GetComponent<WaterSystem>()?.GardenIceLook ?? m_CaptureIceMaterial;
                 p.CaptureIce = go.transform;
             }
             if (p.CaptureIce == null) return;
             if (show)
             {
-                p.CaptureIce.localScale = new Vector3(p.Pane.localScale.x, .065f, p.Pane.localScale.z);
-                p.CaptureIce.localPosition = Vector3.up * (level - .03f);
+                float thickness = Mathf.Clamp(level, .02f, .12f);
+                p.CaptureIce.localScale = new Vector3(p.Pane.localScale.x, thickness, p.Pane.localScale.z);
+                p.CaptureIce.localPosition = Vector3.up * (level - thickness * .5f + .003f);
             }
             p.CaptureIce.gameObject.SetActive(show);
         }

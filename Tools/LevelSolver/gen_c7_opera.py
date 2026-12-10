@@ -1087,7 +1087,7 @@ def level():
         'acts': act_tables(),
         # the prompt desk (P8 / P10, act 2): built now, its cubbies closed (PromptRoll), no cues yet, so GO is inert
         'cueDesk': {'slots': ['CueSlot_1', 'CueSlot_2', 'CueSlot_3'],
-                    'go': [{'id': 'Go_Desk', 'roomId': 'Room_WINGR', 'position': V(-1.6, 0, local_z(wr, WORK_DOOR_Z) - 1.55),
+                    'go': [{'id': 'Go_Desk', 'roomId': 'Room_WINGR', 'position': V(-1.55, 0, local_z(wr, WORK_DOOR_Z) - 0.80),
                             'yaw': 135}]},
         'signs': stalls_signs(st) + intermission_signs(),
         'interactables': [],

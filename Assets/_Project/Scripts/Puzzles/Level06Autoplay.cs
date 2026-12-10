@@ -27,6 +27,16 @@ namespace NullSpace.Puzzles
         static readonly Vector3 ZOrigin = new Vector3(-40f, 0f, 0f);
         static Vector3 Z(float x, float y, float z) => ZOrigin + new Vector3(x, y, z);
 
+        /// <summary>
+        /// Ch1 playtest v2 F-1 (2026-12-10): the EXIT pad stands in front of the shed's south door (where 1-02 begins),
+        /// not a few steps inside the garden. From the gate the way runs out of the garden's open south side and round
+        /// the shed: this world point is the garden's south-west corner, past the railing's end (yard-local (6.6, -1.2)).
+        /// Shared with the PlayMode robots (<c>LevelRobotFixture.WalkOntoGoal</c>).
+        /// </summary>
+        public static readonly Vector3[] YardRoute = { new Vector3(-5.4f, 22.3f, 10.8f) };
+        /// <summary>F-1: seconds in the yard (gate crossing to the ending) the robot's route must take at least.</summary>
+        public const float MinYardSeconds = 3f;
+
         MovableBody m_Box;
         RoomShell m_RoomZ;
         PressurePlate m_Plate;
@@ -117,13 +127,15 @@ namespace NullSpace.Puzzles
             if (!Check(InRoom("Room_O"), $"arrived in Room_O (in {PlayerRoomId})")) yield break;
             if (!Check(Vector3.Dot(m_Motor.Up, Vector3.right) > 0.99f, $"player up = +X (up {m_Motor.Up})")) yield break;
 
-            Step("14. Walk up the facade to its top door: it opens at 1-02's garden gate (a copy of the yard, on the roof), facing the shed; EXIT pad in the garden");
+            Step("14. Walk up the facade to its top door: it opens at 1-02's garden gate (a copy of the yard, on the roof), facing the shed; out of the garden and round to the EXIT pad at the shed's front door");
             GoalZone goal = m_Puzzle.Goals.Count > 0 ? m_Puzzle.Goals[0] : null;
             if (!Check(goal != null && goal.IsEnding, "level goal is the ending trigger")) yield break;
             DoorFrame topFrame = m_Graph.FrameOf("Socket_O_02");
             Vector3 topDoor = topFrame.Center, square = topDoor - topFrame.Normal * 1.8f; // in line first: no railing up here
             bool lined = false;
-            float shedAngle = -1f;
+            float shedAngle = -1f, yardStart = -1f, doorAngle = 180f;
+            int via = 0;
+            DoorFrame shedDoor = m_Graph.FrameOf("Socket_FY_01");
             int beforeTop = m_Traversal.TraversalCount;
             Step($"   top door at {topDoor}, goal at {goal.transform.position} size {goal.Size}; feet {m_Motor.FeetPosition}");
             float walkEnd = Time.time + 25f, walkLog = 0f;
@@ -147,10 +159,15 @@ namespace NullSpace.Puzzles
                     shedAngle = Vector3.Angle(Vector3.ProjectOnPlane(m_Camera.transform.forward, Vector3.up),
                         Vector3.ProjectOnPlane(shed - m_Camera.transform.position, Vector3.up));
                     if (!Check(InRoom("Room_FY") && shedAngle < 40f, $"out of the gate, the shed is in view ({shedAngle:F0} deg off)")) yield break;
+                    yardStart = Time.time;
                 }
+                if (inYard && shedAngle >= 0f)
+                    doorAngle = Mathf.Min(doorAngle, Vector3.Angle(m_Camera.transform.forward, shedDoor.Center - m_Camera.transform.position));
                 if (m_Traversal.IsTransitioning) { m_Motor.MoveInput = Vector2.zero; yield return null; continue; }
                 lined |= Vector3.ProjectOnPlane(square - m_Motor.FeetPosition, m_Motor.Up).magnitude < 0.3f;
-                Vector3 aim = inYard ? goal.transform.position : lined ? topDoor - topFrame.Normal * -3f : square;
+                if (inYard && via < YardRoute.Length && Vector3.ProjectOnPlane(YardRoute[via] - m_Motor.FeetPosition, Vector3.up).magnitude < 0.4f) via++;
+                Vector3 aim = inYard ? (via < YardRoute.Length ? YardRoute[via] : goal.transform.position)
+                    : lined ? topDoor - topFrame.Normal * -3f : square;
                 Vector3 to = Vector3.ProjectOnPlane(aim - m_Motor.FeetPosition, m_Motor.Up);
                 float angle = TurnToward(to);
                 m_Motor.MoveInput = Mathf.Abs(angle) < 30f ? Vector2.up : Vector2.zero;
@@ -161,6 +178,10 @@ namespace NullSpace.Puzzles
             if (!Check(m_Puzzle.IsEnding && InRoom("Room_FY") && Vector3.Dot(m_Motor.Up, Vector3.up) > 0.99f,
                     $"ending goal reached in the roof yard (puzzle {m_Puzzle.State}, room {PlayerRoomId}, up {m_Motor.Up})")) yield break;
             if (!Check(m_Ending.IsActive && m_Motor.InStasis, "ending started, body in Stasis")) yield break;
+            // F-1: time in the yard to recognise 1-02's yard, and the shed's door swept by the view on the way.
+            float yardSeconds = yardStart >= 0f ? Time.time - yardStart : -1f;
+            if (!Check(yardSeconds >= MinYardSeconds, $"{yardSeconds:F1} s in the yard before the ending (>= {MinYardSeconds})")) yield break;
+            if (!Check(doorAngle < 35f, $"the shed's south door came into view on the way ({doorAngle:F0} deg off the view at best)")) yield break;
 
             Step("15. The ending runs to Done (or to its next-chapter choice, which the session makes)");
             bool reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;

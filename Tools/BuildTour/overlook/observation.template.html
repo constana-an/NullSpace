@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>悖论圣殿 · 两处视角</title>
+<style>
+:root { color-scheme:dark; font:16px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:#f1f0e9; background:#171d20 }
+* { box-sizing:border-box }
+body { margin:0 }
+main { width:min(1280px,calc(100% - 32px)); margin:18px auto }
+h1 { font-size:clamp(20px,2.1vw,29px); font-weight:550; margin:0 }
+p { margin:4px 0 12px; color:#c1c6c3 }
+figure { position:relative; margin:0 auto; width:min(100%,calc((100svh - 180px)*1.77778)); min-width:min(100%,340px); }
+img { width:100%; height:auto; display:block }
+[data-pick] { cursor:crosshair; touch-action:manipulation }
+:focus-visible { outline:2px solid #e9bf85; outline-offset:3px }
+mark { position:absolute; pointer-events:none; transform:translate(-50%,-50%); width:15px; height:15px; border:2px solid white; background:transparent; border-radius:50%; box-shadow:0 0 0 2px #352617 }
+nav { display:flex; gap:12px; margin-top:14px; flex-wrap:wrap }
+button,textarea { font:inherit; border:1px solid #768482; border-radius:4px }
+button { cursor:pointer; padding:8px 17px; background:#ded5bf; color:#202322 }
+button.quiet { background:#252e31; color:#ebede7 }
+label { display:block; margin:16px 0 5px }
+textarea { width:min(100%,600px); height:84px; padding:8px 10px; background:#242d31; color:inherit }
+[hidden] { display:none !important }
+</style>
+<main>
+<h1 id="heading" aria-live="polite">先看检修台</h1>
+<p id="instruction">看一眼拱形排水口。记住它的样子，然后去上层看看。建议在电脑上打开。</p>
+<figure id="frame">
+  <img id="view" width="1280" height="720" alt="检修台上的排水口" draggable="false">
+  <mark id="cursor" hidden></mark>
+</figure>
+<section id="reply" hidden>
+  <label for="reason" id="prompt"></label>
+  <textarea id="reason" maxlength="1000"></textarea>
+</section>
+<nav>
+  <button id="next" disabled>去上层</button>
+  <button id="skip" class="quiet" hidden>没认出来</button>
+  <button id="save" hidden>保存本次记录</button>
+  <button id="restart" class="quiet" hidden>换下一位</button>
+</nav>
+<noscript>请启用 JavaScript 后重新打开。</noscript>
+</main>
+<script>
+const versions = __VIEWS__;
+const byId = id => document.getElementById(id);
+const frame = byId('frame'), view = byId('view'), cursor = byId('cursor'), next = byId('next');
+const skip = byId('skip'), reply = byId('reply'), reason = byId('reason');
+const save = byId('save'), restart = byId('restart');
+const version = (crypto.getRandomValues(new Uint8Array(1))[0] % 2) ? 'after' : 'before';
+let phase = 'lower', start, observation, keyboardPoint;
+const heading = (title, instruction) => {
+    byId('heading').textContent = title;
+    byId('instruction').textContent = instruction;
+};
+async function show(pose, alt) {
+    view.alt = alt;
+    view.src = versions[version][pose];
+    await view.decode();
+    await new Promise(requestAnimationFrame);
+}
+function mark(point) {
+    cursor.hidden = false;
+    cursor.style.left = (point.x * 100) + '%';
+    cursor.style.top = (point.y * 100) + '%';
+}
+// The projected opening, sill and foot of the arch in the fixed 1280 × 720 upper view.
+const outline = [[556,444],[558,435],[563,429],[570,426],[579,429],[586,436],[589,445],[588,460],[578,464],[559,467],[555,459]];
+function onOutlet(point) {
+    const x=point.x*1280, y=point.y*720;
+    let inside=false;
+    for (let i=0,j=outline.length-1; i<outline.length; j=i++) {
+        const [ax,ay]=outline[i], [bx,by]=outline[j];
+        if ((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax) inside=!inside;
+    }
+    return inside;
+}
+function choose(point) {
+    if (phase !== 'upper') return;
+    phase = 'reason';
+    const bounds = view.getBoundingClientRect();
+    observation = {version, point, onOutlet:point ? onOutlet(point) : null, displayPixels:[Math.round(bounds.width), Math.round(bounds.height)],
+        seconds:Math.round((performance.now()-start)/100)/10};
+    cursor.hidden = true;
+    if (point) mark(point);
+    frame.removeAttribute('data-pick');
+    frame.removeAttribute('tabindex');
+    frame.removeAttribute('role');
+    frame.removeAttribute('aria-label');
+    skip.hidden = true;
+    heading('记下你的判断', point ? '画面上标出了你选的位置。' : '这次记为「没认出来」。');
+    byId('prompt').textContent = point ? '你是凭什么认出来的？也可以留空。' : '你找的时候注意到了什么？也可以留空。';
+    reply.hidden = false;
+    next.textContent = '完成';
+    next.hidden = false;
+    reason.focus();
+}
+next.onclick = async () => {
+    if (phase === 'lower') {
+        phase = 'loading';
+        next.disabled = true;
+        await show('overlook', '从上层栏杆回看庭院');
+        heading('还能认出刚才的地方吗？', '请点出刚才看到的排水口。也可以用方向键移动光圈，按回车选定。');
+        next.hidden = true;
+        next.disabled = false;
+        skip.hidden = false;
+        frame.dataset.pick = '';
+        frame.tabIndex = 0;
+        frame.setAttribute('role','button');
+        frame.setAttribute('aria-label','在上层视图中选择刚才的排水口');
+        phase = 'upper';
+        start = performance.now();
+        frame.focus();
+    } else if (phase === 'reason') {
+        observation.reason = reason.value.trim();
+        phase = 'done';
+        frame.hidden = reply.hidden = next.hidden = true;
+        heading('已完成', '请保存本次记录，再交给下一位。');
+        save.hidden = restart.hidden = false;
+        save.focus();
+    }
+};
+frame.onclick = event => {
+    if (phase !== 'upper') return;
+    if (event.detail === 0) { choose(keyboardPoint || {x:.5,y:.5}); return; }
+    const box = view.getBoundingClientRect();
+    choose({x:(event.clientX-box.left)/box.width, y:(event.clientY-box.top)/box.height});
+};
+frame.onkeydown = event => {
+    if (phase !== 'upper') return;
+    const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if (!delta && !['Enter',' '].includes(event.key)) return;
+    event.preventDefault();
+    keyboardPoint ||= {x:.5,y:.5};
+    if (!delta) { choose(keyboardPoint); return; }
+    const box=view.getBoundingClientRect(), step=event.shiftKey ? 2 : 10;
+    keyboardPoint={x:Math.max(0,Math.min(1,keyboardPoint.x+delta[0]*step/box.width)),
+        y:Math.max(0,Math.min(1,keyboardPoint.y+delta[1]*step/box.height))};
+    mark(keyboardPoint);
+};
+skip.onclick = () => choose(null);
+save.onclick = () => {
+    const file = new Blob([JSON.stringify(observation,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(file), link=document.createElement('a');
+    link.href=url;
+    link.download='圣殿辨认-'+new Date().toISOString().replaceAll(':','-')+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+restart.onclick = () => location.reload();
+show('lower','检修台上的排水口').then(()=>{ next.disabled=false; });
+</script>
+</html>

@@ -41,9 +41,14 @@ namespace NullSpace.UI
         readonly List<Button> m_LevelButtons = new List<Button>();
         readonly List<Button> m_ChapterButtons = new List<Button>();
 
+#if NULLSPACE_OPERA_REVIEW
+        public bool ContinueAvailable => OperaReviewProgress.CanContinue;
+        public string ContinueLevel => ContinueAvailable ? OperaReviewProgress.ResumeScene : null;
+#else
         public bool ContinueAvailable => GameProgress.Current.HasContinue;
         /// <summary>The level Continue opens.</summary>
         public string ContinueLevel => ContinueAvailable ? GameProgress.Current.CurrentLevel : null;
+#endif
         public bool LevelSelectOpen { get; private set; }
         public bool ChaptersOpen { get; private set; }
         /// <summary>Text on the Continue button (for tests and screenshots).</summary>
@@ -70,7 +75,11 @@ namespace NullSpace.UI
             ApplyTexts(root);
             Bind(root, "menu-continue", ChooseContinue);
             Bind(root, "menu-new", ChooseNewGame);
+#if NULLSPACE_OPERA_REVIEW
+            root.Q<Button>("menu-chapters").style.display = DisplayStyle.None;
+#else
             Bind(root, "menu-chapters", () => ShowChapters(true));
+#endif
             Bind(root, "menu-quit", ChooseQuit);
             Bind(root, "menu-back", () => ShowChapters(false));
             Bind(root, "menu-back-levels", BackFromLevels);
@@ -170,9 +179,13 @@ namespace NullSpace.UI
             {
                 bool available = ContinueAvailable;
                 m_Continue.SetEnabled(available);
+#if NULLSPACE_OPERA_REVIEW
+                m_Continue.text = UiText.Get("menu.continue");
+#else
                 m_Continue.text = available
                     ? UiText.Get("menu.continueLevel", LevelLabel(ContinueLevel))
                     : UiText.Get("menu.continue");
+#endif
                 m_Continue.Focus();
             }
             if (ChaptersOpen) BuildChapterList();

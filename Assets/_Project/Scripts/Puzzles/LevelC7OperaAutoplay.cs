@@ -31,7 +31,7 @@ namespace NullSpace.Puzzles
     /// Generator: gen_c7_opera.py. <see cref="Segment"/> (tests): "P3" / "P4" start at act 1 and play only that part;
     /// "P5" / "P6" / "Inter" start at the intermission (P5 stops with the 「街」 page in hand, P6 with the 「门」 page).
     /// </summary>
-    public class LevelC7OperaAutoplay : AutoplayRunner
+    public partial class LevelC7OperaAutoplay : AutoplayRunner
     {
         public const string Id = "Level_C7_Opera";
         public const string Tag = "Tag_07", Ticket = "Ticket_07";
@@ -141,6 +141,12 @@ namespace NullSpace.Puzzles
         {
             CarrySystem carry = CarrySystem.Find();
             if (!Check(carry != null, "level has Carry")) yield break;
+            if (ChapterRoutePath != null && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-operaLateOnly") >= 0)
+            {
+                yield return SwitchToAct("act2");
+                if (Passed == null) yield return FinishChapter();
+                yield break;
+            }
             if (Segment == "P3" || Segment == "P4")
             {
                 yield return SwitchToAct(Act1);
@@ -389,7 +395,8 @@ namespace NullSpace.Puzzles
             yield return WalkThrough(flyDoor.Center + flyDoor.Normal * 2f, m_Traversal.TraversalCount + 1, 10f);
             yield return WaitAct("act2");
             if (Passed == false) yield break;
-            Pass();
+            if (ChapterRoutePath != null) yield return FinishChapter();
+            else Pass();
         }
 
         IEnumerator P5()

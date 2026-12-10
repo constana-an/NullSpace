@@ -223,7 +223,7 @@ namespace NullSpace.Tests.PlayMode
             try
             {
                 // WalkOntoGoal keeps walking until Playing ends, rather than stopping short of y=19.95.
-                yield return WalkOntoGoal();
+                yield return WalkOntoGoal(Level06Autoplay.YardRoute);
                 Assert.AreEqual(PuzzleState.Ending, Puzzle.State);
                 Assert.IsTrue(Motor.InStasis);
                 Assert.IsTrue(Puzzle.BlocksInput);
@@ -333,10 +333,10 @@ namespace NullSpace.Tests.PlayMode
                 int finished = 0;
                 ending.Finished += () => finished++;
                 Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch1"));
-                yield return WalkOntoGoal();
+                yield return WalkOntoGoal(Level06Autoplay.YardRoute);
                 Assert.AreEqual(PuzzleState.Ending, Puzzle.State);
                 Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch1"), "goal alone must not complete the chapter");
-                yield return WaitUntil(() => Ending != null && Ending.State == EndingState.Title, 12f);
+                yield return WaitUntil(() => Ending != null && Ending.State == EndingState.Title, Ending.CameraSeconds + 2f);
                 Assert.IsNotNull(Ending);
                 Assert.AreEqual(EndingState.Title, Ending.State);
                 Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch1"), "wait for Finished, including title");

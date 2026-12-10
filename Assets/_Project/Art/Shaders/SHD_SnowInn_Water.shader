@@ -21,8 +21,10 @@ Shader "NullSpace/SHD_SnowInn_Water"
         _ReflectMin ("Reflectance looking straight down", Range(0, 1)) = 0.26
         _ReflectTint ("Reflection tint", Color) = (0.82, 0.93, 0.95, 1)
         _FallbackSky ("Without a reflection: up / horizon", Color) = (0.22, 0.2, 0.3, 1)
+        _ChopGlare ("Broken-water glare control", Range(0, 1)) = 0
         _FrostColor ("Rim frost", Color) = (0.9, 0.93, 1.0, 1)
         _FrostWidth ("Rim frost width (m)", Float) = 0.035
+        [HideInInspector] _ClueLook ("Dawn observation pocket", Vector) = (0, 0, 0, 0)
         _RippleScale ("Ripple distortion", Float) = 0.055
         _CalmReflect ("Reflectance floor when calm", Range(0, 1)) = 0.62
         [HideInInspector] _ReflectionOn ("Reflection valid", Float) = 0
@@ -66,11 +68,13 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 half4 _FrostColor;
                 float _FrostWidth;
                 float _RippleScale;
+                float4 _ClueLook;
                 half _CalmReflect;
                 float _ReflectionOn;
                 float _Disturb;
                 float _Level;
                 float4 _Inlet;
+                half _ChopGlare;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
@@ -118,6 +122,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 // ---- surface slope: calm = a barely-there breathing; disturbed = choppy cross waves; inlet = rings
                 float2 g = Wave(p, float2(0.8, 0.6), 1.7, 0.9, 0.0012, t) + Wave(p, float2(-0.5, 0.86), 2.3, 1.1, 0.0009, t);
                 float chop = disturb * disturb;
+                float brokenGlare = _ChopGlare * chop;
                 g += chop * (Wave(p, float2(0.96, 0.28), 7.0, 4.1, 0.012, t) + Wave(p, float2(-0.6, 0.8), 9.5, 4.9, 0.009, t)
                            + Wave(p, float2(0.2, -0.98), 13.0, 6.3, 0.006, t) + Wave(p, float2(-0.9, -0.43), 21.0, 8.7, 0.003, t));
                 if (_Inlet.w > 0.5)
@@ -135,7 +140,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
 
                 // ---- reflection: the mirrored camera's image at this pixel, pushed sideways by the slope
                 float2 uv = input.screen.xy / input.screen.w;
-                float2 offs = g * _RippleScale * (1.0 + 3.5 * chop) / max(ndvFlat * 2.0 + 0.3, 0.3);
+                float2 offs = g * _RippleScale * (1.0 + 3.5 * chop) * (1.0 - 0.22 * brokenGlare) / max(ndvFlat * 2.0 + 0.3, 0.3);
                 float2 ruv = float2(1.0 - uv.x, uv.y) + float2(-offs.x, offs.y);
                 half3 refl = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv).rgb;
                 // broken water also smears: a second, further-pushed tap (calm: the same pixel)
@@ -186,7 +191,19 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 float seam = (1.0 - smoothstep(_FrostWidth, _FrostWidth * 3.0, meet)) * (1.0 - frost);
 
                 half one = 1.0h;
-                half3 col = refl * fres + bodyCol * (one - trans) * (one - fres) + spec;
+                // Keep the calm, clue-bearing reflection untouched. Suppress bright, broken amber peaks.
+                half reflectLum = dot(refl, half3(0.2126h, 0.7152h, 0.0722h));
+                half glare = _ChopGlare * (1.0h - calm) * smoothstep(0.16h, 0.75h, reflectLum);
+                refl = lerp(refl, lerp(refl, reflectLum.xxx, 0.48h) * 0.57h, glare);
+                float3 eyeFromSlit = GetCameraPositionWS() - _ClueLook.xyz;
+                half clue = _ClueLook.w * calm * smoothstep(0.72, 0.92, v.x)
+                    * (1.0 - smoothstep(0.45, 1.12, length(eyeFromSlit)));
+                // Tone down only the neutral peak of bright reflections here; preserve the red frame's colour.
+                half chromaRed = max(0.0h, refl.r - max(refl.g, refl.b));
+                half neutralPeak = smoothstep(.46h, .94h, reflectLum) * (1.0h - smoothstep(.015h, .13h, chromaRed));
+                refl *= 1.0h - .25h * clue * neutralPeak;
+                half3 col = refl * fres + bodyCol * (one - trans) * (one - fres)
+                    + spec * (1.0h - glare * 0.55h) * (1.0h - 0.84h * clue);
                 half alpha = one - trans * (one - fres);
                 col *= one - seam * 0.25;
                 half3 frostCol = _FrostColor.rgb * (lightIn + 0.12);

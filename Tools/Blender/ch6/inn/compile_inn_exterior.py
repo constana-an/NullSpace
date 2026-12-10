@@ -75,19 +75,23 @@ def main():
     ys = vec(yard, "size")
     Y = Rect(yp[0] - ys[0] / 2, yp[0] + ys[0] / 2, yp[2] - ys[2] / 2, yp[2] + ys[2] / 2)
     # rooms standing on the ground (their plinth / walls reach y = 0 .. a few metres): the inn is built around them
-    grounded = []
+    grounded, below_grade = [], []
     for r in level["rooms"]:
         if r is yard:
             continue
         p, s, t = vec(r, "position"), vec(r, "size"), r.get("wallThickness", 0.25)
+        footprint = Rect(p[0] - s[0] / 2 - t, p[0] + s[0] / 2 + t, p[2] - s[2] / 2 - t, p[2] + s[2] / 2 + t)
         if -0.5 < p[1] < 4.0:
-            grounded.append((r, Rect(p[0] - s[0] / 2 - t, p[0] + s[0] / 2 + t, p[2] - s[2] / 2 - t, p[2] + s[2] / 2 + t),
-                             p[1] + s[1] + t))
+            grounded.append((r, footprint, p[1] + s[1] + t))
+        elif r["_openAir"] and p[1] <= -0.5 and p[1] + s[1] > 0:
+            # An open stair/basin can start below grade but still intersect the backdrop's zero plane.
+            # It needs a cutout, not an inn annex or a hole over an enclosed underground room.
+            below_grade.append(footprint)
     # the inn wraps the rooms just behind the yard's north edge; other grounded rooms are annexes (own roof)
     attached = [gr for gr in grounded if not gr[0]["_openAir"] and gr[1].x1 > Y.x0 and gr[1].x0 < Y.x1 and Y.y1 - 0.5 <= gr[1].y0 <= Y.y1 + 3.0]
     annexes = [gr for gr in grounded if gr not in attached]
     inn = attached or [(None, Rect(Y.x0 + 3.0, Y.x1 - 3.0, Y.y1 + 1.2, Y.y1 + 9.0), 4.2)]   # decorative inn if none
-    blocks = [g for (_, g, _) in grounded] + [g for (_, g, _) in inn]
+    blocks = [g for (_, g, _) in grounded] + below_grade + [g for (_, g, _) in inn]
 
     B = {k: G.Buf(k, w) for k, w in (("near", 1.0), ("build", 0.7), ("mid", 0.25), ("far", 0.05))}
     furniture, steam, lights = [], [], []
@@ -98,23 +102,21 @@ def main():
     near = Rect(Y.x0 - 6, Y.x1 + 14, Y.y0 - 5, Y.y1 + 12)
     mid = Rect(-70, 70, -60, 80)
 
-    def room_holes(rect):
-        out = []
-        for (_, g, _) in grounded:
-            if g.x0 >= rect.x0 and g.x1 <= rect.x1 and g.y0 >= rect.y0 and g.y1 <= rect.y1 \
-                    and not (rect is mid and g.x1 > near.x0 and g.x0 < near.x1 and g.y1 > near.y0 and g.y0 < near.y1):
-                out.append((g.x0 - rect.x0, g.x1 - rect.x0, g.y0 - rect.y0, g.y1 - rect.y0))
-        return out
-
-    G.grid(B["near"], (near.x0, near.y0, 0), V((1, 0, 0)), V((0, 1, 0)), near.x1 - near.x0, near.y1 - near.y0,
-           room_holes(near), "snow", (0, 0, 1))
-    G.grid(B["mid"], (mid.x0, mid.y0, 0), V((1, 0, 0)), V((0, 1, 0)), mid.x1 - mid.x0, mid.y1 - mid.y0,
-           [(near.x0 - mid.x0, near.x1 - mid.x0, near.y0 - mid.y0, near.y1 - mid.y0)] + room_holes(mid), "snow", (0, 0, 1))
+    # Every snow ring is coplanar with the playable floor. Subtract room
+    # footprints from *all* rings, including rooms that cross a ring boundary.
+    # Ranges extending outside a ring are valid in G.grid().
+    far = Rect(-320, 320, -320, 320)
+    for buf, rect, inner in ((B["near"], near, None), (B["mid"], mid, near), (B["far"], far, mid)):
+        footprints = [g for (_, g, _) in grounded] + below_grade
+        if inner is not None:
+            footprints.append(inner)
+        holes = [(g.x0 - rect.x0, g.x1 - rect.x0, g.y0 - rect.y0, g.y1 - rect.y0)
+                 for g in footprints
+                 if g.x0 < rect.x1 and g.x1 > rect.x0 and g.y0 < rect.y1 and g.y1 > rect.y0]
+        G.grid(buf, (rect.x0, rect.y0, 0), V((1, 0, 0)), V((0, 1, 0)),
+               rect.x1 - rect.x0, rect.y1 - rect.y0, holes, "snow", (0, 0, 1))
     clear = lambda x0, x1, y0, y1: not any(g.x1 > x0 - 1.5 and g.x0 < x1 + 1.5 and g.y1 > y0 - 1.5 and g.y0 < y1 + 1.5
                                            for g in blocks)
-    far = Rect(-320, 320, -320, 320)
-    G.grid(B["far"], (far.x0, far.y0, 0), V((1, 0, 0)), V((0, 1, 0)), far.x1 - far.x0, far.y1 - far.y0,
-           [(mid.x0 - far.x0, mid.x1 - far.x0, mid.y0 - far.y0, mid.y1 - far.y0)], "snow", (0, 0, 1))
 
     # ---- the exterior room's Block fixtures
     for f in yard.get("fixtures", []):
