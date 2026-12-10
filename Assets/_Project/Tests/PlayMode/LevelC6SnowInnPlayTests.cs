@@ -102,6 +102,48 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator NightStaffPassage_OpensOnlyWhenTheFreightIsDelivered()
+        {
+            yield return LoadAndSettle();
+            const string court = "Socket_COURT_STAFF", bath = "Socket_BATHG_STAFF", exit = "Socket_BATHG_X";
+            Assert.IsNull(G.PartnerOf(court), "no staff passage at dusk");
+            Assert.IsTrue(Puzzle.RequestActSwitch(1, "Socket_UP_01"));
+            yield return WaitUntil(() => ActDirector.Active.CurrentId == "night" && Puzzle.State == PuzzleState.Playing
+                                         && Puzzle.FadeAlpha <= 0f, 8f);
+            Assert.AreEqual("night", ActDirector.Active.CurrentId);
+            Assert.AreEqual(bath, G.PartnerOf(court));
+            Assert.AreEqual(DoorPasses.PlayerOnly, G.Socket(court).Passes);
+            Assert.AreEqual(DoorPasses.PlayerOnly, G.Socket(bath).Passes);
+            Assert.IsTrue(G.IsTraversable("Socket_BATHG_02"), "the original route is still available to discover the freight intake");
+            Assert.IsFalse(G.IsTraversable(court));
+            Assert.IsFalse(G.IsTraversable(bath));
+
+            var plate = Object.FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == "Plate_BATHG");
+            Motor.Teleport(plate.transform.position + Vector3.up * .025f, Quaternion.identity);
+            yield return WaitSeconds(.65f);
+            Assert.IsTrue(plate.IsFeetAbove(Motor.FeetPosition), "player reaches the sensing area by the pre-delivery route");
+            Assert.IsFalse(plate.IsPressed, "player alone cannot unlock the shortcut or exit");
+            Assert.IsFalse(G.IsTraversable(court));
+            Assert.IsFalse(G.IsTraversable(bath));
+            Assert.IsFalse(G.IsTraversable(exit));
+
+            RoomShell courtyard = Graph.RoomOf(court);
+            Motor.Teleport(courtyard.transform.TransformPoint(new Vector3(8.3f, .05f, -7.5f)), Quaternion.identity);
+            var body = MovableBody.All.Single(b => b.Id == LevelC6SnowInnAutoplay.Box);
+            body.PlaceSaved(plate.transform.position + Vector3.up * (body.Size * .5f + .025f),
+                Quaternion.identity, Graph.RoomOf(bath));
+            yield return WaitUntil(() => plate.IsPressed && G.IsTraversable(court) && G.IsTraversable(exit), 3f);
+            Assert.IsTrue(plate.IsPressed, "the delivered freight presses the tray");
+            Assert.IsTrue(G.IsTraversable(court));
+            Assert.IsTrue(G.IsTraversable(bath));
+            Assert.IsTrue(G.IsTraversable(exit));
+
+            var frame = Graph.FrameOf(court);
+            yield return WalkThrough(frame.Center + frame.Normal * 3f, Traversal.TraversalCount + 1);
+            Assert.AreEqual("Room_BATHG", RoomName, "the return uses the staff passage, not the pond loop");
+        }
+
         /// <summary>The whole main line, dusk → night → dawn → the walk down the back-mountain stairs.</summary>
         [UnityTest, Timeout(1500000)]
         public IEnumerator MainSolution_DuskNightDawn_WalkDown()

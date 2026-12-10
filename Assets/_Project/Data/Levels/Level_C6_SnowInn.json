@@ -1564,6 +1564,7 @@
           "depth": 0.02,
           "plate": {
             "id": "Plate_BATHG",
+            "objectOnly": true,
             "powers": [
               "Socket_BATHG_X",
               "Socket_BATH_01",
