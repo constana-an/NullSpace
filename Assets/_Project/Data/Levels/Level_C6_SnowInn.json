@@ -3807,9 +3807,9 @@
       "windows": [
         {
           "wall": "North",
-          "offset": 1.2,
+          "offset": 1.1,
           "elevation": 1.0,
-          "width": 2.0,
+          "width": 2.2,
           "height": 1.4
         }
       ],
@@ -3911,17 +3911,17 @@
       "windows": [
         {
           "wall": "South",
-          "offset": 1.2,
+          "offset": 1.1,
           "elevation": 1.0,
-          "width": 2.0,
+          "width": 2.2,
           "height": 1.4
         }
       ],
       "doors": [
         {
           "socketId": "Socket_STORE_01",
-          "wall": "East",
-          "offset": 0,
+          "wall": "North",
+          "offset": 1.2,
           "kind": "Reconfigurable"
         },
         {

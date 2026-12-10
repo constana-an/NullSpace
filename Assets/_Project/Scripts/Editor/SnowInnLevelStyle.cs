@@ -113,6 +113,7 @@ namespace NullSpace.EditorTools
             int water = InstallWater(ctx, compiled);
             InstallMech(ctx);   // C6-MECH (SnowInnLevelStyle.Mech.cs): paper lattice under the kumiko, gate plaques
             int plaques = PlacePlaques(ctx), rules = RuleIcons(ctx);   // review 2026-12-08 c (SnowInnLevelStyle.Signs.cs): place names, rule pictograms
+            ClearOfWallRelief(ctx);   // review v2 §2-5: plaques and door power tags stand in front of the compiled posts / nageshi
             BathWear(ctx);      // review 2026-12-08 (SnowInnLevelStyle.Review1208.cs): wet rim / margins / prints in the inner bath
             JunctionWear(ctx);  // review 2026-12-08 c (SnowInnLevelStyle.Junctions.cs): damp deck, trodden thresholds, melt at posts
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], exterior {exterior != null}, " +

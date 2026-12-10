@@ -94,6 +94,10 @@ namespace NullSpace.Puzzles
         public event Action<string> Changed;
         /// <summary>Replay stepped onto a print: (trail id, print index, total prints in the trail).</summary>
         public event Action<string, int, int> PrintSunk;
+        /// <summary>Review v2 §2-10: a recording broke where the player could not tell (stepped off the snow, too long):
+        /// (trail id, reason). The HUD says so, the world audio clanks. Not raised for a walk back into the start circle
+        /// (that is how a trail starts over), a door out of the room, or a Reset.</summary>
+        public static event Action<string, FootprintBreak> TrailBroken;
 
         public static FootprintSystem Find() => s_Active != null ? s_Active : FindAnyObjectByType<FootprintSystem>();
 
@@ -202,6 +206,8 @@ namespace NullSpace.Puzzles
                         break;
                     case FootprintEventKind.Broken:
                         Log(trail, $"event=broken reason={e.Reason} prints={trail.Rules.Prints.Count}");
+                        if (e.Reason == FootprintBreak.LeftSnow || e.Reason == FootprintBreak.TooLong)
+                            TrailBroken?.Invoke(trail.Layout.id, e.Reason);
                         break;
                 }
             }

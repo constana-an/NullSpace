@@ -98,12 +98,16 @@ def main():
     near = Rect(Y.x0 - 6, Y.x1 + 14, Y.y0 - 5, Y.y1 + 12)
     mid = Rect(-70, 70, -60, 80)
 
+    # Review v2 §2-4 (2026-12-10): a room only got a hole when it lay wholly inside one ring, so a room straddling a
+    # ring edge or out in the far ring (COURT at x 70..90, BATH, STORE, BFRONT ...) had the y = 0 snow run through its
+    # floor, baked black between its walls - COURT's lantern-lit snow field sat under it. Each ring now cuts the part
+    # of every grounded room that falls inside it (overlapping the inner ring's hole is harmless).
     def room_holes(rect):
         out = []
         for (_, g, _) in grounded:
-            if g.x0 >= rect.x0 and g.x1 <= rect.x1 and g.y0 >= rect.y0 and g.y1 <= rect.y1 \
-                    and not (rect is mid and g.x1 > near.x0 and g.x0 < near.x1 and g.y1 > near.y0 and g.y0 < near.y1):
-                out.append((g.x0 - rect.x0, g.x1 - rect.x0, g.y0 - rect.y0, g.y1 - rect.y0))
+            x0, x1, y0, y1 = max(g.x0, rect.x0), min(g.x1, rect.x1), max(g.y0, rect.y0), min(g.y1, rect.y1)
+            if x1 - x0 > 0.01 and y1 - y0 > 0.01:
+                out.append((x0 - rect.x0, x1 - rect.x0, y0 - rect.y0, y1 - rect.y0))
         return out
 
     G.grid(B["near"], (near.x0, near.y0, 0), V((1, 0, 0)), V((0, 1, 0)), near.x1 - near.x0, near.y1 - near.y0,
@@ -114,7 +118,7 @@ def main():
                                            for g in blocks)
     far = Rect(-320, 320, -320, 320)
     G.grid(B["far"], (far.x0, far.y0, 0), V((1, 0, 0)), V((0, 1, 0)), far.x1 - far.x0, far.y1 - far.y0,
-           [(mid.x0 - far.x0, mid.x1 - far.x0, mid.y0 - far.y0, mid.y1 - far.y0)], "snow", (0, 0, 1))
+           [(mid.x0 - far.x0, mid.x1 - far.x0, mid.y0 - far.y0, mid.y1 - far.y0)] + room_holes(far), "snow", (0, 0, 1))
 
     # ---- the exterior room's Block fixtures
     for f in yard.get("fixtures", []):

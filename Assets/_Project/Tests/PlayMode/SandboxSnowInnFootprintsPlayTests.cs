@@ -111,9 +111,22 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator WrongRoute_OverTheVeranda_BreaksTrail_GhostStopsShort_ThenReRecord()
         {
             yield return Begin();
-            yield return WalkTo(SandboxSnowInnFootprintsAutoplay.VerandaWest, 0.4f, 10f);
+            // Review v2 §2-10: the break is said (HUD line) and heard (a knock) the moment it happens.
+            int said = 0;
+            bool knocked = false;
+            void OnBroken(string trail, FootprintBreak why)
+            {
+                said++;
+                knocked = NullSpace.Audio.SoundPlayer.LastId == NullSpace.Audio.SoundId.Reject;
+            }
+            FootprintSystem.TrailBroken += OnBroken;
+            try { yield return WalkTo(SandboxSnowInnFootprintsAutoplay.VerandaWest, 0.4f, 10f); }
+            finally { FootprintSystem.TrailBroken -= OnBroken; }
             Assert.AreEqual(FootprintPhase.Broken, Phase);
             Assert.AreEqual(FootprintBreak.LeftSnow, Rules.LastBreak);
+            Assert.AreEqual(1, said, "one TrailBroken for the step onto the veranda");
+            Assert.IsTrue(knocked, "the break knocks (WorldFeedbackAudio)");
+            Assert.AreEqual(NullSpace.Core.UiText.Get("toast.trailBroken"), Hud.ToastText, "the HUD says the trail broke");
             int brokenPrints = Rules.Prints.Count;
             Assert.Greater(brokenPrints, 3);
             Assert.Less(Rules.Prints[brokenPrints - 1].Position.y, 4f, "the trail ends at the veranda's edge");

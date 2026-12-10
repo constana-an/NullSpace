@@ -67,6 +67,7 @@ namespace NullSpace.Audio
             NightDirector.NightRefused += OnNightRefused;
             NightLockMarkers.AllLit += OnNightLocksAllLit;
             EclipseGlyphs.Flashed += OnEclipseFlashed;
+            FootprintSystem.TrailBroken += OnTrailBroken;
             Rescan(); // re-enabled mid-scene: pick the current boxes / plates up again
         }
 
@@ -79,6 +80,7 @@ namespace NullSpace.Audio
             NightDirector.NightRefused -= OnNightRefused;
             NightLockMarkers.AllLit -= OnNightLocksAllLit;
             EclipseGlyphs.Flashed -= OnEclipseFlashed;
+            FootprintSystem.TrailBroken -= OnTrailBroken;
             Cleanup();
         }
 
@@ -340,6 +342,10 @@ namespace NullSpace.Audio
             SoundPlayer.Play2D(SoundId.MonumentLatch, 0.42f, 0.95f, AudioBusId.Sfx);
             SoundPlayer.Play2D(SoundId.MonumentBell, 0.28f, 1.05f, AudioBusId.Sfx);
         }
+
+        // Review v2 §2-10: a footprint trail broke (stepped off the snow / too long): a dull knock with the HUD line.
+        void OnTrailBroken(string _, FootprintBreak __) =>
+            SoundPlayer.Play2D(SoundId.Reject, 0.5f, 0.8f, AudioBusId.Sfx);
 
         void OnEclipseFlashed() =>
             SoundPlayer.Play2D(SoundId.MonumentStar, 0.22f, 0.76f, AudioBusId.Sfx);

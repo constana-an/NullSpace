@@ -371,6 +371,7 @@ namespace NullSpace.EditorTools
                 }
                 PlacePlateLabels(ctx);   // review 2026-12-08 c: place names instead of plate ids / door codes
                 ClearPlaquesOffPowerTags(ctx);
+                ClearOfWallRelief(ctx);  // review v2 §2-5: the door tags are hung here, after the style's own pass
             }
 
             static string PlateLabel(string plateId) =>
