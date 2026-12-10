@@ -55,7 +55,15 @@ namespace NullSpace.Puzzles
         {
             string[] args = Environment.GetCommandLineArgs();
             if (Application.isEditor || Array.IndexOf(args, Argument) < 0) return;
-            GameProgress.FilePathOverride = Path.Combine(Application.persistentDataPath, ProgressFileName);
+            string directory = Application.persistentDataPath;
+            if (Array.IndexOf(args, "-operaChapterRoute") >= 0)
+            {
+                // A concurrent rehearsal must not advance this run's sanctuary landings.
+                int record = Array.IndexOf(args, FrameRecorder.Argument);
+                directory = record >= 0 && record + 1 < args.Length ? Path.GetFullPath(args[record + 1])
+                    : Path.Combine(Application.temporaryCachePath, "opera-autoplay", Guid.NewGuid().ToString("N"));
+            }
+            GameProgress.FilePathOverride = Path.Combine(directory, ProgressFileName);
             string requested = LevelCommandLine.Find(args);
             NightLine = Array.IndexOf(args, NightArgument) >= 0;
             if (NightLine)

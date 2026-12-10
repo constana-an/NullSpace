@@ -112,7 +112,9 @@ namespace NullSpace.UI
             PressurePlate plate = m_Glimpse.Plate;
             if (plate == null)
             {
-                m_Caption.text = UiText.Get("glimpse.box", roomName);
+                m_Caption.text = m_Glimpse.BlockedEntrance == null
+                    ? UiText.Get("glimpse.box", roomName)
+                    : UiText.Get("toast.exitBlockedBox", RoomGraphManager.ShortName(m_Glimpse.BlockedEntrance));
                 return;
             }
             var names = new System.Collections.Generic.List<string>();

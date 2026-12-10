@@ -71,6 +71,14 @@ def mk(room, data, seed):
             sky-=3.4*max(0,dz)**8
             # 上层入口回望比四向中心高两米；补南偏东屋檐漏点。
             sky+=1.50*math.exp(-((math.degrees(a)-164)/27)**2)
+            # A shallow southeastern saddle frames the right turn while hiding the nearby room hulls.
+            saddle=math.exp(-((math.degrees(a)-138)/12)**2)
+            sky-=1.5*saddle
+            peak-=1.25*saddle
+            # Leave a shoulder on the entry sightline to screen the neighboring room.
+            shoulder=math.exp(-((math.degrees(a)-164)/33)**2)
+            sky+=2.3*shoulder
+            peak-=2.4*shoulder
         for r,h,tw in ((inner,base-.65,0),
                        (inner+(peak-inner)*.34,base+(sky-base)*.23+.24*math.sin(9*a),.022),
                        (inner+(peak-inner)*.67,base+(sky-base)*.62+.31*math.sin(7*a+seed),-.014),

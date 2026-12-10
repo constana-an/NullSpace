@@ -43,6 +43,9 @@ namespace NullSpace.Puzzles
         const float TouchHeight = 0.1f;
 
         public RoomGraphManager Graph;
+        [SerializeField] Material gardenIceLook;
+
+        public Material GardenIceLook { get => gardenIceLook; set => gardenIceLook = value; }
 
         /// <summary>A UI string key to show (HUD toast).</summary>
         public static event Action<string> Notice;
@@ -691,10 +694,14 @@ namespace NullSpace.Puzzles
                 slab.name = "FrozenLook_" + id;
                 Destroy(slab.GetComponent<Collider>()); // looks only: the pool's solid water is the ice
                 slab.transform.SetParent(go.transform, false);
-                var material = new Material(source.sharedMaterial);
-                Color ice = new Color(0.86f, 0.93f, 0.97f, 1f);
-                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", ice);
-                if (material.HasProperty("_Color")) material.SetColor("_Color", ice);
+                Material material = pool.RoomId == "Room_POND" ? gardenIceLook : null;
+                if (material == null)
+                {
+                    material = new Material(source.sharedMaterial);
+                    Color ice = new Color(0.86f, 0.93f, 0.97f, 1f);
+                    if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", ice);
+                    if (material.HasProperty("_Color")) material.SetColor("_Color", ice);
+                }
                 slab.GetComponent<Renderer>().sharedMaterial = material;
                 look = slab.transform;
             }

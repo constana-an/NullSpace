@@ -63,12 +63,105 @@ namespace NullSpace.EditorTools
                         }
                     }
 
+                if (room.roomId == "Room_POND" && ctx.Level.levelId == "Level_C6_SnowInn")
+                {
+                    // The switch now sits on the approach side of the screen. The spout remains above Pool A.
+                    Vector3 handle = room.poolInlets.Single(p => p.id == "Inlet_A").position;
+                    Material bracket = Lit("InletScreenMount", Hex("#6F503B"), .22f);
+                    Part("InletScreenMount", Group(), handle + new Vector3(0f, 0f, .118f),
+                        new Vector3(.48f, .42f, .25f), bracket);
+                    n++;
+                }
+                if (room.roomId == "Room_DESCENT")
+                {
+                    Material wetStone = WetMaterial("DescentTreadDamp", new Color(.081f, .069f, .063f, .32f), .63f);
+                    // Melt runs down one exposed flank, not six dark stamps through the middle.
+                    foreach (FixtureLayout tread in room.fixtures.Where(f =>
+                        f.id.StartsWith("DescentStep_") && f.size.z < .4f && f.center.z > 5.6f))
+                    {
+                        float t = Mathf.InverseLerp(5.55f, 7.61f, tread.center.z);
+                        n += Patch(Group(), $"Wet_{tread.id}", wetStone,
+                            Blob(.48f + .22f * t, tread.center.z - .015f, .106f, R, 2.5f + 2f * t),
+                            tread.center.y + tread.size.y * .5f + .0075f);
+                    }
+                    // The old landing already bends east; give its continuation the same soft lamp motif
+                    // as the preceding route. No light or dressing in the goal trigger.
+                    var bend = new GameObject("DescentExitBendLight").AddComponent<Light>();
+                    bend.transform.SetParent(Group(), false);
+                    bend.transform.localPosition = new Vector3(2.22f, .78f, -7.80f);
+                    bend.type = LightType.Point;
+                    bend.color = Hex("#FFE0B2");
+                    bend.intensity = 1.35f;
+                    bend.range = 3.6f;
+                    bend.shadows = LightShadows.None;
+                    n++;
+                }
+
                 Drape(deck.Where(t => t != null).ToList(), root);
                 if (!room.IsExterior || sockets == null) continue;
                 var drape = new List<Transform>();   // snow patches laid on the real snow surface afterwards
                 var ice = room.iceFloors.Where(f => string.IsNullOrEmpty(f.face) || f.face == "Floor")
                     .Select(f => new Rect(f.center.x - f.size.x * 0.5f, f.center.z - f.size.z * 0.5f, f.size.x, f.size.z)).ToList();
                 bool OnIce(Vector2 p) => ice.Any(r => r.Contains(p));
+
+                // Courtyard lamp pools and an asymmetric worn handling area, without light over the full yard.
+                // The cold strip stays mechanically legible; these marks are only on the walkable snow beside it.
+                void LampPool(string name, Vector3 pos, float range, float intensity)
+                {
+                    var light = new GameObject(name).AddComponent<Light>();
+                    light.transform.SetParent(Group(), false);
+                    light.transform.localPosition = pos;
+                    light.type = LightType.Point;
+                    light.color = Hex("#FFCA92");
+                    light.range = range;
+                    light.intensity = intensity;
+                    light.shadows = LightShadows.None;
+                }
+                if (room.roomId == "Room_COURT")
+                {
+                    // The stone lanterns' own pools come from SnowInnActLook (night only, every lantern; review v2 §2-4,
+                    // merged 2026-12-10): a static pool here doubled the SE lantern at night.
+                    LampPool("CourtyardStandingGatePool", new Vector3(3.1f, 0.34f, -5.9f), 2.6f, 0.46f);
+                    LampPool("PineRoomThresholdPool", new Vector3(-7.9f, 0.42f, -8.9f), 2.8f, 0.60f);
+                    // Split tread marks on the snow flank the launch spur; the east-west ice stays clean.
+                    for (int side = -1; side <= 1; side += 2)
+                    for (int k = 0; k < 9; k++)
+                    {
+                        Vector2 p = new Vector2(-8f + side * (1.30f + .07f * R()), -8.85f + .32f * k);
+                        string id = $"CourtyardFreightTread_{side}_{k}";
+                        n += Patch(Group(), id, k % 3 == 0 ? thin : packed,
+                            Blob(p.x, p.y, .12f + .04f * R(), R, 1.55f, .06f), .004f);
+                        drape.Add(Group().Find(id));
+                    }
+                    string recovery = "CourtyardFreightWestFooting";
+                    n += Patch(Group(), recovery, thin, Blob(-9.37f, -5.01f, .27f, R, 1.25f, .02f), .027f);
+                    // Unlike the other marks, this one sits ON the glazed lane to mark the short side-push stance.
+                    // The ice's original renderer is still visible under the transparent worn patch.
+                    // A timber rub rail caps the existing stone kerb, not a new obstruction on the ice.
+                    FixtureLayout kerb = room.fixtures.First(f => f.id == "Kerb_COURT_N");
+                    Material cap = Lit("FreightRubWood", Hex("#785B47"), .28f);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        Part($"CourtyardRubRail_{k}", Group(),
+                            new Vector3(kerb.center.x - 5.12f + k * .77f, kerb.center.y + kerb.size.y * .5f + .022f, kerb.center.z),
+                            new Vector3(.72f, .048f, .20f), cap);
+                        n++;
+                    }
+                }
+                if (room.roomId == "Room_YARD")
+                {
+                    // (the SE stone lantern's pool: SnowInnActLook, night only - see COURT above)
+                    // A worn walking line from the entry toward the covered gate, not a second ice line.
+                    for (int k = 0; k < 13; k++)
+                    {
+                        Vector2 p = new Vector2(0.9f + Mathf.Sin(k * 0.25f) * 0.33f, -8.5f + 0.42f * k);
+                        if (OnIce(p)) continue;
+                        string id = $"SnowYardTravel{k}";
+                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.34f + 0.09f * R(), R, 1.45f, 0.04f),
+                            0.004f + k * 0.0002f);
+                        drape.Add(Group().Find(id));
+                    }
+                }
 
                 // 2. trodden thin snow under every ground-level door (wall doors and standing-door faces)
                 foreach (DoorLayout door in room.DoorsAndFaces())

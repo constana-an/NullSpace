@@ -47,6 +47,50 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator YardFreight_SmallNorthOffset_ReachesLanePlate() => YardFreight(.22f, true);
+
+        [UnityTest]
+        public IEnumerator YardFreight_SmallSouthOffset_ReachesLanePlate() => YardFreight(-.22f, true);
+
+        [UnityTest]
+        public IEnumerator YardFreight_LargeOffset_ReportsBlockedEntrance() => YardFreight(.40f, false);
+
+        IEnumerator YardFreight(float offset, bool shouldDeliver)
+        {
+            yield return LoadAndSettle();
+            const string source = "Socket_HALL_02", target = "Socket_YARD_W";
+            Graph.DiscoverFrom(source, DiscoverySource.Visit);
+            Graph.DiscoverFrom(target, DiscoverySource.Visit);
+            Assert.IsTrue(Graph.TryConnect(source, target).Succeeded, "lobby to yard west");
+            MovableBody box = MovableBody.All.Single(b => b.Id == LevelC6SnowInnAutoplay.Box);
+            RoomShell hall = Graph.RoomOf(source);
+            box.PlaceSaved(new Vector3(43.4f, .5f, -2f + offset), Quaternion.identity, hall);
+            yield return WaitUntil(() => box.IsGrounded, 2f);
+            float until = Time.time + 4f;
+            while (box.Room == hall && Time.time < until)
+            {
+                box.TryPush(Vector3.right, Time.deltaTime);
+                yield return null;
+            }
+            Assert.AreNotEqual(hall, box.Room, "box crosses HALL-2");
+            var glimpse = Object.FindAnyObjectByType<RemoteGlimpse>();
+            Assert.IsNotNull(glimpse);
+            if (shouldDeliver)
+            {
+                yield return WaitUntil(() => RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), 9f);
+                Assert.AreEqual("Room_LANE", box.Room.RoomId);
+                Assert.IsTrue(RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), "box presses the lane plate");
+                Assert.IsNull(glimpse.BlockedEntrance);
+            }
+            else
+            {
+                yield return WaitUntil(() => glimpse.BlockedEntrance == target, 3f);
+                Assert.AreEqual("Room_YARD", box.Room.RoomId);
+                Assert.AreEqual(target, glimpse.BlockedEntrance, "do not present a stalled throat as delivered");
+            }
+        }
+
         /// <summary>The whole main line, dusk → night → dawn → the walk down the back-mountain stairs.</summary>
         [UnityTest, Timeout(1500000)]
         public IEnumerator MainSolution_DuskNightDawn_WalkDown()

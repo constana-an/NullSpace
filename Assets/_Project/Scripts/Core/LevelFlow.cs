@@ -42,14 +42,22 @@ namespace NullSpace.Core
         {
             CheckpointStore.Clear(); // Ch4 §1: a new game never resumes an in-level checkpoint
             GameProgress.Current.ClearSeen(); // ch5 A8: one-shot moments (the dome closing) play again
+#if NULLSPACE_OPERA_REVIEW
+            LoadLevel(OperaReviewProgress.Opera);
+#else
             LoadLevel(LevelSequence.First);
+#endif
         }
 
         /// <summary>The saved level, or the first one when there is no save.</summary>
         public static void Continue()
         {
+#if NULLSPACE_OPERA_REVIEW
+            LoadLevel(OperaReviewProgress.ResumeScene);
+#else
             GameProgress progress = GameProgress.Current;
             LoadLevel(progress.HasContinue ? progress.CurrentLevel : LevelSequence.First);
+#endif
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

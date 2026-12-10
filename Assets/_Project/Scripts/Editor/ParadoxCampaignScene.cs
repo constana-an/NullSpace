@@ -77,6 +77,7 @@ namespace NullSpace.EditorTools
                 var motor = campaign.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<PlayerMotor>()).Single();
                 var goal = campaign.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<GoalZone>()).Single();
                 menu.AddComponent<ParadoxStreetArrival>().Configure(motor, goal, document);
+                ParadoxArcadeLamp.Place(campaign);
                 if (!EditorSceneManager.SaveScene(campaign)) throw new IOException(Path);
             }
             finally { EditorSceneManager.CloseScene(campaign, true); }

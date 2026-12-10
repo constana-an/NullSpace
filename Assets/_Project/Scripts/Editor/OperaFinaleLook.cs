@@ -38,6 +38,7 @@ namespace NullSpace.EditorTools
             }
             material.shader = shader;
             material.SetTexture("_BaseMap", Load<Texture2D>(Sanctuary + "/OperaStreetBacking.jpg"));
+            material.SetTexture("_PavingMap", Load<Texture2D>(Sanctuary + "/OperaStreetPaving.jpg"));
             material.SetVector("_Eye", room.TransformPoint(new Vector3(0f, 1.6f, -4.53f)));
             EditorUtility.SetDirty(material);
             Panel(room, material, "Street", new Vector3(0, 2.5f, 2.95f), Vector3.zero, new Vector2(8, 5));

@@ -908,6 +908,15 @@ namespace NullSpace.EditorTools
             var system = UnityEngine.Object.FindAnyObjectByType<NullSpace.Puzzles.WaterSystem>(FindObjectsInactive.Include);
             if (system == null) return 0;
             Material water = ShaderDefaults(MaterialPrefix + "Water", WaterShader);
+            if (ctx.Rooms.ContainsKey("Room_POND"))
+            {
+                Material frozen = ShaderDefaults(MaterialPrefix + "PondFrozen", IceShader);
+                frozen.SetFloat("_Floor", 1f);
+                frozen.SetFloat("_PondSheet", 1f);
+                frozen.SetFloat("_Smoothness", 0.48f);
+                EditorUtility.SetDirty(frozen);
+                system.GardenIceLook = frozen;
+            }
             Material stream = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "WaterStream", "Universal Render Pipeline/Unlit");
             stream.SetColor("_BaseColor", new Color(0.78f, 0.88f, 0.94f, 0.5f));
             stream.SetFloat("_Surface", 1f);

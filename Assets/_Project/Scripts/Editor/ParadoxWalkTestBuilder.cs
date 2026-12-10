@@ -50,13 +50,7 @@ namespace NullSpace.EditorTools
             public float[] point;
         }
 
-        [Serializable] sealed class Route
-        {
-            public string[] names;
-            public Vector3[] main;
-            public Vector3[] inspection;
-            public Vector3[] overlook;
-        }
+
 
         [MenuItem("NULL SPACE/Levels/Build Paradox Sanctuary Walk Test")]
         public static void Build()
@@ -155,7 +149,7 @@ namespace NullSpace.EditorTools
                 Object.DestroyImmediate(filter);
             }
 
-            var route = new Route
+            var route = new ParadoxWalkRoute
             {
                 names = data.route.Select(p => p.name).ToArray(),
                 main = data.route.Select(p => Convert(p.point)).ToArray(),
@@ -403,7 +397,7 @@ namespace NullSpace.EditorTools
             SessionState.EraseBool(SessionKey);
             try
             {
-                var route = JsonUtility.FromJson<Route>(File.ReadAllText(Assets + "/UnityRoute.json"));
+                var route = JsonUtility.FromJson<ParadoxWalkRoute>(File.ReadAllText(Assets + "/UnityRoute.json"));
                 var player = Object.FindFirstObjectByType<PlayerMotor>();
                 var finish = Object.FindFirstObjectByType<ParadoxWalkTest>();
                 var art = finish.transform.Find("ParadoxV103").gameObject;
@@ -456,7 +450,7 @@ namespace NullSpace.EditorTools
                 var maxY = minY;
                 var walked = 0f;
                 var before = player.FeetPosition;
-                var points = detours ? WithDetours(route) : route.names.Zip(route.main, (name, point) => (name, point));
+                var points = route.Points(detours);
                 Vector3 waterEye = default, rillEye = default;
                 bool rillMotion = args.Contains("-paradoxRillMotion");
                 bool cisternMotion = args.Contains("-paradoxCisternInterior") && args.Contains("-paradoxWaterMotion");
@@ -631,29 +625,7 @@ namespace NullSpace.EditorTools
                 EditorApplication.Exit(1);
             }
         }
-        static IEnumerable<(string name, Vector3 point)> WithDetours(Route route)
-        {
-            for (int i = 0; i < route.main.Length; ++i)
-            {
-                var name = route.names[i];
-                if (name == "Lower gallery")
-                {
-                    for (int j = 0; j < route.inspection.Length; ++j)
-                        yield return ($"Inspection {j + 1}", route.inspection[j]);
-                    yield return ("Cistern entrance from inspection", route.main[7]);
-                    ++i;
-                    continue;
-                }
-                if (name == "Aqueduct turn")
-                {
-                    for (int j = 0; j < route.overlook.Length; ++j)
-                        yield return ($"Overlook {j + 1}", route.overlook[j]);
-                    yield return ("Overlook return west", route.overlook[1]);
-                    yield return ("Overlook return to gallery", route.overlook[0]);
-                }
-                yield return (name, route.main[i]);
-            }
-        }
+
 
         // Keep the geometry, camera and warmed spray identical across two live shader times.
         static void CaptureWaterMotion(Camera camera, string directory, Vector3 eye, Vector3 aim)
