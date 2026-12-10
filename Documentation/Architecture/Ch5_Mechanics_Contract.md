@@ -1,13 +1,13 @@
 # 第 5 章机制契约：房间缩放、视角对齐、影子桥与镜子（lead，2026-11-21 用户确认后冻结；改动需经 lead）
 
-依据：`Ch5_Prototypes_Plan.md`（Boullée 风格、一整关大谜题、三个原型）；用户 2026-11-21 拍板：**三个原型全部作为第 5 章的主机制**。原型报告（在原型分支上，正式做以它们为输入）：
+依据：`Ch5_Prototypes_Plan.md`（Boullée 风格、一整关大谜题、三个原型）；用户 2026-11-21 拍板：**三个原型全部作为第 5 章的主机制**。原型报告（不在 main，在存档 tag 上，如 `git show archive/ch5-proto-all:Documentation/Architecture/Ch5_Proto_RoomScale.md`；正式做以它们为输入）：
 
-| 机制 | 报告 | 分支 / worktree | 原型估计 |
+| 机制 | 报告 | 存档 tag（分支与 worktree 已于 2026-12-09 删除） | 原型估计 |
 |---|---|---|---|
-| 房间缩放 | `Ch5_Proto_RoomScale.md` | `ch5-proto-scale`、`~/Dev/NullSpace-ch5-scale` | M（偏 L） |
-| 视角对齐 | `Ch5_Proto_Anamorph.md` | `ch5-proto-anamorph`、`~/Dev/NullSpace-ch5-anamorph` | M |
-| 影子桥 + 镜子 | `Ch5_Proto_ShadowBridge.md` | `ch5-proto-shadow`、`~/Dev/NullSpace-ch5-shadow` | S–M（机制）+ M（美术） |
-| 三者合并 + 穹顶厅试样 | `Ch5_RoomSample_Dome.md` | `ch5-proto-all`、`~/Dev/NullSpace-ch5-all` | — |
+| 房间缩放 | `Ch5_Proto_RoomScale.md` | `archive/ch5-proto-scale` | M（偏 L） |
+| 视角对齐 | `Ch5_Proto_Anamorph.md` | `archive/ch5-proto-anamorph` | M |
+| 影子桥 + 镜子 | `Ch5_Proto_ShadowBridge.md` | `archive/ch5-proto-shadow` | S–M（机制）+ M（美术） |
+| 三者合并 + 穹顶厅试样 | `Ch5_RoomSample_Dome.md` | `archive/ch5-proto-all` | — |
 
 总原则（沿用第 3 章契约）：
 - **全部加法式**：新字段都有缺省值，现有关卡（第 1–4 章、沙盒、Prototype_01）的场景指纹逐字节不变（`LevelSceneFingerprint`）；新能力开关缺省 **false**。
