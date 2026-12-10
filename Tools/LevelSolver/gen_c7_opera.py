@@ -848,7 +848,7 @@ def under():
 
 def green():
     """GREEN (P6, concept M9): the green salon. On its east wall a painting of three rows of moons and stars (signs), a
-    programme holder at the right end of each row; only the row the programme's mark matches (◐★★, the middle one)
+    programme holder at the north end (left, facing it) of each row; only the row the programme's mark matches (◐★★, the middle one)
     powers the hidden door 112 beside the painting."""
     x0, x1, z0, z1, h = GREEN
     r = room('Room_GREEN', x0, x1, z0, z1, 0.0, h, name='c7.room.green')
@@ -988,7 +988,7 @@ def add_opera_finale(data):
 
     stair['doors'].append(opening('Socket_FS_N', 'North', '407'))
     gallery['doors'].append(opening('Socket_FLY_S', 'South', '407'))
-    stage['doors'].append(opening(paint, 'North', '◐', kind='Stage', concealed=True, powered=False))
+    stage['doors'].append(opening(paint, 'North', '113', kind='Stage', concealed=True, powered=False))
     moon_sensor = next(f for f in stage['fixtures'] if f['id'] == 'Sensor_Moon')
     moon_sensor.update(powers=[paint], latch=True)
     stage['platforms'] = [lift('Fly_MoonL', (-4, 0, 4.5), (3.6, 4, 0.2), 7, 1),
@@ -996,7 +996,7 @@ def add_opera_finale(data):
                           lift('GrandCurtain', (0, 0, 2.8), (6.8, 3.9, 0.16), 5, 1)]
     # The street endpoint needs three independent changes: Moon enables it, Street links it, Curtain reveals it.
     street = room('Room_STREET', -4, 4, -19, -13, 0, 5, name='c7.room.street')
-    street['doors'] = [opening(street_end, 'South', '≡', kind='Stage', concealed=True, enabled=False, powered=False)]
+    street['doors'] = [opening(street_end, 'South', '114', kind='Stage', concealed=True, enabled=False, powered=False)]
     data['rooms'].append(street)
     zone = data['zones'][0]
     zone['rooms'].append(street['roomId'])

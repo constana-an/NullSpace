@@ -43,6 +43,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 29 s (2026-12-09)
         public IEnumerator FoyerFirst_ThenWalkIntoSanctuary()
         {
             yield return LoadAndSettle();

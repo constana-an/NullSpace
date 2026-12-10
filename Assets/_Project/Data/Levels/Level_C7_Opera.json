@@ -3200,7 +3200,7 @@
           "wall": "North",
           "offset": 0,
           "kind": "Stage",
-          "label": "◐",
+          "label": "113",
           "concealed": true,
           "powered": false
         }
@@ -4370,7 +4370,7 @@
           "wall": "South",
           "offset": 0,
           "kind": "Stage",
-          "label": "≡",
+          "label": "114",
           "concealed": true,
           "enabled": false,
           "powered": false

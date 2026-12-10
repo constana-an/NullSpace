@@ -137,13 +137,14 @@ class OperaAct0Tests(unittest.TestCase):
         self.assertTrue(analyze(open_level, max_solutions=0, forbid='connect')['solvable'])
 
     def test_acts_zone_and_checkpoints(self):
-        self.assertEqual(['overture', 'act1', 'intermission'], [a['id'] for a in self.raw['acts']])
+        self.assertEqual(['overture', 'act1', 'intermission', 'act2', 'finale'], [a['id'] for a in self.raw['acts']])
         self.assertEqual('Socket_LC1_R', self.raw['acts'][1]['startVia'])
         self.assertEqual('Socket_WR_W', self.raw['acts'][2]['startVia'])
         self.assertEqual(['MAIN'], [z['id'] for z in self.raw['zones']])
         cps = self.raw['zones'][0]['checkpoints']
         self.assertEqual([('cp_overture', 'Room_FOYER', 'overture'), ('cp_act1', 'Room_LCORR1', 'act1'),
-                          ('cp_intermission', 'Room_WINGR', 'intermission')],
+                          ('cp_intermission', 'Room_WINGR', 'intermission'), ('cp_act2', 'Room_FLY', 'act2'),
+                          ('cp_finale', 'Room_FOYER', 'finale')],
                          [(c['id'], c['roomId'], c['act']) for c in cps])
 
     def test_every_door_has_a_number_or_symbol_label(self):
@@ -275,7 +276,8 @@ class OperaIntermissionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.raw = load()
-        cls.inter = level(cls.raw, act='intermission')
+        # goal moved to FLYST (behind door 406): crossing from there into the fly gallery starts act 2
+        cls.inter = level(cls.raw, act='intermission', goal_room='Room_FLYST')
         cls.main = analyze(cls.inter, max_solutions=1)
 
     def test_intermission_from_its_start_29_steps(self):
@@ -291,7 +293,7 @@ class OperaIntermissionTests(unittest.TestCase):
         self.assertEqual(0, r['dead_state_count'], 'no dead end (the cube turns back; 501 drops into the pit)')
 
     def test_whole_level_from_the_overture(self):
-        r = analyze(level(self.raw), max_solutions=1)
+        r = analyze(level(self.raw, goal_room='Room_FLYST'), max_solutions=1)
         self.assertTrue(r['solvable'])
         self.assertEqual(75, r['shortest_length'])
         self.assertEqual(0, r['dead_state_count'])

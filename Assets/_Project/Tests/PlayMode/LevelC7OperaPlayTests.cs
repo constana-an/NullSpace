@@ -30,7 +30,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(run);
             yield return WaitUntil(() => run.Passed.HasValue, 900f);
             Assert.IsTrue(run.Passed == true, run.FailReason);
-            Assert.AreEqual(A.Intermission, ActDirector.Active.CurrentId);
+            Assert.AreEqual("act2", ActDirector.Active.CurrentId, "the robot ends by climbing the fly stair into act 2");
             Debug.Log($"[LevelC7OperaPlayTests] overture + act 1 + intermission robot {run.RunSeconds:0.0} s");
         }
 
