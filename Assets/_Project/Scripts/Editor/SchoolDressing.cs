@@ -59,6 +59,7 @@ namespace NullSpace.EditorTools
             notes.Add(GlassHatches(ctx));
             notes.Add(SunDust(ctx));
             notes.Add(LobbyWash(ctx));
+            notes.Add(Window304Sill(ctx));
             notes.Add(ArchitecturalRichness(ctx));
             return "dressing: " + string.Join("; ", notes.Where(n => !string.IsNullOrEmpty(n)));
         }
@@ -896,6 +897,33 @@ namespace NullSpace.EditorTools
 
             g.gameObject.AddComponent<SchoolLightWash>().Configure("L", new[] { floorWash, wallWash }, fill, 2.1f);
             return "lobby wash";
+        }
+
+        /// <summary>
+        /// Review 2026-12-08: from the north gallery the row of 3F openings had no accent, nothing said which high window
+        /// to look through. Only 304's high window gets a warm lit sill, and only under its middle pane (the one in line
+        /// with the red door), on the gallery-side and the classroom-side reveal (the wall pair 304 N / G3 S). The door
+        /// itself is untouched, so the player still has to find the spot where its frame shows. Renderers only.
+        /// </summary>
+        static string Window304Sill(LevelBuildContext ctx)
+        {
+            Transform root = Root(ctx, "Room_304");
+            RoomLayout room = ctx.Level.Room("Room_304");
+            if (root == null || room == null) return null;
+            Material warm = GreyboxLevelStyle.GetOrCreateUnlitMaterial(Prefix + "Sill304", new Color(1.0f, 0.80f, 0.50f));
+            Transform g = Group(root, "Window304Sill");
+            // 304 local: high window offset 2.0, sill 2.2, 2.4 x 0.9 -> middle pane x 1.6..2.4. Interior faces at +-size/2,
+            // each wall t thick outside its room: 304's north wall z 4.0..4.25, the gallery's south wall 4.25..4.5.
+            float half = room.size.z * 0.5f, t = room.wallThickness;
+            Box(g, "Sill_304", warm, new Vector3(2.0f, 2.2f + 0.02f, half + t * 0.5f), new Vector3(0.74f, 0.04f, t - 0.02f));
+            Box(g, "Sill_G3", warm, new Vector3(2.0f, 2.2f + 0.02f, half + t * 1.5f), new Vector3(0.74f, 0.04f, t - 0.02f));
+            // a warm tube lamp left on in the locked room, hung behind the window and above every sightline from the north
+            // gallery to the door (those cross z 2.6 at y 2.3-3.1), so it reads as "a light in that window" without lighting
+            // or covering the door
+            Material tube = GreyboxLevelStyle.GetOrCreateUnlitMaterial(Prefix + "Tube304", new Color(1.0f, 0.78f, 0.46f));
+            Box(g, "WarmTube", tube, new Vector3(2.0f, 3.3f, 2.6f), new Vector3(1.15f, 0.05f, 0.07f));
+            Box(g, "WarmTubeHousing", Lit("Tube304Housing", new Color(0.86f, 0.85f, 0.80f), 0.3f), new Vector3(2.0f, 3.34f, 2.6f), new Vector3(1.22f, 0.04f, 0.14f));
+            return "304 window sill";
         }
 
         static string ArchitecturalRichness(LevelBuildContext ctx)

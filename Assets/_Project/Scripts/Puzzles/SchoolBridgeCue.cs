@@ -6,8 +6,8 @@ using UnityEngine;
 namespace NullSpace.Puzzles
 {
     /// <summary>
-    /// Chapter 4 subtle environmental cue (mirroring chapter 5's <see cref="ReturnCue"/>): when the player walks out
-    /// onto the 3F courtyard bridge (<c>Room_BR3</c>) or north gallery (<c>Room_N3G</c>) while sunlight has already
+    /// Chapter 4 subtle environmental cue (mirroring chapter 5's <see cref="ReturnCue"/>): when the player reaches the
+    /// stretch of the 3F north gallery (<c>Room_N3G</c>) that sees 304's high window (<see cref="InViewBand"/>) while sunlight has already
     /// reached 304 (<c>ZoneProgress.LightReached("E")</c>) but has not yet passed 304's box (<c>!Reached("C")</c>),
     /// 304's north high window glows briefly with a warm rim and a gentle glass chime—no camera lock, no text, no
     /// colliders. Fires once per run.
@@ -154,14 +154,27 @@ namespace NullSpace.Puzzles
             SetVisual(0f);
         }
 
+        /// <summary>World x from which the north gallery sees 304's high window standing (Zone_E_v0.2 §4.2, CLAIM band
+        /// x 21.9–29.1, at least 4/25 door samples from 22.9).</summary>
+        public const float ViewBandMinX = 22.9f;
+
+        /// <summary>
+        /// Playtest 2026-12-07 ("304's small window takes several shuffles along the gallery to see"): the cue used to
+        /// fire on entering the bridge BR3 or N3G, i.e. at N3G's west end (x ≈ 6.5) or on the bridge, from where the
+        /// window cannot be seen at all, and was then spent. It now fires only where the window is actually in view: N3G
+        /// east of <see cref="ViewBandMinX"/> (between N302's door and the gallery's east end).
+        /// </summary>
+        public static bool InViewBand(string roomId, Vector3 playerPosition) =>
+            roomId == "Room_N3G" && playerPosition.x >= ViewBandMinX;
+
         void Update()
         {
             if (Time.deltaTime <= 0f) return;
             bool playing = m_Puzzle == null || (m_Puzzle.State == PuzzleState.Playing && !m_Puzzle.ResetPending);
             if (playing && !m_Spent && m_Graph != null && m_Progress != null && m_Graph.PlayerRoom != null)
             {
-                string rid = m_Graph.PlayerRoom.RoomId;
-                if ((rid == "Room_BR3" || rid == "Room_N3G") && m_Progress.LightReached("E") && !m_Progress.LightReached("C"))
+                if (m_Graph.Player != null && InViewBand(m_Graph.PlayerRoom.RoomId, m_Graph.Player.transform.position)
+                    && m_Progress.LightReached("E") && !m_Progress.LightReached("C"))
                 {
                     m_Spent = true;
                     m_Left = Duration;

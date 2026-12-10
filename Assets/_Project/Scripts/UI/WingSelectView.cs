@@ -153,10 +153,19 @@ namespace NullSpace.UI
                     Mathf.Max(0, m_Chapter.WingsRequired - progress.CompletedWingCount(m_Chapter.Id)));
             finaleBody.Add(WingLabel(finaleSub, "wing-card__sub"));
             finale.Add(finaleBody);
+            // Unlocked is not finished (ch3 review 2026-12-09: a freshly unlocked finale read "COMPLETE"): an open
+            // finale shows its level progress like a wing card, and "COMPLETE" + check only once every finale level is done.
+            int finaleFinished = 0;
+            foreach (string levelId in m_Chapter.FinaleLevels)
+                if (progress.IsCompleted(levelId)) finaleFinished++;
+            bool finaleDone = m_Chapter.FinaleLevels.Count > 0 && finaleFinished == m_Chapter.FinaleLevels.Count;
+            if (finaleDone) finale.AddToClassList(DoneClass);
             var finaleState = new VisualElement();
             finaleState.AddToClassList("wing-card__state");
-            finaleState.Add(WingLabel(finaleOpen ? UiText.Get("wingselect.done") : UiText.Get("menu.locked"),
-                "wing-card__progress"));
+            string finaleProgress = !finaleOpen ? UiText.Get("menu.locked")
+                : finaleDone ? UiText.Get("wingselect.done")
+                : UiText.Get("chapter.progress", finaleFinished, m_Chapter.FinaleLevels.Count);
+            finaleState.Add(WingLabel(finaleProgress, "wing-card__progress"));
             finale.Add(finaleState);
             if (finaleOpen) finale.Add(CheckElement());
             UiSounds.Attach(finale);

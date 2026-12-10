@@ -730,6 +730,8 @@ class Level:
             state = self.ch2.initial(state)
         if self.ch5:
             state = self.ch5.initial(state)
+            if self.zone_scope and self.zone_scope.get('assume_mirrors'):
+                state = state._replace(mirrors=self._assumed_mirror_steps(state.mirrors))
             if self.scope_latched:
                 state = self.ch5.settle(state._replace(latched=state.latched | self.scope_latched))
         if self.ch6:
@@ -737,6 +739,27 @@ class Level:
         if self.ch7:
             state = self.ch7.initial(state)
         return state
+
+    def _assumed_mirror_steps(self, steps):
+        """--assume-mirror ID=YAW (Issue #81): a mirror outside the zone stands at that yaw for the whole search (the
+        zone cannot turn it: its cranks are outside). Chapter 5's moon well: zone D at night with M_H fixed."""
+        m = self.ch5
+        steps = list(steps)
+        for spec in self.zone_scope['assume_mirrors']:
+            mid, sep, yaw = spec.partition('=')
+            try:
+                yaw = float(yaw)
+            except ValueError:
+                sep = ''
+            if not sep or mid not in m.mirror_index:
+                raise ValueError(f'--assume-mirror {spec}: use MIRROR=YAW with a mirror of the level')
+            if self.scope_rooms is not None and m.mirror_raw[mid]['roomId'] in self.scope_rooms:
+                raise ValueError(f'--assume-mirror {spec}: {mid} is in zone {self.zone_scope["zone"]}; turn it in the search instead')
+            lo, hi = m.mirror_raw[mid]['yawRange']
+            if not lo - 1e-6 <= yaw <= hi + 1e-6:
+                raise ValueError(f'--assume-mirror {spec}: yaw outside {mid}\'s range [{lo}, {hi}]')
+            steps[m.mirror_index[mid]] = m.window_at(mid, yaw)
+        return tuple(steps)
 
     def frame(self, state, sid):
         d = self.doors[sid]
@@ -1161,7 +1184,7 @@ def _analyze(level, max_solutions=None, cap=None, forbid=None):
                                     exits=sorted(level.exit_sockets), assume_powered=sorted(level.forced_on),
                                     assume_unpowered=sorted(level.forced_off), frozen_boxes=[level.box_ids[i] for i in sorted(level.frozen_boxes)],
                                     assume_links=sorted(map(list, level.assumed_links | level.assumed_folds)),
-                                    assume_cuts=sorted(map(list, level.assumed_cuts)), assume_beams=list(level.assumed_beams),
+                                    assume_cuts=sorted(map(list, level.assumed_cuts)), assume_beams=list(level.assumed_beams), assume_mirrors=list(scope.get("assume_mirrors") or ()),
                                     goal_poses=[[level.room_order[i], p] for i, p in level.goal_poses],
                                     goal_light=sorted(level.goal_light), goal_plates=sorted(level.goal_plates),
                                     latched=sorted(level.scope_latched))
@@ -1265,6 +1288,7 @@ def main(argv=None):
     parser.add_argument('--assume-link', action='append', default=[], help='A:B link / fold outside the zone, present from the start (with --zone)')
     parser.add_argument('--assume-cut', action='append', default=[], help='Cut pair of another zone (one socket or A:B), open from the start (with --zone)')
     parser.add_argument('--assume-beam', action='append', default=[], help='ID[@x,y,z] or @x,y,z: a sun-direction beam passes there (with --zone)')
+    parser.add_argument('--assume-mirror', action='append', default=[], help='MIRROR=YAW: a chapter 5 mirror outside the zone stands at that yaw (with --zone)')
     parser.add_argument('--zone-goal-pose', action='append', default=[], help='ROOM:POSE (index 0-23 or turns X+,Z+) must hold (with --zone)')
     parser.add_argument('--zone-goal-light', action='append', default=[], help='Sensor lit / aperture or socket the light passes (with --zone)')
     parser.add_argument('--zone-goal-plate', action='append', default=[], help='Plate a box must hold down (with --zone)')
@@ -1284,7 +1308,8 @@ def main(argv=None):
         if args.zone:
             scope = dict(zone=args.zone, goal=args.zone_goal, exits=list(args.zone_exit), powered=[], unpowered=[],
                          assume_links=list(args.assume_link), assume_cuts=list(args.assume_cut),
-                         assume_beams=list(args.assume_beam), goal_poses=list(args.zone_goal_pose),
+                         assume_beams=list(args.assume_beam), assume_mirrors=list(args.assume_mirror),
+                         goal_poses=list(args.zone_goal_pose),
                          goal_light=list(args.zone_goal_light), goal_plates=list(args.zone_goal_plate),
                          time=args.time.capitalize() if args.time else None,
                          stars=[x for x in args.stars.split(',') if x], goal_stars=list(args.zone_goal_star),
@@ -1296,6 +1321,7 @@ def main(argv=None):
                     raise ValueError('Use --assume powered=ID,ID or --assume unpowered=ID,ID')
                 scope[key].extend(x for x in ids.split(',') if x)
         elif (args.zone_goal or args.zone_exit or args.assume or args.assume_link or args.assume_cut or args.assume_beam
+              or args.assume_mirror
               or args.zone_goal_pose or args.zone_goal_light or args.zone_goal_plate or args.time or args.stars or args.latched
               or args.zone_goal_star or args.night_goal):
             raise ValueError('--zone-goal* / --zone-exit / --assume* need --zone')

@@ -53,6 +53,8 @@ namespace NullSpace.Rendering
             discZFace = zFaces;
             allowedMask = mask;
             m_Applied = new Quaternion(0f, 0f, 0f, 0f);
+            m_DiscScale = RestDiscScale;
+            ApplyDiscScale();
         }
 
         /// <summary>World axis (0 X, 1 Y, 2 Z) a room-local axis lies on under <paramref name="rotation"/>, or −1 when the
@@ -74,7 +76,38 @@ namespace NullSpace.Rendering
 
         void OnEnable() => m_Applied = new Quaternion(0f, 0f, 0f, 0f);
 
-        void LateUpdate() => Refresh();
+        /// <summary>Review 2026-12-08: the axis discs were the room's main visual; the blackboard wall, the seating and the
+        /// lamps should tell the player which way is which first. At rest the discs are this size; while the ROTATE preview
+        /// (or a turn) of this very room is on, they grow back to full size.</summary>
+        public const float RestDiscScale = 0.45f;
+        const float DiscGrowPerSecond = 4f;
+
+        NullSpace.Rooms.RoomRotationController m_Controller;
+        NullSpace.Rooms.RoomShell m_Shell;
+        float m_DiscScale = RestDiscScale;
+
+        /// <summary>Current disc scale (1 = full size), for tests.</summary>
+        public float DiscScale => m_DiscScale;
+
+        void LateUpdate()
+        {
+            Refresh();
+            if (m_Shell == null) m_Shell = GetComponent<NullSpace.Rooms.RoomShell>();
+            if (m_Controller == null) m_Controller = FindAnyObjectByType<NullSpace.Rooms.RoomRotationController>();
+            bool active = m_Controller != null && m_Controller.Mode != NullSpace.Rooms.RotateMode.Idle && m_Controller.Room == m_Shell;
+            float goal = active ? 1f : RestDiscScale;
+            if (Mathf.Approximately(m_DiscScale, goal) && discs != null && discs.Length > 0 && discs[0] != null
+                && Mathf.Approximately(discs[0].localScale.x, goal)) return;
+            m_DiscScale = Application.isPlaying ? Mathf.MoveTowards(m_DiscScale, goal, DiscGrowPerSecond * Time.unscaledDeltaTime) : goal;
+            ApplyDiscScale();
+        }
+
+        void ApplyDiscScale()
+        {
+            if (discs == null) return;
+            foreach (Transform d in discs)
+                if (d != null) d.localScale = Vector3.one * m_DiscScale;
+        }
 
         /// <summary>Re-colour for the current pose (no-op mid-turn or when nothing changed).</summary>
         public void Refresh()

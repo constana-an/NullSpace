@@ -62,6 +62,11 @@ namespace NullSpace.Rooms
         /// <summary>The nearest undiscovered door whose opening is under the ray and in plain (or glazed) sight.</summary>
         public string FindGazedSocket(Vector3 origin, Vector3 direction) => FindOnRay(origin, direction, range, false);
 
+        /// <summary>Playtest 2026-12-07: the nearest door of another room under the ray, seen through glass, discovered
+        /// or not (CONNECT cannot pick it from here: the HUD says "behind glass").</summary>
+        public string FindSeenThroughGlass(Vector3 origin, Vector3 direction) =>
+            graph == null || graph.Graph == null ? null : FindOnRay(origin, direction, range, false, true);
+
         /// <summary>
         /// Ch6 P2 §9.5: the same search after a bounce off calm water at <paramref name="bounce"/> (the ray goes on along
         /// <paramref name="reflected"/>, as if from the mirrored eye, ignoring everything under the surface). The whole
@@ -76,7 +81,7 @@ namespace NullSpace.Rooms
             return FindOnRay(bounce, reflected, range - length, glass);
         }
 
-        string FindOnRay(Vector3 origin, Vector3 direction, float maxDistance, bool glassBefore)
+        string FindOnRay(Vector3 origin, Vector3 direction, float maxDistance, bool glassBefore, bool includeDiscovered = false)
         {
             string best = null;
             float bestDistance = maxDistance;
@@ -86,7 +91,7 @@ namespace NullSpace.Rooms
                 foreach (DoorOpening door in room.Doors)
                 {
                     DoorSocketInfo info = graph.Graph.Socket(door.socketId);
-                    if (info == null || info.IsDiscovered || info.IsConcealed) continue; // Ch5 §2.3: concealed = wall
+                    if (info == null || (info.IsDiscovered && !includeDiscovered) || info.IsConcealed) continue; // Ch5 §2.3: concealed = wall
                     DoorFrame frame = room.GetDoorFrame(door.socketId);
                     float denom = Vector3.Dot(direction, frame.Normal);
                     if (Mathf.Abs(denom) < 1e-3f) continue;

@@ -666,6 +666,10 @@ def update(stats):
                                   center=vec(round((a + b) / 2, 3) for a, b in zip(lo, hi)),
                                   size=vec(round(n, 3) for n in (dx, dy, dz))))
         assert tris <= 25000, (room, tris)
+        # keep props other scripts added to this room (e.g. STOREK's SuribachiOnLid from
+        # build_village_regray_props.py); only the rows of this table (same source) are rewritten here
+        own = {f"props/{name}.blend" for name, *_ in rows}
+        props += [item for item in rooms.get(room, {}).get("props", []) if item.get("source") not in own]
         rooms[room] = {"kind": kinds[room], "source": "C6-B1", "props": props}
         if room.startswith("Room_STORE"):
             rooms[room]["windowShoji"] = False      # lead C6-B1 review: the shoji panel by the window read as a paper door

@@ -479,7 +479,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         /// <summary>From on top of a slot wall (the only place beside the box): it moves 0.1 m at most and stays on the line.</summary>
-        [UnityTest]
+        [UnityTest, Exhaustive] // 43 s (audit 2026-12-08)
         public IEnumerator C_PushedNorthOrSouthToTheEnd_StaysInTheSlot_PushedBack_ThenMainSolution([Values(1f, -1f)] float north)
         {
             yield return LoadAndSettle();
@@ -505,7 +505,7 @@ namespace NullSpace.Tests.PlayMode
             yield return BackToTheMainSolution();
         }
 
-        [UnityTest]
+        [UnityTest, Exhaustive] // 30 s (audit 2026-12-08)
         public IEnumerator C_PushedEastToTheCap_PushedBackThroughTheGap_ThenMainSolution()
         {
             yield return LoadAndSettle();

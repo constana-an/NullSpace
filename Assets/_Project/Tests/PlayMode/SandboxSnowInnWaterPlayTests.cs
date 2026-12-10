@@ -114,6 +114,32 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0, Water.ReturnCount, "a rider is never in the water");
         }
 
+        // Playtest 2026-12-07 (POND): the float shows the valve step worked: a rim flashes when it comes to rest up top
+        // and stays lit while it is up; dark at the start (down) and again once it goes back down.
+        [UnityTest]
+        public IEnumerator Float_RimLightsWhenUp_FlashOnArrival_DarkWhenDown()
+        {
+            yield return Begin();
+            var cue = Float.GetComponent<FloatArrivalCue>();
+            Assert.IsNotNull(cue, "WaterSystem gives every pool float an arrival cue");
+            Assert.IsNotNull(cue.Rim, "rim built");
+            Assert.IsEmpty(cue.Rim.GetComponentsInChildren<Collider>(true), "renderers only");
+            Assert.IsFalse(cue.IsLit, "down at the start: dark");
+            Assert.IsTrue(Water.Turn(Valve));
+            yield return WaitUntil(() => cue.IsLit, 12f);
+            Assert.AreEqual(1, cue.FlashCount);
+            Assert.IsTrue(cue.IsFlashing, "flashes on arrival");
+            Assert.IsTrue(cue.Rim.GetComponentsInChildren<Renderer>().All(r => r.enabled));
+            yield return WaitSeconds(FloatArrivalCue.FlashSeconds + 0.2f);
+            Assert.IsTrue(cue.IsLit && !cue.IsFlashing, "steady glow while up");
+            Assert.IsTrue(Water.Turn(Valve));
+            yield return WaitUntil(() => Float.IsMoving, 6f);
+            Assert.IsFalse(cue.IsLit, "dark as soon as it moves off");
+            yield return WaitUntil(() => !Float.IsMoving && !Rules.AnyMoving, 12f);
+            Assert.IsFalse(cue.IsLit, "dark when down");
+            Assert.AreEqual(1, cue.FlashCount);
+        }
+
         [UnityTest]
         public IEnumerator Gallery_OutOfReach_FromDeckAndLoweredFloat()
         {

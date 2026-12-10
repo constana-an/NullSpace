@@ -500,7 +500,10 @@ namespace NullSpace.Puzzles
             }
             GoalZone goal = m_Puzzle.Goals.Count > 0 ? m_Puzzle.Goals[0] : null;
             if (!Check(goal != null, "level has a goal")) yield break;
-            yield return Nav(goal.transform.position, 0.4f);
+            // the goal is the graduation-photo stand (three tiers + a 0.6 m strip in front, back to the school): walk round
+            // to the strip in front of it, the photographer's side, and stand there
+            Vector3 front = goal.transform.position + Vector3.back * (goal.Size.z * 0.5f - 0.3f);   // the yard never turns
+            yield return Nav(front, 0.25f);
             if (Passed == false) yield break;
             yield return CompleteOnGoal();
         }

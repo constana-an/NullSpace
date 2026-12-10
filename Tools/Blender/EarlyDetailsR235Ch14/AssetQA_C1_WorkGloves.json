@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR235Ch14/Production/SM_EarlyR235_C1_WorkGloves.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR235/SM_EarlyR235_C1_WorkGloves.fbx",
+      "pass": true,
+      "triangles": 1250,
+      "size_m": [
+        0.263,
+        0.261,
+        0.035
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR235_Ivory",
+        "M_EarlyR235_Peach"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    }
+  ]
+}

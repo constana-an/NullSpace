@@ -1,0 +1,28 @@
+{
+  "materialRecipes": {
+    "M_EarlyR235_AbacusWood": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR235_Abacus_Color.png"
+    },
+    "M_EarlyR235_AbacusBeads": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR235_Abacus_Color.png"
+    },
+    "M_EarlyR235_Enamel": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.62,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR235_PencilCup_Color.png"
+    },
+    "M_EarlyR235_Pencils": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.3,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR235_PencilCup_Color.png"
+    }
+  }
+}

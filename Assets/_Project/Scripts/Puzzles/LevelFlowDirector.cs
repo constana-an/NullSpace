@@ -58,6 +58,8 @@ namespace NullSpace.Puzzles
         static float s_ChapterSeconds;
         static int s_ChapterRotations;
         static int s_ChapterConnects;
+        static int s_ChapterFolds;
+        static int s_ChapterCuts;
         static string s_RunChapter;
         static readonly System.Collections.Generic.HashSet<string> s_RunLevels = new System.Collections.Generic.HashSet<string>();
         static string s_WingId;
@@ -66,6 +68,8 @@ namespace NullSpace.Puzzles
         public static float ChapterSeconds => s_ChapterSeconds;
         public static int ChapterRotations => s_ChapterRotations;
         public static int ChapterConnects => s_ChapterConnects;
+        public static int ChapterFolds => s_ChapterFolds;
+        public static int ChapterCuts => s_ChapterCuts;
         public static float WingSeconds => s_WingSeconds;
 
         ChapterInfo m_Chapter;
@@ -119,6 +123,8 @@ namespace NullSpace.Puzzles
             s_ChapterSeconds = 0f;
             s_ChapterRotations = 0;
             s_ChapterConnects = 0;
+            s_ChapterFolds = 0;
+            s_ChapterCuts = 0;
             s_RunChapter = m_Chapter.Id;
             s_RunLevels.Clear();
         }
@@ -158,6 +164,8 @@ namespace NullSpace.Puzzles
                 s_ChapterSeconds += puzzle.CompletionSeconds;
                 s_ChapterRotations += puzzle.Rotations;
                 s_ChapterConnects += puzzle.Connects;
+                s_ChapterFolds += puzzle.Folds;
+                s_ChapterCuts += puzzle.Cuts;
                 // Wing totals: every completed wing level adds its time to the current wing run, which begins at the
                 // wing's first level (BeginWingIfNeeded) and survives a puzzle reset (Chapters_V2_Design §5).
                 WingInfo completedWing = m_Chapter != null ? Chapters.WingOf(level.LevelId) : null;
@@ -230,6 +238,8 @@ namespace NullSpace.Puzzles
             s_ChapterSeconds = 0f;
             s_ChapterRotations = 0;
             s_ChapterConnects = 0;
+            s_ChapterFolds = 0;
+            s_ChapterCuts = 0;
             s_WingId = null;
             s_WingSeconds = 0f;
             s_RunChapter = null;

@@ -20,6 +20,16 @@ namespace NullSpace.Rooms
         public List<NightStarLayout> nightStars = new List<NightStarLayout>();
         /// <summary>§4.6 the night ending's goal box (same convention as <see cref="goal"/>); only active at night.</summary>
         public RoomBoxLayout nightGoal = new RoomBoxLayout();
+        /// <summary>
+        /// Zone_D_Night_MoonRelay_v0.1.md §3.2 (user 2026-12-02, scheme B): moon wells. At night a well is lit while its
+        /// catch mirror catches the moon and no caster's shadow covers its grate; the mirror it feeds then reflects the
+        /// well's fixed light instead of the moon (and has none while the well is dark).
+        /// </summary>
+        public List<MoonWellLayout> moonWells = new List<MoonWellLayout>();
+
+        /// <summary>The moon well feeding <paramref name="mirrorId"/>, or null.</summary>
+        public MoonWellLayout WellFeeding(string mirrorId) =>
+            moonWells?.Find(w => w != null && w.feeds == mirrorId);
 
         /// <summary>The level declares <c>sun.night</c> (it has a night at all).</summary>
         public bool HasNight => sun != null && sun.HasNight;
@@ -42,14 +52,55 @@ namespace NullSpace.Rooms
         /// §2.2 (check_ch5.light_at): the light falling on a mirror's surfaces at <paramref name="yaw"/>. Day: exactly
         /// <see cref="LightAt"/> (always true). Night: false = the mirror catches no moonlight (the surfaces are all fog).
         /// </summary>
-        public bool TryLightAt(MirrorLayout mirror, float yaw, TimeOfDay time, out Vector3 light)
+        public bool TryLightAt(MirrorLayout mirror, float yaw, TimeOfDay time, out Vector3 light) =>
+            TryLightAt(mirror, yaw, time, false, out light);
+
+        /// <summary>
+        /// As <see cref="TryLightAt(MirrorLayout, float, TimeOfDay, out Vector3)"/>; a mirror a moon well feeds
+        /// (check_ch5.light_at <c>well_lit</c>) reflects the well's light at night: none while
+        /// <paramref name="wellLit"/> is false, the well's axis while it is true.
+        /// </summary>
+        public bool TryLightAt(MirrorLayout mirror, float yaw, TimeOfDay time, bool wellLit, out Vector3 light)
         {
             if (time == TimeOfDay.Day)
             {
                 light = LightAt(mirror, yaw);
                 return true;
             }
+            MoonWellLayout well = WellFeeding(mirror.id);
+            if (well != null)
+            {
+                if (!wellLit) { light = Vector3.zero; return false; }
+                return ShadowBridgeMath.TryLight(well.direction, mirror.tilt, yaw, true, out light);
+            }
             return ShadowBridgeMath.TryLight(LightDirection(TimeOfDay.Night), mirror.tilt, yaw, true, out light);
+        }
+
+        /// <summary>
+        /// §3.1 B: the well is lit with its catch mirror at <paramref name="catchYaw"/> at <paramref name="time"/> — night,
+        /// the catch mirror catches the moon, and no caster of the catch room shades the grate (check_ch5.grate_lit).
+        /// </summary>
+        public bool WellLit(MoonWellLayout well, float catchYaw, TimeOfDay time)
+        {
+            if (time != TimeOfDay.Night || well?.@catch == null || !HasNight) return false;
+            MirrorLayout up = mirrors?.Find(m => m != null && m.id == well.@catch.mirror);
+            if (up == null || !TryLightAt(up, catchYaw, TimeOfDay.Night, out Vector3 light)) return false;
+            var shadows = new List<(Vector3, Vector3)>();
+            if (casters != null)
+                foreach (CasterLayout k in casters)
+                    if (k != null && k.roomId == well.@catch.roomId) shadows.Add((k.center, k.size));
+            MoonWellCenter c = well.@catch.center ?? new MoonWellCenter();
+            return MoonWellMath.GrateClear(light, new Vector2(c.x, c.z), well.@catch.size, well.@catch.planeY, shadows);
+        }
+
+        /// <summary>
+        /// The light arriving on a mirror at <paramref name="time"/> (travel direction): the sun by day, the moon at night,
+        /// or the feeding well's axis at night (whether the well is lit or not).
+        /// </summary>
+        public Vector3 IncomingLight(MirrorLayout mirror, TimeOfDay time)
+        {
+            if (time == TimeOfDay.Night && WellFeeding(mirror.id) is MoonWellLayout well) return well.direction.normalized;
+            return LightDirection(time).normalized;
         }
 
         /// <summary>§4.5: the aperture gets the occlusion query (the level's <c>sun.occlusion</c>, or its own flag).</summary>
@@ -121,6 +172,7 @@ namespace NullSpace.Rooms
             nightStars ??= new List<NightStarLayout>();
             timeSwitch ??= new TimeSwitchLayout();
             nightGoal ??= new RoomBoxLayout();
+            moonWells ??= new List<MoonWellLayout>();
             string lid = levelId;
             bool levelOcclusion = sun != null && sun.occlusion;
             foreach (RoomLayout room in rooms)
@@ -150,6 +202,7 @@ namespace NullSpace.Rooms
                 if (HasTimeSwitch) used.Add("timeSwitch");
                 if (nightStars.Count > 0) used.Add("nightStars");
                 if (HasNightGoal) used.Add("nightGoal");
+                if (moonWells.Count > 0) used.Add("moonWells");
                 foreach (FigureLayout f in figures) if (f.IsNightFigure) used.Add($"figure '{f.id}' time night");
                 foreach (FigureLayout f in figures) if (f.HasRequires) used.Add($"figure '{f.id}' requires");
                 foreach (ShadowSurfaceLayout s in shadowSurfaces)
@@ -283,7 +336,66 @@ namespace NullSpace.Rooms
                 if (Mathf.Min(size.x, Mathf.Min(size.y, size.z)) <= 0f)
                     throw new FormatException($"Level '{lid}': nightGoal size must be positive.");
             }
+            ValidateWells();
             ValidateApertureMargins();
+        }
+
+        public const float WellMinSize = 0.6f, WellMaxSize = 2.2f;
+        /// <summary>§3.2: the well's light falls at least this steeply (direction.y).</summary>
+        public const float WellMaxY = -0.5f;
+
+        /// <summary>Zone_D_Night_MoonRelay_v0.1.md §3.2 (check_ch5._validate_wells, same messages).</summary>
+        void ValidateWells()
+        {
+            string lid = levelId;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            var fed = new Dictionary<string, string>(StringComparer.Ordinal);
+            var catchers = new HashSet<string>(StringComparer.Ordinal);
+            foreach (MoonWellLayout w in moonWells) if (w?.@catch?.mirror != null) catchers.Add(w.@catch.mirror);
+            var c = CultureInfo.InvariantCulture;
+            for (int k = 0; k < moonWells.Count; k++)
+            {
+                MoonWellLayout w = moonWells[k];
+                if (w == null || string.IsNullOrEmpty(w.id))
+                    throw new FormatException($"Level '{lid}': moon well #{k} is missing 'id'.");
+                string label = $"Level '{lid}': moon well '{w.id}'";
+                if (!ids.Add(w.id)) throw new FormatException($"Level '{lid}': duplicate moon well id '{w.id}'.");
+                if (!string.Equals(w.time, "night", StringComparison.OrdinalIgnoreCase))
+                    throw new FormatException($"{label}: time must be 'night'.");
+                MoonWellCatchLayout ct = w.@catch ?? new MoonWellCatchLayout();
+                MirrorLayout up = mirrors?.Find(m => m != null && m.id == ct.mirror)
+                                  ?? throw new FormatException($"{label}: catch names unknown mirror '{ct.mirror}'.");
+                RoomLayout room = Room(ct.roomId)
+                                  ?? throw new FormatException($"{label}: catch names unknown room '{ct.roomId}'.");
+                if (up.roomId != room.roomId)
+                    throw new FormatException($"{label}: catch mirror '{up.id}' is not in room '{room.roomId}'.");
+                if (!(ct.size >= WellMinSize && ct.size <= WellMaxSize))
+                    throw new FormatException($"{label}: catch size {ct.size.ToString(c)} must be in [{WellMinSize.ToString(c)}, {WellMaxSize.ToString(c)}].");
+                float h = ct.size * 0.5f, cx = ct.center?.x ?? 0f, cz = ct.center?.z ?? 0f;
+                Vector3 pos = room.position, rs = room.size;
+                if (!(pos.x - rs.x / 2f <= cx - h && cx + h <= pos.x + rs.x / 2f && pos.z - rs.z / 2f <= cz - h && cz + h <= pos.z + rs.z / 2f))
+                    throw new FormatException($"{label}: the grate at ({cx.ToString(c)}, {cz.ToString(c)}) is not inside room '{room.roomId}'.");
+                if (room.fixtures != null)
+                    foreach (FixtureLayout f in room.fixtures)
+                    {
+                        if (f == null || !f.IsBlock) continue;
+                        Vector3 fc = pos + f.center;
+                        if (Mathf.Abs(cx - fc.x) < f.size.x / 2f + h && Mathf.Abs(cz - fc.z) < f.size.z / 2f + h)
+                            throw new FormatException($"{label}: the grate overlaps block '{f.id}' of room '{room.roomId}'.");
+                    }
+                MirrorLayout down = mirrors.Find(m => m != null && m.id == w.feeds)
+                                    ?? throw new FormatException($"{label} feeds unknown mirror '{w.feeds}'.");
+                if (down.roomId == up.roomId)
+                    throw new FormatException($"{label}: fed mirror '{down.id}' is in the catch mirror's room.");
+                if (fed.TryGetValue(down.id, out string other))
+                    throw new FormatException($"{label}: mirror '{down.id}' is already fed by moon well '{other}'.");
+                if (catchers.Contains(down.id))
+                    throw new FormatException($"{label}: fed mirror '{down.id}' may not catch for a moon well (no chains).");
+                fed[down.id] = w.id;
+                Vector3 d = w.direction;
+                if (Mathf.Abs(d.magnitude - 1f) > 1e-3f || d.y > WellMaxY)
+                    throw new FormatException($"{label}: direction {d} must be a unit vector with y <= {WellMaxY.ToString(c)}.");
+            }
         }
 
         /// <summary>
@@ -399,6 +511,40 @@ namespace NullSpace.Rooms
 
         /// <summary>JsonUtility gives a missing box as an all-default instance: present = anything written.</summary>
         public bool IsPresent => !string.IsNullOrEmpty(roomId) || center != Vector3.zero || size != Vector3.zero;
+    }
+
+    /// <summary>
+    /// Zone_D_Night_MoonRelay_v0.1.md §3.2: <c>{ "id", "time": "night", "catch": { "mirror", "roomId", "center": {x, z},
+    /// "size", "planeY" }, "feeds", "direction" }</c>.
+    /// </summary>
+    [Serializable]
+    public class MoonWellLayout
+    {
+        public string id;
+        public string time;
+        public MoonWellCatchLayout @catch = new MoonWellCatchLayout();
+        public string feeds;
+        /// <summary>Unit travel direction of the well's light below the grate (world).</summary>
+        public Vector3 direction;
+    }
+
+    [Serializable]
+    public class MoonWellCenter
+    {
+        public float x, z;
+    }
+
+    /// <summary>The grate of a moon well: in the catch mirror's room, judged on the light plane <see cref="planeY"/>.</summary>
+    [Serializable]
+    public class MoonWellCatchLayout
+    {
+        public string mirror;
+        public string roomId;
+        /// <summary>World x / z of the grate's centre.</summary>
+        public MoonWellCenter center = new MoonWellCenter();
+        /// <summary>Side of the square grate, m.</summary>
+        public float size;
+        public float planeY;
     }
 
     /// <summary>

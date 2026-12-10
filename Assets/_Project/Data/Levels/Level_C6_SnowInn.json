@@ -18,6 +18,7 @@
   "slideSpeed": 3.0,
   "footprintSpeed": 3.0,
   "meltSeconds": 4.0,
+  "remoteGlimpse": true,
   "hints": [
     {
       "on": "LevelStart",
@@ -821,7 +822,7 @@
           "axis": "Y",
           "stops": [
             0,
-            0.7
+            0.8
           ],
           "speed": 0.25
         }
@@ -1063,20 +1064,6 @@
           }
         },
         {
-          "id": "LedgeRock_S",
-          "type": "Block",
-          "center": {
-            "x": 1.05,
-            "y": 1.05,
-            "z": -2.295
-          },
-          "size": {
-            "x": 0.85,
-            "y": 2.1,
-            "z": 1.71
-          }
-        },
-        {
           "id": "LedgePlinth",
           "type": "Block",
           "center": {
@@ -1168,6 +1155,14 @@
           "wall": "North",
           "offset": 0,
           "kind": "Fixed"
+        },
+        {
+          "socketId": "Socket_COURT_STAFF",
+          "wall": "East",
+          "offset": -7.5,
+          "kind": "Fixed",
+          "passes": "PlayerOnly",
+          "powered": false
         }
       ],
       "standingDoors": [
@@ -1337,12 +1332,26 @@
           "center": {
             "x": 9.975,
             "y": 1.75,
-            "z": 0.0
+            "z": -9.5
           },
           "size": {
             "x": 0.05,
             "y": 3.5,
-            "z": 19.9
+            "z": 0.9
+          }
+        },
+        {
+          "id": "Bound_COURT_E_2",
+          "type": "Block",
+          "center": {
+            "x": 9.975,
+            "y": 1.75,
+            "z": 2.0
+          },
+          "size": {
+            "x": 0.05,
+            "y": 3.5,
+            "z": 15.9
           }
         },
         {
@@ -1530,6 +1539,14 @@
           "offset": 2,
           "kind": "Fixed",
           "powered": false
+        },
+        {
+          "socketId": "Socket_BATHG_STAFF",
+          "wall": "North",
+          "offset": 2.5,
+          "kind": "Fixed",
+          "passes": "PlayerOnly",
+          "powered": false
         }
       ],
       "fixtures": [
@@ -1549,7 +1566,9 @@
             "id": "Plate_BATHG",
             "powers": [
               "Socket_BATHG_X",
-              "Socket_BATH_01"
+              "Socket_BATH_01",
+              "Socket_COURT_STAFF",
+              "Socket_BATHG_STAFF"
             ]
           }
         },
@@ -5163,6 +5182,10 @@
         {
           "a": "Socket_BATHG_X",
           "b": "Socket_BATH_01"
+        },
+        {
+          "a": "Socket_COURT_STAFF",
+          "b": "Socket_BATHG_STAFF"
         },
         {
           "a": "Socket_UP_03",

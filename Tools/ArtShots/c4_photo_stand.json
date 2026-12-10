@@ -1,0 +1,73 @@
+{
+ "level": "Level_C4_School",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "exit_first_look",
+   "eye": {
+    "x": 36,
+    "y": 1.45,
+    "z": -10.0
+   },
+   "yaw": -126,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+  },
+  {
+   "name": "approach",
+   "eye": {
+    "x": 24.5,
+    "y": 1.45,
+    "z": -14.5
+   },
+   "yaw": -146,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+  },
+  {
+   "name": "photographer_view",
+   "eye": {
+    "x": 20.3,
+    "y": 1.45,
+    "z": -32.3
+   },
+   "yaw": -4,
+   "pitch": 2,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+  },
+  {
+   "name": "overview",
+   "eye": {
+    "x": 34,
+    "y": 11,
+    "z": -9
+   },
+   "yaw": -126,
+   "pitch": -24,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+  },
+  {
+   "name": "banner_close",
+   "eye": {
+    "x": 17.6,
+    "y": 1.45,
+    "z": -26.2
+   },
+   "yaw": 12,
+   "pitch": 10,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+  },
+  {
+   "name": "top_tier_to_camera",
+   "eye": {
+    "x": 18.4,
+    "y": 2.35,
+    "z": -21.95
+   },
+   "yaw": 178,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"
+  }
+ ]
+}

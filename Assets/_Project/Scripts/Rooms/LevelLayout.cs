@@ -74,7 +74,6 @@ namespace NullSpace.Rooms
                 (layout.timeSwitch.requires ??= new TimeSwitchRequiresLayout()).written = true;
             LevelJsonKeys.MarkLampPositions(json, layout); // Ch6 P2 §7.3: a lamp's position written or not
             LevelJsonKeys.ReadActSocketFlags(json, layout); // Ch6 phase 2 §1.1: unwritten door overrides stay null
-            TimeSwitchKeepDoors.Apply(layout); // c5-p0 P0-1: keep doors kept outside the level JSON (see the class)
             layout.Validate();
             return layout;
         }

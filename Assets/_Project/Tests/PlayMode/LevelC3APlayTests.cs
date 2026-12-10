@@ -479,6 +479,54 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(900000)]
+        public IEnumerator FoldReturn_LandingFrame_OnlyInReturnPose_RightOfArrival_OffTheHatch()
+        {
+            // Playtest 2026-12-07: the drop out of T_f1 carried the player onto the T_02 hatch and back to P. Two light L
+            // corners on the solid floor beside it, to the right of the arrival heading, shown only while T_02 is a floor.
+            yield return LoadChapter();
+            NullSpace.Rendering.FaceDownMarks marks = Object.FindObjectsByType<NullSpace.Rendering.FaceDownMarks>(FindObjectsSortMode.None).Single();
+            Assert.AreEqual(4, marks.Marks.Count, "two L corners, two arms each");
+            Assert.IsFalse(marks.Shown || marks.Marks.Any(r => r.enabled), "initial pose: T_02 is a wall door, no marks");
+            foreach (Renderer r in marks.Marks) Assert.IsNull(r.GetComponent<Collider>(), $"{r.name} is paint, not a collider");
+            yield return CrossSocket("Socket_E_01", "Room_T");
+            yield return Turn(RotationAxis.Z, -1);
+            Assert.AreEqual(DoorClass.FloorHatch, Graph.FrameOf("Socket_T_02").Class);
+            Assert.IsTrue(marks.Shown && marks.Marks.All(r => r.enabled), "return pose shows the frame");
+            yield return CrossSocket("Socket_T_02", "Room_P");
+            yield return WalkTo(new Vector3(12f, 0f, -2f), 0.15f);
+            yield return MakeFold("Socket_P_f1", "Socket_T_f1");
+
+            Vector3 at = default, heading = default;
+            bool arrived = false;
+            void Crossed(string a, string b, TraversalResult _)
+            {
+                if (a != "Socket_P_f1") return;
+                arrived = true;
+                at = Motor.transform.position;
+                heading = Vector3.ProjectOnPlane(Motor.transform.forward, Vector3.up).normalized;
+            }
+            Traversal.Traversed += Crossed;
+            try { yield return CrossSocket("Socket_P_f1", "Room_T"); }
+            finally { Traversal.Traversed -= Crossed; }
+            Assert.IsTrue(arrived);
+            Vector3 right = Vector3.Cross(Vector3.up, heading);
+            DoorFrame hatch = Graph.FrameOf("Socket_T_02");
+            var opening = new Bounds(hatch.Center, new Vector3(hatch.Width + 0.3f, 1f, hatch.Height + 0.3f));
+            float floor = hatch.FloorPoint.y;
+            foreach (Renderer r in marks.Marks)
+            {
+                Vector3 c = r.bounds.center;
+                Assert.Greater(Vector3.Dot(c - at, right), 1f, $"{r.name} lies to the right of the arrival heading {heading} (arrived at {at})");
+                Assert.IsFalse(r.bounds.Intersects(opening), $"{r.name} stays off the T_02 hatch and its casing");
+                Assert.AreEqual(floor, r.bounds.min.y, 0.02f, $"{r.name} lies on the floor");
+            }
+            Assert.IsTrue(marks.Shown);
+
+            yield return Turn(RotationAxis.X, 1);
+            Assert.IsFalse(marks.Shown || marks.Marks.Any(r => r.enabled), "any other pose hides the frame");
+        }
+
+        [UnityTest, Timeout(900000)]
         public IEnumerator OverpushToEastWall_UnpowersExit_ResetRecoversBox()
         {
             // §4.1 excludes continuous box-wall jams from the solver's zero-fatal-route claim.

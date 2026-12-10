@@ -1,0 +1,66 @@
+{
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "C3_PackingCorner_near",
+      "level": "Level_C3_T2_SelfFold",
+      "room": "Room_X",
+      "local": true,
+      "eye": {
+        "x": 1.24,
+        "y": 1.6,
+        "z": -1.2
+      },
+      "yaw": 111.1,
+      "pitch": -48.1,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg",
+      "refLabel": "REFERENCE (ch3 comic: scene G, flat fills + ink line)"
+    },
+    {
+      "name": "C3_PackingCorner_close",
+      "level": "Level_C3_T2_SelfFold",
+      "room": "Room_X",
+      "local": true,
+      "eye": {
+        "x": 2.0,
+        "y": 1.6,
+        "z": -1.1
+      },
+      "yaw": 132.4,
+      "pitch": -55.8,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg",
+      "refLabel": "REFERENCE (ch3 comic: scene G, flat fills + ink line)"
+    },
+    {
+      "name": "C3_PackingCorner_far",
+      "level": "Level_C3_T2_SelfFold",
+      "room": "Room_X",
+      "local": true,
+      "eye": {
+        "x": -2.15,
+        "y": 1.6,
+        "z": 0.7
+      },
+      "yaw": 117.3,
+      "pitch": -15.4,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg",
+      "refLabel": "REFERENCE (ch3 comic: scene G, flat fills + ink line)"
+    },
+    {
+      "name": "C3_PackingCorner_door",
+      "level": "Level_C3_T2_SelfFold",
+      "room": "Room_X",
+      "local": true,
+      "eye": {
+        "x": 0.0,
+        "y": 1.6,
+        "z": 2.6
+      },
+      "yaw": 150.3,
+      "pitch": -16.1,
+      "ref": "Documentation/ArtBible/img/c3_comic/G_1.jpg",
+      "refLabel": "REFERENCE (ch3 comic: scene G, flat fills + ink line)"
+    }
+  ]
+}

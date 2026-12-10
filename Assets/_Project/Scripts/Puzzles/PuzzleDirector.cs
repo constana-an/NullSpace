@@ -272,6 +272,9 @@ namespace NullSpace.Puzzles
             // Chapter outro (2026-11-18): the camera move at a chapter's last goal, runtime only.
             m_Outro = GetComponent<ChapterOutroDirector>();
             if (m_Outro == null) m_Outro = gameObject.AddComponent<ChapterOutroDirector>();
+            // Remote glimpse (ch6 review v1 §2-2): opt-in per level.
+            if (graph.Layout != null && graph.Layout.remoteGlimpse && GetComponent<RemoteGlimpse>() == null)
+                gameObject.AddComponent<RemoteGlimpse>();
 
             // Start runs before any Update, so this is the authored state: initial links, initial discovery only.
             m_Initial = graph.Graph.TakeSnapshot();

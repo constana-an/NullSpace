@@ -37,6 +37,114 @@ namespace NullSpace.EditorTools
             BoxPassage(ctx);
             HatchGlow(ctx, compiled);
             NightFinale(ctx, compiled);
+            MoonWells(ctx);
+        }
+
+        /// <summary>Zone_D_Night_MoonRelay §1.3: the cold light of a lit moon well (linear radiance).</summary>
+        public static readonly Color WellColour = new Color(0.78f, 0.9f, 1.35f, 1f);
+        public static readonly Color WellFrameColour = new Color(0.16f, 0.13f, 0.1f, 1f);
+        /// <summary>The well's shaft from the crypt ceiling to the fed mirror (SHD_Boullee_Shaft).</summary>
+        public const float WellShaftRadius = 0.42f, WellShaftIntensity = 0.9f;
+
+        /// <summary>
+        /// Zone_D_Night_MoonRelay §1.3 / §2.3: each moon well's look (<see cref="BoulleeMoonWell"/>): a frosted grate with a
+        /// bronze frame in the catch room's floor, the well's mouth in the fed room's ceiling where the axis meets it, the
+        /// shaft from the mouth to the fed mirror's plate, the moon disc on that plate, and the night star of the fed room's
+        /// zone (a trigger star) floating 1.2 m over its box. Renderers only.
+        /// </summary>
+        static void MoonWells(LevelBuildContext ctx)
+        {
+            if (ctx.Level.moonWells == null || ctx.Level.moonWells.Count == 0 || Shader.Find(GlowShader) == null) return;
+            Material pane = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Art_Boullee_WellPane", GlowShader);
+            pane.SetFloat("_Radial", 0f);
+            pane.SetFloat("_Falloff", 0.8f);
+            pane.SetColor("_Color", WellColour);
+            EditorUtility.SetDirty(pane);
+            Material halo = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Art_Boullee_WellHalo", GlowShader);
+            halo.SetFloat("_Radial", 1f);
+            halo.SetFloat("_Falloff", 3f);
+            halo.SetColor("_Color", WellColour * 0.8f);
+            EditorUtility.SetDirty(halo);
+            Material frame = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Art_Boullee_WellFrame", WellFrameColour);
+            foreach (MoonWellLayout w in ctx.Level.moonWells)
+            {
+                if (w?.@catch == null || !ctx.Rooms.TryGetValue(w.@catch.roomId, out Transform catchRoom)) continue;
+                MirrorController fed = InScene<MirrorController>(ctx).FirstOrDefault(m => m.Id == w.feeds);
+                MirrorLayout fedLayout = ctx.Level.mirrors.FirstOrDefault(m => m.id == w.feeds);
+                if (fed == null || fedLayout == null || fed.PlatePivot == null || !ctx.Rooms.TryGetValue(fedLayout.roomId, out Transform fedRoom)) continue;
+                RoomLayout fedRoomLayout = ctx.Level.Room(fedLayout.roomId);
+                var root = new GameObject(BoulleeMoonWell.ObjectName + "_" + w.id);
+                root.transform.SetParent(catchRoom, false);
+                Vector3 dir = w.direction.normalized;
+                float size = w.@catch.size;
+                var grate = new Vector3(w.@catch.center.x, catchRoom.position.y, w.@catch.center.z);
+
+                // the grate: frosted pane, soft halo on the moat floor, a bronze frame proud of the floor
+                var grateRoot = new GameObject("Grate").transform;
+                grateRoot.SetParent(root.transform, true);
+                grateRoot.SetPositionAndRotation(grate + Vector3.up * 0.02f, Quaternion.Euler(90f, 0f, 0f));
+                Renderer gPane = Draw("Pane", grateRoot, "Quad.fbx", pane);
+                gPane.transform.localScale = new Vector3(size, size, 1f);
+                Renderer gHalo = Draw("Halo", grateRoot, "Quad.fbx", halo);
+                gHalo.transform.localScale = new Vector3(size * 3.2f, size * 3.2f, 1f);
+                gHalo.transform.localPosition = new Vector3(0f, 0f, -0.005f);
+                Frame(grateRoot, size, frame);
+
+                // the mouth: where the axis meets the fed room's ceiling (inner face)
+                float ceiling = fedRoom.position.y + fedRoomLayout.size.y;
+                Vector3 mouthAt = grate + dir * ((ceiling - grate.y) / dir.y);
+                var mouthRoot = new GameObject("Mouth").transform;
+                mouthRoot.SetParent(root.transform, true);
+                mouthRoot.SetPositionAndRotation(mouthAt + Vector3.down * 0.02f, Quaternion.Euler(-90f, 0f, 0f));
+                Renderer mPane = Draw("Pane", mouthRoot, "Quad.fbx", pane);
+                mPane.transform.localScale = new Vector3(size, size, 1f);
+                Renderer mHalo = Draw("Halo", mouthRoot, "Quad.fbx", halo);
+                mHalo.transform.localScale = new Vector3(size * 2.6f, size * 2.6f, 1f);
+                mHalo.transform.localPosition = new Vector3(0f, 0f, 0.005f);
+                Frame(mouthRoot, size, frame);
+
+                // the shaft down to the plate, and the moon disc on the plate (it turns with the plate)
+                Vector3 plate = fed.PlatePivot.position;
+                float length = Vector3.Dot(plate - mouthAt, dir);
+                MeshRenderer shaft = BoulleeLevelStyle.AddShaft(root.transform, "Shaft", "MAT_Art_Boullee_WellShaft", mouthAt, dir,
+                    Mathf.Max(0.5f, length), WellShaftRadius, WellShaftIntensity, 0.08f);
+                shaft.sharedMaterial.SetColor("_Color", BoulleeLevelStyle.NightShaftColour);
+                EditorUtility.SetDirty(shaft.sharedMaterial);
+                shaft.enabled = false;
+                Renderer moon = Draw("MoonDisc_" + w.feeds, fed.PlatePivot, "Quad.fbx", halo);
+                moon.transform.localPosition = new Vector3(0f, 0f, 0.04f);
+                moon.transform.localScale = new Vector3(1.1f, 1.1f, 1f);
+
+                // the night star of the fed room's zone, floating over its trigger box
+                NightStarLayout star = ctx.Level.nightStars?.FirstOrDefault(st => st != null && st.HasTrigger && st.trigger.roomId == fedLayout.roomId);
+                Renderer starGlow = null;
+                if (star != null)
+                {
+                    starGlow = Draw("Star_" + star.id, root.transform, "Quad.fbx", halo);
+                    starGlow.transform.position = fedRoom.TransformPoint(star.trigger.center) + Vector3.up * 1.2f;
+                    starGlow.transform.rotation = Quaternion.identity;
+                    starGlow.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
+                }
+                foreach (Renderer r in new[] { gPane, gHalo, mPane, mHalo, moon, starGlow }) if (r != null) r.enabled = false;
+                root.AddComponent<BoulleeMoonWell>().Configure(w.id, new[] { gPane, gHalo }, new[] { mPane, mHalo }, new[] { moon },
+                    shaft, WellShaftIntensity, star?.id, starGlow);
+                Debug.Log($"[BoulleeLookPass] {ctx.Level.levelId}: moon well {w.id} grate {grate}, mouth {mouthAt}, shaft {length:F2} m to {w.feeds}");
+            }
+        }
+
+        /// <summary>Four bronze bars round a square opening of side <paramref name="size"/> (in the parent's xy plane).</summary>
+        static void Frame(Transform parent, float size, Material material)
+        {
+            const float bar = 0.08f, depth = 0.06f;
+            float h = size * 0.5f + bar * 0.5f;
+            var bars = new[] { (new Vector3(0f, h, 0f), new Vector3(size + 2f * bar, bar, depth)), (new Vector3(0f, -h, 0f), new Vector3(size + 2f * bar, bar, depth)),
+                               (new Vector3(h, 0f, 0f), new Vector3(bar, size, depth)), (new Vector3(-h, 0f, 0f), new Vector3(bar, size, depth)) };
+            for (int i = 0; i < bars.Length; i++)
+            {
+                Renderer r = Draw("Frame" + i, parent, "Cube.fbx", material);
+                r.transform.localPosition = bars[i].Item1;
+                r.transform.localScale = bars[i].Item2;
+            }
         }
 
         /// <summary>W3: the hatch the beam falls through, the light's figure, </summary>

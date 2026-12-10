@@ -1,0 +1,32 @@
+{
+  "materialRecipes": {
+    "M_SCHPhoto_Risers": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.32,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_SCH_PhotoStandRisers.png"
+    },
+    "M_SCHPhoto_Banner": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.08,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_SCH_PhotoStandBanner.png"
+    },
+    "M_SCHPhoto_Tripod": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.35,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_SCH_PhotoStandTripod.png"
+    },
+    "M_SCHPhoto_Pot": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "emissionMultiplier": 0,
+      "baseMap": "Textures/T_SCH_PhotoStandPot.png"
+    }
+  }
+}

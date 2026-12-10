@@ -1,0 +1,203 @@
+{
+ "level": "Level_C6_SnowInn",
+ "width": 1360,
+ "height": 765,
+ "shots": [
+  {
+   "name": "GUESTC_MikanTray_near",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": -2.2,
+    "y": 1.6,
+    "z": 1.6
+   },
+   "yaw": -57.6,
+   "pitch": -30.0,
+   "ref": "Screenshots/c6_regray_refs/guestc.png"
+  },
+  {
+   "name": "GUESTC_MikanTray_far",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": 0.0,
+    "y": 1.6,
+    "z": -3.3
+   },
+   "yaw": -31.3,
+   "pitch": -7.3,
+   "ref": "Screenshots/c6_regray_refs/guestc.png"
+  },
+  {
+   "name": "SIDE_DryingSieve_near",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": -4.6,
+    "y": 1.6,
+    "z": 3.7
+   },
+   "yaw": -32.6,
+   "pitch": -27.2,
+   "ref": "Screenshots/c6_regray_refs/side.png"
+  },
+  {
+   "name": "SIDE_DryingSieve_far",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": -2.0,
+    "y": 1.6,
+    "z": 0.5
+   },
+   "yaw": -36.9,
+   "pitch": -9.7,
+   "ref": "Screenshots/c6_regray_refs/side.png"
+  },
+  {
+   "name": "SIDE_DryingSieve_context",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": 4.0,
+    "y": 1.6,
+    "z": -1.5
+   },
+   "yaw": -41.3,
+   "pitch": -9.0,
+   "ref": "Screenshots/c6_regray_refs/side.png"
+  },
+  {
+   "name": "BYARD_StumpAxe_near",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 3.3,
+    "y": 1.6,
+    "z": 3.8
+   },
+   "yaw": -25.0,
+   "pitch": -31.1,
+   "ref": "Screenshots/c6_regray_refs/byard.png"
+  },
+  {
+   "name": "BYARD_StumpAxe_far",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 6.5,
+    "y": 1.6,
+    "z": 1.0
+   },
+   "yaw": -42.2,
+   "pitch": -9.8,
+   "ref": "Screenshots/c6_regray_refs/byard.png"
+  },
+  {
+   "name": "BYARD_StumpAxe_farwest",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": -4.0,
+    "y": 1.6,
+    "z": 0.0
+   },
+   "yaw": 51.2,
+   "pitch": -6.7,
+   "ref": "Screenshots/c6_regray_refs/byard.png"
+  },
+  {
+   "name": "STOREK_Suribachi_near",
+   "room": "Room_STOREK",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 1.0,
+    "y": 1.6,
+    "z": 0.9
+   },
+   "yaw": 46.9,
+   "pitch": -25.3,
+   "ref": "Screenshots/c6_regray_refs/storek.png"
+  },
+  {
+   "name": "STOREK_Suribachi_far",
+   "room": "Room_STOREK",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": -2.4,
+    "y": 1.6,
+    "z": -1.5
+   },
+   "yaw": 52.7,
+   "pitch": -7.1,
+   "ref": "Screenshots/c6_regray_refs/storek.png"
+  },
+  {
+   "name": "GUESTC_MikanTray_detail",
+   "room": "Room_GUESTC",
+   "local": true,
+   "act": "night",
+   "eye": {
+    "x": -2.75,
+    "y": 1.6,
+    "z": 2.0
+   },
+   "yaw": -60.6,
+   "pitch": -47.2,
+   "ref": "Screenshots/c6_regray_refs/guestc.png"
+  },
+  {
+   "name": "SIDE_DryingSieve_detail",
+   "room": "Room_SIDE",
+   "local": true,
+   "act": "dusk",
+   "eye": {
+    "x": -5.3,
+    "y": 1.6,
+    "z": 4.5
+   },
+   "yaw": -23.5,
+   "pitch": -48.9,
+   "ref": "Screenshots/c6_regray_refs/side.png"
+  },
+  {
+   "name": "BYARD_StumpAxe_detail",
+   "room": "Room_BYARD",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 2.9,
+    "y": 1.6,
+    "z": 4.3
+   },
+   "yaw": -16.7,
+   "pitch": -46.5,
+   "ref": "Screenshots/c6_regray_refs/byard.png"
+  },
+  {
+   "name": "STOREK_Suribachi_detail",
+   "room": "Room_STOREK",
+   "local": true,
+   "act": "dawn",
+   "eye": {
+    "x": 1.5,
+    "y": 1.6,
+    "z": 1.2
+   },
+   "yaw": 39.2,
+   "pitch": -38.9,
+   "ref": "Screenshots/c6_regray_refs/storek.png"
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyChapterDetailsR1Rework/EarlyR1R_C3_CitrusDish.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Tools/Blender/EarlyChapterDetailsR1Rework/export/SM_EarlyR1R_C3_CitrusDish.fbx",
+      "pass": true,
+      "triangles": 3326,
+      "size_m": [
+        0.333,
+        0.131,
+        0.11
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR1R_ComicCream",
+        "M_EarlyR1R_ComicFruit",
+        "M_EarlyR1R_ComicInk",
+        "M_EarlyR1R_ComicLeaf",
+        "M_EarlyR1R_ComicLeafShade",
+        "M_EarlyR1R_ComicNavy"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_EarlyR1R_C3_CitrusDish (3 pairs) - delete to save tris"
+      ]
+    }
+  ]
+}

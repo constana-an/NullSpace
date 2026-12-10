@@ -1,0 +1,160 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Logs/c6-village-regray-finals/Guest_MikanTeaTray.fbx",
+      "pass": true,
+      "triangles": 1044,
+      "size_m": [
+        0.44,
+        0.27,
+        0.096
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "bamboo",
+        "indigo",
+        "indigo_l",
+        "scroll",
+        "wood",
+        "wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Logs/c6-village-regray-finals/Storek_SuribachiOnLid.fbx",
+      "pass": true,
+      "triangles": 1120,
+      "size_m": [
+        0.299,
+        0.242,
+        0.192
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "brass",
+        "hinoki",
+        "hinoki_d",
+        "ink",
+        "work_oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar"
+      ]
+    },
+    {
+      "file": "Logs/c6-village-regray-finals/GUESTC_MikanTeaTray_Assembled.fbx",
+      "pass": true,
+      "triangles": 1816,
+      "size_m": [
+        0.44,
+        0.27,
+        0.139
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C6V_bamboo",
+        "M_C6V_indigo",
+        "M_C6V_indigo_l",
+        "M_C6V_leaf",
+        "M_C6V_mikan",
+        "M_C6V_mikan_d",
+        "M_C6V_mikan_in",
+        "M_C6V_pith",
+        "M_C6V_scroll",
+        "M_C6V_wood",
+        "M_C6V_wood_m"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (11 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: GUESTC_MikanTeaTray_Assembled: ~97.08% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnVillageDetails/SM_C6V_GuestcMikans.fbx",
+      "pass": true,
+      "triangles": 772,
+      "size_m": [
+        0.217,
+        0.169,
+        0.128
+      ],
+      "lowest_z": 0.0105,
+      "materials": [
+        "M_C6V_leaf",
+        "M_C6V_mikan",
+        "M_C6V_mikan_d",
+        "M_C6V_mikan_in",
+        "M_C6V_pith"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C6V_GuestcMikans: ~83.87% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.0105 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnVillageDetails/SM_C6V_SideDryingSieve.fbx",
+      "pass": true,
+      "triangles": 4088,
+      "size_m": [
+        0.891,
+        0.761,
+        0.519
+      ],
+      "lowest_z": -0.002,
+      "materials": [
+        "M_C6V_bamboo_d",
+        "M_C6V_bamboo_l",
+        "M_C6V_bamboo_m",
+        "M_C6V_daikon",
+        "M_C6V_kaki",
+        "M_C6V_kaki_calyx",
+        "M_C6V_tub",
+        "M_C6V_tub_d"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C6V_SideDryingSieve: ~88.57% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C6V_SideDryingSieve (52 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/SnowInnVillageDetails/SM_C6V_ByardStumpAxe.fbx",
+      "pass": true,
+      "triangles": 3484,
+      "size_m": [
+        1.104,
+        0.548,
+        0.549
+      ],
+      "lowest_z": -0.002,
+      "materials": [
+        "M_C6V_bark",
+        "M_C6V_bark_l",
+        "M_C6V_cuff",
+        "M_C6V_endgrain",
+        "M_C6V_glove",
+        "M_C6V_handle",
+        "M_C6V_iron",
+        "M_C6V_iron_edge",
+        "M_C6V_ring",
+        "M_C6V_sapwood",
+        "M_C6V_split"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (11 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C6V_ByardStumpAxe: ~88.27% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C6V_ByardStumpAxe (11 pairs) - delete to save tris"
+      ]
+    }
+  ]
+}

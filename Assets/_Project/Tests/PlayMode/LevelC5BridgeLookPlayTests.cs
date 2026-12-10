@@ -32,7 +32,7 @@ namespace NullSpace.Tests.PlayMode
             yield return LoadAndSettle();
             var figures = Object.FindObjectsByType<AnamorphFigure>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(f => f.IsBridge).ToList();
-            Assert.That(figures.Count, Is.GreaterThanOrEqualTo(10));
+            Assert.That(figures.Count, Is.GreaterThanOrEqualTo(9)); // F_D_N gave way to the moon well (2026-12-07)
             var report = new List<string>();
             var failures = new List<string>();
             int trimmed = 0;

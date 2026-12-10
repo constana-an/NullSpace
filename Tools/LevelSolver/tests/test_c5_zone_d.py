@@ -100,7 +100,15 @@ class ZoneDSolutionTests(unittest.TestCase):
         lvl = level_json()
         d3 = next(r for r in lvl['rooms'] if r['roomId'] == 'Room_D3')
         sensor = next(f for f in d3['fixtures'] if f['id'] == 'D3_Sensor')
-        self.assertEqual(sensor['powers'], ['Socket_N3_N'])
+        # + the well's shortcut (playtest 2026-12-07): both ends unpowered until the sensor is lit, then latched
+        self.assertEqual(sensor['powers'], ['Socket_N3_N', 'Socket_D1_LiftB', 'Socket_D1_LiftT'])
+        self.assertTrue(sensor.get('latch'))
+        d1 = next(r for r in lvl['rooms'] if r['roomId'] == 'Room_D1')
+        lifts = {d['socketId']: d for d in d1['doors'] if d['socketId'].startswith('Socket_D1_Lift')}
+        self.assertEqual(sorted(lifts), ['Socket_D1_LiftB', 'Socket_D1_LiftT'])
+        for d in lifts.values():
+            self.assertIs(d.get('powered'), False)
+            self.assertEqual(d.get('passes'), 'PlayerOnly')
         level = zone_d()
         st = level.initial()
         self.assertFalse(level.goal_light <= level.light_reached(st))     # the stone shades it at the start
@@ -131,7 +139,11 @@ class ZoneDGeometryTests(unittest.TestCase):
         configs = level.ch5.mirror_box_configs('M_D')
         slit = configs.index(STONE_AT_SLIT)
         self.assertFalse(any('D2_FarBank' in (a, b) for _, a, b in far[0].links[slit]), 'the stone on the slit head cuts it')
-        self.assertEqual(level.ch5.dominated_windows('M_D'), frozenset())
+        # 2026-12-07 moon well: the night bridge window [206.25, 221] leaves a 2.75 degree remnant [221.25, 224] (index 4)
+        # whose day and night links are within its neighbour's, so the solver never offers it
+        ws = level.ch5.mirror_windows('M_D')
+        self.assertEqual(level.ch5.dominated_windows('M_D'), frozenset({4}))
+        self.assertEqual((ws[4].lo, ws[4].hi), (221.25, 224.0))
 
     def test_wrong_hours_leave_an_unjumpable_gap(self):
         """Hours 0 / 1 light a lot of the near half; nothing near-connected comes within 4.5 m of the slit head."""

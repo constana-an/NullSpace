@@ -195,6 +195,12 @@ namespace NullSpace.EditorTools
             foreach (TextMesh text in texts)
             {
                 if (text.font == null) continue;
+                var r = text.GetComponent<MeshRenderer>();
+                // a style that set its own depth-tested lettering material keeps it (chapter 6's place plaques use their
+                // own serif font and material)
+                if (r.sharedMaterial != null && r.sharedMaterial.shader != null
+                    && r.sharedMaterial.shader.name == NullSpace.Rendering.WorldTextFont.ShaderName
+                    && !r.sharedMaterial.name.StartsWith(WorldTextMaterialName)) continue;
                 if (!byFont.TryGetValue(text.font, out Material mat))
                 {
                     string name = text.font == builtin ? WorldTextMaterialName : $"{WorldTextMaterialName}_{SafeName(text.font.name)}";
@@ -202,7 +208,7 @@ namespace NullSpace.EditorTools
                     if (mat.mainTexture != text.font.material.mainTexture) mat.mainTexture = text.font.material.mainTexture;
                     byFont[text.font] = mat;
                 }
-                text.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                r.sharedMaterial = mat;
             }
         }
 

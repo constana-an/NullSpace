@@ -163,6 +163,18 @@ namespace NullSpace.Puzzles
             TimeApplied?.Invoke(this);
         }
 
+        /// <summary>
+        /// Zone_D_Night_MoonRelay §3.3: the well feeding this surface's mirror turned lit / dark; recomputes at once (the
+        /// mirror system calls it, and raises <see cref="TimeApplied"/> so the art re-reads fog).
+        /// </summary>
+        public void SetWellLit(bool lit)
+        {
+            if (Model == null || Model.WellLit == lit) return;
+            Model.WellLit = lit;
+            if (!float.IsNaN(Yaw)) Recompute();
+            TimeApplied?.Invoke(this);
+        }
+
         void LateUpdate()
         {
             // §3.1.8: boxes are casters. A pushed box moves its shadow; recompute when one moved (cheap: only the

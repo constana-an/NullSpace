@@ -122,8 +122,8 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(TimeOfDay.Day, LevelTime.TimeAfterArrival(TimeOfDay.Day, "Room_H1", "Socket_H1_D", new TimeSwitchLayout()));
         }
 
-        /// <summary>c5-p0 P0-1 (user 2026-11-30): keep doors leave the time as it is; the chapter 5 level gets W / E from
-        /// Resources/TimeSwitchKeepDoors.json without its JSON writing them.</summary>
+        /// <summary>c5-p0 P0-1 (user 2026-11-30): keep doors leave the time as it is; the chapter 5 level writes W / E
+        /// (since its 2026-12-07 JSON rebuild; before that a Resources side file supplied them).</summary>
         [Test]
         public void TimeAfterArrival_KeepDoors_LeaveTheTime_Ch5GetsWestAndEast()
         {
@@ -139,7 +139,6 @@ namespace NullSpace.Tests.EditMode
 
             var asset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Levels/Level_C5_Monument.json");
             Assert.IsNotNull(asset);
-            StringAssert.DoesNotContain("keepDoors", asset.text, "the rule stays out of the level JSON (compiled rooms)");
             LevelLayout level = LevelLayout.FromJson(asset.text);
             CollectionAssert.AreEquivalent(new[] { "Socket_H1_W", "Socket_H1_E" }, level.timeSwitch.keepDoors);
             Assert.IsTrue(level.timeSwitch.IsKeepDoor("Socket_H1_W"));

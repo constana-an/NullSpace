@@ -1,0 +1,21 @@
+fileFormatVersion: 2
+guid: a2911e5836a944ef4bd5d7153f77b69d
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 56
+  forceTextureCase: 3
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Null Space Serif SC
+  fallbackFontReferences: []
+  customCharacters: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\xB7\u2192\u4E0A\u4E0B\u4E2D\u4E4B\u4E8C\u4ED3\u4FA7\u4FEE\u5185\u51B0\u524D\u53E3\u53F0\u540E\u56DE\u5730\u573A\u5802\u58C1\u5927\u5939\u5BA2\u5BA4\u5C0F\u5C42\u5C4B\u5C71\u5E93\u5EAD\u5ECA\u623F\u65E0\u677E\u67F4\u6885\u68C0\u697C\u69FD\u6A71\u6A90\u6C60\u6C64\u6D74\u7269\u77F3\u7A96\u7AF9\u7F6E\u901A\u9053\u95E8\u95ED\u95F4\u9601\u9636\u9662\u96EA\u9732"
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

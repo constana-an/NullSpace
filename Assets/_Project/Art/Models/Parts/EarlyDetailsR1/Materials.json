@@ -173,6 +173,54 @@
       "baseColorSRGB": "#1D1B20",
       "smoothness": 0.04,
       "metallic": 0
+    },
+    "M_EarlyR1R_Canvas": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.1,
+      "metallic": 0.0,
+      "baseMap": "Textures/T_EarlyR1R_C4_ArmySatchel_Color.png"
+    },
+    "M_EarlyR1R_Star": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.12,
+      "metallic": 0.0,
+      "baseMap": "Textures/T_EarlyR1R_C4_ArmySatchel_Color.png"
+    },
+    "M_EarlyR1R_Webbing": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.14,
+      "metallic": 0.0,
+      "baseMap": "Textures/T_EarlyR1R_C4_ArmySatchel_Color.png"
+    },
+    "M_EarlyR1R_Steel": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.42,
+      "metallic": 0.55,
+      "baseMap": "Textures/T_EarlyR1R_C4_ArmySatchel_Color.png"
+    },
+    "M_EarlyR1R_Fibre": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.08,
+      "metallic": 0.0,
+      "baseMap": "Textures/T_EarlyR1R_C4_BroomAndPan_Color.png"
+    },
+    "M_EarlyR1R_Cord": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.18,
+      "metallic": 0.0,
+      "baseMap": "Textures/T_EarlyR1R_C4_BroomAndPan_Color.png"
+    },
+    "M_EarlyR1R_Wood": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.3,
+      "metallic": 0.0,
+      "baseMap": "Textures/T_EarlyR1R_C4_BroomAndPan_Color.png"
+    },
+    "M_EarlyR1R_Paint": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.38,
+      "metallic": 0.0,
+      "baseMap": "Textures/T_EarlyR1R_C4_BroomAndPan_Color.png"
     }
   }
 }

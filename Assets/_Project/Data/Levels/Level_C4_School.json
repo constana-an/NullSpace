@@ -5750,6 +5750,78 @@
           "elevation": 4.5,
           "size": 0.6
         }
+      ],
+      "fixtures": [
+        {
+          "id": "LT_Seats_A",
+          "type": "Block",
+          "center": {
+            "x": -0.055,
+            "y": 0.615,
+            "z": 3.0
+          },
+          "size": {
+            "x": 0.85,
+            "y": 1.23,
+            "z": 1.7
+          }
+        },
+        {
+          "id": "LT_Seats_B",
+          "type": "Block",
+          "center": {
+            "x": -0.905,
+            "y": 0.84,
+            "z": 3.0
+          },
+          "size": {
+            "x": 0.85,
+            "y": 1.68,
+            "z": 1.7
+          }
+        },
+        {
+          "id": "LT_Seats_C",
+          "type": "Block",
+          "center": {
+            "x": -1.755,
+            "y": 1.065,
+            "z": 3.0
+          },
+          "size": {
+            "x": 0.85,
+            "y": 2.13,
+            "z": 1.7
+          }
+        },
+        {
+          "id": "LT_SeatRail",
+          "type": "Block",
+          "center": {
+            "x": -2.18,
+            "y": 1.175,
+            "z": 3.0
+          },
+          "size": {
+            "x": 0.06,
+            "y": 2.35,
+            "z": 1.7
+          }
+        },
+        {
+          "id": "LT_Lectern",
+          "type": "Block",
+          "center": {
+            "x": 3.025,
+            "y": 0.525,
+            "z": -0.85
+          },
+          "size": {
+            "x": 0.55,
+            "y": 1.05,
+            "z": 1.2
+          }
+        }
       ]
     },
     {
@@ -6476,6 +6548,118 @@
           }
         },
         {
+          "id": "Yard_Photo_Tier0",
+          "type": "Block",
+          "center": {
+            "x": 4.0,
+            "y": 0.15,
+            "z": 1.725
+          },
+          "size": {
+            "x": 7.2,
+            "y": 0.3,
+            "z": 1.8
+          }
+        },
+        {
+          "id": "Yard_Photo_Tier1",
+          "type": "Block",
+          "center": {
+            "x": 4.0,
+            "y": 0.3,
+            "z": 2.025
+          },
+          "size": {
+            "x": 7.2,
+            "y": 0.6,
+            "z": 1.2
+          }
+        },
+        {
+          "id": "Yard_Photo_Tier2",
+          "type": "Block",
+          "center": {
+            "x": 4.0,
+            "y": 0.45,
+            "z": 2.325
+          },
+          "size": {
+            "x": 7.2,
+            "y": 0.9,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "Yard_Photo_PoleW",
+          "type": "Block",
+          "center": {
+            "x": 0.6,
+            "y": 1.8,
+            "z": 2.8
+          },
+          "size": {
+            "x": 0.12,
+            "y": 3.6,
+            "z": 0.12
+          }
+        },
+        {
+          "id": "Yard_Photo_PotW",
+          "type": "Block",
+          "center": {
+            "x": -0.1,
+            "y": 0.5,
+            "z": 1.2
+          },
+          "size": {
+            "x": 0.6,
+            "y": 1.0,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "Yard_Photo_PoleE",
+          "type": "Block",
+          "center": {
+            "x": 7.4,
+            "y": 1.8,
+            "z": 2.8
+          },
+          "size": {
+            "x": 0.12,
+            "y": 3.6,
+            "z": 0.12
+          }
+        },
+        {
+          "id": "Yard_Photo_PotE",
+          "type": "Block",
+          "center": {
+            "x": 8.1,
+            "y": 0.5,
+            "z": 1.2
+          },
+          "size": {
+            "x": 0.6,
+            "y": 1.0,
+            "z": 0.6
+          }
+        },
+        {
+          "id": "Yard_Photo_Tripod",
+          "type": "Block",
+          "center": {
+            "x": 4.0,
+            "y": 0.8,
+            "z": -6.0
+          },
+          "size": {
+            "x": 0.7,
+            "y": 1.6,
+            "z": 0.7
+          }
+        },
+        {
           "id": "Yard_Hoop_0",
           "type": "Block",
           "center": {
@@ -7059,12 +7243,12 @@
     "center": {
       "x": 4.0,
       "y": 0.0,
-      "z": 1.725
+      "z": 1.425
     },
     "size": {
-      "x": 3.0,
+      "x": 7.2,
       "y": 2.0,
-      "z": 3.0
+      "z": 2.4
     }
   },
   "zones": [

@@ -661,9 +661,10 @@ namespace NullSpace.UI
 
             // SYS-14/17: an unpowered socket reads OFFLINE; a plate-controlled one names its source.
             string offline = info.IsPowered ? null : UiText.Get("scanner.offline");
-            string source = graph.PoweredBy(socketId);
-            if (source != null) source = UiText.Get(graph.Rooms.Any(r => r.Sensors.Any(s => s.Id == source))
-                ? "scanner.sensorSource" : "scanner.plate", source);
+            // Playtest 2026-12-07: a door any of several plates can power names them all (403 ← plate 401 or 404).
+            IReadOnlyList<string> sources = graph.PowerSources(socketId);
+            string source = sources.Count == 0 ? null : string.Join(" / ", sources.Select(id => UiText.Get(
+                graph.Rooms.Any(r => r.Sensors.Any(s => s.Id == id)) ? "scanner.sensorSource" : "scanner.plate", id)));
             if (offline != null) plain += $"  {offline}";
             if (source != null) plain += $"  ({source})";
             // Ch2 §3: the door's own pass rule (BOX ONLY / PLAYER ONLY / MAX 0.5 m).

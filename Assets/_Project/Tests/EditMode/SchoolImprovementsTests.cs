@@ -379,5 +379,17 @@ namespace NullSpace.Tests.EditMode
                 Assert.AreNotEqual(en, zh, key);
             }
         }
+
+        // Playtest 2026-12-07: 304's high window cue fired on entering the bridge or N3G's west end (where the window is
+        // out of sight, Zone_E_v0.2 §4.2) and was spent there; it now fires only on the stretch of N3G that sees it.
+        [Test]
+        public void BridgeCue_FiresOnlyWhereThe304WindowIsInView()
+        {
+            Assert.IsFalse(SchoolBridgeCue.InViewBand("Room_BR3", new Vector3(26f, 8.1f, 12f)), "the bridge never sees the window");
+            Assert.IsFalse(SchoolBridgeCue.InViewBand("Room_N3G", new Vector3(6.5f, 8.1f, 21.5f)), "N3G's west end (bridge door) does not");
+            Assert.IsFalse(SchoolBridgeCue.InViewBand("Room_N3G", new Vector3(18f, 8.1f, 21.5f)));
+            Assert.IsTrue(SchoolBridgeCue.InViewBand("Room_N3G", new Vector3(26f, 8.1f, 21.5f)), "N3G east of N302's door does");
+            Assert.IsTrue(SchoolBridgeCue.InViewBand("Room_N3G", new Vector3(29f, 8.1f, 21.5f)));
+        }
     }
 }

@@ -17,7 +17,7 @@ namespace NullSpace.Rooms
         static readonly string[] s_Ch5Keys =
         {
             "\"scale\"", "\"figures\"", "\"pits\"", "\"mirrors\"", "\"shadowSurfaces\"", "\"casters\"",
-            "\"nightStars\"", "\"timeSwitch\"", "\"nightGoal\"", "\"night\""
+            "\"nightStars\"", "\"timeSwitch\"", "\"nightGoal\"", "\"night\"", "\"moonWells\""
         };
 
         // Ch6_Mechanics_Contract §1.3 / §2.3 / §3.3 (P0: keys only; the values are LevelLayout.ValidateCh6's)
@@ -52,6 +52,10 @@ namespace NullSpace.Rooms
         static readonly string[] StarKeys = { "id", "zone", "trigger", "sensor", "when" };
         static readonly string[] TriggerKeys = { "roomId", "center", "size" };
         static readonly string[] NightGoalKeys = { "roomId", "center", "size" };
+        // Zone_D_Night_MoonRelay_v0.1.md §3.2 (user 2026-12-02, scheme B)
+        static readonly string[] WellKeys = { "id", "time", "catch", "feeds", "direction" };
+        static readonly string[] WellCatchKeys = { "mirror", "roomId", "center", "size", "planeY" };
+        static readonly string[] WellCenterKeys = { "x", "z" };
         static readonly string[] IceKeys = { "id", "seal", "center", "size", "meltFrom" };
         static readonly string[] IceFloorKeys = { "id", "face", "center", "size" };
         static readonly string[] StandingDoorKeys = { "id", "center", "facing", "front", "back" };
@@ -207,6 +211,15 @@ namespace NullSpace.Rooms
                 Keys(trigger, where + " trigger", TriggerKeys);
                 Vec(trigger, "center", where + " trigger");
                 Vec(trigger, "size", where + " trigger");
+            });
+            Each(root, "moonWells", level, "moon well", WellKeys, (o, where) =>
+            {
+                if (o.Get("catch") is Obj c)
+                {
+                    Keys(c, where + " catch", WellCatchKeys);
+                    if (c.Get("center") is Obj center) Keys(center, where + " catch center", WellCenterKeys);
+                }
+                Vec(o, "direction", where);
             });
             if (root.Get("sun") is Obj sun && sun.Get("night") is Obj night)
             {

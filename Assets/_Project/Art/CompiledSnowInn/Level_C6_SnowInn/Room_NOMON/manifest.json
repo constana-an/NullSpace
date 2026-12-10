@@ -1,14 +1,14 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_NOMON",
-  "hash": "9113b5d103548c1d6e02b5212b89f08e832716be987839fc0cfe8886a93ab034",
+  "hash": "9ed350c443599b40ca8ef4a3b0428e0f7fc0ad18c3b2ddc884ea83d1e57ff18b",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 1024,
-  "texelsPerMetre": 29.2,
-  "triangles": 5702,
+  "texelsPerMetre": 28.9,
+  "triangles": 5842,
   "rotatable": false,
   "lightLayers": "sun,sky,lamp",
-  "shafts": 2,
+  "shafts": 1,
   "furniture": [],
   "dressingKind": "service_gallery",
   "dressingAssets": {
@@ -39,9 +39,13 @@
     "WestCarving": {
       "source": "props/C604_Relief.blend",
       "triangles": 220
+    },
+    "QuietBenchPaperCranes": {
+      "source": "props/Nomon_PaperCranes.blend",
+      "triangles": 120
     }
   },
   "samples": 256,
-  "bakeSeconds": 77.4,
-  "totalSeconds": 113.3
+  "bakeSeconds": 47.4,
+  "totalSeconds": 62.0
 }

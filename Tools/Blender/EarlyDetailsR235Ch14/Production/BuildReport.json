@@ -1,0 +1,67 @@
+{
+  "SM_EarlyR235_C4_PencilCup": {
+    "dimensions_m": [
+      0.103,
+      0.1326,
+      0.1898
+    ],
+    "tris": 622,
+    "budget": 700,
+    "slots": [
+      "M_EarlyR235_Enamel",
+      "M_EarlyR235_Pencils"
+    ],
+    "uv": [
+      "UV0"
+    ]
+  },
+  "SM_EarlyR235_C1_WorkGloves": {
+    "dimensions_m": [
+      0.2632,
+      0.2614,
+      0.0348
+    ],
+    "tris": 1250,
+    "budget": 1400,
+    "slots": [
+      "M_EarlyR235_Ivory",
+      "M_EarlyR235_Peach"
+    ],
+    "uv": [
+      "UV0"
+    ]
+  },
+  "SM_EarlyR235_C4_Abacus": {
+    "dimensions_m": [
+      0.32,
+      0.135,
+      0.025
+    ],
+    "tris": 1040,
+    "budget": 1100,
+    "slots": [
+      "M_EarlyR235_AbacusWood",
+      "M_EarlyR235_AbacusBeads"
+    ],
+    "uv": [
+      "UV0"
+    ]
+  },
+  "SM_EarlyR235_C1_WateringCan": {
+    "dimensions_m": [
+      0.4415,
+      0.193,
+      0.3515
+    ],
+    "tris": 1168,
+    "budget": 1200,
+    "slots": [
+      "M_EarlyR235_Navy",
+      "M_EarlyR235_Salmon",
+      "M_EarlyR235_Ivory"
+    ],
+    "uv": [
+      "UV0"
+    ]
+  }
+}

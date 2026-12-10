@@ -50,6 +50,13 @@ namespace NullSpace.Rendering
             Apply();
         }
 
+        /// <summary>Art captures (ArtCapture <c>zonesLit</c>): show the lit state in a scene that is not playing.</summary>
+        public void ApplyForCapture(float amount)
+        {
+            m_Wash = Mathf.Clamp01(amount);
+            Apply();
+        }
+
         void Apply()
         {
             if (m_Block == null) m_Block = new MaterialPropertyBlock();

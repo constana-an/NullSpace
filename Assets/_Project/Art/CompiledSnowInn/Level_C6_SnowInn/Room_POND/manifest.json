@@ -1,7 +1,7 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Room_POND",
-  "hash": "1f6f181a5be9a3bb2c7881289f787bdabac7cd8a205b319e6f78e5791791ec49",
+  "hash": "81a2f5dd599c99ccf958c041a719921b2ac265d4299abf952922eda1a678a0dd",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 4096,
   "texelsPerMetre": 132.2,
@@ -45,7 +45,7 @@
       "triangles": 616
     }
   },
-  "samples": 128,
-  "bakeSeconds": 471.0,
-  "totalSeconds": 477.3
+  "samples": 256,
+  "bakeSeconds": 1646.3,
+  "totalSeconds": 1704.5
 }

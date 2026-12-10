@@ -52,11 +52,106 @@ namespace NullSpace.EditorTools
                     Transform pt = plate.transform;
                     pt.localPosition = new Vector3(0f, MechGatePlaqueY, pt.localPosition.z);
                     pt.localScale = Vector3.one * MechGatePlaqueScale;
+                    MountGateSign(socket);   // review 2026-12-08: the rule text on its own lintel board (SnowInnLevelStyle.Review1208.cs)
                     ClearGateSign(socket, pt);
                     tags++;
                 }
             }
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: C6-MECH {tags} standing-door tags moved to the gate plaque band");
+            int inlets = InletPlaques(ctx);
+            if (inlets > 0) Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: {inlets} inlet plaque pair(s)");
+        }
+
+        public const string InletPlaquePrefix = "InletPlaque_";
+        public const float InletPlaqueSize = 0.38f;
+
+        /// <summary>
+        /// Playtest 2026-12-07 (dawn reflection puzzle): "give the high inlet valve and the low spout a matching pair of
+        /// brass plates, so players read the link themselves". Per pool inlet: one plate on the wall beside the switch,
+        /// one set into the deck beside the spout, the same brass square with three engraved water lines. Renderers only.
+        /// </summary>
+        static int InletPlaques(LevelBuildContext ctx)
+        {
+            int pairs = 0;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.poolInlets == null || room.poolInlets.Count == 0 || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                foreach (PoolInletLayout inlet in room.poolInlets)
+                {
+                    // the switch: on the nearest wall, 0.45 m along it towards the middle of that wall
+                    Vector3 h = inlet.position, half = room.size * 0.5f;
+                    float t = room.wallThickness * 0.5f;
+                    float dN = half.z - h.z, dS = h.z + half.z, dE = half.x - h.x, dW = h.x + half.x;
+                    float min = Mathf.Min(Mathf.Min(dN, dS), Mathf.Min(dE, dW));
+                    Vector3 into, along;   // into the wall; along it towards its middle
+                    Vector3 onWall = h;
+                    if (min == dN) { into = Vector3.forward; onWall.z = half.z - t; along = new Vector3(-Mathf.Sign(h.x), 0f, 0f); }
+                    else if (min == dS) { into = Vector3.back; onWall.z = -half.z + t; along = new Vector3(-Mathf.Sign(h.x), 0f, 0f); }
+                    else if (min == dE) { into = Vector3.right; onWall.x = half.x - t; along = new Vector3(0f, 0f, -Mathf.Sign(h.z)); }
+                    else { into = Vector3.left; onWall.x = -half.x + t; along = new Vector3(0f, 0f, -Mathf.Sign(h.z)); }
+                    Vector3 valveAt = onWall + along * 0.45f - into * 0.008f;
+                    Plaque(root, InletPlaquePrefix + inlet.id + "_Valve", valveAt, Quaternion.LookRotation(into, Vector3.up));
+
+                    // the spout: flush on the top of the room's block (a deck) beside it, from the level data (no physics
+                    // queries here: the style must not touch colliders, not even their synced bounds)
+                    Vector3 sp = inlet.spout;
+                    bool placed = false;
+                    foreach (float d in new[] { 0.9f, 1.1f, 0.7f, 1.3f })
+                    {
+                        foreach (Vector3 dir in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                        {
+                            Vector3 at = sp + dir * d;
+                            float top = float.NegativeInfinity;
+                            foreach (FixtureLayout f in room.fixtures)
+                            {
+                                if (f.type != "Block") continue;
+                                Vector3 c = f.center, e = f.size * 0.5f;
+                                float y = c.y + e.y;
+                                if (Mathf.Abs(at.x - c.x) <= e.x - 0.2f && Mathf.Abs(at.z - c.z) <= e.z - 0.2f && y <= sp.y && sp.y - y <= 1.2f)
+                                    top = Mathf.Max(top, y);
+                            }
+                            if (float.IsNegativeInfinity(top)) continue;
+                            // reads from the deck, top edge towards the spout
+                            Plaque(root, InletPlaquePrefix + inlet.id + "_Spout", new Vector3(at.x, top + 0.006f, at.z),
+                                Quaternion.LookRotation(Vector3.down, -dir));
+                            placed = true;
+                            break;
+                        }
+                        if (placed) break;
+                    }
+                    if (!placed) Debug.LogWarning($"[SnowInnLevelStyle] inlet {inlet.id}: no deck beside the spout for its plaque");
+                    pairs++;
+                }
+            }
+            return pairs;
+        }
+
+        /// <summary>A brass square (+z into the surface) with three engraved water lines.</summary>
+        static void Plaque(Transform room, string name, Vector3 localPosition, Quaternion localRotation)
+        {
+            Transform parent = room.Find(GreyboxRoomBuilder.InteractionPointsName) ?? room;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = room.TransformPoint(localPosition);
+            go.transform.rotation = room.rotation * localRotation;
+            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            Material brass = Lit("InletBrass", Hex("#B48C4C"), 0.55f);
+            Material groove = Lit("InletGroove", Hex("#2B2118"), 0.2f);
+            void Part(string n, Vector3 c, Vector3 size, Material m)
+            {
+                var p = new GameObject(n);
+                p.transform.SetParent(go.transform, false);
+                p.transform.localPosition = c;
+                p.transform.localScale = size;
+                p.AddComponent<MeshFilter>().sharedMesh = cube;
+                var r = p.AddComponent<MeshRenderer>();
+                r.sharedMaterial = m;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            float s = InletPlaqueSize;
+            Part("Board", Vector3.zero, new Vector3(s, s, 0.012f), brass);
+            for (int i = 0; i < 3; i++)
+                Part($"Line_{i}", new Vector3((i - 1) * 0.02f, (1 - i) * 0.07f, -0.0065f), new Vector3(s * 0.62f, 0.022f, 0.003f), groove);
         }
 
         /// <summary>Top of the gate plaque band in socket space (kabuki beam bottom 3.23 m, 3 cm margin).</summary>
@@ -66,7 +161,7 @@ namespace NullSpace.EditorTools
         /// same face: lift the plaque above it inside the band, smaller if it must be (DoorLabelOverlapTests).</summary>
         static void ClearGateSign(Transform socket, Transform plate)
         {
-            Transform sign = socket.Find(GreyboxRoomBuilder.GateSignName);
+            Transform sign = socket.Find(GateSignBoardName) ?? socket.Find(GreyboxRoomBuilder.GateSignName);
             Renderer sr = sign != null ? sign.GetComponent<Renderer>() : null;
             if (sr == null) return;
             float signTop = socket.InverseTransformPoint(sr.bounds.max).y;
@@ -213,7 +308,148 @@ namespace NullSpace.EditorTools
                 return best;
             }
 
-            public void Finish(LevelBuildContext ctx) { }
+            /// <summary>Name prefix of the tag beside a plate-powered wall door (a <see cref="PowerIndicator.SignPrefix"/> label).</summary>
+            public const string DoorTagPrefix = PowerIndicator.SignPrefix + "Door_";
+            public const float DoorTagScale = 0.6f, DoorTagHeight = 1.45f;
+
+            /// <summary>
+            /// Playtest 2026-12-07 (POND-2 high door, OFFLINE until the LANE plate): "give the high door a symbol it shares
+            /// with the plate". Beside every plate-powered wall door, on the room side, hang the same plaque the plate has
+            /// (door glyph + lamp, lit with the door) and under it the plate's name; the plate's plaque gets the names of
+            /// the doors it powers. The pair is the shared symbol; the text says which plate. Renderers only.
+            /// </summary>
+            public void Finish(LevelBuildContext ctx)
+            {
+                LevelLayout level = ctx.Level;
+                var platesOf = new Dictionary<string, List<string>>();
+                var doorsOf = new Dictionary<string, List<string>>();
+                foreach (RoomLayout room in level.rooms)
+                    foreach (FixtureLayout f in room.fixtures)
+                        if (f.HasPlate)
+                            foreach (string id in f.plate.powers)
+                            {
+                                if (!platesOf.TryGetValue(id, out var list)) platesOf[id] = list = new List<string>();
+                                string label = PlateLabel(f.plate.id);
+                                if (!list.Contains(label)) list.Add(label);
+                                if (!doorsOf.TryGetValue(f.plate.id, out var doors)) doorsOf[f.plate.id] = doors = new List<string>();
+                                doors.Add(id);
+                            }
+
+                foreach (RoomLayout room in level.rooms)
+                {
+                    if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                    Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+                    foreach (DoorLayout door in room.doors)
+                    {
+                        if (!platesOf.TryGetValue(door.socketId, out var plates) || door.IsHatch || door.IsCut || door.IsStandingFace) continue;
+                        Transform socket = sockets != null ? sockets.Find(door.socketId) : null;
+                        if (socket == null || !TagSpot(room, door, out float along)) continue;
+                        var tag = new GameObject(DoorTagPrefix + door.socketId).transform;
+                        tag.SetParent(socket, false);
+                        // Socket space: x across (its right), y up, z out of the room; the plaque's +z goes into the wall.
+                        float right = Vector3.Dot(AlongAxis(door.wall), socket.localRotation * Vector3.right) >= 0f ? 1f : -1f;
+                        tag.localPosition = new Vector3(along * right, DoorTagHeight, -(room.wallThickness * 0.5f + PowerIndicatorDecor.SignDepth * 0.5f + 0.005f));
+                        tag.localRotation = Quaternion.identity;
+                        tag.localScale = Vector3.one * DoorTagScale;
+                        Renderer lamp = BuildSign(tag, door);
+                        AddLabel(tag, string.Join(" / ", plates));
+                        tag.gameObject.AddComponent<PowerIndicator>().Configure(door.socketId, new[] { lamp }, Lit, Unlit, door.powered);
+                    }
+                    foreach (FixtureLayout f in room.fixtures)
+                    {
+                        if (!f.HasPlate || !doorsOf.TryGetValue(f.plate.id, out var doors)) continue;
+                        Transform sign = root.Find($"{GreyboxRoomBuilder.InteractionPointsName}/{PowerIndicator.SignPrefix}{f.plate.id}");
+                        if (sign == null) continue;
+                        var names = new List<string>();
+                        foreach (string id in doors)
+                        {
+                            string n = DoorName(ctx, level, id);
+                            if (n != null && !names.Contains(n)) names.Add(n);
+                        }
+                        if (names.Count > 0) AddLabel(sign, "→ " + string.Join(" · ", names));
+                    }
+                }
+                PlacePlateLabels(ctx);   // review 2026-12-08 c: place names instead of plate ids / door codes
+                ClearPlaquesOffPowerTags(ctx);
+            }
+
+            static string PlateLabel(string plateId) =>
+                plateId != null && plateId.StartsWith("Plate_", System.StringComparison.Ordinal) ? plateId.Substring("Plate_".Length) : plateId;
+
+            static Vector3 AlongAxis(string wall) => wall == "North" || wall == "South" ? Vector3.right : Vector3.forward;
+
+            /// <summary>The nameplate's name line of a door ("POND-2"), or null.</summary>
+            static string DoorName(LevelBuildContext ctx, LevelLayout level, string socketId)
+            {
+                foreach (RoomLayout room in level.rooms)
+                    foreach (DoorLayout d in room.doors)
+                        if (d.socketId == socketId && ctx.Rooms.TryGetValue(room.roomId, out Transform root))
+                        {
+                            Transform line = root.Find($"{GreyboxRoomBuilder.DoorSocketsName}/{socketId}/{GreyboxRoomBuilder.NameplateName}/{GreyboxRoomBuilder.NameplateNameLine}");
+                            return line != null && line.TryGetComponent(out TextMesh tm) ? tm.text : null;
+                        }
+                return null;
+            }
+
+            /// <summary>
+            /// Along-wall distance (from the door's centre line, along the wall's +X / +Z axis) of a free spot for the tag:
+            /// beside a jamb, inside the wall face, clear of every other door and window of that wall. False if none.
+            /// </summary>
+            public static bool TagSpot(RoomLayout room, DoorLayout door, out float along)
+            {
+                const float half = 0.36f * DoorTagScale + 0.05f;               // plaque half width + margin
+                float wallLength = door.wall == "North" || door.wall == "South" ? room.size.x : room.size.z;
+                float v0 = door.elevation + DoorTagHeight - 0.45f, v1 = door.elevation + DoorTagHeight + 0.3f;
+                float reach = door.width * 0.5f + door.frameThickness + 0.12f + half;
+                // The side towards the middle of the wall first: corners tend to carry posts, lattices and screens.
+                float first = door.offset > 0f ? -1f : 1f;
+                foreach (float side in new[] { first, -first })
+                {
+                    float u = door.offset + side * reach;
+                    if (Mathf.Abs(u) + half > wallLength * 0.5f - room.wallThickness || v1 > room.size.y - 0.1f) continue;
+                    bool clear = true;
+                    foreach (DoorLayout o in room.doors)
+                        if (o != door && o.wall == door.wall && !o.IsHatch
+                            && Overlaps(u, half, v0, v1, o.offset, o.width * 0.5f + o.frameThickness, o.elevation, o.elevation + o.height + o.frameThickness))
+                            clear = false;
+                    foreach (WindowLayout w in room.windows)
+                        if (w.wall == door.wall
+                            && Overlaps(u, half, v0, v1, w.offset, w.width * 0.5f + w.frameThickness, w.elevation, w.elevation + w.height + w.frameThickness))
+                            clear = false;
+                    if (!clear) continue;
+                    along = side * reach;
+                    return true;
+                }
+                along = 0f;
+                return false;
+            }
+
+            static bool Overlaps(float u, float hu, float v0, float v1, float ou, float ohu, float ov0, float ov1) =>
+                Mathf.Abs(u - ou) < hu + ohu && v0 < ov1 && ov0 < v1;
+
+            /// <summary>One line of ASCII under a plaque (sign space: below the board, facing out of the surface).</summary>
+            static void AddLabel(Transform sign, string text)
+            {
+                var go = new GameObject("PlateLabel");
+                go.transform.SetParent(sign, false);
+                Vector3 shift = Vector3.zero;
+                Transform board = sign.Find(NameplateDecor.BoardName);
+                if (board != null) shift = board.localPosition;   // follows OffIce's shift of the plaque
+                // Below the plaque, or (when OffIce moved the plaque off a slot) on its far side, away from the ice.
+                float dy = shift.y > 0.01f ? 0.48f : -0.48f;
+                go.transform.localPosition = shift + new Vector3(0f, dy, -(PowerIndicatorDecor.SignDepth * 0.5f + 0.01f));
+                var tm = go.AddComponent<TextMesh>();
+                tm.text = text;
+                tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                tm.fontSize = 64;
+                tm.characterSize = 0.26f / 6.4f;
+                tm.anchor = TextAnchor.MiddleCenter;
+                tm.alignment = TextAlignment.Center;
+                tm.color = Hex("#F2E6CF");
+                var r = go.GetComponent<MeshRenderer>();
+                r.sharedMaterial = tm.font.material;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
         }
     }
 }

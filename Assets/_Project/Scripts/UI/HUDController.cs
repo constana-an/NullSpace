@@ -159,6 +159,7 @@ namespace NullSpace.UI
             if (connect != null)
             {
                 connect.Rejected -= OnConnectRejected;
+                connect.ThroughGlassAimed -= OnThroughGlass;
                 connect.Connected -= OnConnected;
             }
             if (traversal != null)
@@ -190,6 +191,7 @@ namespace NullSpace.UI
                 m_Mirrors.TurnRefused -= OnMirrorRefused;
                 m_Mirrors.CrankGrabbed -= OnMirrorTurned;
                 m_Mirrors.TurnCommitted -= OnMirrorTurned;
+                m_Mirrors.NoMoonHint -= OnNoMoonHint;
             }
             if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
             if (input != null)
@@ -221,6 +223,7 @@ namespace NullSpace.UI
             if (connect != null)
             {
                 connect.Rejected += OnConnectRejected;
+                connect.ThroughGlassAimed += OnThroughGlass;
                 connect.Connected += OnConnected;
             }
             if (traversal == null) traversal = FindAnyObjectByType<DoorTraversalController>();
@@ -273,6 +276,7 @@ namespace NullSpace.UI
                 m_Mirrors.TurnRefused += OnMirrorRefused;
                 m_Mirrors.CrankGrabbed += OnMirrorTurned; // holding it is what the first-use hint asks for
                 m_Mirrors.TurnCommitted += OnMirrorTurned;
+                m_Mirrors.NoMoonHint += OnNoMoonHint; // Zone_D_Night_MoonRelay §1.4
             }
             if (level == null) level = LevelInfo.Find();
             m_Hints.AddRange(level != null ? level.Hints : LevelHint.Defaults());
@@ -851,6 +855,9 @@ namespace NullSpace.UI
         MirrorSystem m_Mirrors;
 
         /// <summary>§3.1.4: the crank flashes red; the HUD says why.</summary>
+        /// <summary>Zone_D_Night_MoonRelay §1.4: the fed mirror has no light; shown once per level load.</summary>
+        void OnNoMoonHint() => ShowToast(info: true, () => UiText.Get("hint.c5.mirror_no_moon"), ToastSeconds * 2.5f);
+
         void OnMirrorRefused(MirrorController mirror, string at) => ShowToast(info: false, () => UiText.Get("mirror.refused"));
 
         void OnMirrorTurned(MirrorController mirror) => ClearHint(HintVerb.Mirror);
@@ -904,6 +911,10 @@ namespace NullSpace.UI
         // Chapter 2: the player was stopped by a box-only door (ObjectOnly).
         void OnPassRefused(string socketId, PassBlock why) =>
             ShowToast(info: false, () => UiText.Get("toast.boxOnly", RoomGraphManager.ShortName(socketId)));
+
+        // Playtest 2026-12-07: a red door of another room seen through glass cannot be picked from here.
+        void OnThroughGlass(string socketId) =>
+            ShowToast(info: true, () => UiText.Get("toast.throughGlass", RoomGraphManager.ShortName(socketId)));
 
         // A floor hatch with a room right under it: it links and lets light through, but nobody drops through it.
         void OnLightOnlyHatch(string socketId) =>

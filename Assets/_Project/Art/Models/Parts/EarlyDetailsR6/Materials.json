@@ -1,0 +1,16 @@
+{
+  "materialRecipes": {
+    "M_EarlyR6_Paper": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.12,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR6_MarkingDesk_Color.png"
+    },
+    "M_EarlyR6_Pencil": {
+      "baseColorSRGB": "#FFFFFF",
+      "smoothness": 0.42,
+      "metallic": 0,
+      "baseMap": "Textures/T_EarlyR6_MarkingDesk_Color.png"
+    }
+  }
+}

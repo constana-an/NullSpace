@@ -792,6 +792,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 33 s (2026-12-07 audit)
         public IEnumerator AlternativeViaE_ReconnectAfterSecondTurn_Completes()
         {
             yield return LoadRobot();

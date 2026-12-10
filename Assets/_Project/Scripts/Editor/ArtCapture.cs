@@ -6,6 +6,7 @@ using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Rendering;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -86,11 +87,22 @@ namespace NullSpace.EditorTools
             public string act;     // optional: a chapter 6 act look for this shot (SnowInnActLook: dusk / night / dawn)
             public bool waterRippling; // optional capture state; the default is calm
             public string water;   // optional: chapter 6 pools shown calm at a level for this shot, "Pool_A:0.8[,Pool_B:0.8]"
+            public string poses;   // optional: rotatable rooms snapped to a pose for this shot, "Room_T:19[,Room_X:5]" (RoomPose index)
             public bool local;
             public Vector3 eye;
             public float yaw, pitch, roll;
             public bool endingCrane; // use the game's crane pose and lens instead of a free camera
             public float endingTime;
+            /// <summary>Optional, with <see cref="room"/>: put that rotatable room at a pose before the shot, as quarter
+            /// turns applied in order from upright ("I" = upright, e.g. "X-,Z+" = the ch4 lecture cube's start pose). The
+            /// eye is then in the room's unrotated cell frame (origin = the upright floor centre, yaw 0 = +Z), so the
+            /// camera stays put while the room turns around it, as in play.</summary>
+            public string roomTurns;
+            /// <summary>Optional: show chapter 4's zone-lit presentation (light washes, sun dust) as after every zone is lit.</summary>
+            public bool zonesLit;
+            /// <summary>Optional, with <see cref="room"/>: turn that rotatable room this many degrees about its axis for the
+            /// shot (mid-rotation; e.g. 45 = the half-turn view the review 2026-12-08 asks for). Eye stays in world space.</summary>
+            public float roomAngle;
         }
 
         [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
@@ -109,9 +121,26 @@ namespace NullSpace.EditorTools
                 EditorSceneManager.OpenScene(ScenePathOf(group.Key), OpenSceneMode.Single);
                 foreach (ShotSpec s in group)
                 {
+                    List<(RoomShell shell, RoomShell.Snapshot was)> posed = PlacePoses(file, group.Key, s.poses);
                     Vector3 eye = s.eye;
                     float yaw = s.yaw;
-                    if (s.local && !string.IsNullOrEmpty(s.room))
+                    if (!string.IsNullOrEmpty(s.roomTurns))
+                    {
+                        RoomShell shell = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
+                                              .FirstOrDefault(r => r.RoomId == s.room)
+                                          ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no room '{s.room}'");
+                        Quaternion rot = Quaternion.identity;
+                        foreach (string t in s.roomTurns.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "I"))
+                        {
+                            if (t.Length != 2 || !Enum.TryParse(t.Substring(0, 1), out RotationAxis axis) || (t[1] != '+' && t[1] != '-'))
+                                throw new InvalidDataException($"[ArtCapture] {file}: {s.name}: bad turn '{t}' in roomTurns");
+                            rot = RoomRotationMath.QuarterTurn(axis, t[1] == '+' ? 1 : -1) * rot;
+                        }
+                        shell.PlaceSavedPose(RoomPose.FromRotation(RoomRotationMath.SnapToAxisAligned(rot)).Index, 0);
+                        foreach (var m in shell.GetComponentsInChildren<NullSpace.Rendering.SchoolAxisMarkings>(true)) m.Refresh();
+                        eye = shell.PivotWorld - shell.LocalPivot + s.eye;
+                    }
+                    else if (s.local && !string.IsNullOrEmpty(s.room))
                     {
                         RoomShell shell = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
                                               .FirstOrDefault(r => r.RoomId == s.room)
@@ -120,6 +149,11 @@ namespace NullSpace.EditorTools
                         yaw += shell.transform.eulerAngles.y;
                     }
                     string path = Path.Combine(folder, s.name + ".png");
+                    if (s.zonesLit)
+                    {
+                        foreach (var w in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.SchoolLightWash>(FindObjectsInactive.Include, FindObjectsSortMode.None)) w.ApplyForCapture(1f);
+                        foreach (var d in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.SchoolSunDust>(FindObjectsInactive.Include, FindObjectsSortMode.None)) d.ApplyForCapture(1f);
+                    }
                     var look = string.IsNullOrEmpty(s.act) ? null
                         : UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.SnowInnActLook>()
                           ?? throw new InvalidDataException($"[ArtCapture] {file}: {group.Key} has no SnowInnActLook for act '{s.act}'");
@@ -136,7 +170,7 @@ namespace NullSpace.EditorTools
                     }
                     try
                     {
-                        var shot = new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room };
+                        var shot = new Shot { Name = s.name, Level = group.Key, Eye = eye, Yaw = yaw, Pitch = s.pitch, Room = s.room, RoomBAngle = s.roomAngle };
                         if (s.endingCrane)
                         {
                             if (group.Key != EndingLevel) throw new InvalidDataException($"[ArtCapture] {s.name}: endingCrane requires {EndingLevel}");
@@ -157,11 +191,34 @@ namespace NullSpace.EditorTools
                     finally
                     {
                         foreach ((string pool, float _) in water) presenter.Advance(pool, 0f, false, true, 1f);
+                        foreach ((RoomShell shell, RoomShell.Snapshot was) in posed) shell.RestoreSnapshot(was);
+                        if (posed.Count > 0) NullSpace.Rendering.FaceDownMarks.RefreshAll();
                         look?.RestoreAfterCapture();
                     }
                     Debug.Log($"[ArtCapture] shot {s.name} {group.Key} eye={eye} yaw={yaw:0.#} pitch={s.pitch:0.#} -> {path}");
                 }
             }
+        }
+
+        /// <summary>Snaps the named rotatable rooms to RoomPose indices for one shot (restored after it); the pose-gated
+        /// presentation (<see cref="NullSpace.Rendering.FaceDownMarks"/>) follows at once, as it would in play.</summary>
+        static List<(RoomShell, RoomShell.Snapshot)> PlacePoses(string file, string level, string spec)
+        {
+            var list = new List<(RoomShell, RoomShell.Snapshot)>();
+            if (string.IsNullOrEmpty(spec)) return list;
+            RoomShell[] shells = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None);
+            foreach (string part in spec.Split(','))
+            {
+                string[] kv = part.Split(':');
+                if (kv.Length != 2 || !int.TryParse(kv[1], out int pose))
+                    throw new InvalidDataException($"[ArtCapture] {file}: poses '{spec}' is not 'Room:index[,Room:index]'");
+                RoomShell shell = shells.FirstOrDefault(r => r.RoomId == kv[0].Trim())
+                                  ?? throw new InvalidDataException($"[ArtCapture] {file}: {level} has no room '{kv[0].Trim()}'");
+                list.Add((shell, shell.TakeSnapshot()));
+                shell.PlaceSavedPose(pose, 0);
+            }
+            NullSpace.Rendering.FaceDownMarks.RefreshAll();
+            return list;
         }
 
         static List<(string, float)> ParseWater(string file, string spec)

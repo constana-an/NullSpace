@@ -89,7 +89,8 @@ namespace NullSpace.UI
             {
                 if (puzzle == null) return "";
                 float t = puzzle.CompletionSeconds;
-                string stats = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f), puzzle.Rotations, puzzle.Connects);
+                string stats = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f), puzzle.Rotations, puzzle.Connects)
+                    + VerbCounts(puzzle.Folds, puzzle.Cuts);
                 if (level != null && LevelPars.TryGetPar(level.LevelId, out int par))
                     stats += "\n" + UiText.Get("complete.moves", puzzle.Moves, par);
                 if (puzzle.NightEnding) stats += "\n" + UiText.Get("chapter.nightLineComplete"); // Ch5 night §4.6
@@ -257,6 +258,7 @@ namespace NullSpace.UI
             if (GetComponent<ChapterView>() == null) gameObject.AddComponent<ChapterView>();
             if (GetComponent<LevelCardView>() == null) gameObject.AddComponent<LevelCardView>();
             if (GetComponent<ChapterOutroView>() == null) gameObject.AddComponent<ChapterOutroView>();
+            if (GetComponent<RemoteGlimpseView>() == null) gameObject.AddComponent<RemoteGlimpseView>();
             if (GetComponent<WingSelectView>() == null) gameObject.AddComponent<WingSelectView>();
             if (m_Settings != null && input != null && input.Motor != null && input.Motor.Tuning != null)
             {
@@ -422,6 +424,14 @@ namespace NullSpace.UI
         /// <summary>Chapter 5 (lead 2026-11-30): the result as a lower third, so the hall reads above it.</summary>
         public const string LowerThirdClass = "chapter-complete-layer--lower";
 
+        /// <summary>
+        /// FOLD / CUT totals for the stats line, appended only when used (ch3 review 2026-12-09: the chapter screen of a
+        /// fold-and-cut chapter listed only rotations and links). Chapters without those verbs keep the old line.
+        /// </summary>
+        public static string VerbCounts(int folds, int cuts) =>
+            (folds > 0 ? "    " + UiText.Get("complete.folds", folds) : "")
+            + (cuts > 0 ? "    " + UiText.Get("complete.cuts", cuts) : "");
+
         /// <summary>Chapters whose result screen is a lower third (the rest keep the band through the middle).</summary>
         public static bool LowerThird(int chapterNumber) => chapterNumber == 5;
 
@@ -441,7 +451,8 @@ namespace NullSpace.UI
             {
                 float t = LevelFlowDirector.ChapterSeconds;
                 string stats = UiText.Get("complete.stats", (int)(t / 60f), (int)(t % 60f),
-                    LevelFlowDirector.ChapterRotations, LevelFlowDirector.ChapterConnects);
+                    LevelFlowDirector.ChapterRotations, LevelFlowDirector.ChapterConnects)
+                    + VerbCounts(LevelFlowDirector.ChapterFolds, LevelFlowDirector.ChapterCuts);
                 // Chapters_V2_Design §3: wings never block chapter completion, but the screen lists their completion.
                 if (chapter.HasStructure && chapter.Wings.Count > 0)
                     stats += "    " + UiText.Get("chapter.wingProgress",

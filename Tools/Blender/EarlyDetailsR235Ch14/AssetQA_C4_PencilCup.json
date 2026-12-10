@@ -1,0 +1,28 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/EarlyDetailsR235Ch14/Production/SM_EarlyR235_C4_PencilCup.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Models/Parts/EarlyDetailsR235/SM_EarlyR235_C4_PencilCup.fbx",
+      "pass": true,
+      "triangles": 622,
+      "size_m": [
+        0.103,
+        0.133,
+        0.19
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_EarlyR235_Enamel",
+        "M_EarlyR235_Pencils"
+      ],
+      "errors": [],
+      "warnings": []
+    }
+  ]
+}

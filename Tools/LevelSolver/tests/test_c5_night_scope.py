@@ -36,7 +36,7 @@ class NightScopeTests(unittest.TestCase):
 
     def test_early_exit_through_the_crypt_door_stays_day(self):
         """User 2026-11-27: night only after all three locks latched. Leaving D through the crypt door before that
-        lands in a day hall, so no night route (F_D_N) can replace the D mirror puzzle."""
+        lands in a day hall, so no night route (the moon well) can replace the D mirror puzzle."""
         _, _, hall = self.find(lambda mv, ns: mv == ('traverse', 'Socket_D1_N', 'Socket_H1_D'))
         self.assertEqual((hall.room, hall.time), ('Room_H1', 'Day'))
         self.assertFalse([mv for mv, _ in self.level.moves(hall) if mv[0] == 'day-via'])

@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Assets/_Project/Art/Models/Parts/C6RegrayProxy/SM_C6Regray_StumpAxeGloves.fbx",
+      "pass": true,
+      "triangles": 588,
+      "size_m": [
+        1.107,
+        0.584,
+        0.877
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C6Regray_bark",
+        "M_C6Regray_endgrain",
+        "M_C6Regray_glove",
+        "M_C6Regray_indigo",
+        "M_C6Regray_iron",
+        "M_C6Regray_ring",
+        "M_C6Regray_work_oak"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (7 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C6Regray_StumpAxeGloves (4 pairs) - delete to save tris"
+      ]
+    }
+  ]
+}

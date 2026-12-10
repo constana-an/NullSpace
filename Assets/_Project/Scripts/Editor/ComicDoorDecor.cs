@@ -53,7 +53,7 @@ namespace NullSpace.EditorTools
                     if (s == null) continue;
                     if (door.IsFold) { FoldSheet(geometry, s, room, door, mat); continue; }
                     if (door.IsCut) { CutSheet(geometry, s, room, door, mat); continue; }
-                    Casing(geometry, s, room, door, mat);
+                    Casing(geometry, s, room, door, mat, ctx.Level);
                     bool open = !initial.IsSealed(door.socketId) && initial.IsTraversable(door.socketId);
                     Leaves(geometry, s, room, door, mat, open);
                     doors++;
@@ -61,6 +61,21 @@ namespace NullSpace.EditorTools
                 if (room.IsRotatable) QuietBand(geometry, room);
             }
             return doors;
+        }
+
+        /// <summary>Another room's shell overlaps the space just above a roof point (stacked rooms): no roof marker there.</summary>
+        static bool RoomAbove(LevelLayout level, RoomLayout self, Vector3 roofWorld, float halfSpan, float height)
+        {
+            var region = new Bounds(roofWorld + Vector3.up * (height * 0.5f), new Vector3(2f * halfSpan, height, 2f * halfSpan));
+            foreach (RoomLayout other in level.rooms)
+            {
+                if (other == self || other.IsExterior) continue;
+                float t = other.wallThickness;
+                Vector3 p = other.position, sz = other.size;
+                var b = new Bounds(p + Vector3.up * (sz.y * 0.5f), new Vector3(sz.x + 2f * t, sz.y + 2f * t, sz.z + 2f * t));
+                if (b.Intersects(region)) return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------------------------------------ frame of a door
@@ -72,7 +87,7 @@ namespace NullSpace.EditorTools
             return (geometry.InverseTransformPoint(s.position), Quaternion.LookRotation(f, u));
         }
 
-        static void Casing(Transform geometry, Transform s, RoomLayout room, DoorLayout door, Func<string, Material> mat)
+        static void Casing(Transform geometry, Transform s, RoomLayout room, DoorLayout door, Func<string, Material> mat, LevelLayout level)
         {
             var (o, r) = SocketFrame(geometry, s);
             Vector3 up = r * Vector3.up, outward = r * Vector3.forward, right = r * Vector3.right;
@@ -91,7 +106,33 @@ namespace NullSpace.EditorTools
                 mf.sharedMesh = LinedCube(k, d[k] >= 0f ? 1 : -1, piece.localScale[k]);
                 mr.sharedMaterial = casing;
             }
-            if (door.IsHatch) return;
+            if (door.IsHatch)
+            {
+                // Playtest 2026-12-07 ("the far Q-1 red mark is easy to miss"): seen from above (ch3 F3: Q's roof from E's
+                // window, ~33 m), a red ceiling hatch was a dark notch with a hairline of red. A broad red collar on the
+                // roof's outer face makes it read as a red door from afar. Fixed rooms only (a rotating cube keeps its
+                // flush hatch frames); no collider.
+                if (door.IsReconfigurable && !room.IsRotatable && s.forward.y > 0.9f)
+                {
+                    const float collar = 0.4f, proud = 0.05f, post = 0.3f, postHeight = 1.2f;
+                    float tt = room.wallThickness, ww = door.width, hh = door.height;
+                    Vector3 roof = o + outward * (tt * 0.5f + proud * 0.5f) + up * (hh * 0.5f);
+                    if (RoomAbove(level, room, geometry.TransformPoint(roof), ww * 0.5f + collar + 0.5f, postHeight + 0.3f)) return;
+                    string name = $"HatchRoofCollar_{door.socketId}_";
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Box(geometry, name + (side < 0 ? "A" : "B"), roof + up * (side * (hh * 0.5f + collar * 0.5f)), r,
+                            new Vector3(ww + 2f * collar, collar, proud), casing);
+                        Box(geometry, name + (side < 0 ? "L" : "R"), roof + right * (side * (ww * 0.5f + collar * 0.5f)), r,
+                            new Vector3(collar, hh, proud), casing);
+                    }
+                    // ...and a red post at one corner (away from the open leaves): the collar is foreshortened at a shallow view, the post is not
+                    Box(geometry, name + "Post", roof + outward * (postHeight * 0.5f - proud * 0.5f)
+                        - right * (ww * 0.5f + collar * 0.5f) - up * (hh * 0.5f + collar * 0.5f), r,
+                        new Vector3(post, post, postHeight), casing);
+                }
+                return;
+            }
 
             // lintel cap and ink corner blocks (above 2.2 m: no clearance concern)
             float f = door.frameThickness, t = room.wallThickness, w = door.width, h = door.height;

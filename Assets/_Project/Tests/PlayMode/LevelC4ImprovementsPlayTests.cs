@@ -48,7 +48,7 @@ namespace NullSpace.Tests.PlayMode
             var dust502 = dusts.First(d => d.gameObject.name == "SunDust_502");
             Assert.Greater(dust502.CurrentVisible, 0.9f, "502 skylight dust is visible at start");
 
-            var wash = Object.FindAnyObjectByType<SchoolLightWash>();
+            var wash = Object.FindObjectsByType<SchoolLightWash>(FindObjectsSortMode.None).First(w => w.gameObject.name == "LobbyLightWash");
             Assert.IsNotNull(wash, "Lobby LightWash present");
             Assert.AreEqual(0f, wash.Wash, 0.01f, "Lobby wash starts off before light arrives");
 

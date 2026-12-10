@@ -110,7 +110,7 @@ POND = {  # 庭池：Sandbox_SnowInn_Water_01 Room_H geometry without the inlet 
         block('Gallery', (5.5, 1.25, 5.75), (5, 2.5, 2.5)),
     ],
     'platforms': [{'id': 'Float_B', 'center': V(4.5, 0, 3.15), 'size': V(2.6, 0.9, 2.5), 'axis': 'Y',
-                   'stops': [0, 0.7], 'speed': 0.25}],
+                   'stops': [0, 0.8], 'speed': 0.25}],  # playtest 2026-12-07: top 1.7 (was 1.6), the jump to the 2.5 gallery needs 0.8 of the 1.1 apex
     'pools': [
         {'id': 'Pool_A', 'center': V(-5.5, 0, 0.5), 'size': V(5, 0.9, 7), 'fullLevel': 0.8},
         {'id': 'Pool_B', 'center': V(5.5, 0, 2.5), 'size': V(5, 0.9, 4), 'fullLevel': 0.8, 'floats': ['Float_B']},
@@ -168,7 +168,7 @@ def level(variant='box'):
     goal = 'Room_UP'
     if variant == 'box':
         pond = _strip_water(POND)
-        pond['fixtures'].append(block('Float_B_raised', (4.5, 1.15, 3.15), (2.6, 0.9, 2.5)))
+        pond['fixtures'].append(block('Float_B_raised', (4.5, 1.25, 3.15), (2.6, 0.9, 2.5)))
         rooms = json.loads(json.dumps([GATE, YARD, HALL, LANE, pond, UP, LEDGE, SIDE, SHED]))
     elif variant == 'water':
         objects = []

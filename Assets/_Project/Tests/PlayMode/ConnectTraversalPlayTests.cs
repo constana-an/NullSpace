@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Rooms;
@@ -203,6 +204,36 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(graph.IsMembraneSolid("Socket_D_01"), "re-armed");
             Assert.AreEqual(0f, motor.FeetPosition.y, PosTolerance, "on D's floor beside the hatch");
             Assert.AreEqual(1, Traversal.TraversalCount);
+        }
+
+        /// <summary>Playtest 2026-12-07: outside CONNECT the red door under the crosshair glows (frame lifted from
+        /// Signal Red towards Ivory); a fixed door does not, and CONNECT's own blink takes over once C is pressed.</summary>
+        [UnityTest]
+        public IEnumerator IdleCrosshair_OnRedDoor_FrameGlows_FixedDoorAndConnectModeDoNot()
+        {
+            yield return LoadAndSettle();
+            ConnectController connect = Connect;
+            yield return WaitSeconds(0.2f);
+            Assert.AreEqual(ConnectMode.Idle, connect.Mode);
+            Assert.AreEqual("Socket_A_01", connect.IdleHintSocket, "the red door straight ahead");
+            var block = new MaterialPropertyBlock();
+            Renderer frame = Graph.FrameRenderers("Socket_A_01").First();
+            frame.GetPropertyBlock(block);
+            Color c = block.GetColor("_BaseColor");
+            Assert.Greater(c.g, NullSpacePalette.SignalRed.g + 0.05f, $"frame lifted towards Ivory ({c})");
+
+            Motor.Teleport(new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f)); // facing A_03 (west, Fixed)
+            yield return WaitSeconds(0.2f);
+            Assert.IsNull(connect.IdleHintSocket, "a fixed door gives no hint");
+            frame.GetPropertyBlock(block);
+            Assert.IsTrue(block.isEmpty, "the red door's frame is back to its own colour");
+
+            Motor.Teleport(new Vector3(0f, 0f, 0f), Quaternion.identity);
+            yield return WaitSeconds(0.2f);
+            Assert.AreEqual("Socket_A_01", connect.IdleHintSocket);
+            yield return Tap(m_Keyboard.cKey);
+            Assert.AreEqual(ConnectMode.SelectSource, connect.Mode);
+            Assert.IsNull(connect.IdleHintSocket, "CONNECT's own highlight takes over");
         }
 
         [UnityTest]

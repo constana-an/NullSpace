@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using System.Linq;
+using NullSpace.Rooms;
+using UnityEngine;
+
+namespace NullSpace.EditorTools
+{
+    /// <summary>
+    /// Review 2026-12-08 (art direction): "the materials each do their own thing" - the dawn pool reflects the far window
+    /// frame crisply while the deck beside it is one even wood colour and the yard is flat white snow. Not a sharper wood
+    /// texture or dirt everywhere: three junctions only, where water, feet and warmth actually meet the material -
+    ///  1. the deck planks along the garden pool's edges are damp (a darker, glossier margin of uneven width);
+    ///  2. at every ground-level door of an exterior room the snow under the threshold is trodden thin (a darker sill patch
+    ///     where the ground shows through, then a compacted fan into the yard);
+    ///  3. at the foot of every standing-door post the snow has melted back (a dark ring) and the post is wet a hand high.
+    /// Transparent overlays a few millimetres proud of the surfaces (the bath wear's helpers). Renderers only.
+    /// </summary>
+    public sealed partial class SnowInnLevelStyle
+    {
+        static int JunctionWear(LevelBuildContext ctx)
+        {
+            if (LoadPlaces(ctx.Level.levelId) == null) return 0;   // the snow inn levels only
+            var rng = new System.Random(81208);
+            float R() => (float)rng.NextDouble();
+            int n = 0;
+            Material damp = WetMaterial("DeckDamp", new Color(0.035f, 0.02f, 0.012f, 0.7f), 0.6f);
+            Material thin = WetMaterial("SnowThin", new Color(0.22f, 0.23f, 0.27f, 0.38f), 0.30f);
+            Material packed = WetMaterial("SnowPacked", new Color(0.42f, 0.45f, 0.53f, 0.25f), 0.40f);
+            Material melt = WetMaterial("SnowMelt", new Color(0.22f, 0.24f, 0.30f, 0.45f), 0.45f);
+            Material wetWood = WetMaterial("PostWet", new Color(0.04f, 0.026f, 0.018f, 0.55f), 0.5f);
+
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName) ?? root;
+                Transform sockets = root.Find(GreyboxRoomBuilder.DoorSocketsName);
+                Transform g = null;
+                Transform Group()
+                {
+                    if (g != null) return g;
+                    g = new GameObject("SnowInnJunctionWear").transform;
+                    g.SetParent(geometry, false);
+                    return g;
+                }
+                float hx = room.size.x * 0.5f - 0.02f, hz = room.size.z * 0.5f - 0.02f;
+
+                // 1. damp planks round a pool whose rim is flush with a deck (the garden pool)
+                var deck = new List<Transform>();
+                if (room.roomId == "Room_POND")
+                    foreach (PoolLayout pool in room.pools.Where(p => p.id == "Pool_A"))
+                    {
+                        Vector3 c = pool.center, s = pool.size;
+                        n += Patch(Group(), $"Damp_{pool.id}", damp,
+                            RectRing(c.x, c.z, s.x * 0.5f, s.z * 0.5f, 0f, 0.46f, R, hx, hz), c.y + s.y + 0.003f);
+                        deck.Add(Group().Find($"Damp_{pool.id}"));
+                        // two plank-long dark streaks where the water was slopped over (along the edge facing the deck)
+                        for (int i = 0; i < 2; i++)
+                        {
+                            float z = c.z - s.z * 0.25f + i * s.z * 0.45f + (R() - 0.5f) * 0.6f;
+                            n += Patch(Group(), $"Damp_{pool.id}_Slop{i}", damp,
+                                Blob(c.x + s.x * 0.5f + 0.42f, z, 0.32f + R() * 0.1f, R, 2.4f, Mathf.PI * 0.5f), c.y + s.y + 0.004f);
+                            deck.Add(Group().Find($"Damp_{pool.id}_Slop{i}"));
+                        }
+                    }
+
+                Drape(deck.Where(t => t != null).ToList(), root);
+                if (!room.IsExterior || sockets == null) continue;
+                var drape = new List<Transform>();   // snow patches laid on the real snow surface afterwards
+                var ice = room.iceFloors.Where(f => string.IsNullOrEmpty(f.face) || f.face == "Floor")
+                    .Select(f => new Rect(f.center.x - f.size.x * 0.5f, f.center.z - f.size.z * 0.5f, f.size.x, f.size.z)).ToList();
+                bool OnIce(Vector2 p) => ice.Any(r => r.Contains(p));
+
+                // 2. trodden thin snow under every ground-level door (wall doors and standing-door faces)
+                foreach (DoorLayout door in room.DoorsAndFaces())
+                {
+                    if (door.IsHatch || door.elevation > 0.05f) continue;
+                    Transform socket = sockets.Find(door.socketId);
+                    if (socket == null) continue;
+                    Vector2 At(float x, float into)   // socket space (x across, into the room = -z) to room xz
+                    {
+                        Vector3 w = socket.TransformPoint(new Vector3(x, 0f, -into));
+                        Vector3 l = geometry.InverseTransformPoint(w);
+                        return new Vector2(l.x, l.z);
+                    }
+                    if (OnIce(At(0f, 0.6f))) continue;   // the ice strip owns that threshold
+                    float wHalf = door.width * 0.5f;
+                    // overlapping soft blobs, not one outline: where they overlap (the line everyone walks) the snow
+                    // reads darkest; the edge wanders. Thin (ground showing) right under the sill, packed further out.
+                    for (int k = 0; k < 7; k++)
+                    {
+                        float x = Mathf.Lerp(-wHalf * 0.7f, wHalf * 0.7f, k / 6f) + (R() - 0.5f) * 0.15f;
+                        Vector2 c = At(x, 0.18f + R() * 0.22f);
+                        string id = $"SnowThin_{door.socketId}_{k}";
+                        n += Patch(Group(), id, thin, Blob(c.x, c.y, 0.2f + R() * 0.1f, R), 0.004f);
+                        drape.Add(Group().Find(id));
+                    }
+                    float reach = 1.6f + R() * 0.6f;
+                    for (int k = 0; k < 12; k++)
+                    {
+                        float t = (k + R() * 0.6f) / 12f;                       // along the walked line
+                        float spread = Mathf.Lerp(wHalf * 0.75f, wHalf * 0.3f, t);
+                        Vector2 c = At((R() - 0.5f) * 2f * spread, 0.2f + t * reach);
+                        string id = $"SnowPacked_{door.socketId}_{k}";
+                        n += Patch(Group(), id, packed, Blob(c.x, c.y, Mathf.Lerp(0.5f, 0.3f, t) * (0.8f + 0.4f * R()), R, 1f + R() * 0.4f, R() * Mathf.PI), 0.0025f + k * 0.0002f);
+                        drape.Add(Group().Find(id));
+                    }
+                }
+
+                // 3. melt rings at the standing-door posts, and the post wet a hand high
+                foreach (Renderer post in geometry.GetComponentsInChildren<Renderer>(true)
+                             .Where(r => r.name.StartsWith("DoorFrame_") && (r.name.EndsWith("_JambL") || r.name.EndsWith("_JambR"))
+                                         && room.standingDoors.Any(sd => r.name.Contains(sd.front?.socketId ?? "\0") || r.name.Contains(sd.back?.socketId ?? "\0"))))
+                {
+                    Bounds b = post.bounds;
+                    Vector3 foot = geometry.InverseTransformPoint(new Vector3(b.center.x, b.min.y, b.center.z));
+                    if (foot.y > 0.1f) continue;
+                    if (OnIce(new Vector2(foot.x, foot.z))) continue;
+                    float r0 = Mathf.Max(b.extents.x, b.extents.z);
+                    n += Patch(Group(), $"SnowMelt_{post.name}", melt,
+                        Blob(foot.x, foot.z, r0 + 0.16f + R() * 0.06f, R, 1.25f, R() * Mathf.PI), 0.006f);
+                    drape.Add(Group().Find($"SnowMelt_{post.name}"));
+                    var sleeve = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    Object.DestroyImmediate(sleeve.GetComponent<Collider>());
+                    sleeve.name = $"PostWet_{post.name}";
+                    sleeve.transform.SetParent(Group(), false);
+                    sleeve.transform.position = new Vector3(b.center.x, b.min.y + 0.09f, b.center.z);
+                    sleeve.transform.rotation = post.transform.rotation;
+                    Vector3 ls = post.transform.lossyScale;
+                    sleeve.transform.localScale = new Vector3(Mathf.Abs(ls.x) + 0.008f, 0.18f, Mathf.Abs(ls.z) + 0.008f);
+                    var sr = sleeve.GetComponent<Renderer>();
+                    sr.sharedMaterial = wetWood;
+                    sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    n++;
+                }
+                Drape(drape.Where(t => t != null).ToList(), root);
+            }
+            Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: junction wear, {n} parts");
+            return n;
+        }
+
+        /// <summary>Lays flat patches onto the snow the player actually sees (the exterior's snow meshes stand above the
+        /// room floor plane): temporary mesh colliders on every enabled snow renderer near the room, a ray down through
+        /// each patch vertex, 6 mm above the hit. The colliders are removed again (presentation adds no collider).</summary>
+        static void Drape(List<Transform> patches, Transform room)
+        {
+            if (patches.Count == 0) return;
+            var area = new Bounds(patches[0].GetComponent<Renderer>().bounds.center, Vector3.zero);
+            foreach (Transform p in patches) area.Encapsulate(p.GetComponent<Renderer>().bounds);
+            area.Expand(new Vector3(1f, 1f, 1f));
+            var temp = new List<MeshCollider>();
+            try
+            {
+                foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                {
+                    // any opaque surface the patches lie on (compiled deck boards, snow slabs, art parts); not the
+                    // patches themselves, nothing transparent, nothing that already has a collider
+                    if (!r.enabled || patches.Contains(r.transform) || !r.bounds.Intersects(area)
+                        || r.sharedMaterials.Any(m => m == null || m.renderQueue >= 2500)
+                        || !r.TryGetComponent(out MeshFilter mf) || mf.sharedMesh == null
+                        || mf.sharedMesh.vertexCount > 80000 || r.bounds.size.x > 40f || r.bounds.size.z > 40f   // not the skyline
+                        || r.GetComponent<Collider>() != null) continue;
+                    var mc = r.gameObject.AddComponent<MeshCollider>();
+                    mc.sharedMesh = mf.sharedMesh;
+                    temp.Add(mc);
+                }
+                if (temp.Count == 0) return;   // (no SyncTransforms: a new collider registers at its pose; a sync would
+                                               //  also refresh other colliders' bounds and trip the collider-contract check)
+                foreach (Transform p in patches)
+                {
+                    Mesh mesh = p.GetComponent<MeshFilter>().sharedMesh;
+                    Vector3[] v = mesh.vertices;
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        Vector3 w = p.TransformPoint(v[i]);
+                        float best = float.NegativeInfinity;
+                        // the highest upward-facing surface within a hand of the patch's plane (not a curb or a footing)
+                        foreach (RaycastHit h in Physics.RaycastAll(w + Vector3.up * 0.12f, Vector3.down, 0.4f))
+                            if (h.collider is MeshCollider mc && temp.Contains(mc) && h.normal.y > 0.7f) best = Mathf.Max(best, h.point.y);
+                        if (best > float.NegativeInfinity) v[i] = p.InverseTransformPoint(new Vector3(w.x, best + 0.006f, w.z));
+                    }
+                    mesh.vertices = v;
+                    mesh.RecalculateNormals();
+                    mesh.RecalculateBounds();
+                }
+            }
+            finally
+            {
+                foreach (MeshCollider mc in temp) Object.DestroyImmediate(mc);
+            }
+        }
+    }
+}

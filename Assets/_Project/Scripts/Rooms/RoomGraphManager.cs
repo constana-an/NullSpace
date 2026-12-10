@@ -150,16 +150,34 @@ namespace NullSpace.Rooms
         /// <summary>S10B SYS-35: every power lamp and sign in the scene, kept in step with the graph's power state.</summary>
         public IReadOnlyList<PowerIndicator> PowerIndicators => m_Indicators;
 
-        /// <summary>First source controlling a socket, or null. Legacy plate labels omit Plate_; sensor ids stay intact.</summary>
+        /// <summary>First source controlling a socket (an active one first), or null. Legacy plate labels omit Plate_;
+        /// sensor ids stay intact.</summary>
         public string PoweredBy(string socketId)
         {
-            if (socketId != null && m_PowerOverride.ContainsKey(socketId)) return null; // Ch6 phase 2: pinned by the act
+            IReadOnlyList<string> all = PowerSources(socketId);
+            return all.Count > 0 ? all[0] : null;
+        }
+
+        /// <summary>Every source controlling a socket (any one powers it), active ones first, in scene order otherwise.
+        /// Playtest 2026-12-07: 403's door is powered by 401's plate or 404's; naming only the first sent players to 404.
+        /// Empty when the act pins the socket.</summary>
+        public IReadOnlyList<string> PowerSources(string socketId)
+        {
+            var active = new List<string>();
+            var idle = new List<string>();
+            if (socketId == null || m_PowerOverride.ContainsKey(socketId)) return active; // Ch6 phase 2: pinned by the act
             foreach (IPowerSource source in m_PowerSources)
                 foreach (string target in source.Powers)
                     if (target == socketId)
-                        return (source is LatchingPowerSource l ? l.Inner : source) is PressurePlate && source.Id != null && source.Id.StartsWith("Plate_", StringComparison.Ordinal)
-                            ? source.Id.Substring("Plate_".Length) : source.Id;
-            return null;
+                    {
+                        string label = (source is LatchingPowerSource l ? l.Inner : source) is PressurePlate && source.Id != null
+                            && source.Id.StartsWith("Plate_", StringComparison.Ordinal) ? source.Id.Substring("Plate_".Length) : source.Id;
+                        List<string> into = source.IsActive ? active : idle;
+                        if (!active.Contains(label) && !idle.Contains(label)) into.Add(label);
+                        break;
+                    }
+            active.AddRange(idle);
+            return active;
         }
 
         void Awake()
