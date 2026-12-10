@@ -116,6 +116,7 @@ namespace NullSpace.Puzzles
         Quaternion m_RotationStart;
         /// <summary>Rise-first lead-in (0 when the ending starts on a wall): seconds, and the pose it ends in.</summary>
         float m_RiseSeconds;
+        float m_LingerSeconds;
         Vector3 m_RiseEnd;
         Quaternion m_RiseEndRotation;
         Vector3 m_StartHint;
@@ -245,7 +246,7 @@ namespace NullSpace.Puzzles
                     break;
                 case EndingState.PullingBack:
                     Progress = Mathf.Clamp01(CameraTime / CameraSeconds);
-                    if (StateSeconds >= PullBackSeconds) EnterTitle();
+                    if (StateSeconds >= PullBackSeconds + m_LingerSeconds) EnterTitle();
                     break;
                 case EndingState.Title:
                     if (UsedReducedMotionPath) FadeAlpha = 1f - Mathf.Clamp01(StateSeconds / ReducedFadeSeconds);
@@ -270,7 +271,21 @@ namespace NullSpace.Puzzles
                           : CameraSeconds;
 
         /// <summary>Length of the whole camera move: the rise-first lead-in (if any) + detach + pull-back.</summary>
-        public float CameraSeconds => m_RiseSeconds + DetachSeconds + PullBackSeconds;
+        public float CameraSeconds => m_RiseSeconds + DetachSeconds + PullBackSeconds + m_LingerSeconds;
+        /// <summary>Seconds the crane lingers on the way out (<see cref="RiseLingerSeconds"/> after a rise-first lead-in, else 0).</summary>
+        public float LingerSeconds => m_LingerSeconds;
+
+        /// <summary>
+        /// Crane clock with a linger: <paramref name="t"/> seconds into a crane of DetachSeconds + PullBackSeconds +
+        /// <paramref name="linger"/> map to the plain crane's time. Over the first 2 × linger seconds the clock runs at
+        /// 1 − (1 − cos 2πu) / 2 (smooth, never backwards, at rest halfway), so it ends exactly linger seconds behind.
+        /// </summary>
+        public static float CraneWarp(float t, float linger)
+        {
+            if (linger <= 0f) return t;
+            float w = 2f * linger, u = Mathf.Clamp01(t / w);
+            return t - linger * (u - Mathf.Sin(2f * Mathf.PI * u) / (2f * Mathf.PI));
+        }
         /// <summary>The ending started on level ground beside an exterior facade: the camera rises first (see <see cref="RiseFirstSeconds"/>).</summary>
         public bool RisesFirst => m_RiseSeconds > 0f;
 
@@ -283,10 +298,19 @@ namespace NullSpace.Puzzles
         /// on the wall itself is unchanged. Playtest v2 #4: a straight top-down rise read the yard as another roof.
         /// </summary>
         public const float RiseFirstSeconds = 3f, RiseFirstHeight = 22f, RiseFirstBack = 24f;
+        /// <summary>
+        /// Ch1 playtest v2 F-2 (2026-12-10): after a rise-first lead-in the crane slows to a stop where the building's
+        /// windowed facade and the yard with its shed on the roof are both in the picture ("each inside the other"),
+        /// then pulls on: <see cref="CraneWarp"/> adds this many seconds to the crane.
+        /// </summary>
+        public const float RiseLingerSeconds = 1.6f;
+        /// <summary>The rise frames the room's centre from where the player stands, unless the player is this close to it.</summary>
+        public const float RiseFrameMinDistance = 2f;
 
         void PlanRiseFirst()
         {
             m_RiseSeconds = 0f;
+            m_LingerSeconds = 0f;
             if (Mathf.Abs(Vector3.Dot(PullDirection, Vector3.up)) < 0.5f) return;
             RoomShell facade = null, here = null;
             foreach (RoomShell shell in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
@@ -298,10 +322,16 @@ namespace NullSpace.Puzzles
             if (facade == null) return;
             PullDirection = -GravityAxis.Snap(facade.CellGravity);
             m_RiseSeconds = RiseFirstSeconds;
-            Vector3 heading = Vector3.ProjectOnPlane(m_StartHint, Vector3.up);
+            m_LingerSeconds = RiseLingerSeconds;
+            Vector3 centre = here != null ? here.transform.position : FocusPoint;
+            // F-2: look at the room's centre (the shed) over the player's shoulder, so the shed's front and the EXIT pad
+            // the player stands on are in the frame whichever way the player last walked.
+            Vector3 heading = Vector3.ProjectOnPlane(centre - player.FeetPosition, Vector3.up);
+            if (heading.sqrMagnitude < RiseFrameMinDistance * RiseFrameMinDistance)
+                heading = Vector3.ProjectOnPlane(m_StartHint, Vector3.up);
             if (heading.sqrMagnitude < 1e-6f) heading = Vector3.forward;
             heading.Normalize();
-            Vector3 centre = here != null ? here.transform.position : FocusPoint;
+            m_StartHint = heading; // the crane's first screen-up continues the rise's view
             m_RiseEnd = centre - heading * RiseFirstBack + Vector3.up * RiseFirstHeight;
             m_RiseEndRotation = Quaternion.LookRotation(centre - m_RiseEnd, Vector3.up);
         }
@@ -330,7 +360,7 @@ namespace NullSpace.Puzzles
                 PullDistance = 0f;
                 return;
             }
-            float cx = (t - m_RiseSeconds) / (DetachSeconds + PullBackSeconds);
+            float cx = CraneWarp(t - m_RiseSeconds, m_LingerSeconds) / (DetachSeconds + PullBackSeconds);
             Vector3 start = m_RiseSeconds > 0f ? m_RiseEnd : m_CameraStart;
             Quaternion startRotation = m_RiseSeconds > 0f ? m_RiseEndRotation : m_RotationStart;
             Pose pose = CranePose(start, startRotation, FocusPoint, PullDirection, m_StartHint, cx, out float pulled);
