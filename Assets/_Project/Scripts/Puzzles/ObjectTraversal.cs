@@ -16,7 +16,9 @@ namespace NullSpace.Puzzles
         /// <summary>The box is larger than min(maxObjectSize) of the two ends.</summary>
         TooLarge,
         /// <summary>One end is PlayerOnly.</summary>
-        TypeBlocked
+        TypeBlocked,
+        /// <summary>The incoming crate is too far off centre for a narrower ice chute.</summary>
+        Misaligned
     }
 
     /// <summary>
@@ -371,16 +373,24 @@ namespace NullSpace.Puzzles
                 }
 
                 Vector3 arrival = ExitPosition(frame, target, to, m_Body.Size);
-                // The lobby's first freight transfer lands on a 1.2 m ice throat, narrower than the door.
-                // Its entry rails catch a slight sideways error, not a deliberately off-track crate.
-                // Exit occupancy was already checked for the full doorway above, including this centered pose.
+                // HALL-2 feeds a 1.2 m chute narrower than the doorway. Catch small errors at
+                // the mouth; leave a badly aligned crate in the hall, where it can still be nudged
+                // sideways. Never drop it past the door into the narrow pocket behind the traveller.
                 if (m_Body.Graph.Layout?.levelId == "Level_C6_SnowInn"
-                    && door.socketId == "Socket_HALL_02" && partner == "Socket_YARD_W"
-                    && Vector3.Dot((to - from).normalized, frame.Normal) >= .98f)
+                    && door.socketId == "Socket_HALL_02" && partner == "Socket_YARD_W")
                 {
                     float lateral = Vector3.Dot(arrival - target.InnerCenter, target.Right);
-                    if (Mathf.Abs(lateral) <= .30f)
-                        arrival -= lateral * target.Right;
+                    if (Mathf.Abs(lateral) > .30f)
+                    {
+                        if (!m_NextRefusal.TryGetValue(door.socketId, out float next) || Time.time >= next)
+                        {
+                            m_NextRefusal[door.socketId] = Time.time + RetryInterval;
+                            Refuse(door.socketId, partner, ObjectTraversalRejection.Misaligned);
+                        }
+                        heldAt = from;
+                        return true;
+                    }
+                    arrival -= lateral * target.Right;
                 }
                 bool compatible = DoorTraversalSolver.IsCompatible(frame, target);
                 m_Disarmed.Add(partner);
