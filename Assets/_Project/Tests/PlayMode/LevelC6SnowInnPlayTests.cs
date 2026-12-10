@@ -48,28 +48,50 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator YardFreight_SmallNorthOffset_ReachesLanePlate() => YardFreight(.22f, true);
+        public IEnumerator YardFreight_SmallNorthOffset_ReachesLanePlate() => YardFreight(.22f, false);
 
         [UnityTest]
-        public IEnumerator YardFreight_SmallSouthOffset_ReachesLanePlate() => YardFreight(-.22f, true);
+        public IEnumerator YardFreight_SmallSouthOffset_ReachesLanePlate() => YardFreight(-.22f, false);
 
         [UnityTest]
-        public IEnumerator YardFreight_LargeOffset_ReportsBlockedEntranceAndUndoRecovers() => YardFreight(.40f, false);
+        public IEnumerator YardFreight_LargeNorthOffset_CorrectsWithoutUndo() => YardFreight(.40f, true);
 
-        IEnumerator YardFreight(float offset, bool shouldDeliver)
+        [UnityTest]
+        public IEnumerator YardFreight_LargeSouthOffset_CorrectsWithoutUndo() => YardFreight(-.40f, true);
+
+        IEnumerator YardFreight(float offset, bool realign)
         {
             yield return LoadAndSettle();
             const string source = "Socket_HALL_02", target = "Socket_YARD_W";
             Graph.DiscoverFrom(source, DiscoverySource.Visit);
             Graph.DiscoverFrom(target, DiscoverySource.Visit);
-            MovableBody box = MovableBody.All.Single(b => b.Id == LevelC6SnowInnAutoplay.Box);
-            Vector3 originalBoxPosition = box.transform.position;
-            string originalPartner = Graph.Graph.PartnerOf(source);
             Assert.IsTrue(Graph.TryConnect(source, target).Succeeded, "lobby to yard west");
+            MovableBody box = MovableBody.All.Single(b => b.Id == LevelC6SnowInnAutoplay.Box);
             RoomShell hall = Graph.RoomOf(source);
             box.PlaceSaved(new Vector3(43.4f, .5f, -2f + offset), Quaternion.identity, hall);
             yield return WaitUntil(() => box.IsGrounded, 2f);
+
             float until = Time.time + 4f;
+            if (realign)
+            {
+                while (box.Room == hall && box.Traversal.LastRejection == ObjectTraversalRejection.None && Time.time < until)
+                {
+                    box.TryPush(Vector3.right, Time.deltaTime);
+                    yield return null;
+                }
+                Assert.AreEqual(hall, box.Room, "off-track crate stays on the recoverable side");
+                Assert.AreEqual(ObjectTraversalRejection.Misaligned, box.Traversal.LastRejection);
+                // Push from the side, with normal physics, not a teleport or a puzzle Undo.
+                until = Time.time + 3f;
+                while (Mathf.Abs(box.transform.position.z + 2f) > .035f && Time.time < until)
+                {
+                    box.TryPush(offset > 0f ? Vector3.back : Vector3.forward, Time.deltaTime);
+                    yield return null;
+                }
+                Assert.Less(Mathf.Abs(box.transform.position.z + 2f), .035f, "side push realigns the crate");
+            }
+
+            until = Time.time + 4f;
             while (box.Room == hall && Time.time < until)
             {
                 box.TryPush(Vector3.right, Time.deltaTime);
@@ -78,28 +100,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreNotEqual(hall, box.Room, "box crosses HALL-2");
             var glimpse = Object.FindAnyObjectByType<RemoteGlimpse>();
             Assert.IsNotNull(glimpse);
-            if (shouldDeliver)
-            {
-                yield return WaitUntil(() => RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), 9f);
-                Assert.AreEqual("Room_LANE", box.Room.RoomId);
-                Assert.IsTrue(RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), "box presses the lane plate");
-                Assert.IsNull(glimpse.BlockedEntrance);
-            }
-            else
-            {
-                yield return WaitUntil(() => glimpse.BlockedEntrance == target, 3f);
-                Assert.AreEqual("Room_YARD", box.Room.RoomId);
-                Assert.AreEqual(target, glimpse.BlockedEntrance, "do not present a stalled throat as delivered");
-                Assert.IsTrue(Puzzle.CanUndo, "the player can recover without a reset");
-                int undoCount = Puzzle.UndoCount;
-                Puzzle.RequestUndo();
-                yield return WaitUntil(() => Puzzle.UndoCount == undoCount + 1 && Puzzle.State == PuzzleState.Playing, 4f);
-                Assert.AreEqual(undoCount + 1, Puzzle.UndoCount);
-                Assert.AreEqual(hall, box.Room, "undo returns the stuck box to the hall");
-                Assert.Less(Vector3.Distance(originalBoxPosition, box.transform.position), .05f);
-                Assert.AreEqual(originalPartner, Graph.Graph.PartnerOf(source));
-                Assert.AreEqual(0, Puzzle.ResetCount, "recovery did not reset the chapter");
-            }
+            yield return WaitUntil(() => RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), 9f);
+            Assert.AreEqual("Room_LANE", box.Room.RoomId);
+            Assert.IsTrue(RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), "box presses the lane plate");
+            Assert.IsNull(glimpse.BlockedEntrance);
+            Assert.AreEqual(0, Puzzle.UndoCount);
+            Assert.AreEqual(0, Puzzle.ResetCount);
         }
 
         [UnityTest]

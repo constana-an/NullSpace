@@ -216,7 +216,8 @@ namespace NullSpace.Puzzles
         void OnObjectRejected(MovableBody body, string source, string target, ObjectTraversalRejection reason)
         {
             string token = reason == ObjectTraversalRejection.ExitBlocked ? "blocked"
-                : reason == ObjectTraversalRejection.TooLarge ? "toolarge" : "type";
+                : reason == ObjectTraversalRejection.TooLarge ? "toolarge"
+                : reason == ObjectTraversalRejection.Misaligned ? "misaligned" : "type";
             Write("object_traverse", $"id={body.Id} from={Short(source)} to={Short(target)} result=rejected reason={token}");
         }
 
