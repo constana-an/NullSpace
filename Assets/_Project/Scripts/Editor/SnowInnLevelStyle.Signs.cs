@@ -228,7 +228,7 @@ namespace NullSpace.EditorTools
                     var go = new GameObject(RuleIconPrefix + door.socketId);
                     go.transform.SetParent(socket, false);
                     go.transform.localRotation = Quaternion.identity;
-                    float size = Mathf.Max(0.16f, door.frameThickness + 0.02f);
+                    float size = Mathf.Max(door.PassRule == DoorPasses.ObjectOnly ? 0.24f : 0.16f, door.frameThickness + 0.02f);
                     go.transform.localPosition = RuleIconSpot(socket, geometry, room, door);
                     var plateGo = new GameObject("Plate");
                     plateGo.transform.SetParent(go.transform, false);
@@ -257,7 +257,13 @@ namespace NullSpace.EditorTools
         static Vector3 RuleIconSpot(Transform socket, Transform geometry, RoomLayout room, DoorLayout door)
         {
             float face = -(room.wallThickness * 0.5f) - 0.004f;
-            if (door.IsHatch) return new Vector3(0f, -door.frameThickness * 0.5f, face);
+            if (door.IsHatch)
+            {
+                // This ceiling hatch becomes a vertical freight opening. Mark its head rather than the icy sill.
+                if (room.roomId == "Room_FLIP" && door.PassRule == DoorPasses.ObjectOnly)
+                    return new Vector3(0f, door.height + 0.16f, face);
+                return new Vector3(0f, -door.frameThickness * 0.5f, face);
+            }
             Transform plaque = socket.Find(PlacePlaquePrefix + door.socketId);
             float plaqueSide = plaque != null ? Mathf.Sign(socket.InverseTransformPoint(plaque.position).x + 1e-4f) : 1f;
             float y = Mathf.Min(1.45f, door.height - 0.25f);

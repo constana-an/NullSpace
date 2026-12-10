@@ -240,6 +240,7 @@ namespace NullSpace.Rendering
             block.SetFloat(ReflectMinId, n ? .34f : .32f);
             block.SetFloat(FrostWidthId, d ? .026f : .020f);
             block.SetFloat(RippleScaleId, .071f);
+            block.SetFloat("_ChopGlare", n || d ? .62f : .90f);
         }
 
         void SyncVapour(PoolParts p, float level)
@@ -320,14 +321,15 @@ namespace NullSpace.Rendering
                     m_CaptureIceMaterial.SetColor("_BaseColor", new Color(.71f, .83f, .90f));
                     m_CaptureIceMaterial.SetFloat("_Smoothness", .4f);
                 }
-                mr.sharedMaterial = m_CaptureIceMaterial;
+                mr.sharedMaterial = GetComponent<WaterSystem>()?.GardenIceLook ?? m_CaptureIceMaterial;
                 p.CaptureIce = go.transform;
             }
             if (p.CaptureIce == null) return;
             if (show)
             {
-                p.CaptureIce.localScale = new Vector3(p.Pane.localScale.x, .065f, p.Pane.localScale.z);
-                p.CaptureIce.localPosition = Vector3.up * (level - .03f);
+                float thickness = Mathf.Clamp(level, .02f, .12f);
+                p.CaptureIce.localScale = new Vector3(p.Pane.localScale.x, thickness, p.Pane.localScale.z);
+                p.CaptureIce.localPosition = Vector3.up * (level - thickness * .5f + .003f);
             }
             p.CaptureIce.gameObject.SetActive(show);
         }

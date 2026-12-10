@@ -70,6 +70,48 @@ namespace NullSpace.EditorTools
                     .Select(f => new Rect(f.center.x - f.size.x * 0.5f, f.center.z - f.size.z * 0.5f, f.size.x, f.size.z)).ToList();
                 bool OnIce(Vector2 p) => ice.Any(r => r.Contains(p));
 
+                // Courtyard lamp pools and an asymmetric worn handling area, without light over the full yard.
+                // The cold strip stays mechanically legible; these marks are only on the walkable snow beside it.
+                void LampPool(string name, Vector3 pos, float range, float intensity)
+                {
+                    var light = new GameObject(name).AddComponent<Light>();
+                    light.transform.SetParent(Group(), false);
+                    light.transform.localPosition = pos;
+                    light.type = LightType.Point;
+                    light.color = Hex("#FFCA92");
+                    light.range = range;
+                    light.intensity = intensity;
+                    light.shadows = LightShadows.None;
+                }
+                if (room.roomId == "Room_COURT")
+                {
+                    LampPool("CourtyardLanternPool", new Vector3(7.9f, 0.98f, -8.8f), 4.0f, 1.60f);
+                    LampPool("CourtyardStandingGatePool", new Vector3(3.1f, 0.34f, -5.9f), 2.6f, 0.46f);
+                    LampPool("PineRoomThresholdPool", new Vector3(-7.9f, 0.42f, -8.9f), 2.8f, 0.60f);
+                    for (int k = 0; k < 6; k++)
+                    {
+                        Vector2 p = new Vector2(-9.38f + k * 0.12f, -5.92f - 0.27f * k);
+                        if (OnIce(p)) continue;
+                        string id = $"CourtyardHandlingSnow{k}";
+                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.23f + 0.075f * R(), R, 1.3f, 0.30f), 0.004f);
+                        drape.Add(Group().Find(id));
+                    }
+                }
+                if (room.roomId == "Room_YARD")
+                {
+                    LampPool("SnowYardLanternPool", new Vector3(8.1f, 0.97f, -7.8f), 4.0f, 1.40f);
+                    // A worn walking line from the entry toward the covered gate, not a second ice line.
+                    for (int k = 0; k < 13; k++)
+                    {
+                        Vector2 p = new Vector2(0.9f + Mathf.Sin(k * 0.25f) * 0.33f, -8.5f + 0.42f * k);
+                        if (OnIce(p)) continue;
+                        string id = $"SnowYardTravel{k}";
+                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.34f + 0.09f * R(), R, 1.45f, 0.04f),
+                            0.004f + k * 0.0002f);
+                        drape.Add(Group().Find(id));
+                    }
+                }
+
                 // 2. trodden thin snow under every ground-level door (wall doors and standing-door faces)
                 foreach (DoorLayout door in room.DoorsAndFaces())
                 {
