@@ -310,18 +310,20 @@ namespace NullSpace.EditorTools
             label.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        /// <summary>Cream boards with dark lettering (the concept's H-1 / H-2 plates); NameplateDecor skips plates with a board.</summary>
+        /// <summary>Cream style plates with dark lettering (the concept's H-1 / H-2 plates); uses StylePlateName so NameplateDecor skips them and DoorLabelsTests sees non-greybox plate lettering.</summary>
         void AddNameplateBoards()
         {
             foreach (DoorNameplate plate in UnityEngine.Object.FindObjectsByType<DoorNameplate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 Transform name = plate.transform.Find(GreyboxRoomBuilder.NameplateNameLine);
                 Transform link = plate.transform.Find(GreyboxRoomBuilder.NameplateLinkLine);
-                if (name == null || link == null || !name.gameObject.activeSelf || plate.transform.Find(NameplateDecor.BoardName) != null) continue;
-                name.GetComponent<TextMesh>().color = Letter;
-                link.GetComponent<TextMesh>().color = Letter;
+                if (name == null || link == null || !name.gameObject.activeSelf
+                    || plate.transform.Find(NameplateDecor.BoardName) != null
+                    || plate.transform.Find(NameplateDecor.StylePlateName) != null) continue;
+                name.GetComponent<TextMesh>().color = NullSpacePalette.Navy;
+                link.GetComponent<TextMesh>().color = NullSpacePalette.Navy;
                 float centre = (name.localPosition.y + link.localPosition.y) * 0.5f + 0.02f;
-                var board = Box(plate.transform, NameplateDecor.BoardName, new Vector3(0f, centre, 0.012f),
+                var board = Box(plate.transform, NameplateDecor.StylePlateName, new Vector3(0f, centre, 0.012f),
                     new Vector3(GreyboxRoomBuilder.NameplateWidth, GreyboxRoomBuilder.NameplateHeight, 0.01f), m_Mats["Plate"]);
                 board.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             }

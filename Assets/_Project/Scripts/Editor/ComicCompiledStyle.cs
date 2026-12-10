@@ -230,7 +230,7 @@ namespace NullSpace.EditorTools
             {
                 Transform name = np.transform.Find(GreyboxRoomBuilder.NameplateNameLine);
                 Transform link = np.transform.Find(GreyboxRoomBuilder.NameplateLinkLine);
-                Transform board = np.transform.Find(NameplateDecor.BoardName);
+                Transform board = np.transform.Find(NameplateDecor.StylePlateName) ?? np.transform.Find(NameplateDecor.BoardName);
                 if (name == null || link == null || board == null || !name.gameObject.activeSelf) continue;
                 float centre = (name.localPosition.y + link.localPosition.y) * 0.5f;
                 name.localPosition = new Vector3(name.localPosition.x, centre + 0.11f, name.localPosition.z);
@@ -302,8 +302,9 @@ namespace NullSpace.EditorTools
         {
             var text = line.GetComponent<TextMesh>();
             line.GetComponent<MeshRenderer>().enabled = false;
-            // the hidden TextMesh is only the text source now; keep the boarded-plate colour contract (DoorLabelsTests)
+            // the hidden TextMesh is only the text source now; keep DoorLabelsTests colour contract (Board=Ivory, StylePlate=Navy)
             if (line.parent != null && line.parent.Find(NameplateDecor.BoardName) != null) text.color = NullSpace.Core.NullSpacePalette.Ivory;
+            else if (line.parent != null && line.parent.Find(NameplateDecor.StylePlateName) != null) text.color = NullSpace.Core.NullSpacePalette.Navy;
             var go = new GameObject(GlyphObjectName);
             go.transform.SetParent(line, false);
             go.transform.localPosition = new Vector3(0f, 0f, z);
