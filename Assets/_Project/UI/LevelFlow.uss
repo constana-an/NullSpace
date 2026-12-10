@@ -514,6 +514,17 @@
     opacity: 0.85;
 }
 
+/* The Button inverts on hover, but these two Labels set their own colors. Invert the children, too. */
+.menu-chapter:hover .menu-chapter-name,
+.menu-chapter:hover .menu-chapter-sub {
+    color: rgb(32, 36, 58);
+}
+
+.menu-chapter:active .menu-chapter-name,
+.menu-chapter:active .menu-chapter-sub {
+    color: rgb(245, 240, 231);
+}
+
 /* ---- main menu: level-select group headers (Chapters_V2_Design §4: TEACHING / WING B / FINALE) ---- */
 .menu-level-group {
     color: rgb(233, 160, 142);
