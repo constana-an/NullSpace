@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
@@ -187,7 +188,10 @@ namespace NullSpace.Tests.PlayMode
 
         IEnumerator PushBoxTo4FAndArrive()
         {
-            yield return Load();
+            yield return LoadAndSettle();
+            PlayerInputController input = Motor.GetComponent<PlayerInputController>();
+            input.enabled = false;
+            Motor.ClearInput();
             MovableBody box = Body("Box_A");
             yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Graph.FrameOf("Socket_S_box").Normal,
                 (ok, why) => Assert.IsTrue(ok, why));
@@ -197,16 +201,12 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitUntil(() => box.IsGrounded && !box.IsBeingPushed, 5f);
             Assert.Greater(box.transform.position.y, LevelC1MA2Autoplay.TopY + 0.4f, "box arrived on 4F");
 
-            DoorFrame walk = Graph.FrameOf("Socket_S_walk");
-            yield return Drive(walk.Center - walk.Normal * 1.8f);
-            yield return CrossDoor(walk.Normal);
-            Assert.AreEqual("Room_M", RoomName);
-
-            DoorFrame up = Graph.FrameOf("Socket_M_up");
-            yield return Drive(up.Center - up.Normal * 1.8f);
-            yield return CrossDoor(up.Normal);
-            Assert.AreEqual("Room_S", RoomName);
+            input.enabled = true;
+            yield return Cross("Socket_S_walk", "Room_M");
+            yield return Cross("Socket_M_up", "Room_S");
             Assert.Greater(Motor.FeetPosition.y, LevelC1MA2Autoplay.TopY - 0.2f, "arrived on 4F ledge");
+            input.enabled = false;
+            Motor.ClearInput();
         }
 
         IEnumerator HoldPushAlong(Vector3 axis, float seconds)
@@ -258,12 +258,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
             yield return WaitUntil(() => box.IsGrounded && !box.IsBeingPushed, 5f);
 
-            DoorFrame sp = Graph.FrameOf("Socket_S_p");
-            yield return Drive(sp.Center - sp.Normal * 1.8f);
-            yield return CrossDoor(sp.Normal);
-            Assert.AreEqual("Room_P", RoomName);
+            PlayerInputController input = Motor.GetComponent<PlayerInputController>();
+            input.enabled = true;
+            yield return Cross("Socket_S_p", "Room_P");
+            input.enabled = false;
+            Motor.ClearInput();
 
-            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.left, (ok, why) => Assert.IsTrue(ok, why));
             yield return HoldPushAlong(Vector3.left, 2.5f);
             Assert.Greater(box.transform.position.x, LevelC1MA2Autoplay.PlateCenter.x - 0.85f,
                 $"Curb_P prevents pushing past Plate_P onto the dead exit door; box={box.transform.position}");
@@ -273,12 +273,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(StuckDetector.Active.IsStuck, $"not stuck behind Curb_P ({StuckDetector.Active.LastVerdict?.Reason})");
             Assert.IsFalse(Hud.StuckPromptVisible);
 
-            DoorFrame exit = Graph.FrameOf("Socket_P_exit");
-            yield return Drive(new Vector3(Motor.FeetPosition.x, 0f, 0.2f));
-            yield return Drive(exit.Center - exit.Normal * 1.8f);
-            yield return CrossDoor(exit.Normal);
-            Assert.AreEqual("Room_X", RoomName);
-            Motor.GetComponent<PlayerInputController>().enabled = true;
+            input.enabled = true;
+            yield return WalkTo(new Vector3(Motor.FeetPosition.x, 0f, 0.2f), 0.15f, 12f);
+            yield return Cross("Socket_P_exit", "Room_X");
             yield return WalkOntoGoal();
         }
     }
