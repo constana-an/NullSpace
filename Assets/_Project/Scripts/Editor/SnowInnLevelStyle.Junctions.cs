@@ -84,6 +84,20 @@ namespace NullSpace.EditorTools
                             Blob(.48f + .22f * t, tread.center.z - .015f, .106f, R, 2.5f + 2f * t),
                             tread.center.y + tread.size.y * .5f + .0075f);
                     }
+                    // A low morning rake across the first three stone treads. Aim across the trail,
+                    // not down it: the approach rock, shelter and second landing stay in ambient light.
+                    var rake = new GameObject("DescentThresholdMorningRake").AddComponent<Light>();
+                    rake.transform.SetParent(Group(), false);
+                    rake.transform.localPosition = new Vector3(-1.03f, 3.53f, 7.34f);
+                    rake.transform.localRotation = Quaternion.LookRotation(new Vector3(1f, -.39f, -.14f));
+                    rake.type = LightType.Spot;
+                    rake.color = Hex("#CDDDF6");
+                    rake.range = 2.25f;
+                    rake.intensity = 3.8f;
+                    rake.spotAngle = 76f;
+                    rake.innerSpotAngle = 26f;
+                    rake.shadows = LightShadows.None;
+                    n++;
                     // The old landing already bends east; give its continuation the same soft lamp motif
                     // as the preceding route. No light or dressing in the goal trigger.
                     var bend = new GameObject("DescentExitBendLight").AddComponent<Light>();
