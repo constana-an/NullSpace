@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="Settings" src="Settings.uxml" />
+    <Style src="HUD.uss" />
+    <Style src="LevelFlow.uss" />
+    <ui:VisualElement name="pause-layer" class="layer menu-layer" picking-mode="Ignore">
+        <ui:VisualElement class="menu" picking-mode="Ignore">
+            <ui:Label name="pause-title" class="menu-title" picking-mode="Ignore" />
+            <ui:Button name="pause-resume" class="menu-button" />
+            <ui:Button name="pause-settings" class="menu-button" />
+            <ui:Button name="pause-mainmenu" class="menu-button" />
+            <ui:Button name="pause-quit" class="menu-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="summit" class="layer menu-layer chapter-complete-layer chapter-complete-layer--lower" picking-mode="Ignore">
+        <ui:VisualElement class="chapter-card-band chapter-complete-band" picking-mode="Ignore">
+            <ui:Label name="summit-title" class="chapter-card-title" picking-mode="Ignore" />
+            <ui:VisualElement class="chapter-complete-buttons" picking-mode="Ignore">
+                <ui:Button name="summit-explore" class="menu-button" />
+                <ui:Button name="summit-menu" class="menu-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Instance template="Settings" name="settings" class="settings-instance" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
+</ui:UXML>

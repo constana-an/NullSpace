@@ -1,0 +1,172 @@
+{
+  "materials": [
+    {
+      "name": "M_PS_BlueBasaltDoorway",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_CanyonSlate",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_CopingStone",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_DarkSubstructure",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_Gallery_Blue_Limestone",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_HonedTravertine",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_Honed_Threshold_Stone",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_LimestoneCool",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_LimestoneGrey",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_LimestoneHoney",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_LimestoneIvory",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_LimestonePale",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_MortarShadow",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_Opera_Rose_Brick",
+      "style": "brick"
+    },
+    {
+      "name": "M_PS_Slate_Calcite",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_Slate_Fractured",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_Slate_Massive",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_Slate_WetSeam",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_StreetBrickA",
+      "style": "brick"
+    },
+    {
+      "name": "M_PS_StreetBrickB",
+      "style": "brick"
+    },
+    {
+      "name": "M_PS_StreetBrickC",
+      "style": "brick"
+    },
+    {
+      "name": "M_PS_V10_1_Canyon_Split_Slate",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_V10_1_Court_Shaded_Ashlar",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_1_Dressed_Runoff_Coping",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_1_Main_Nave_Dressed_Limestone",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_1_Main_Nave_Quiet_Limestone",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_1_Service_Light_Mortar",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_V10_1_Wet_Overflow_Stone",
+      "style": "wet"
+    },
+    {
+      "name": "M_PS_V10_3_Quiet_Worn_Slate",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_V10_3_Shaded_Limestone_Tread",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_3_Stair_Tread_Edge",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_3_Weathered_Inspection_Paving",
+      "style": "wet"
+    },
+    {
+      "name": "M_PS_V10_3_Wet_Drain_Bed",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_V10_Clouded_Calcite",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_Fine_Grey_Limestone",
+      "style": "limestone"
+    },
+    {
+      "name": "M_PS_V10_Split_Face_Foundation",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_V6_Mineral_Wet_Stone",
+      "style": "wet"
+    },
+    {
+      "name": "M_PS_V6_Waterline_Basalt",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_V8_Plaque_Slate",
+      "style": "slate"
+    },
+    {
+      "name": "M_PS_WetPaving",
+      "style": "wet"
+    },
+    {
+      "name": "M_PS_WetPavingPale",
+      "style": "wet"
+    },
+    {
+      "name": "M_PS_WetPavingSlate",
+      "style": "wet"
+    }
+  ]
+}

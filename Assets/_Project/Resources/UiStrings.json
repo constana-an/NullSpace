@@ -96,6 +96,8 @@
     { "key": "menu.parNotReached", "en": "par not reached", "zh": "未达标准" },
     { "key": "menu.parProgress", "en": "par reached {0} / {1}", "zh": "达到标准 {0} / {1}" },
     { "key": "pause.title", "en": "PAUSED", "zh": "已暂停" },
+    { "key": "sanctuary.summit", "en": "Tower summit", "zh": "已到达塔顶" },
+    { "key": "sanctuary.explore", "en": "Keep exploring", "zh": "继续探索" },
     { "key": "pause.resume", "en": "RESUME", "zh": "继续" },
     { "key": "pause.reset", "en": "RESET PUZZLE", "zh": "重置谜题" },
     { "key": "pause.resetZone", "en": "RESET THIS AREA", "zh": "重置本区域" },
