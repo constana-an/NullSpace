@@ -54,7 +54,7 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator YardFreight_SmallSouthOffset_ReachesLanePlate() => YardFreight(-.22f, true);
 
         [UnityTest]
-        public IEnumerator YardFreight_LargeOffset_ReportsBlockedEntrance() => YardFreight(.40f, false);
+        public IEnumerator YardFreight_LargeOffset_ReportsBlockedEntranceAndUndoRecovers() => YardFreight(.40f, false);
 
         IEnumerator YardFreight(float offset, bool shouldDeliver)
         {
@@ -62,8 +62,10 @@ namespace NullSpace.Tests.PlayMode
             const string source = "Socket_HALL_02", target = "Socket_YARD_W";
             Graph.DiscoverFrom(source, DiscoverySource.Visit);
             Graph.DiscoverFrom(target, DiscoverySource.Visit);
-            Assert.IsTrue(Graph.TryConnect(source, target).Succeeded, "lobby to yard west");
             MovableBody box = MovableBody.All.Single(b => b.Id == LevelC6SnowInnAutoplay.Box);
+            Vector3 originalBoxPosition = box.transform.position;
+            string originalPartner = Graph.Graph.PartnerOf(source);
+            Assert.IsTrue(Graph.TryConnect(source, target).Succeeded, "lobby to yard west");
             RoomShell hall = Graph.RoomOf(source);
             box.PlaceSaved(new Vector3(43.4f, .5f, -2f + offset), Quaternion.identity, hall);
             yield return WaitUntil(() => box.IsGrounded, 2f);
@@ -88,6 +90,15 @@ namespace NullSpace.Tests.PlayMode
                 yield return WaitUntil(() => glimpse.BlockedEntrance == target, 3f);
                 Assert.AreEqual("Room_YARD", box.Room.RoomId);
                 Assert.AreEqual(target, glimpse.BlockedEntrance, "do not present a stalled throat as delivered");
+                Assert.IsTrue(Puzzle.CanUndo, "the player can recover without a reset");
+                int undoCount = Puzzle.UndoCount;
+                Puzzle.RequestUndo();
+                yield return WaitUntil(() => Puzzle.UndoCount == undoCount + 1 && Puzzle.State == PuzzleState.Playing, 4f);
+                Assert.AreEqual(undoCount + 1, Puzzle.UndoCount);
+                Assert.AreEqual(hall, box.Room, "undo returns the stuck box to the hall");
+                Assert.Less(Vector3.Distance(originalBoxPosition, box.transform.position), .05f);
+                Assert.AreEqual(originalPartner, Graph.Graph.PartnerOf(source));
+                Assert.AreEqual(0, Puzzle.ResetCount, "recovery did not reset the chapter");
             }
         }
 
