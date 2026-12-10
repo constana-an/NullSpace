@@ -323,7 +323,9 @@ namespace NullSpace.Tests.PlayMode
         }
 
         /// <summary>Walks onto the EXIT pad until the puzzle registers completion.</summary>
-        protected IEnumerator WalkOntoGoal()
+        /// <param name="via">World points to walk through first (after any door), when the pad is not in a straight
+        /// line (06: round the garden railing, <c>Level06Autoplay.YardRoute</c>).</param>
+        protected IEnumerator WalkOntoGoal(params Vector3[] via)
         {
             // The goal may sit one fixed door beyond the player's room (06: the facade's top door opens into the roof
             // yard, Ch1_Wing_Impossible_Beats_v0.1 §3): walk through that door first.
@@ -342,6 +344,8 @@ namespace NullSpace.Tests.PlayMode
                 yield return WalkTo(frame.Center - frame.Normal * 1.8f, 0.2f, 20f); // square on: a facade has no railing
                 yield return WalkThrough(frame.Center + frame.Normal * 3f, Traversal.TraversalCount + 1, 20f);
             }
+            foreach (Vector3 point in via ?? System.Array.Empty<Vector3>())
+                yield return WalkTo(point, 0.4f, 20f);
             Vector3 goal = Puzzle.Goals[0].transform.position;
             PuzzleDirector puzzle = Puzzle;
             Camera.SetPitch(0f);

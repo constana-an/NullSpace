@@ -1,0 +1,8 @@
+{
+  "steps": [
+    "feet -28.1057 -4.46 3.2782 137", "settle", "lookat -23.55 -3.45 -1.38", "wait 0.75", "shot lower",
+    "feet -53.7681 7.54 -5.1277 122", "settle", "look 122 0", "wait 0.75", "shot approach",
+    "look 92 -13", "wait 0.75", "shot overlook",
+    "lookat -23.55 -3.45 -1.38", "wait 0.75", "shot upper-detail", "wait 0.5"
+  ]
+}

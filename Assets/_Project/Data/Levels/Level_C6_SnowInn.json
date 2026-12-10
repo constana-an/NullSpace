@@ -890,9 +890,9 @@
           "id": "Inlet_A",
           "pool": "Pool_A",
           "position": {
-            "x": 7.4,
+            "x": 7.05,
             "y": 3.8,
-            "z": 6.6
+            "z": 5.08
           },
           "spout": {
             "x": -3.6,
@@ -1564,6 +1564,7 @@
           "depth": 0.02,
           "plate": {
             "id": "Plate_BATHG",
+            "objectOnly": true,
             "powers": [
               "Socket_BATHG_X",
               "Socket_BATH_01",

@@ -9,7 +9,7 @@ namespace NullSpace.Puzzles
     /// <summary>
     /// SYS-14 pressure plate (S7B Phase 2A): lives on the tray plate anchor under the room's InteractionPoints, so it
     /// turns with the shell. It is pressed while it faces "up" (its inward normal opposes the room's CellGravity) and
-    /// a MovableBody, or the player's feet, is inside the sensing volume above the plate surface
+    /// a MovableBody (or the player's feet unless object-only) is inside the sensing volume above the plate surface
     /// (inner × inner × <see cref="SenseDepth"/> m along the normal). Changes are debounced by
     /// <see cref="PressurePlateMath.Debounce"/>. Plates power sockets through RoomGraphManager (OR per socket).
     /// </summary>
@@ -22,6 +22,7 @@ namespace NullSpace.Puzzles
         [SerializeField] string id;
         [SerializeField] List<string> powers = new List<string>();
         [SerializeField] float inner = 1.6f;
+        [SerializeField] bool objectOnly;
 
         public string Id => id;
         /// <summary>Socket ids this plate powers (RoomGraphManager ORs every plate targeting the same socket).</summary>
@@ -48,11 +49,12 @@ namespace NullSpace.Puzzles
         PlayerMotor m_Player;
 
         /// <summary>Called by the level generator (edit mode).</summary>
-        public void Configure(string plateId, IList<string> powersSockets, float innerSize, PlayerMotor player)
+        public void Configure(string plateId, IList<string> powersSockets, float innerSize, PlayerMotor player, bool requiresObject = false)
         {
             id = plateId;
             powers = new List<string>(powersSockets);
             inner = innerSize;
+            objectOnly = requiresObject;
             m_Player = player;
         }
 
@@ -95,7 +97,7 @@ namespace NullSpace.Puzzles
                 return false;
             if (!PressurePlateMath.IsFloorFacing(transform.forward, m_Room.CellGravity))
                 return false;
-            if (GhostPressed) return true;
+            if (!objectOnly && GhostPressed) return true;
 
             Vector3 center = transform.position + transform.forward * (SenseDepth * 0.5f);
             int count = Physics.OverlapBoxNonAlloc(center, new Vector3(inner * 0.5f, inner * 0.5f, SenseDepth * 0.5f),
@@ -108,7 +110,7 @@ namespace NullSpace.Puzzles
                     if (!body.InStasis) return true;
                     continue;
                 }
-                if (s_Overlaps[i].GetComponent<PlayerMotor>() != null && IsAbovePlate(m_Player.FeetPosition))
+                if (!objectOnly && s_Overlaps[i].GetComponent<PlayerMotor>() != null && IsAbovePlate(m_Player.FeetPosition))
                     return true;
             }
             return false;

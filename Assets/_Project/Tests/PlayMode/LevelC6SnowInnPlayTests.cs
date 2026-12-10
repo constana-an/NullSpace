@@ -47,6 +47,109 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator YardFreight_SmallNorthOffset_ReachesLanePlate() => YardFreight(.22f, false);
+
+        [UnityTest]
+        public IEnumerator YardFreight_SmallSouthOffset_ReachesLanePlate() => YardFreight(-.22f, false);
+
+        [UnityTest]
+        public IEnumerator YardFreight_LargeNorthOffset_CorrectsWithoutUndo() => YardFreight(.40f, true);
+
+        [UnityTest]
+        public IEnumerator YardFreight_LargeSouthOffset_CorrectsWithoutUndo() => YardFreight(-.40f, true);
+
+        IEnumerator YardFreight(float offset, bool realign)
+        {
+            yield return LoadAndSettle();
+            const string source = "Socket_HALL_02", target = "Socket_YARD_W";
+            Graph.DiscoverFrom(source, DiscoverySource.Visit);
+            Graph.DiscoverFrom(target, DiscoverySource.Visit);
+            Assert.IsTrue(Graph.TryConnect(source, target).Succeeded, "lobby to yard west");
+            MovableBody box = MovableBody.All.Single(b => b.Id == LevelC6SnowInnAutoplay.Box);
+            RoomShell hall = Graph.RoomOf(source);
+            box.PlaceSaved(new Vector3(43.4f, .5f, -2f + offset), Quaternion.identity, hall);
+            yield return WaitUntil(() => box.IsGrounded, 2f);
+
+            float until = Time.time + 4f;
+            if (realign)
+            {
+                while (box.Room == hall && box.Traversal.LastRejection == ObjectTraversalRejection.None && Time.time < until)
+                {
+                    box.TryPush(Vector3.right, Time.deltaTime);
+                    yield return null;
+                }
+                Assert.AreEqual(hall, box.Room, "off-track crate stays on the recoverable side");
+                Assert.AreEqual(ObjectTraversalRejection.Misaligned, box.Traversal.LastRejection);
+                // Push from the side, with normal physics, not a teleport or a puzzle Undo.
+                until = Time.time + 3f;
+                while (Mathf.Abs(box.transform.position.z + 2f) > .035f && Time.time < until)
+                {
+                    box.TryPush(offset > 0f ? Vector3.back : Vector3.forward, Time.deltaTime);
+                    yield return null;
+                }
+                Assert.Less(Mathf.Abs(box.transform.position.z + 2f), .035f, "side push realigns the crate");
+            }
+
+            until = Time.time + 4f;
+            while (box.Room == hall && Time.time < until)
+            {
+                box.TryPush(Vector3.right, Time.deltaTime);
+                yield return null;
+            }
+            Assert.AreNotEqual(hall, box.Room, "box crosses HALL-2");
+            var glimpse = Object.FindAnyObjectByType<RemoteGlimpse>();
+            Assert.IsNotNull(glimpse);
+            yield return WaitUntil(() => RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), 9f);
+            Assert.AreEqual("Room_LANE", box.Room.RoomId);
+            Assert.IsTrue(RemoteGlimpse.History.Any(g => g.PlateId == "Plate_LANE"), "box presses the lane plate");
+            Assert.IsNull(glimpse.BlockedEntrance);
+            Assert.AreEqual(0, Puzzle.UndoCount);
+            Assert.AreEqual(0, Puzzle.ResetCount);
+        }
+
+        [UnityTest]
+        public IEnumerator NightStaffPassage_OpensOnlyWhenTheFreightIsDelivered()
+        {
+            yield return LoadAndSettle();
+            const string court = "Socket_COURT_STAFF", bath = "Socket_BATHG_STAFF", exit = "Socket_BATHG_X";
+            Assert.IsNull(G.PartnerOf(court), "no staff passage at dusk");
+            Assert.IsTrue(Puzzle.RequestActSwitch(1, "Socket_UP_01"));
+            yield return WaitUntil(() => ActDirector.Active.CurrentId == "night" && Puzzle.State == PuzzleState.Playing
+                                         && Puzzle.FadeAlpha <= 0f, 8f);
+            Assert.AreEqual("night", ActDirector.Active.CurrentId);
+            Assert.AreEqual(bath, G.PartnerOf(court));
+            Assert.AreEqual(DoorPasses.PlayerOnly, G.Socket(court).Passes);
+            Assert.AreEqual(DoorPasses.PlayerOnly, G.Socket(bath).Passes);
+            Assert.IsTrue(G.IsTraversable("Socket_BATHG_02"), "the original route is still available to discover the freight intake");
+            Assert.IsFalse(G.IsTraversable(court));
+            Assert.IsFalse(G.IsTraversable(bath));
+
+            var plate = Object.FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Single(p => p.Id == "Plate_BATHG");
+            Motor.Teleport(plate.transform.position + Vector3.up * .025f, Quaternion.identity);
+            yield return WaitSeconds(.65f);
+            Assert.IsTrue(plate.IsFeetAbove(Motor.FeetPosition), "player reaches the sensing area by the pre-delivery route");
+            Assert.IsFalse(plate.IsPressed, "player alone cannot unlock the shortcut or exit");
+            Assert.IsFalse(G.IsTraversable(court));
+            Assert.IsFalse(G.IsTraversable(bath));
+            Assert.IsFalse(G.IsTraversable(exit));
+
+            RoomShell courtyard = Graph.RoomOf(court);
+            Motor.Teleport(courtyard.transform.TransformPoint(new Vector3(8.3f, .05f, -7.5f)), Quaternion.identity);
+            var body = MovableBody.All.Single(b => b.Id == LevelC6SnowInnAutoplay.Box);
+            body.PlaceSaved(plate.transform.position + Vector3.up * (body.Size * .5f + .025f),
+                Quaternion.identity, Graph.RoomOf(bath));
+            yield return WaitUntil(() => plate.IsPressed && G.IsTraversable(court) && G.IsTraversable(exit), 3f);
+            Assert.IsTrue(plate.IsPressed, "the delivered freight presses the tray");
+            Assert.IsTrue(G.IsTraversable(court));
+            Assert.IsTrue(G.IsTraversable(bath));
+            Assert.IsTrue(G.IsTraversable(exit));
+
+            var frame = Graph.FrameOf(court);
+            yield return WalkThrough(frame.Center + frame.Normal * 3f, Traversal.TraversalCount + 1);
+            Assert.AreEqual("Room_BATHG", RoomName, "the return uses the staff passage, not the pond loop");
+        }
+
         /// <summary>The whole main line, dusk → night → dawn → the walk down the back-mountain stairs.</summary>
         [UnityTest, Timeout(1500000)]
         public IEnumerator MainSolution_DuskNightDawn_WalkDown()

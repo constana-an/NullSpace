@@ -59,10 +59,26 @@ namespace NullSpace.EditorTools
             public float pitch = 1f, bar = 0.78f;
         }
 
+        /// <summary>
+        /// A small point light on one spot (Ch1 playtest v2 §4 #2, 2026-12-10: 1-06's box on S's glass, seen from H, sits
+        /// on its "floor" with its lit faces turned away from H and read as a dark panel). Room-local
+        /// <c>position</c>; added disabled (no bake input), <see cref="WayFillLight"/> switches it on at runtime.
+        /// </summary>
+        [Serializable]
+        public class Fill
+        {
+            public string roomId, name;
+            public Vector3 position;
+            /// <summary>Room-local direction for a spot light (cone <c>spotAngle</c>); zero = a point light.</summary>
+            public Vector3 aim;
+            public float intensity = 5f, range = 2.5f, spotAngle = 40f;
+        }
+
         [Serializable]
         public class Entry
         {
             public string levelId;
+            public List<Fill> fills = new List<Fill>();
             public List<Spill> spills = new List<Spill>();
             public List<Shaft> shafts = new List<Shaft>();
             public List<Shade> shades = new List<Shade>();
@@ -99,6 +115,7 @@ namespace NullSpace.EditorTools
             if (Environment.GetEnvironmentVariable(OffVariable) == "1") return;
 
             string where = $"WayLights.json: level '{e.levelId}'";
+            foreach (Fill f in e.fills) BuildFill(ctx, f, where);
             foreach (Spill s in e.spills) BuildSpill(ctx, s, where);
             foreach (Shaft s in e.shafts) BuildShaft(ctx, s, lattice, where);
             foreach (Shade s in e.shades) BuildShade(ctx, s, lattice, where);
@@ -117,6 +134,29 @@ namespace NullSpace.EditorTools
             RoomLayout room = ctx.Level.rooms.FirstOrDefault(r => r.roomId == roomId);
             if (room == null) throw new InvalidOperationException($"{where}: no room '{roomId}'.");
             return (room, ctx.Rooms[roomId]);
+        }
+
+        static void BuildFill(LevelBuildContext ctx, Fill f, string where)
+        {
+            var (_, root) = FindRoom(ctx, f.roomId, where);
+            if (string.IsNullOrEmpty(f.name)) throw new InvalidOperationException($"{where} fill in '{f.roomId}': missing name.");
+            var go = new GameObject(WayFillLight.Prefix + f.name);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = f.position;
+            var light = go.AddComponent<Light>();
+            light.type = f.aim.sqrMagnitude > 1e-6f ? LightType.Spot : LightType.Point;
+            if (light.type == LightType.Spot)
+            {
+                go.transform.localRotation = Quaternion.LookRotation(f.aim.normalized,
+                    Mathf.Abs(f.aim.normalized.y) > 0.99f ? Vector3.forward : Vector3.up);
+                light.spotAngle = f.spotAngle;
+                light.innerSpotAngle = Mathf.Max(1f, f.spotAngle - 4f); // near-hard edge: the cone is sized to the lit face
+            }
+            light.color = LightColor;
+            light.range = f.range;
+            light.shadows = LightShadows.None;
+            light.intensity = f.intensity;
+            go.AddComponent<WayFillLight>().Configure(light);
         }
 
         static void BuildSpill(LevelBuildContext ctx, Spill s, string where)

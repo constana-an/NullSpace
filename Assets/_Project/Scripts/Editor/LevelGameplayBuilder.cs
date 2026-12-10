@@ -278,7 +278,7 @@ namespace NullSpace.EditorTools
                         throw new InvalidOperationException(
                             $"Level '{level.levelId}': plate anchor '{fixture.plate.id}' is missing in room '{room.roomId}'.");
                     var plate = anchor.gameObject.AddComponent<PressurePlate>();
-                    plate.Configure(fixture.plate.id, fixture.plate.powers, fixture.inner, player);
+                    plate.Configure(fixture.plate.id, fixture.plate.powers, fixture.inner, player, fixture.plate.objectOnly);
                 }
             }
         }

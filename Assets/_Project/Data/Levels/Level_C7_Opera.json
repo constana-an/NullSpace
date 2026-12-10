@@ -5374,9 +5374,9 @@
         "id": "Go_Desk",
         "roomId": "Room_WINGR",
         "position": {
-          "x": -1.6,
+          "x": -1.55,
           "y": 0.0,
-          "z": -4.55
+          "z": -3.8
         },
         "yaw": 135
       }

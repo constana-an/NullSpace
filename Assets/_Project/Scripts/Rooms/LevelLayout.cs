@@ -1734,6 +1734,8 @@ namespace NullSpace.Rooms
         public List<string> powers = new List<string>();
         /// <summary>Ch5_Night_Amendment §4.4: once pressed it stays powered until a full restart (night levels only).</summary>
         public bool latch;
+        /// <summary>Only a physical movable body can press this plate (e.g. a freight delivery tray).</summary>
+        public bool objectOnly;
     }
 
     /// <summary>

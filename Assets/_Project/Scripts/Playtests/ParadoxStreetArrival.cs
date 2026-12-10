@@ -33,6 +33,9 @@ namespace NullSpace.Playtests
 
         void Start()
         {
+#if NULLSPACE_OPERA_REVIEW
+            if (OperaReviewProgress.Tracking) gameObject.AddComponent<OperaReviewLandings>().Begin(player);
+#endif
             var root = menu.rootVisualElement;
             pauseLayer = root.Q("pause-layer");
             summitLayer = root.Q("summit");

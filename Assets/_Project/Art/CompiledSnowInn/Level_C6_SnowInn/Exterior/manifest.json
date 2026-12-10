@@ -1,11 +1,11 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Exterior",
-  "hash": "ad7fdaa33ae03ebd54f3fb10742f0f485cf1f74800ebbd18c50aef1e1f864235",
+  "hash": "9c556eedc72e7f036b9fd84e15fe8f51226f0e7a790a8515b847a6a83d5d1e8f",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 2048,
   "texelsPerMetre": 13.6,
-  "triangles": 16576,
+  "triangles": 19410,
   "furniture": [],
   "exteriorRoom": "Room_GATE",
   "steam": [
@@ -31,6 +31,6 @@
     1.329
   ],
   "samples": 128,
-  "bakeSeconds": 91.9,
-  "totalSeconds": 105.7
+  "bakeSeconds": 77.6,
+  "totalSeconds": 95.7
 }

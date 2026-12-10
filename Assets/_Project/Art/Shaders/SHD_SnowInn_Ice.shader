@@ -22,6 +22,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
         _Absorb ("Absorption per metre (blocks)", Float) = 1.8
         _FrameTint ("Door frame seen through a seal (alpha 0 = none)", Color) = (0, 0, 0, 0)
         _Seal ("Seal (0/1): reads as a thick slab", Float) = 0
+        _PondSheet ("Broad frozen pool", Range(0, 1)) = 0
         _ReflectStrength ("Floor: real reflection strength", Range(0, 2)) = 1
         [HideInInspector] _ReflectionTex ("Reflection (set by PlanarMirror)", 2D) = "black" {}
         [HideInInspector] _ReflectionOn ("Reflection valid", Float) = 0
@@ -62,6 +63,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 half4 _FrameTint;
                 float _Seal;
                 half _ReflectStrength;
+                half _PondSheet;
                 float _ReflectionOn;
                 float4 _HeatDir;
             CBUFFER_END
@@ -270,6 +272,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     rs = lerp(rs, rl.xxx, 0.4h);
                     half3 hi = max(rl - 0.55h, 0) * half3(1.0, 0.97, 0.92);
                     col += reflOn * _ReflectStrength * (rs * (0.04 + 0.22 * fres) * half3(0.82, 0.9, 1.0) + hi * 0.9);
+                    col += _PondSheet * lerp(half3(0.070, 0.116, 0.18), half3(0.145, 0.23, 0.32), big);
                     col = lerp(col, half3(0.93, 0.96, 1.0) * (lum + 0.3), halo * 0.2 + longCrack * 0.85);
                     float thickLine = smoothstep(0.1, 0.15, edge) * (1 - smoothstep(0.15, 0.24, edge));
                     col *= 1 - thickLine * 0.25;
