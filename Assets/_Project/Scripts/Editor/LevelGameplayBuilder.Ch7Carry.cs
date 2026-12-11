@@ -22,6 +22,10 @@ namespace NullSpace.EditorTools
             { "prop", new Vector3(0.2f, 0.2f, 0.2f) },
         };
 
+        /// <summary>How far an item slot's plate stands above the slot height (= the top of what it rests on), and how far
+        /// its sides stay inside the slot box: never in a plane with the counter, ledge or wall (CoplanarFaceCheck).</summary>
+        internal const float SlotPlateRise = 0.002f, SlotPlateInset = 0.002f;
+
         /// <summary>The item's pick box is at least this big on every axis, so small paper is easy to aim at.</summary>
         const float MinItemPickSide = 0.18f;
         /// <summary>The bundled UI font (its subset keeps <see cref="ItemMarks.Symbols"/>).</summary>
@@ -76,8 +80,13 @@ namespace NullSpace.EditorTools
             var seat = new GameObject($"ItemSlot_{s.id}_Seat").transform;
             seat.SetParent(go.transform, false);
             go.AddComponent<ItemSlot>().Configure(s.id, room.roomId, s.accepts?.kind, s.accepts?.code, s.@lock, s.nameKey, s.powers, seat);
-            // a thin plate just under the place point (the art line swaps it through ArtParts; the slot keeps only its box)
-            LanternPart(go.transform, $"ItemSlot_{s.id}_Base", new Vector3(0f, -0.006f, 0f), new Vector3(size.x, 0.012f, size.z), cube, baseMaterial, false);
+            // a thin plate under the place point (the art line swaps it through ArtParts; the slot keeps only its box).
+            // Z-fighting (playtest 2026-12-11, ticket gate / locker 07): slots stand on a counter / ledge whose top is the
+            // slot height, so the plate's top stands SlotPlateRise proud of it, and its sides stay SlotPlateInset inside
+            // the slot box (off the wall a rack or holder stands against). Items still sit on the seat at the slot height.
+            float top = SlotPlateRise, bottom = -0.012f;
+            LanternPart(go.transform, $"ItemSlot_{s.id}_Base", new Vector3(0f, (top + bottom) * 0.5f, 0f),
+                new Vector3(size.x - 2f * SlotPlateInset, top - bottom, size.z - 2f * SlotPlateInset), cube, baseMaterial, false);
             return seat;
         }
 

@@ -61,6 +61,10 @@ namespace NullSpace.EditorTools
             workDoor.GetComponent<MeshRenderer>().sharedMaterial = timber;
             foreach (var suffix in new[] { "_JambL", "_JambR" })
                 wg.Find("DoorFrame_Socket_WR_W" + suffix).GetComponent<MeshRenderer>().sharedMaterial = timber;
+            // The stage's side of the same door (110): the two rooms' walls overlap here, so both frames stand in one
+            // place and share their jamb faces. One timber for both, or the jambs z-fight (2026-12-11).
+            foreach (var suffix in new[] { "_Head", "_JambL", "_JambR" })
+                sg.Find("DoorFrame_Socket_STAGE_E" + suffix).GetComponent<MeshRenderer>().sharedMaterial = timber;
 
             // A recognizable proscenium at the back wall, outside the graph aperture and sightline to the moon sensor.
             var set = Mount(stage, "Painted door proscenium", new Vector3(0, 0, 4.97f));
@@ -73,7 +77,8 @@ namespace NullSpace.EditorTools
                 for (int i = 0; i < 3; i++)
                     Block(set, "Pilaster flute", x + (i - 1) * .075f, 1.65f, -.165f, .027f, 2.66f, .029f, dark);
                 Block(set, "Plinth", x, .125f, -.11f, .65f, .25f, .25f, timber);
-                Block(set, "Capital", x, 3.55f, -.11f, .64f, .19f, .29f, brass);
+                // 2 mm short of the frieze end; front off the crimson field, back off the painted canvas (z-fighting)
+                Block(set, "Capital", x, 3.55f, -.108f, .636f, .19f, .274f, brass);
             }
             Block(set, "Timber frieze", 0, 3.74f, -.085f, 4.36f, .35f, .25f, timber);
             Block(set, "Crimson frieze field", 0, 3.74f, -.225f, 4.01f, .195f, .052f, velvet);
@@ -99,7 +104,7 @@ namespace NullSpace.EditorTools
                     if (part.name.Contains("_Hill_")) part.sharedMaterial = blue;
                     else if (part.name.EndsWith("_Sky")) part.sharedMaterial = blue;
                 Block(flat.transform, "Moon flat rail", 0, -1.94f, -.13f, 3.62f, .105f, .065f, blue);
-                Block(flat.transform, "Moon flat beading", 0, -1.88f, -.154f, 3.62f, .022f, .036f, brass);
+                Block(flat.transform, "Moon flat beading", 0, -1.88f, -.154f, 3.61f, .022f, .036f, brass); // ends inside the rail's
                 Block(flat.transform, "Scenic brace", 0, 0, .137f, .104f, 4f, .084f, timber)
                     .localRotation = Quaternion.Euler(0, 0, 31);
                 foreach (int side in new[] { -1, 1 })

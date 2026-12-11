@@ -36,7 +36,7 @@ namespace NullSpace.EditorTools
             lift.Configure(spec.id,roomId,spec.center-rig.localPosition + Vector3.up*(spec.size.y/2),
                 Vector3.up,spec.stops,spec.initialStop,spec.speed,null);
             Block(footboard, "Tread", Vector3.zero, lift.Box.size, wood);
-            Block(footboard, "Brass nosing", new Vector3(0,.065f,.78f), new Vector3(1.75f,.018f,.07f), brass);
+            Block(footboard, "Brass nosing", new Vector3(0,.065f,.78f), new Vector3(1.746f,.018f,.07f), brass); // ends inside the tread's
             Block(footboard, "Lamp bracket", new Vector3(1.05f,0,0), new Vector3(.85f,.13f,.25f), iron);
             var chandelier = C7OperaDressing.SpawnProp("Chandelier", footboard).transform;
             chandelier.localScale = Vector3.one * .69f;
@@ -61,7 +61,10 @@ namespace NullSpace.EditorTools
                 Block(rig,"Handrail",new Vector3(x,deckY+1.07f,2.86f),new Vector3(.075f,.07f,4.02f),brass,true);
             }
             Block(rig,"End rail",new Vector3(0,deckY+1.07f,4.84f),new Vector3(1.75f,.075f,.075f),brass,true);
-            Block(rig,"End guard",new Vector3(0,deckY+.58f,4.84f),new Vector3(1.75f,.055f,.055f),iron,true);
+            // the iron bar is drawn 2 mm thinner than the brass guards it crosses (their tops / bottoms were one plane);
+            // its collider keeps the full 55 mm
+            Transform endGuard = Block(rig,"End guard",new Vector3(0,deckY+.58f,4.84f),new Vector3(1.75f,.051f,.055f),iron,true);
+            endGuard.GetComponent<BoxCollider>().size = new Vector3(1f, .055f / .051f, 1f);
             // A gilded ceiling medallion faces the viewer at the far end of the gallery.
             var rose = Mount(rig,"CeilingRose",new Vector3(0,10.9f,4.28f));
             rose.localRotation = Quaternion.Euler(-72f,0,0);
@@ -105,7 +108,7 @@ namespace NullSpace.EditorTools
             // A break in the east partition faces the right-wing passage.
             Block(nook,"South screen",new Vector3(0,1.15f,-1.6f),new Vector3(1.86f,2.3f,.10f),velvet,true);
             Block(nook,"East screen",new Vector3(.90f,1.15f,1.11f),new Vector3(.10f,2.3f,1.74f),velvet,true);
-            Block(nook,"Lintel",new Vector3(.90f,2.22f,-.68f),new Vector3(.12f,.16f,1.84f),wood);
+            Block(nook,"Lintel",new Vector3(.90f,2.218f,-.68f),new Vector3(.12f,.156f,1.84f),wood); // top 4 mm under the screen tops
             Block(nook,"Mirror wall",new Vector3(0,1.15f,1.96f),new Vector3(1.86f,2.3f,.12f),velvet,true);
             Block(nook,"Carpet",new Vector3(0,.012f,.12f),new Vector3(1.77f,.016f,3.36f),TheatreMaterial("Curtain"));
             Block(nook,"Dressing table",new Vector3(0,.85f,1.55f),new Vector3(1.72f,.11f,.67f),wood,true);
