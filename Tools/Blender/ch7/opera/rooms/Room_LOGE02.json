@@ -1,0 +1,589 @@
+{
+  "finish": "box",
+  "intent": "两位观众把椅子错开朝向池座，靠北的一侧小桌上留有叠放的无字节目册和折扇。",
+  "sconces": [
+    {
+      "wall": "East",
+      "offset": 1.1,
+      "height": 2.16
+    },
+    {
+      "wall": "West",
+      "offset": 1.43,
+      "height": 2.15
+    },
+    {
+      "wall": "South",
+      "offset": 0.72,
+      "height": 2.66
+    }
+  ],
+  "chairs": [
+    [
+      0.56,
+      -0.52,
+      0.005,
+      -87
+    ],
+    [
+      0.48,
+      1.36,
+      0.005,
+      -109
+    ]
+  ],
+  "tables": [
+    [
+      -0.56,
+      1.71,
+      202
+    ]
+  ],
+  "lights": [
+    {
+      "name": "WallSconce_01",
+      "kind": "point",
+      "position": [
+        0.835,
+        2.29,
+        1.1
+      ],
+      "target": [
+        0.835,
+        2.29,
+        1.1
+      ],
+      "watts": 47,
+      "radius": 0.19,
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_02",
+      "kind": "point",
+      "position": [
+        -0.835,
+        2.28,
+        1.43
+      ],
+      "target": [
+        -0.835,
+        2.28,
+        1.43
+      ],
+      "watts": 47,
+      "radius": 0.19,
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_03",
+      "kind": "point",
+      "position": [
+        0.72,
+        2.79,
+        -1.8349999999999997
+      ],
+      "target": [
+        0.72,
+        2.79,
+        -1.8349999999999997
+      ],
+      "watts": 47,
+      "radius": 0.19,
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "StallsBounce",
+      "kind": "area",
+      "position": [
+        2.18,
+        2.65,
+        -1.3
+      ],
+      "target": [
+        -0.48,
+        1.05,
+        -0.22
+      ],
+      "watts": 133,
+      "radius": 0.72,
+      "color": "#D9DCE9"
+    },
+    {
+      "name": "CorridorReturn",
+      "kind": "area",
+      "position": [
+        -1.85,
+        1.5,
+        -0.225
+      ],
+      "target": [
+        0.52,
+        1.14,
+        0.1
+      ],
+      "watts": 60.0,
+      "radius": 0.78,
+      "color": "#FFDDB4"
+    },
+    {
+      "name": "OtherBoxNorth",
+      "kind": "area",
+      "position": [
+        -0.49,
+        1.8,
+        2.73
+      ],
+      "target": [
+        0.01,
+        1.15,
+        0.04
+      ],
+      "watts": 48.0,
+      "radius": 0.42,
+      "color": "#FFE0BD"
+    },
+    {
+      "name": "OtherBoxSouth",
+      "kind": "area",
+      "position": [
+        -0.49,
+        1.8,
+        -2.77
+      ],
+      "target": [
+        0,
+        1.1,
+        -0.15
+      ],
+      "watts": 43.5,
+      "radius": 0.45,
+      "color": "#F3CFB0"
+    },
+    {
+      "name": "CeilingBounce",
+      "kind": "area",
+      "position": [
+        0.07,
+        2.93,
+        0.45
+      ],
+      "target": [
+        0.07,
+        3.7,
+        0.05
+      ],
+      "watts": 38,
+      "radius": 0.8,
+      "color": "#FFDEB7"
+    }
+  ],
+  "vista": [
+    {
+      "objects": "SM_05_DomePaintedField_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    }
+  ],
+  "context": [
+    {
+      "objects": "SM_03_StallFloor_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_03_StudioStallSeatTerraces_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_03_CentralRunner_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_03_SeatSeats_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_03_SeatBacks_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_04_BoxFasciaUpper_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_05_DomeCove_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_05_DomePaintedField_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_05_DomeSurround_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_05_DomeOuterBand_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_05_ChandelierStem_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_05_ChandelierBasketRibs_*",
+      "bounds": [
+        [
+          -8.0,
+          14.4,
+          -0.65
+        ],
+        [
+          10.1,
+          42,
+          11.7
+        ]
+      ]
+    },
+    {
+      "objects": "SM_04_DressCircle_*",
+      "bounds": [
+        [
+          -12.5,
+          17,
+          2.8
+        ],
+        [
+          -8.27,
+          29,
+          6.3
+        ]
+      ]
+    },
+    {
+      "objects": "SM_04_BoxBackPartitions_*",
+      "bounds": [
+        [
+          -12.5,
+          17,
+          2.8
+        ],
+        [
+          -8.27,
+          29,
+          6.3
+        ]
+      ]
+    },
+    {
+      "objects": "SM_03_HouseSideShell_*",
+      "bounds": [
+        [
+          7.9,
+          14.0,
+          0
+        ],
+        [
+          13,
+          42.3,
+          11.5
+        ]
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        1.75,
+        0
+      ],
+      "size": [
+        2.25,
+        3.65,
+        4.2
+      ]
+    }
+  ],
+  "bake": {
+    "resolution": 2048,
+    "margin": 5,
+    "texelsPerMetre": 40,
+    "samples": 36,
+    "previewSamples": 8,
+    "device": "CPU",
+    "maxResolution": 4096
+  },
+  "exposure": 1.3,
+  "materials": {
+    "M_C7R_BoxSeatVelvet": {
+      "tint": "#C8BCBB"
+    },
+    "M_C7R_Damask": {
+      "tint": "#A4A6A8"
+    },
+    "M_C7R_RunnerVelvet": {
+      "tint": "#AA9B92"
+    },
+    "M_C7R_BoxInteriorWalnut": {
+      "tint": "#D9CEB8"
+    },
+    "M_C7R_BoxInteriorPlaster": {
+      "tint": "#F3E8D6"
+    },
+    "M_C7R_LandingLimestone": {
+      "tint": "#E1DFDB"
+    }
+  },
+  "extraSources": [
+    "Assets/_Project/Art/Chapter7/OperaReference/SceneData.json",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaOak.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaOak_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaOak_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaStone.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaStone_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaStone_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Damask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_DomeFresco.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_DressingWallpaper.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Gold.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Parquet.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StallsRunner.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Velvet.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png"
+  ],
+  "sourceSconces": "SM_02_LandingWest_LandingSconce*",
+  "doorwayContext": true,
+  "contextLights": [
+    {
+      "name": "HouseWarm",
+      "kind": "area",
+      "position": [
+        6.175000000000001,
+        5,
+        0.7749999999999986
+      ],
+      "target": [
+        9.175,
+        0,
+        2.7749999999999986
+      ],
+      "watts": 1700,
+      "radius": 4.1,
+      "color": "#FFE0A9"
+    },
+    {
+      "name": "HouseSide",
+      "kind": "area",
+      "position": [
+        11.175,
+        3.5,
+        6.774999999999999
+      ],
+      "target": [
+        17.175,
+        1.4,
+        4.774999999999999
+      ],
+      "watts": 1800,
+      "radius": 3.1,
+      "color": "#FFEACC"
+    },
+    {
+      "name": "HouseBlue",
+      "kind": "area",
+      "position": [
+        14.175,
+        5,
+        -6.225000000000001
+      ],
+      "target": [
+        15.175,
+        1,
+        2.7749999999999986
+      ],
+      "watts": 850,
+      "radius": 3.5,
+      "color": "#CEDBFF"
+    },
+    {
+      "name": "OtherBoxCorridor",
+      "kind": "area",
+      "position": [
+        -2.5,
+        2.58,
+        -0.26
+      ],
+      "target": [
+        -4.0,
+        1,
+        -0.25
+      ],
+      "watts": 92,
+      "radius": 0.66,
+      "color": "#FFE7C5"
+    }
+  ],
+  "partitionContext": [
+    "North",
+    "South"
+  ]
+}
