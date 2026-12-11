@@ -1,0 +1,111 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "file": "Assets/_Project/Art/CompiledOpera/Level_C7_Opera/Room_LOGE13/Room.fbx",
+      "pass": false,
+      "triangles": 14188,
+      "size_m": [
+        26.446,
+        7.05,
+        8.73
+      ],
+      "lowest_z": -4.79,
+      "materials": [
+        "M_C7R_Black",
+        "M_C7R_BoxFasciaGilt",
+        "M_C7R_BoxFasciaOak",
+        "M_C7R_BoxInteriorPlaster",
+        "M_C7R_BoxInteriorWalnut",
+        "M_C7R_BoxSeatVelvet",
+        "M_C7R_DressingWallpaper",
+        "M_C7R_GalleryWalnut",
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLamp",
+        "M_C7R_Parquet",
+        "M_C7R_RunnerVelvet"
+      ],
+      "errors": [
+        "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "qa_check: floating/detached part in Vista (848 verts at [-22.971, -3.457, -4.667])"
+      ],
+      "warnings": [
+        "qa_check: Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Shell: duplicate verts=272 loose verts=0",
+        "qa_check: hidden back-to-back faces: Shell (617 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-4.79 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/CompiledOpera/Level_C7_Opera/Room_LCORR1/Room.fbx",
+      "pass": false,
+      "triangles": 36374,
+      "size_m": [
+        3.5,
+        12.5,
+        4.291
+      ],
+      "lowest_z": -0.251,
+      "materials": [
+        "M_C7R_Black",
+        "M_C7R_BoxFasciaGilt",
+        "M_C7R_BoxInteriorPlaster",
+        "M_C7R_BoxInteriorWalnut",
+        "M_C7R_DressingWallpaper",
+        "M_C7R_GalleryWalnut",
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLamp",
+        "M_C7R_LandingLimestone",
+        "M_C7R_RunnerVelvet"
+      ],
+      "errors": [
+        "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+      ],
+      "warnings": [
+        "qa_check: Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Shell (1147 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.251 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/CompiledOpera/Level_C7_Opera/Room_LOGE02/Room.fbx",
+      "pass": false,
+      "triangles": 15514,
+      "size_m": [
+        16.54,
+        13.207,
+        8.332
+      ],
+      "lowest_z": -0.251,
+      "materials": [
+        "M_C7R_Black",
+        "M_C7R_BoxFasciaGilt",
+        "M_C7R_BoxInteriorPlaster",
+        "M_C7R_BoxInteriorWalnut",
+        "M_C7R_BoxSeatVelvet",
+        "M_C7R_BoxSeatWelt",
+        "M_C7R_Damask",
+        "M_C7R_DomeFresco",
+        "M_C7R_GalleryWalnut",
+        "M_C7R_Ivory",
+        "M_C7R_LandingGilt",
+        "M_C7R_LandingLamp",
+        "M_C7R_Parquet",
+        "M_C7R_RunnerVelvet"
+      ],
+      "errors": [
+        "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+      ],
+      "warnings": [
+        "qa_check: Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: Shell: duplicate verts=248 loose verts=0",
+        "qa_check: Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: Shell (674 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.251 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

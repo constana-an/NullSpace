@@ -1,0 +1,735 @@
+{
+  "finish": "box",
+  "intent": "追光员将换班的座椅靠在北侧木柜旁，滤片格与提示本台面留给运行时。",
+  "sconces": [
+    {
+      "wall": "North",
+      "offset": 0.54,
+      "height": 2.17
+    },
+    {
+      "wall": "South",
+      "offset": -0.94,
+      "height": 2.65
+    },
+    {
+      "wall": "East",
+      "offset": 1.37,
+      "height": 2.23
+    }
+  ],
+  "fixtureFinishes": [
+    "LEDGE13",
+    "RACK13"
+  ],
+  "chairs": [
+    [
+      1.14,
+      1.22,
+      0.005,
+      53
+    ]
+  ],
+  "lights": [
+    {
+      "name": "WallSconce_01",
+      "kind": "point",
+      "position": [
+        0.54,
+        2.3,
+        1.46
+      ],
+      "target": [
+        0.54,
+        2.3,
+        1.46
+      ],
+      "watts": 53,
+      "radius": 0.19,
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_02",
+      "kind": "point",
+      "position": [
+        -0.94,
+        2.78,
+        -1.46
+      ],
+      "target": [
+        -0.94,
+        2.78,
+        -1.46
+      ],
+      "watts": 53,
+      "radius": 0.19,
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_03",
+      "kind": "point",
+      "position": [
+        1.46,
+        2.36,
+        1.37
+      ],
+      "target": [
+        1.46,
+        2.36,
+        1.37
+      ],
+      "watts": 53,
+      "radius": 0.19,
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "StageWindowBounce",
+      "kind": "area",
+      "position": [
+        -3.25,
+        2.4,
+        0.0
+      ],
+      "target": [
+        0.65,
+        1.0,
+        0.22
+      ],
+      "watts": 185,
+      "radius": 0.88,
+      "color": "#8EA9DD"
+    },
+    {
+      "name": "SouthRoomReturn",
+      "kind": "area",
+      "position": [
+        0,
+        1.55,
+        -2.4
+      ],
+      "target": [
+        0,
+        1.1,
+        -0.2
+      ],
+      "watts": 57.0,
+      "radius": 0.75,
+      "color": "#F9D8AC"
+    },
+    {
+      "name": "EastRoomReturn",
+      "kind": "area",
+      "position": [
+        2.34,
+        1.6,
+        0
+      ],
+      "target": [
+        0.1,
+        1.1,
+        0.1
+      ],
+      "watts": 39.0,
+      "radius": 0.65,
+      "color": "#C3C8DC"
+    },
+    {
+      "name": "CrownBounce",
+      "kind": "area",
+      "position": [
+        0.1,
+        2.98,
+        -0.21
+      ],
+      "target": [
+        0.1,
+        3.68,
+        -0.19
+      ],
+      "watts": 48,
+      "radius": 1.1,
+      "color": "#FFE5C5"
+    }
+  ],
+  "vista": [
+    {
+      "objects": "SM_06_StageBoxSoffitWest_*",
+      "shift": [
+        0,
+        2.8,
+        0
+      ],
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ]
+    }
+  ],
+  "context": [
+    {
+      "objects": "SM_06_BowedStageDeck_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_StageTrussChords_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_StageTrussWeb_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_StageTrussSides_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_Proscenium_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_CloudBorder_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_FlyTowerRoof_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_LeftFlyGalleryDeck_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_FlyGalleryGuardPosts_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_FlyGalleryHandrails_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_ScenicFrame_*",
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_07_ServiceFloor_*",
+      "bounds": [
+        [
+          -10,
+          51,
+          0.5
+        ],
+        [
+          14,
+          59,
+          5
+        ]
+      ],
+      "shift": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "objects": "SM_06_MoonBackdrop_*",
+      "shift": [
+        0,
+        2.8,
+        0
+      ],
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ]
+    },
+    {
+      "objects": "SM_06_StageBoxSoffitWest_*",
+      "shift": [
+        0,
+        2.8,
+        0
+      ],
+      "bounds": [
+        [
+          -12.2,
+          44.9,
+          0
+        ],
+        [
+          11.6,
+          54.95,
+          12
+        ]
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        1.72,
+        0
+      ],
+      "size": [
+        3.5,
+        3.6,
+        3.5
+      ]
+    }
+  ],
+  "bake": {
+    "resolution": 2048,
+    "margin": 5,
+    "texelsPerMetre": 40,
+    "samples": 36,
+    "previewSamples": 8,
+    "device": "CPU",
+    "maxResolution": 4096
+  },
+  "exposure": 1.28,
+  "materials": {
+    "M_C7R_BoxSeatVelvet": {
+      "tint": "#C8BCBB"
+    },
+    "M_C7R_Damask": {
+      "tint": "#A4A6A8"
+    },
+    "M_C7R_RunnerVelvet": {
+      "tint": "#AA9B92"
+    },
+    "M_C7R_BoxInteriorWalnut": {
+      "tint": "#D9CEB8"
+    },
+    "M_C7R_BoxInteriorPlaster": {
+      "tint": "#F3E8D6"
+    },
+    "M_C7R_LandingLimestone": {
+      "tint": "#E1DFDB"
+    },
+    "M_C7R_DressingWallpaper": {
+      "tint": "#D4D8D4"
+    }
+  },
+  "extraSources": [
+    "Assets/_Project/Art/Chapter7/OperaReference/SceneData.json",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaOak.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaOak_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaOak_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Damask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_DressingWallpaper.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Parquet.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Plaster.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicCanvas.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicPaint_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicPaint_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicTimber.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicTimber_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicTimber_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StageGilding.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StageGilding_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StageGilding_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StageOak.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StallsRunner.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png"
+  ],
+  "sourceSconces": "SM_02_LandingWest_LandingSconce*",
+  "doorwayContext": true,
+  "contextLights": [
+    {
+      "name": "TowerCool",
+      "kind": "area",
+      "position": [
+        -8,
+        4,
+        1
+      ],
+      "target": [
+        -18,
+        -1,
+        -0.7
+      ],
+      "watts": 1600,
+      "radius": 4.1,
+      "color": "#AEC5FF"
+    },
+    {
+      "name": "FlyReturn",
+      "kind": "area",
+      "position": [
+        -15,
+        3.3,
+        -2.8
+      ],
+      "target": [
+        -25,
+        0,
+        0
+      ],
+      "watts": 1400,
+      "radius": 3.0,
+      "color": "#EFDCC4"
+    },
+    {
+      "name": "StageDeck",
+      "kind": "area",
+      "position": [
+        -12,
+        2.5,
+        2
+      ],
+      "target": [
+        -12,
+        -6,
+        1.1
+      ],
+      "watts": 1850,
+      "radius": 4.2,
+      "color": "#96B4F3"
+    },
+    {
+      "name": "SouthLanding",
+      "kind": "area",
+      "position": [
+        0.2,
+        2.6,
+        -3.35
+      ],
+      "target": [
+        0,
+        1.0,
+        -4.6
+      ],
+      "watts": 94,
+      "radius": 0.68,
+      "color": "#FFE4C4"
+    },
+    {
+      "name": "EastLanding",
+      "kind": "area",
+      "position": [
+        3.2,
+        2.6,
+        0
+      ],
+      "target": [
+        4.9,
+        1.05,
+        0
+      ],
+      "watts": 72,
+      "radius": 0.64,
+      "color": "#C6D4EA"
+    },
+    {
+      "name": "FarWallWash",
+      "kind": "area",
+      "position": [
+        -22.2,
+        3.4,
+        2.9
+      ],
+      "target": [
+        -26.3,
+        2,
+        1.4
+      ],
+      "color": "#9CAFDA",
+      "watts": 950,
+      "radius": 2.9
+    }
+  ],
+  "wallpaper": "DressingWallpaper",
+  "contextRoom": {
+    "walls": [
+      "West",
+      "South",
+      "North"
+    ],
+    "wallpaper": "ScenicIron",
+    "layout": {
+      "roomId": "Room_STAGE",
+      "position": {
+        "x": 0.0,
+        "y": 0.85,
+        "z": 49.9
+      },
+      "size": {
+        "x": 24.0,
+        "y": 11.0,
+        "z": 10.0
+      },
+      "doors": [
+        {
+          "socketId": "Socket_STAGE_S",
+          "wall": "South",
+          "offset": 4.25,
+          "kind": "Fixed",
+          "label": "108"
+        },
+        {
+          "socketId": "Socket_STAGE_W",
+          "wall": "West",
+          "offset": 3.0,
+          "kind": "Fixed",
+          "label": "109"
+        },
+        {
+          "socketId": "Socket_STAGE_E",
+          "wall": "East",
+          "offset": -3.0,
+          "kind": "Fixed",
+          "label": "110",
+          "powered": false
+        },
+        {
+          "socketId": "Socket_STAGE_Paint",
+          "wall": "North",
+          "offset": 0,
+          "kind": "Stage",
+          "label": "113",
+          "concealed": true,
+          "powered": false
+        }
+      ],
+      "windows": [
+        {
+          "wall": "East",
+          "offset": 7.105427357601002e-15,
+          "elevation": 7.75,
+          "width": 2.4,
+          "height": 1.6
+        },
+        {
+          "wall": "West",
+          "offset": 0.0,
+          "elevation": 8.05,
+          "width": 2.4,
+          "height": 1.4
+        }
+      ]
+    }
+  }
+}

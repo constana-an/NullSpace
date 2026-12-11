@@ -1,0 +1,244 @@
+{
+  "hash": "35538ef41a2993b42c4b7758b863422853860db23f2c0f9de3d08da89a650674",
+  "room": "Room_LCORR1",
+  "tris": 36374,
+  "texelsPerMetre": 37.8,
+  "exposure": 1.3,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
+      "slot": "M_C7R_BoxFasciaGilt",
+      "smoothness": 0.43000000000000005,
+      "metallic": 0.72,
+      "tint": "#FFFFFF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_BoxInteriorPlaster",
+      "smoothness": 0.33999999999999997,
+      "metallic": 0,
+      "tint": "#F3E8D6"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_Mask.png",
+      "slot": "M_C7R_BoxInteriorWalnut",
+      "smoothness": 0.48,
+      "metallic": 0,
+      "tint": "#D9CEB8"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_DressingWallpaper.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_DressingWallpaper",
+      "smoothness": 0.27,
+      "metallic": 0,
+      "tint": "#DDD6C2"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_GalleryWalnut",
+      "smoothness": 0.48,
+      "metallic": 0,
+      "tint": "#82604A"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingGilt_Mask.png",
+      "slot": "M_C7R_LandingGilt",
+      "smoothness": 0.5900000000000001,
+      "metallic": 0.9,
+      "tint": "#FFFFFF"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_LandingLamp",
+      "smoothness": 0.72,
+      "metallic": 0,
+      "tint": "#FFE1A7"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_Mask.png",
+      "slot": "M_C7R_LandingLimestone",
+      "smoothness": 0.43000000000000005,
+      "metallic": 0,
+      "tint": "#E1DFDB"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StallsRunner.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_RunnerVelvet",
+      "smoothness": 0.13,
+      "metallic": 0,
+      "tint": "#AA9B92"
+    }
+  ],
+  "hide": [
+    "Fixture_Lectern_LC1"
+  ],
+  "lights": [
+    {
+      "name": "WallSconce_01",
+      "kind": "point",
+      "position": [
+        -1.16,
+        2.25,
+        -1.49
+      ],
+      "target": [
+        -1.16,
+        2.25,
+        -1.49
+      ],
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_02",
+      "kind": "point",
+      "position": [
+        1.16,
+        2.26,
+        1.54
+      ],
+      "target": [
+        1.16,
+        2.26,
+        1.54
+      ],
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_03",
+      "kind": "point",
+      "position": [
+        -1.16,
+        2.23,
+        2.45
+      ],
+      "target": [
+        -1.16,
+        2.23,
+        2.45
+      ],
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_04",
+      "kind": "point",
+      "position": [
+        1.16,
+        2.23,
+        -5.17
+      ],
+      "target": [
+        1.16,
+        2.23,
+        -5.17
+      ],
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_05",
+      "kind": "point",
+      "position": [
+        -1.16,
+        2.28,
+        -5.18
+      ],
+      "target": [
+        -1.16,
+        2.28,
+        -5.18
+      ],
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "WallSconce_06",
+      "kind": "point",
+      "position": [
+        1.16,
+        2.26,
+        5.35
+      ],
+      "target": [
+        1.16,
+        2.26,
+        5.35
+      ],
+      "color": "#FFEAD4",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": true
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        1.8,
+        -3
+      ],
+      "size": [
+        2.8,
+        3.6,
+        5.75
+      ]
+    },
+    {
+      "center": [
+        0,
+        1.8,
+        3
+      ],
+      "size": [
+        2.8,
+        3.6,
+        5.75
+      ]
+    }
+  ]
+}

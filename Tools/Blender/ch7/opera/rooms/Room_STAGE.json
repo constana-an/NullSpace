@@ -1,0 +1,67 @@
+{
+  "finish": "corridor",
+  "intent": "M2 以后按对齐报告制作。该配置可编译关卡墙壳，供对齐检查。",
+  "lights": [
+    {
+      "name": "RoomBounce",
+      "kind": "point",
+      "position": [
+        0,
+        10.4,
+        0
+      ],
+      "target": [
+        0,
+        10.4,
+        0
+      ],
+      "watts": 90,
+      "radius": 0.14,
+      "color": "#FFDDB5",
+      "intensity": 1.1,
+      "range": 4,
+      "angle": 0,
+      "realtime": false
+    }
+  ],
+  "bake": {
+    "resolution": 1024,
+    "margin": 5,
+    "texelsPerMetre": 40,
+    "samples": 48,
+    "previewSamples": 40,
+    "device": "CPU"
+  },
+  "exposure": 1,
+  "materials": {
+    "M_C7R_BoxSeatVelvet": {
+      "tint": "#D4C0BF"
+    },
+    "M_C7R_Damask": {
+      "tint": "#E6C6B3"
+    },
+    "M_C7R_RunnerVelvet": {
+      "tint": "#E3C9B7"
+    }
+  },
+  "extraSources": [
+    "Assets/_Project/Art/Chapter7/OperaReference/SceneData.json",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Damask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_N.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Parquet.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StallsRunner.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png"
+  ]
+}
