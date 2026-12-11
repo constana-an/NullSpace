@@ -1,0 +1,200 @@
+{
+  "hash": "b67fb0169c2087caa6e2b85d0f41bce228cef35ed853c19d442d1ab8a638455b",
+  "room": "Room_FLYST",
+  "tris": 12656,
+  "texelsPerMetre": 42.0,
+  "exposure": 1.0,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachBlue",
+      "smoothness": 0.20999999999999996,
+      "metallic": 0,
+      "tint": "#718782"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachBrass",
+      "smoothness": 0.51,
+      "metallic": 1,
+      "tint": "#C8B48B"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_MachCloth",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#A49D83"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachEnamel",
+      "smoothness": 0.39,
+      "metallic": 0,
+      "tint": "#4F5A5B"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachFloorStone",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#A7ABA2"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachLamp",
+      "smoothness": 0.43999999999999995,
+      "metallic": 0,
+      "tint": "#DFE6DF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachLimeBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#D8D9D2"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "slot": "M_C7R_MachOak",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#ABA096"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachOchre",
+      "smoothness": 0.18000000000000005,
+      "metallic": 0,
+      "tint": "#A79459"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachOilBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#879790"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachSootBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#666B6D"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachSteel",
+      "smoothness": 0.41000000000000003,
+      "metallic": 1,
+      "tint": "#C5C8C7"
+    }
+  ],
+  "hide": [],
+  "lights": [
+    {
+      "name": "Worklight_West_1",
+      "kind": "spot",
+      "position": [
+        -2.42,
+        1.8710000000000002,
+        0.31
+      ],
+      "target": [
+        -2.33,
+        0.53,
+        -0.57
+      ],
+      "color": "#E1EDF9",
+      "intensity": 0.55,
+      "range": 5.4,
+      "angle": 67,
+      "realtime": true
+    },
+    {
+      "name": "Worklight_South_2",
+      "kind": "spot",
+      "position": [
+        0.58,
+        2.881,
+        -2.64
+      ],
+      "target": [
+        0.2,
+        0,
+        -0.9
+      ],
+      "color": "#EBF3FF",
+      "intensity": 0.55,
+      "range": 5.4,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "Worklight_North_3",
+      "kind": "spot",
+      "position": [
+        1.47,
+        2.601,
+        2.61
+      ],
+      "target": [
+        0.8,
+        0.2,
+        1.69
+      ],
+      "color": "#D7E6FF",
+      "intensity": 0.55,
+      "range": 5.4,
+      "angle": 75,
+      "realtime": true
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        2.0,
+        0
+      ],
+      "size": [
+        5.4,
+        3.9,
+        5.9
+      ]
+    }
+  ]
+}

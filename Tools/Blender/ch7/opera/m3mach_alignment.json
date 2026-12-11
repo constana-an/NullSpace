@@ -1,0 +1,53 @@
+{
+  "stageCompiledReference": {
+    "branch": "art/c7-m3-stage",
+    "manifestHash": "949b49ca5d340eebcc2b25852d1c943622e3c05bb02c935c1a0362b2d1f69d28"
+  },
+  "apertures": {
+    "FLY East / STAGE West": {
+      "worldZ": 49.900002,
+      "worldY": 8.9,
+      "centerDelta": 0.0,
+      "elevationDelta": 0.0,
+      "widthDelta": 0.0,
+      "heightDelta": 0.0,
+      "wallPlanesGap": 0.5,
+      "rays": 25,
+      "blocked": []
+    },
+    "WINGL East / STAGE West": {
+      "worldZ": 52.900002,
+      "worldY": 0.85,
+      "centerDelta": 0.0,
+      "elevationDelta": 0.0,
+      "widthDelta": 0.0,
+      "heightDelta": 0.0,
+      "wallPlanesGap": 0.5,
+      "rays": 25,
+      "blocked": []
+    },
+    "WINGR West / STAGE East": {
+      "worldZ": 46.900002,
+      "worldY": 0.85,
+      "centerDelta": 0.0,
+      "elevationDelta": 0.0,
+      "widthDelta": 0.0,
+      "heightDelta": 0.0,
+      "wallPlanesGap": 0.5,
+      "rays": 25,
+      "blocked": []
+    },
+    "FLYST East / WINGL West": {
+      "worldZ": 49.900002,
+      "worldY": 0.85,
+      "centerDelta": 0.0,
+      "elevationDelta": 0.0,
+      "widthDelta": 0.0,
+      "heightDelta": 0.0,
+      "wallPlanesGap": 0.5,
+      "rays": 25,
+      "blocked": []
+    }
+  },
+  "pass_": true
+}

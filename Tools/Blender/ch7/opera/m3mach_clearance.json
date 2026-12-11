@@ -1,0 +1,1469 @@
+{
+  "units": "metres",
+  "axis": "Unity local X,Y,Z",
+  "margin": 0.1,
+  "m2bFollowSpotReference": {
+    "branch": "art/c7-m2b",
+    "fbxSha256": "e6c80f2577bb61d2ecca5e1eb08df7efced0257c644c1a16a9f98fdd0a9c6b10",
+    "maxPresetCoordinate": 0.2406,
+    "source": "M2b Blender and Unity import report"
+  },
+  "pass_": true,
+  "rooms": [
+    {
+      "room": "Room_FLY",
+      "platformsAndSlots": [
+        {
+          "name": "Fly_MoonL",
+          "rawMin": [
+            8.45,
+            -8.75,
+            4.4
+          ],
+          "rawMax": [
+            12.05,
+            2.25,
+            4.6
+          ],
+          "paddedMin": [
+            8.349999,
+            -8.85,
+            4.3
+          ],
+          "paddedMax": [
+            12.150001,
+            2.35,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 6.45,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              8.329,
+              -8.85,
+              4.18
+            ],
+            "paddedMax": [
+              12.171,
+              2.358,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "Fly_MoonR",
+          "rawMin": [
+            16.450001,
+            -8.75,
+            4.4
+          ],
+          "rawMax": [
+            20.049999,
+            2.25,
+            4.6
+          ],
+          "paddedMin": [
+            16.35,
+            -8.85,
+            4.3
+          ],
+          "paddedMax": [
+            20.15,
+            2.35,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 14.450001,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              16.329,
+              -8.85,
+              4.18
+            ],
+            "paddedMax": [
+              20.171,
+              2.358,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "GrandCurtain",
+          "rawMin": [
+            10.85,
+            -8.7,
+            2.72
+          ],
+          "rawMax": [
+            17.65,
+            0.2,
+            2.88
+          ],
+          "paddedMin": [
+            10.75,
+            -8.8,
+            2.62
+          ],
+          "paddedMax": [
+            17.75,
+            0.3,
+            2.98
+          ],
+          "maxAxisGapLowerBound": 8.85,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              10.75,
+              -8.8,
+              2.54
+            ],
+            "paddedMax": [
+              17.75,
+              0.308,
+              3.06
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PitLift",
+          "rawMin": [
+            15.75,
+            -9.85,
+            -8.999
+          ],
+          "rawMax": [
+            21.249001,
+            -6.851,
+            -5.501
+          ],
+          "paddedMin": [
+            15.65,
+            -9.950001,
+            -9.099
+          ],
+          "paddedMax": [
+            21.349001,
+            -6.751,
+            -5.401
+          ],
+          "maxAxisGapLowerBound": 13.75,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              15.65,
+              -9.950001,
+              -9.099
+            ],
+            "paddedMax": [
+              21.349001,
+              -6.743,
+              -5.401
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "WinchCover",
+          "rawMin": [
+            -1.85,
+            -6.085,
+            -4.385
+          ],
+          "rawMax": [
+            -0.65,
+            -4.815001,
+            -4.275
+          ],
+          "paddedMin": [
+            -1.95,
+            -6.185,
+            -4.485
+          ],
+          "paddedMax": [
+            -0.55,
+            -4.715001,
+            -4.175
+          ],
+          "maxAxisGapLowerBound": 4.5645,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              -1.95,
+              -6.185,
+              -4.485
+            ],
+            "paddedMax": [
+              -0.55,
+              -4.707001,
+              -4.175
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PromptRoll",
+          "rawMin": [
+            31.939001,
+            -5.85,
+            -3.2
+          ],
+          "rawMax": [
+            32.039001,
+            -4.85,
+            -1.45
+          ],
+          "paddedMin": [
+            31.839001,
+            -5.95,
+            -3.3
+          ],
+          "paddedMax": [
+            32.139,
+            -4.75,
+            -1.35
+          ],
+          "maxAxisGapLowerBound": 29.939001,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              31.839001,
+              -5.95,
+              -3.3
+            ],
+            "paddedMax": [
+              32.139,
+              -4.742001,
+              -1.35
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "GelCrate_1",
+          "rawMin": [
+            -0.7,
+            0.788,
+            2.499
+          ],
+          "rawMax": [
+            -0.3,
+            1.1,
+            2.899
+          ],
+          "paddedMin": [
+            -0.8,
+            0.788,
+            2.399
+          ],
+          "paddedMax": [
+            -0.2,
+            1.2,
+            2.999
+          ],
+          "maxAxisGapLowerBound": 0.001,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "GelCrate_2",
+          "rawMin": [
+            0.3,
+            0.788,
+            2.499
+          ],
+          "rawMax": [
+            0.7,
+            1.1,
+            2.899
+          ],
+          "paddedMin": [
+            0.2,
+            0.788,
+            2.399
+          ],
+          "paddedMax": [
+            0.8,
+            1.2,
+            2.999
+          ],
+          "maxAxisGapLowerBound": 0.001,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        }
+      ],
+      "beamAims": []
+    },
+    {
+      "room": "Room_FLYST",
+      "platformsAndSlots": [
+        {
+          "name": "Fly_MoonL",
+          "rawMin": [
+            15.95,
+            -2.0,
+            4.4
+          ],
+          "rawMax": [
+            19.549999,
+            9.0,
+            4.6
+          ],
+          "paddedMin": [
+            15.849999,
+            -2.1,
+            4.3
+          ],
+          "paddedMax": [
+            19.65,
+            9.1,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 12.95,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              15.829,
+              -2.1,
+              4.18
+            ],
+            "paddedMax": [
+              19.671,
+              9.108001,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "Fly_MoonR",
+          "rawMin": [
+            23.950001,
+            -2.0,
+            4.4
+          ],
+          "rawMax": [
+            27.549999,
+            9.0,
+            4.6
+          ],
+          "paddedMin": [
+            23.85,
+            -2.1,
+            4.3
+          ],
+          "paddedMax": [
+            27.65,
+            9.1,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 20.950001,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              23.829,
+              -2.1,
+              4.18
+            ],
+            "paddedMax": [
+              27.671,
+              9.108001,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "GrandCurtain",
+          "rawMin": [
+            18.35,
+            -1.95,
+            2.72
+          ],
+          "rawMax": [
+            25.15,
+            6.95,
+            2.88
+          ],
+          "paddedMin": [
+            18.25,
+            -2.05,
+            2.62
+          ],
+          "paddedMax": [
+            25.25,
+            7.05,
+            2.98
+          ],
+          "maxAxisGapLowerBound": 15.35,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              18.25,
+              -2.05,
+              2.54
+            ],
+            "paddedMax": [
+              25.25,
+              7.058,
+              3.06
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PitLift",
+          "rawMin": [
+            23.25,
+            -3.1,
+            -8.999
+          ],
+          "rawMax": [
+            28.749001,
+            -0.101,
+            -5.501
+          ],
+          "paddedMin": [
+            23.15,
+            -3.2,
+            -9.099
+          ],
+          "paddedMax": [
+            28.849001,
+            -0.001,
+            -5.401
+          ],
+          "maxAxisGapLowerBound": 20.25,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              23.15,
+              -3.2,
+              -9.099
+            ],
+            "paddedMax": [
+              28.849001,
+              0.007,
+              -5.401
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "WinchCover",
+          "rawMin": [
+            5.65,
+            0.665,
+            -4.385
+          ],
+          "rawMax": [
+            6.85,
+            1.935,
+            -4.275
+          ],
+          "paddedMin": [
+            5.55,
+            0.565,
+            -4.485
+          ],
+          "paddedMax": [
+            6.95,
+            2.035,
+            -4.175
+          ],
+          "maxAxisGapLowerBound": 2.65,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              5.55,
+              0.565,
+              -4.485
+            ],
+            "paddedMax": [
+              6.95,
+              2.043,
+              -4.175
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PromptRoll",
+          "rawMin": [
+            39.438999,
+            0.9,
+            -3.2
+          ],
+          "rawMax": [
+            39.538998,
+            1.9,
+            -1.45
+          ],
+          "paddedMin": [
+            39.339001,
+            0.8,
+            -3.3
+          ],
+          "paddedMax": [
+            39.638996,
+            2.0,
+            -1.35
+          ],
+          "maxAxisGapLowerBound": 36.438999,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              39.339001,
+              0.8,
+              -3.3
+            ],
+            "paddedMax": [
+              39.638996,
+              2.008,
+              -1.35
+            ],
+            "intersectionTriangles": 0
+          }
+        }
+      ],
+      "beamAims": []
+    },
+    {
+      "room": "Room_WINGL",
+      "platformsAndSlots": [
+        {
+          "name": "Fly_MoonL",
+          "rawMin": [
+            9.7,
+            -2.0,
+            4.4
+          ],
+          "rawMax": [
+            13.3,
+            9.0,
+            4.6
+          ],
+          "paddedMin": [
+            9.599999,
+            -2.1,
+            4.3
+          ],
+          "paddedMax": [
+            13.400001,
+            9.1,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 6.45,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              9.579,
+              -2.1,
+              4.18
+            ],
+            "paddedMax": [
+              13.421,
+              9.108001,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "Fly_MoonR",
+          "rawMin": [
+            17.700001,
+            -2.0,
+            4.4
+          ],
+          "rawMax": [
+            21.299999,
+            9.0,
+            4.6
+          ],
+          "paddedMin": [
+            17.6,
+            -2.1,
+            4.3
+          ],
+          "paddedMax": [
+            21.4,
+            9.1,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 14.450001,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              17.579,
+              -2.1,
+              4.18
+            ],
+            "paddedMax": [
+              21.421,
+              9.108001,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "GrandCurtain",
+          "rawMin": [
+            12.1,
+            -1.95,
+            2.72
+          ],
+          "rawMax": [
+            18.9,
+            6.95,
+            2.88
+          ],
+          "paddedMin": [
+            12.0,
+            -2.05,
+            2.62
+          ],
+          "paddedMax": [
+            19.0,
+            7.05,
+            2.98
+          ],
+          "maxAxisGapLowerBound": 8.85,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              12.0,
+              -2.05,
+              2.54
+            ],
+            "paddedMax": [
+              19.0,
+              7.058,
+              3.06
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PitLift",
+          "rawMin": [
+            17.0,
+            -3.1,
+            -8.999
+          ],
+          "rawMax": [
+            22.499001,
+            -0.101,
+            -5.501
+          ],
+          "paddedMin": [
+            16.9,
+            -3.2,
+            -9.099
+          ],
+          "paddedMax": [
+            22.599001,
+            -0.001,
+            -5.401
+          ],
+          "maxAxisGapLowerBound": 13.75,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              16.9,
+              -3.2,
+              -9.099
+            ],
+            "paddedMax": [
+              22.599001,
+              0.007,
+              -5.401
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "WinchCover",
+          "rawMin": [
+            -0.6,
+            0.665,
+            -4.385
+          ],
+          "rawMax": [
+            0.6,
+            1.935,
+            -4.275
+          ],
+          "paddedMin": [
+            -0.7,
+            0.565,
+            -4.485
+          ],
+          "paddedMax": [
+            0.7,
+            2.035,
+            -4.175
+          ],
+          "maxAxisGapLowerBound": 0.3995,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              -0.7,
+              0.565,
+              -4.485
+            ],
+            "paddedMax": [
+              0.7,
+              2.043,
+              -4.175
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PromptRoll",
+          "rawMin": [
+            33.188999,
+            0.9,
+            -3.2
+          ],
+          "rawMax": [
+            33.288998,
+            1.9,
+            -1.45
+          ],
+          "paddedMin": [
+            33.089001,
+            0.8,
+            -3.3
+          ],
+          "paddedMax": [
+            33.388996,
+            2.0,
+            -1.35
+          ],
+          "maxAxisGapLowerBound": 29.938999,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              33.089001,
+              0.8,
+              -3.3
+            ],
+            "paddedMax": [
+              33.388996,
+              2.008,
+              -1.35
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "GelPort_Wing",
+          "rawMin": [
+            1.2,
+            0.988,
+            3.35
+          ],
+          "rawMax": [
+            1.6,
+            1.3,
+            3.75
+          ],
+          "paddedMin": [
+            1.1,
+            0.988,
+            3.25
+          ],
+          "paddedMax": [
+            1.7,
+            1.4,
+            3.85
+          ],
+          "maxAxisGapLowerBound": 0.9885,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "WinchShelf",
+          "rawMin": [
+            -0.2,
+            0.948,
+            -4.88
+          ],
+          "rawMax": [
+            0.2,
+            1.26,
+            -4.48
+          ],
+          "paddedMin": [
+            -0.3,
+            0.948,
+            -4.98
+          ],
+          "paddedMax": [
+            0.3,
+            1.36,
+            -4.38
+          ],
+          "maxAxisGapLowerBound": 0.12,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "Spot_Wing",
+          "rawMin": [
+            0.75,
+            0.84,
+            3.44
+          ],
+          "rawMax": [
+            2.05,
+            1.84,
+            4.56
+          ],
+          "paddedMin": [
+            0.65,
+            0.74,
+            3.34
+          ],
+          "paddedMax": [
+            2.15,
+            1.94,
+            4.66
+          ],
+          "maxAxisGapLowerBound": 0.44,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "preM2bReserve": true
+        },
+        {
+          "name": "Spot_Wing_Hanger",
+          "rawMin": [
+            1.38,
+            1.25,
+            3.98
+          ],
+          "rawMax": [
+            1.42,
+            5.0,
+            4.02
+          ],
+          "paddedMin": [
+            1.28,
+            1.15,
+            3.88
+          ],
+          "paddedMax": [
+            1.52,
+            5.1,
+            4.12
+          ],
+          "maxAxisGapLowerBound": 0.1045,
+          "intersectionTriangles": 0,
+          "examples": []
+        }
+      ],
+      "beamAims": [
+        {
+          "aim": "rest",
+          "clear": true,
+          "expected": [
+            2.8,
+            0.0,
+            4.0
+          ],
+          "hit": [
+            2.8005,
+            -0.0005,
+            4.0
+          ]
+        },
+        {
+          "aim": "badge",
+          "clear": true,
+          "expected": [
+            3.25,
+            2.023119,
+            2.819149
+          ],
+          "hit": null
+        }
+      ]
+    },
+    {
+      "room": "Room_WINGR",
+      "platformsAndSlots": [
+        {
+          "name": "Fly_MoonL",
+          "rawMin": [
+            -21.299999,
+            -2.0,
+            4.4
+          ],
+          "rawMax": [
+            -17.700001,
+            9.0,
+            4.6
+          ],
+          "paddedMin": [
+            -21.4,
+            -2.1,
+            4.3
+          ],
+          "paddedMax": [
+            -17.6,
+            9.1,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 14.450001,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              -21.421,
+              -2.1,
+              4.18
+            ],
+            "paddedMax": [
+              -17.579,
+              9.108001,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "Fly_MoonR",
+          "rawMin": [
+            -13.3,
+            -2.0,
+            4.4
+          ],
+          "rawMax": [
+            -9.7,
+            9.0,
+            4.6
+          ],
+          "paddedMin": [
+            -13.400001,
+            -2.1,
+            4.3
+          ],
+          "paddedMax": [
+            -9.599999,
+            9.1,
+            4.7
+          ],
+          "maxAxisGapLowerBound": 6.45,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              -13.421,
+              -2.1,
+              4.18
+            ],
+            "paddedMax": [
+              -9.579,
+              9.108001,
+              4.82
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "GrandCurtain",
+          "rawMin": [
+            -18.9,
+            -1.95,
+            2.72
+          ],
+          "rawMax": [
+            -12.1,
+            6.95,
+            2.88
+          ],
+          "paddedMin": [
+            -19.0,
+            -2.05,
+            2.62
+          ],
+          "paddedMax": [
+            -12.0,
+            7.05,
+            2.98
+          ],
+          "maxAxisGapLowerBound": 8.85,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              -19.0,
+              -2.05,
+              2.54
+            ],
+            "paddedMax": [
+              -12.0,
+              7.058,
+              3.06
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PitLift",
+          "rawMin": [
+            -14.0,
+            -3.1,
+            -8.999
+          ],
+          "rawMax": [
+            -8.500999,
+            -0.101,
+            -5.501
+          ],
+          "paddedMin": [
+            -14.1,
+            -3.2,
+            -9.099
+          ],
+          "paddedMax": [
+            -8.400999,
+            -0.001,
+            -5.401
+          ],
+          "maxAxisGapLowerBound": 5.250999,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              -14.1,
+              -3.2,
+              -9.099
+            ],
+            "paddedMax": [
+              -8.400999,
+              0.007,
+              -5.401
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "WinchCover",
+          "rawMin": [
+            -31.6,
+            0.665,
+            -4.385
+          ],
+          "rawMax": [
+            -30.4,
+            1.935,
+            -4.275
+          ],
+          "paddedMin": [
+            -31.700001,
+            0.565,
+            -4.485
+          ],
+          "paddedMax": [
+            -30.299999,
+            2.035,
+            -4.175
+          ],
+          "maxAxisGapLowerBound": 27.15,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              -31.700001,
+              0.565,
+              -4.485
+            ],
+            "paddedMax": [
+              -30.299999,
+              2.043,
+              -4.175
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "PromptRoll",
+          "rawMin": [
+            2.189,
+            0.9,
+            -3.2
+          ],
+          "rawMax": [
+            2.289,
+            1.9,
+            -1.45
+          ],
+          "paddedMin": [
+            2.089,
+            0.8,
+            -3.3
+          ],
+          "paddedMax": [
+            2.389,
+            2.0,
+            -1.35
+          ],
+          "maxAxisGapLowerBound": 0.111,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "runtimeRendererEnvelope": {
+            "paddedMin": [
+              2.089,
+              0.8,
+              -3.3
+            ],
+            "paddedMax": [
+              2.389,
+              2.008,
+              -1.35
+            ],
+            "intersectionTriangles": 0
+          }
+        },
+        {
+          "name": "CueSlot_1",
+          "rawMin": [
+            2.429,
+            0.888,
+            -3.02
+          ],
+          "rawMax": [
+            2.769,
+            1.2,
+            -2.68
+          ],
+          "paddedMin": [
+            2.329,
+            0.888,
+            -3.12
+          ],
+          "paddedMax": [
+            2.869,
+            1.3,
+            -2.58
+          ],
+          "maxAxisGapLowerBound": 0.005,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "CueSlot_2",
+          "rawMin": [
+            2.429,
+            0.888,
+            -2.47
+          ],
+          "rawMax": [
+            2.769,
+            1.2,
+            -2.13
+          ],
+          "paddedMin": [
+            2.329,
+            0.888,
+            -2.57
+          ],
+          "paddedMax": [
+            2.869,
+            1.3,
+            -2.03
+          ],
+          "maxAxisGapLowerBound": 0.005,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "CueSlot_3",
+          "rawMin": [
+            2.429,
+            0.888,
+            -1.92
+          ],
+          "rawMax": [
+            2.769,
+            1.2,
+            -1.58
+          ],
+          "paddedMin": [
+            2.329,
+            0.888,
+            -2.02
+          ],
+          "paddedMax": [
+            2.869,
+            1.3,
+            -1.48
+          ],
+          "maxAxisGapLowerBound": 0.005,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "Clip_Moon",
+          "rawMin": [
+            2.429,
+            0.888,
+            0.53
+          ],
+          "rawMax": [
+            2.769,
+            1.2,
+            0.87
+          ],
+          "paddedMin": [
+            2.329,
+            0.888,
+            0.43
+          ],
+          "paddedMax": [
+            2.869,
+            1.3,
+            0.97
+          ],
+          "maxAxisGapLowerBound": 0.005,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "Clip_Street",
+          "rawMin": [
+            2.429,
+            0.888,
+            1.03
+          ],
+          "rawMax": [
+            2.769,
+            1.2,
+            1.37
+          ],
+          "paddedMin": [
+            2.329,
+            0.888,
+            0.93
+          ],
+          "paddedMax": [
+            2.869,
+            1.3,
+            1.47
+          ],
+          "maxAxisGapLowerBound": 0.005,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "Clip_Door",
+          "rawMin": [
+            2.429,
+            0.888,
+            1.53
+          ],
+          "rawMax": [
+            2.769,
+            1.2,
+            1.87
+          ],
+          "paddedMin": [
+            2.329,
+            0.888,
+            1.43
+          ],
+          "paddedMax": [
+            2.869,
+            1.3,
+            1.97
+          ],
+          "maxAxisGapLowerBound": 0.005,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        },
+        {
+          "name": "Clip_Curtain",
+          "rawMin": [
+            2.429,
+            0.888,
+            2.03
+          ],
+          "rawMax": [
+            2.769,
+            1.2,
+            2.37
+          ],
+          "paddedMin": [
+            2.329,
+            0.888,
+            1.93
+          ],
+          "paddedMax": [
+            2.869,
+            1.3,
+            2.47
+          ],
+          "maxAxisGapLowerBound": 0.005,
+          "intersectionTriangles": 0,
+          "examples": [],
+          "supportBelowMountingPlate": true
+        }
+      ],
+      "beamAims": []
+    }
+  ]
+}

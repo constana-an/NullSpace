@@ -1,0 +1,16 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1600, "height": 900,
+  "shots": [
+    { "name": "fly_01_from_stair", "room": "Room_FLY", "local": true, "eye": { "x": -0.14, "y": 1.6, "z": -2.69 }, "yaw": 4, "pitch": 3, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "fly_02_rig_and_stage_window", "room": "Room_FLY", "local": true, "eye": { "x": -0.72, "y": 1.6, "z": -1.54 }, "yaw": 47, "pitch": -12, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "flyst_01_underside", "room": "Room_FLYST", "local": true, "eye": { "x": 2.45, "y": 1.6, "z": 0.13 }, "yaw": 279, "pitch": 9, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "flyst_02_north_landing", "room": "Room_FLYST", "local": true, "eye": { "x": -1.75, "y": 1.6, "z": -2.40 }, "yaw": 15, "pitch": 1, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "wingl_01_from_stage", "room": "Room_WINGL", "local": true, "eye": { "x": 2.69, "y": 1.6, "z": 3.12 }, "yaw": 230, "pitch": 1, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "wingl_02_winch_corner", "room": "Room_WINGL", "local": true, "eye": { "x": 1.75, "y": 1.6, "z": -1.31 }, "yaw": 208, "pitch": -5, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "wingl_03_return_to_stage", "room": "Room_WINGL", "local": true, "eye": { "x": -2.50, "y": 1.6, "z": 2.76 }, "yaw": 83, "pitch": 0, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "wingr_01_from_stage", "room": "Room_WINGR", "local": true, "eye": { "x": -2.69, "y": 1.6, "z": -2.93 }, "yaw": 59, "pitch": 0, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "wingr_02_prompt_desk", "room": "Room_WINGR", "local": true, "eye": { "x": 0.1, "y": 1.6, "z": -3.82 }, "yaw": 61, "pitch": -10, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "wingr_03_north_return", "room": "Room_WINGR", "local": true, "eye": { "x": 0.78, "y": 1.6, "z": 4.63 }, "yaw": 171, "pitch": -1, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" }
+  ]
+}
