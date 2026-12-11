@@ -1,7 +1,7 @@
 {
   "levelId": "Level_C6_SnowInn",
   "roomId": "Exterior",
-  "hash": "9c556eedc72e7f036b9fd84e15fe8f51226f0e7a790a8515b847a6a83d5d1e8f",
+  "hash": "9d0abd509f41de3b66bf25e9d310146f7f85180e3227ba9496382dddabd686a5",
   "styleVersion": "snowinn-compiled-1",
   "lightmap": 2048,
   "texelsPerMetre": 13.6,
@@ -31,6 +31,6 @@
     1.329
   ],
   "samples": 128,
-  "bakeSeconds": 77.6,
-  "totalSeconds": 95.7
+  "bakeSeconds": 55.4,
+  "totalSeconds": 65.6
 }

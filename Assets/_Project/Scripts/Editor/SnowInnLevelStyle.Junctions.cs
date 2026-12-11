@@ -133,7 +133,8 @@ namespace NullSpace.EditorTools
                 }
                 if (room.roomId == "Room_COURT")
                 {
-                    LampPool("CourtyardLanternPool", new Vector3(7.9f, 0.98f, -8.8f), 4.0f, 1.60f);
+                    // The stone lanterns' own pools come from SnowInnActLook (night only, every lantern; review v2 §2-4,
+                    // merged 2026-12-10): a static pool here doubled the SE lantern at night.
                     LampPool("CourtyardStandingGatePool", new Vector3(3.1f, 0.34f, -5.9f), 2.6f, 0.46f);
                     LampPool("PineRoomThresholdPool", new Vector3(-7.9f, 0.42f, -8.9f), 2.8f, 0.60f);
                     // Split tread marks on the snow flank the launch spur; the east-west ice stays clean.
@@ -163,7 +164,7 @@ namespace NullSpace.EditorTools
                 }
                 if (room.roomId == "Room_YARD")
                 {
-                    LampPool("SnowYardLanternPool", new Vector3(8.1f, 0.97f, -7.8f), 4.0f, 1.40f);
+                    // (the SE stone lantern's pool: SnowInnActLook, night only - see COURT above)
                     // A worn walking line from the entry toward the covered gate, not a second ice line.
                     for (int k = 0; k < 13; k++)
                     {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using NullSpace.Player;
 using NullSpace.Rooms;
+using NullSpace.Spatial;
 using UnityEngine;
 
 namespace NullSpace.Puzzles
@@ -29,6 +30,10 @@ namespace NullSpace.Puzzles
         public const float CardSeconds = 2.5f;
         /// <summary>§3.3: the exit hint fires within this distance (m) of the exit door's opening (the goal's centre in the last act).</summary>
         public const float ExitHintDistance = 4f;
+        /// <summary>Review v2 §2-7: the hint waits until the feet are on the exit's own level (no more than this many metres
+        /// below a wall door's sill, or the goal's floor): on the gallery in front of the pond's exit, not on the float
+        /// below it, from where the player was through the door 1.5 s later.</summary>
+        public const float ExitHintBelowSill = 0.35f;
 
         /// <summary>The director of the loaded level; null in levels without acts.</summary>
         public static ActDirector Active { get; private set; }
@@ -128,10 +133,11 @@ namespace NullSpace.Puzzles
         /// What the player leaves the current act through, for the exit hint: the exit door's opening, or in the last
         /// act (no exit door) the level's goal. The log label is the socket id, or "goal" in the last act.
         /// </summary>
-        bool TryGetExit(out RoomShell room, out Vector3 centre, out string label)
+        bool TryGetExit(out RoomShell room, out Vector3 centre, out Vector3 sill, out string label)
         {
             room = null;
             centre = default;
+            sill = default;
             label = null;
             if (m_Graph == null) return false;
             if (Current + 1 < Count)
@@ -140,7 +146,9 @@ namespace NullSpace.Puzzles
                 if (exit == null || !m_Graph.IsTraversable(exit)) return false;
                 room = m_Graph.RoomOf(exit);
                 if (room == null) return false;
-                centre = m_Graph.FrameOf(exit).Center;
+                DoorFrame frame = m_Graph.FrameOf(exit);
+                centre = frame.Center;
+                sill = frame.Center - frame.Up * (frame.Height * 0.5f);
                 label = exit;
                 return true;
             }
@@ -149,8 +157,19 @@ namespace NullSpace.Puzzles
                 if (shell.RoomId == Layout.goal.roomId) { room = shell; break; }
             if (room == null) return false;
             centre = room.transform.TransformPoint(Layout.goal.center);
+            sill = centre; // the goal's centre is on its floor
             label = "goal";
             return true;
+        }
+
+        /// <summary>The feet are on the exit's level: not more than <see cref="ExitHintBelowSill"/> under a wall door's
+        /// sill (or the goal's floor). A hatch exit has no "level" to stand on (its sill is beside it): always true.</summary>
+        bool OnExitLevel(Vector3 centre, Vector3 sill)
+        {
+            Vector3 up = m_Player.transform.up;
+            Vector3 toSill = sill - centre;
+            if (toSill.sqrMagnitude > 1e-6f && Mathf.Abs(Vector3.Dot(toSill.normalized, up)) < 0.7f) return true;
+            return Vector3.Dot(m_Player.FeetPosition - sill, up) >= -ExitHintBelowSill;
         }
 
         void Update()
@@ -159,9 +178,10 @@ namespace NullSpace.Puzzles
             if (m_Puzzle.State != PuzzleState.Playing || m_Puzzle.ResetPending) return;
             if (m_Side == null) m_Side = SideQuestDirector.Active;
             if (m_Side == null || !m_Side.HasUnfinishedDiscovered(CurrentId)) return;
-            if (!TryGetExit(out RoomShell room, out Vector3 centre, out string exit)) return;
+            if (!TryGetExit(out RoomShell room, out Vector3 centre, out Vector3 sill, out string exit)) return;
             if (m_Graph.PlayerRoom != room) return;
             if ((m_Player.transform.position - centre).sqrMagnitude > ExitHintDistance * ExitHintDistance) return;
+            if (!OnExitLevel(centre, sill)) return;
             m_Hinted.Add(Current);
             ExitHintCount++;
             PlaytestLog.Emit($"{PlaytestLog.Prefix} side_hint level={Layout.levelId} act={CurrentId} exit={exit}");

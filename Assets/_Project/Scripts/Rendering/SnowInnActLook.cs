@@ -1,5 +1,6 @@
 using NullSpace.Core;
 using NullSpace.Puzzles;
+using NullSpace.Rooms;
 using UnityEngine;
 
 namespace NullSpace.Rendering
@@ -169,6 +170,9 @@ namespace NullSpace.Rendering
         /// <summary>The accent lights placed on interactables (night readability) and their current intensity.</summary>
         public int AccentCount => m_Accents.Count;
         public float AccentIntensity { get; private set; }
+        /// <summary>Review v2 §2-4 / §2-11: the stone lanterns of the courtyards burn at night (count, current intensity).</summary>
+        public int LanternCount => m_Lanterns.Count;
+        public float LanternIntensity { get; private set; }
 
         static readonly int SunId = Shader.PropertyToID("_SnowInnLayerSun");
         static readonly int SkyLayerId = Shader.PropertyToID("_SnowInnLayerSky");
@@ -179,6 +183,18 @@ namespace NullSpace.Rendering
 
         const float AccentRange = 2.8f;
         static readonly Color AccentColour = new Color(1f, 0.78f, 0.52f);
+
+        /// <summary>Review v2 §2-4 (中庭 at night: snow walls, ice runnel and ground in one dark blue): the courtyards'
+        /// stone lanterns (art parts named <c>ArtPart_E1_*Lantern_*</c>, SM_E1_YukiIshi) are the night's key light - a
+        /// warm point light in each fire box (no shadows), at full strength at night, off at dusk / dawn (it follows the
+        /// accent ramp, so it comes up with the lamps in the act blend). Lit art parts are URP Lit: the snow field, walls
+        /// and kerbs take it; the baked shells do not.</summary>
+        public const string LanternPrefix = "ArtPart_E1_";
+        public const float LanternNight = 5.5f, LanternRange = 9f;
+        static readonly Color LanternColour = new Color(1f, 0.72f, 0.42f);
+        /// <summary>The ice runnel's edge glints (review v2 §2-4): a faint cold light low over each courtyard ice strip.</summary>
+        public const float IceGlintNight = 1.1f;
+        static readonly Color IceGlintColour = new Color(0.62f, 0.78f, 1f);
 
         Light m_Moon;
         Color m_Sky, m_Equator, m_Ground, m_Fog, m_MoonColour;
@@ -193,6 +209,8 @@ namespace NullSpace.Rendering
         readonly System.Collections.Generic.List<(Light light, Color colour, float intensity)> m_RoomLights =
             new System.Collections.Generic.List<(Light, Color, float)>();
         readonly System.Collections.Generic.List<Light> m_Accents = new System.Collections.Generic.List<Light>();
+        readonly System.Collections.Generic.List<(Light light, float night)> m_Lanterns =
+            new System.Collections.Generic.List<(Light, float)>();
         GameObject m_AccentRoot;
         Look m_From, m_To;
         Sky m_SkyFrom, m_SkyTo;
@@ -341,6 +359,14 @@ namespace NullSpace.Rendering
                     l.intensity = look.Accent;
                     l.enabled = look.Accent > 0.01f;
                 }
+            float lantern = Mathf.Clamp01(look.Accent / NightAccent);
+            LanternIntensity = lantern * LanternNight;
+            foreach (var (l, night) in m_Lanterns)
+                if (l != null)
+                {
+                    l.intensity = lantern * night;
+                    l.enabled = lantern > 0.01f;
+                }
         }
 
         static Vector4 Layer(Color c) => new Vector4(c.r, c.g, c.b, 1f);
@@ -387,11 +413,71 @@ namespace NullSpace.Rendering
             foreach (PoolInlet c in FindObjectsByType<PoolInlet>(FindObjectsSortMode.None)) Add(c, Vector3.down * 0.5f, AccentRange);
             foreach (MovingPlatform c in FindObjectsByType<MovingPlatform>(FindObjectsSortMode.None)) Add(c, Vector3.up * 1.3f, AccentRange + 0.4f);
             foreach (SnowLever c in FindObjectsByType<SnowLever>(FindObjectsSortMode.None)) Add(c, Vector3.up * 0.5f, AccentRange - 0.6f);
+            AddLanterns();
             m_AccentRoot = gameObject;
+        }
+
+        /// <summary>The night is the night act's accent level (the lanterns' full strength).</summary>
+        static readonly float NightAccent = For(Night).Accent;
+
+        Light NightLight(Transform parent, Vector3 position, Color colour, float range)
+        {
+            var go = new GameObject("SnowInnNightLantern") { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = colour;
+            l.range = range;
+            l.intensity = 0f;
+            l.shadows = LightShadows.None;
+            l.renderMode = LightRenderMode.ForcePixel;
+            l.enabled = false;
+            return l;
+        }
+
+        /// <summary>A light in each courtyard stone lantern's fire box (upper third of its bounds) and a cold glint low
+        /// over each exterior ice strip (<see cref="IceSurface"/> renderers in an exterior room's shell).</summary>
+        void AddLanterns()
+        {
+            foreach (Transform t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (!t.name.StartsWith(LanternPrefix, System.StringComparison.Ordinal) || !t.name.Contains("Lantern_")) continue;
+                Renderer[] rs = t.GetComponentsInChildren<Renderer>(true);
+                if (rs.Length == 0) continue;
+                Bounds b = rs[0].bounds;
+                foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+                Vector3 fire = new Vector3(b.center.x, b.min.y + b.size.y * 0.62f, b.center.z);
+                m_Lanterns.Add((NightLight(t, fire, LanternColour, LanternRange), LanternNight));
+            }
+            foreach (IceSurface ice in FindObjectsByType<IceSurface>(FindObjectsSortMode.None))
+            {
+                RoomShell shell = ice.GetComponentInParent<RoomShell>();
+                ExteriorBounds open = shell != null ? shell.GetComponent<ExteriorBounds>() : null;
+                if (open == null) continue;
+                IceRect r = ice.WorldRect;
+                Vector3 axis = r.Rotation * (r.HalfSize.x >= r.HalfSize.y ? Vector3.right : Vector3.forward);
+                float half = Mathf.Max(r.HalfSize.x, r.HalfSize.y);
+                // one glint every ~4 m along the strip, 0.6 m above it
+                int n = Mathf.Max(1, Mathf.RoundToInt(half * 2f / 4f));
+                for (int i = 0; i < n; i++)
+                {
+                    float u = n == 1 ? 0f : Mathf.Lerp(-half + 2f, half - 2f, i / (float)(n - 1));
+                    m_Lanterns.Add((NightLight(ice.transform, r.Center + axis * u + r.Normal * 0.6f, IceGlintColour, 3.2f),
+                        IceGlintNight));
+                }
+            }
         }
 
         void DestroyAccents()
         {
+            foreach (var (l, _) in m_Lanterns)
+                if (l != null)
+                {
+                    if (Application.isPlaying) Destroy(l.gameObject);
+                    else DestroyImmediate(l.gameObject);
+                }
+            m_Lanterns.Clear();
             foreach (Light l in m_Accents)
                 if (l != null)
                 {

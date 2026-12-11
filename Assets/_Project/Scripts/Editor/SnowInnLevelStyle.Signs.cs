@@ -138,8 +138,10 @@ namespace NullSpace.EditorTools
 
                 bool pond = room.roomId == "Room_POND" && !door.IsHatch;   // seen from across the pool: larger
                 float h = pond ? 0.19f : 0.115f, hs = h * 0.34f;
+                // Review v2 §2-5: a fixed door's partner changes with the act tables (the act-2 / act-3 rewiring): size the
+                // board for every place it will name, not only the dusk one ("浴场门口" outgrew a board sized for "内汤").
                 IEnumerable<int> shown = door.IsReconfigurable ? Enumerable.Range(0, ids.Length)
-                    : new[] { Array.IndexOf(ids, PartnerRoom(initial, door.socketId)) }.Where(i => i >= 0);
+                    : PartnerRooms(ctx.Level, initial, door.socketId).Select(r => Array.IndexOf(ids, r)).Where(i => i >= 0).Distinct();
                 int zhChars = Math.Max(2, shown.Select(i => zh[i].Length).DefaultIfEmpty(1).Max());
                 int enChars = Math.Max(6, shown.Select(i => en[i].Length).DefaultIfEmpty(6).Max());
                 float w = Mathf.Max(zhChars * h * 0.98f, enChars * hs * 0.66f) + h * 0.7f;
@@ -189,6 +191,21 @@ namespace NullSpace.EditorTools
                 n++;
             }
             return n;
+        }
+
+        /// <summary>Every room a fixed door leads to in some act: the level's own (dusk) graph and each act table's links.</summary>
+        static IEnumerable<string> PartnerRooms(LevelLayout level, RoomGraph initial, string socketId)
+        {
+            string first = PartnerRoom(initial, socketId);
+            if (first != null) yield return first;
+            if (level.acts == null) yield break;
+            foreach (ActLayout act in level.acts)
+                foreach (ConnectionLayout c in act.connections)
+                {
+                    string other = c.a == socketId ? c.b : c.b == socketId ? c.a : null;
+                    string room = other != null ? initial.Socket(other)?.RoomId : null;
+                    if (room != null) yield return room;
+                }
         }
 
         static string PartnerRoom(RoomGraph g, string socketId)
@@ -405,7 +422,96 @@ namespace NullSpace.EditorTools
                 tm.characterSize *= 1.15f * tm.fontSize / PlaceFontSize;
                 tm.fontSize = 0;
                 tm.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                if (!sign.StartsWith(SnowInnPowerLook.DoorTagPrefix, StringComparison.Ordinal)) ReadAlongSlot(tm.transform);
                 n++;
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// Review v2 §2-9: a floor plate's "→ place" label lay along the ice slot (its up = the tray face's north), so from
+        /// the head of the slot - where the player stands to push - it read turned 90°. Beside a slot, the label's up now
+        /// runs along the slot towards the plate's end: read from the slot's head, the far end is "up".
+        /// </summary>
+        static void ReadAlongSlot(Transform label)
+        {
+            Transform sign = label.parent, room = sign != null && sign.parent != null ? sign.parent.parent : null;
+            if (room == null) return;
+            Vector3 up = room.up;
+            if (Vector3.Dot(-sign.forward, up) < 0.9f) return;            // wall signs read upright already
+            NullSpace.Puzzles.IceRect best = default;
+            float bestD = 3f;                                              // a slot beside the sign, not one across the room
+            foreach (NullSpace.Puzzles.IceSurface ice in room.GetComponentsInChildren<NullSpace.Puzzles.IceSurface>(true))
+            {
+                NullSpace.Puzzles.IceRect r = ice.WorldRect;
+                if (!r.FacesUp(up)) continue;
+                Vector3 local = Quaternion.Inverse(r.Rotation) * (label.position - r.Center);
+                float dx = Mathf.Max(0f, Mathf.Abs(local.x) - r.HalfSize.x), dz = Mathf.Max(0f, Mathf.Abs(local.z) - r.HalfSize.y);
+                float d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d < bestD) { bestD = d; best = r; }
+            }
+            if (bestD >= 3f) return;
+            Vector3 axis = best.Rotation * (best.HalfSize.x >= best.HalfSize.y ? Vector3.right : Vector3.forward);
+            if (Vector3.Dot(sign.position - best.Center, axis) < 0f) axis = -axis;   // towards the plate's end
+            label.rotation = Quaternion.LookRotation(-up, axis);
+            // Below the plaque as read from the head (towards the head), the line running away from the slot.
+            Transform board = sign.Find(NameplateDecor.BoardName);
+            Vector3 centre = board != null && board.TryGetComponent(out Renderer br) ? br.bounds.center : sign.position;
+            Vector3 right = Vector3.Cross(up, axis);
+            bool slotOnRight = Vector3.Dot(best.Center - centre, right) > 0f;
+            var tm = label.GetComponent<TextMesh>();
+            tm.anchor = slotOnRight ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+            tm.alignment = slotOnRight ? TextAlignment.Right : TextAlignment.Left;
+            Vector3 onFloor = label.position - up * Vector3.Dot(label.position - centre, up);
+            label.position = centre - axis * 0.42f + right * (slotOnRight ? 0.3f : -0.3f) + (label.position - onFloor);
+        }
+
+        /// <summary>
+        /// Review v2 §2-5 (b61 / b62 / b74: "冰槽 回廊" and "庭池 GARDEN P…" cut by a post): a compiled room's wall relief
+        /// stands proud of the plaster - posts 6 cm, the nageshi 8 cm (compile_inn_room.py) - and a plaque or door power tag
+        /// placed a few cm off the wall was cut by the post framing its door. In a compiled room each plaque and door tag
+        /// (with its label) moves out until its back is <see cref="ReliefClearance"/> off the wall's inner face.
+        /// </summary>
+        public const float ReliefClearance = 0.095f;
+
+        static int ClearOfWallRelief(LevelBuildContext ctx)
+        {
+            int n = 0;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                if (!root.GetComponentsInChildren<Transform>(true).Any(t => t.name == ShellName)) continue;
+                var signs = root.GetComponentsInChildren<Transform>(true).Where(t =>
+                    t.name.StartsWith(PlacePlaquePrefix, StringComparison.Ordinal)
+                    || t.name.StartsWith(SnowInnPowerLook.DoorTagPrefix, StringComparison.Ordinal)).ToList();
+                foreach (Transform sign in signs)
+                {
+                    Renderer[] rs = sign.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled).ToArray();
+                    if (rs.Length == 0) continue;
+                    // the wall it hangs on: the room-local axis its face points along (into the room)
+                    Vector3 inward = sign.rotation * Vector3.back;
+                    Vector3 local = Quaternion.Inverse(root.rotation) * inward;
+                    if (Mathf.Abs(local.y) > 0.5f) continue;                       // not on a wall
+                    bool alongX = Mathf.Abs(local.x) > Mathf.Abs(local.z);
+                    float half = (alongX ? room.size.x : room.size.z) * 0.5f;
+                    Vector3 wallLocal = alongX ? new Vector3(-Mathf.Sign(local.x) * half, 0f, 0f) : new Vector3(0f, 0f, -Mathf.Sign(local.z) * half);
+                    Vector3 nrm = root.rotation * (alongX ? new Vector3(Mathf.Sign(local.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(local.z)));
+                    float wall = Vector3.Dot(root.TransformPoint(wallLocal), nrm);
+                    float back = float.MaxValue;
+                    foreach (Renderer r in rs)
+                    {
+                        Bounds b = r.bounds;
+                        for (int i = 0; i < 8; i++)
+                        {
+                            Vector3 c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                            back = Mathf.Min(back, Vector3.Dot(c, nrm));
+                        }
+                    }
+                    float push = ReliefClearance - (back - wall);
+                    if (push <= 0.002f || push > 0.3f) continue;                   // already clear / not on this wall
+                    sign.position += nrm * push;
+                    n++;
+                }
             }
             return n;
         }

@@ -51,6 +51,13 @@ namespace NullSpace.Puzzles
         public static event Action<string> Notice;
         /// <summary>A door was discovered by its reflection.</summary>
         public static event Action<string> DoorSpotted;
+        /// <summary>Review v2 §2-3: a longer explanatory line (UiText key) after a transfer that is easy to get wrong.</summary>
+        public static event Action<string> Hint;
+        /// <summary>UiText key of <see cref="Hint"/>: the water went into a pool whose inlet is open (it keeps rippling, no
+        /// reflection) and the other pool's float sank with it (the gallery it lifted the player to is out of reach).</summary>
+        public const string FedPoolHintKey = "toast.waterFedFloatSank";
+        /// <summary><see cref="FedPoolHintKey"/> raised so far (tests).</summary>
+        public int FedPoolHintCount { get; private set; }
 
         /// <summary>Water moves, or the player is being set back: not a settled state.</summary>
         public static bool AnyBusy =>
@@ -81,6 +88,7 @@ namespace NullSpace.Puzzles
         WaterRules m_Rules;
         readonly Dictionary<string, PoolRuntime> m_Pools = new Dictionary<string, PoolRuntime>(StringComparer.Ordinal);
         readonly Dictionary<string, string> m_ValveRoom = new Dictionary<string, string>(StringComparer.Ordinal);
+        readonly Dictionary<string, List<string>> m_ValvePools = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         readonly Dictionary<string, string> m_InletRoom = new Dictionary<string, string>(StringComparer.Ordinal);
         readonly Dictionary<string, string> m_InletPool = new Dictionary<string, string>(StringComparer.Ordinal);
         readonly Dictionary<string, string> m_Waiting = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -194,7 +202,12 @@ namespace NullSpace.Puzzles
                     }
                     m_Pools[p.id] = runtime;
                 }
-                foreach (PoolValveLayout v in room.poolValves) { valves.Add(v); m_ValveRoom[v.id] = room.roomId; }
+                foreach (PoolValveLayout v in room.poolValves)
+                {
+                    valves.Add(v);
+                    m_ValveRoom[v.id] = room.roomId;
+                    m_ValvePools[v.id] = v.pools;
+                }
                 foreach (PoolInletLayout n in room.poolInlets)
                 {
                     inlets.Add(n);
@@ -232,6 +245,7 @@ namespace NullSpace.Puzzles
                 {
                     Log($"event=arrive valve={valve} full={m_Rules.FullPool(valve)}");
                     Arrived?.Invoke(valve);
+                    CheckFedPool(valve);
                 }
                 LogWaiting();
             }
@@ -448,6 +462,23 @@ namespace NullSpace.Puzzles
             m_Waiting.Clear();
             Reflected = null;
             m_GazeTime = 0f;
+        }
+
+        /// <summary>
+        /// Review v2 §2-3 (third act, D1): turning the valve before closing the inlet fills a pool that never calms (no
+        /// reflection) and empties the one whose float lifted the player to the inlet; nothing said what to do. Say it
+        /// once per such arrival: the inlet is open, and the valve sends the water (and the float) back.
+        /// </summary>
+        void CheckFedPool(string valve)
+        {
+            string full = m_Rules.FullPool(valve);
+            if (full == null || !m_Rules.IsFed(full) || !m_ValvePools.TryGetValue(valve, out List<string> pools)) return;
+            bool sank = pools.Any(id => id != full && m_Pools.TryGetValue(id, out PoolRuntime p) && p.Floats.Count > 0
+                                        && !m_Frozen.Contains(id));
+            if (!sank) return;
+            FedPoolHintCount++;
+            Log($"event=hint valve={valve} full={full} key={FedPoolHintKey}");
+            Hint?.Invoke(FedPoolHintKey);
         }
 
         // ---------------------------------------------------------------- valve and inlet

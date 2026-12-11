@@ -177,6 +177,9 @@ namespace NullSpace.UI
             WaterSystem.DoorSpotted -= OnSpotted;
             SideQuestDirector.Found -= OnEggFound;
             ActDirector.ExitHint -= OnActExitHint;
+            ActDirector.Changed -= OnActChanged;
+            WaterSystem.Hint -= OnWaterHint;
+            FootprintSystem.TrailBroken -= OnTrailBroken;
             NightDirector.NightFell -= OnNightFell;
             NightDirector.StarLit -= OnNightStar;
             NightDirector.NightRefused -= OnNightRefused;
@@ -244,6 +247,9 @@ namespace NullSpace.UI
             // Ch6 phase 2 §3: an egg found; the once-per-act hint at the exit door (static: both are added at runtime).
             SideQuestDirector.Found += OnEggFound;
             ActDirector.ExitHint += OnActExitHint;
+            ActDirector.Changed += OnActChanged; // review v2 §2-7: the exit hint does not follow the player into the next act
+            WaterSystem.Hint += OnWaterHint;     // review v2 §2-3: water sent into a pool whose inlet is open
+            FootprintSystem.TrailBroken += OnTrailBroken; // review v2 §2-10: a trail broke
             // Ch5 night §1 / §4.3 (static: the night director is added at runtime and may start after this).
             NightDirector.NightFell += OnNightFell;
             NightDirector.StarLit += OnNightStar;
@@ -927,7 +933,26 @@ namespace NullSpace.UI
         void OnEggFound(string id, string nameKey) =>
             ShowToast(info: true, () => UiText.Get("hud.egg.found", UiText.Get(nameKey)), ToastSeconds * 1.5f);
 
-        void OnActExitHint() => ShowToast(info: true, () => UiText.Get("hud.side.unfinished"), ToastSeconds * 2.5f);
+        void OnActExitHint()
+        {
+            ShowToast(info: true, () => UiText.Get("hud.side.unfinished"), ToastSeconds * 2.5f);
+            m_ExitHintToast = true;
+        }
+
+        // The exit hint belongs to the act it was raised in: a new act takes it down (a later toast is left alone).
+        void OnActChanged(string actId, string nameKey, bool switched)
+        {
+            if (m_ExitHintToast) m_ToastUntil = 0f;
+            m_ExitHintToast = false;
+        }
+
+        void OnWaterHint(string key) => ShowToast(info: true, () => UiText.Get(key), ToastSeconds * 3f);
+
+        void OnTrailBroken(string trailId, FootprintBreak reason) =>
+            ShowToast(info: false, () => UiText.Get(reason == FootprintBreak.TooLong ? "toast.trailTooLong" : "toast.trailBroken"),
+                ToastSeconds * 1.5f);
+
+        bool m_ExitHintToast;
 
         void OnComfortChanged(RotationComfort comfort) =>
             ShowToast(info: true, () => UiText.Get("toast.rotation", UiText.Get("settings.comfort." + comfort)));
@@ -994,6 +1019,7 @@ namespace NullSpace.UI
         void ShowToast(bool info, Func<string> render, float seconds = ToastSeconds)
         {
             if (m_ToastText == null) return;
+            m_ExitHintToast = false;
             m_ToastRender = render;
             m_ToastText.text = render();
             m_Toast.EnableInClassList(ToastInfoClass, info);

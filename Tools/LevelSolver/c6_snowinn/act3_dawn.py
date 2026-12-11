@@ -209,7 +209,10 @@ def steam_level(variant='level'):
     bath['doors'] = [d for d in bath['doors'] if d['socketId'] == 'Socket_BATH_03']
     fore = {  # 仓库前室: the steam outlet (red, steam); the store's door is sealed from the store side
         'roomId': 'Room_STOREF', 'position': V(100, 0, -40), 'size': V(6, 4, 6), 'ceiling': True,
-        'windows': [{'wall': 'North', 'offset': 1.2, 'elevation': 1.0, 'width': 2.0, 'height': 1.4}],
+        # Review v2 §2-2 (2026-12-10): the two windows line up with STORE_01 on the store's far (north) wall, and are
+        # 2.2 m wide (x 100.0..102.2): from anywhere within 1 m of the anteroom's entrance the red door is in plain
+        # sight through both panes (it was on the store's east wall, seen only along the inner window's edge).
+        'windows': [{'wall': 'North', 'offset': 1.1, 'elevation': 1.0, 'width': 2.2, 'height': 1.4}],
         'doors': [{'socketId': 'Socket_STOREF_01', 'wall': 'West', 'offset': 0, 'kind': 'Reconfigurable', 'steam': True,
                    'passes': 'ObjectOnly'},   # a steam grate: nobody walks through the outlet (so ① needs the melt)
                   {'socketId': 'Socket_STOREF_02', 'wall': 'North', 'offset': -1.6, 'kind': 'Fixed'},
@@ -218,8 +221,8 @@ def steam_level(variant='level'):
     }
     store = {  # 汤之仓库 (8 x 8: the box seat in the NW corner, the cellar hatch NE of the middle)
         'roomId': 'Room_STORE', 'position': V(100, 0, -31), 'size': V(8, 4, 8), 'ceiling': True,
-        'windows': [{'wall': 'South', 'offset': 1.2, 'elevation': 1.0, 'width': 2.0, 'height': 1.4}],
-        'doors': [{'socketId': 'Socket_STORE_01', 'wall': 'East', 'offset': 0, 'kind': 'Reconfigurable'},
+        'windows': [{'wall': 'South', 'offset': 1.1, 'elevation': 1.0, 'width': 2.2, 'height': 1.4}],
+        'doors': [{'socketId': 'Socket_STORE_01', 'wall': 'North', 'offset': 1.2, 'kind': 'Reconfigurable'},
                   {'socketId': 'Socket_STORE_02', 'wall': 'Floor', 'offset': 1.5, 'offsetZ': 1.5, 'up': 'North',
                    'kind': 'Fixed', 'powered': False},
                   {'socketId': 'Socket_STORE_03', 'wall': 'West', 'offset': -1.5, 'kind': 'Reconfigurable'},
