@@ -137,7 +137,7 @@ BATHG = {  # 浴场门口: the receiving chute BATHG_01 (box only) slides onto t
     ],
     'fixtures': [{'id': 'Tray_BATHG', 'type': 'Tray', 'face': 'Floor', 'center': V(2.0, 0, -2), 'inner': 1.6,
                   'rim': 0.1, 'depth': 0.02,
-                  'plate': {'id': 'Plate_BATHG', 'powers': ['Socket_BATHG_X', 'Socket_BATH_01',
+                  'plate': {'id': 'Plate_BATHG', 'objectOnly': True, 'powers': ['Socket_BATHG_X', 'Socket_BATH_01',
                                                              'Socket_COURT_STAFF', 'Socket_BATHG_STAFF']}}],
     'iceFloors': [ice('IceF_BATHG_1', (-1.75, -2), (6.5, 1.2))],  # x from the west wall to 1.5 = plate - half a box
 }

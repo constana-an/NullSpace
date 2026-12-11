@@ -142,7 +142,7 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkOntoGoal();
         }
 
-        [UnityTest]
+        [UnityTest, AllowStuck("this fixture deliberately strands undiscovered K before Reset")]
         public IEnumerator BurnBaton_InN_StrandsUndiscoveredK_ResetRestoresBothBridges()
         {
             yield return LoadAndSettle();

@@ -358,6 +358,22 @@
       "size": 1
     }
   ],
+  "boxTraps": [
+    {
+      "id": "C2_TF_STORE",
+      "roomId": "Room_S",
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 7.5,
+        "y": 1.2,
+        "z": 7.5
+      }
+    }
+  ],
   "signs": [],
   "goal": {
     "roomId": "Room_X",

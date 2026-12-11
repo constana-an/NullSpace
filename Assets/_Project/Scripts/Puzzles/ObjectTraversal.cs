@@ -16,7 +16,9 @@ namespace NullSpace.Puzzles
         /// <summary>The box is larger than min(maxObjectSize) of the two ends.</summary>
         TooLarge,
         /// <summary>One end is PlayerOnly.</summary>
-        TypeBlocked
+        TypeBlocked,
+        /// <summary>The incoming crate is too far off centre for a narrower ice chute.</summary>
+        Misaligned
     }
 
     /// <summary>
@@ -371,16 +373,24 @@ namespace NullSpace.Puzzles
                 }
 
                 Vector3 arrival = ExitPosition(frame, target, to, m_Body.Size);
-                // The lobby's first freight transfer lands on a 1.2 m ice throat, narrower than the door.
-                // Its entry rails catch a slight sideways error, not a deliberately off-track crate.
-                // Exit occupancy was already checked for the full doorway above, including this centered pose.
+                // HALL-2 feeds a 1.2 m chute narrower than the doorway. Catch small errors at
+                // the mouth; leave a badly aligned crate in the hall, where it can still be nudged
+                // sideways. Never drop it past the door into the narrow pocket behind the traveller.
                 if (m_Body.Graph.Layout?.levelId == "Level_C6_SnowInn"
-                    && door.socketId == "Socket_HALL_02" && partner == "Socket_YARD_W"
-                    && Vector3.Dot((to - from).normalized, frame.Normal) >= .98f)
+                    && door.socketId == "Socket_HALL_02" && partner == "Socket_YARD_W")
                 {
                     float lateral = Vector3.Dot(arrival - target.InnerCenter, target.Right);
-                    if (Mathf.Abs(lateral) <= .30f)
-                        arrival -= lateral * target.Right;
+                    if (Mathf.Abs(lateral) > .30f)
+                    {
+                        if (!m_NextRefusal.TryGetValue(door.socketId, out float next) || Time.time >= next)
+                        {
+                            m_NextRefusal[door.socketId] = Time.time + RetryInterval;
+                            Refuse(door.socketId, partner, ObjectTraversalRejection.Misaligned);
+                        }
+                        heldAt = from;
+                        return true;
+                    }
+                    arrival -= lateral * target.Right;
                 }
                 bool compatible = DoorTraversalSolver.IsCompatible(frame, target);
                 m_Disarmed.Add(partner);
@@ -396,6 +406,20 @@ namespace NullSpace.Puzzles
                 return true;
             }
             return false;
+        }
+
+        // The ice rail only meters lateral correction after this specific doorway has refused the crate.
+        // A sideways nudge can then stop at the centreline instead of skating across the whole chute.
+        public bool IsFreightRealignment(RoomShell room, Vector3 center, Vector3 direction)
+        {
+            const string source = "Socket_HALL_02", target = "Socket_YARD_W";
+            if (LastRejection != ObjectTraversalRejection.Misaligned || room == null
+                || room.RoomId != "Room_HALL" || m_Body.Graph.Layout?.levelId != "Level_C6_SnowInn"
+                || Graph?.PartnerOf(source) != target)
+                return false;
+            DoorFrame frame = room.GetDoorFrame(source);
+            return Mathf.Abs(Vector3.Dot(center - frame.Center, frame.Normal)) <= 1.0f
+                && Mathf.Abs(Vector3.Dot(direction, frame.Normal)) < .1f;
         }
 
         /// <summary>

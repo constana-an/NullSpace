@@ -476,7 +476,8 @@ namespace NullSpace.Puzzles
             if (slideSpeed > 0f && IceSurfaces.All.Count > 0 && Room != null)
             {
                 Vector3 dir = IceSlideMath.SnapAxis(axis, Room.transform.rotation, up);
-                if (dir != Vector3.zero && IceDistance(target, dir, up, float.PositiveInfinity) > 1e-4f)
+                if (dir != Vector3.zero && !Traversal.IsFreightRealignment(Room, target, dir)
+                    && IceDistance(target, dir, up, float.PositiveInfinity) > 1e-4f)
                     StartSlide(dir * slideSpeed);
             }
             return moved;

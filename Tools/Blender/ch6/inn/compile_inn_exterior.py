@@ -62,6 +62,7 @@ def main():
     # exterior stale by itself - recompile it (compile_level.sh <level> Exterior) when a room opens or closes.
     open_air = [r.get("type", "").lower() == "exterior" or not r.get("ceiling", False) or bool(r.get("footprints"))
                 for r in level["rooms"]]
+    descent = next((vec(r, "position") for r in level["rooms"] if r.get("roomId") == "Room_DESCENT"), None)
     out = os.path.abspath(opt("--out", os.path.join(ROOT, "Assets/_Project/Art/CompiledSnowInn", level["levelId"], "Exterior")))
     level = dict(ihash.level_inputs(level, "Exterior"), levelId=level["levelId"])
     assert len(level["rooms"]) == len(open_air)          # level_inputs keeps every room, in order (no roomId on rooms)
@@ -87,6 +88,11 @@ def main():
             # An open stair/basin can start below grade but still intersect the backdrop's zero plane.
             # It needs a cutout, not an inn annex or a hole over an enclosed underground room.
             below_grade.append(footprint)
+    if descent is not None:
+        # The renderer-only banks and skyline are wider than the 6 m collision room. A room-sized
+        # hole leaves two wings of the level-wide zero plane floating halfway up the ravine.
+        x, _, z = descent
+        below_grade.append(Rect(x - 40.0, x + 40.0, z - 52.0, z + 16.0))
     # the inn wraps the rooms just behind the yard's north edge; other grounded rooms are annexes (own roof)
     attached = [gr for gr in grounded if not gr[0]["_openAir"] and gr[1].x1 > Y.x0 and gr[1].x0 < Y.x1 and Y.y1 - 0.5 <= gr[1].y0 <= Y.y1 + 3.0]
     annexes = [gr for gr in grounded if gr not in attached]
