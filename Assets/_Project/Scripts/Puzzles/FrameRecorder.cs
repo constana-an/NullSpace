@@ -11,8 +11,7 @@ namespace NullSpace.Puzzles
     /// (<see cref="Time.captureFramerate"/> = <c>-recordFps</c>, default 30), so the frames make a smooth video at that rate
     /// however slow the capture is (<see cref="NullSpace.Core.GameClock"/> already follows a fixed step). Combine with
     /// <c>-autoplay</c> and a windowed run (frames need a window; not with <c>-nographics</c>), then encode, e.g.
-    /// <c>ffmpeg -framerate 30 -i frame_%06d.jpg -c:v libx264 -pix_fmt yuv420p out.mp4</c>. No audio (a fixed step
-    /// breaks audio timing). <c>-recordQuality</c> = JPG quality (default 85).
+    /// <c>ffmpeg -framerate 30 -i frame_%06d.jpg -c:v libx264 -pix_fmt yuv420p out.mp4</c>. Add <c>-recordAudio</c> for a WAV of the game mix at the same fixed step. <c>-recordQuality</c> = JPG quality (default 85).
     /// </summary>
     public sealed class FrameRecorder : MonoBehaviour
     {
@@ -21,6 +20,7 @@ namespace NullSpace.Puzzles
         string m_Dir;
         int m_Quality = 85;
         int m_Frame;
+        FrameAudioCapture m_Audio;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
@@ -39,6 +39,8 @@ namespace NullSpace.Puzzles
             if (q >= 0 && q + 1 < args.Length) int.TryParse(args[q + 1], out rec.m_Quality);
             Directory.CreateDirectory(rec.m_Dir);
             Time.captureFramerate = Mathf.Clamp(fps, 10, 120);
+            if (Array.IndexOf(args, "-recordAudio") >= 0)
+                rec.m_Audio = new FrameAudioCapture(Path.Combine(rec.m_Dir, "mix.wav"));
             Debug.Log($"[Record] frames to {rec.m_Dir} at {Time.captureFramerate} fps (fixed step), quality {rec.m_Quality}");
         }
 
@@ -48,11 +50,12 @@ namespace NullSpace.Puzzles
             while (true)
             {
                 yield return endOfFrame;
+                m_Audio?.WriteFrame();
                 Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
                 try
                 {
                     File.WriteAllBytes(Path.Combine(m_Dir, $"frame_{m_Frame:D6}.jpg"), tex.EncodeToJPG(m_Quality));
-                    if (m_Frame == 0) Debug.Log($"[Record] frame size {tex.width}x{tex.height}");
+                    if (m_Frame == 0) Debug.Log($"[Record] frame size {tex.width}x{tex.height} firstEngineFrame={Time.frameCount}");
                     m_Frame++;
                 }
                 finally
@@ -61,6 +64,8 @@ namespace NullSpace.Puzzles
                 }
             }
         }
+
+        void OnDestroy() => m_Audio?.Dispose();
 
         void OnApplicationQuit() => Debug.Log($"[Record] {m_Frame} frame(s) written");
     }

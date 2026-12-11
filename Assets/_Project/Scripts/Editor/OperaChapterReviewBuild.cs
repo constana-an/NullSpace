@@ -10,12 +10,22 @@ namespace NullSpace.EditorTools
 {
     public sealed class OperaChapterReviewBuild : BuildPlayerProcessor
     {
+        internal static bool IsFirstPlayBuild
+        {
+            get
+            {
+                var args = Environment.GetCommandLineArgs();
+                return args.Contains("-operaBuild") && !args.Contains("-operaBackstage");
+            }
+        }
+
         public override void PrepareForBuild(BuildPlayerContext context)
         {
             if (context.BuildPlayerOptions.extraScriptingDefines?.Contains("NULLSPACE_OPERA_REVIEW") == true)
                 context.AddAdditionalPathToStreamingAssets("Assets/_Project/Art/ParadoxSanctuary/V10_3/UnityRoute.json", "OperaReviewRoute.json");
         }
 
+        // Add -operaBackstage for the optional scenery and its separate save.
         // -executeMethod NullSpace.EditorTools.OperaChapterReviewBuild.Build -operaBuild <path.app>
         public static void Build()
         {
@@ -31,7 +41,9 @@ namespace NullSpace.EditorTools
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = scenes.Distinct().ToArray(), target = BuildTarget.StandaloneOSX,
                 locationPathName = args[index + 1], options = BuildOptions.CompressWithLz4,
-                extraScriptingDefines = new[] { "NULLSPACE_OPERA_REVIEW" }
+                extraScriptingDefines = args.Contains("-operaBackstage")
+                    ? new[] { "NULLSPACE_OPERA_REVIEW", "NULLSPACE_OPERA_BACKSTAGE" }
+                    : new[] { "NULLSPACE_OPERA_REVIEW" }
             }).summary;
             if (result.result != BuildResult.Succeeded || result.totalErrors != 0)
                 throw new InvalidOperationException($"Opera chapter build {result.result}, errors={result.totalErrors}");

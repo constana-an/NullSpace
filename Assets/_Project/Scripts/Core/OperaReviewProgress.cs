@@ -12,6 +12,11 @@ namespace NullSpace.Core
         internal const string Opera = "Level_C7_Opera";
         internal const string Street = "Level_ParadoxSanctuary";
         const string StreetSeen = "opera.review.street";
+#if NULLSPACE_OPERA_BACKSTAGE
+        const string SaveName = "progress-opera-backstage.json";
+#else
+        const string SaveName = "progress-opera-review.json";
+#endif
         internal static bool Tracking { get; private set; }
         internal static bool CanContinue => CheckpointStore.Exists || GameProgress.Current.HasSeen(StreetSeen);
         internal static string ResumeScene => GameProgress.Current.HasSeen(StreetSeen) ? Street : Opera;
@@ -33,7 +38,7 @@ namespace NullSpace.Core
             }
             int profile = Array.IndexOf(args, "-operaReviewProfile");
             string directory = profile >= 0 && profile + 1 < args.Length ? args[profile + 1] : Application.persistentDataPath;
-            GameProgress.FilePathOverride = Path.Combine(directory, "progress-opera-review.json");
+            GameProgress.FilePathOverride = Path.Combine(directory, SaveName);
             Tracking = true;
             GameProgress.Reload();
             bool first = true;

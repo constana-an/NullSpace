@@ -18,7 +18,19 @@ namespace NullSpace.Rooms
     [DefaultExecutionOrder(-80)]
     public class RoomGraphManager : MonoBehaviour
     {
+        [Serializable]
+        struct ScenePlatform
+        {
+            public string roomId;
+            public PlatformLayout platform;
+        }
+
         [SerializeField] TextAsset levelJson;
+        [SerializeField] List<ScenePlatform> scenePlatforms = new List<ScenePlatform>();
+
+        // Review scenery may add machinery to the same base level used by an existing practice save.
+        public void AddScenePlatform(string roomId, PlatformLayout platform) =>
+            scenePlatforms.Add(new ScenePlatform { roomId = roomId, platform = platform });
         [SerializeField] Material membraneSealed;
         [SerializeField] Material membraneOpen;
         [SerializeField] Material membraneOffline;
@@ -183,6 +195,12 @@ namespace NullSpace.Rooms
         void Awake()
         {
             LevelLayout layout = LevelLayout.FromJson(levelJson.text);
+            if (scenePlatforms.Count > 0)
+            {
+                foreach (var entry in scenePlatforms)
+                    layout.Room(entry.roomId).platforms.Add(entry.platform);
+                layout.Validate();
+            }
             Layout = layout;
             Graph = RoomGraph.FromLayout(layout);
             s_DisplayNames = DoorLabels.DisplayNames(layout);

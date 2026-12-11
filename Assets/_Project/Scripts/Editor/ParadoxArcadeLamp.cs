@@ -15,6 +15,7 @@ namespace NullSpace.EditorTools
         // The two heads sit across the direction of travel, so both read from the bridge and from the roof.
         internal static void Place(Scene scene)
         {
+            ParadoxHeadgateWheel.Place(scene, Material("V8_Warm_Route_Bronze"), Material("BlackenedIron"), Material("AmberLanternGlass"));
             if (scene.GetRootGameObjects().Any(go => go.name == Name)) return;
             var root = new GameObject(Name);
             SceneManager.MoveGameObjectToScene(root, scene);

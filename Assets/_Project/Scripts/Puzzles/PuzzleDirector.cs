@@ -301,7 +301,7 @@ namespace NullSpace.Puzzles
             }
             if (graph.Graph.HasZones)
             {
-                m_Layout = LevelLayout.FromJson(graph.LevelJson.text);
+                m_Layout = graph.Layout ?? LevelLayout.FromJson(graph.LevelJson.text);
                 m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
             }
             // Ch6 phase 2 §1 / §3: acts and side quests, runtime only and only in levels that write them.

@@ -30,10 +30,12 @@ AUTOPLAY = {
     'Level_C3_A1_Crosswise': 3, 'Level_C3_A2_Gimbal': 5,
     'Level_C3_B1_LightRoute': 2, 'Level_C3_B2_ShadowPlay': 2,
     'Level_C3_C1_MeasureTwice': 3, 'Level_C3_C2_PaperWeight': 2,
-    'Level_C4_School': 10, 'Level_C5_Monument': 14, 'Level_C6_SnowInn': 6,
+    'Level_C4_School': 10, 'Level_C5_Monument': 14, 'Level_C6_SnowInn': 6, 'Level_C7_Opera': 4,
 }
 
 FALLBACK = {
+    'Level_C7_Opera': 'the main route commits one rotate and three connects in the theatre; '
+                      'the painted door leads to a walking route in a separate scene',
     'Level_C1M_07_WayBack': 'impossible space #5: walk + push only (no verbs); box pushes through standing doors need a '
                             'sidecar the model has no landing for; main route = LevelC1M07Autoplay',
     'Level_C1M_09_Penrose': 'impossible space #2: the goal door is on a ledge in the start room (room state cannot hold '

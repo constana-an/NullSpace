@@ -1,0 +1,144 @@
+using System.Linq;
+using System.Collections.Generic;
+using NullSpace.Puzzles;
+using NullSpace.Rooms;
+using UnityEngine;
+
+namespace NullSpace.EditorTools
+{
+    public static partial class OperaBackstage
+    {
+        static Transform Block(Transform root, string name, Vector3 position, Vector3 size, Material material, bool solid = false)
+        {
+            var part = Part(root, name, PrimitiveType.Cube, position, size, material);
+            if (solid) part.gameObject.AddComponent<BoxCollider>();
+            return part;
+        }
+
+        static void BuildChandelier(LevelBuildContext ctx)
+        {
+            const string roomId = "Room_STALLS";
+            var rig = Mount(ctx.Rooms[roomId], "ChandelierGallery", new Vector3(3.3f, 0f, -9.8f));
+            var iron = TheatreMaterial("ScenicIron");
+            var brass = TheatreMaterial("Gold");
+            var wood = TheatreMaterial("StageWood");
+            const float height = 7.1f;
+            var footboard = Mount(rig, "ChandelierFootboard", Vector3.zero);
+            var lift = footboard.gameObject.AddComponent<MovingPlatform>();
+            var spec = new PlatformLayout {
+                id = "StallsChandelier", center = rig.localPosition + Vector3.up * .005f,
+                size = new Vector3(1.75f,.14f,1.65f), stops = new List<float> { 0f, height },
+                initialStop = 1, speed = 2f
+            };
+            ctx.Graph.AddScenePlatform(roomId,spec);
+            lift.Box.size = spec.size;
+            lift.GetComponent<Rigidbody>().isKinematic = true;
+            lift.Configure(spec.id,roomId,spec.center-rig.localPosition + Vector3.up*(spec.size.y/2),
+                Vector3.up,spec.stops,spec.initialStop,spec.speed,null);
+            Block(footboard, "Tread", Vector3.zero, lift.Box.size, wood);
+            Block(footboard, "Brass nosing", new Vector3(0,.065f,.78f), new Vector3(1.75f,.018f,.07f), brass);
+            Block(footboard, "Lamp bracket", new Vector3(1.05f,0,0), new Vector3(.85f,.13f,.25f), iron);
+            var chandelier = C7OperaDressing.SpawnProp("Chandelier", footboard).transform;
+            chandelier.localScale = Vector3.one * .69f;
+            chandelier.localPosition = new Vector3(1.65f,.84f,0);
+            var crown = Mount(footboard, "Chain fastening", new Vector3(1.65f,2.55f,0));
+            var pulley = Mount(rig, "Head pulley", new Vector3(1.65f,11.25f,0));
+            Part(pulley, "Wheel", PrimitiveType.Sphere, Vector3.zero, new Vector3(.26f,.26f,.14f), brass);
+            var cable = Block(rig, "Suspension cable", Vector3.zero, new Vector3(.035f,1,.035f), iron);
+            var handle = Handle(footboard,"RiderPull",new Vector3(.69f,.98f,-.2f),lift,-1);
+            handle.AttachCable(cable,pulley,crown);
+            // The independent calls keep both ends usable after a fall or a checkpoint restore.
+            Handle(rig,"StallsCall",new Vector3(-1.28f,1.12f,-.23f),lift,0);
+            Handle(rig,"GalleryCall",new Vector3(-.76f,height+1.23f,1.48f),lift,1);
+            float deckY = height + .075f;
+            Block(rig,"GalleryWalk",new Vector3(0,deckY,2.86f),new Vector3(1.75f,.14f,4.04f),wood,true);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * .84f;
+                for (int i = 0; i < 4; i++)
+                    Block(rig,"Baluster",new Vector3(x,deckY+.58f,.96f+i*1.26f),new Vector3(.055f,1.02f,.055f),iron);
+                Block(rig,"Guard",new Vector3(x,deckY+.58f,2.86f),new Vector3(.045f,.055f,4.02f),brass,true);
+                Block(rig,"Handrail",new Vector3(x,deckY+1.07f,2.86f),new Vector3(.075f,.07f,4.02f),brass,true);
+            }
+            Block(rig,"End rail",new Vector3(0,deckY+1.07f,4.84f),new Vector3(1.75f,.075f,.075f),brass,true);
+            Block(rig,"End guard",new Vector3(0,deckY+.58f,4.84f),new Vector3(1.75f,.055f,.055f),iron,true);
+            // A gilded ceiling medallion faces the viewer at the far end of the gallery.
+            var rose = Mount(rig,"CeilingRose",new Vector3(0,10.9f,4.28f));
+            rose.localRotation = Quaternion.Euler(-72f,0,0);
+            var rim = Part(rose,"Gilt moulding",PrimitiveType.Cylinder,Vector3.zero,new Vector3(3.7f,.045f,3.7f),brass);
+            rim.localRotation = Quaternion.Euler(90f,0,0);
+            var fresco = Part(rose,"DomeFresco",PrimitiveType.Cylinder,new Vector3(0,0,-.045f),
+                new Vector3(3.56f,.03f,3.56f),TheatreMaterial("DomeFresco"));
+            fresco.localRotation = rim.localRotation;
+            PoolOfLight(rig,"Gallery work light",new Vector3(-.52f,9.1f,3.1f),4.5f,3f);
+        }
+
+        static OperaChandelierControl Handle(Transform root, string name, Vector3 position, MovingPlatform platform, int stop)
+        {
+            var brass = TheatreMaterial("Gold");
+            var basePoint = Mount(root,name,position);
+            Block(basePoint,"Stanchion",new Vector3(0,-.52f,.07f),new Vector3(.055f,1.04f,.06f),TheatreMaterial("ScenicIron"));
+            Part(basePoint,"Brass grip",PrimitiveType.Sphere,Vector3.zero,new Vector3(.16f,.22f,.14f),brass);
+            basePoint.gameObject.AddComponent<BoxCollider>().size = new Vector3(.24f,.3f,.24f);
+            var control = basePoint.gameObject.AddComponent<OperaChandelierControl>();
+            control.Configure(platform,stop);
+            return control;
+        }
+
+        static void PoolOfLight(Transform parent, string name, Vector3 position, float range, float intensity)
+        {
+            var lamp = Mount(parent,name,position).gameObject.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f,.82f,.62f);
+            lamp.range = range;
+            lamp.intensity = intensity;
+            lamp.shadows = LightShadows.None;
+        }
+
+        static void BuildDressingRoom(Transform room)
+        {
+            var nook = Mount(room,"DressingRoom",new Vector3(-1.94f,0,2.48f));
+            var wood = TheatreMaterial("ScenicTimber");
+            var velvet = TheatreMaterial("Damask");
+            var gilt = TheatreMaterial("Gold");
+            var plaster = TheatreMaterial("Ivory");
+            // A break in the east partition faces the right-wing passage.
+            Block(nook,"South screen",new Vector3(0,1.15f,-1.6f),new Vector3(1.86f,2.3f,.10f),velvet,true);
+            Block(nook,"East screen",new Vector3(.90f,1.15f,1.11f),new Vector3(.10f,2.3f,1.74f),velvet,true);
+            Block(nook,"Lintel",new Vector3(.90f,2.22f,-.68f),new Vector3(.12f,.16f,1.84f),wood);
+            Block(nook,"Mirror wall",new Vector3(0,1.15f,1.96f),new Vector3(1.86f,2.3f,.12f),velvet,true);
+            Block(nook,"Carpet",new Vector3(0,.012f,.12f),new Vector3(1.77f,.016f,3.36f),TheatreMaterial("Curtain"));
+            Block(nook,"Dressing table",new Vector3(0,.85f,1.55f),new Vector3(1.72f,.11f,.67f),wood,true);
+            foreach (float x in new[]{-.73f,.73f})
+                Block(nook,"Table leg",new Vector3(x,.41f,1.56f),new Vector3(.09f,.82f,.28f),wood);
+            Block(nook,"Inlaid edge",new Vector3(0,.85f,1.21f),new Vector3(1.73f,.023f,.018f),gilt);
+            var mirror = C7OperaDressing.SpawnProp("VanityMirror",nook).transform;
+            mirror.localPosition = new Vector3(-.13f,.92f,1.82f);
+            var renderers = mirror.GetComponentsInChildren<MeshRenderer>();
+            var pane = renderers.Single(r => r.name == "Mirror");
+            pane.sharedMaterial = TheatreMaterial("VanityMirrorPane");
+            C7OperaReferenceBuilder.ConfigureVanityMirror(pane);
+            var lamps = renderers.Where(r => r.name.StartsWith("Vanity_Bulb_")).OrderBy(r => r.name).ToArray();
+            var dark = TheatreMaterial("StreetDarkGlass");
+            foreach (var bulb in lamps) bulb.sharedMaterial = dark;
+            // Downstage, a Colombina on the tray faces up. The head and its two eye openings face the doorway.
+            var tray = Mount(nook,"MaskTray",new Vector3(-.47f,.95f,1.37f));
+            Part(tray,"Velvet cushion",PrimitiveType.Sphere,new Vector3(0,-.025f,0),new Vector3(.49f,.055f,.28f),velvet);
+            var mask = C7OperaDressing.SpawnProp("Item_Mask",nook).transform;
+            mask.localPosition = tray.localPosition + Vector3.up * .036f;
+            mask.localRotation = Quaternion.Euler(65f,0,-9f);
+            mask.localScale = Vector3.one * 1.1f;
+            float xBust = .54f;
+            Part(nook,"Bust base",PrimitiveType.Cylinder,new Vector3(xBust,.94f,1.54f),new Vector3(.39f,.036f,.27f),wood);
+            Part(nook,"Shoulders",PrimitiveType.Sphere,new Vector3(xBust,1.07f,1.54f),new Vector3(.38f,.20f,.19f),plaster);
+            Part(nook,"Neck",PrimitiveType.Sphere,new Vector3(xBust,1.17f,1.53f),new Vector3(.115f,.20f,.12f),plaster);
+            Part(nook,"Head",PrimitiveType.Sphere,new Vector3(xBust,1.32f,1.53f),new Vector3(.204f,.282f,.17f),plaster);
+            var stand = Mount(nook,"MaskOnBust",new Vector3(xBust,1.303f,1.442f));
+            tray.gameObject.AddComponent<BoxCollider>().size = new Vector3(.43f,.18f,.29f);
+            int[] arch = { 3, 4, 10, 11, 12, 9, 8 };
+            tray.gameObject.AddComponent<OperaDressingMask>().Configure(mask,stand,
+                arch.Select(index => (Renderer)lamps[index]).ToArray(),TheatreMaterial("ChandelierFlame"));
+            PoolOfLight(nook,"Dressing lamp",new Vector3(-.25f,2.1f,.7f),3.2f,3.0f);
+        }
+    }
+}

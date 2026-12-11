@@ -135,7 +135,11 @@ namespace NullSpace.EditorTools
                 if (all.Remove(path)) ordered.Add(path);
             }
             Take(MainMenuScenePath);
-            foreach (string levelId in LevelSequence.Levels) Take($"{ScenesFolder}/{levelId}.unity");
+            foreach (string levelId in LevelSequence.Levels)
+            {
+                Take($"{ScenesFolder}/{levelId}.unity");
+                if (levelId == "Level_C7_Opera") Take(OperaFinaleLook.StreetScene);
+            }
             ordered.AddRange(all.OrderBy(p => p, StringComparer.Ordinal));
             return ordered;
         }
@@ -203,7 +207,11 @@ namespace NullSpace.EditorTools
             {
                 LevelBuildContext ctx = LevelGameplayBuilder.Build(level, Load<TextAsset>(jsonPath), shared, style.PartRenderer);
                 LevelPresentationBuilder.Decorate(style, ctx);
-                if (level.levelId == "Level_C7_Opera") OperaFinaleLook.Build(ctx);
+                if (level.levelId == "Level_C7_Opera")
+                {
+                    OperaFinaleLook.Build(ctx);
+                    OperaBackstage.Build(ctx);
+                }
                 AnamorphGameplayBuilder.BakePaint(ctx); // Ch5 §2.3: onto the final render meshes (no-op without figures)
                 GlyphFillBake.Bake(ctx); // Ch5 flow marks: the compiled walls' light at each mark (no-op without marks)
                 if (style is SchoolLevelStyle && SchoolProps.Build(ctx) is string props) Debug.Log(props); // ch4 interactive props (own colliders)

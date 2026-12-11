@@ -32,6 +32,15 @@ namespace NullSpace.Tests.EditMode
         internal static void AssertRegisteredAudioPath(string path)
         {
             path = path.Replace('\\', '/');
+            if (path == "Assets/_Project/Resources/C7_NightStreet.wav")
+            {
+                string entry = File.ReadLines(Register).Single(line => line.StartsWith("| " + path + " |", StringComparison.Ordinal));
+                using var stream = File.OpenRead(path);
+                using var hash = System.Security.Cryptography.SHA256.Create();
+                string digest = BitConverter.ToString(hash.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                StringAssert.Contains(digest, entry, "the registered original must match the shipped audio");
+                return;
+            }
             string[] pack = Packs.SingleOrDefault(p => path.StartsWith("Assets/ThirdParty/" + p[0] + "/", StringComparison.Ordinal));
             Assert.IsNotNull(pack, "audio outside the approved CC0 third-party directories: " + path);
             Assert.IsTrue(File.Exists(path), path);

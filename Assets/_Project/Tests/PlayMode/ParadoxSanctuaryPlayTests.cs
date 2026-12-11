@@ -73,6 +73,80 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator CampaignMenu_NewGame_ContinueFromLanding_CompleteAndReplay()
+        {
+            LevelFlow.LoadMainMenu();
+            yield return null;
+            var main = Object.FindAnyObjectByType<NullSpace.UI.MainMenuView>();
+            Assert.IsFalse(main.ContinueAvailable);
+            Submit(main.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-new"));
+            yield return WaitUntil(() => ActiveScene == LevelSequence.First, 8f);
+            Assert.AreEqual(LevelSequence.First, ActiveScene);
+
+            LevelFlow.LoadMainMenu();
+            yield return null;
+            main = Object.FindAnyObjectByType<NullSpace.UI.MainMenuView>();
+            Assert.IsFalse(main.IsUnlocked(OperaSanctuaryProgress.Opera));
+            GameProgress.Current.MarkChapterCompleted("ch6");
+            var buttons = main.GetComponent<UIDocument>().rootVisualElement;
+            Submit(buttons.Q<Button>("menu-chapters"));
+            yield return null;
+            Submit(buttons.Q<Button>("menu-chapter-ch7"));
+            yield return null;
+            Submit(buttons.Q<Button>("menu-level-" + OperaSanctuaryProgress.Opera));
+            yield return WaitUntil(() => ActiveScene == OperaSanctuaryProgress.Opera, 8f);
+            Assert.AreEqual(OperaSanctuaryProgress.Opera,ActiveScene);
+            yield return WaitSeconds(.6f);
+
+            // The actual painted-door crossing is exercised in OperaStreetPassageTests.
+            OperaSanctuaryProgress.Begin(50f, 4);
+            LevelFlow.LoadLevel(SceneName);
+            yield return WaitSeconds(.7f);
+            var arrival = Object.FindAnyObjectByType<ParadoxStreetArrival>();
+            var route = arrival.Route;
+            int index = System.Array.IndexOf(route.names,"Cistern entrance");
+            Motor.Teleport(route.main[index] + Vector3.up * .04f, Quaternion.identity);
+            yield return WaitUntil(() => OperaSanctuaryProgress.Load()?.landing == "Cistern entrance", 4f);
+            Assert.AreEqual("Cistern entrance", OperaSanctuaryProgress.Load().landing);
+            LevelFlow.LoadMainMenu();
+            yield return null;
+            GameProgress.Reload();
+            main = Object.FindAnyObjectByType<NullSpace.UI.MainMenuView>();
+            Submit(main.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-continue"));
+            yield return WaitSeconds(.8f);
+            Assert.AreEqual(SceneName,ActiveScene);
+            Assert.Less(Vector3.Distance(Motor.FeetPosition, route.main[index]), .65f);
+
+            arrival = Object.FindAnyObjectByType<ParadoxStreetArrival>();
+            Motor.Teleport(Object.FindAnyObjectByType<GoalZone>().transform.position + Vector3.up * .05f, Quaternion.identity);
+            yield return WaitUntil(() => arrival.ChoicesVisible, 5f);
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch7"));
+            Assert.AreEqual(1,GameProgress.Current.Record(OperaSanctuaryProgress.Opera).completions);
+            Submit(Menu.GetComponent<UIDocument>().rootVisualElement.Q<Button>("summit-menu"));
+            yield return null;
+            GameProgress.Reload();
+            main = Object.FindAnyObjectByType<NullSpace.UI.MainMenuView>();
+            main.ChooseContinue();
+            yield return WaitSeconds(.6f);
+            Assert.IsTrue(Object.FindAnyObjectByType<ParadoxStreetArrival>().ReachedSummit);
+            Assert.IsFalse(GamePause.IsPaused);
+
+            LevelFlow.LoadMainMenu();
+            yield return null;
+            main = Object.FindAnyObjectByType<NullSpace.UI.MainMenuView>();
+            GameProgress.Current.MarkSeen("c7.opera.dressing.mask");
+            GameProgress.Current.MarkSeen("c5.dome");
+            Assert.IsTrue(main.ChooseLevel(OperaSanctuaryProgress.Opera));
+            yield return WaitSeconds(.8f);
+            Assert.AreEqual(OperaSanctuaryProgress.Opera, ActiveScene);
+            Assert.AreEqual("overture", ActDirector.Active.CurrentId);
+            Assert.IsNull(OperaSanctuaryProgress.Load());
+            Assert.IsFalse(GameProgress.Current.HasSeen("c7.opera.dressing.mask"));
+            Assert.IsTrue(GameProgress.Current.HasSeen("c5.dome"));
+            Assert.AreEqual(1, GameProgress.Current.Record(OperaSanctuaryProgress.Opera).completions);
+        }
+
+        [UnityTest]
         public IEnumerator SummitMenuButtonLoadsMainMenu()
         {
             yield return LoadAndSettle();

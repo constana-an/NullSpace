@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using NullSpace.Rendering;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -26,6 +27,7 @@ namespace NullSpace.EditorTools
         const string OperaMaterials = "Assets/_Project/Art/Chapter7/OperaReference/Materials";
         const string RootName = "C7 Dressing";
         const string CabinetGlassSlot = "M_C7P2_ScenicGlass";
+        const string CabinetHotLensSlot = "M_C7P2_CabinetHotLens";
 
         [Serializable] sealed class Table { public MaterialSpec[] materials; public Instance[] instances; public string[] hide; public string[] skipped; public Shot[] shots; }
 
@@ -70,6 +72,7 @@ namespace NullSpace.EditorTools
             var visual = building.transform.Find("C7_OperaReference")
                 ?? throw new InvalidOperationException("Opera visual model missing");
             var operaRenderers = visual.GetComponentsInChildren<MeshRenderer>(true);
+            bool studioStairs = operaRenderers.Any(r => r.name.Contains("_StudioStairHandrail_"));
             float s = Mathf.Sign(operaRenderers.Single(r => r.name.Contains("_SalonEnd_")).bounds.center.x);
 
             // Hide what the props replace. Re-enable first so a shorter list un-hides.
@@ -79,6 +82,8 @@ namespace NullSpace.EditorTools
             int hidden = 0;
             foreach (var fragment in table.hide)
             {
+                if (studioStairs && IsGrandStairNewel(fragment))
+                    continue;
                 // The landings FBX names its parts SM_02_Landing{East,West}_<part>_<finish>.
                 var hits = operaRenderers.Where(r => LandingFree(r.name).Contains(fragment)).ToArray();
                 if (hits.Length == 0)
@@ -96,6 +101,9 @@ namespace NullSpace.EditorTools
             var counts = new Dictionary<string, int>();
             foreach (var inst in table.instances)
             {
+                if (studioStairs && inst.model.StartsWith("Modules/SM_C7_BalustradeRun_01_",
+                                                          StringComparison.Ordinal))
+                    continue;
                 string label = Path.GetFileName(inst.model);
                 var obj = new GameObject(label + "_" + (counts[label] = counts.GetValueOrDefault(label) + 1));
                 obj.transform.SetParent(root.transform, false);
@@ -157,6 +165,7 @@ namespace NullSpace.EditorTools
             var hidden = visual.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.gameObject.activeSelf)
                 .Select(r => r.gameObject).ToArray();
             float s = Mathf.Sign(visual.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name.Contains("_SalonEnd_")).bounds.center.x);
+            var mirrors = visual.GetComponentsInChildren<PlanarMirror>(true);
             var cam = scene.GetRootGameObjects().Select(g => g.GetComponentInChildren<Camera>()).First(c => c);
             cam.transform.parent.root.GetComponentsInChildren<MonoBehaviour>().ToList().ForEach(b => b.enabled = false);
             const int w = 1280, h = 720;
@@ -175,6 +184,11 @@ namespace NullSpace.EditorTools
                     dressing.SetActive(after);
                     foreach (var g in hidden)
                         g.SetActive(!after);
+                    // These editor snapshots do not run the mirrors' LateUpdate.
+                    foreach (var mirror in mirrors)
+                        if (mirror.ShouldRender(cam))
+                            mirror.RenderFor(cam, Mathf.RoundToInt(w * mirror.ResolutionScale),
+                                Mathf.RoundToInt(h * mirror.ResolutionScale));
                     cam.Render();
                     cam.Render();
                     RenderTexture.active = rt;
@@ -189,7 +203,20 @@ namespace NullSpace.EditorTools
         static readonly System.Text.RegularExpressions.Regex Landing =
             new System.Text.RegularExpressions.Regex(@"^(SM_\d\d_)Landing(?:East|West)_");
 
+        internal static bool IsGrandStairNewel(string name) =>
+            name.StartsWith("SM_01_GrandStair", StringComparison.Ordinal) &&
+            name.Contains("Newel", StringComparison.Ordinal);
+
         static string LandingFree(string name) => Landing.Replace(name, "$1");
+
+        internal static GameObject SpawnProp(string name, Transform parent)
+        {
+            if (specs.Length == 0)
+                specs = JsonUtility.FromJson<Table>(File.ReadAllText(TablePath)).materials;
+            var prop = Spawn("Props2/SM_C7_" + name, parent, new Dictionary<string, Material>());
+            PrefabUtility.UnpackPrefabInstance(prop, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            return prop;
+        }
 
         static GameObject Spawn(string model, Transform parent, Dictionary<string, Material> materials)
         {
@@ -303,7 +330,8 @@ namespace NullSpace.EditorTools
 
         static Material Material(string pack, string model, string slot, Dictionary<string, Material> cache)
         {
-            if (slot == "M_C7R_RightCurtainVelvet" || slot == "M_C7R_RightCurtainBraid")
+            if (slot is "M_C7R_RightCurtainVelvet" or "M_C7R_RightCurtainBraid"
+                or "M_C7R_SalonVelvet" or "M_C7R_SalonSeat" or "M_C7R_SalonWelt")
                 return Load<Material>(OperaMaterials + "/" + slot + ".mat");
             // dot names a slot after the opera's own material (C7-03d balustrade runs: M_C7R_Ivory, _LandingGilt, ...)
             // when the piece must match the opera finish exactly.
@@ -325,11 +353,12 @@ namespace NullSpace.EditorTools
             string n = slot.ToLowerInvariant();
             bool cabinetGlass = slot == CabinetGlassSlot;
             bool cabinetDiffuser = slot == "M_C7P2_CabinetDiffuser";
+            bool cabinetHotLens = slot == CabinetHotLensSlot;
 
             Shader shader;
             if (n.Contains("_emit"))
                 shader = Shader.Find("Universal Render Pipeline/Unlit");
-            else if (cabinetGlass || cabinetDiffuser || n.Contains("glass") && !n.Contains("scenic") || n == "gel")
+            else if (cabinetGlass || cabinetDiffuser || cabinetHotLens || n.Contains("glass") && !n.Contains("scenic") || n == "gel")
                 shader = Shader.Find("Universal Render Pipeline/Lit");
             else
                 shader = Shader.Find("NullSpace/SHD_C7_Prop");
@@ -348,6 +377,17 @@ namespace NullSpace.EditorTools
                 // Lamps, candles, cue lights: unlit and above bloom threshold (1.16 in the opera volume).
                 mat.SetTexture("_BaseMap", trim);
                 mat.SetColor("_BaseColor", new Color(1.9f, 1.65f, 1.3f));
+            }
+            else if (cabinetHotLens)
+            {
+                mat.SetColor("_BaseColor", new Color(.69f, .52f, .32f));
+                mat.SetFloat("_Metallic", 0);
+                mat.SetFloat("_Smoothness", .43f);
+                mat.SetTexture("_EmissionMap", Load<Texture2D>(
+                    $"{Folder}/{pack}/T_C7P2_CabinetLens_Emission.png", linear: true));
+                mat.SetColor("_EmissionColor", new Color(8.4f, 5.80f, 3.19f));
+                mat.EnableKeyword("_EMISSION");
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             else if (cabinetDiffuser)
             {
@@ -372,13 +412,23 @@ namespace NullSpace.EditorTools
                 var tint = n == "gel" ? new Color(.95f, .55f, .30f, .55f) : new Color(.80f, .86f, .88f, .22f);
                 if (cabinetGlass)
                 {
-                    tint = new Color(.38f, .43f, .32f, .49f);
+                    tint = new Color(.53f, .55f, .40f, .34f);
+                    string normalPath = $"{Folder}/{pack}/T_C7P2_CabinetPane_N.png";
+                    if (AssetImporter.GetAtPath(normalPath) is TextureImporter paneImporter
+                        && paneImporter.textureType != TextureImporterType.NormalMap)
+                    {
+                        paneImporter.textureType = TextureImporterType.NormalMap;
+                        paneImporter.SaveAndReimport();
+                    }
+                    mat.SetTexture("_BumpMap", Load<Texture2D>(normalPath));
+                    mat.SetFloat("_BumpScale", .26f);
+                    mat.EnableKeyword("_NORMALMAP");
                     mat.SetFloat("_AlphaToMask", 0);
                     mat.SetFloat("_ZWriteControl", 2);
                     mat.SetShaderPassEnabled("ShadowCaster", false);
                 }
                 mat.SetColor("_BaseColor", tint);
-                mat.SetFloat("_Smoothness", cabinetGlass ? .72f : .92f);
+                mat.SetFloat("_Smoothness", cabinetGlass ? .66f : .92f);
                 mat.SetFloat("_Metallic", 0);
             }
             else

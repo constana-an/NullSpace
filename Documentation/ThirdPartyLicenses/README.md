@@ -158,3 +158,9 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | T_Opera_ScenicGlass | 舞台灯柜玻璃亮斑（2:04.9） | `b02ece3d37efb8cf2796eb5ebdf5c93f70ffe0f9adb383181806ee62a79746c3` | 被栏杆遮住的下部用邻近色补齐 |
 
 可进公开仓库：贴图可以（授权含商用）。原视频按 `.gitattributes` 走 LFS，要不要入库待用户决定。
+
+## 第七章自制音频
+
+| 文件 | 声音来源 | SHA-256 |
+|---|---|---|
+| Assets/_Project/Resources/C7_NightStreet.wav | 项目自制。用噪声和振荡器合成夜街的环境声、车轮和马蹄声，长 14 秒。 | `f4f6cff0ec63bd3e7f913a31dbc90fb91931f019208aef6fd93f3e7f87adc2b1` |

@@ -47,6 +47,8 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator FoyerFirst_ThenWalkIntoSanctuary()
         {
             yield return LoadAndSettle();
+            var streetSound = Graph.transform.Find("Street cart").GetComponent<AudioSource>();
+            Assert.IsNotNull(streetSound.clip);
             var acts = ActDirector.Active;
             var puzzle = Puzzle;
             int interval = acts.Layout.acts.FindIndex(a => a.id == "intermission");
@@ -72,12 +74,26 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(Foyer,G.PartnerOf(Paint));
             Assert.IsTrue(Graph.IsTraversable(Paint), "the foyer passage is open");
             yield return Approach(Paint);
+            Assert.IsFalse(streetSound.isPlaying, "the foyer cannot sound like the night street");
+            Assert.AreEqual(0f,streetSound.volume);
             Press(m_Keyboard.wKey);
             yield return WaitUntil(() => acts.CurrentId == "finale", 10f);
             Release(m_Keyboard.wKey);
             Assert.AreEqual("finale", acts.CurrentId, "crossing the painted door starts the finale in the foyer");
             yield return WaitUntil(() => puzzle.State == PuzzleState.Playing && puzzle.FadeAlpha <= 0f, 10f);
             Assert.AreEqual("Room_FOYER",RoomName);
+            Assert.IsFalse(GameProgress.Current.IsChapterCompleted("ch7"));
+            LevelFlow.LoadMainMenu();
+            yield return null;
+            GameProgress.Reload();
+            Object.FindAnyObjectByType<NullSpace.UI.MainMenuView>().ChooseContinue();
+            yield return WaitUntil(() => ActiveScene == SceneName && ActDirector.Active?.CurrentId == "finale", 8f);
+            yield return WaitSeconds(.8f);
+            Assert.AreEqual("finale",ActDirector.Active.CurrentId);
+            streetSound = Graph.transform.Find("Street cart").GetComponent<AudioSource>();
+            Assert.AreEqual("Room_FOYER",RoomName);
+            Assert.AreEqual("Page_Moon",Carry.ItemIn("CueSlot_1"));
+            Assert.AreEqual("Page_Door",Carry.ItemIn("CueSlot_2"));
             Assert.AreEqual(Foyer,G.PartnerOf(Paint));
             var front = Graph.FrameOf(Foyer);
             yield return WalkThrough(front.Center + front.Normal * 2f, Traversal.TraversalCount + 1);
@@ -121,12 +137,18 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkTo(door.Center - door.Normal * 1.4f, 0.12f);
             FaceToward(door.Center);
             Assert.AreEqual(SceneName,ActiveScene, "approaching the sill is still inside the opera");
+            Assert.IsTrue(streetSound.isPlaying && streetSound.volume > 0f,"street audible on the stage side");
             Press(m_Keyboard.wKey);
             yield return WaitUntil(() => ActiveScene == "Level_ParadoxSanctuary", 12f);
             Release(m_Keyboard.wKey);
             Assert.AreEqual("Level_ParadoxSanctuary", ActiveScene);
             yield return WaitSeconds(0.8f);
             Assert.IsFalse(LevelFlow.PendingFadeIn);
+            Assert.IsNotNull(OperaSanctuaryProgress.Load(), "the painted door saves the street entrance");
+            Assert.IsFalse(GameProgress.Current.IsCompleted(OperaSanctuaryProgress.Opera));
+            var soundOrigin = Object.FindAnyObjectByType<ParadoxStreetArrival>().transform;
+            Assert.IsTrue(soundOrigin.Find("Street cart").GetComponent<AudioSource>().isPlaying);
+            Assert.IsTrue(soundOrigin.Find("Cistern inlet").GetComponent<AudioSource>().isPlaying);
             Assert.IsNull(ActDirector.Active);
             Assert.IsFalse(Object.FindAnyObjectByType<ParadoxWalkTest>().enabled);
             var arrival = Motor.FeetPosition;
