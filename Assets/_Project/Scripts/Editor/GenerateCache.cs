@@ -181,6 +181,15 @@ namespace NullSpace.EditorTools
                     files.AddRange(Directory.EnumerateFiles(props, "*.blend", SearchOption.TopDirectoryOnly)
                         .Select(f => f.Replace('\\', '/')));
             }
+            // ch7 opera compiled rooms (OperaLevelStyle): ohash.py, the compiler scripts and the per-room configs decide
+            // freshness. The frozen OperaReference .blend is part of ohash.py's hash but not listed here (146 MB, read-only).
+            string opera = OperaLevelStyle.ScriptsFolder;
+            if (Directory.Exists(opera))
+            {
+                files.AddRange(Directory.EnumerateFiles(opera, "*.py", SearchOption.TopDirectoryOnly).Select(f => f.Replace('\\', '/')));
+                if (Directory.Exists($"{opera}/rooms"))
+                    files.AddRange(Directory.EnumerateFiles($"{opera}/rooms", "*.json", SearchOption.TopDirectoryOnly).Select(f => f.Replace('\\', '/')));
+            }
             files.Sort(StringComparer.Ordinal);
             return files;
         }

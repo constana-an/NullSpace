@@ -38,6 +38,6 @@
    "levels":["Level_C5_Monument"]},
   {"id":"ch6","titleKey":"chapter.ch6.title","subtitleKey":"chapter.ch6.subtitle","style":"SnowInn_v1",
    "levels":["Level_C6_SnowInn"]},
-  {"id":"ch7","titleKey":"chapter.ch7.title","subtitleKey":"chapter.ch7.subtitle","style":"Greybox",
+  {"id":"ch7","titleKey":"chapter.ch7.title","subtitleKey":"chapter.ch7.subtitle","style":"Opera_v1",
    "levels":["Level_C7_Opera"]}
 ]}

@@ -30,6 +30,8 @@ namespace NullSpace.EditorTools
             // chapter 5 Boullée (ArtBible/Chapter5_Boullee_Direction.md): Greybox + Blender-compiled, light-baked rooms
             BoulleeLevelStyle.StyleName,
             SnowInnLevelStyle.StyleName,
+            // chapter 7 opera (Architecture/C7_Opera_Compiled_Contract.md): Greybox + Blender-compiled opera rooms
+            OperaLevelStyle.StyleName,
         };
 
         /// <summary>The style names LevelPresentationBuilder can build (Chapters.json validation, contract §1).</summary>

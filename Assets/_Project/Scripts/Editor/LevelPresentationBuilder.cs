@@ -100,6 +100,7 @@ namespace NullSpace.EditorTools
                 case SchoolLevelStyle.StyleName: return new SchoolLevelStyle(new GreyboxLevelStyle());   // chapter 4: Greybox + compiled school rooms
                 case BoulleeLevelStyle.StyleName: return new BoulleeLevelStyle(new GreyboxLevelStyle());   // chapter 5: Greybox + Blender-compiled Boullée rooms
                 case SnowInnLevelStyle.StyleName: return new SnowInnLevelStyle(new GreyboxLevelStyle());   // chapter 6: Greybox + Blender-compiled snow-inn rooms and exterior
+                case OperaLevelStyle.StyleName: return new OperaLevelStyle(new GreyboxLevelStyle());   // chapter 7: Greybox + Blender-compiled opera rooms
                 default: throw new ArgumentException($"Unknown level style '{name}' in {StylesPath}.");
             }
         }
@@ -111,7 +112,7 @@ namespace NullSpace.EditorTools
             style.Decorate(ctx);
             TryDressSidewaysCrate(ctx);
             if (ArtParts.Apply(style, ctx) is string parts) Debug.Log(parts); // hand-made parts (Data/Styles/ArtParts.json)
-            if (style is GreyboxLevelStyle) C7GreyboxDressing.Apply(ctx); // ch7 slice fixes 2026-12-08: moon target, foyer
+            if (style is GreyboxLevelStyle || style is OperaLevelStyle) C7GreyboxDressing.Apply(ctx); // ch7 slice fixes 2026-12-08: moon target, foyer
             if (ctx.Level.levelId == "Level_C1M_A2_BoxOnly" && style is ArtLevelStyle art)
                 foreach (Transform room in ctx.Rooms.Values) art.DressC1F1Access(room);
             // C1-F1: keep the two live standing-door labels above the new Penrose lintel.
