@@ -39,6 +39,10 @@ namespace NullSpace.Puzzles
         public SocketKind Kind;
         public string Type;
         public bool Enabled = true;
+        /// <summary>Known now; true by default so synthetic worlds retain the old upper estimate unless they say otherwise.</summary>
+        public bool Discovered = true;
+        /// <summary>Rooms whose window glass has a real sightline to this socket in the current physical state.</summary>
+        public readonly HashSet<string> DiscoveryRooms = new HashSet<string>();
         /// <summary>Current partner (also set for an opened cut); null = sealed.</summary>
         public string Partner;
         /// <summary>Authored cut partner (Cut sockets only).</summary>
@@ -87,6 +91,8 @@ namespace NullSpace.Puzzles
         public string PlayerRoom, GoalRoom, NightGoalRoom;
         /// <summary>The level has a second light direction that the current beam traces cannot rule out.</summary>
         public bool HasNight;
+        /// <summary>Shoji outlines or water reflections may reveal doors outside the ordinary window sightline model.</summary>
+        public bool DiscoveryUnbounded;
         /// <summary>Non-null: the situation cannot be judged safely (the verdict is "not stuck").</summary>
         public string Unjudgeable;
         public readonly Dictionary<string, StuckRoom> Rooms = new Dictionary<string, StuckRoom>();
@@ -151,8 +157,9 @@ namespace NullSpace.Puzzles
     /// Reachability follows departures through every door of a reachable room that the player can leave by
     /// (<see cref="StuckSocket.Departable"/>, or any door of a reachable rotatable room, or any door at all once a box can
     /// be used): the current link if it may be powered, an opened or not-yet-cut cut (physical, never needs power),
-    /// any fold panel (FOLD), any compatible enabled red door (CONNECT; discovery is ignored, everything is assumed
-    /// discoverable). Ability switches and pass rules are ignored.
+    /// any fold panel (FOLD), any compatible enabled red door (CONNECT). A new target must be discovered, in reach,
+    /// discoverable through reachable window glass, or covered by the shoji/reflection upper estimate; current links
+    /// remain usable without discovery. Ability switches and pass rules are ignored.
     ///
     /// Power: a socket that no plate or sensor controls keeps its power. A controlled one may become powered when one
     /// of its sources may become active: a plate in a reachable room (or anywhere once boxes can move), or a sensor in a
@@ -301,6 +308,12 @@ namespace NullSpace.Puzzles
             a != b && a.Kind == SocketKind.Reconfigurable && b.Kind == SocketKind.Reconfigurable
             && a.Enabled && b.Enabled && a.Type == b.Type;
 
+        static bool Discoverable(StuckWorld world, StuckSocket target, HashSet<string> reach)
+        {
+            if (target.Discovered || target.Concealed || world.DiscoveryUnbounded || reach.Contains(target.RoomId)) return true;
+            return target.DiscoveryRooms.Overlaps(reach);
+        }
+
         /// <summary>Where the player may arrive by leaving through <paramref name="s"/> (its room is reachable).</summary>
         static IEnumerable<StuckSocket> Exits(StuckWorld world, StuckSocket s, System.Func<StuckSocket, bool> powered,
             HashSet<string> reach)
@@ -318,12 +331,12 @@ namespace NullSpace.Puzzles
             {
                 if (!s.Enabled || !powered(s)) yield break;
                 foreach (StuckSocket t in world.Sockets.Values)
-                    if (Compatible(s, t) && powered(t)) yield return t;
+                    if (Compatible(s, t) && powered(t) && Discoverable(world, t, reach)) yield return t;
             }
             else if (s.Kind == SocketKind.Fold)
             {
                 foreach (StuckSocket t in world.Sockets.Values)
-                    if (t != s && t.Kind == SocketKind.Fold) yield return t;
+                    if (t != s && t.Kind == SocketKind.Fold && Discoverable(world, t, reach)) yield return t;
             }
             else if (s.Kind == SocketKind.Stage) // Ch7: the prompt book may link it to any Stage door (upper estimate)
             {

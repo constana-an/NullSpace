@@ -120,7 +120,7 @@ namespace NullSpace.Tests.PlayMode
 
         static ComicFoldGlow Glow(string id) => Object.FindObjectsByType<ComicFoldGlow>(FindObjectsSortMode.None).Single(g => g.socketId == id);
 
-        [UnityTest]
+        [UnityTest, AllowStuck("this lighting fixture intentionally performs B2's fatal premature fold")]
         public IEnumerator LightReachingAPanel_FlashesItsRimOnce()
         {
             yield return LoadAndSettle();

@@ -69,12 +69,55 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
-        public void PitWithRedDoorOut_IsNotStuck_EvenUndiscoveredOrUnconnected()
+        public void PitWithRedDoorOut_IsNotStuck_WithDiscoveredTarget()
         {
             StuckWorld w = Pit();
             w.AddSocket("Pit_r", "Pit", SocketKind.Reconfigurable);
             w.AddSocket("Hall_r", "Hall", SocketKind.Reconfigurable, departable: false); // arrival side may be high
             Assert.IsFalse(Eval(w).Stuck, "CONNECT Pit_r -> Hall_r and walk out");
+        }
+
+        static StuckWorld UndiscoveredTarget(SocketKind kind)
+        {
+            StuckWorld w = Pit();
+            w.AddSocket("Pit_new", "Pit", kind);
+            w.AddSocket("Hall_new", "Hall", kind, departable: false).Discovered = false;
+            return w;
+        }
+
+        [TestCase(SocketKind.Reconfigurable)]
+        [TestCase(SocketKind.Fold)]
+        public void NewLinkTarget_UndiscoveredAndWithoutADiscoveryPath_IsStuck(SocketKind kind)
+        {
+            StuckVerdict v = Eval(UndiscoveredTarget(kind));
+            Assert.IsTrue(v.Stuck, v.Reason);
+            CollectionAssert.AreEquivalent(new[] { "Pit" }, v.Reachable);
+        }
+
+        [TestCase(SocketKind.Reconfigurable)]
+        [TestCase(SocketKind.Fold)]
+        public void NewLinkTarget_DiscoveredWindowVisibleOrOtherwiseDiscoverable_IsNotStuck(SocketKind kind)
+        {
+            StuckWorld w = UndiscoveredTarget(kind);
+            w.Sockets["Hall_new"].Discovered = true;
+            Assert.IsFalse(Eval(w).Stuck, "an already discovered target remains selectable");
+
+            w = UndiscoveredTarget(kind);
+            w.Sockets["Hall_new"].DiscoveryRooms.Add("Pit");
+            Assert.IsFalse(Eval(w).Stuck, "a real window sightline from reach may reveal a target in a windowless room");
+
+            w = UndiscoveredTarget(kind);
+            w.DiscoveryUnbounded = true;
+            Assert.IsFalse(Eval(w).Stuck, "shoji and reflection discovery stay an upper estimate");
+        }
+
+        [TestCase(SocketKind.Reconfigurable)]
+        [TestCase(SocketKind.Fold)]
+        public void CurrentLink_DoesNotRequireTargetDiscovery(SocketKind kind)
+        {
+            StuckWorld w = UndiscoveredTarget(kind);
+            w.Link("Pit_new", "Hall_new");
+            Assert.IsFalse(Eval(w).Stuck, "walking an existing link discovers the far room");
         }
 
         [Test]
