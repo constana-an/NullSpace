@@ -46,7 +46,8 @@ def hashes(level, room_id=None):
         canonical = json.dumps(room, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
         lines = ["style=opera-compiled-1", f"room={canonical}",
                  f"config={digest(path) if path.is_file() else 'none'}", *scripts, source]
-        for rel in sorted(set(config.get("extraSources", []))):
+        sets = [f"{BASE}/sets/{name}.py" for name in config.get("sets", [])]
+        for rel in sorted(set(config.get("extraSources", [])) | set(sets)):
             if rel not in extra_digests:
                 extra_digests[rel] = digest(ROOT / rel)
             lines.append(f"extra={rel}:{extra_digests[rel]}")

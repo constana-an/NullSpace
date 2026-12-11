@@ -73,6 +73,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        [Exhaustive] // 160+ s (2026-12-10)
         public IEnumerator CampaignMenu_NewGame_ContinueFromLanding_CompleteAndReplay()
         {
             LevelFlow.LoadMainMenu();

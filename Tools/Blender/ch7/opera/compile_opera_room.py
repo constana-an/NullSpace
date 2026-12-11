@@ -1,6 +1,7 @@
 """从冻结的歌剧院参考场景生成 Opera_v1 房间、图集和清单。"""
 import argparse
 import fnmatch
+import importlib
 import json
 import math
 import os
@@ -533,6 +534,12 @@ def run(args):
     for spec in config.get("context", []):
         buffer = obscured_buf if spec.get("coveredByVista") else environment_buf
         reference_meshes(buffer,sources,[spec],origin,None,[bounds])
+    # 房间专属模块：rooms/<id>.json 的 "sets": ["m2_stalls", …] → sets/<name>.py 的 build(...)。
+    # 模块文件由 ohash 自动计入本房间的指纹；公共脚本不因单间房的造型而改动。
+    buffers = dict(shell=shell_buf, glow=glow_buf, vista=vista_buf,
+                   environment=environment_buf, obscured=obscured_buf)
+    for name in config.get("sets", []):
+        importlib.import_module(f"sets.{name}").build(buffers, room, config, origin, sources)
     for obj in sources:
         bpy.data.objects.remove(obj,do_unlink=True)
     # 原材质图保持在只读源文件里，编译件按 SceneData 重建可复用的贴图槽。

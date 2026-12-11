@@ -129,6 +129,7 @@ namespace NullSpace.Tests.PlayMode
         /// <summary>Act 1 P3: the fire door never opens; box 03's red back door is reached by CONNECT through the boxes,
         /// its side door leads into LCORRX (box doors 13 / 14), door 13 into box 13 with the Moon page.</summary>
         [UnityTest]
+        [Exhaustive] // 160+ s (2026-12-10)
         public IEnumerator Act1_FireDoorBypass_ThroughBox03IntoLcorrX()
         {
             yield return LoadAndSettle();
