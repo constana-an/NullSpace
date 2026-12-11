@@ -417,6 +417,38 @@ namespace NullSpace.Tests.PlayMode
             yield return ResetAndAssertInitial();
         }
 
+        /// <summary>
+        /// Decision 2026-12-11 (ch1 finale review v2): the shed's two doors in the roof yard are not connected; their films
+        /// read as the warm-lit hall of 1-02 behind them (WayLights.json glows): a lit-room box over each front film and a
+        /// warm spill in front, generated disabled (no bake input) and on at runtime. Presentation only: no collider of its
+        /// own, the films stay sealed and solid.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ShedDoors_ReadAsALitRoom_PresentationOnly()
+        {
+            yield return LoadAndSettle();
+            var glows = Object.FindObjectsByType<NullSpace.Rendering.WayDoorGlow>(FindObjectsSortMode.None)
+                .ToDictionary(g => g.name);
+            foreach (string socket in new[] { "Socket_FY_01", "Socket_FY_03" })
+            {
+                Assert.IsTrue(glows.TryGetValue(NullSpace.Rendering.WayDoorGlow.Prefix + socket, out var g), socket + " glows");
+                Transform film = g.transform.parent.Find(GreyboxRoomBuilder.MembranePrefix + socket);
+                Assert.IsNotNull(film, socket + " film beside it");
+                Assert.IsTrue(g.Glow.enabled, socket + ": the lit room is shown at runtime");
+                Assert.AreEqual("NullSpace/SHD_DoorGlow", g.Glow.sharedMaterial.shader.name);
+                Assert.IsTrue(g.Spill.enabled && g.Spill.type == LightType.Spot, socket + ": warm spill on");
+                Assert.IsTrue(g.Pool != null && g.Pool.enabled, socket + ": light pool on the paving");
+                Assert.Less(g.Pool.bounds.min.y, film.GetComponent<Renderer>().bounds.min.y + 0.05f, socket + ": pool on the ground");
+                Assert.IsEmpty(g.GetComponentsInChildren<Collider>(true), socket + ": no collider");
+                Assert.IsTrue(G.IsSealed(socket), socket + " is still a sealed door");
+                Assert.IsTrue(film.GetComponent<Renderer>().bounds.size.magnitude > 0f);
+                Assert.Less(Vector3.Distance(g.Glow.bounds.center, film.GetComponent<Renderer>().bounds.center), 0.05f,
+                    socket + ": over its film");
+                Assert.Less(g.Spill.transform.forward.y, -0.3f, socket + ": the spill falls onto the paving");
+            }
+            Assert.AreEqual(2, glows.Count, "only the shed's two front doors");
+        }
+
         [UnityTest]
         public IEnumerator Sightlines_HCannotDiscoverOutside_VNorthWindowDiscoversOfflineDoor_ThenReset()
         {

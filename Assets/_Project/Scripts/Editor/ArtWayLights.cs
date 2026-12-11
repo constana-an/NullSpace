@@ -74,10 +74,30 @@ namespace NullSpace.EditorTools
             public float intensity = 5f, range = 2.5f, spotAngle = 40f;
         }
 
+        /// <summary>
+        /// A sealed door that reads as a lit room behind it (decision 2026-12-11, ch1 finale review v2: 06's shed doors, the
+        /// hall of 1-02 behind them): a box just around the door's film drawn as a warm-lit room behind it (SHD_DoorGlow,
+        /// interior mapping) and a warm spot on the ground in front of it. A standing-door face shines towards the side it faces (front: <c>facing</c>, back: the other).
+        /// Both added disabled (no bake input); <see cref="WayDoorGlow"/> switches them on at runtime. Renderer and light
+        /// only: the film keeps its collider and its RoomGraph state.
+        /// </summary>
+        [Serializable]
+        public class Glow
+        {
+            public string socketId;
+            public float intensity = 14f, range = 6.5f, angle = 120f;
+            /// <summary>Gain of the light pool on the ground in front (0 = none).</summary>
+            public float pool = 0.9f;
+        }
+
+        public const string GlowShader = "NullSpace/SHD_DoorGlow";
+        public const string GlowMaterialPrefix = "MAT_Art_WayGlow_";   // generated (MAT_Art_* is git-ignored)
+
         [Serializable]
         public class Entry
         {
             public string levelId;
+            public List<Glow> glows = new List<Glow>();
             public List<Fill> fills = new List<Fill>();
             public List<Spill> spills = new List<Spill>();
             public List<Shaft> shafts = new List<Shaft>();
@@ -116,6 +136,7 @@ namespace NullSpace.EditorTools
 
             string where = $"WayLights.json: level '{e.levelId}'";
             foreach (Fill f in e.fills) BuildFill(ctx, f, where);
+            foreach (Glow g in e.glows) BuildGlow(ctx, g, where);
             foreach (Spill s in e.spills) BuildSpill(ctx, s, where);
             foreach (Shaft s in e.shafts) BuildShaft(ctx, s, lattice, where);
             foreach (Shade s in e.shades) BuildShade(ctx, s, lattice, where);
@@ -157,6 +178,113 @@ namespace NullSpace.EditorTools
             light.shadows = LightShadows.None;
             light.intensity = f.intensity;
             go.AddComponent<WayFillLight>().Configure(light);
+        }
+
+        static void BuildGlow(LevelBuildContext ctx, Glow g, string where)
+        {
+            // the door and the side it is seen from (room-local): a wall door from inside its room, a standing-door face
+            // from the side it faces
+            Transform root = null;
+            Vector3 toward = Vector3.zero;
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                foreach (DoorLayout door in room.doors)
+                    if (door.socketId == g.socketId)
+                    {
+                        root = ctx.Rooms[room.roomId];
+                        toward = -GreyboxRoomSolver.OutwardNormal(door);
+                    }
+                foreach (StandingDoorLayout sd in room.standingDoors)
+                {
+                    if (sd.front?.socketId == g.socketId) { root = ctx.Rooms[room.roomId]; toward = sd.FacingVector; }
+                    if (sd.back?.socketId == g.socketId) { root = ctx.Rooms[room.roomId]; toward = -sd.FacingVector; }
+                }
+            }
+            if (root == null) throw new InvalidOperationException($"{where} glow: no door '{g.socketId}'.");
+            string name = GreyboxRoomBuilder.MembranePrefix + g.socketId;
+            Renderer film = root.Find(GreyboxRoomBuilder.GeometryName)?.Cast<Transform>()
+                .FirstOrDefault(t => t.name == name)?.GetComponent<Renderer>();
+            if (film == null) throw new InvalidOperationException($"{where} glow: '{g.socketId}' has no film renderer '{name}'.");
+
+            // a box just around the film: 12 mm proud of both faces, 2 mm inside the frame
+            Bounds b = film.bounds;
+            Vector3 size = b.size;
+            int thin = size.x <= size.y && size.x <= size.z ? 0 : size.y <= size.z ? 1 : 2;
+            for (int i = 0; i < 3; i++) size[i] = i == thin ? size[i] + 0.024f : Mathf.Max(0.01f, size[i] - 0.004f);
+            var go = new GameObject(WayDoorGlow.Prefix + g.socketId);
+            go.transform.SetParent(film.transform.parent, false);
+            go.transform.SetPositionAndRotation(b.center, Quaternion.identity);
+            go.transform.localScale = Vector3.one;
+            var box = new PartMeshBuilder();
+            box.Box(Vector3.zero, size, 0);
+            go.AddComponent<MeshFilter>().sharedMesh = box.Bake(WayDoorGlow.Prefix + g.socketId);
+            var r = go.AddComponent<MeshRenderer>();
+            // an imagined warm room behind the door (interior mapping, SHD_DoorGlow): one material per door (its frame)
+            Vector3 outward = root.TransformDirection(toward).normalized;
+            Vector3 across = Vector3.Cross(Vector3.up, outward).normalized;
+            Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial(GlowMaterialPrefix + g.socketId, GlowShader);
+            m.SetVector("_DoorCenter", b.center);
+            m.SetVector("_DoorOut", outward);
+            m.SetVector("_DoorHalf", new Vector4(Mathf.Abs(Vector3.Dot(b.extents, across)), b.extents.y, 0f, 0f));
+            m.SetColor("_EdgeColor", Color.Lerp(NullSpacePalette.Peach, NullSpacePalette.Ivory, 0.25f));
+            UnityEditor.EditorUtility.SetDirty(m);
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+
+            // the spill: from just inside the opening's top, out and down onto the ground in front
+            var lightGo = new GameObject(WayDoorGlow.Prefix + g.socketId + "_Spill");
+            lightGo.transform.SetParent(go.transform, false);
+            lightGo.transform.position = b.center + Vector3.up * (b.extents.y * 0.7f) - outward * 0.05f;
+            lightGo.transform.rotation = Quaternion.LookRotation((outward + Vector3.down * 0.9f).normalized, Vector3.up);
+            Light light = lightGo.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = LightColor;
+            light.intensity = g.intensity;
+            light.range = g.range;
+            light.spotAngle = g.angle;
+            light.innerSpotAngle = Mathf.Max(1f, g.angle - 50f);
+            light.shadows = LightShadows.None;
+
+            // the spill as paving sees it: the yard's paving is sunlit to the top of the flat shader's bands, where a spot
+            // light no longer shows, so a light wash (SHD_Boullee_LightWash: dst x (1 + warm)) lies on the ground in front,
+            // brightest at the sill and gone ~2.6 m out
+            const float poolDepth = 2.6f;
+            float poolWidth = 2f * Mathf.Abs(Vector3.Dot(b.extents, across)) + 0.6f;
+            var pool = new GameObject(WayDoorGlow.Prefix + g.socketId + "_Pool");
+            pool.transform.SetParent(go.transform, false);
+            pool.AddComponent<MeshFilter>().sharedMesh = UnitQuad(WayDoorGlow.Prefix + g.socketId + "_Pool");
+            pool.AddComponent<MeshRenderer>();
+            pool.transform.position = new Vector3(b.center.x, b.min.y + 0.012f, b.center.z) + outward * (poolDepth * 0.5f + 0.05f);
+            pool.transform.rotation = Quaternion.LookRotation(Vector3.down, -outward); // faces up, v towards the door
+            pool.transform.localScale = new Vector3(poolWidth, poolDepth, 1f);
+            Material wash = GreyboxLevelStyle.GetOrCreateShaderMaterial(GlowMaterialPrefix + "Pool", "NullSpace/SHD_Boullee_LightWash");
+            wash.SetColor("_Colour", new Color(1f, 0.72f, 0.48f));
+            wash.SetFloat("_Gain", g.pool);
+            wash.SetFloat("_Wash", 1f);
+            wash.SetFloat("_Mode", 0f);
+            wash.SetVector("_Size", new Vector4(poolWidth, poolDepth, 0f, 0f));
+            wash.SetFloat("_Soft", 0.45f);
+            wash.SetFloat("_TopBias", 1f);
+            UnityEditor.EditorUtility.SetDirty(wash);
+            var pr = pool.GetComponent<MeshRenderer>();
+            pr.sharedMaterial = wash;
+            pr.shadowCastingMode = ShadowCastingMode.Off;
+            pr.receiveShadows = false;
+            go.AddComponent<WayDoorGlow>().Configure(r, light, pr);
+        }
+
+        /// <summary>A 1 × 1 quad in the XY plane facing −Z, uv 0..1 (the generator's own mesh: Art scenes use no built-in
+        /// primitives, ExteriorArtTests).</summary>
+        static Mesh UnitQuad(string name)
+        {
+            var mesh = new Mesh { name = name };
+            mesh.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) };
+            mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+            mesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            mesh.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         static void BuildSpill(LevelBuildContext ctx, Spill s, string where)
