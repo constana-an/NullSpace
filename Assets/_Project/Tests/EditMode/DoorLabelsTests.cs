@@ -143,9 +143,12 @@ namespace NullSpace.Tests.EditMode
                         Assert.AreEqual(link, plate.Find("Link").GetComponent<TextMesh>().text, where);
                         foreach (TextMesh line in text)
                         {
-                            // Board (greybox look) = Ivory on Navy; link-only under a style's own plate = Navy on the wall.
+                            // Board (greybox look) = Ivory on Navy; link-only under a style's own plate = Navy on the wall;
+                            // Opera_v1 walnut plaque (a StylePlate with its own Board) = warm ivory.
                             bool boarded = plate.Find(NameplateDecor.BoardName) != null;
-                            Assert.AreEqual(boarded ? NullSpacePalette.Ivory : NullSpacePalette.Navy, line.color, where);
+                            Transform stylePlate = plate.Find(NameplateDecor.StylePlateName);
+                            bool plaque = stylePlate != null && stylePlate.Find(NameplateDecor.BoardName) != null;
+                            Assert.AreEqual(plaque ? OperaLevelStyle.PlaqueText : boarded ? NullSpacePalette.Ivory : NullSpacePalette.Navy, line.color, where);
                             Assert.AreEqual("LegacyRuntime", line.font.name, where);
                         }
                         Assert.AreEqual(Quaternion.identity, plate.localRotation, where);

@@ -60,8 +60,9 @@ namespace NullSpace.EditorTools
         // ------------------------------------------------------------------------------------------ runtime parts
 
         public const string PlaqueName = NameplateDecor.StylePlateName;
-        static readonly Color Lacquer = Hex("#B3201B"), FixedLacquer = Hex("#1C2233"), Walnut = Hex("#3A2518"), Brass = Hex("#B08A4A"),
-            PlaqueText = Hex("#EADBB8");
+        static readonly Color Lacquer = Hex("#B3201B"), FixedLacquer = Hex("#1C2233"), Walnut = Hex("#3A2518"), Brass = Hex("#B08A4A");
+        /// <summary>Warm ivory letters on the walnut plaque (DoorLabelsTests checks it).</summary>
+        public static readonly Color PlaqueText = Hex("#EADBB8");
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
 
