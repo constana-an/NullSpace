@@ -700,7 +700,18 @@ namespace NullSpace.Puzzles
         public const float WalkOutroFadeSeconds = 2.5f;
         /// <summary>Ch6 phase 2 §4: the last completion went through a goal with <c>outro: "walk"</c>.</summary>
         public bool WalkOutro { get; private set; }
-        float CompleteFade => WalkOutro ? WalkOutroFadeSeconds : completeFadeDuration;
+        /// <summary>
+        /// Seconds of the black fade when the goal hands over to another scene (<c>goal.nextScene</c>, ch7 painted
+        /// door 113 → night street): a short dip straight into the next scene's first-person landing.
+        /// </summary>
+        public const float SceneHandoffFadeSeconds = 0.45f;
+        /// <summary>
+        /// The last completion went through a goal with <c>nextScene</c>: the level is a doorway into another scene,
+        /// not the chapter's end, so no chapter outro (the overview showed the opera's greybox shell, c7 playtest
+        /// 2026-12-10) and only <see cref="SceneHandoffFadeSeconds"/> of black.
+        /// </summary>
+        public bool SceneHandoff { get; private set; }
+        float CompleteFade => SceneHandoff ? SceneHandoffFadeSeconds : WalkOutro ? WalkOutroFadeSeconds : completeFadeDuration;
 
         /// <summary>
         /// The night ending's completion waits while a show holds <see cref="NightFinaleShow"/>, at most
@@ -747,6 +758,7 @@ namespace NullSpace.Puzzles
             CompletionSeconds = ElapsedSeconds;
             CompletionCount++;
             WalkOutro = false;
+            SceneHandoff = false;
             NightEnding = m_Night != null && goal == m_Night.NightGoal;
             if (NightEnding) GameProgress.Current.MarkC5NightEnding(); // §4.6 save flag
             m_Undo.Clear();
@@ -779,7 +791,12 @@ namespace NullSpace.Puzzles
                 // the chapter 5 night goal is the only other one.
                 WalkOutro = graph.Layout != null && graph.Layout.HasGoal && graph.Layout.goal.IsWalkOutro
                             && (m_Night == null || goal != m_Night.NightGoal);
+                SceneHandoff = !WalkOutro && graph.Layout != null && graph.Layout.HasGoal
+                               && !string.IsNullOrEmpty(graph.Layout.goal.nextScene)
+                               && (m_Night == null || goal != m_Night.NightGoal);
                 if (WalkOutro) Debug.Log("[PuzzleDirector] Walk-down outro: no overview, slow fade"); // Ch6 phase 2 §4
+                else if (SceneHandoff)
+                    Debug.Log($"[PuzzleDirector] Scene handoff to {graph.Layout.goal.nextScene}: no overview, short fade");
                 else if (info != null && ChapterOutroDirector.ShouldPlay(info.LevelId, goal.IsEnding))
                 {
                     player.ClearInput();
