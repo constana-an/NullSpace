@@ -18,6 +18,17 @@ namespace NullSpace.EditorTools
             var foyer = ctx.Rooms[C7GreyboxDressing.FoyerRoomId];
             var geo = foyer.Find(GreyboxRoomBuilder.GeometryName);
             var original = geo.Find("C7_FoyerDressing");
+            if (OperaLevelStyle.IsCompiled(foyer))
+            {
+                // The compiled foyer (Opera_v1, M2) carries its own floor, runner, sconces, stairs and validator
+                // cabinet: the greybox dressing's duplicates go; the chandelier, slots and named nodes stay.
+                foreach (Transform part in original)
+                    if (part.name.StartsWith("C7_Foyer_Tiles") || part.name == "C7_Foyer_Runner" || part.name.StartsWith("C7_Foyer_Sconce"))
+                        part.GetComponent<MeshRenderer>().enabled = false;
+                foyer.Find("InteractionPoints/ItemSlot_Gate_Foyer/ItemSlot_Gate_Foyer_Base")
+                    .GetComponent<MeshRenderer>().sharedMaterial = Finish("Brass");
+                return;
+            }
             var look = Mount(geo, "Opera foyer first look", Vector3.zero);
             var walnut = Finish("TicketCabinetWalnut");
             var dark = Finish("WorkOak");

@@ -53,8 +53,43 @@ namespace NullSpace.EditorTools
                 }
                 if (Apply(root, room, asset)) compiled.Add(room.roomId);
             }
+            int vistas = HideCoveredVistas(ctx, compiled);
             int restyled = RestyleRuntime(ctx, compiled);
-            Debug.Log($"[OperaLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], {restyled} runtime parts restyled");
+            Debug.Log($"[OperaLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], {restyled} runtime parts restyled, {vistas} stand-in vistas hidden");
+        }
+
+        /// <summary>True once <see cref="Apply"/> has put a compiled shell into this room.</summary>
+        public static bool IsCompiled(Transform roomRoot) =>
+            roomRoot != null && roomRoot.Find($"{GreyboxRoomBuilder.GeometryName}/{ShellName}") != null;
+
+        /// <summary>A room's Vista is a stand-in for the space seen through its windows (the boxes' rough stalls). Once
+        /// the room it stands in for is compiled itself, the stand-in would sit inside the real room, so it goes: the
+        /// Vista's bounds centre lies inside another compiled room's shell bounds. A neighbour falling back to greybox
+        /// keeps the stand-in.</summary>
+        static int HideCoveredVistas(LevelBuildContext ctx, List<string> compiled)
+        {
+            var shells = new List<(string id, Bounds bounds)>();
+            foreach (string id in compiled)
+                if (ctx.Rooms.TryGetValue(id, out Transform root) &&
+                    root.Find($"{GreyboxRoomBuilder.GeometryName}/{ShellName}/Shell") is Transform s &&
+                    s.TryGetComponent(out Renderer r))
+                    shells.Add((id, r.bounds));
+            int n = 0;
+            foreach (string id in compiled)
+            {
+                if (!ctx.Rooms.TryGetValue(id, out Transform root)) continue;
+                Transform vista = root.Find($"{GreyboxRoomBuilder.GeometryName}/{ShellName}/Vista");
+                if (vista == null || !vista.TryGetComponent(out Renderer vr)) continue;
+                foreach ((string other, Bounds b) in shells)
+                {
+                    if (other == id || !b.Contains(vr.bounds.center)) continue;
+                    vr.enabled = false;
+                    Debug.Log($"[OperaLevelStyle] {id}: Vista hidden, {other} is compiled");
+                    n++;
+                    break;
+                }
+            }
+            return n;
         }
 
         // ------------------------------------------------------------------------------------------ runtime parts
