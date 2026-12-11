@@ -768,6 +768,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest, Timeout(900000)]
+        [Exhaustive] // 40 s (2026-12-11)
         public IEnumerator ConnectBeforeDelivery_OfflineExitRefuses_ThenTwoTurnsComplete()
         {
             yield return LoadRobot();
