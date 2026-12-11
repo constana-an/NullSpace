@@ -16,6 +16,16 @@ scenic['说明']='浅灰绿压花玻璃，保留厚度与半透明'
 scenic_shader.inputs['Base Color'].default_value=cp.rgba('A4AE93')
 scenic_shader.inputs['Roughness'].default_value=.28
 scenic.diffuse_color=(*cp.rgba('A4AE93')[:3],.49)
+sys.path.insert(0,str(base))
+import stage_cabinet
+cabinet_emission,cabinet_normal=stage_cabinet.textures(base)
+cabinet_live=stage_cabinet.material('M_C7P2_CabinetHotLens',cabinet_emission)
+glass_normal=scenic.node_tree.nodes.new('ShaderNodeTexImage')
+glass_normal.image=cabinet_normal
+glass_bump=scenic.node_tree.nodes.new('ShaderNodeNormalMap')
+glass_bump.inputs['Strength'].default_value=.26
+scenic.node_tree.links.new(glass_normal.outputs['Color'],glass_bump.inputs['Color'])
+scenic.node_tree.links.new(glass_bump.outputs['Normal'],scenic_shader.inputs['Normal'])
 diffuser=cp.mat('M_C7P2_CabinetDiffuser','Peach',A,0,1,.41)
 mirror=cp.mat('Mirror','Glass',A,.95); haute=cp.mat('M_C7P2_Crown_Emit','Peach',A,0,1,2.4); basse=cp.mat('M_C7P2_Basket_Emit','Peach',A,0,1,3.2)
 def K(q,prop,value):
@@ -127,7 +137,8 @@ for sig in (-1,1):
     for z in (.032,.975):
         B(v,q,'GlazingRail',-sig*.273,-.001,z,.454,.050,.064,wood,.007)
     # Both panes sit inside the rebate with continuous stops facing the operator.
-    B(v,q,'ScenicPane',-sig*.272,.011,.504,.462,.007,.886,scenic,.001)
+    pane=B(v,q,'ScenicPane',-sig*.272,.011,.504,.462,.007,.886,scenic,.001)
+    pane['c7_cabinet_front_uv']=True
     for dx in (.047,.499):
         B(v,q,'VerticalGlazingBead',-sig*dx,-.002,.504,.013,.019,.886,wood,.003)
     for z in (.067,.941):
@@ -143,10 +154,7 @@ for sig in (-1,1):
     K(q,'rotation_euler',(0,0,-sig*1.49))
 
 B(v,r,'LampCradle',0,.100,.326,.943,.313,.079,iron,.011)
-for x in (-.314,0,.314):
-    CY(v,r,'Reflector',x,.051,.520,.110,.157,iron,'Y',16)
-    CY(v,r,'LensRim',x,-.033,.520,.116,.026,gold,'Y',20)
-    CY(v,r,'LampGlass',x,-.049,.520,.082,.015,diffuser,'Y',20)
+stage_cabinet.lamps(mesh,CY,B,v,r,gold,iron,diffuser,cabinet_live)
 B(v,r,'VentInlay',0,.047,1.359,.974,.356,.007,iron,.004)
 for i in range(11):
     B(v,r,'Vent',-.431+i*.086,.047,1.364,.019,.303,.005,wood,.001)
@@ -401,23 +409,72 @@ B(v,r,'PromptBook',-.27,.264,1.21,.28,.164,.027,paper)
 B(v,r,'BookSpine',-.414,.265,1.213,.018,.168,.041,green)
 B(v,r,'SpringClip',-.27,.316,1.226,.103,.022,.010,gold,0)
 
-v,r=add('SceneryWagon_Patina',6000,'更大轮和真景片背架')
-for x in (-.48,.48):
+v,r=add('SceneryWagon_Patina',6000,'景片车，承托槽、收紧带和脚轮刹车')
+for side in (-1,1):
+    x=side*.48
     for y in (-.44,.44):
-        q=move(v,r,'Wheel_Pivot',(x,y,.143));CY(v,q,'CastWheel',0,0,0,.143,.081,iron,'X',16);CY(v,q,'BronzeHub',.043,0,0,.045,.046,gold,'X',12)
-        for dx in (-.064,.064):B(v,r,'CastFork',x+dx,y,.236,.037,.125,.153,iron)
-    B(v,r,'ShockRail',x,.01,.329,.114,1.18,.125,iron)
+        q=move(v,r,'Wheel_Pivot',(x,y,.143))
+        CY(v,q,'CastWheel',0,0,0,.143,.079,iron,'X',24)
+        CY(v,q,'WheelRim',side*.037,0,0,.111,.019,iron,'X',22)
+        CY(v,q,'BronzeHub',side*.054,0,0,.042,.045,gold,'X',16)
+        CY(v,q,'AxleNut',side*.083,0,0,.023,.022,iron,'X',8)
+        for dx in (-.063,.063):
+            B(v,r,'CastFork',x+dx,y+.023,.235,.032,.147,.139,iron,.008)
+        CY(v,r,'CasterSwivel',x,y+.034,.291,.076,.025,iron,'Z',16)
+        if y<0:
+            rod(v,r,'WheelBrake',(x+side*.038,y-.034,.246),(x+side*.064,y-.083,.259),.032,.020,gold,.004)
+            B(v,r,'BrakeTread',x+side*.064,y-.101,.263,.068,.068,.020,iron,.004)
+    B(v,r,'ShockRail',x,.010,.327,.118,1.18,.105,iron,.009)
+    for y in (-.545,.55):
+        B(v,r,'RubRailBumpers',x,y,.348,.153,.090,.112,iron,.018)
+    for y in (-.407,.409):
+        CY(v,r,'DeckBoltHead',x,y,.404,.018,.011,gold,'Z',8)
+
 for i in range(9):
-    x=(i-4)*.123;z=.355+.001*i%3
-    B(v,r,'DingedDeckPlank',x,0,z,.119,1.15,.078,wood,.014)
-for y in (-.29,.29): B(v,r,'DeckTransom',0,y,.295,1.09,.074,.050,iron,0)
-B(v,r,'CanvasReverse',0,.303,.97,1.06,.027,1.10,cloth)
-for x in (-.529,.529):
-    B(v,r,'Upright',x,.36,.97,.064,.095,1.2,wood)
-    rod(v,r,'TriangulatedStake',(x,-.43,.38),(x,.319,1.27),.064,.055,iron)
-for z in (.43,1.03,1.52): B(v,r,'RearFrameRail',0,.357,z,1.05,.068,.063,wood)
-for sig in (-1,1):rod(v,r,'CanvasReverseBrace',(sig*.50,.369,.47),(-sig*.46,.369,1.47),.059,.054,wood)
-blank(B(v,r,'BlankStockPlate',.314,.402,1.386,.175,.014,.075,gold),.127,.043,'c7.scenery.stock')
+    B(v,r,'DingedDeckPlank',(i-4)*.123,0,.356+.0005*(i%3),.119,1.125,.083,wood,.009)
+for y in (-.29,.29):
+    B(v,r,'DeckTransom',0,y,.291,1.09,.093,.056,iron,.005)
+
+# Both lower stiles rest on the rubber-lined heel channel. The rear fixed frame takes compression.
+B(v,r,'HeelChannel',0,.338,.416,1.064,.163,.053,iron,.010)
+B(v,r,'HeelChannelLiner',0,.333,.450,1.010,.100,.022,green,.006)
+for y in (.258,.414):
+    B(v,r,'HeelChannelLips',0,y,.456,1.067,.026,.071,iron,.007)
+B(v,r,'CanvasReverse',0,.332,.948,1.002,.024,1.011,cloth,.004)
+for side in (-1,1):
+    x=side*.501
+    B(v,r,'FlatWoodStile',x,.340,.952,.059,.070,1.028,wood,.007)
+    B(v,r,'StandSocket',side*.522,.388,.433,.112,.137,.095,iron,.010)
+    B(v,r,'Upright',side*.522,.390,.949,.071,.096,1.179,wood,.008)
+    rod(v,r,'TriangulatedStake',(side*.517,-.377,.414),(side*.522,.366,1.281),.064,.058,iron,.005)
+    for yy,z in ((-.374,.429),(.367,1.268)):
+        CY(v,r,'StakePivotFastener',side*.554,yy,z,.021,.017,gold,'X',12)
+    for z in (.582,1.347):
+        CY(v,r,'FlatFrameFastener',x,.384,z,.016,.021,iron,'Y',10)
+for z in (.457,.933,1.449):
+    B(v,r,'RearFrameRail',0,.366,z,1.029,.067,.066,wood,.006)
+rod(v,r,'CanvasReverseBrace',(-.478,.400,.485),(.478,.400,1.418),.063,.054,wood,.005)
+
+# The raised push bar leaves the loaded flat in the channel while the dolly is steered.
+for side in (-1,1):
+    x=side*.462
+    path(v,r,'WagonPushHandle',[(x,-.469,.395),(x,-.497,.778),(x,-.490,1.076),
+         (side*.418,-.482,1.138)],.044,iron)
+path(v,r,'WagonPushGrip',[(-.418,-.482,1.138),(.418,-.482,1.138)],.053,iron)
+path(v,r,'WagonWrappedGrip',[(-.245,-.482,1.138),(.245,-.482,1.138)],.061,cloth)
+
+# One taut strap passes around the flat and behind the stand, with a keeper on the service side.
+B(v,r,'FrontWebbing',0,.297,1.127,1.059,.014,.049,cloth,.003)
+B(v,r,'RearWebbing',0,.449,1.127,1.060,.014,.049,cloth,.003)
+for x in (-.534,.534):
+    B(v,r,'WebbingTurn',x,.373,1.127,.019,.161,.049,cloth,.004)
+B(v,r,'StrapTail',.227,.467,1.127,.217,.014,.043,cloth,.003)
+for x in (.107,.227):
+    B(v,r,'StrapBuckleBars',x,.463,1.127,.015,.031,.072,gold,.004)
+for z in (1.094,1.159):
+    B(v,r,'StrapBuckleRims',.167,.463,z,.106,.031,.013,gold,.004)
+B(v,r,'StrapBuckleTongue',.170,.483,1.127,.095,.015,.011,gold,.003)
+blank(B(v,r,'BlankStockPlate',.312,.407,1.386,.174,.014,.071,gold),.127,.043,'c7.scenery.stock')
 
 s.frame_set(1)
 s.timeline_markers.clear()
@@ -437,6 +494,9 @@ for key,(c,v,k,r) in R.items():
                 for vi,li in zip(f.vertices,f.loop_indices):
                     pp=me.vertices[vi].co
                     me.uv_layers[0].data[li].uv=(.625+math.atan(pp[a]*2)*.062,.125+math.atan(pp[b]*2)*.062)
+    for o in v.objects:
+        if o.type=='MESH' and o.get('c7_cabinet_front_uv'):
+            stage_cabinet.set_front_uv(o)
     specs['SM_C7_'+key]=(r,list(v.objects))
     meta[key]['活动节点']=[o.name for o in v.objects if o.type=='EMPTY' and (o.name.endswith('_Pivot') or o.name.endswith('_Move'))]
 for ob,tile,a,b in overrides:
@@ -485,6 +545,13 @@ for m in set(m for r,obs in specs.values() for o in obs if o.type=='MESH' for m 
     nt.links.new(source,mix.inputs[1]);nt.links.new(att.outputs['Color'],mix.inputs[2]);nt.links.new(mix.outputs[0],socket)
 
 sys.path.insert(0, str(base))
+from stage_manager_desk import refine as refine_stage_manager_desk
+desk_root, _ = specs["SM_C7_StageManagerDesk_Patina"]
+desk_collection = bpy.data.collections["StageManagerDesk_Patina_VIS"]
+opera_library = base.parent/"OperaReference/C7_OperaReference.blend"
+refine_stage_manager_desk(desk_collection,desk_root,opera_library)
+specs["SM_C7_StageManagerDesk_Patina"] = (desk_root,list(desk_collection.objects))
+
 from central_curtain import refine as refine_central_curtain
 curtain_root, _ = specs["SM_C7_MainCurtain"]
 curtain_collection = bpy.data.collections["MainCurtain_VIS"]

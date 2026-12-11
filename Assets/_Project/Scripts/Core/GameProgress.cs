@@ -609,6 +609,13 @@ namespace NullSpace.Core
             Save();
         }
 
+        internal void ClearOperaRun()
+        {
+            if (m_Data.seen == null || m_Data.seen.RemoveAll(id =>
+                id != null && id.StartsWith("c7.opera.", StringComparison.Ordinal)) == 0) return;
+            Save();
+        }
+
         /// <summary>New game: every one-shot moment plays again (level records are kept).</summary>
         public void ClearSeen()
         {

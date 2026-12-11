@@ -9,24 +9,33 @@ namespace NullSpace.Playtests
 {
     public sealed class ParadoxStreetArrival : MonoBehaviour
     {
+        // A single sluice wheel can be seen from the court steps and the upper canal.
+        public static readonly Vector3 HeadgateWheel = new Vector3(-8.6f,9.24f,-10.44f);
         [SerializeField] PlayerMotor player;
         [SerializeField] GoalZone summit;
         [SerializeField] UIDocument menu;
+        [SerializeField] TextAsset routeAsset;
+        public ParadoxWalkRoute Route => JsonUtility.FromJson<ParadoxWalkRoute>(routeAsset.text);
+        OperaSanctuaryProgress progress;
+        ParadoxWalkRoute route;
+        int nextLanding;
 
         VisualElement pauseLayer, summitLayer;
         Button explore, mainMenu;
         float remainingFade;
         float revealAt;
         bool atEnding;
+        AudioSource street, cistern;
 
         public bool ReachedSummit { get; private set; }
         public bool ChoicesVisible => atEnding && summitLayer.ClassListContains("menu-layer--visible");
 
-        public void Configure(PlayerMotor motor, GoalZone goal, UIDocument document)
+        public void Configure(PlayerMotor motor, GoalZone goal, UIDocument document, TextAsset walkRoute)
         {
             player = motor;
             summit = goal;
             menu = document;
+            routeAsset = walkRoute;
         }
 
         void Awake() => remainingFade = LevelFlow.TakePendingFadeIn() ? LevelFlow.FadeInSeconds : 0f;
@@ -35,6 +44,32 @@ namespace NullSpace.Playtests
         {
 #if NULLSPACE_OPERA_REVIEW
             if (OperaReviewProgress.Tracking) gameObject.AddComponent<OperaReviewLandings>().Begin(player);
+#else
+            progress = OperaSanctuaryProgress.Load();
+            if (progress != null)
+            {
+                route = Route;
+                int landing = System.Array.IndexOf(route.names, progress.landing);
+                if (landing >= 0 && landing + 1 < route.main.Length)
+                {
+                    Vector3 feet = route.main[landing] + Vector3.up * .03f;
+                    var heading = Quaternion.LookRotation(Vector3.ProjectOnPlane(route.main[landing+1] - feet, Vector3.up));
+                    player.Teleport(feet, heading);
+                    player.GetComponent<PlayerRespawn>().SetSpawn(feet, heading);
+                    nextLanding = landing + 1;
+                }
+                ReachedSummit = progress.Finished;
+                if (ReachedSummit) progress.Complete();
+            }
+#endif
+#if !NULLSPACE_OPERA_REVIEW || NULLSPACE_OPERA_BACKSTAGE
+            street = OperaChangeoverAudio.NightStreet(transform, new Vector3(3.3f,1.3f,27.6f), 19f);
+            AudioBus.Register(street, AudioBusId.Ambient, .86f);
+            OperaChangeoverAudio.PlayStreet(street);
+            cistern = OperaChangeoverAudio.Emitter(transform, "Cistern inlet", SoundBank.Pick(SoundId.OnsenWater),
+                new Vector3(-30.1f,-4.4f,5.3f), 24f);
+            AudioBus.Register(cistern, AudioBusId.Ambient, .70f);
+            cistern.Play();
 #endif
             var root = menu.rootVisualElement;
             pauseLayer = root.Q("pause-layer");
@@ -60,19 +95,38 @@ namespace NullSpace.Playtests
         void Update()
         {
             remainingFade = Mathf.Max(0f, remainingFade - Time.unscaledDeltaTime);
+            if (progress != null && !ReachedSummit && !GamePause.IsPaused)
+            {
+                progress.seconds += Time.deltaTime;
+                if (player.IsGrounded) SaveLanding();
+            }
             if (!ReachedSummit && !GamePause.IsPaused && summit.Contains(player.FeetPosition))
             {
                 ReachedSummit = true;
+                progress?.Complete();
                 atEnding = true;
-                revealAt = Time.unscaledTime + 2f;
+                revealAt = GameClock.UnscaledTime + 2f;
                 pauseLayer.style.display = DisplayStyle.None;
                 SoundPlayer.Play2D(SoundId.MonumentTubularBell, .55f, .78f);
+                Debug.Log($"[Opera] summit bell frame={Time.frameCount}");
                 GamePause.Pause();
             }
-            if (atEnding && !ChoicesVisible && Time.unscaledTime >= revealAt)
+            if (atEnding && !ChoicesVisible && GameClock.UnscaledTime >= revealAt)
             {
                 summitLayer.AddToClassList("menu-layer--visible");
                 explore.Focus();
+            }
+        }
+
+        void SaveLanding()
+        {
+            for (int i = nextLanding; i < route.main.Length; i++)
+            {
+                if (!OperaReviewLandings.IsStop(route.names[i]) || (player.FeetPosition - route.main[i]).sqrMagnitude > 2.25f) continue;
+                progress.landing = route.names[i];
+                progress.Save();
+                nextLanding = i + 1;
+                break;
             }
         }
 
@@ -88,6 +142,8 @@ namespace NullSpace.Playtests
 
         void OnDestroy()
         {
+            if (street) AudioBus.Unregister(street);
+            if (cistern) AudioBus.Unregister(cistern);
             UiText.LanguageChanged -= ApplyTexts;
             GamePause.Changed -= OnPauseChanged;
             if (explore != null) explore.clicked -= GamePause.Resume;

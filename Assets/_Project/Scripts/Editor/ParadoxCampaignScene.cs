@@ -76,7 +76,8 @@ namespace NullSpace.EditorTools
                 menu.AddComponent<GameMenuView>();
                 var motor = campaign.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<PlayerMotor>()).Single();
                 var goal = campaign.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<GoalZone>()).Single();
-                menu.AddComponent<ParadoxStreetArrival>().Configure(motor, goal, document);
+                menu.AddComponent<ParadoxStreetArrival>().Configure(motor, goal, document,
+                    AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Art/ParadoxSanctuary/V10_3/UnityRoute.json"));
                 ParadoxArcadeLamp.Place(campaign);
                 if (!EditorSceneManager.SaveScene(campaign)) throw new IOException(Path);
             }

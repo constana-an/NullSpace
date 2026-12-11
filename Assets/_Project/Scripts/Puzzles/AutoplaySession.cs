@@ -56,7 +56,7 @@ namespace NullSpace.Puzzles
             string[] args = Environment.GetCommandLineArgs();
             if (Application.isEditor || Array.IndexOf(args, Argument) < 0) return;
             string directory = Application.persistentDataPath;
-            if (Array.IndexOf(args, "-operaChapterRoute") >= 0)
+            if (Array.IndexOf(args, "-operaChapterRoute") >= 0 || LevelCommandLine.Find(args) == OperaSanctuaryProgress.Opera)
             {
                 // A concurrent rehearsal must not advance this run's sanctuary landings.
                 int record = Array.IndexOf(args, FrameRecorder.Argument);
@@ -288,6 +288,27 @@ namespace NullSpace.Puzzles
                         yield break;
                     }
                     Debug.Log("[Autoplay]    ok: night ending (c5NightEnding saved)");
+                }
+
+                if (level == OperaSanctuaryProgress.Opera)
+                {
+                    var opera = m_FinishedRunner as LevelC7OperaAutoplay;
+                    if (opera != null && !string.IsNullOrEmpty(opera.Segment)) continue;
+                    var summit = FindAnyObjectByType<NullSpace.Playtests.ParadoxStreetArrival>();
+                    if (ActiveScene != OperaSanctuaryProgress.Street || summit == null || !summit.ReachedSummit)
+                    {
+                        Fail("the opera run ended before the summit");
+                        yield break;
+                    }
+#if !NULLSPACE_OPERA_REVIEW
+                    if (!GameProgress.Current.IsChapterCompleted("ch7") || OperaSanctuaryProgress.Load()?.Finished != true)
+                    {
+                        Fail("the summit did not save chapter completion");
+                        yield break;
+                    }
+#endif
+                    if (i + 1 < m_Plan.Count) LevelFlow.LoadMainMenu();
+                    continue;
                 }
 
                 var ending = FindAnyObjectByType<EndingDirector>();

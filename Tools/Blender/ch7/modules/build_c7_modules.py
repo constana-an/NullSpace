@@ -8,7 +8,9 @@ sys.dont_write_bytecode=True
 out=Path(__file__).resolve().parent
 src=out.parent/'OperaReference/C7_OperaReference.blend'
 lib=out.parent/'OperaPuzzleKit'
-sys.path[:0]=[str(lib),str(out)]
+salon_source=out.parent/'OperaReference'
+sys.path[:0]=[str(lib),str(out),str(salon_source)]
+import green_salon
 import c7_asset_pipeline as cp
 from c7m_mesh_cleanup import prepare_geometry,nondegenerate_uv,freeze_triangles,targeted_details
 legacy=lib/'build_opera_puzzle_kit.py'

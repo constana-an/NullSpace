@@ -339,6 +339,25 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(0f, Traversal.FadeAlpha);
         }
 
+        protected IEnumerator ExpectStuckPrompt(string room)
+        {
+            yield return WaitUntil(() => Hud.StuckPromptVisible, 4f);
+            StuckDetector detector = StuckDetector.Active;
+            Assert.IsNotNull(detector, "level has a stuck detector");
+            Assert.IsTrue(detector.IsStuck, $"StuckDetector judged {room} stuck within 4 s");
+            Assert.IsTrue(Hud.StuckPromptVisible, $"stuck prompt within 4 s in {room} (stuck={detector.IsStuck}, " +
+                $"verdict: {detector.LastVerdict?.Reason}, reach {string.Join(",", detector.LastVerdict?.Reachable ?? new HashSet<string>())})");
+            Assert.AreEqual(room, detector.StuckRoom);
+            Assert.AreEqual(1, detector.PromptCount, "[Playtest] stuck logged once");
+        }
+
+        protected static void AssertNoStuckAfterReset()
+        {
+            Assert.IsFalse(Hud.StuckPromptVisible, "stuck prompt hidden after Reset");
+            Assert.IsFalse(StuckDetector.Active.IsStuck, "not stuck at the start");
+            Assert.IsFalse(StuckDetector.Active.PromptVisible);
+        }
+
         protected IEnumerator MainRun()
         {
             bool? verdict = null;
@@ -411,10 +430,10 @@ namespace NullSpace.Tests.PlayMode
         [UnityTest, Timeout(900000)]
         public IEnumerator MainSolution_Completes() { yield return LoadAndSettle(); yield return MainRun(); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("D: the only return is an overhead cut that cannot be climbed")]
         public IEnumerator Fatal_HCut_DropsIntoSealedD_ResetThenMain() { yield return Decoy(false); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("D: the only return is an overhead cut that cannot be climbed")]
         public IEnumerator Fatal_HCut_EvenWithPlatePrepared_ResetThenMain() { yield return Decoy(true); }
 
         IEnumerator Decoy(bool prepared)
@@ -430,11 +449,13 @@ namespace NullSpace.Tests.PlayMode
             }
             yield return FloorCut("Socket_H_c", new Vector3(2f, 4f, -3f));
             yield return Drop("Socket_H_c", "Room_D");
+            yield return ExpectStuckPrompt("Room_D");
             Assert.AreEqual(0.01f, Motor.FeetPosition.y, 0.05f);
             Assert.AreEqual(prepared, Plate.IsPressed, "D is fatal independently of upper power");
             Assert.AreEqual("Room_U", Box.Room.RoomId);
             yield return CeilingCannotEscape("Socket_D_c", "Room_D");
             yield return ResetAndAssertInitial();
+            AssertNoStuckAfterReset();
             yield return MainRun();
         }
 
@@ -542,19 +563,21 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator MainSolution_BoxFoldsFallsPowers_PlayerFollows_Completes()
         { yield return LoadAndSettle(); yield return MainRun(); }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("Box_A is trapped in S and can no longer power the exit")]
         public IEnumerator Fatal_F1_CutUnderInitialBox_BoxLostInStore_ResetThenMain()
         {
             yield return LoadAndSettle();
             yield return FloorCut("Socket_A_bad", new Vector3(2f, 4f, -2f));
             yield return BoxLands("Room_S", new Vector3(0f, 0.51f, 0f), 0);
+            yield return ExpectStuckPrompt("Room_A");
             Assert.AreEqual("Room_A", RoomName, "box falls before the player");
             yield return Power(false);
             yield return ResetAndAssertInitial();
+            AssertNoStuckAfterReset();
             yield return MainRun();
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("Box_A is trapped in S and can no longer power the exit")]
         public IEnumerator Fatal_F2_OpenEmptyBadCut_ReturnBoxThroughFold_BoxLost_ResetThenMain()
         {
             yield return LoadAndSettle();
@@ -590,8 +613,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(Mathf.Abs(Box.transform.position.z), 0.7f, "box falls as soon as it fits the open hole");
             Assert.AreEqual(2, Box.Traversal.TraversalCount, "only the two Fold transfers teleport the box");
             Assert.AreEqual("Room_A", RoomName);
+            yield return ExpectStuckPrompt("Room_A");
             yield return Power(false);
             yield return ResetAndAssertInitial();
+            AssertNoStuckAfterReset();
             yield return MainRun();
         }
 
@@ -614,7 +639,7 @@ namespace NullSpace.Tests.PlayMode
             yield return MainRun();
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("Box_A remains in A while the player is trapped below the unpowered exit")]
         public IEnumerator Fatal_F4_BoxLeftInA_PlayerDropsP_SelfPlateCannotSustainExit_ResetThenMain()
         {
             yield return LoadAndSettle();
@@ -656,7 +681,7 @@ namespace NullSpace.Tests.PlayMode
             yield return ResetAndAssertInitial();
         }
 
-        [UnityTest, Timeout(900000)]
+        [UnityTest, Timeout(900000), AllowStuck("off-centre coverage deliberately drops Box_A into the S trap before Reset")]
         public IEnumerator HoleEdgeSupportsPlayer_BoxFallsOntoPlate_OffCentreFallAndWallPushReset()
         {
             yield return LoadAndSettle();

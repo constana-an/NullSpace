@@ -3,6 +3,13 @@ import math as mh
 from math import sin, cos, sqrt, pi, tau, exp
 from random import Random
 
+import bpy
+import os
+from pathlib import Path
+
+import c7_asset_pipeline as cp
+import green_salon
+
 def hero_rings(n,c,r,levels,m,N=20,fold=lambda u,z:0):
     """椭圆截面，衣褶沿高度连续；截面数据为 z,x,y,半宽,半深。"""
     v=[]
@@ -27,63 +34,47 @@ def carved_leaf(n,c,r,base,tip,w,m,y):
     return mesh(n,[(x,y,z),(mX+a[0],y,mZ+a[1]),(X,y,Z),(mX-a[0],y,mZ-a[1]),(mX,y-.018,mZ),(mX,y+.004,mZ)],[(0,1,4),(1,2,4),(2,3,4),(3,0,4),(0,5,1),(1,5,2),(2,5,3),(3,5,0)],m,c,r)
 
 def sofa():
-    c,r=asset('SalonSofa',6000)
-    # 橡木前沿向前拱，靠背为波浪形实木边框；坐具正面向 -Y。
-    def crown(u):return 1.17 + .27*cos(u*pi/2)+.039*cos(3*pi*u)
-    def face(u):return .228+.071*u*u
-    pins=[(u,v) for v,us in ((.26,(-.72,-.43,-.14,.14,.43,.72)),(.55,(-.86,-.57,-.29,0,.29,.57,.86)),(.79,(-.72,-.43,-.14,.14,.43,.72))) for u in us]
-    def upholstery(u,v):
-        taper=1.034-(max(0,v-.70)/.30)**2*.065
-        x=u*taper; z=.49+v*(crown(u)-.49)
-        d=min(((u-a)/.146)**2+((v-b)/.151)**2 for a,b in pins)
-        y=face(u)-(.051+.041*sin(pi*v)**.65)*(1-.33*abs(u)**4)+.042*exp(-d*3.65)
-        # 斜缝在两排扣子间交叉，压线但不割断绒面。
-        seam=abs((u/.287+(v-.26)/.58+.50)%1-.5)
-        f2=abs((u/.287-(v-.26)/.58+.50)%1-.5)
-        y+=.009*exp(-min(seam,f2)**2/.009)*sin(pi*v)
-        return x,y,z
-    # 实心网格边缘共享，正面网格提供实物而非压平贴图式拉扣。
-    nx,nz=32,18; X=nx+1
-    coords=[upholstery(i/nx*2-1,j/nz) for j in range(nz+1) for i in range(nx+1)]
-    boundary=list(range(X))+[j*X+nx for j in range(1,nz+1)]+[nz*X+i for i in range(nx-1,-1,-1)]+[j*X for j in range(nz-1,0,-1)]
-    n=len(coords); coords += [(coords[k][0],coords[k][1]+.147,coords[k][2]) for k in boundary]
-    fs=[(j*X+i,j*X+i+1,(j+1)*X+i+1,(j+1)*X+i) for j in range(nz) for i in range(nx)]
-    for i,k in enumerate(boundary):
-        ii=(i+1)%len(boundary); fs.append((k,n+i,n+ii,boundary[ii]))
-    # 背面另以分段条面封口；边界在同一曲线坐标上。
-    def idx(k): return n+boundary.index(k)
-    for i in range(nx):
-        chain1=[idx(i),idx(nz*X+i)] if i not in (0,nx) else [idx(j*X+i) for j in range(nz+1)]
-        chain2=[idx(i+1),idx(nz*X+i+1)] if i+1 not in (0,nx) else [idx(j*X+i+1) for j in range(nz+1)]
-        fs.append(tuple(chain1+chain2[::-1]))
-    smooth(mesh('DiamondTuftedVelvet',coords,fs,red,c,r))
-    for a,b in pins:
-        x,y,z=upholstery(a,b)
-        smooth(cyl('CoveredButton',c,r,(x,y-.003,z),.0155,.016,red,axis='Y',N=6))
-    rim=[(u*1.032,face(u)+.028,crown(u)+.013) for u in [i/10 for i in range(-10,11)]]
-    smooth(pipe('ScallopedWalnutCrest',c,r,rim,.047,walnut,N=10))
-    pipe('CrestGoldFillet',c,r,[(x,y-.047,z-.008) for x,y,z in rim],.0085,gold,N=6)
-    for side in (-1,1):
-        x=side*1.00
-        smooth(pipe('RolledArm_Walnut',c,r,[(x,.314,1.09),(x,.18,.92),(x,-.11,.83),(x,-.32,.81),(x,-.425,.77),(x,-.454,.699),(x,-.41,.66),(x,-.352,.69)],.074,walnut,N=9))
-        pipe('ArmBead',c,r,[(x+side*.064,.19,.916),(x+side*.064,-.13,.827),(x+side*.064,-.34,.80),(x+side*.064,-.43,.751),(x+side*.064,-.43,.695),(x+side*.064,-.39,.677)],.011,gold,N=6)
-        smooth(lathe('ArmSpindle',c,r,[(.34,.079),(.38,.077),(.42,.055),(.51,.040),(.57,.062),(.63,.054),(.70,.048)],oak,(x,-.374,0),N=10))
-        for y in (-.349,.32):
-            smooth(lathe('TurnedLeg',c,r,[(0,.047),(.03,.056),(.07,.036),(.115,.041),(.153,.067),(.184,.048),(.212,.066),(.279,.072)],walnut,(x*.90,y,0),N=12))
-    smooth(mesh('Apron',[(x,y,z) for z in (.233,.452) for x,y in ((-1.025,-.405),(1.025,-.405),(1.025,.398),(-1.025,.398))],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],walnut,c,r,bevel=.021))
-    for side in (-1,1):
-        pts=[(side*(.03+.08*i),-.431,.315+.039*sin(i*.46)) for i in range(12)]
-        pipe('ApronVine',c,r,pts,.009,brass,N=6)
-        for i in range(1,11):
-            x,y,z=pts[i]; carved_leaf('CarvedAcanthus',c,r,(x,z),(x+side*.06,z+(.065 if i%2 else -.047)),.017,gold,y+.003)
-    for x in (-.615,0,.615):
-        # Rounded upholstered welt on three individual seat cushions.
-        o=smooth(ell('BoxedVelvetSeat',c,r,(x,-.066,.489),(.672,.807,.207),red,N=12,K=7))
-        for v in o.data.vertices:
-            for axis,k in enumerate((.70,.62,.62)):
-                val=v.co[axis]; dim=(.672,.807,.207)[axis]*.5
-                if val: v.co[axis]=mh.copysign(dim*(abs(val)/dim)**k,val)
-    r['说明']='原位朝向：世界 -X；红绒拉扣、胡桃木和铜质滚边。'
+    c,r=asset('SalonSofa',7600)
+    default_textures=Path(__file__).resolve().parents[4]/'Assets/_Project/Art/Chapter7/OperaReference/Textures'
+    textures=Path(os.environ.get('NULLSPACE_SALON_TEXTURES',default_textures))
+    finishes={"Wood":walnut,"Brass":brass}
+    for key in sorted(green_salon.UPHOLSTERY):
+        color,metal,roughness,texture,emission=green_salon.FINISHES[key]
+        material=bpy.data.materials.new("M_C7R_"+key)
+        material.diffuse_color=cp.rgba(color)
+        tree=material.node_tree
+        shader=next(node for node in tree.nodes if node.type=='BSDF_PRINCIPLED')
+        shader.inputs['Base Color'].default_value=cp.rgba(color)
+        shader.inputs['Roughness'].default_value=roughness
+        shader.inputs['Sheen Weight'].default_value=.28
+        if texture:
+            for suffix in ("","_N"):
+                image_path=textures/("T_Opera_"+texture+suffix+".png")
+                if not image_path.is_file():
+                    continue
+                image=bpy.data.images.load(str(image_path),check_existing=True)
+                image.pack()
+                node=tree.nodes.new('ShaderNodeTexImage')
+                node.image=image
+                if suffix:
+                    image.colorspace_settings.name='Non-Color'
+                    normal=tree.nodes.new('ShaderNodeNormalMap')
+                    normal.inputs['Strength'].default_value=green_salon.NORMAL_STRENGTH[key]
+                    tree.links.new(node.outputs['Color'],normal.inputs['Color'])
+                    tree.links.new(normal.outputs['Normal'],shader.inputs['Normal'])
+                else:
+                    tree.links.new(node.outputs['Color'],shader.inputs['Base Color'])
+        finishes[key]=material
+        materials.append(material)
+
+    def emit(part, finish, vertices, faces, softened):
+        model=mesh("Settee"+part,vertices,faces,finishes[finish],c,r)
+        if softened:
+            for polygon in model.data.polygons:
+                polygon.use_smooth=len(polygon.vertices)<5
+
+    green_salon.settee(emit)
+    r['说明']='绿休息室的低背沙发，单片坐垫与两端卷扶手。'
 
 def coat(kind):
     c,r=asset('HangingCoat_'+kind,1500)
@@ -226,7 +217,7 @@ def statue():
     r['说明']='壁龛正面浅深度缪斯，雕刻衣纹、卷发、手持竖琴。延续原壁龛和底板。'
 
 def build(api):
-    globals().update({k:api[k] for k in ("asset", "mesh", "box", "cyl", "lathe", "pipe", "ell", "walnut", "oak", "brass", "gold", "iron", "red", "green", "deepgreen", "ivory", "stone", "blue", "black", "cream", "emit", "brown")})
+    globals().update({k:api[k] for k in ("asset", "mesh", "box", "cyl", "lathe", "pipe", "ell", "walnut", "oak", "brass", "gold", "iron", "red", "green", "deepgreen", "ivory", "stone", "blue", "black", "cream", "emit", "brown", "materials")})
     if 'marble' in api:
         globals()['ivory']=api['marble']
     sofa()

@@ -8,6 +8,7 @@
       "baseMap": "",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -19,6 +20,7 @@
       "baseMap": "T_Opera_Plaster.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -30,6 +32,7 @@
       "baseMap": "T_Opera_Lime.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -41,6 +44,7 @@
       "baseMap": "T_Opera_Stone.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -52,6 +56,7 @@
       "baseMap": "T_Opera_CourtStone.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.015
     },
@@ -63,6 +68,7 @@
       "baseMap": "T_Opera_Gold.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.012
     },
@@ -74,6 +80,7 @@
       "baseMap": "",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -85,6 +92,7 @@
       "baseMap": "T_Opera_Gold.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -96,6 +104,7 @@
       "baseMap": "T_Opera_Gold.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -107,6 +116,7 @@
       "baseMap": "T_Opera_Marble.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -118,6 +128,7 @@
       "baseMap": "T_Opera_Wood.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -129,6 +140,7 @@
       "baseMap": "T_Opera_Velvet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -140,6 +152,7 @@
       "baseMap": "T_Opera_Velvet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -151,6 +164,7 @@
       "baseMap": "T_Opera_Damask.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.02
     },
@@ -162,6 +176,7 @@
       "baseMap": "T_Opera_Velvet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.008
     },
@@ -173,6 +188,7 @@
       "baseMap": "T_Opera_StageOak.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.065
     },
@@ -184,6 +200,7 @@
       "baseMap": "T_Opera_Parquet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.072
     },
@@ -195,6 +212,7 @@
       "baseMap": "T_Opera_Velvet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -206,6 +224,7 @@
       "baseMap": "T_Opera_Damask.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -217,17 +236,19 @@
       "baseMap": "T_Opera_GreenWall.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
     {
-      "name": "M_C7R_SalonSide",
-      "color": "7087A6",
+      "name": "M_C7R_DressingWallpaper",
+      "color": "FFFFFF",
       "metallic": 0,
-      "smoothness": 0.31999999999999995,
-      "baseMap": "T_Opera_GreenWall.png",
+      "smoothness": 0.27,
+      "baseMap": "T_Opera_DressingWallpaper.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -239,6 +260,7 @@
       "baseMap": "T_Opera_Carpet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0
     },
@@ -250,6 +272,7 @@
       "baseMap": "T_Opera_StallsRunner.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.032
     },
@@ -261,6 +284,7 @@
       "baseMap": "T_Opera_Wood.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.018
     },
@@ -272,6 +296,7 @@
       "baseMap": "T_Opera_Plaster.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.02
     },
@@ -283,6 +308,7 @@
       "baseMap": "T_Opera_DressingGlass.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.092
     },
@@ -294,6 +320,7 @@
       "baseMap": "T_Opera_Window.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.22
     },
@@ -305,6 +332,7 @@
       "baseMap": "T_Opera_Wood.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.083
     },
@@ -316,6 +344,7 @@
       "baseMap": "T_Opera_Velvet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.075
     },
@@ -327,6 +356,7 @@
       "baseMap": "T_Opera_Plaster.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.16
     },
@@ -338,8 +368,57 @@
       "baseMap": "T_Opera_DressingGlass.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.22
+    },
+    {
+      "name": "M_C7R_VanityMirrorPane",
+      "color": "EBE9E0",
+      "metallic": 1,
+      "smoothness": 0.915,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_VanityOpal",
+      "color": "FFF0DA",
+      "metallic": 0,
+      "smoothness": 0.51,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.82
+    },
+    {
+      "name": "M_C7R_CallBaize",
+      "color": "44544B",
+      "metallic": 0,
+      "smoothness": 0.10999999999999999,
+      "baseMap": "T_Opera_ScenicLinen.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_CallInk",
+      "color": "292320",
+      "metallic": 0,
+      "smoothness": 0.16000000000000003,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
     },
     {
       "name": "M_C7R_Porcelain",
@@ -349,6 +428,7 @@
       "baseMap": "T_Opera_Lime.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.045
     },
@@ -360,6 +440,7 @@
       "baseMap": "T_Opera_ServiceTiles.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.037
     },
@@ -371,6 +452,7 @@
       "baseMap": "T_Opera_CourtStone.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.021
     },
@@ -382,6 +464,7 @@
       "baseMap": "T_Opera_CourtStone.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.012
     },
@@ -393,6 +476,7 @@
       "baseMap": "T_Opera_CourtStone.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.024
     },
@@ -404,6 +488,7 @@
       "baseMap": "T_Opera_CourtStone.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.013
     },
@@ -415,6 +500,7 @@
       "baseMap": "T_Opera_Window.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.62
     },
@@ -426,6 +512,7 @@
       "baseMap": "T_Opera_Window.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.11
     },
@@ -437,6 +524,7 @@
       "baseMap": "T_Opera_Velvet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.045
     },
@@ -448,6 +536,7 @@
       "baseMap": "T_Opera_Velvet.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.045
     },
@@ -459,6 +548,7 @@
       "baseMap": "",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 3.1
     },
@@ -470,6 +560,7 @@
       "baseMap": "",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.06
     },
@@ -481,6 +572,7 @@
       "baseMap": "",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.19
     },
@@ -492,6 +584,7 @@
       "baseMap": "",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 1.6
     },
@@ -503,6 +596,7 @@
       "baseMap": "T_Opera_ScenicGlass.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.21
     },
@@ -514,6 +608,7 @@
       "baseMap": "T_Opera_Plaster.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.07
     },
@@ -525,6 +620,7 @@
       "baseMap": "T_Opera_Plaster.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.095
     },
@@ -536,6 +632,7 @@
       "baseMap": "T_Opera_Wood.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.105
     },
@@ -547,6 +644,7 @@
       "baseMap": "T_Opera_DomeFresco.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.68
     },
@@ -558,6 +656,7 @@
       "baseMap": "T_Opera_Gold.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.045
     },
@@ -569,6 +668,7 @@
       "baseMap": "T_Opera_Gold.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.048
     },
@@ -580,6 +680,7 @@
       "baseMap": "T_Opera_Gold.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.045
     },
@@ -591,6 +692,7 @@
       "baseMap": "T_Opera_Plaster.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.1
     },
@@ -602,6 +704,7 @@
       "baseMap": "T_Opera_Lime.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.045
     },
@@ -613,6 +716,7 @@
       "baseMap": "T_Opera_Gold.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.1
     },
@@ -624,6 +728,7 @@
       "baseMap": "T_Opera_Backdrop.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 1.18
     },
@@ -635,6 +740,7 @@
       "baseMap": "T_Opera_Fresco.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.19
     },
@@ -646,6 +752,7 @@
       "baseMap": "T_Opera_Painting.png",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 0.12
     },
@@ -657,6 +764,7 @@
       "baseMap": "T_Opera_LandingMarble.png",
       "normalMap": "T_Opera_LandingMarble_N.png",
       "maskMap": "T_Opera_LandingMarble_Mask.png",
+      "emissionMap": "",
       "normalStrength": 0.37,
       "emission": 0
     },
@@ -668,6 +776,7 @@
       "baseMap": "T_Opera_LandingBreccia.png",
       "normalMap": "T_Opera_LandingBreccia_N.png",
       "maskMap": "T_Opera_LandingBreccia_Mask.png",
+      "emissionMap": "",
       "normalStrength": 0.27,
       "emission": 0
     },
@@ -679,6 +788,7 @@
       "baseMap": "T_Opera_LandingSculpture.png",
       "normalMap": "T_Opera_LandingSculpture_N.png",
       "maskMap": "T_Opera_LandingSculpture_Mask.png",
+      "emissionMap": "",
       "normalStrength": 0.82,
       "emission": 0
     },
@@ -690,6 +800,7 @@
       "baseMap": "T_Opera_LandingGilt.png",
       "normalMap": "T_Opera_LandingGilt_N.png",
       "maskMap": "T_Opera_LandingGilt_Mask.png",
+      "emissionMap": "",
       "normalStrength": 0.48,
       "emission": 0
     },
@@ -701,6 +812,7 @@
       "baseMap": "T_Opera_LandingPlaster.png",
       "normalMap": "T_Opera_LandingPlaster_N.png",
       "maskMap": "T_Opera_LandingPlaster_Mask.png",
+      "emissionMap": "",
       "normalStrength": 0.29,
       "emission": 0
     },
@@ -712,6 +824,7 @@
       "baseMap": "T_Opera_LandingLimestone.png",
       "normalMap": "T_Opera_LandingLimestone_N.png",
       "maskMap": "T_Opera_LandingLimestone_Mask.png",
+      "emissionMap": "",
       "normalStrength": 0.33,
       "emission": 0
     },
@@ -723,7 +836,788 @@
       "baseMap": "T_Opera_LandingRelief.png",
       "normalMap": "T_Opera_LandingRelief_N.png",
       "maskMap": "T_Opera_LandingRelief_Mask.png",
+      "emissionMap": "",
       "normalStrength": 0.66,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_StageVelvet",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.20999999999999996,
+      "baseMap": "T_Opera_StageVelvet.png",
+      "normalMap": "T_Opera_StageVelvet_N.png",
+      "maskMap": "T_Opera_StageVelvet_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.37,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_StageValance",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.22999999999999998,
+      "baseMap": "T_Opera_StageValance.png",
+      "normalMap": "T_Opera_StageValance_N.png",
+      "maskMap": "T_Opera_StageValance_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.35,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_StageGilding",
+      "color": "FFFFFF",
+      "metallic": 0.87,
+      "smoothness": 0.5700000000000001,
+      "baseMap": "T_Opera_StageGilding.png",
+      "normalMap": "T_Opera_StageGilding_N.png",
+      "maskMap": "T_Opera_StageGilding_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.43,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_ScenicPaint",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.14,
+      "baseMap": "T_Opera_ScenicCanvas.png",
+      "normalMap": "T_Opera_ScenicPaint_N.png",
+      "maskMap": "T_Opera_ScenicPaint_Mask.png",
+      "emissionMap": "T_Opera_ScenicCanvas_Emission.png",
+      "normalStrength": 0.16,
+      "emission": 0.88
+    },
+    {
+      "name": "M_C7R_BoxFasciaOak",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.43000000000000005,
+      "baseMap": "T_Opera_BoxFasciaOak.png",
+      "normalMap": "T_Opera_BoxFasciaOak_N.png",
+      "maskMap": "T_Opera_BoxFasciaOak_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.24,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BoxFasciaStone",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.37,
+      "baseMap": "T_Opera_BoxFasciaStone.png",
+      "normalMap": "T_Opera_BoxFasciaStone_N.png",
+      "maskMap": "T_Opera_BoxFasciaStone_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.24,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BoxFasciaGilt",
+      "color": "FFFFFF",
+      "metallic": 0.72,
+      "smoothness": 0.43000000000000005,
+      "baseMap": "T_Opera_BoxFasciaGilt.png",
+      "normalMap": "T_Opera_BoxFasciaGilt_N.png",
+      "maskMap": "T_Opera_BoxFasciaGilt_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.29,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BoxFasciaEnamel",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.37,
+      "baseMap": "T_Opera_BoxFasciaEnamel.png",
+      "normalMap": "T_Opera_BoxFasciaEnamel_N.png",
+      "maskMap": "T_Opera_BoxFasciaEnamel_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.16,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RightCurtainVelvet",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.16000000000000003,
+      "baseMap": "T_Opera_RightCurtainVelvet.png",
+      "normalMap": "T_Opera_RightCurtainVelvet_N.png",
+      "maskMap": "T_Opera_RightCurtainVelvet_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.27,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RightCurtainBraid",
+      "color": "FFFFFF",
+      "metallic": 0.18,
+      "smoothness": 0.33999999999999997,
+      "baseMap": "T_Opera_RightCurtainBraid.png",
+      "normalMap": "T_Opera_RightCurtainBraid_N.png",
+      "maskMap": "T_Opera_RightCurtainBraid_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.34,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_ScenicLinen",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.18999999999999995,
+      "baseMap": "T_Opera_ScenicLinen.png",
+      "normalMap": "T_Opera_ScenicLinen_N.png",
+      "maskMap": "T_Opera_ScenicLinen_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.29,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_ScenicTimber",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.31000000000000005,
+      "baseMap": "T_Opera_ScenicTimber.png",
+      "normalMap": "T_Opera_ScenicTimber_N.png",
+      "maskMap": "T_Opera_ScenicTimber_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.27,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_ScenicPlaster",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.36,
+      "baseMap": "T_Opera_ScenicPlaster.png",
+      "normalMap": "T_Opera_ScenicPlaster_N.png",
+      "maskMap": "T_Opera_ScenicPlaster_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.24,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SalonWallpaper",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.18000000000000005,
+      "baseMap": "T_Opera_SalonWallpaper.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SalonSide",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.26,
+      "baseMap": "T_Opera_SalonBluePanel.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SalonVelvet",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.20999999999999996,
+      "baseMap": "T_Opera_SalonVelvet.png",
+      "normalMap": "T_Opera_SalonVelvet_N.png",
+      "maskMap": "T_Opera_SalonVelvet_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.22,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SalonSeat",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.26,
+      "baseMap": "T_Opera_SalonSeat.png",
+      "normalMap": "T_Opera_SalonSeat_N.png",
+      "maskMap": "T_Opera_SalonSeat_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.31,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SalonWelt",
+      "color": "6D2640",
+      "metallic": 0,
+      "smoothness": 0.24,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SalonPictureDiffuser",
+      "color": "FFE5BD",
+      "metallic": 0,
+      "smoothness": 0.47,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.64
+    },
+    {
+      "name": "M_C7R_SceneryPine",
+      "color": "B2A184",
+      "metallic": 0,
+      "smoothness": 0.35,
+      "baseMap": "T_Opera_StageOak.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SceneryRubber",
+      "color": "434448",
+      "metallic": 0,
+      "smoothness": 0.17000000000000004,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_SceneryCanvas",
+      "color": "B7AE93",
+      "metallic": 0,
+      "smoothness": 0.13,
+      "baseMap": "T_Opera_ScenicLinen.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BackstageOak",
+      "color": "957B63",
+      "metallic": 0,
+      "smoothness": 0.33999999999999997,
+      "baseMap": "T_Opera_StageOak.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BackstageSteel",
+      "color": "545961",
+      "metallic": 0.52,
+      "smoothness": 0.37,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BackstageEnamel",
+      "color": "30373B",
+      "metallic": 0.19,
+      "smoothness": 0.43000000000000005,
+      "baseMap": "T_Opera_Plaster.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BackstageLens",
+      "color": "E3CC93",
+      "metallic": 0,
+      "smoothness": 0.54,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.3
+    },
+    {
+      "name": "M_C7R_RoomStone",
+      "color": "F5E9D7",
+      "metallic": 0,
+      "smoothness": 0.5700000000000001,
+      "baseMap": "T_Opera_RoomStone.png",
+      "normalMap": "T_Opera_RoomStone_N.png",
+      "maskMap": "T_Opera_RoomStone_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.28,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RoomBarMarble",
+      "color": "FFF4EC",
+      "metallic": 0,
+      "smoothness": 0.51,
+      "baseMap": "T_Opera_RoomBarMarble.png",
+      "normalMap": "T_Opera_RoomBarMarble_N.png",
+      "maskMap": "T_Opera_RoomBarMarble_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.24,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RoomAgedBrass",
+      "color": "B89467",
+      "metallic": 1,
+      "smoothness": 0.33999999999999997,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RoomPorcelain",
+      "color": "F3EBDD",
+      "metallic": 0,
+      "smoothness": 0.6799999999999999,
+      "baseMap": "T_Opera_RoomPorcelain.png",
+      "normalMap": "T_Opera_RoomPorcelain_N.png",
+      "maskMap": "T_Opera_RoomPorcelain_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.15,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RoomNickel",
+      "color": "CBCCC7",
+      "metallic": 1,
+      "smoothness": 0.6599999999999999,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RoomPrint",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.24,
+      "baseMap": "T_Opera_RoomPrint.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RoomEnamelCream",
+      "color": "E9CDA6",
+      "metallic": 0,
+      "smoothness": 0.55,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RoomShade",
+      "color": "E8C697",
+      "metallic": 0,
+      "smoothness": 0.31999999999999995,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.91
+    },
+    {
+      "name": "M_C7R_SalonCeilingPlaster",
+      "color": "F4E4CB",
+      "metallic": 0,
+      "smoothness": 0.18000000000000005,
+      "baseMap": "T_Opera_SalonCeilingPlaster.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "T_Opera_SalonCeilingBounce.png",
+      "normalStrength": 0,
+      "emission": 1.03
+    },
+    {
+      "name": "M_C7R_BoxSeatVelvet",
+      "color": "F3DEDE",
+      "metallic": 0,
+      "smoothness": 0.27,
+      "baseMap": "T_Opera_BoxSeatVelvet.png",
+      "normalMap": "T_Opera_BoxSeatVelvet_N.png",
+      "maskMap": "T_Opera_BoxSeatVelvet_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.23,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BoxSeatWelt",
+      "color": "87323D",
+      "metallic": 0,
+      "smoothness": 0.37,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BoxInteriorWalnut",
+      "color": "E9D3BB",
+      "metallic": 0,
+      "smoothness": 0.48,
+      "baseMap": "T_Opera_BoxInteriorWalnut.png",
+      "normalMap": "T_Opera_BoxInteriorWalnut_N.png",
+      "maskMap": "T_Opera_BoxInteriorWalnut_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.26,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BoxInteriorOpal",
+      "color": "F5D59D",
+      "metallic": 0,
+      "smoothness": 0.48,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.54
+    },
+    {
+      "name": "M_C7R_BoxInteriorPlaster",
+      "color": "E5CEAC",
+      "metallic": 0,
+      "smoothness": 0.33999999999999997,
+      "baseMap": "T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketCabinetWalnut",
+      "color": "ECD9BC",
+      "metallic": 0,
+      "smoothness": 0.44999999999999996,
+      "baseMap": "T_Opera_TicketCabinetWalnut.png",
+      "normalMap": "T_Opera_TicketCabinetWalnut_N.png",
+      "maskMap": "T_Opera_TicketCabinetWalnut_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.22,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketCabinetBacking",
+      "color": "B9A38C",
+      "metallic": 0,
+      "smoothness": 0.32999999999999996,
+      "baseMap": "T_Opera_TicketCabinetWalnut.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketDeskLeather",
+      "color": "5A4735",
+      "metallic": 0,
+      "smoothness": 0.31000000000000005,
+      "baseMap": "T_Opera_TicketBookcloth.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketClaret",
+      "color": "995458",
+      "metallic": 0,
+      "smoothness": 0.37,
+      "baseMap": "T_Opera_TicketBookcloth.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketMoss",
+      "color": "747E65",
+      "metallic": 0,
+      "smoothness": 0.35,
+      "baseMap": "T_Opera_TicketBookcloth.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketUmber",
+      "color": "97744F",
+      "metallic": 0,
+      "smoothness": 0.36,
+      "baseMap": "T_Opera_TicketBookcloth.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketPageBlock",
+      "color": "F1DFC0",
+      "metallic": 0,
+      "smoothness": 0.25,
+      "baseMap": "T_Opera_TicketPageBlock.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketOfficePrint",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.26,
+      "baseMap": "T_Opera_TicketOfficePrint.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketLampEnamel",
+      "color": "43604E",
+      "metallic": 0.17,
+      "smoothness": 0.6599999999999999,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_TicketLampIvory",
+      "color": "F3DDAC",
+      "metallic": 0,
+      "smoothness": 0.43000000000000005,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.49
+    },
+    {
+      "name": "M_C7R_BuffetSeatVelvet",
+      "color": "EED9D9",
+      "metallic": 0,
+      "smoothness": 0.24,
+      "baseMap": "T_Opera_BuffetSeatVelvet.png",
+      "normalMap": "T_Opera_BuffetSeatVelvet_N.png",
+      "maskMap": "T_Opera_BuffetSeatVelvet_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.22,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BuffetSeatWelt",
+      "color": "813F48",
+      "metallic": 0,
+      "smoothness": 0.36,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_BuffetWallOpal",
+      "color": "F2D6A5",
+      "metallic": 0,
+      "smoothness": 0.52,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.5
+    },
+    {
+      "name": "M_C7R_RightWingDeskPrint",
+      "color": "E5D5BE",
+      "metallic": 0,
+      "smoothness": 0.21999999999999997,
+      "baseMap": "T_Opera_RightWingDeskPrint.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_StallsCofferField",
+      "color": "8D7156",
+      "metallic": 0,
+      "smoothness": 0.30000000000000004,
+      "baseMap": "T_Opera_Plaster.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_StallsCofferTrim",
+      "color": "8D6849",
+      "metallic": 0,
+      "smoothness": 0.18000000000000005,
+      "baseMap": "T_Opera_Wood.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0.028
+    },
+    {
+      "name": "M_C7R_OpenSeatNumbers",
+      "color": "F5E4C9",
+      "metallic": 0,
+      "smoothness": 0.39,
+      "baseMap": "T_Opera_OpenSeatNumbers.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_FinalTicketGlass",
+      "color": "BBCECA",
+      "metallic": 0,
+      "smoothness": 0.74,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RigSteel",
+      "color": "667078",
+      "metallic": 0.47,
+      "smoothness": 0.41000000000000003,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RigCastIron",
+      "color": "4D4E4A",
+      "metallic": 0.34,
+      "smoothness": 0.24,
+      "baseMap": "T_Opera_Plaster.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RigRope",
+      "color": "A28A64",
+      "metallic": 0,
+      "smoothness": 0.14,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RigLiftLine",
+      "color": "575455",
+      "metallic": 0.47,
+      "smoothness": 0.31999999999999995,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RigOxide",
+      "color": "794538",
+      "metallic": 0.1,
+      "smoothness": 0.37,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_RehearsalScore",
+      "color": "FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.18999999999999995,
+      "baseMap": "T_Opera_RehearsalScore.png",
+      "normalMap": "",
+      "maskMap": "",
+      "emissionMap": "",
+      "normalStrength": 0,
+      "emission": 0
+    },
+    {
+      "name": "M_C7R_HandrailWalnut",
+      "color": "AA7960",
+      "metallic": 0.015,
+      "smoothness": 0.47,
+      "baseMap": "T_Opera_HandrailWalnut.png",
+      "normalMap": "T_Opera_HandrailWalnut_N.png",
+      "maskMap": "T_Opera_HandrailWalnut_Mask.png",
+      "emissionMap": "",
+      "normalStrength": 0.27,
       "emission": 0
     },
     {
@@ -734,11 +1628,210 @@
       "baseMap": "",
       "normalMap": "",
       "maskMap": "",
+      "emissionMap": "",
       "normalStrength": 0,
       "emission": 1.45
     }
   ],
+  "meshMaterials": [
+    {
+      "renderer": "SM_07_DressingWalls_Green",
+      "slots": [
+        "M_C7R_DressingWallpaper"
+      ],
+      "triangles": [
+        24
+      ]
+    },
+    {
+      "renderer": "SM_03_StallFloor_Parquet",
+      "slots": [
+        "M_C7R_Parquet",
+        "M_C7R_GalleryWalnut"
+      ],
+      "triangles": [
+        174,
+        582
+      ]
+    },
+    {
+      "renderer": "SM_03_StudioStallSeatTerraces_Parquet",
+      "slots": [
+        "M_C7R_Parquet",
+        "M_C7R_GalleryWalnut"
+      ],
+      "triangles": [
+        2172,
+        3684
+      ]
+    },
+    {
+      "renderer": "SM_04_BoxFasciaDress_BoxFasciaStone",
+      "slots": [
+        "M_C7R_BoxFasciaStone",
+        "M_C7R_BoxFasciaOak",
+        "M_C7R_BoxFasciaGilt",
+        "M_C7R_Crimson"
+      ],
+      "triangles": [
+        18200,
+        26718,
+        30800,
+        9800
+      ]
+    },
+    {
+      "renderer": "SM_04_BoxParapetDress_BoxFasciaStone",
+      "slots": [
+        "M_C7R_BoxFasciaStone",
+        "M_C7R_BoxFasciaOak",
+        "M_C7R_BoxFasciaGilt",
+        "M_C7R_Crimson"
+      ],
+      "triangles": [
+        2576,
+        2262,
+        2208,
+        3680
+      ]
+    },
+    {
+      "renderer": "SM_04_BoxFasciaUpper_BoxFasciaStone",
+      "slots": [
+        "M_C7R_BoxFasciaStone",
+        "M_C7R_BoxFasciaOak",
+        "M_C7R_BoxFasciaGilt",
+        "M_C7R_Crimson"
+      ],
+      "triangles": [
+        12896,
+        18966,
+        21824,
+        6944
+      ]
+    },
+    {
+      "renderer": "SM_04_BoxParapetUpper_BoxFasciaStone",
+      "slots": [
+        "M_C7R_BoxFasciaStone",
+        "M_C7R_BoxFasciaOak",
+        "M_C7R_BoxFasciaGilt",
+        "M_C7R_Crimson"
+      ],
+      "triangles": [
+        2590,
+        2274,
+        2220,
+        3700
+      ]
+    },
+    {
+      "renderer": "SM_06_StageBoxSoffitWest_BoxFasciaOak",
+      "slots": [
+        "M_C7R_BoxFasciaOak",
+        "M_C7R_BoxFasciaGilt"
+      ],
+      "triangles": [
+        1498,
+        424
+      ]
+    },
+    {
+      "renderer": "SM_06_StageBoxSoffitEast_BoxFasciaOak",
+      "slots": [
+        "M_C7R_BoxFasciaOak",
+        "M_C7R_BoxFasciaGilt"
+      ],
+      "triangles": [
+        1498,
+        424
+      ]
+    },
+    {
+      "renderer": "SM_06_MoonBackdrop_ScenicPaint",
+      "slots": [
+        "M_C7R_ScenicPaint",
+        "M_C7R_ScenicLinen"
+      ],
+      "triangles": [
+        6720,
+        7244
+      ]
+    }
+  ],
   "lights": [
+    {
+      "name": "StreetVestibuleStoneLeft",
+      "position": [
+        -1.42,
+        0.47,
+        2.83
+      ],
+      "color": [
+        1,
+        0.8,
+        0.6
+      ],
+      "intensity": 1.9,
+      "range": 4.8,
+      "kind": "spot",
+      "target": [
+        -1.3347999999999998,
+        -0.77,
+        1.67
+      ],
+      "angle": 83,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StreetVestibuleStoneRight",
+      "position": [
+        1.42,
+        0.47,
+        2.83
+      ],
+      "color": [
+        1,
+        0.8,
+        0.6
+      ],
+      "intensity": 1.9,
+      "range": 4.8,
+      "kind": "spot",
+      "target": [
+        1.3347999999999998,
+        -0.77,
+        1.67
+      ],
+      "angle": 83,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StreetVestibuleGlazing",
+      "position": [
+        0.22,
+        -0.607,
+        2.183
+      ],
+      "color": [
+        0.65,
+        0.79,
+        1
+      ],
+      "intensity": 0.54,
+      "range": 3.6,
+      "kind": "spot",
+      "target": [
+        0,
+        -1.39,
+        2.45
+      ],
+      "angle": 108,
+      "shadows": false,
+      "bake": ""
+    },
     {
       "name": "Landing Sconce Side Light",
       "position": [
@@ -2316,6 +3409,150 @@
       "bake": ""
     },
     {
+      "name": "StallsCofferWashLeft1",
+      "position": [
+        -3.12,
+        15.38,
+        2.27
+      ],
+      "color": [
+        1,
+        0.82,
+        0.66
+      ],
+      "intensity": 1.28,
+      "range": 4.35,
+      "kind": "spot",
+      "target": [
+        -1.29,
+        15.91,
+        2.854
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StallsCofferWashLeft2",
+      "position": [
+        -3.12,
+        17.58,
+        2.27
+      ],
+      "color": [
+        1,
+        0.82,
+        0.66
+      ],
+      "intensity": 1.28,
+      "range": 4.35,
+      "kind": "spot",
+      "target": [
+        -1.29,
+        18.11,
+        2.854
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StallsCofferWashRight1",
+      "position": [
+        3.12,
+        15.38,
+        2.27
+      ],
+      "color": [
+        1,
+        0.82,
+        0.66
+      ],
+      "intensity": 1.28,
+      "range": 4.35,
+      "kind": "spot",
+      "target": [
+        1.29,
+        15.91,
+        2.854
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StallsCofferWashRight2",
+      "position": [
+        3.12,
+        17.58,
+        2.27
+      ],
+      "color": [
+        1,
+        0.82,
+        0.66
+      ],
+      "intensity": 1.28,
+      "range": 4.35,
+      "kind": "spot",
+      "target": [
+        1.29,
+        18.11,
+        2.854
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StallsCofferWashFront",
+      "position": [
+        0.92,
+        15.84,
+        2.3
+      ],
+      "color": [
+        1,
+        0.83,
+        0.65
+      ],
+      "intensity": 1.08,
+      "range": 3.8,
+      "kind": "spot",
+      "target": [
+        0,
+        17.6,
+        2.788
+      ],
+      "angle": 88,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StallsCofferWashInner",
+      "position": [
+        -0.81,
+        17.08,
+        2.3
+      ],
+      "color": [
+        1,
+        0.83,
+        0.65
+      ],
+      "intensity": 1.08,
+      "range": 3.8,
+      "kind": "spot",
+      "target": [
+        0,
+        18.64,
+        2.788
+      ],
+      "angle": 88,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "StallsSoffitRake",
       "position": [
         -3.55,
@@ -2528,6 +3765,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -9.673728942871094,
+        41.14705276489258,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.27978801727295,
+        40.27969741821289,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.37388801574707,
+        40.383365631103516,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         -8.670284271240234,
@@ -2541,6 +3822,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -9.949840545654297,
+        37.1890869140625,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.475031852722168,
+        37.98201370239258,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.519355773925781,
+        37.95024871826172,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -2592,6 +3917,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -10.048690795898438,
+        36.51607131958008,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.608099937438965,
+        35.671512603759766,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.706221580505371,
+        35.7154426574707,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         -8.915627479553223,
@@ -2605,6 +3974,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -10.244632720947266,
+        32.52490234375,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.650472640991211,
+        33.353206634521484,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.872465133666992,
+        33.3490104675293,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -2656,6 +4069,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -10.227409362792969,
+        31.83321189880371,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.592761039733887,
+        31.03548812866211,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.813447952270508,
+        30.97886085510254,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         -8.784541130065918,
@@ -2669,6 +4126,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -9.977259635925293,
+        27.855892181396484,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.447562217712402,
+        28.726877212524414,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.665726661682129,
+        28.630117416381836,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -2720,6 +4221,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -9.912213325500488,
+        27.17906951904297,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.226530075073242,
+        26.42694091796875,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.44081974029541,
+        26.289884567260742,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         8.390579223632812,
@@ -2733,6 +4278,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        9.912213325500488,
+        27.17906951904297,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.226530075073242,
+        26.42694091796875,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.44081974029541,
+        26.289884567260742,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -2784,6 +4373,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        9.977259635925293,
+        27.855892181396484,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.447562217712402,
+        28.726877212524414,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.665726661682129,
+        28.630117416381836,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         8.813031196594238,
@@ -2797,6 +4430,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        10.227409362792969,
+        31.83321189880371,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.592761039733887,
+        31.03548812866211,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.813447952270508,
+        30.97886085510254,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -2848,6 +4525,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        10.244632720947266,
+        32.52490234375,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.650472640991211,
+        33.353206634521484,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.872465133666992,
+        33.3490104675293,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         8.907368659973145,
@@ -2861,6 +4582,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        10.048690795898438,
+        36.51607131958008,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.608099937438965,
+        35.671512603759766,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.706221580505371,
+        35.7154426574707,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -2912,6 +4677,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        9.949840545654297,
+        37.1890869140625,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.475031852722168,
+        37.98200988769531,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.519355773925781,
+        37.95024490356445,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         8.631640434265137,
@@ -2925,6 +4734,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        9.673728942871094,
+        41.14705276489258,
+        4.895999908447266
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.27978801727295,
+        40.279693603515625,
+        3.634999990463257
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.37388801574707,
+        40.38336181640625,
+        5.179999828338623
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -3104,6 +4957,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -10.198002815246582,
+        31.085988998413086,
+        7.935999870300293
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.549429893493652,
+        30.23280906677246,
+        6.675000190734863
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.769292831420898,
+        30.160566329956055,
+        8.220000267028809
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         -8.71971607208252,
@@ -3117,6 +5014,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -9.88192367553711,
+        26.81189727783203,
+        7.935999870300293
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.365912437438965,
+        27.75124168395996,
+        6.675000190734863
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.583131790161133,
+        27.64325714111328,
+        8.220000267028809
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -3168,6 +5109,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        -9.785261154174805,
+        26.043426513671875,
+        7.935999870300293
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        -9.053312301635742,
+        25.265893936157227,
+        6.675000190734863
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        -10.259322166442871,
+        25.06885528564453,
+        8.220000267028809
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         8.163776397705078,
@@ -3181,6 +5166,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        9.785261154174805,
+        26.043426513671875,
+        7.935999870300293
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.053312301635742,
+        25.265893936157227,
+        6.675000190734863
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.259322166442871,
+        25.06885528564453,
+        8.220000267028809
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -3232,6 +5261,50 @@
       "bake": ""
     },
     {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        9.88192367553711,
+        26.81189727783203,
+        7.935999870300293
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.365912437438965,
+        27.75124168395996,
+        6.675000190734863
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.583131790161133,
+        27.64325714111328,
+        8.220000267028809
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxPractical",
       "position": [
         8.753239631652832,
@@ -3245,6 +5318,50 @@
       ],
       "intensity": 0.73,
       "range": 3.9,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorSeatWash",
+      "position": [
+        10.198002815246582,
+        31.085988998413086,
+        7.935999870300293
+      ],
+      "color": [
+        1,
+        0.879,
+        0.743
+      ],
+      "intensity": 1.73,
+      "range": 2.27,
+      "kind": "spot",
+      "target": [
+        9.549429893493652,
+        30.23280906677246,
+        6.675000190734863
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BoxInteriorDoorBounce",
+      "position": [
+        10.769292831420898,
+        30.160566329956055,
+        8.220000267028809
+      ],
+      "color": [
+        1,
+        0.823,
+        0.622
+      ],
+      "intensity": 0.65,
+      "range": 1.39,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -3411,7 +5528,7 @@
         0.84,
         1
       ],
-      "intensity": 2.76,
+      "intensity": 2.3459999999999996,
       "range": 5.7,
       "kind": "spot",
       "target": [
@@ -3435,11 +5552,107 @@
         0.82,
         1
       ],
-      "intensity": 3.08,
+      "intensity": 2.4640000000000004,
       "range": 12,
       "kind": "point",
       "target": [],
       "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RearHouseAisleGraze",
+      "position": [
+        -2.55,
+        17.12,
+        2.42
+      ],
+      "color": [
+        1,
+        0.8,
+        0.6
+      ],
+      "intensity": 2.52,
+      "range": 7.9,
+      "kind": "spot",
+      "target": [
+        -0.94,
+        21.53,
+        0.06
+      ],
+      "angle": 68,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RearHouseAisleCarry",
+      "position": [
+        -3.28,
+        26.43,
+        2.47
+      ],
+      "color": [
+        1,
+        0.79,
+        0.6
+      ],
+      "intensity": 1.86,
+      "range": 6.54,
+      "kind": "spot",
+      "target": [
+        -0.92,
+        29.13,
+        0.19
+      ],
+      "angle": 74,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RearHouseAisleGraze",
+      "position": [
+        2.55,
+        17.12,
+        2.42
+      ],
+      "color": [
+        1,
+        0.8,
+        0.6
+      ],
+      "intensity": 2.52,
+      "range": 7.9,
+      "kind": "spot",
+      "target": [
+        0.94,
+        21.53,
+        0.06
+      ],
+      "angle": 68,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RearHouseAisleCarry",
+      "position": [
+        3.28,
+        26.43,
+        2.47
+      ],
+      "color": [
+        1,
+        0.79,
+        0.6
+      ],
+      "intensity": 1.86,
+      "range": 6.54,
+      "kind": "spot",
+      "target": [
+        0.92,
+        29.13,
+        0.19
+      ],
+      "angle": 74,
       "shadows": false,
       "bake": ""
     },
@@ -3527,15 +5740,15 @@
         0.73,
         0.42
       ],
-      "intensity": 2.45,
+      "intensity": 2.22,
       "range": 6.4,
       "kind": "spot",
       "target": [
         -7.9,
-        44.36,
-        2.74
+        44.39,
+        2.58
       ],
-      "angle": 89,
+      "angle": 90,
       "shadows": false,
       "bake": ""
     },
@@ -3551,15 +5764,15 @@
         0.66,
         0.48
       ],
-      "intensity": 2.55,
-      "range": 5.8,
+      "intensity": 0.74,
+      "range": 3.25,
       "kind": "spot",
       "target": [
-        -7.17,
+        -7.26,
         45.05,
-        4.84
+        4.38
       ],
-      "angle": 92,
+      "angle": 61,
       "shadows": false,
       "bake": ""
     },
@@ -3575,15 +5788,15 @@
         0.76,
         0.47
       ],
-      "intensity": 2.85,
+      "intensity": 2.57,
       "range": 4.1,
       "kind": "spot",
       "target": [
         -6.78,
-        43.39,
-        2.45
+        43.42,
+        2.31
       ],
-      "angle": 62,
+      "angle": 66,
       "shadows": false,
       "bake": ""
     },
@@ -3596,11 +5809,11 @@
       ],
       "color": [
         1,
-        0.67,
-        0.38
+        0.76,
+        0.56
       ],
-      "intensity": 3.9,
-      "range": 9,
+      "intensity": 0.76,
+      "range": 4.65,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -3610,25 +5823,49 @@
     {
       "name": "StageVelvetKey",
       "position": [
-        -6.02,
-        40.97,
-        5.12
+        -5.17,
+        40.23,
+        5.65
       ],
       "color": [
         1,
-        0.64,
-        0.37
+        0.78,
+        0.65
       ],
-      "intensity": 6.3,
-      "range": 9.0,
+      "intensity": 4.65,
+      "range": 8.0,
       "kind": "spot",
       "target": [
-        -7.13,
-        43.43,
-        4.06
+        -6.59,
+        43.23,
+        3.49
       ],
-      "angle": 79,
+      "angle": 69,
       "shadows": true,
+      "bake": "mixed"
+    },
+    {
+      "name": "StageCurtainEdge",
+      "position": [
+        -5.81,
+        45.09,
+        4.94
+      ],
+      "color": [
+        0.77,
+        0.84,
+        1
+      ],
+      "intensity": 1.3,
+      "range": 4.8,
+      "kind": "spot",
+      "target": [
+        -6.64,
+        43.16,
+        4.29
+      ],
+      "angle": 58,
+      "shadows": false,
       "bake": ""
     },
     {
@@ -3643,13 +5880,13 @@
         0.84,
         0.68
       ],
-      "intensity": 6.1,
-      "range": 8.8,
+      "intensity": 2.6,
+      "range": 7.8,
       "kind": "point",
       "target": [],
       "angle": 92,
       "shadows": false,
-      "bake": ""
+      "bake": "baked"
     },
     {
       "name": "StageGalleryEdge",
@@ -3660,10 +5897,10 @@
       ],
       "color": [
         1,
-        0.72,
-        0.45
+        0.77,
+        0.57
       ],
-      "intensity": 4.1,
+      "intensity": 3.3,
       "range": 7.5,
       "kind": "spot",
       "target": [
@@ -3676,26 +5913,50 @@
       "bake": ""
     },
     {
-      "name": "SideBoxWarmWash",
+      "name": "ProsceniumSideRake",
       "position": [
-        6.78,
-        43.13,
-        3.5
+        -4.43,
+        37.81,
+        5.13
       ],
       "color": [
         1,
-        0.73,
-        0.42
+        0.81,
+        0.61
       ],
-      "intensity": 2.45,
-      "range": 6.4,
+      "intensity": 4.75,
+      "range": 10.3,
       "kind": "spot",
       "target": [
-        7.9,
-        44.36,
-        2.74
+        -6.35,
+        42.2,
+        6.45
       ],
-      "angle": 89,
+      "angle": 97,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "SideBoxWarmWash",
+      "position": [
+        7.64,
+        43.98,
+        3.83
+      ],
+      "color": [
+        1,
+        0.78,
+        0.53
+      ],
+      "intensity": 1.53,
+      "range": 3.7,
+      "kind": "spot",
+      "target": [
+        8.06,
+        44.71,
+        2.94
+      ],
+      "angle": 92,
       "shadows": false,
       "bake": ""
     },
@@ -3711,15 +5972,15 @@
         0.66,
         0.48
       ],
-      "intensity": 2.55,
-      "range": 5.8,
+      "intensity": 0.74,
+      "range": 3.25,
       "kind": "spot",
       "target": [
-        7.17,
+        7.26,
         45.05,
-        4.84
+        4.38
       ],
-      "angle": 92,
+      "angle": 61,
       "shadows": false,
       "bake": ""
     },
@@ -3735,15 +5996,15 @@
         0.76,
         0.47
       ],
-      "intensity": 2.85,
+      "intensity": 2.42,
       "range": 4.1,
       "kind": "spot",
       "target": [
         6.78,
-        43.39,
-        2.45
+        43.42,
+        2.31
       ],
-      "angle": 62,
+      "angle": 66,
       "shadows": false,
       "bake": ""
     },
@@ -3756,11 +6017,11 @@
       ],
       "color": [
         1,
-        0.67,
-        0.38
+        0.76,
+        0.56
       ],
-      "intensity": 3.9,
-      "range": 9,
+      "intensity": 0.76,
+      "range": 4.65,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -3770,25 +6031,49 @@
     {
       "name": "StageVelvetKey",
       "position": [
-        6.02,
-        40.97,
-        5.12
+        5.17,
+        40.23,
+        5.65
       ],
       "color": [
         1,
-        0.64,
-        0.37
+        0.78,
+        0.65
       ],
-      "intensity": 6.3,
-      "range": 9.0,
+      "intensity": 4.65,
+      "range": 8.0,
       "kind": "spot",
       "target": [
-        7.13,
-        43.43,
-        4.06
+        6.59,
+        43.23,
+        3.49
       ],
-      "angle": 79,
+      "angle": 69,
       "shadows": true,
+      "bake": "mixed"
+    },
+    {
+      "name": "StageCurtainEdge",
+      "position": [
+        5.81,
+        45.09,
+        4.94
+      ],
+      "color": [
+        0.77,
+        0.84,
+        1
+      ],
+      "intensity": 1.3,
+      "range": 4.8,
+      "kind": "spot",
+      "target": [
+        6.64,
+        43.16,
+        4.29
+      ],
+      "angle": 58,
+      "shadows": false,
       "bake": ""
     },
     {
@@ -3803,13 +6088,13 @@
         0.84,
         0.68
       ],
-      "intensity": 6.1,
-      "range": 8.8,
+      "intensity": 2.6,
+      "range": 7.8,
       "kind": "point",
       "target": [],
       "angle": 92,
       "shadows": false,
-      "bake": ""
+      "bake": "baked"
     },
     {
       "name": "StageGalleryEdge",
@@ -3820,10 +6105,10 @@
       ],
       "color": [
         1,
-        0.72,
-        0.45
+        0.77,
+        0.57
       ],
-      "intensity": 4.1,
+      "intensity": 3.3,
       "range": 7.5,
       "kind": "spot",
       "target": [
@@ -3836,26 +6121,50 @@
       "bake": ""
     },
     {
-      "name": "ProsceniumCrestRake",
+      "name": "ProsceniumSideRake",
       "position": [
-        0,
-        38.13,
-        6.34
+        4.43,
+        37.81,
+        5.13
       ],
       "color": [
         1,
-        0.82,
+        0.81,
         0.61
       ],
-      "intensity": 3.65,
-      "range": 8.2,
+      "intensity": 4.75,
+      "range": 10.3,
+      "kind": "spot",
+      "target": [
+        6.35,
+        42.2,
+        6.45
+      ],
+      "angle": 97,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ProsceniumCrestRake",
+      "position": [
+        0,
+        37.86,
+        5.89
+      ],
+      "color": [
+        1,
+        0.87,
+        0.67
+      ],
+      "intensity": 4.8,
+      "range": 9.6,
       "kind": "spot",
       "target": [
         0,
         41.943,
-        8.03
+        7.78
       ],
-      "angle": 76,
+      "angle": 83,
       "shadows": false,
       "bake": ""
     },
@@ -3934,17 +6243,17 @@
     {
       "name": "StageCabinetGlow",
       "position": [
-        4.632,
-        46.198,
-        1.59
+        4.83,
+        46.830000000000005,
+        1.37
       ],
       "color": [
-        0.84,
-        0.86,
-        0.63
+        1,
+        0.79,
+        0.54
       ],
-      "intensity": 0.67,
-      "range": 3.9,
+      "intensity": 0.42,
+      "range": 1.19,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -3979,19 +6288,119 @@
       "name": "MoonWash",
       "position": [
         0,
-        44.1,
-        6.25
+        46.98,
+        6.02
       ],
       "color": [
-        0.39,
         0.56,
+        0.69,
         1
       ],
-      "intensity": 4.04,
-      "range": 11,
-      "kind": "point",
-      "target": [],
-      "angle": 92,
+      "intensity": 1.55,
+      "range": 6.6,
+      "kind": "spot",
+      "target": [
+        0,
+        49.84,
+        4.9
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ScenicColumnRake",
+      "position": [
+        -5.82,
+        46.35,
+        4.94
+      ],
+      "color": [
+        0.97,
+        0.89,
+        0.78
+      ],
+      "intensity": 1.52,
+      "range": 4.4,
+      "kind": "spot",
+      "target": [
+        -4.38,
+        48.35,
+        2.54
+      ],
+      "angle": 63,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ScenicEdgeRake",
+      "position": [
+        -6.88,
+        48.97,
+        3.85
+      ],
+      "color": [
+        0.91,
+        0.81,
+        0.67
+      ],
+      "intensity": 1.64,
+      "range": 2.9,
+      "kind": "spot",
+      "target": [
+        -6.18,
+        49.8,
+        2.61
+      ],
+      "angle": 75,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ScenicColumnRake",
+      "position": [
+        5.82,
+        46.35,
+        4.94
+      ],
+      "color": [
+        0.97,
+        0.89,
+        0.78
+      ],
+      "intensity": 1.52,
+      "range": 4.4,
+      "kind": "spot",
+      "target": [
+        4.38,
+        48.35,
+        2.54
+      ],
+      "angle": 63,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ScenicEdgeRake",
+      "position": [
+        6.88,
+        48.97,
+        3.85
+      ],
+      "color": [
+        0.91,
+        0.81,
+        0.67
+      ],
+      "intensity": 1.64,
+      "range": 2.9,
+      "kind": "spot",
+      "target": [
+        6.18,
+        49.8,
+        2.61
+      ],
+      "angle": 75,
       "shadows": false,
       "bake": ""
     },
@@ -4003,19 +6412,19 @@
         7.42
       ],
       "color": [
-        0.43,
-        0.61,
+        0.54,
+        0.66,
         1
       ],
-      "intensity": 4.25,
-      "range": 13,
+      "intensity": 2.45,
+      "range": 10.9,
       "kind": "spot",
       "target": [
         0.1,
         49,
         3.15
       ],
-      "angle": 100,
+      "angle": 99,
       "shadows": false,
       "bake": ""
     },
@@ -4023,25 +6432,25 @@
       "name": "StageFront",
       "position": [
         0,
-        40.45,
-        5.91
+        39.95,
+        5.21
       ],
       "color": [
         1,
-        0.76,
-        0.53
+        0.79,
+        0.59
       ],
-      "intensity": 7.25,
-      "range": 13,
+      "intensity": 4.72,
+      "range": 11.5,
       "kind": "spot",
       "target": [
         0,
         44.6,
         0.9
       ],
-      "angle": 95,
+      "angle": 91,
       "shadows": true,
-      "bake": ""
+      "bake": "mixed"
     },
     {
       "name": "StageWindowEdge",
@@ -4068,6 +6477,81 @@
       "bake": ""
     },
     {
+      "name": "Stage reveal crest",
+      "position": [
+        0,
+        39.59,
+        7.03
+      ],
+      "color": [
+        1,
+        0.84,
+        0.67
+      ],
+      "intensity": 12.212,
+      "range": 7.6,
+      "kind": "spot",
+      "target": [
+        0,
+        42.38,
+        7.72
+      ],
+      "angle": 106,
+      "shadows": false,
+      "bake": "",
+      "reveal": true
+    },
+    {
+      "name": "Stage reveal curtain -1",
+      "position": [
+        -5.87,
+        40.73,
+        5.43
+      ],
+      "color": [
+        1,
+        0.79,
+        0.66
+      ],
+      "intensity": 10.7,
+      "range": 6.8,
+      "kind": "spot",
+      "target": [
+        -6.54,
+        43.19,
+        3.93
+      ],
+      "angle": 87,
+      "shadows": false,
+      "bake": "",
+      "reveal": true
+    },
+    {
+      "name": "Stage reveal curtain +1",
+      "position": [
+        5.87,
+        40.73,
+        5.43
+      ],
+      "color": [
+        1,
+        0.79,
+        0.66
+      ],
+      "intensity": 9.48,
+      "range": 6.8,
+      "kind": "spot",
+      "target": [
+        6.54,
+        43.19,
+        3.93
+      ],
+      "angle": 87,
+      "shadows": false,
+      "bake": "",
+      "reveal": true
+    },
+    {
       "name": "FlyGalleryWorkGlow",
       "position": [
         -11.7,
@@ -4079,8 +6563,8 @@
         0.72,
         0.48
       ],
-      "intensity": 0.88,
-      "range": 4.7,
+      "intensity": 0.39,
+      "range": 2.85,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -4099,59 +6583,11 @@
         0.72,
         0.48
       ],
-      "intensity": 0.88,
-      "range": 4.7,
+      "intensity": 0.39,
+      "range": 2.85,
       "kind": "point",
       "target": [],
       "angle": 92,
-      "shadows": false,
-      "bake": ""
-    },
-    {
-      "name": "WingWorkingLight",
-      "position": [
-        -11.22,
-        46.91,
-        4.27
-      ],
-      "color": [
-        0.74,
-        0.81,
-        0.92
-      ],
-      "intensity": 2.39,
-      "range": 7.07,
-      "kind": "spot",
-      "target": [
-        -10.19,
-        46.489999999999995,
-        1.72
-      ],
-      "angle": 96,
-      "shadows": false,
-      "bake": ""
-    },
-    {
-      "name": "WingWorkingLight",
-      "position": [
-        -11.22,
-        50.43,
-        4.27
-      ],
-      "color": [
-        0.74,
-        0.81,
-        0.92
-      ],
-      "intensity": 2.39,
-      "range": 7.07,
-      "kind": "spot",
-      "target": [
-        -10.19,
-        50.01,
-        1.72
-      ],
-      "angle": 96,
       "shadows": false,
       "bake": ""
     },
@@ -4167,8 +6603,8 @@
         0.72,
         0.48
       ],
-      "intensity": 0.88,
-      "range": 4.7,
+      "intensity": 0.39,
+      "range": 2.85,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -4187,8 +6623,8 @@
         0.72,
         0.48
       ],
-      "intensity": 0.88,
-      "range": 4.7,
+      "intensity": 0.39,
+      "range": 2.85,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -4207,15 +6643,15 @@
         0.81,
         0.92
       ],
-      "intensity": 2.39,
-      "range": 7.07,
+      "intensity": 1.32,
+      "range": 4.65,
       "kind": "spot",
       "target": [
         10.19,
         46.489999999999995,
         1.72
       ],
-      "angle": 96,
+      "angle": 67,
       "shadows": false,
       "bake": ""
     },
@@ -4231,15 +6667,207 @@
         0.81,
         0.92
       ],
-      "intensity": 2.39,
-      "range": 7.07,
+      "intensity": 1.32,
+      "range": 4.65,
       "kind": "spot",
       "target": [
         10.19,
         50.01,
         1.72
       ],
-      "angle": 96,
+      "angle": 67,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftWingWorkBeam",
+      "position": [
+        -11.325875282287598,
+        46.39772415161133,
+        4.099826812744141
+      ],
+      "color": [
+        0.81,
+        0.86,
+        0.94
+      ],
+      "intensity": 1.62,
+      "range": 4.55,
+      "kind": "spot",
+      "target": [
+        -9.960000038146973,
+        45.970001220703125,
+        1.600000023841858
+      ],
+      "angle": 66,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftWingWorkBeam",
+      "position": [
+        -11.325875282287598,
+        49.73772430419922,
+        4.099826812744141
+      ],
+      "color": [
+        0.81,
+        0.86,
+        0.94
+      ],
+      "intensity": 1.62,
+      "range": 4.55,
+      "kind": "spot",
+      "target": [
+        -9.960000038146973,
+        49.310001373291016,
+        1.600000023841858
+      ],
+      "angle": 66,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftFlyHeadRake",
+      "position": [
+        -10.21,
+        45.19,
+        10.36
+      ],
+      "color": [
+        0.85,
+        0.91,
+        1
+      ],
+      "intensity": 2.68,
+      "range": 4.2,
+      "kind": "spot",
+      "target": [
+        -11.73,
+        46.66,
+        10.7
+      ],
+      "angle": 65,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftFlyHeadRake",
+      "position": [
+        -10.21,
+        48.769999999999996,
+        10.36
+      ],
+      "color": [
+        0.85,
+        0.91,
+        1
+      ],
+      "intensity": 2.68,
+      "range": 4.2,
+      "kind": "spot",
+      "target": [
+        -11.73,
+        50.239999999999995,
+        10.7
+      ],
+      "angle": 65,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftFlyLockRake",
+      "position": [
+        -10.48,
+        49.14,
+        2.78
+      ],
+      "color": [
+        0.93,
+        0.87,
+        0.77
+      ],
+      "intensity": 1.92,
+      "range": 4.25,
+      "kind": "spot",
+      "target": [
+        -11.48,
+        50.25,
+        1.62
+      ],
+      "angle": 89,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightFlyHeadRake",
+      "position": [
+        10.21,
+        45.19,
+        10.36
+      ],
+      "color": [
+        0.87,
+        0.92,
+        1
+      ],
+      "intensity": 2.53,
+      "range": 4.2,
+      "kind": "spot",
+      "target": [
+        11.73,
+        46.66,
+        10.7
+      ],
+      "angle": 65,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightFlyHeadRake",
+      "position": [
+        10.21,
+        48.769999999999996,
+        10.36
+      ],
+      "color": [
+        0.87,
+        0.92,
+        1
+      ],
+      "intensity": 2.53,
+      "range": 4.2,
+      "kind": "spot",
+      "target": [
+        11.73,
+        50.239999999999995,
+        10.7
+      ],
+      "angle": 65,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightFlyLockRake",
+      "position": [
+        10.48,
+        49.14,
+        2.78
+      ],
+      "color": [
+        0.96,
+        0.89,
+        0.79
+      ],
+      "intensity": 1.6703999999999999,
+      "range": 4.25,
+      "kind": "spot",
+      "target": [
+        11.48,
+        50.25,
+        1.62
+      ],
+      "angle": 89,
       "shadows": false,
       "bake": ""
     },
@@ -4255,15 +6883,15 @@
         0.76,
         0.51
       ],
-      "intensity": 4.25,
+      "intensity": 3.35,
       "range": 10.4,
       "kind": "spot",
       "target": [
         0.35,
-        50.155,
-        3.02
+        50.046,
+        2.72
       ],
-      "angle": 111,
+      "angle": 108,
       "shadows": false,
       "bake": ""
     },
@@ -4279,15 +6907,63 @@
         0.86,
         1
       ],
-      "intensity": 2.6,
+      "intensity": 2.15,
       "range": 8.1,
       "kind": "spot",
       "target": [
         -0.68,
-        50.12,
-        2.72
+        50.121,
+        2.45
       ],
-      "angle": 112,
+      "angle": 110,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ChapterScenicRakerWorkLight",
+      "position": [
+        -6.91,
+        51.19,
+        3.86
+      ],
+      "color": [
+        0.84,
+        0.87,
+        0.92
+      ],
+      "intensity": 1.63,
+      "range": 4.32,
+      "kind": "spot",
+      "target": [
+        -5.45,
+        50.61,
+        1.62
+      ],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ChapterScenicRakerWorkLight",
+      "position": [
+        6.91,
+        51.19,
+        3.86
+      ],
+      "color": [
+        0.84,
+        0.87,
+        0.92
+      ],
+      "intensity": 1.63,
+      "range": 4.32,
+      "kind": "spot",
+      "target": [
+        5.45,
+        50.61,
+        1.62
+      ],
+      "angle": 92,
       "shadows": false,
       "bake": ""
     },
@@ -4454,96 +7130,120 @@
     {
       "name": "PitScoreLamp",
       "position": [
-        -4.27,
-        40.79,
-        -0.8499999999999999
+        -1.859,
+        40.782999999999994,
+        -0.899
       ],
       "color": [
         1,
-        0.83,
-        0.52
+        0.87,
+        0.64
       ],
-      "intensity": 0.18,
-      "range": 1.2,
+      "intensity": 0.067,
+      "range": 0.59,
       "kind": "spot",
       "target": [
-        -4.27,
-        40.865,
-        -1.3699999999999999
+        -1.859,
+        40.845,
+        -1.117
       ],
-      "angle": 92,
+      "angle": 100,
       "shadows": false,
       "bake": ""
     },
     {
       "name": "PitScoreLamp",
       "position": [
-        -3.28,
-        42.62,
-        -0.8499999999999999
+        -2.049,
+        42.596,
+        -0.8979999999999997
       ],
       "color": [
         1,
-        0.83,
-        0.52
+        0.87,
+        0.64
       ],
-      "intensity": 0.18,
-      "range": 1.2,
+      "intensity": 0.067,
+      "range": 0.59,
       "kind": "spot",
       "target": [
-        -3.28,
-        42.695,
-        -1.3699999999999999
+        -2.049,
+        42.658,
+        -1.1159999999999997
       ],
-      "angle": 92,
+      "angle": 100,
       "shadows": false,
       "bake": ""
     },
     {
       "name": "PitScoreLamp",
       "position": [
+        1.891,
+        42.596,
+        -0.8979999999999997
+      ],
+      "color": [
+        1,
+        0.87,
+        0.64
+      ],
+      "intensity": 0.067,
+      "range": 0.59,
+      "kind": "spot",
+      "target": [
+        1.891,
+        42.658,
+        -1.1159999999999997
+      ],
+      "angle": 100,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "PitScoreLamp",
+      "position": [
+        -0.009,
+        42.32599999999999,
+        -0.7009999999999998
+      ],
+      "color": [
+        1,
+        0.87,
+        0.64
+      ],
+      "intensity": 0.067,
+      "range": 0.59,
+      "kind": "spot",
+      "target": [
+        -0.009,
+        42.388,
+        -0.9189999999999999
+      ],
+      "angle": 100,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "FinalPitDeskBounce",
+      "position": [
+        -0.94,
+        41.55,
+        0.010000000000000231
+      ],
+      "color": [
+        1,
+        0.83,
+        0.63
+      ],
+      "intensity": 0.74,
+      "range": 3.55,
+      "kind": "spot",
+      "target": [
         0,
-        42.34,
-        -0.8499999999999999
+        42.29,
+        -0.96
       ],
-      "color": [
-        1,
-        0.83,
-        0.52
-      ],
-      "intensity": 0.18,
-      "range": 1.2,
-      "kind": "spot",
-      "target": [
-        0,
-        42.415000000000006,
-        -1.3699999999999999
-      ],
-      "angle": 92,
-      "shadows": false,
-      "bake": ""
-    },
-    {
-      "name": "PitScoreLamp",
-      "position": [
-        4.34,
-        42.61,
-        -0.8499999999999999
-      ],
-      "color": [
-        1,
-        0.83,
-        0.52
-      ],
-      "intensity": 0.18,
-      "range": 1.2,
-      "kind": "spot",
-      "target": [
-        4.34,
-        42.685,
-        -1.3699999999999999
-      ],
-      "angle": 92,
+      "angle": 73,
       "shadows": false,
       "bake": ""
     },
@@ -4559,35 +7259,111 @@
         0.8,
         0.58
       ],
-      "intensity": 3.43,
+      "intensity": 2.6796,
       "range": 5.5,
       "kind": "spot",
       "target": [
         0,
-        42.56,
-        -1.71
+        42.52,
+        -1.64
       ],
-      "angle": 84,
+      "angle": 86,
       "shadows": false,
       "bake": ""
     },
     {
-      "name": "ServicePractical",
+      "name": "ChapterConductorStandWash",
       "position": [
-        -8.34,
-        53.55,
-        3.43
+        -1.46,
+        42.14,
+        -0.31
+      ],
+      "color": [
+        0.95,
+        0.88,
+        0.75
+      ],
+      "intensity": 1.2328000000000001,
+      "range": 3.1,
+      "kind": "spot",
+      "target": [
+        0,
+        42.4,
+        -1.2999999999999998
+      ],
+      "angle": 88,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftCrossoverWash",
+      "position": [
+        -7.02,
+        53.82,
+        3.88
+      ],
+      "color": [
+        0.99,
+        0.84,
+        0.66
+      ],
+      "intensity": 1.89,
+      "range": 4.8,
+      "kind": "spot",
+      "target": [
+        -8.82,
+        53.76,
+        1.26
+      ],
+      "angle": 78,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftPortalWarmRake",
+      "position": [
+        -10.21,
+        53.04,
+        3.45
       ],
       "color": [
         1,
-        0.69,
-        0.41
+        0.85,
+        0.66
       ],
-      "intensity": 1.73,
-      "range": 7.5,
-      "kind": "point",
-      "target": [],
-      "angle": 92,
+      "intensity": 1.84,
+      "range": 3.6,
+      "kind": "spot",
+      "target": [
+        -9.32,
+        51.92,
+        2.03
+      ],
+      "angle": 68,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftPortalNeutralReturn",
+      "position": [
+        -8.78,
+        50.48,
+        3.18
+      ],
+      "color": [
+        0.79,
+        0.85,
+        0.95
+      ],
+      "intensity": 1.52,
+      "range": 4.16,
+      "kind": "spot",
+      "target": [
+        -9.36,
+        52.56,
+        1.06
+      ],
+      "angle": 83,
       "shadows": false,
       "bake": ""
     },
@@ -4595,8 +7371,8 @@
       "name": "WingPractical",
       "position": [
         -10.6,
-        52.054,
-        2.805
+        52.116,
+        2.825
       ],
       "color": [
         1,
@@ -4604,58 +7380,10 @@
         0.48
       ],
       "intensity": 0.71,
-      "range": 4.9,
+      "range": 4.1,
       "kind": "point",
       "target": [],
       "angle": 92,
-      "shadows": false,
-      "bake": ""
-    },
-    {
-      "name": "WingJambFace",
-      "position": [
-        -8.82,
-        52.7,
-        3.39
-      ],
-      "color": [
-        0.89,
-        0.77,
-        0.58
-      ],
-      "intensity": 2.25,
-      "range": 5.1,
-      "kind": "spot",
-      "target": [
-        -9.35,
-        51.846,
-        2.13
-      ],
-      "angle": 102,
-      "shadows": false,
-      "bake": ""
-    },
-    {
-      "name": "WingCoolSpill",
-      "position": [
-        -9.42,
-        50.54,
-        3.48
-      ],
-      "color": [
-        0.65,
-        0.76,
-        0.94
-      ],
-      "intensity": 1.62,
-      "range": 5.5,
-      "kind": "spot",
-      "target": [
-        -9.44,
-        52.67,
-        1.17
-      ],
-      "angle": 89,
       "shadows": false,
       "bake": ""
     },
@@ -4671,8 +7399,8 @@
         0.69,
         0.41
       ],
-      "intensity": 1.73,
-      "range": 7.5,
+      "intensity": 0.65,
+      "range": 4.65,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -4702,24 +7430,24 @@
     {
       "name": "WingJambFace",
       "position": [
-        8.82,
-        52.7,
-        3.39
+        8.63,
+        53.62,
+        3.88
       ],
       "color": [
         0.89,
         0.77,
         0.58
       ],
-      "intensity": 2.25,
-      "range": 5.1,
+      "intensity": 1.69,
+      "range": 3.83,
       "kind": "spot",
       "target": [
-        9.35,
-        51.846,
-        2.13
+        9.17,
+        51.99,
+        2.96
       ],
-      "angle": 102,
+      "angle": 52,
       "shadows": false,
       "bake": ""
     },
@@ -4735,15 +7463,135 @@
         0.76,
         0.94
       ],
-      "intensity": 1.62,
+      "intensity": 1.16,
       "range": 5.5,
       "kind": "spot",
       "target": [
         9.44,
-        52.67,
+        51.83,
         1.17
       ],
-      "angle": 89,
+      "angle": 101,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionDressingHall",
+      "position": [
+        5.3,
+        54.72,
+        3.26
+      ],
+      "color": [
+        1,
+        0.92,
+        0.8
+      ],
+      "intensity": 1.06,
+      "range": 3.0,
+      "kind": "spot",
+      "target": [
+        5.3,
+        55.69,
+        2.34
+      ],
+      "angle": 63,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionCallHall",
+      "position": [
+        9.03,
+        54.98,
+        3.22
+      ],
+      "color": [
+        1,
+        0.91,
+        0.79
+      ],
+      "intensity": 1.22,
+      "range": 3.17,
+      "kind": "spot",
+      "target": [
+        9.18,
+        55.74,
+        2.3
+      ],
+      "angle": 61,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionHoldingLink",
+      "position": [
+        7.19,
+        59.31,
+        3.12
+      ],
+      "color": [
+        0.98,
+        0.92,
+        0.83
+      ],
+      "intensity": 0.69,
+      "range": 2.72,
+      "kind": "spot",
+      "target": [
+        7.72,
+        58.68,
+        1.55
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionStoreHall",
+      "position": [
+        -9.68,
+        54.65,
+        3.33
+      ],
+      "color": [
+        1,
+        0.86,
+        0.71
+      ],
+      "intensity": 0.88,
+      "range": 3.18,
+      "kind": "spot",
+      "target": [
+        -9.17,
+        56.04,
+        1.36
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionLeftWingJoin",
+      "position": [
+        -9.2,
+        52.72,
+        3.18
+      ],
+      "color": [
+        0.94,
+        0.91,
+        0.86
+      ],
+      "intensity": 0.71,
+      "range": 3.42,
+      "kind": "spot",
+      "target": [
+        -9.19,
+        51.39,
+        1.49
+      ],
+      "angle": 93,
       "shadows": false,
       "bake": ""
     },
@@ -4759,7 +7607,7 @@
         0.72,
         0.48
       ],
-      "intensity": 1.42,
+      "intensity": 0.76,
       "range": 5.8,
       "kind": "point",
       "target": [],
@@ -4779,7 +7627,7 @@
         0.72,
         0.48
       ],
-      "intensity": 1.42,
+      "intensity": 0.76,
       "range": 5.8,
       "kind": "point",
       "target": [],
@@ -4799,7 +7647,7 @@
         0.72,
         0.48
       ],
-      "intensity": 1.18,
+      "intensity": 0.8,
       "range": 5.2,
       "kind": "point",
       "target": [],
@@ -4819,7 +7667,7 @@
         0.72,
         0.48
       ],
-      "intensity": 1.18,
+      "intensity": 0.8,
       "range": 5.2,
       "kind": "point",
       "target": [],
@@ -4836,11 +7684,11 @@
       ],
       "color": [
         1,
-        0.86,
-        0.65
+        0.91,
+        0.78
       ],
-      "intensity": 4.57,
-      "range": 6.8,
+      "intensity": 2.54,
+      "range": 5.9,
       "kind": "spot",
       "target": [
         9.4,
@@ -4860,11 +7708,11 @@
       ],
       "color": [
         1,
-        0.86,
-        0.65
+        0.91,
+        0.78
       ],
-      "intensity": 4.57,
-      "range": 6.8,
+      "intensity": 2.54,
+      "range": 5.9,
       "kind": "spot",
       "target": [
         9.4,
@@ -4884,11 +7732,11 @@
       ],
       "color": [
         1,
-        0.84,
-        0.65
+        0.955,
+        0.87
       ],
-      "intensity": 4.79,
-      "range": 5.9,
+      "intensity": 2.15,
+      "range": 5.4,
       "kind": "spot",
       "target": [
         4.98,
@@ -4911,59 +7759,519 @@
         0.78,
         0.52
       ],
-      "intensity": 3.79,
-      "range": 7.8,
+      "intensity": 1.45,
+      "range": 6.2,
       "kind": "spot",
       "target": [
-        3.62,
-        54.16,
-        1.3
+        6.15,
+        54.18,
+        1.23
+      ],
+      "angle": 71,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "ChapterCrossoverSillWash",
+      "position": [
+        7.13,
+        54.63,
+        3.45
+      ],
+      "color": [
+        0.97,
+        0.9,
+        0.79
+      ],
+      "intensity": 0.91,
+      "range": 3.8,
+      "kind": "spot",
+      "target": [
+        8.81,
+        53.16,
+        1.11
+      ],
+      "angle": 72,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "VanityFaceLight",
+      "position": [
+        3.7,
+        60.161,
+        2.775
+      ],
+      "color": [
+        1,
+        0.925,
+        0.83
+      ],
+      "intensity": 2.07,
+      "range": 3.44,
+      "kind": "spot",
+      "target": [
+        3.7,
+        59.327,
+        2.13
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "VanityCounterLight",
+      "position": [
+        3.7,
+        59.762,
+        2.829
+      ],
+      "color": [
+        1,
+        0.94,
+        0.85
+      ],
+      "intensity": 1.29,
+      "range": 2.82,
+      "kind": "spot",
+      "target": [
+        3.7,
+        60.347,
+        1.647
+      ],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "VanityFaceLight",
+      "position": [
+        5.02,
+        60.161,
+        2.775
+      ],
+      "color": [
+        1,
+        0.925,
+        0.83
+      ],
+      "intensity": 2.07,
+      "range": 3.44,
+      "kind": "spot",
+      "target": [
+        5.02,
+        59.327,
+        2.13
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "VanityCounterLight",
+      "position": [
+        5.02,
+        59.762,
+        2.829
+      ],
+      "color": [
+        1,
+        0.94,
+        0.85
+      ],
+      "intensity": 1.29,
+      "range": 2.82,
+      "kind": "spot",
+      "target": [
+        5.02,
+        60.347,
+        1.647
+      ],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "VanityFaceLight",
+      "position": [
+        6.34,
+        60.161,
+        2.775
+      ],
+      "color": [
+        1,
+        0.925,
+        0.83
+      ],
+      "intensity": 2.07,
+      "range": 3.44,
+      "kind": "spot",
+      "target": [
+        6.34,
+        59.327,
+        2.13
+      ],
+      "angle": 98,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "VanityCounterLight",
+      "position": [
+        6.34,
+        59.762,
+        2.829
+      ],
+      "color": [
+        1,
+        0.94,
+        0.85
+      ],
+      "intensity": 1.29,
+      "range": 2.82,
+      "kind": "spot",
+      "target": [
+        6.34,
+        60.347,
+        1.647
+      ],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "CallBoardWash",
+      "position": [
+        9.31,
+        59.08,
+        3.31
+      ],
+      "color": [
+        1,
+        0.9,
+        0.73
+      ],
+      "intensity": 1.91,
+      "range": 3.62,
+      "kind": "spot",
+      "target": [
+        9.47,
+        60.64,
+        2.33
+      ],
+      "angle": 76,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "StageCallDoorWash",
+      "position": [
+        9.17,
+        56.56,
+        3.32
+      ],
+      "color": [
+        1,
+        0.92,
+        0.81
+      ],
+      "intensity": 1.68,
+      "range": 4.02,
+      "kind": "spot",
+      "target": [
+        9.18,
+        55.51,
+        1.29
+      ],
+      "angle": 94,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightCrossoverGuide",
+      "position": [
+        9.19,
+        54.11,
+        3.56
+      ],
+      "color": [
+        0.95,
+        0.89,
+        0.81
+      ],
+      "intensity": 1.11,
+      "range": 4.53,
+      "kind": "spot",
+      "target": [
+        9.12,
+        52.02,
+        1.41
+      ],
+      "angle": 66,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightWorkspaceDeskKey",
+      "position": [
+        11.357,
+        52.356,
+        2.398
+      ],
+      "color": [
+        1,
+        0.902,
+        0.783
+      ],
+      "intensity": 0.52,
+      "range": 1.41,
+      "kind": "spot",
+      "target": [
+        11.527,
+        52.332,
+        2.105
+      ],
+      "angle": 89,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightWorkspaceShelfBounce",
+      "position": [
+        10.117,
+        53.255,
+        2.739
+      ],
+      "color": [
+        1,
+        0.878,
+        0.735
+      ],
+      "intensity": 0.83,
+      "range": 3.09,
+      "kind": "spot",
+      "target": [
+        11.214,
+        52.555,
+        1.239
+      ],
+      "angle": 86,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightWorkspaceThresholdJoin",
+      "position": [
+        8.792,
+        52.114,
+        3.17
+      ],
+      "color": [
+        1,
+        0.909,
+        0.797
+      ],
+      "intensity": 0.88,
+      "range": 2.99,
+      "kind": "spot",
+      "target": [
+        9.151,
+        50.951,
+        1.069
+      ],
+      "angle": 90,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightWorkspaceStageReturn",
+      "position": [
+        9.777,
+        48.874,
+        3.38
+      ],
+      "color": [
+        0.772,
+        0.844,
+        0.953
+      ],
+      "intensity": 1.07,
+      "range": 4.2,
+      "kind": "spot",
+      "target": [
+        9.108,
+        50.413,
+        1.43
+      ],
+      "angle": 96,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionSalonJamb",
+      "position": [
+        11.35,
+        8.57,
+        2.81
+      ],
+      "color": [
+        1,
+        0.88,
+        0.71
+      ],
+      "intensity": 0.91,
+      "range": 2.8,
+      "kind": "spot",
+      "target": [
+        10.56,
+        8.34,
+        1.69
+      ],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionSalonPaperLeft",
+      "position": [
+        12.82,
+        9.55,
+        2.48
+      ],
+      "color": [
+        0.97,
+        0.93,
+        0.84
+      ],
+      "intensity": 1.25,
+      "range": 4.13,
+      "kind": "spot",
+      "target": [
+        13.35,
+        7.34,
+        1.86
+      ],
+      "angle": 103,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionSalonPaperRight",
+      "position": [
+        12.84,
+        9.31,
+        2.53
+      ],
+      "color": [
+        1,
+        0.945,
+        0.84
+      ],
+      "intensity": 1.38,
+      "range": 4.21,
+      "kind": "spot",
+      "target": [
+        13.42,
+        11.6,
+        1.85
       ],
       "angle": 102,
       "shadows": false,
       "bake": ""
     },
     {
-      "name": "PortraitWarm",
+      "name": "PortraitWash",
       "position": [
-        14.83,
-        9.43,
-        2.965
+        14.651,
+        9.288,
+        2.876
       ],
       "color": [
         1,
-        0.72,
-        0.48
+        0.9,
+        0.75
       ],
-      "intensity": 0.59,
-      "range": 4.2,
-      "kind": "point",
-      "target": [],
-      "angle": 92,
+      "intensity": 0.48,
+      "range": 2.24,
+      "kind": "spot",
+      "target": [
+        15.02,
+        9.1785,
+        2.232
+      ],
+      "angle": 86,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "PortraitWash",
+      "position": [
+        14.651,
+        9.588,
+        2.876
+      ],
+      "color": [
+        1,
+        0.9,
+        0.75
+      ],
+      "intensity": 0.48,
+      "range": 2.24,
+      "kind": "spot",
+      "target": [
+        15.02,
+        9.697499999999998,
+        2.232
+      ],
+      "angle": 86,
       "shadows": false,
       "bake": ""
     },
     {
       "name": "SalonWallBounce",
       "position": [
-        12.52,
-        10.64,
-        2.54
+        12.35,
+        9.48,
+        2.67
       ],
       "color": [
-        0.86,
-        0.87,
-        0.71
+        1,
+        0.953,
+        0.835
       ],
-      "intensity": 2.75,
-      "range": 5.31,
+      "intensity": 2.53,
+      "range": 5.32,
       "kind": "spot",
       "target": [
-        14.92,
-        9.68,
-        1.94
+        14.65,
+        9.66,
+        2.11
       ],
-      "angle": 100,
+      "angle": 110,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "SalonCeilingBounce",
+      "position": [
+        12.47,
+        9.42,
+        2.04
+      ],
+      "color": [
+        1,
+        0.935,
+        0.786
+      ],
+      "intensity": 0.94,
+      "range": 3.22,
+      "kind": "spot",
+      "target": [
+        13.0,
+        9.43,
+        3.38
+      ],
+      "angle": 114,
       "shadows": false,
       "bake": ""
     },
@@ -4972,15 +8280,15 @@
       "position": [
         13.94,
         11.24,
-        1.17
+        1.062
       ],
       "color": [
         1,
-        0.75,
-        0.41
+        0.86,
+        0.69
       ],
-      "intensity": 1.27,
-      "range": 4.5,
+      "intensity": 0.76,
+      "range": 3.1,
       "kind": "point",
       "target": [],
       "angle": 92,
@@ -5084,6 +8392,54 @@
       "kind": "point",
       "target": [],
       "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionWestCoat",
+      "position": [
+        -13.02,
+        4.31,
+        3.08
+      ],
+      "color": [
+        1,
+        0.9,
+        0.77
+      ],
+      "intensity": 0.85,
+      "range": 2.95,
+      "kind": "spot",
+      "target": [
+        -13.31,
+        5.25,
+        1.13
+      ],
+      "angle": 95,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionWestWash",
+      "position": [
+        -18.14,
+        4.32,
+        3.07
+      ],
+      "color": [
+        0.97,
+        0.94,
+        0.86
+      ],
+      "intensity": 0.64,
+      "range": 2.76,
+      "kind": "spot",
+      "target": [
+        -18.62,
+        5.28,
+        1.23
+      ],
+      "angle": 89,
       "shadows": false,
       "bake": ""
     },
@@ -5203,15 +8559,39 @@
         0.82,
         0.58
       ],
-      "intensity": 6.67,
+      "intensity": 5.0572,
       "range": 7.25,
       "kind": "spot",
       "target": [
         -13.43,
-        8.85,
-        1.88
+        8.38,
+        1.61
       ],
-      "angle": 91,
+      "angle": 94,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "FinalCoatRackWash",
+      "position": [
+        -13.66,
+        7.73,
+        3.42
+      ],
+      "color": [
+        1,
+        0.83,
+        0.65
+      ],
+      "intensity": 1.3,
+      "range": 4.7,
+      "kind": "spot",
+      "target": [
+        -13.34,
+        9.75,
+        2.38
+      ],
+      "angle": 79,
       "shadows": false,
       "bake": ""
     },
@@ -5324,10 +8704,10 @@
       ],
       "color": [
         1,
-        0.87,
-        0.68
+        0.89,
+        0.73
       ],
-      "intensity": 4.65,
+      "intensity": 3.58,
       "range": 5.9,
       "kind": "spot",
       "target": [
@@ -5336,6 +8716,30 @@
         1.69
       ],
       "angle": 101,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "WestWashroomStallBounce",
+      "position": [
+        -18.51,
+        7.63,
+        3.18
+      ],
+      "color": [
+        1,
+        0.91,
+        0.79
+      ],
+      "intensity": 1.18,
+      "range": 4.0,
+      "kind": "spot",
+      "target": [
+        -17.39,
+        8.98,
+        1.19
+      ],
+      "angle": 87,
       "shadows": false,
       "bake": ""
     },
@@ -5391,7 +8795,7 @@
         0.7,
         1
       ],
-      "intensity": 4.28,
+      "intensity": 3.7664000000000004,
       "range": 10.0,
       "kind": "spot",
       "target": [
@@ -5439,7 +8843,7 @@
         0.78,
         0.9
       ],
-      "intensity": 3.16,
+      "intensity": 2.8756000000000004,
       "range": 8.4,
       "kind": "spot",
       "target": [
@@ -5632,6 +9036,78 @@
       "bake": ""
     },
     {
+      "name": "TransitionEastTicket",
+      "position": [
+        12.61,
+        3.86,
+        3.17
+      ],
+      "color": [
+        1,
+        0.89,
+        0.73
+      ],
+      "intensity": 0.83,
+      "range": 2.9,
+      "kind": "spot",
+      "target": [
+        12.78,
+        3.04,
+        1.31
+      ],
+      "angle": 91,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionEastWash",
+      "position": [
+        18.58,
+        3.75,
+        3.16
+      ],
+      "color": [
+        0.94,
+        0.94,
+        0.88
+      ],
+      "intensity": 0.65,
+      "range": 2.94,
+      "kind": "spot",
+      "target": [
+        18.17,
+        2.91,
+        1.21
+      ],
+      "angle": 90,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TransitionEastBuffet",
+      "position": [
+        18.17,
+        4.58,
+        3.15
+      ],
+      "color": [
+        1,
+        0.89,
+        0.73
+      ],
+      "intensity": 0.82,
+      "range": 3.15,
+      "kind": "spot",
+      "target": [
+        18.4,
+        5.56,
+        1.13
+      ],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "AnnexHallLight",
       "position": [
         12.05,
@@ -5752,6 +9228,102 @@
       "bake": ""
     },
     {
+      "name": "TicketDeskWorkLight",
+      "position": [
+        12.289,
+        0.9299999999999999,
+        1.526
+      ],
+      "color": [
+        1,
+        0.9,
+        0.764
+      ],
+      "intensity": 0.67,
+      "range": 1.15,
+      "kind": "spot",
+      "target": [
+        11.959999999999999,
+        0.975,
+        1.158
+      ],
+      "angle": 76,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TicketArchiveWash",
+      "position": [
+        11.729999999999999,
+        0.7,
+        2.393
+      ],
+      "color": [
+        1,
+        0.905,
+        0.789
+      ],
+      "intensity": 1.04,
+      "range": 2.16,
+      "kind": "spot",
+      "target": [
+        11.85,
+        0.184,
+        1.287
+      ],
+      "angle": 83,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TicketDeskWorkLight",
+      "position": [
+        14.589,
+        0.9299999999999999,
+        1.526
+      ],
+      "color": [
+        1,
+        0.9,
+        0.764
+      ],
+      "intensity": 0.67,
+      "range": 1.15,
+      "kind": "spot",
+      "target": [
+        14.26,
+        0.975,
+        1.158
+      ],
+      "angle": 76,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "TicketArchiveWash",
+      "position": [
+        14.03,
+        0.7,
+        2.393
+      ],
+      "color": [
+        1,
+        0.905,
+        0.789
+      ],
+      "intensity": 1.04,
+      "range": 2.16,
+      "kind": "spot",
+      "target": [
+        14.15,
+        0.184,
+        1.287
+      ],
+      "angle": 83,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BoxOfficeCounterFill",
       "position": [
         11.98,
@@ -5851,15 +9423,15 @@
         0.92,
         0.82
       ],
-      "intensity": 5.39,
+      "intensity": 4.86,
       "range": 7.1,
       "kind": "spot",
       "target": [
-        19.58,
-        1.52,
-        0.95
+        19.52,
+        1.31,
+        0.89
       ],
-      "angle": 107,
+      "angle": 110,
       "shadows": false,
       "bake": ""
     },
@@ -5875,7 +9447,7 @@
         0.93,
         1
       ],
-      "intensity": 2.35,
+      "intensity": 2.1385,
       "range": 6.0,
       "kind": "spot",
       "target": [
@@ -5948,6 +9520,70 @@
       "bake": ""
     },
     {
+      "name": "BuffetBenchSeatRake",
+      "position": [
+        22.027,
+        5.98,
+        1.956
+      ],
+      "color": [
+        1,
+        0.895,
+        0.768
+      ],
+      "intensity": 0.3,
+      "range": 2.04,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BuffetBenchSeatRake",
+      "position": [
+        22.027,
+        8.168,
+        1.956
+      ],
+      "color": [
+        1,
+        0.895,
+        0.768
+      ],
+      "intensity": 0.3,
+      "range": 2.04,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BuffetBenchWallWash",
+      "position": [
+        20.694,
+        7.153,
+        1.98
+      ],
+      "color": [
+        1,
+        0.919,
+        0.811
+      ],
+      "intensity": 1.17,
+      "range": 2.88,
+      "kind": "spot",
+      "target": [
+        21.897,
+        7.02,
+        0.367
+      ],
+      "angle": 88,
+      "shadows": false,
+      "bake": ""
+    },
+    {
       "name": "BuffetPendantLight",
       "position": [
         17.93,
@@ -5979,15 +9615,15 @@
         0.81,
         0.61
       ],
-      "intensity": 3.65,
+      "intensity": 3.24,
       "range": 5.7,
       "kind": "spot",
       "target": [
         17.93,
-        9.57,
-        1.42
+        9.37,
+        1.31
       ],
-      "angle": 91,
+      "angle": 96,
       "shadows": false,
       "bake": ""
     },
@@ -6023,15 +9659,103 @@
         0.81,
         0.61
       ],
-      "intensity": 3.65,
+      "intensity": 3.24,
       "range": 5.7,
       "kind": "spot",
       "target": [
         20.42,
-        9.57,
-        1.42
+        9.37,
+        1.31
       ],
-      "angle": 91,
+      "angle": 96,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LoadingWorkGlow",
+      "position": [
+        -11.48,
+        61.38999999999999,
+        3.605
+      ],
+      "color": [
+        1,
+        0.72,
+        0.48
+      ],
+      "intensity": 1.08,
+      "range": 5.4,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LoadingWorkGlow",
+      "position": [
+        -6.84,
+        61.38999999999999,
+        3.605
+      ],
+      "color": [
+        1,
+        0.72,
+        0.48
+      ],
+      "intensity": 1.08,
+      "range": 5.4,
+      "kind": "point",
+      "target": [],
+      "angle": 92,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LoadingApronWorkWash",
+      "position": [
+        -9.225,
+        64.28,
+        4.49
+      ],
+      "color": [
+        0.79,
+        0.88,
+        1.0
+      ],
+      "intensity": 3.12,
+      "range": 7.6,
+      "kind": "spot",
+      "target": [
+        -9.225,
+        61.0,
+        1.17
+      ],
+      "angle": 96,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LoadingDoorWorkWash",
+      "position": [
+        -9.225,
+        59.98,
+        3.9
+      ],
+      "color": [
+        1,
+        0.83,
+        0.63
+      ],
+      "intensity": 2.15,
+      "range": 5.7,
+      "kind": "spot",
+      "target": [
+        -9.225,
+        61.53,
+        1.2
+      ],
+      "angle": 103,
       "shadows": false,
       "bake": ""
     },
@@ -6039,7 +9763,7 @@
       "name": "SceneryFlatWorkWash",
       "position": [
         -9.84,
-        56.76,
+        57.56,
         3.66
       ],
       "color": [
@@ -6051,8 +9775,8 @@
       "range": 8.0,
       "kind": "spot",
       "target": [
-        -8.36,
-        60.33,
+        -11.92,
+        59.15,
         2.1
       ],
       "angle": 93,
@@ -6144,6 +9868,54 @@
         1.08
       ],
       "angle": 103,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "SceneryRackWorkFill",
+      "position": [
+        -7.33,
+        57.92,
+        3.37
+      ],
+      "color": [
+        0.91,
+        0.91,
+        0.78
+      ],
+      "intensity": 2.19,
+      "range": 4.71,
+      "kind": "spot",
+      "target": [
+        -5.86,
+        60.11,
+        2.12
+      ],
+      "angle": 89,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "SceneryWagonSideFill",
+      "position": [
+        -9.35,
+        57.33,
+        2.85
+      ],
+      "color": [
+        0.98,
+        0.86,
+        0.69
+      ],
+      "intensity": 1.71,
+      "range": 3.93,
+      "kind": "spot",
+      "target": [
+        -6.92,
+        58.62,
+        1.1
+      ],
+      "angle": 82,
       "shadows": false,
       "bake": ""
     },
@@ -6243,15 +10015,15 @@
         0.88,
         0.74
       ],
-      "intensity": 3.91,
+      "intensity": 3.42,
       "range": 5.3,
       "kind": "spot",
       "target": [
-        7.37,
-        18.76,
-        4.245
+        7.65,
+        18.9,
+        4.13
       ],
-      "angle": 92,
+      "angle": 98,
       "shadows": false,
       "bake": ""
     },
@@ -6766,6 +10538,1080 @@
       "angle": 83,
       "shadows": false,
       "bake": ""
+    },
+    {
+      "name": "LeftFlyWeightKeyNear",
+      "position": [
+        -10.69,
+        46.3,
+        3.23
+      ],
+      "color": [
+        0.84,
+        0.91,
+        1
+      ],
+      "intensity": 3.18,
+      "range": 3.48,
+      "kind": "spot",
+      "target": [
+        -11.86,
+        47.23,
+        4.21
+      ],
+      "angle": 38,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftFlyWeightKeyFar",
+      "position": [
+        -10.73,
+        49.71,
+        3.52
+      ],
+      "color": [
+        0.89,
+        0.94,
+        1
+      ],
+      "intensity": 2.81,
+      "range": 3.44,
+      "kind": "spot",
+      "target": [
+        -11.86,
+        49.05,
+        4.73
+      ],
+      "angle": 42,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "LeftFlyBattenEdge",
+      "position": [
+        -8.06,
+        47.55,
+        6.19
+      ],
+      "color": [
+        0.87,
+        0.92,
+        1
+      ],
+      "intensity": 4.4,
+      "range": 4.08,
+      "kind": "spot",
+      "target": [
+        -6.41,
+        48.97,
+        7.13
+      ],
+      "angle": 52,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightFlyWeightKeyNear",
+      "position": [
+        10.69,
+        46.3,
+        3.23
+      ],
+      "color": [
+        0.84,
+        0.91,
+        1
+      ],
+      "intensity": 3.18,
+      "range": 3.48,
+      "kind": "spot",
+      "target": [
+        11.86,
+        47.23,
+        4.21
+      ],
+      "angle": 38,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightFlyWeightKeyFar",
+      "position": [
+        10.73,
+        49.71,
+        3.52
+      ],
+      "color": [
+        0.89,
+        0.94,
+        1
+      ],
+      "intensity": 2.81,
+      "range": 3.44,
+      "kind": "spot",
+      "target": [
+        11.86,
+        49.05,
+        4.73
+      ],
+      "angle": 42,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "RightFlyBattenEdge",
+      "position": [
+        8.06,
+        47.55,
+        6.19
+      ],
+      "color": [
+        0.87,
+        0.92,
+        1
+      ],
+      "intensity": 4.4,
+      "range": 4.08,
+      "kind": "spot",
+      "target": [
+        6.41,
+        48.97,
+        7.13
+      ],
+      "angle": 52,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BackstageStoreDoorKey",
+      "position": [
+        -8.38,
+        54.18,
+        3.8
+      ],
+      "color": [
+        1,
+        0.86,
+        0.71
+      ],
+      "intensity": 1.78,
+      "range": 3.7,
+      "kind": "spot",
+      "target": [
+        -9.3,
+        55.7,
+        2.93
+      ],
+      "angle": 60,
+      "shadows": false,
+      "bake": ""
+    },
+    {
+      "name": "BackstageDressingDoorKey",
+      "position": [
+        4.7,
+        54.13,
+        3.52
+      ],
+      "color": [
+        1,
+        0.85,
+        0.68
+      ],
+      "intensity": 2.83,
+      "range": 3.56,
+      "kind": "spot",
+      "target": [
+        5.32,
+        55.54,
+        2.76
+      ],
+      "angle": 57,
+      "shadows": false,
+      "bake": ""
+    }
+  ],
+  "stallCenterSteps": [
+    [
+      15.04,
+      0.145
+    ],
+    [
+      15.379999999999999,
+      0.29
+    ],
+    [
+      15.719999999999999,
+      0.435
+    ],
+    [
+      16.06,
+      0.58
+    ],
+    [
+      16.4,
+      0.725
+    ],
+    [
+      16.74,
+      0.87
+    ],
+    [
+      19.7973208,
+      0.75
+    ],
+    [
+      21.327320800000003,
+      0.63
+    ],
+    [
+      22.8573208,
+      0.51
+    ],
+    [
+      24.3873208,
+      0.39
+    ],
+    [
+      25.9173208,
+      0.27
+    ],
+    [
+      27.4473208,
+      0.15000000000000002
+    ],
+    [
+      28.9773208,
+      0.030000000000000027
+    ],
+    [
+      30.507320800000002,
+      -0.08999999999999997
+    ],
+    [
+      32.0373208,
+      -0.21000000000000008
+    ],
+    [
+      33.5673208,
+      -0.32999999999999996
+    ],
+    [
+      35.0973208,
+      -0.44999999999999984
+    ],
+    [
+      36.6273208,
+      -0.57
+    ]
+  ],
+  "stallSideSteps": [
+    [
+      15.04,
+      0.145
+    ],
+    [
+      15.379999999999999,
+      0.29
+    ],
+    [
+      15.719999999999999,
+      0.435
+    ],
+    [
+      16.06,
+      0.58
+    ],
+    [
+      16.4,
+      0.725
+    ],
+    [
+      16.74,
+      0.87
+    ],
+    [
+      20.8405522,
+      0.75
+    ],
+    [
+      22.370552200000002,
+      0.63
+    ],
+    [
+      23.9005522,
+      0.51
+    ],
+    [
+      25.4305522,
+      0.39
+    ],
+    [
+      26.9605522,
+      0.27
+    ],
+    [
+      28.4905522,
+      0.15000000000000002
+    ],
+    [
+      30.0205522,
+      0.030000000000000027
+    ],
+    [
+      31.550552200000002,
+      -0.08999999999999997
+    ],
+    [
+      33.0805522,
+      -0.21000000000000008
+    ],
+    [
+      34.610552199999994,
+      -0.32999999999999996
+    ],
+    [
+      35.14,
+      -0.22
+    ],
+    [
+      35.57,
+      -0.11
+    ],
+    [
+      36.0,
+      0.0
+    ]
+  ],
+  "stallRowHeights": [
+    0.87,
+    0.75,
+    0.63,
+    0.51,
+    0.39,
+    0.27,
+    0.15000000000000002,
+    0.030000000000000027,
+    -0.08999999999999997,
+    -0.21000000000000008,
+    -0.32999999999999996,
+    -0.44999999999999984,
+    -0.57
+  ],
+  "upperBoxSeats": [
+    {
+      "center": [
+        -9.372832298278809,
+        29.737382888793945,
+        6.390000000000001
+      ],
+      "forward": [
+        0.5425295829772949,
+        0.8400367498397827
+      ]
+    },
+    {
+      "center": [
+        -9.407160758972168,
+        30.41854476928711,
+        6.390000000000001
+      ],
+      "forward": [
+        0.5623824596405029,
+        0.8268772959709167
+      ]
+    },
+    {
+      "center": [
+        -9.292489051818848,
+        27.376264572143555,
+        6.655
+      ],
+      "forward": [
+        0.4823943078517914,
+        0.8759540915489197
+      ]
+    },
+    {
+      "center": [
+        -9.202860832214355,
+        27.916297912597656,
+        6.42
+      ],
+      "forward": [
+        0.49087512493133545,
+        0.8712300062179565
+      ]
+    },
+    {
+      "center": [
+        -8.776409149169922,
+        24.5633487701416,
+        6.390000000000001
+      ],
+      "forward": [
+        0.4071759581565857,
+        0.9133496880531311
+      ]
+    },
+    {
+      "center": [
+        -8.860188484191895,
+        25.200172424316406,
+        6.390000000000001
+      ],
+      "forward": [
+        0.42172306776046753,
+        0.9067246913909912
+      ]
+    },
+    {
+      "center": [
+        8.776409149169922,
+        24.5633487701416,
+        6.390000000000001
+      ],
+      "forward": [
+        -0.4071759581565857,
+        0.9133496880531311
+      ]
+    },
+    {
+      "center": [
+        8.860188484191895,
+        25.200172424316406,
+        6.390000000000001
+      ],
+      "forward": [
+        -0.42172306776046753,
+        0.9067246913909912
+      ]
+    },
+    {
+      "center": [
+        9.292489051818848,
+        27.376264572143555,
+        6.655
+      ],
+      "forward": [
+        -0.4823943078517914,
+        0.8759540915489197
+      ]
+    },
+    {
+      "center": [
+        9.202860832214355,
+        27.916297912597656,
+        6.42
+      ],
+      "forward": [
+        -0.49087512493133545,
+        0.8712300062179565
+      ]
+    },
+    {
+      "center": [
+        9.372832298278809,
+        29.737382888793945,
+        6.390000000000001
+      ],
+      "forward": [
+        -0.5425295829772949,
+        0.8400367498397827
+      ]
+    },
+    {
+      "center": [
+        9.407160758972168,
+        30.41854476928711,
+        6.390000000000001
+      ],
+      "forward": [
+        -0.5623824596405029,
+        0.8268772959709167
+      ]
+    }
+  ],
+  "privateBoxes": [
+    {
+      "tier": 0,
+      "bay": 0,
+      "front": [
+        -8.762106895446777,
+        40.230648040771484,
+        0.0
+      ],
+      "rear": [
+        -10.003546714782715,
+        40.34827423095703,
+        0.0
+      ],
+      "outward": [
+        -0.9955412149429321,
+        0.09432763606309891,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 1,
+      "front": [
+        -8.956496238708496,
+        37.94301223754883,
+        0.0
+      ],
+      "rear": [
+        -10.14840316772461,
+        37.92234802246094,
+        0.0
+      ],
+      "outward": [
+        -0.9971833825111389,
+        0.07500248402357101,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 2,
+      "front": [
+        -9.088515281677246,
+        35.650726318359375,
+        0.0
+      ],
+      "rear": [
+        -10.334518432617188,
+        35.7005729675293,
+        0.0
+      ],
+      "outward": [
+        -0.9992008209228516,
+        0.03997403010725975,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 3,
+      "front": [
+        -9.130475997924805,
+        33.3549919128418,
+        0.0
+      ],
+      "rear": [
+        -10.500467300415039,
+        33.35028839111328,
+        0.0
+      ],
+      "outward": [
+        -0.9999940395355225,
+        -0.00343297584913671,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 4,
+      "front": [
+        -9.073319435119629,
+        31.059585571289062,
+        0.0
+      ],
+      "rear": [
+        -10.441847801208496,
+        30.9960994720459,
+        0.0
+      ],
+      "outward": [
+        -0.9989256858825684,
+        -0.04634056240320206,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 5,
+      "front": [
+        -8.929195404052734,
+        28.768051147460938,
+        0.0
+      ],
+      "rear": [
+        -10.294894218444824,
+        28.65957260131836,
+        0.0
+      ],
+      "outward": [
+        -0.996860146522522,
+        -0.07918199896812439,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 6,
+      "front": [
+        -8.709811210632324,
+        26.48526382446289,
+        0.0
+      ],
+      "rear": [
+        -10.0711669921875,
+        26.331607818603516,
+        0.0
+      ],
+      "outward": [
+        -0.9936903715133667,
+        -0.11215794831514359,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 15,
+      "front": [
+        8.709811210632324,
+        26.48526382446289,
+        0.0
+      ],
+      "rear": [
+        10.0711669921875,
+        26.331607818603516,
+        0.0
+      ],
+      "outward": [
+        0.9936903715133667,
+        -0.11215794831514359,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 16,
+      "front": [
+        8.929195404052734,
+        28.768051147460938,
+        0.0
+      ],
+      "rear": [
+        10.294894218444824,
+        28.65957260131836,
+        0.0
+      ],
+      "outward": [
+        0.996860146522522,
+        -0.07918199896812439,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 17,
+      "front": [
+        9.073319435119629,
+        31.059585571289062,
+        0.0
+      ],
+      "rear": [
+        10.441847801208496,
+        30.9960994720459,
+        0.0
+      ],
+      "outward": [
+        0.9989256858825684,
+        -0.04634056240320206,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 18,
+      "front": [
+        9.130475997924805,
+        33.3549919128418,
+        0.0
+      ],
+      "rear": [
+        10.500467300415039,
+        33.35028839111328,
+        0.0
+      ],
+      "outward": [
+        0.9999940395355225,
+        -0.00343297584913671,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 19,
+      "front": [
+        9.088515281677246,
+        35.650726318359375,
+        0.0
+      ],
+      "rear": [
+        10.334518432617188,
+        35.7005729675293,
+        0.0
+      ],
+      "outward": [
+        0.9992008209228516,
+        0.03997403010725975,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 20,
+      "front": [
+        8.956496238708496,
+        37.94300842285156,
+        0.0
+      ],
+      "rear": [
+        10.14840316772461,
+        37.92234420776367,
+        0.0
+      ],
+      "outward": [
+        0.9971833825111389,
+        0.07500261068344116,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 0,
+      "bay": 21,
+      "front": [
+        8.762106895446777,
+        40.23064422607422,
+        0.0
+      ],
+      "rear": [
+        10.003546714782715,
+        40.348270416259766,
+        0.0
+      ],
+      "outward": [
+        0.9955411553382874,
+        0.09432747215032578,
+        0.0
+      ],
+      "floor": 3.2
+    },
+    {
+      "tier": 1,
+      "bay": 4,
+      "front": [
+        -9.030339241027832,
+        30.2635498046875,
+        0.0
+      ],
+      "rear": [
+        -10.397943496704102,
+        30.182558059692383,
+        0.0
+      ],
+      "outward": [
+        -0.9982510209083557,
+        -0.05911780521273613,
+        0.0
+      ],
+      "floor": 6.24
+    },
+    {
+      "tier": 1,
+      "bay": 5,
+      "front": [
+        -8.847947120666504,
+        27.79719352722168,
+        0.0
+      ],
+      "rear": [
+        -10.212587356567383,
+        27.676130294799805,
+        0.0
+      ],
+      "outward": [
+        -0.9960879683494568,
+        -0.08836736530065536,
+        0.0
+      ],
+      "floor": 6.24
+    },
+    {
+      "tier": 1,
+      "bay": 6,
+      "front": [
+        -8.540116310119629,
+        25.34973907470703,
+        0.0
+      ],
+      "rear": [
+        -9.892189979553223,
+        25.12883758544922,
+        0.0
+      ],
+      "outward": [
+        -0.9869149923324585,
+        -0.16124200820922852,
+        0.0
+      ],
+      "floor": 6.24
+    },
+    {
+      "tier": 1,
+      "bay": 15,
+      "front": [
+        8.540116310119629,
+        25.34973907470703,
+        0.0
+      ],
+      "rear": [
+        9.892189979553223,
+        25.12883758544922,
+        0.0
+      ],
+      "outward": [
+        0.9869149923324585,
+        -0.16124200820922852,
+        0.0
+      ],
+      "floor": 6.24
+    },
+    {
+      "tier": 1,
+      "bay": 16,
+      "front": [
+        8.847947120666504,
+        27.79719352722168,
+        0.0
+      ],
+      "rear": [
+        10.212587356567383,
+        27.676130294799805,
+        0.0
+      ],
+      "outward": [
+        0.9960879683494568,
+        -0.08836736530065536,
+        0.0
+      ],
+      "floor": 6.24
+    },
+    {
+      "tier": 1,
+      "bay": 17,
+      "front": [
+        9.030339241027832,
+        30.2635498046875,
+        0.0
+      ],
+      "rear": [
+        10.397943496704102,
+        30.182558059692383,
+        0.0
+      ],
+      "outward": [
+        0.9982510209083557,
+        -0.05911780521273613,
+        0.0
+      ],
+      "floor": 6.24
+    }
+  ],
+  "galleryStairCenter": 11.725,
+  "boxRearJoints": [
+    {
+      "point": [
+        -10.082941055297852,
+        39.19108200073242,
+        4.54
+      ],
+      "normal": [
+        -0.9971833825111389,
+        0.07500248402357101
+      ]
+    },
+    {
+      "point": [
+        -10.257436752319336,
+        36.86743927001953,
+        4.54
+      ],
+      "normal": [
+        -0.9992008209228516,
+        0.03997403010725975
+      ]
+    },
+    {
+      "point": [
+        -10.442399978637695,
+        34.52587890625,
+        4.54
+      ],
+      "normal": [
+        -0.9999940395355225,
+        -0.00343297584913671
+      ]
+    },
+    {
+      "point": [
+        -10.49577808380127,
+        32.17259216308594,
+        4.54
+      ],
+      "normal": [
+        -0.9989256858825684,
+        -0.04634056240320206
+      ]
+    },
+    {
+      "point": [
+        -10.387216567993164,
+        29.82667350769043,
+        4.54
+      ],
+      "normal": [
+        -0.996860146522522,
+        -0.07918199896812439
+      ]
+    },
+    {
+      "point": [
+        -10.20179557800293,
+        27.49237632751465,
+        4.54
+      ],
+      "normal": [
+        -0.9936903715133667,
+        -0.11215794831514359
+      ]
+    },
+    {
+      "point": [
+        10.20179557800293,
+        27.49237632751465,
+        4.54
+      ],
+      "normal": [
+        0.996860146522522,
+        -0.07918199896812439
+      ]
+    },
+    {
+      "point": [
+        10.387216567993164,
+        29.82667350769043,
+        4.54
+      ],
+      "normal": [
+        0.9989256858825684,
+        -0.04634056240320206
+      ]
+    },
+    {
+      "point": [
+        10.49577808380127,
+        32.17259216308594,
+        4.54
+      ],
+      "normal": [
+        0.9999940395355225,
+        -0.00343297584913671
+      ]
+    },
+    {
+      "point": [
+        10.442399978637695,
+        34.52587890625,
+        4.54
+      ],
+      "normal": [
+        0.9992008209228516,
+        0.03997403010725975
+      ]
+    },
+    {
+      "point": [
+        10.257436752319336,
+        36.86743927001953,
+        4.54
+      ],
+      "normal": [
+        0.9971833825111389,
+        0.07500261068344116
+      ]
+    },
+    {
+      "point": [
+        10.082941055297852,
+        39.191078186035156,
+        4.54
+      ],
+      "normal": [
+        0.9955411553382874,
+        0.09432747215032578
+      ]
+    },
+    {
+      "point": [
+        -10.323347091674805,
+        28.928035736083984,
+        7.58
+      ],
+      "normal": [
+        -0.9960879683494568,
+        -0.08836736530065536
+      ]
+    },
+    {
+      "point": [
+        -10.096907615661621,
+        26.393600463867188,
+        7.58
+      ],
+      "normal": [
+        -0.9869149923324585,
+        -0.16124200820922852
+      ]
+    },
+    {
+      "point": [
+        10.096907615661621,
+        26.393600463867188,
+        7.58
+      ],
+      "normal": [
+        0.9960879683494568,
+        -0.08836736530065536
+      ]
+    },
+    {
+      "point": [
+        10.323347091674805,
+        28.928035736083984,
+        7.58
+      ],
+      "normal": [
+        0.9982510209083557,
+        -0.05911780521273613
+      ]
     }
   ],
   "foyerStair": [

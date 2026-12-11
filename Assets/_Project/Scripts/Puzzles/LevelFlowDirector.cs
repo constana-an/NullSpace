@@ -143,6 +143,18 @@ namespace NullSpace.Puzzles
         void OnStateChanged(PuzzleState state)
         {
             if (level == null) return;
+            if (level.LevelId == OperaSanctuaryProgress.Opera && GoalScene == OperaSanctuaryProgress.Street)
+            {
+                Advancing = state == PuzzleState.Completing || state == PuzzleState.Complete;
+                if (state == PuzzleState.Complete)
+                {
+#if !NULLSPACE_OPERA_REVIEW
+                    OperaSanctuaryProgress.Begin(puzzle.CompletionSeconds, puzzle.Moves);
+#endif
+                    LevelFlow.LoadLevel(GoalScene);
+                }
+                return;
+            }
             if (!level.InSequence)
             {
                 if (!string.IsNullOrEmpty(GoalScene))

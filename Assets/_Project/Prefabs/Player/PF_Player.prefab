@@ -285,6 +285,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06929d46bd25d46d3833f574001742ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NullSpace.Runtime::NullSpace.Player.PlayerRespawn
+  m_Area:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_AreaMargin: 0
+  m_HasArea: 0
 --- !u!82 &6958492204259140294
 AudioSource:
   m_ObjectHideFlags: 0

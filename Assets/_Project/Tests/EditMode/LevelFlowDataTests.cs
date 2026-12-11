@@ -249,7 +249,9 @@ namespace NullSpace.Tests.EditMode
             {
                 S("Prototype_01"), S("Sandbox_Greybox_01"), S(LevelSequence.MainMenuScene),
             }));
-            CollectionAssert.AreEqual(new[] { S(LevelSequence.MainMenuScene) }.Concat(sequence)
+            CollectionAssert.AreEqual(new[] { S(LevelSequence.MainMenuScene) }.Concat(
+                sequence.SelectMany(path => path == S("Level_C7_Opera")
+                    ? new[] { path, OperaFinaleLook.StreetScene } : new[] { path }))
                 .Concat(new[] { S("Prototype_01"), S("Sandbox_Greybox_01") }), order);
         }
 

@@ -1,0 +1,68 @@
+{
+  "M_C7QD_Dielectric": {
+    "BaseColor": "Textures/T_C7QD_Dressing_BaseColor.png",
+    "Roughness": "Textures/T_C7QD_Dressing_Roughness.png",
+    "metallic": 0.0,
+    "UV": "UV1_Trim",
+    "AO": "BakedAO",
+    "swatches": {
+      "Walnut": "59382F",
+      "WineVelvet": "683041",
+      "Ivory": "DCCAAB",
+      "Silk": "576B60",
+      "PigmentBlue": "52647D",
+      "Ochre": "AB7956"
+    }
+  },
+  "M_C7QD_GiltLens": {
+    "BaseColor": "Textures/T_C7QD_Dressing_BaseColor.png",
+    "Roughness": "Textures/T_C7QD_Dressing_Roughness.png",
+    "metallic": 0.62,
+    "UV": "UV1_Trim",
+    "AO": "BakedAO",
+    "swatches": {
+      "Gilt": "B18B50",
+      "Lens": "344859"
+    }
+  },
+  "M_C7QD_PatinaBrass": {
+    "BaseColor": "Textures/T_C7QD_Dressing_BaseColor.png",
+    "Roughness": "Textures/T_C7QD_Dressing_Roughness.png",
+    "metallic": 0.48,
+    "UV": "UV1_Trim",
+    "AO": "BakedAO",
+    "swatches": {
+      "ShadowBrass": "7A593F"
+    }
+  },
+  "M_C7QD_IronFinish": {
+    "BaseColor": "Textures/T_C7QD_Dressing_BaseColor.png",
+    "Roughness": "Textures/T_C7QD_Dressing_Roughness.png",
+    "metallic": 0.54,
+    "UV": "UV1_Trim",
+    "AO": "BakedAO",
+    "swatches": {
+      "Iron": "363742"
+    }
+  },
+  "M_C7QD_PatinaEnamel": {
+    "BaseColor": "Textures/T_C7QD_Dressing_BaseColor.png",
+    "Roughness": "Textures/T_C7QD_Dressing_Roughness.png",
+    "metallic": 0.16,
+    "UV": "UV1_Trim",
+    "AO": "BakedAO",
+    "swatches": {
+      "PatinaTeal": "3B5150"
+    }
+  },
+  "M_C7QD_GlazedPorcelain": {
+    "BaseColor": "Textures/T_C7QD_Dressing_BaseColor.png",
+    "Roughness": "Textures/T_C7QD_Dressing_Roughness.png",
+    "metallic": 0.12,
+    "UV": "UV1_Trim",
+    "AO": "BakedAO",
+    "swatches": {
+      "Porcelain": "A8BDB0"
+    }
+  }
+}

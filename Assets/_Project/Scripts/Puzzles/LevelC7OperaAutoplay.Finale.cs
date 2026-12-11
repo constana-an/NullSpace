@@ -8,6 +8,7 @@ using NullSpace.Player;
 using NullSpace.Playtests;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace NullSpace.Puzzles
 {
@@ -24,6 +25,10 @@ namespace NullSpace.Puzzles
             }
         }
 
+        static bool RecordTurningPoints => Array.IndexOf(Environment.GetCommandLineArgs(), "-operaTurningPoints") >= 0;
+
+        static void TakeMarker(string name) => Debug.Log($"[Opera take] {name} frame={Time.frameCount}");
+
         IEnumerator FinishChapter()
         {
             DontDestroyOnLoad(gameObject);
@@ -32,9 +37,9 @@ namespace NullSpace.Puzzles
                 yield return action;
                 if (Passed == false) yield break;
             }
-            var route = JsonUtility.FromJson<ParadoxWalkRoute>(File.ReadAllText(ChapterRoutePath));
-            bool detours = Environment.GetCommandLineArgs().Contains("-operaDetours");
-            yield return WalkSanctuary(route, detours);
+            var route = ChapterRoutePath == null ? FindAnyObjectByType<ParadoxStreetArrival>().Route
+                : JsonUtility.FromJson<ParadoxWalkRoute>(File.ReadAllText(ChapterRoutePath));
+            yield return WalkSanctuary(route, VisitDetours);
             if (!Passed.HasValue) Pass();
         }
 
@@ -69,8 +74,16 @@ namespace NullSpace.Puzzles
             var desk = CueSystem.Find();
             var lever = FindAnyObjectByType<CueGo>();
             var stand = new Vector3(14.92f,.85f,46.15f);
+            if (RecordTurningPoints)
+            {
+                TakeMarker(destination == FoyerDoor ? "first-approach" : "second-approach");
+                yield return WalkTo(stand,.18f,10f);
+                yield return Aim(lever.transform.position + Vector3.up * .9f);
+                yield return Wait(.8f);
+            }
             yield return Use(stand, lever.transform.position + Vector3.up * .8f, () => desk.Busy, "pull GO");
             if (Passed == false) yield break;
+            if (RecordTurningPoints) yield return Wait(.5f);
             yield return Aim(m_Graph.FrameOf("Socket_WR_W").Center);
             yield return Until(() => !desk.Busy, 12f);
             Check(!desk.Busy && m_Graph.Graph.PartnerOf(Paint) == destination && m_Graph.IsTraversable(Paint),
@@ -83,7 +96,7 @@ namespace NullSpace.Puzzles
             var f = m_Graph.FrameOf(Paint);
             yield return WalkTo(f.Center - f.Normal * 1.4f,.12f,12f);
             yield return Aim(f.Center);
-            yield return Wait(1.6f);
+            yield return Wait(RecordTurningPoints ? 2.4f : 1.6f);
             Step(street ? "enter street" : "enter foyer");
             m_Motor.MoveInput = Vector2.up;
             yield return Until(() => street ? SceneManager.GetActiveScene().name == "Level_ParadoxSanctuary" :
@@ -126,6 +139,7 @@ namespace NullSpace.Puzzles
             yield return CrossPaint(false);
             yield return Aim(new Vector3(0,2.6f,10.5f));
             yield return Wait(1.5f);
+            if (RecordTurningPoints) TakeMarker("first-return");
             yield return Cross(FoyerDoor,"Room_STAGE");
             yield return WalkTo(new Vector3(7,.85f,53.5f),.25f,10f);
             yield return Cross(WorkDoor,"Room_WINGR");
@@ -181,17 +195,51 @@ namespace NullSpace.Puzzles
                     m_Motor.MoveInput = Vector2.zero;
                     if (!Check(ending.ReachedSummit && ending.ChoicesVisible, "tower bell and choices")) yield break;
                     yield return GameClock.WaitUnscaled(2f);
+                    if (RecordTurningPoints)
+                    {
+                        var button = ending.GetComponent<UIDocument>().rootVisualElement
+                            .Q<Button>("summit-explore");
+                        using (var submit = NavigationSubmitEvent.GetPooled())
+                        {
+                            submit.target = button;
+                            button.SendEvent(submit);
+                        }
+                        yield return null;
+                        if (!Check(!GamePause.IsPaused && !ending.ChoicesVisible,"continued exploring the roof")) yield break;
+                        yield return WalkTo(route.main[42],.18f,8f);
+                        var goal = FindAnyObjectByType<GoalZone>();
+                        if (!Check(!goal.Contains(m_Motor.FeetPosition),"walked back outside the summit trigger")) yield break;
+                        yield return WalkTo(point,.18f,8f);
+                        yield return GameClock.WaitUnscaled(2.3f);
+                        if (!Check(goal.Contains(m_Motor.FeetPosition) && !GamePause.IsPaused && !ending.ChoicesVisible,
+                            "walked through the summit a second time, still exploring")) yield break;
+                        TakeMarker("roof-return");
+                    }
                 }
                 else
                 {
                     yield return WalkTo(point,.18f,18f);
                     if (!Check(Vector3.Distance(m_Motor.FeetPosition,point) < .6f, name + " feet=" + m_Motor.FeetPosition)) yield break;
-                    if (name == "Night street" || name == "Aqueduct turn" || name == "Roof east")
+                    if (RecordTurningPoints && (name == "Court turn" || name == "Aqueduct turn"))
+                    {
+                        if (name == "Court turn") TakeMarker("watercourt");
+                        yield return Aim(ParadoxStreetArrival.HeadgateWheel);
+                        yield return Wait(2f);
+                        if (name == "Aqueduct turn")
+                        {
+                            yield return Aim(new Vector3(-55f,7.26f,-11.68f));
+                            yield return Wait(1.1f);
+                        }
+                        m_Camera.SetPitch(0);
+                    }
+                    else if (name == "Night street" || name == "Aqueduct turn" || name == "Roof east")
                     {
                         Vector3 target = name == "Night street" ? point + Vector3.forward * 12f + Vector3.up * 4f :
-                            name == "Aqueduct turn" ? route.main[7] + Vector3.up * 2f : route.main[29] + Vector3.up * 2f;
+                            name == "Aqueduct turn" ? route.main[7] + Vector3.up * 2f :
+                            RecordTurningPoints ? new Vector3(-34.3f,13.7f,-33.1f) : route.main[29] + Vector3.up * 2f;
                         yield return Aim(target);
-                        yield return Wait(1.5f);
+                        yield return Wait(RecordTurningPoints ? 2.5f : 1.5f);
+                        if (name == "Night street" && RecordTurningPoints) TakeMarker("street-arrival");
                         m_Camera.SetPitch(0);
                     }
                 }

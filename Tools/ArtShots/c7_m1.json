@@ -1,0 +1,18 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1600, "height": 900,
+  "shots": [
+    { "name": "loge13_1_door_to_window", "room": "Room_LOGE13", "local": true, "eye": { "x": 1.1, "y": 1.6, "z": 0.2 }, "yaw": 270, "pitch": -12,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "loge13_2_window_to_doors", "room": "Room_LOGE13", "local": true, "eye": { "x": -1.2, "y": 1.6, "z": 1.1 }, "yaw": 135, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg" },
+    { "name": "lcorr1_1_south_to_north", "room": "Room_LCORR1", "local": true, "eye": { "x": 0.0, "y": 1.6, "z": -5.0 }, "yaw": 0, "pitch": -4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "lcorr1_2_north_to_south", "room": "Room_LCORR1", "local": true, "eye": { "x": 0.4, "y": 1.6, "z": 5.0 }, "yaw": 185, "pitch": -4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg" },
+    { "name": "loge02_1_door_to_stalls", "room": "Room_LOGE02", "local": true, "eye": { "x": -0.6, "y": 1.6, "z": 0.3 }, "yaw": 95, "pitch": -10,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "loge02_2_rail_to_door", "room": "Room_LOGE02", "local": true, "eye": { "x": 0.7, "y": 1.6, "z": 1.2 }, "yaw": 250, "pitch": -6,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_2.jpg" }
+  ]
+}

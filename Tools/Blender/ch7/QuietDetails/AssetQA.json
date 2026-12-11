@@ -1,0 +1,196 @@
+{
+  "SM_C7QD_BoxOperaGlasses": {
+    "source": {
+      "tris": 2440,
+      "size": [
+        0.238,
+        0.155,
+        0.102
+      ],
+      "uv2_islands": 2440,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_Dielectric",
+        "M_C7QD_GiltLens",
+        "M_C7QD_IronFinish",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_PatinaEnamel"
+      ],
+      "warnings": [
+        "SM_C7QD_BoxOperaGlasses: ~94.55% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 2440,
+      "size": [
+        0.238,
+        0.102,
+        0.155
+      ],
+      "uv2_islands": 2440,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_Dielectric",
+        "M_C7QD_GiltLens",
+        "M_C7QD_IronFinish",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_PatinaEnamel"
+      ],
+      "warnings": [
+        "SM_C7QD_BoxOperaGlasses: ~94.55% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  },
+  "SM_C7QD_SalonFoldedFan": {
+    "source": {
+      "tris": 2036,
+      "size": [
+        0.31111,
+        0.25547,
+        0.03006
+      ],
+      "uv2_islands": 2036,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_Dielectric",
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_GiltLens"
+      ],
+      "warnings": [
+        "SM_C7QD_SalonFoldedFan: ~38.7% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: SM_C7QD_SalonFoldedFan (6 pairs) - delete to save tris"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 2036,
+      "size": [
+        0.31111,
+        0.03006,
+        0.25547
+      ],
+      "uv2_islands": 2036,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_Dielectric",
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_GiltLens"
+      ],
+      "warnings": [
+        "SM_C7QD_SalonFoldedFan: ~38.7% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: SM_C7QD_SalonFoldedFan (6 pairs) - delete to save tris"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  },
+  "SM_C7QD_ScenicPaintTray": {
+    "source": {
+      "tris": 1976,
+      "size": [
+        0.363,
+        0.26,
+        0.068
+      ],
+      "uv2_islands": 1976,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_Dielectric",
+        "M_C7QD_IronFinish",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_GiltLens"
+      ],
+      "warnings": [
+        "SM_C7QD_ScenicPaintTray: ~93.96% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 1976,
+      "size": [
+        0.363,
+        0.068,
+        0.26
+      ],
+      "uv2_islands": 1976,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_Dielectric",
+        "M_C7QD_IronFinish",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_GiltLens"
+      ],
+      "warnings": [
+        "SM_C7QD_ScenicPaintTray: ~93.96% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  },
+  "SM_C7QD_VanityAtomizer": {
+    "source": {
+      "tris": 1372,
+      "size": [
+        0.24884,
+        0.19597,
+        0.19451
+      ],
+      "uv2_islands": 1372,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_GlazedPorcelain",
+        "M_C7QD_Dielectric",
+        "M_C7QD_GiltLens",
+        "M_C7QD_IronFinish"
+      ],
+      "warnings": [
+        "SM_C7QD_VanityAtomizer: ~62.56% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 1372,
+      "size": [
+        0.24884,
+        0.19451,
+        0.19597
+      ],
+      "uv2_islands": 1372,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_GlazedPorcelain",
+        "M_C7QD_Dielectric",
+        "M_C7QD_GiltLens",
+        "M_C7QD_IronFinish"
+      ],
+      "warnings": [
+        "SM_C7QD_VanityAtomizer: ~62.56% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  }
+}

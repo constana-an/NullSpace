@@ -18,6 +18,7 @@ sys.path.insert(0,str(D))
 import rework_c7_03b as prior
 from c7_03b_common import Geometry, atlas_uv, bake_ao, bind_images, image_file, pipeline, triangulate
 from c7m_mesh_cleanup import nondegenerate_uv
+from auditorium_seats import refine as refine_open_seats
 from verify_c7_03b import check_mesh, imported, nodes
 
 S=bpy.context.scene
@@ -35,22 +36,6 @@ def get(key,lod):
     root=next(o for o in c.objects if o.type=='EMPTY' and not o.parent)
     TARGETS[name]=(root,list(c.objects))
     return c,root
-
-def velvet():
-    m=M['M_C7M_OxbloodVelvet_03b_Seats']
-    y,x=np.mgrid[:768,:768]/767
-    local=(y*2)%1
-    seam=np.minimum.reduce([x,1-x,local,1-local])
-    fiber=(.085*np.sin(293*x*math.tau+4*y)+.055*np.sin(319*x*math.tau-6*y)
-          +.04*np.cos(213*x*math.tau+7*y))*(.61+.39*np.sin(38*y+x*7)**2)
-    direction=.89+.18*np.sin(21*x+9*y)+.13*np.cos(26*y-2*x)+.11*np.sin(9*x+4*y)
-    tuft=np.exp(-(((x-.50)/.08)**2+((local-.76)/.065)**2))
-    effect=(direction+fiber)*(1-.42*np.exp(-seam*22)-.10*np.exp(-((seam-.067)/.018)**2)-.23*tuft)
-    rgb=np.where((y<.50)[:,:,None],pipeline.rgba('96233D')[:3],pipeline.rgba('A42845')[:3])
-    a=image_file(W,'T_C7M_StallVelvet',rgb*effect[:,:,None])
-    r=image_file(W,'T_C7M_StallVelvet_Roughness',np.repeat((.79+.16*fiber+.10*(1-effect))[:,:,None],3,2),True)
-    bind_images(m,a,r,sheen=0)
-    return m
 
 def seat_uv(o, fabric):
     me=o.data
@@ -107,17 +92,14 @@ def seatback(o,lod):
     triangulate(mesh)
     atlas_uv(o)
 
-def update_seats():
-    f=velvet()
-    for k in ('StallSeat','StallSeat_Double'):
-        for lod in (0,1):
-            c,r=get(k,lod)
-            for o in c.objects:
-                if o.type!='MESH':continue
-                if o.parent==r:seatback(o,lod)
-                seat_uv(o,f)
-            bake_ao(c.objects,.135)
-    return f
+def update_double_seats(fabric):
+    for lod in (0,1):
+        collection,root=get('StallSeat_Double',lod)
+        for obj in collection.objects:
+            if obj.type!='MESH':continue
+            if obj.parent==root:seatback(obj,lod)
+            seat_uv(obj,fabric)
+        bake_ao(collection.objects,.135)
 
 def coat_setup():
     # 从原造型派生，仅改衣摆轮廓与内折；其余款式特征沿用。
@@ -294,7 +276,9 @@ def baseline_interfaces():
 def source_and_export():
     bpy.context.preferences.filepaths.save_version=0
     S.frame_set(1)
-    velvet=update_seats()
+    open_seats,velvet=refine_open_seats(W)
+    TARGETS.update(open_seats)
+    update_double_seats(velvet)
     update_coats()
     create_rails()
     for im in bpy.data.images:

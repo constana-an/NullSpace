@@ -204,6 +204,11 @@
       "levelId": "Level_C6_SnowInn",
       "parMoves": 6,
       "source": "autoplay"
+    },
+    {
+      "levelId": "Level_C7_Opera",
+      "parMoves": 4,
+      "source": "autoplay"
     }
   ]
 }

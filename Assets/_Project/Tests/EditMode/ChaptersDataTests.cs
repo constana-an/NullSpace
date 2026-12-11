@@ -137,8 +137,8 @@ namespace NullSpace.Tests.EditMode
             Assert.DoesNotThrow(ChaptersValidation.Validate);
             var table = Chapters.Parse(File.ReadAllText(ChaptersValidation.ChaptersPath));
             // ch2 merged into ch1 on 2026-12-02 (Ch1_Redo_Proposal §1.2); chapter ids stay, displayed numbers shift
-            CollectionAssert.AreEquivalent(new[] { "ch1", "ch3", "ch4", "ch5", "ch6" }, table.Keys);
-            CollectionAssert.AreEqual(new[] { "ch1", "ch3", "ch4", "ch5", "ch6" }, Chapters.All.Select(c => c.Id));
+            CollectionAssert.AreEquivalent(new[] { "ch1", "ch3", "ch4", "ch5", "ch6", "ch7" }, table.Keys);
+            CollectionAssert.AreEqual(new[] { "ch1", "ch3", "ch4", "ch5", "ch6", "ch7" }, Chapters.All.Select(c => c.Id));
             CollectionAssert.AreEqual(OriginalLevels, table["ch1"].Levels.Where(OriginalLevels.Contains));
             CollectionAssert.AreEqual(Chapters.All.Where(c => c.IsPlayable).SelectMany(c => c.Levels), LevelSequence.Levels);
             Assert.AreEqual(LevelSequence.Levels.Count, LevelSequence.Levels.Distinct().Count());
@@ -171,7 +171,9 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(table["ch6"].HasStructure, "ch6 is a single big level");
             CollectionAssert.AreEqual(new[] { "Level_C6_SnowInn" }, table["ch6"].Levels);
             Assert.AreEqual("SnowInn_v1", table["ch6"].Style);
-            Assert.AreEqual("Level_C6_SnowInn", LevelSequence.Levels[LevelSequence.Levels.Count - 1], "ch6 is the last chapter");
+            CollectionAssert.AreEqual(new[] { "Level_C7_Opera" }, table["ch7"].Levels);
+            Assert.AreEqual(6, Chapters.NumberOf(table["ch7"]));
+            Assert.AreEqual("Level_C7_Opera", LevelSequence.Next("Level_C6_SnowInn"));
         }
 
         [Test]

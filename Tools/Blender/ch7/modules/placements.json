@@ -8402,26 +8402,6 @@
           1
         ],
         "原牌宽": 1.43
-      },
-      {
-        "区域": "08",
-        "原部件": [
-          "SideExitDirectionBoard",
-          "SideExitDirectionTrim",
-          "SideExitDirectionLettering"
-        ],
-        "位置": [
-          -20.343,
-          3.53,
-          3.15
-        ],
-        "绕Z弧度": 1.5707963,
-        "缩放": [
-          0.965517,
-          1,
-          1
-        ],
-        "原牌宽": 1.4
       }
     ],
     "MusicianChair": [

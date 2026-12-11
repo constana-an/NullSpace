@@ -50,6 +50,19 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void PaperWeight_StoreIsABoxTrap_ButUpperFloorAndPlateAreNot()
+        {
+            LevelLayout layout = LevelLayout.FromJson(File.ReadAllText("Assets/_Project/Data/Levels/Level_C3_C2_PaperWeight.json"));
+            BoxTrapLayout trap = layout.boxTraps.Find(t => t.id == "C2_TF_STORE");
+            Assert.IsNotNull(trap);
+            Assert.AreEqual("Room_S", trap.roomId);
+            Assert.IsTrue(trap.Contains(new Vector3(0f, 0.51f, 0f)), "initial box after falling into S");
+            Assert.IsTrue(trap.Contains(new Vector3(0.45f, 0.51f, 0f)), "off-centre fall is the same trap");
+            Assert.IsFalse(trap.Contains(new Vector3(0f, 4.51f, 0f)), "initial box is still on the upper floor");
+            Assert.AreEqual(1, layout.boxTraps.Count, "the good plate in Room_P is not a trap");
+        }
+
+        [Test]
         public void LevelsWithoutTraps_HaveNone() =>
             Assert.IsFalse(LevelLayout.FromJson(File.ReadAllText("Assets/_Project/Data/Levels/Sandbox_SnowInn_Acts_01.json")).HasBoxTraps);
 

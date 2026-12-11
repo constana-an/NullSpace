@@ -26,7 +26,8 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator MainSolution_OvertureAct1Intermission()
         {
             yield return LoadAndSettle();
-            AutoplayRunner run = LevelAutoplays.Create(A.Id);
+            var run = (A)LevelAutoplays.Create(A.Id);
+            run.Segment = "ThroughIntermission";
             Assert.IsNotNull(run);
             yield return WaitUntil(() => run.Passed.HasValue, 900f);
             Assert.IsTrue(run.Passed == true, run.FailReason);

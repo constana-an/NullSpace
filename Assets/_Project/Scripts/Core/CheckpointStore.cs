@@ -50,7 +50,7 @@ namespace NullSpace.Core
         /// The stored snapshot JSON when the file belongs to <paramref name="levelId"/> and was written for the same
         /// level data (<paramref name="layoutHash"/>). No file: false, silently. Anything else wrong: false and a warning.
         /// </summary>
-        public static bool TryLoad(string levelId, string layoutHash, out string json)
+        public static bool TryLoad(string levelId, string layoutHash, out string json, bool quietOtherLevel = false)
         {
             json = null;
             string path = FilePath;
@@ -66,7 +66,7 @@ namespace NullSpace.Core
                 if (header == null || string.IsNullOrEmpty(header.levelId) || string.IsNullOrEmpty(header.layoutHash))
                     return Warn(path, "the file has no level id or layout hash");
                 if (header.levelId != levelId)
-                    return Warn(path, $"it belongs to level '{header.levelId}', not '{levelId}'");
+                    return !quietOtherLevel && Warn(path, $"it belongs to level '{header.levelId}', not '{levelId}'");
                 if (header.layoutHash != layoutHash)
                     return Warn(path, $"level '{levelId}' data changed since it was saved");
                 json = text;

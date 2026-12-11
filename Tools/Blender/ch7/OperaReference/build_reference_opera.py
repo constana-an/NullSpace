@@ -14,6 +14,30 @@ from mathutils.geometry import tessellate_polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import landing_surfaces
+import stage_surfaces
+import box_fascia
+import right_curtain
+import moon_scenery
+import green_salon
+import scenery_store
+import backstage_finish
+import fly_rig
+import chapter_finish
+import close_pit
+import close_stair
+import room_finish
+import transition_finish
+import box_interior
+import ticket_office
+import buffet_seating
+import right_wing_work
+import open_seat_numbers
+import opera_rake
+import upper_box_seats
+import box_samples
+import final_details
+import entry_finish
+import backstage_lighting
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = Path(ARGS[0]).resolve()
@@ -74,7 +98,7 @@ palette = {
     "Crimson": ("9E1E38", 0, .72, "Velvet", 0),
     "Damask": ("E4BCB5", 0, .74, "Damask", 0),
     "Green": ("FFFFFF", 0, .73, "GreenWall", 0),
-    "SalonSide": ("7087A6", 0, .68, "GreenWall", 0),
+    "DressingWallpaper": ("FFFFFF", 0, .73, "DressingWallpaper", 0),
     "Carpet": ("8B3640", 0, .83, "Carpet", 0),
     "RunnerVelvet": ("EBD6C3", 0, .87, "StallsRunner", .032),
     "GalleryWalnut": ("82604A", 0, .52, "Wood", .018),
@@ -85,6 +109,11 @@ palette = {
     "PitFelt": ("332229", 0, .86, "Velvet", .075),
     "ScorePaper": ("E6D4A0", 0, .72, "Plaster", .16),
     "MirrorGlass": ("ACB7B3", .51, .17, "DressingGlass", .22),
+    "VanityMirrorPane": ("EBE9E0", 1, .085, "", 0),
+    "VanityOpal": ("FFF0DA", 0, .49, "", .82),
+    "CallBaize": ("44544B", 0, .89, "ScenicLinen", 0),
+    "CallInk": ("292320", 0, .84, "", 0),
+
     "Porcelain": ("DAD1B2", 0, .26, "Lime", .045),
     "ServiceTiles": ("DDD5BD", 0, .39, "ServiceTiles", .037),
     "ExteriorStone": ("B0AFA8", 0, .73, "CourtStone", .021),
@@ -117,6 +146,34 @@ palette = {
 
 
 palette.update(landing_surfaces.FINISHES)
+palette.update(stage_surfaces.FINISHES)
+palette.update(box_fascia.FINISHES)
+palette.update(right_curtain.FINISHES)
+palette.update(moon_scenery.FINISHES)
+palette.update(green_salon.FINISHES)
+palette.update(scenery_store.FINISHES)
+palette.update(backstage_finish.FINISHES)
+palette.update(room_finish.FINISHES)
+palette.update(transition_finish.FINISHES)
+palette.update(box_interior.FINISHES)
+palette.update(ticket_office.FINISHES)
+palette.update(buffet_seating.FINISHES)
+palette.update(right_wing_work.FINISHES)
+palette.update(entry_finish.COFFER_FINISH)
+palette[open_seat_numbers.FINISH] = open_seat_numbers.MATERIAL
+palette["FinalTicketGlass"] = ("BBCECA", 0, .26, "", 0)
+emission_textures = {**moon_scenery.EMISSION_TEXTURES, **transition_finish.EMISSION_TEXTURES}
+palette.update(fly_rig.FINISHES)
+normal_strength = {**landing_surfaces.NORMAL_STRENGTH, **stage_surfaces.NORMAL_STRENGTH,
+                   **box_fascia.NORMAL_STRENGTH, **right_curtain.NORMAL_STRENGTH,
+                   **moon_scenery.NORMAL_STRENGTH, **green_salon.NORMAL_STRENGTH}
+palette["RehearsalScore"] = close_pit.FINISH
+palette["HandrailWalnut"] = close_stair.FINISH
+normal_strength["HandrailWalnut"] = close_stair.NORMAL_STRENGTH
+normal_strength.update(room_finish.NORMAL_STRENGTH)
+normal_strength.update(box_interior.NORMAL_STRENGTH)
+normal_strength.update(ticket_office.NORMAL_STRENGTH)
+normal_strength.update(buffet_seating.NORMAL_STRENGTH)
 palette["LandingLamp"] = ("FFE1A7", 0, .28, "", 1.45)
 
 
@@ -236,7 +293,20 @@ def texture_set():
 
 
 texture_set()
+close_pit.manuscript(bitmap)
+close_stair.maps(bitmap)
+room_finish.maps(bitmap)
+transition_finish.maps(bitmap)
+box_interior.maps(bitmap)
+ticket_office.maps(bitmap)
+buffet_seating.maps(bitmap)
+right_wing_work.maps(bitmap)
+open_seat_numbers.maps(bitmap)
 landing_surfaces.maps(bitmap)
+stage_surfaces.maps(bitmap)
+box_fascia.maps(bitmap)
+right_curtain.maps(bitmap)
+moon_scenery.maps(bitmap)
 # The sculpture master and Cycles bakes are authored by build_landing_sculpture.py.
 with bpy.data.libraries.load(str(sculpture_library),link=False) as (sculpture_source,sculpture_game):
     sculpture_game.meshes = ["C7_LandingSculpture_Game"]
@@ -257,6 +327,30 @@ if len(ARGS) > 1 and not ARGS[1].startswith("--"):
                 destination.write_bytes(candidate.read_bytes())
             attachments[name] = destination
 
+if backdrop := attachments.get("Backdrop"):
+    backdrop_image = bpy.data.images.load(str(backdrop))
+    backdrop_image.colorspace_settings.name = "Non-Color"
+    width,height = backdrop_image.size
+    canvas_pixels = np.empty(width*height*4,dtype=np.float32)
+    backdrop_image.pixels.foreach_get(canvas_pixels)
+    moon_scenery.graded_paint(stage_surfaces.clean_canvas(canvas_pixels.reshape(height,width,4)[...,:3]),bitmap)
+    bpy.data.images.remove(backdrop_image)
+
+
+green_source = attachments.get("GreenWall", TEX/"T_Opera_GreenWall.png")
+if green_source.is_file():
+    image = bpy.data.images.load(str(green_source))
+    image.colorspace_settings.name = "Non-Color"
+    width,height = image.size
+    source_pixels = np.empty(width*height*4,dtype=np.float32)
+    image.pixels.foreach_get(source_pixels)
+    green_pixels = source_pixels.reshape(height,width,4)[...,:3]
+    bpy.data.images.remove(image)
+else:
+    green_pixels = np.full((512,512,3),.35,dtype=np.float32)
+green_salon.maps(green_pixels, bitmap)
+bitmap("DressingWallpaper", green_salon.dressing_wallpaper(green_pixels))
+
 
 def make_material(name, values):
     base, metal, rough, tex, emit = values
@@ -266,12 +360,18 @@ def make_material(name, values):
     tree = m.node_tree
     p = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
     p.inputs["Base Color"].default_value = (*rgb, 1)
+    if name == "FinalTicketGlass":
+        m.diffuse_color = (*rgb, .22)
+        p.inputs["Alpha"].default_value = .22
+        m.surface_render_method = "DITHERED"
     p.inputs["Metallic"].default_value = metal
     p.inputs["Roughness"].default_value = rough
     p.inputs["Emission Color"].default_value = (*rgb, 1)
     p.inputs["Emission Strength"].default_value = emit
-    if name in {"Red", "Crimson", "Damask", "Carpet", "Curtain"}:
+    if name in {"Red", "Crimson", "Damask", "Carpet", "Curtain", "StageVelvet", "StageValance", "RightCurtainVelvet"}:
         p.inputs["Sheen Weight"].default_value = .2
+    if name in green_salon.UPHOLSTERY or name in {"BoxSeatVelvet", "BoxSeatWelt", "BuffetSeatVelvet", "BuffetSeatWelt"}:
+        p.inputs["Sheen Weight"].default_value = .28
     path = TEX / ("T_Opera_" + tex + ".png")
     if tex and path.is_file():
         image = bpy.data.images.get(path.stem) or bpy.data.images.load(str(path), check_existing=True)
@@ -280,6 +380,15 @@ def make_material(name, values):
         tex_node = tree.nodes.new("ShaderNodeTexImage")
         tex_node.image = image
         tex_node.location = (-630, 120)
+        if name == "DressingWallpaper":
+            uv = tree.nodes.new("ShaderNodeTexCoord")
+            uv.location = (-1060, 120)
+            scale = tree.nodes.new("ShaderNodeVectorMath")
+            scale.operation = "SCALE"
+            scale.inputs["Scale"].default_value = .5
+            scale.location = (-850, 120)
+            tree.links.new(uv.outputs["UV"], scale.inputs["Vector"])
+            tree.links.new(scale.outputs["Vector"], tex_node.inputs["Vector"])
         mix = tree.nodes.new("ShaderNodeMixRGB")
         mix.location = (-350, 120)
         mix.blend_type = "MULTIPLY"
@@ -288,8 +397,17 @@ def make_material(name, values):
         tree.links.new(tex_node.outputs["Color"], mix.inputs[2])
         tree.links.new(mix.outputs[0], p.inputs["Base Color"])
         if emit:
-            tree.links.new(mix.outputs[0], p.inputs["Emission Color"])
-    if name in landing_surfaces.NORMAL_STRENGTH:
+            emission = mix.outputs[0]
+            if emission_texture := emission_textures.get(name):
+                emission_path = TEX / ("T_Opera_" + emission_texture + ".png")
+                if emission_path.is_file():
+                    emission_node = tree.nodes.new("ShaderNodeTexImage")
+                    emission_node.image = bpy.data.images.load(str(emission_path),check_existing=True)
+                    emission_node.image.pack()
+                    emission_node.location = (-630,380)
+                    emission = emission_node.outputs["Color"]
+            tree.links.new(emission, p.inputs["Emission Color"])
+    if name in normal_strength:
         def data_texture(suffix, location):
             node = tree.nodes.new("ShaderNodeTexImage")
             image_name = "T_Opera_" + name + suffix
@@ -302,7 +420,7 @@ def make_material(name, values):
             return node
 
         normal = tree.nodes.new("ShaderNodeNormalMap")
-        normal.inputs["Strength"].default_value = landing_surfaces.NORMAL_STRENGTH[name]
+        normal.inputs["Strength"].default_value = normal_strength[name]
         tree.links.new(data_texture("_N",(-640,-250)).outputs["Color"],normal.inputs["Color"])
         tree.links.new(normal.outputs["Normal"],p.inputs["Normal"])
         mask = data_texture("_Mask",(-640,-560))
@@ -318,9 +436,13 @@ def make_material(name, values):
 
 
 mats = {name: make_material(name, v) for name, v in palette.items()}
+# The prompt-book material is linked by the standalone Props2 desk.
+mats["RightWingDeskPrint"].use_fake_user = True
 meshes = {}
 uv_assignment = {}
 authored_uvs = set()
+material_slots = {}
+render_material_slots = []
 plaque_normals = {}
 point_lights = []
 
@@ -509,7 +631,17 @@ def lamp(area, part, pos, watts=100, group="Sconce", size=.13, reach=6, radius=.
         light(group,(x,y,z+.085),watts,(1,.72,.48),size,reach)
 
 
-def light(name,p,power,color,radius=.22,reach=8,target=None,unity=None,angle=92,shadows=False,bake=""):
+def light(name,p,power,color,radius=.22,reach=8,target=None,unity=None,angle=92,shadows=False,bake="",reveal=False):
+    tuning = backstage_lighting.ADJUSTMENTS.get(name)
+    if tuning:
+        previous = round(power/104,2) if unity is None else unity
+        unity = tuning.get("intensity",previous)
+        power *= unity/previous
+        p = tuning.get("position",p)
+        color = tuning.get("color",color)
+        reach = tuning.get("range",reach)
+        target = tuning.get("target",target)
+        angle = tuning.get("angle",angle)
     typ="AREA" if target else "POINT"
     data=bpy.data.lights.new(name,typ)
     data.energy=power
@@ -523,6 +655,8 @@ def light(name,p,power,color,radius=.22,reach=8,target=None,unity=None,angle=92,
                          "intensity":round(power/104,2) if unity is None else unity,
                          "range":reach,"kind":"spot" if target else "point",
                          "target":list(target) if target else [],"angle":angle,"shadows":shadows,"bake":bake})
+    if reveal:
+        point_lights[-1]["reveal"] = True
     obj=bpy.data.objects.new(name,data)
     look.objects.link(obj)
     obj.location=p
@@ -575,6 +709,50 @@ def rail(area, part, pts, width=.15, z=1.0, balusters=True, finish="Brass", coll
     if collision:
         curved_band(ph,area.name[:2]+"_"+part,"Black",pts,
                     [(-width/2,-.035),(width/2,-.035),(width/2,z),(-width/2,z)])
+
+
+def scenic_stone_rail(side):
+    inner, outer, y, deck = 1.94, 5.09, 48.92, .85
+    stone = "LandingLimestone"
+
+    def masonry(part, lo, hi, z, depth, height, bevel):
+        box(st, "ScenicStoneBalustrade"+part, stone, (side*(lo+hi)/2,y,z),
+            (hi-lo,depth,height), bevel=bevel)
+
+    # Short plinth courses carry the spindles, with a slight joint at each coping seam.
+    for i in range(3):
+        lo = inner + (outer-inner)*i/3
+        hi = inner + (outer-inner)*(i+1)/3
+        start = lo + (.0015 if i else 0)
+        end = hi - (.0015 if i < 2 else 0)
+        masonry("Sill",start,end,deck+.039,.151,.077,.009)
+        masonry("SillBead",start+.001,end-.001,deck+.083,.132,.023,.005)
+        masonry("CopingBed",start+.001,end-.001,deck+.831,.125,.046,.007)
+        masonry("Coping",start,end,deck+.882,.153,.060,.011)
+
+    for x in (inner+.093, outer-.093):
+        masonry("EndPost",x-.083,x+.083,deck+.463,.123,.752,.008)
+        masonry("PostShoe",x-.094,x+.094,deck+.120,.149,.065,.009)
+        masonry("PostNeck",x-.091,x+.091,deck+.811,.144,.032,.005)
+
+    # A turned stone urn marks the inner end of each scenic run in the reference.
+    lathe(st,"ScenicStoneBalustradeFinial",stone,side*(inner+.093),y,
+          [(1.754,.051),(1.765,.059),(1.781,.060),(1.795,.045),
+           (1.812,.031),(1.831,.029),(1.848,.042),(1.868,.053),
+           (1.898,.059),(1.920,.053),(1.935,.045),(1.953,.046),
+           (1.963,.038),(1.969,.021)], 24, smooth=True, wrap=True)
+
+    for i in range(10):
+        x = inner+.255+(outer-inner-.510)*(i+.5)/10
+        profile = [(.087,.059),(.109,.066),(.134,.064),(.158,.052),(.190,.039),
+                   (.229,.036),(.272,.044),(.315,.058),(.368,.069),(.426,.071),
+                   (.484,.066),(.538,.052),(.594,.040),(.645,.035),(.687,.037),
+                   (.717,.047),(.738,.052),(.759,.046),(.789,.050),(.813,.058)]
+        lathe(st,"ScenicStoneBalustradeSpindles",stone,side*x,y,
+              [(deck+height,radius) for height,radius in profile],22,smooth=True,wrap=True)
+
+    curved_band(ph,"06_ScenicStoneBalustrade","Black",[(side*inner,y,deck),(side*outer,y,deck)],
+                [(-.151/2,-.035),(.151/2,-.035),(.151/2,.89),(-.151/2,.89)])
 
 
 def acanthus(area, part, finish, start, across, normal, width, height, spread, bend=0):
@@ -766,21 +944,28 @@ def ceiling_border(area, part, center, rx, ry,z):
     return outline
 
 
-def stair(area, part, path, width, z0, rise, count):
-    x0,y0=path(0)
+def stair(area, part, path, width, z0, rise, count, support_level=None):
+    treads=[]
     end=[]
     for i in range(count):
         a,b=i/count,(i+1)/count
         ax,ay=path(a)
         bx,by=path(b)
         z=z0+rise*b
-        points=[(ax-width/2,ay,z-.225),(ax+width/2,ay,z-.225),
-                (bx+width/2,by,z-.225),(bx-width/2,by,z-.225)]
-        extrude(area,part,"Lime",points,(0,0,.225))
+        treads.extend(((ax,ay,z),(bx,by,z)))
         box(area,part+"Nosing","Ivory",(ax,ay+.018,z+.011),(width-.44,.056,.055),bevel=.013)
         if i==0:
             end.append((ax,ay,z0))
         end.append((bx,by,z))
+    # A continuous stair body closes the sides and the underside. Raised flights
+    # use a sloping waist, while the stage entrances bear on the floor below.
+    first,last=treads[0],treads[-1]
+    lower_start=z0-.46 if support_level is None else support_level
+    lower_end=z0+rise-.46 if support_level is None else support_level
+    section=[*treads,(*last[:2],lower_end),(*first[:2],lower_start)]
+    body=mesh(area,part,"Lime")
+    rings=[[body.verts.new((x+side*width/2,y,z)) for x,y,z in section] for side in (-1,1)]
+    join_rings(body,rings,True)
     curved_band(ph,area.name[:2]+"_"+part,"Black",end,
                 [(-width/2,-.24),(width/2,-.24),(width/2,0),(-width/2,0)])
     for sign in (-1,1):
@@ -840,7 +1025,9 @@ def grand_stair(area, side, path):
         rim = [point+normal*sign*(width/2-.10) for point,normal in zip(centers,offsets)]
         curved_band(area,name+"Stringer","StairStone",rim,
                     [(-.13,-.285),(.13,-.285),(.13,.101),(-.13,.101)])
-        rail(area,name+"Rail",rim,.172,1.026,True,"Wood")
+        close_stair.rail(area,box,lathe,mesh,join_rings,authored_uvs,rim)
+        curved_band(ph,area.name[:2]+"_"+name+"Rail","Black",rim,
+                    [(-.172/2,-.035),(.172/2,-.035),(.172/2,1.026),(-.172/2,1.026)])
         foot = rim[0]-Vector((.038*side,0,0))
         x,y = foot.x,foot.y
         lathe(area,name+"Newels","StairStone",x,y,
@@ -848,6 +1035,7 @@ def grand_stair(area, side, path):
                (.522,.116),(.887,.114),(.946,.165),(.998,.157)],18)
         lathe(area,name+"NewelCollars","Brass",x,y,[(.939,.157),(.987,.177),(1.021,.136)],18)
         box(ph,"01_"+name+"Newels","Black",(x,y,.48),(.32,.32,.96))
+        chapter_finish.foyer_newel(area,tube,lathe,x,y)
         if y > centers[0].y:
             candelabra(area,name+"EntryCandelabra",x,y,1.28)
 
@@ -1187,6 +1375,7 @@ plate(fo,"StreetThreshold","Floor",-10.5,10.5,-2.25,0,0)
 plate(fo,"FoyerFloor","Floor",-10.6,10.6,0,14.08,0)
 partition(fo,"FrontEnclosure","Plaster","y",.06,-10.57,10.57,0,10.05,[(-2.16,2.16,0,3.53)])
 arch_lines(fo,"StreetArch",(0,.27),(1,0),2.1,1.0,0,2.48)
+entry_finish.street_vestibule(fo,box,solid,tube,extrude,vertical_arch,light)
 partition(fo,"WestWall","Plaster","x",-10.42,.22,13.84,0,10.04,[(2.53,4.39,0,2.84)])
 arch_lines(fo,"PublicWestPortal",(-10.21,3.46),(0,1),.88,.60,0,2.24,False)
 partition(fo,"EastWall","Plaster","x",10.42,.22,13.84,0,10.04,
@@ -1422,13 +1611,19 @@ pit_entry_foot=40.34
 pit_entry_end=41.96
 pit_door_start=40.45
 pit_door_end=41.86
-for left,right,near,far in ((-12.47,12.47,14.082,pit_entry_head),
-                            (-12.47,pit_entry_left,pit_entry_head,42.12),
-                            (pit_entry_right,12.47,pit_entry_head,pit_front),
-                            (pit_entry_right,-pit_half_width,pit_front,42.12),
-                            (pit_half_width,12.47,pit_front,42.12),
-                            (pit_entry_left,pit_entry_right,pit_entry_end,42.12)):
-    plate(hh,"StallFloor","Parquet",left,right,near,far,0)
+outside=opera_rake.OUTER_EDGE
+stair_aisles=mesh(hh,"StallFloor","Parquet")
+material_slots[stair_aisles]=["Parquet","GalleryWalnut"]
+stair_collision=mesh(ph,"03_StallFloor","Black")
+for left,right,far in ((-12.47,pit_entry_left,42.12),
+                       (pit_entry_left,-outside,pit_entry_head),
+                       (outside,12.47,42.12)):
+    opera_rake.side_aisle(stair_aisles,left,right,14.082,far,riser_slot=1)
+    opera_rake.side_aisle(stair_collision,left,right,14.082,far)
+for left,right,near in ((-outside,-pit_half_width,pit_front),
+                         (pit_half_width,outside,pit_front),
+                         (pit_entry_left,-outside,pit_entry_end)):
+    plate(hh,"StallFloor","Parquet",left,right,near,42.12,0)
 for i in range(12):
     y=15.10+i*2.25
     for side in (-1,1):
@@ -1472,24 +1667,36 @@ def theatre_chair(area,x,y,z,yaw):
         box(area,"SeatArmSupports","Wood",(x+dx,y+.07,z+.414),(.076,.155,.31),yaw,.014)
 
 
-# Broad midpoint carpet and curved short runs of seats.
-decal_panel(hh,"CentralRunner","RunnerVelvet",[(-1.09,14.84,.010),(1.09,14.84,.010),
-    (1.09,39.94,.010),(-1.09,39.94,.010)],(0,0,.023),(0,-1.09,1.09,1,14.84,17.94))
+# The central stair and both seating blocks share the same row elevations.
+terraces=mesh(hh,"StudioStallSeatTerraces","Parquet")
+material_slots[terraces]=["Parquet","GalleryWalnut"]
+opera_rake.terraces(terraces,14.082,pit_front,riser_slot=1)
+opera_rake.terraces(mesh(ph,"03_StallSeatTerraces","Black"),14.082,pit_front)
+opera_rake.runner(mesh,join_rings,authored_uvs,hh)
 for s in (-1,1):
-    box(hh,"RunnerBoundEdge","Red",(s*1.10,27.39,.024),(.026,25.10,.023),bevel=.005)
-    for row in range(13):
-        cy=19.0+row*1.53
-        z=.032
+    solid(hh,"StudioStairBase","Red",(s*11.90,33.68,-.198),(.24,5.17,.412))
+    for near,far,z in opera_rake.tread_runs(opera_rake.SIDE_STEPS,14.34,37.11):
+        box(hh,"RakedHouseSkirting","GalleryWalnut",(s*11.745,(near+far)/2,z+.045),
+            (.076,far-near,.125),bevel=.009)
+    # Guard the level side landing wherever the seats continue to a lower tread.
+    guard_end=37.02 if s<0 else 38.75
+    rail(hh,"StudioStairFrontGuard",[(s*7.82,36.15,0),(s*7.82,guard_end,0)],
+         .115,.94,True,"GalleryWalnut")
+    for row in range(opera_rake.ROW_COUNT):
+        height=opera_rake.row_height(row)
         for k in range(8):
             x=s*(1.67+k*.81)
-            y=cy+ .018*x*x
+            y=opera_rake.row_y(row,x)
+            z=height
             yaw=-s*(.10+.007*abs(x))
             theatre_chair(hh,x,y,z,yaw)
+            open_seat_numbers.plaque(hh,mesh,authored_uvs,(x,y,z),yaw,True,row,s,k)
             plate_shift=Vector((.008,-.420,0))
             plate_shift.rotate(Matrix.Rotation(yaw,3,"Z"))
             box(hh,"StallsSeatBackNumberPlates","PatinatedTrim",
                 (x+plate_shift.x,y+plate_shift.y,z+.901),(.121,.028,.054),yaw,.009)
-        box(ph,"03_SeatRows","Black",(s*4.49,cy+.31,.45),(6.27,1.13,.92))
+            # Fit the curve of the seats so the gaps between treads are walkable.
+            box(ph,"03_SeatRows","Black",(x,y,height+.47),(.63,.70,.95),yaw)
 for seq in range(5):
     y=18.22+seq*5.0
     light("StallsAmbient",(0,y,4.90),106,(1,.73,.51),.52,8.4)
@@ -1510,59 +1717,83 @@ box_bays=22
 open_bays=range(7,15)
 
 
-def fascia_lift(progress):
-    # Each bay has a gentle raised centre, carried through the stacked mouldings.
-    return .084*math.sin(math.pi*progress*box_bays)**2
+def stage_box_path(sign):
+    edge = ((8.62,41.39),(8.73,42.07),(8.46,42.72),(7.93,43.30),
+            (7.59,43.86),(7.52,44.26),(7.67,44.63),(8.09,44.85),
+            (8.74,44.91),(9.40,44.87),(10.04,44.79))
+    return sample_polyline([(sign*x,y,0) for x,y in edge],34)
 
 
-def fascia_point(curve, progress, offset, height):
-    t = max(0.0,min(1.0,progress))*(len(curve)-1)
-    index = min(int(t),len(curve)-2)
-    a,b = curve[index:index+2]
-    tangent = (b-a).normalized()
-    outward = Vector((tangent.y,-tangent.x,0))
-    return a.lerp(b,t-index)+outward*offset+Vector((0,0,height+fascia_lift(progress)))
+def gallery_fascia_path(centre,join_stage):
+    left = list(reversed(stage_box_path(-1)[1:])) if join_stage else []
+    right = stage_box_path(1)[1:] if join_stage else []
+    return box_fascia.FasciaPath(left + centre + right,len(left),len(centre))
 
 
-def fascia_oval(curve, bay, z, radius, height, offset):
-    return [fascia_point(curve, (bay+.5+radius*math.cos(i*math.tau/20))/box_bays,
-                         offset,z+height*math.sin(i*math.tau/20)) for i in range(21)]
+def fascia_body(area,part,path,profile,z,start,end,bays=0):
+    slots = list(dict.fromkeys(finish for _,_,finish in profile))
+    bm = mesh(area,part,slots[0])
+    authored_uvs.add(bm)
+    material_slots[bm] = slots
+    box_fascia.sweep(bm,path,profile,z,start,end,slots,bays=bays)
 
 
-def cabinet_carving(curve, bay, z):
-    bm = mesh(bo,"BoxEnamelCartouches","Enamel")
-    rows = [fascia_oval(curve, bay,z+.498,width,hh,dep)[:-1] for width,hh,dep in
-            ((.155,.111,-.225),(.159,.112,-.266),(.135,.093,-.289))]
-    join_rings(bm,[[bm.verts.new(p) for p in row] for row in rows],True)
-    for w,h,dep,r in ((.171,.126,-.254,.018),(.146,.104,-.287,.012)):
-        tube(bo,"BoxCartoucheBeads","ReliefLeaf",fascia_oval(curve, bay,z+.498,w,h,dep),r,6)
-    center = (bay+.5)/box_bays
-    along = fascia_point(curve, center+.001,0,z)-fascia_point(curve, center-.001,0,z)
-    plane = Vector((-along.y,along.x,0)).normalized()
-    for direction in (-1,1):
-        # Opposed scrolls and leaves on either side of each blue oval.
-        for flip in (-1,1):
-            scroll = []
-            for i in range(20):
-                t = i/19
-                theta = t*math.tau*1.23
-                roll = .087*(1-t)+.021
-                u = .282+roll*math.cos(theta)
-                hh = .044+roll*math.sin(theta)*1.16
-                scroll.append(fascia_point(curve, (bay+.5+direction*u)/box_bays,
-                                          -.233,z+.499+flip*hh))
-            tube(bo,"BoxScrollRelief","ReliefLeaf",scroll,.018,6,frame=plane)
-        for k in range(2):
-            t = (bay+.50+direction*(.26+.109*k))/box_bays
-            root = fascia_point(curve, t,-.227,z+.405+.027*k)
-            along = (fascia_point(curve, t+.0007,-.227,z)-fascia_point(curve, t-.0007,-.227,z)).normalized()
-            across = Vector((along.x,along.y,0)).normalized()
+def fascia_point(path,progress,offset,height):
+    station = path.central(progress)
+    bulge = path.bulge(station,box_bays)
+    return path.point(station,offset,height+bulge)
+
+
+def fascia_oval(path,bay,z,radius,height,offset,segments=32):
+    return [fascia_point(path,(bay+.5+radius*math.cos(i*math.tau/segments))/box_bays,
+                         offset,z+height*math.sin(i*math.tau/segments))
+            for i in range(segments+1)]
+
+
+def cabinet_carving(path,bay,z):
+    crest = z+.494
+    bm = mesh(bo,"BoxEnamelCartouches","BoxFasciaEnamel")
+    profiles = ((.164,.114,-.232),(.167,.113,-.255),(.161,.109,-.272),
+                (.150,.100,-.279),(.115,.078,-.280))
+    rings = [[bm.verts.new(v) for v in fascia_oval(path,bay,crest,w,h,offset)[:-1]]
+             for w,h,offset in profiles]
+    smooth_rings(bm,rings)
+    for width,height,offset,radius in ((.171,.125,-.264,.017),(.150,.103,-.282,.009)):
+        tube(bo,"BoxCartoucheBeads","BoxFasciaGilt",
+             fascia_oval(path,bay,crest,width,height,offset),radius,8)
+    centre = path.central((bay+.5)/box_bays)
+    _,tangent = path.frame(centre)
+    forward = Vector((-tangent.y,tangent.x,0))
+    for side in (-1,1):
+        # Boxwood leaf stems rise off the carved band. Chased gold sits on the crest of the curve.
+        stem = []
+        for i in range(30):
+            t = i/29
+            u = .167+.281*t
+            vertical = .066*math.sin(t*math.pi)-.039*t
+            lift = crest+vertical
+            stem.append(fascia_point(path,(bay+.5+side*u)/box_bays,-.244,lift))
+        tube(bo,"BoxLeafStem","BoxFasciaGilt",stem,.012,8,frame=forward)
+        scroll = []
+        for i in range(28):
+            t = i/27
+            a = .56+t*math.tau*1.06
+            roll = .069*(1-t)+.018
+            u = .283+roll*math.cos(a)
+            h = .040+roll*math.sin(a)*1.22
+            scroll.append(fascia_point(path,(bay+.5+side*u)/box_bays,-.244,crest+h))
+        tube(bo,"BoxScrollRelief","BoxFasciaGilt",scroll,.014,9,frame=forward)
+        for i in range(3):
+            p = (bay+.50+side*(.240+.064*i))/box_bays
+            root = fascia_point(path,p,-.241,crest-.073+.016*i)
+            _,direction = path.frame(path.central(p))
+            across = Vector((direction.x,direction.y,0))
             normal = Vector((-across.y,across.x,0))
-            acanthus(bo,"BoxLeafRelief","CarvedOak",root,across,normal,
-                     .035,.124,.012,direction*.058)
-    tube(bo,"BoxCartoucheSprig","ReliefLeaf",
-         [fascia_point(curve, (bay+.5+i*.018)/box_bays,-.299,z+.487+.040*(1-(i/5)**2))
-          for i in range(-5,6)],.011,6)
+            acanthus(bo,"BoxLeafRelief","BoxFasciaOak",root,across,normal,
+                     .029-.003*i,.102-.009*i,.013,side*(.042+.006*i))
+    sprig = [fascia_point(path,(bay+.5+i*.016)/box_bays,-.286,
+                          crest-.013+.046*(1-(i/5)**2)) for i in range(-5,6)]
+    tube(bo,"BoxCartoucheSprig","BoxFasciaGilt",sprig,.009,8)
 
 
 deck(bo,"DressCircle",3.20)
@@ -1580,11 +1811,12 @@ for point in sample_polyline(lip,59)[1:-1]:
 for x in (-6.50,-5.20,-3.90,-2.60,-1.30,0,1.30,2.60,3.90,5.20,6.50):
     edge=min(lip,key=lambda p: abs(p[0]-x))[1]-.245
     near=14.49
-    box(bo,"StallsCircleCofferRibs","WorkOak",(x,(near+edge)/2,2.804),
+    box(bo,"StallsCircleCofferRibs","StallsCofferTrim",(x,(near+edge)/2,2.804),
         (.082,edge-near,.145),bevel=.022)
     if abs(x)<5.25:
-        box(bo,"StallsCircleCofferCrossRails","WorkOak",(x,16.43,2.799),
+        box(bo,"StallsCircleCofferCrossRails","StallsCofferTrim",(x,16.43,2.799),
             (1.224,.077,.13),bevel=.021)
+entry_finish.stalls_coffers(bo,lip,box,tube,extrude,light)
 for x in (-3.55,3.55):
     light("StallsSoffitRake",(x,17.42,1.96),92,(1,.72,.52),.58,4.4,
           target=(x*.49,18.22,2.81),unity=1.18,angle=112)
@@ -1602,7 +1834,9 @@ for side in (-1,1):
         if row<3:
             plate(bo,"CircleSeatTreads","Carpet",x0,x1,y-.56,y+.62,height,(3-row)*.105)
         for seat in range(6):
-            theatre_chair(bo,side*(1.61+seat*.714),y,height+.006,-side*.092)
+            x=side*(1.61+seat*.714)
+            theatre_chair(bo,x,y,height+.006,-side*.092)
+            open_seat_numbers.plaque(bo,mesh,authored_uvs,(x,y,height+.006),-side*.092,False,row,side,seat)
         box(ph,"04_CircleSeatRows","Black",(side*3.43,y-.06,height+.46),
             (4.27,.68,.91))
     light("CircleRailBounce",(side*1.92,18.17,5.01),135,(1,.77,.45),.62,7,
@@ -1613,36 +1847,26 @@ for x in np.linspace(-6.30,6.30,10):
     box(bo,"CircleSoffitRibs","VaultMoulding",(float(x),(rear+edge)/2,5.886),
         (.048,edge-rear,.068),bevel=.011)
 for side in (-1,1):
-    stair(bo,"GalleryStair"+str(side),lambda t,s=side:(s*11.30,35.12+6.27*t),
-          1.84,3.20,3.04,18)
+    stair(bo,"GalleryStair"+str(side),
+          lambda t,s=side:(s*box_samples.GALLERY_STAIR_CENTER,35.12+6.27*t),
+          box_samples.GALLERY_STAIR_WIDTH,3.20,3.04,18)
     plate(bo,"UpperLandings","Wood",*sorted((side*8.60,side*12.29)),41.39,42.62,6.24)
     rail(bo,"UpperLandingEnd",[(side*8.67,42.48,6.24),(side*12.19,42.48,6.24)],.14,.99,False)
     rail(bo,"UpperStairEdge",[(side*10.39,35.19,6.24),(side*10.39,41.35,6.24)],.12,.99,False)
     tube(bo,"GalleryChairRail","Brass",[(side*12.07,35.00,4.25),(side*12.07,41.56,4.25)],.065)
+upper_box_aims=[]
+private_boxes=[]
+box_back_joints=[]
 for tier,z in enumerate((3.20,6.24)):
     curve=gallery_curves[bool(tier)]
-    # The railing is a stack of closed profiles with shared section boundaries.
-    pts=[(v.x,v.y,z) for v in curve]
-    carved_path=[(v.x,v.y,z+fascia_lift(i/(len(pts)-1))) for i,v in enumerate(curve)]
-    sections=(
-        ("Ivory", -.425, -.280, -.230, -.319, -.257),
-        ("Brass", -.280, -.188, -.257, -.354, -.320),
-        ("StairStone", -.188, .133, -.320, -.355, -.245),
-        ("Brass", .133, .184, -.245, -.281, -.250),
-        ("PatinatedTrim", .184, .226, -.250, -.245, -.238),
-        ("VaultMoulding", .226, .269, -.238, -.261, -.244),
-        ("CarvedOak", .269, .739, -.244, -.228, -.232),
-        ("VaultMoulding", .739, .793, -.232, -.274, -.255),
-        ("PatinatedTrim", .793, .823, -.255, -.230, -.237),
-        ("Brass", .823, .875, -.237, -.269, -.244),
-        ("Crimson", .875, .978, -.244, -.269, -.205),
-    )
-    for finish,bot,top,low_off,centre_off,top_off in sections:
-        curved_band(bo,"ContinuousBoxFascia",finish,carved_path,[
-            (low_off,bot),(centre_off,(bot+top)/2),(top_off,top),(.119,top),(.119,bot)])
+    # Visual profiles use a common sweep. The deck, layout stations and guard collision use the original path.
+    pts = [(v.x,v.y,z) for v in curve]
+    path = gallery_fascia_path(curve,tier==0)
+    name = "BoxFasciaDress" if tier==0 else "BoxFasciaUpper"
+    fascia_body(bo,name,path,box_fascia.OUTER,z,0,len(path.points)-1,bays=box_bays)
     curved_band(ph,"04_BoxRail","Black",pts,[(-.16,-.06),(.14,-.06),(.14,.98),(-.16,.98)])
     for bay in range(box_bays):
-        cabinet_carving(curve,bay,z)
+        cabinet_carving(path,bay,z)
     centers=[]
     for i in range(box_bays+1):
         sample=(len(curve)-1)*i/box_bays
@@ -1650,23 +1874,18 @@ for tier,z in enumerate((3.20,6.24)):
         centers.append(curve[index].lerp(curve[index+1],sample-index))
     a=round(open_bays.start*(len(pts)-1)/box_bays)
     b=round(open_bays.stop*(len(pts)-1)/box_bays)
-    inner=pts[a:b+1]
-    curved_band(bo,"CircleInsideParapet","StairStone",inner,
-        [(.088,.012),(.183,.012),(.213,.105),(.198,.726),(.184,.854),(.088,.854)])
-    curved_band(bo,"CircleHandrailBead","PatinatedTrim",inner,
-        [(-.044,.863),(.201,.863),(.219,.889),(.183,.929),(-.044,.929)])
-    curved_band(bo,"CircleVelvetHandrail","Crimson",inner,
-        [(-.050,.921),(.210,.921),(.251,.965),(.222,1.013),(-.066,1.013)])
-    tube(bo,"CircleInsideLowerMoulding","Brass",
-         [fascia_point(curve,i/(len(pts)-1),.182,z+.128-fascia_lift(i/(len(pts)-1)))
-          for i in range(a,b+1)],.032,7)
+    inner_name = "BoxParapetDress" if tier==0 else "BoxParapetUpper"
+    fascia_body(bo,inner_name,path,box_fascia.INNER,z,
+                path.central(a/(len(pts)-1)),path.central(b/(len(pts)-1)))
     for k,foot in enumerate(centers):
         if open_bays.start < k < open_bays.stop:
             continue
         lathe(bo,"BoxPilasters","Brass",foot.x,foot.y,[(z+.805,.129),(z+.99,.111),
               (z+1.69,.091),(z+1.91,.149),(z+2.03,.119)],14)
+    previous_rear_end=None
     for n,(a,b) in enumerate(zip(centers,centers[1:])):
         if n in open_bays:
+            previous_rear_end=None
             continue
         mid=(a+b)/2
         d=(b-a).normalized()
@@ -1689,21 +1908,69 @@ for tier,z in enumerate((3.20,6.24)):
                   target=(q.x,q.y,z+1.25),unity=1.85,angle=91)
         # The red inner wall and its offset doorway make each box readable from across the hall.
         if not (tier==1 and max(a.y,b.y)>33.11):
-            rear=c+outward*(1.247 if c.y>34.2 else 1.37)
+            stair_entry = tier==0 and n in box_samples.STAIR_BAYS
+            depth = 1.247 if c.y>34.2 else 1.37
+            door_shift = 0
+            door_width = 1.11
+            if stair_entry:
+                depth -= .060
+                door_shift = -.110 if d.y>0 else .110
+                door_width = 1.18
+            rear = c+outward*depth
+            door = rear+d*door_shift
+            private_boxes.append({"tier":tier,"bay":n,"front":list(c),"rear":list(door),
+                                  "outward":list(outward),"floor":z})
+            rear_start,rear_end=rear-d*(width/2),rear+d*(width/2)
+            if previous_rear_end is not None:
+                joint=(rear_start+previous_rear_end)/2
+                gap=(rear_start-previous_rear_end).length
+                # Seal through the partition thickness, underneath the two adjacent wall finishes.
+                if gap>.001:
+                    solid(bo,"StudioBoxClosedRearJoint","BoxInteriorWalnut",
+                          (joint.x,joint.y,z+1.261),(gap+.081,.155,2.530),yaw)
+                    box_back_joints.append({"point":[joint.x,joint.y,z+1.34],
+                                            "normal":[outward.x,outward.y]})
+            previous_rear_end=rear_end
             for sign in (-1,1):
-                p=rear+d*(sign*(width+1.11)/4)
+                panel_width=(width-door_width)/2-sign*door_shift
+                p=rear+d*(sign*(width-panel_width)/2)
                 h=2.53
-                solid(bo,"BoxBackPartitions","Damask",(p.x,p.y,z+h/2),((width-1.11)/2,.13,h),yaw)
-                box(bo,"BoxDoorJambs","Wood",(p.x,p.y,z+.60),((width-1.10)/2,.19,1.14),yaw,.041)
+                solid(bo,"BoxBackPartitions","Damask",(p.x,p.y,z+h/2),(panel_width,.13,h),yaw)
             solid(bo,"BoxDoorHeads","Ivory",(rear.x,rear.y,z+2.51),(width-.072,.20,.26),yaw)
             length=1.062 if c.y>34.2 else 1.184
             if tier or a.y<40.92:
                 jamb=a+outward*(length/2+.062)
                 solid(bo,"BoxDividers","Damask",(jamb.x,jamb.y,z+1.193),(.159,length,2.329),yaw)
-            bench=c+outward*.52
-            box(bo,"BoxBench","Crimson",(bench.x,bench.y,z+.47),(.92,.43,.26),yaw,.078)
-            box(bo,"BoxBenchBase","Wood",(bench.x,bench.y,z+.168),(.88,.40,.358),yaw,.039)
-            box(ph,"04_BoxSeats","Black",(bench.x,bench.y,z+.25),(.92,.43,.50),yaw)
+                box_interior.divider(bo,box,tube,jamb,d,outward,z,yaw,length)
+            box_interior.parapet(bo,mesh,tube,join_rings,path,z,n,box_bays)
+            seat_center=c+outward*.52
+            box_interior.interior(bo,box,tube,lathe,light,mesh,join_rings,authored_uvs,
+                                  rear,seat_center,d,outward,z,yaw,width,n,door_shift,door_width)
+            if tier==0:
+                box_samples.lower_shell(bo,box,tube,mesh,join_rings,authored_uvs,
+                                        c,rear,door,d,outward,z,yaw,width,stair_entry)
+                for chair,forward,chair_yaw in box_samples.lower_seats(
+                        bo,box,tube,lathe,mesh,join_rings,authored_uvs,c,d,outward,z):
+                    p=chair-forward*.038
+                    box(ph,"04_StudioBoxSampleLowerChairs","Black",
+                        (p.x,p.y,z+.465),(.435,.484,.93),chair_yaw)
+            else:
+                rise,positions=box_samples.upper_layout(c)
+                box_samples.upper_platform(bo,ph,box,c,outward,z,yaw,width,rise)
+                seat_floor=z+rise
+                for chair,forward,chair_yaw,lift in upper_box_seats.seats(
+                        bo,box,tube,lathe,mesh,join_rings,authored_uvs,
+                        c,d,outward,seat_floor,positions):
+                    if lift:
+                        box(ph,"04_BoxSeats","Black",(chair.x,chair.y,seat_floor+(.935+lift)/2),
+                            (.435,.526,.935+lift),chair_yaw)
+                    else:
+                        p=chair-forward*.038
+                        box(ph,"04_BoxSeats","Black",(p.x,p.y,seat_floor+.390),(.397,.420,.782),chair_yaw)
+                    upper_box_aims.append({"center":[chair.x,chair.y,seat_floor+lift],
+                                           "forward":[forward.x,forward.y]})
+        else:
+            previous_rear_end=None
 
 # Dome surrounds, a painted blue centre and the multi-tier crystal lamp.
 dome_depth_scale=.747
@@ -1825,116 +2092,35 @@ light("ChandelierWarm",(0,28.5,8.34),410,(1,.76,.51),.76,16.0)
 light("ChandelierBowlReflection",(0,27.18,7.32),227,(.73,.84,1),.77,5.7,
       target=(0,28.53,7.93),unity=2.76,angle=95)
 light("ChandelierCrystal",(0,28.50,8.84),320,(.71,.82,1),.48,12)
+for side in (-1,1):
+    light("RearHouseAisleGraze",(side*2.55,17.12,2.42),78,(1,.80,.60),.80,7.9,
+          target=(side*.94,21.53,.06),unity=2.52,angle=68)
+    light("RearHouseAisleCarry",(side*3.28,26.43,2.47),69,(1,.79,.60),.82,6.54,
+          target=(side*.92,29.13,.19),unity=1.86,angle=74)
+
 for y in (22.5,34.0,39.3):
     light("VaultBounce",(0,y,7.55),311,(1,.82,.59),4.0,target=(0,y,10.61),
           unity=2.82,angle=114)
 
 
-def curtain(area, sign):
-    bm = mesh(area, "MainCurtain", "Curtain")
-    waist = .235
-    z0, z1 = .867, 7.53
-    folds = 7
-    count, levels = 84, 35
-
-    def cloth(u,v,face=0):
-        below = min(1,max(0,(waist-v)/waist))
-        above = min(1,max(0,(v-waist)/(1-waist)))
-        gather = .566+1.63*above**1.14+.460*below**1.30
-        center = 6.78-1.09*above-.105*below
-        amplitude = .045+.073*max(below,above)
-        phase = u*math.tau*folds
-        x = sign*(center+(u-.50)*gather)
-        y = 43.47-.70*above-.15*below + amplitude*math.cos(phase)+face*.061
-        z = z0+(z1-z0)*v+(1-v)**8*.044*math.sin(phase)
-        return Vector((x,y,z))
-
-    grid = {}
-    for face in range(2):
-        for i in range(levels+1):
-            for j in range(count+1):
-                grid[face,i,j] = bm.verts.new(cloth(j/count,i/levels,face))
-        for i in range(levels):
-            for j in range(count):
-                panel = bm.faces.new((grid[face,i,j],grid[face,i+1,j],
-                                      grid[face,i+1,j+1],grid[face,i,j+1]))
-                panel.smooth = True
-    for i in (0,levels):
-        for j in range(count):
-            bm.faces.new((grid[0,i,j],grid[0,i,j+1],grid[1,i,j+1],grid[1,i,j]))
-    for j in (0,count):
-        for i in range(levels):
-            bm.faces.new((grid[0,i,j],grid[1,i,j],grid[1,i+1,j],grid[0,i+1,j]))
-
-    wrap_center = cloth(.50,waist)+Vector((0,.063,0))
-    for strand in (-1,1):
-        wrap=[]
-        for i in range(65):
-            a=i*math.tau/64
-            position=wrap_center+Vector((.312*math.sin(a),-.121*math.cos(a),
-                            strand*(.030+.036*math.sin(a))+.018*math.cos(2*a)))
-            wrap.append(position)
-        tube(area,"CurtainTwistedTie","SilkGold",wrap,.022,8)
-    knot = wrap_center+Vector((-.07*sign,-.142,-.014))
-    for side in (-1,1):
-        eye = [knot+Vector((sign*side*(.047+.130*math.sin(i*math.pi/20)),-.009-.024*math.sin(i*math.pi/20),
-                  .023+.065*math.sin(i*math.tau/20))) for i in range(21)]
-        tube(area,"CurtainTieKnot","SilkGold",eye,.026,8)
-    for spread,drop in ((-.067,.477),(.090,.352)):
-        end=knot+Vector((sign*spread,-.045,-drop))
-        cord=[knot.lerp(end,t)+Vector((sign*.041*math.sin(t*math.pi),
-                                     -.106*math.sin(t*math.pi*.82),0))
-              for t in (0,.13,.28,.44,.6,.77,.90,1)]
-        tube(area,"CurtainTasselCords","SilkGold",cord,.022,8,frame=(0,1,0))
-        x,y,z=end
-        lathe(area,"CurtainTasselCaps","Gold",x,y,[(z-.044,.038),(z-.029,.056),
-              (z+.027,.047),(z+.047,.021)],16)
-        lathe(area,"CurtainTasselSkirts","SilkGold",x,y,[(z-.216,.057),(z-.204,.059),
-              (z-.10,.048),(z-.052,.035),(z-.032,.034)],16)
-        for i in range(12):
-            a=i*math.tau/12
-            tube(area,"CurtainTasselThreads","Gold",[
-                 (x+r*math.cos(a),y+r*math.sin(a),z+dz)
-                 for r,dz in ((.034,-.057),(.049,-.109),(.060,-.200),(.059,-.218))],
-                 .0065,6,frame=(math.cos(a),math.sin(a),0))
-    for row in (.046,.065):
-        swag=[]
-        for j in range(count+1):
-            u=j/count
-            v=row-.013*math.sin(math.pi*((u*folds+.16)%1))**1.12
-            swag.append(cloth(u,v)+Vector((0,-.037,0)))
-        tube(area,"CurtainGoldHem","SilkGold",swag,.015,8,frame=(0,0,1))
-        for i in range(folds+1):
-            u=max(.007,min(.993,(i-.16)/folds))
-            p=cloth(u,row)+Vector((0,-.035,0))
-            lathe(area,"CurtainHemButtons","SilkGold",p.x,p.y,
-                  [(p.z-.023,.016),(p.z-.009,.033),(p.z+.017,.034),(p.z+.030,.014)],9)
-
-
 def stage_box_return(sign):
     """Continue the lower box past the curtain, above the side wing."""
-    edge=[(8.62,41.39,0),(8.73,42.07,0),(8.46,42.72,0),(7.93,43.30,0),
-          (7.59,43.86,0),(7.52,44.26,0),(7.67,44.63,0),(8.09,44.85,0),
-          (8.74,44.91,0),(9.40,44.87,0),(10.04,44.79,0)]
-    arm=[(x*sign,y,0) for x,y,_ in edge]
-    edge=sample_polyline(arm,34)
+    edge = stage_box_path(sign)
     deck_points=[(p.x,p.y,2.87) for p in edge]
     deck_points.extend(((sign*10.27,44.77,2.87),(sign*10.27,41.39,2.87)))
     extrude(st,"StageBoxOverhang","CapitalIvory",deck_points,(0,0,.33),True)
     extrude(ph,"06_StageBoxOverhang","Black",deck_points,(0,0,.33),True)
     if sign<0:
         edge.reverse()
-    curved_band(st,"StageBoxSoffit","CarvedOak",edge,
-        [(-.16,2.81),(-.28,2.90),(-.26,2.99),(.19,3.03),(.27,2.84)])
-    fascia=(
-        ("VaultMoulding",(-.25,2.98),(-.30,3.055),(-.26,3.15),(.12,3.15),(.12,2.98)),
-        ("CapitalIvory",(-.26,3.15),(-.22,3.25),(-.15,3.39),(.12,3.39),(.12,3.15)),
-        ("CarvedOak",(-.15,3.39),(-.245,3.56),(-.16,3.78),(.12,3.78),(.12,3.39)),
-        ("VaultMoulding",(-.16,3.78),(-.285,3.87),(-.19,3.95),(.12,3.95),(.12,3.78)),
-        ("Crimson",(-.19,3.95),(-.245,4.04),(-.167,4.18),(.12,4.18),(.12,3.95)),
-    )
-    for finish,*profile in fascia:
-        curved_band(st,"StageBoxFascia",finish,edge,profile)
+    # The front continues through the dress circle sweep. Only the supporting soffit is local.
+    soffit = ((-.159,-.390,"BoxFasciaOak"),(-.235,-.348,"BoxFasciaOak"),
+              (-.279,-.308,"BoxFasciaGilt"),(-.279,-.282,"BoxFasciaGilt"),
+              (-.266,-.268,"BoxFasciaOak"),(-.246,-.208,"BoxFasciaOak"),
+              (.181,-.169,"BoxFasciaOak"),(.254,-.348,"BoxFasciaOak"),
+              (.244,-.359,"BoxFasciaOak"))
+    path = box_fascia.FasciaPath(edge)
+    fascia_body(st,"StageBoxSoffit"+("West" if sign<0 else "East"),path,
+                soffit,3.20,0,len(edge)-1)
     for i in range(2,len(edge)-1,4):
         p=edge[i]
         tangent=(edge[i+1]-edge[i-1]).normalized()
@@ -1942,7 +2128,7 @@ def stage_box_return(sign):
         center=p-face*.247+Vector((0,0,3.569))
         shell=[center+tangent*(.117*math.cos(j*math.tau/20)) +
                Vector((0,0,.085*math.sin(j*math.tau/20))) for j in range(21)]
-        tube(st,"StageBoxRocaille","ReliefLeaf",shell,.018,7,frame=face)
+        tube(st,"StageBoxRocaille","BoxFasciaGilt",shell,.015,9,frame=face)
         corbel=p+face*.032
         box(st,"StageBoxCorbels","CapitalIvory",(corbel.x,corbel.y,2.801),
             (.105,.294,.139),math.atan2(tangent.y,tangent.x),.020)
@@ -1966,10 +2152,14 @@ def stage_box_return(sign):
     partition(st,"StageWingPatternedReturn","Damask","y",45.18,wall_a,wall_b,.867,7.64,
           [(door_a,door_b,.867,2.637)],depth=.22)
     arch_lines(st,"StageWingDoorFrame",(sign*9.11,45.029),(1,0),.50,.36,.88,2.23,False)
-    light("SideBoxWarmWash",(sign*6.78,43.13,3.50),168,(1,.73,.42),.58,6.4,
-          target=(sign*7.90,44.36,2.74),unity=2.45,angle=89)
+    if sign>0:
+        light("SideBoxWarmWash",(7.64,43.98,3.83),89,(1,.78,.53),.64,3.7,
+              target=(8.06,44.71,2.94),unity=1.53,angle=92)
+    else:
+        light("SideBoxWarmWash",(-6.78,43.13,3.50),168,(1,.73,.42),.58,6.4,
+              target=(-7.90,44.39,2.58),unity=2.22,angle=90)
     light("WingDamaskWash",(sign*7.10,44.03,5.92),97,(1,.66,.48),.56,5.8,
-          target=(sign*7.17,45.05,4.84),unity=2.55,angle=92)
+          target=(sign*7.26,45.05,4.38),unity=2.03,angle=97)
 
 
 # The centre lip sits upstage of the stairs and carries a tiered oak fascia.
@@ -1984,7 +2174,9 @@ deck_poly=[(-12.46,42.126,0),*central_apron,(12.46,42.126,0),
            (12.46,51.72,0),(-12.46,51.72,0)]
 extrude(st,"BowedStageDeck","StageWood",deck_poly,(0,0,.867),True)
 extrude(ph,"06_BowedStageDeck","Black",deck_poly,(0,0,.85),True)
-for left,right in ((-8.94,-pit_half_width),(pit_half_width,8.94)):
+# The stage front bows away from the landings. Extend the lower deck beneath
+# the wing stairs and apron so the floor cannot open between those two edges.
+for left,right in ((-12.47,-pit_half_width),(pit_half_width,12.47)):
     plate(hh,"ApronApproach","Parquet",left,right,42.12,43.09,0)
 fascia=[(x,y,.0) for x,y,_ in central_apron if abs(x)<8.47]
 curved_band(st,"ApronPlinth","ApronOak",fascia,
@@ -1998,35 +2190,42 @@ curved_band(st,"ApronBullnose","StageWood",fascia,
     [(-.045,.771),(.087,.775),(.139,.816),(.104,.865),(-.047,.862)])
 for s in (-1,1):
     stair(st,"WingAccess"+str(s),lambda t,sign=s:(sign*10.76,39.45+2.68*t),
-          2.06,0,.85,7)
+          2.06,0,.85,7,support_level=-.225)
     partition(st,"StageWings","Damask","x",s*12.30,42.33,51.58,.85,11.41,depth=.35)
     pillar(st,"StagePilasters",s*7.78,42.29,.85,7.00,.48)
-    curtain(st,s)
+    right_curtain.build(lambda part,finish:mesh(st,part,finish),authored_uvs,s)
     stage_box_return(s)
     light("TiebackKey",(s*6.20,41.95,4.17),96,(1,.76,.47),.50,4.1,
-          target=(s*6.78,43.39,2.45),unity=2.85,angle=62)
+          target=(s*6.78,43.42,2.31),unity=2.42 if s>0 else 2.57,angle=66)
     box(ph,"06_CurtainWing","Black",(s*7.05,42.94,4.22),(2.6,.31,6.75))
     for x,y,h,r in ((4.88,48.04,3.95,.23),(3.92,48.65,3.05,.17)):
         ax=s*x
-        box(st,"ScenicPedestals","Ivory",(ax,y,1.017),(r*2.98,r*2.98,.324),bevel=.024)
-        lathe(st,"SceneryPillars","Lime",ax,y,[(1.126,r*1.20),(1.238,r*.97),
-            (.85+h-.24,r*.77),(.85+h-.12,r*1.13)],18)
-        box(st,"SceneryCapitals","Ivory",(ax,y,.85+h-.057),(r*2.86,r*2.86,.16),bevel=.026)
+        moon_scenery.column(lambda part,finish: mesh(st,part,finish),
+              lambda *args,**kwargs: box(st,*args,**kwargs),
+              lambda *args,**kwargs: lathe(st,*args,**kwargs),
+              smooth_rings,ax,y,h,r)
         box(ph,"06_ScenicPillars","Black",(ax,y,.84+h/2),(r*1.85,r*1.85,h+.024))
-    rail(st,"ScenicStoneBalustrade",[(s*1.94,48.92,.85),(s*5.09,48.92,.85)],.151,.89,True,"Ivory")
-    lamp(st,"SmallStageLights",(s*4.90,46.46,1.32),0,radius=.080)
+    scenic_stone_rail(s)
     light("WingFill",(s*9.22,46.82,4.23),240,(1,.67,.38),.55,9,unity=3.9)
-    light("StageVelvetKey",(s*6.02,40.97,5.12),195,(1,.64,.37),1.0,9.0,
-          target=(s*7.13,43.43,4.06),unity=6.3,angle=79,shadows=True)
-    light("StageDeckBounce",(s*3.92,44.55,3.29),142,(1,.84,.68),.55,8.8,unity=6.1)
-    light("StageGalleryEdge",(s*6.12,41.44,5.52),136,(1,.72,.45),.73,7.5,
-          target=(s*9.18,40.71,4.87),unity=4.1,angle=88)
-for z,r,rise,finish,thick,dy in ((6.60,7.33,1.25,"Ivory",.42,0),
-                                 (6.48,7.08,1.19,"Brass",.24,-.14),
-                                 (6.548,7.141,1.275,"Gold",.082,-.416),
-                                 (6.52,7.79,1.57,"Wood",.61,.16),
-                                 (6.61,7.73,1.56,"Gold",.093,-.185)):
-    vertical_arch(st,"Proscenium",finish,(0,42.38+dy),(1,0),r,rise,.884 if finish=="Gold" else .85,z,thick,.453 if finish=="Gold" else .47,48)
+    light("StageVelvetKey",(s*5.17,40.23,5.65),176,(1,.78,.65),.89,8.0,
+          target=(s*6.59,43.23,3.49),unity=4.65,angle=69,shadows=True,bake="mixed")
+    light("StageCurtainEdge",(s*5.81,45.09,4.94),71,(.77,.84,1),.88,4.8,
+          target=(s*6.64,43.16,4.29),unity=1.3,angle=58)
+    light("StageDeckBounce",(s*3.92,44.55,3.29),97,(1,.84,.68),.55,7.8,unity=2.6,
+          bake="baked")
+    light("StageGalleryEdge",(s*6.12,41.44,5.52),136,(1,.77,.57),.73,7.5,
+          target=(s*9.18,40.71,4.87),unity=3.3,angle=88)
+    light("ProsceniumSideRake",(s*4.43,37.81,5.13),190,(1,.81,.61),1.45,10.3,
+          target=(s*6.35,42.20,6.45),unity=4.75,angle=97)
+for z,r,rise,finish,thick,dy,bead in (
+        (6.60,7.33,1.25,"Ivory",.42,0,False),
+        (6.48,7.08,1.19,"StageGilding",.24,-.14,False),
+        (6.548,7.141,1.275,"StageGilding",.082,-.416,True),
+        (6.52,7.79,1.57,"Wood",.61,.16,False),
+        (6.61,7.73,1.56,"StageGilding",.093,-.185,True),
+):
+    vertical_arch(st,"Proscenium",finish,(0,42.38+dy),(1,0),r,rise,
+                  .884 if bead else .85,z,thick,.453 if bead else .47,64)
 box(st,"ProsceniumCrown","Marble",(0,42.66,9.13),(19.22,.59,1.02),bevel=.066)
 for z,dep,mat,h in ((8.71,.68,"Brass",.15),(9.45,.71,"Gold",.12),(9.64,.83,"Ivory",.24)):
     box(st,"ProsceniumCrownCasing",mat,(0,42.45,z),(19.66,dep,h),bevel=.042)
@@ -2034,24 +2233,24 @@ for z,dep,mat,h in ((8.71,.68,"Brass",.15),(9.45,.71,"Gold",.12),(9.64,.83,"Ivor
 for bay in range(7):
     center=(bay-3)*1.80
     exterior=(abs(center)/6.30)**2
-    layer=mesh(st,"ValanceScallops","ValanceVelvet")
+    layer=mesh(st,"ValanceScallops","StageValance")
     folds=[]
     hem=[]
     for j in range(45):
         u=j/44
         x=center+(u-.5)*1.790
         sag=math.sin(math.pi*u)**.82
-        pleat=.069*math.cos(u*math.tau*6)
+        pleat=.092*math.cos(u*math.tau*6+.51*math.sin(u*math.tau))
         cloth_front=42.64+.098*sag+pleat
         crown=7.89-.322*exterior+.042*math.cos(u*math.tau)
-        lowest=crown-.075-(.54-.095*exterior)*sag
+        lowest=crown-.083-(.64-.125*exterior)*sag
         folds.append([layer.verts.new(p) for p in (
             (x,cloth_front,lowest),(x,cloth_front+.112,lowest+.014),
             (x,cloth_front+.163,crown-.013),(x,cloth_front-.045,crown),
             (x,cloth_front-.102,lowest+.16+sag*.057))])
         hem.append((x,cloth_front-.013,lowest-.012))
     join_rings(layer,folds,True)
-    tube(st,"ValanceBrocadeEdge","SilkGold",hem,.032,9)
+    tube(st,"ValanceBrocadeEdge","SilkGold",hem,.030,11)
     tube(st,"ValanceWovenCord","PatinatedTrim",
          [(x,y-.043,z+.089) for x,y,z in hem],.018,7)
     lower=mesh(st,"ValanceFoldLining","ValanceShadow")
@@ -2076,8 +2275,8 @@ for bay in range(7):
 # Gilt ropes follow the dressed edge of the arch, with a cartouche at its centre.
 for radius, rise, y, trim, diameter in (
         (7.286,1.364,41.922,"PatinatedTrim",.060),
-        (7.489,1.415,41.921,"ReliefLeaf",.044),
-        (7.651,1.454,42.022,"Brass",.063)):
+        (7.489,1.415,42.117,"StageGilding",.044),
+        (7.651,1.454,42.103,"StageGilding",.063)):
     line=[(radius*math.cos(i*math.pi/90),y,6.552+rise*math.sin(i*math.pi/90))
           for i in range(91)]
     tube(st,"ProsceniumArchBeads",trim,line,diameter,8,frame=(0,1,0))
@@ -2089,7 +2288,7 @@ for i in range(1,44):
         (.101,.118,.115),bevel=.023)
 crest=(0,41.74,8.226)
 padded(st,"ProsceniumCartouche","PatinatedTrim",crest,(.877,.251,.547))
-for w,h,y,finish,r in ((.426,.260,41.607,"Brass",.045),(.354,.213,41.588,"ReliefLeaf",.021)):
+for w,h,y,finish,r in ((.426,.260,41.607,"StageGilding",.045),(.354,.213,41.588,"ReliefLeaf",.021)):
     tube(st,"ProsceniumCartoucheFrame",finish,
          [(w*math.cos(i*math.tau/44),y,crest[2]+h*math.sin(i*math.tau/44)) for i in range(45)],
          r,9,frame=(0,1,0))
@@ -2107,8 +2306,8 @@ tube(st,"ProsceniumLyre","Gold",lyre,.023,8,frame=(0,1,0))
 for x in (-.076,0,.076):
     tube(st,"ProsceniumLyreStrings","SilkGold",[(x,41.564,8.140),(x,41.572,8.298)],.009,7)
 tube(st,"ProsceniumLyreStrings","SilkGold",[(-.162,41.570,8.300),(.162,41.570,8.300)],.014,7)
-light("ProsceniumCrestRake",(0,38.13,6.34),175,(1,.82,.61),1.04,8.2,
-      target=(0,41.943,8.03),unity=3.65,angle=76)
+light("ProsceniumCrestRake",(0,37.86,5.89),208,(1,.87,.67),1.48,9.6,
+      target=(0,41.943,7.78),unity=4.80,angle=83)
 for i in range(31):
     x=(i-15)*.58
     center=(x,42.357,9.084)
@@ -2142,16 +2341,13 @@ light("FlyBattenFill",(0,45.92,6.07),95,(.68,.76,.89),.72,8.0,
 for side in (-1,1):
     light("ValanceSideWash",(side*4.01,38.45,5.95),152,(1,.76,.58),.92,8.7,
           target=(side*4.5,42.64,7.38),unity=2.97,angle=83)
-# Backdrop uses the visible moon and clouds from the authorized source video.
+# A painted drop and a practical frame share the original scenery envelope.
 scenic_width, scenic_y, scenic_top = 6.10,49.83,7.36
-decal_panel(st,"MoonBackdrop","Sky",
-    [(-scenic_width,scenic_y,.89),(scenic_width,scenic_y,.89),
-     (scenic_width,scenic_y,scenic_top),(-scenic_width,scenic_y,scenic_top)],
-    (0,.145,0),(0,-scenic_width,scenic_width,2,.89,scenic_top))
+moon_scenery.canvas(lambda part,finish: mesh(st,part,finish),authored_uvs,material_slots,
+                    scenic_width,scenic_y,scenic_top)
 box(ph,"06_ScenicDrop","Black",(0,scenic_y+.11,4.14),(2*scenic_width,.19,6.62))
-for x in (-scenic_width-.115,scenic_width+.115):
-    box(st,"ScenicFrame","Wood",(x,scenic_y+.07,4.15),(.235,.30,6.55),bevel=.029)
-box(st,"ScenicFrame","Wood",(0,scenic_y+.06,scenic_top+.08),(2*scenic_width+.47,.29,.25),bevel=.036)
+moon_scenery.frame(lambda *args,**kwargs: box(st,*args,**kwargs),
+                   lambda *args,**kwargs: tube(st,*args,**kwargs),scenic_width,scenic_y,scenic_top)
 front_rail=[(float(x),apron_depth(x)+.181,.85) for x in np.linspace(-8.23,8.23,29)]
 for z,rad,mat in ((.692,.043,"VaultMoulding"),(.243,.024,"Black")):
     tube(st,"ApronGuard",mat,[(x,y,zz+z) for x,y,zz in front_rail],rad,8)
@@ -2166,6 +2362,7 @@ for x in np.linspace(-7.7,7.7,13):
     box(st,"ApronFootlights","Brass",(x,y,.680),(.34,.18,.156),bevel=.020)
     box(st,"ApronFootlightGlass","ChandelierFlame",(x,y-.081,.687),
         (.217,.033,.086),bevel=.009)
+chapter_finish.stage_edges(st,box,tube,apron_depth)
 # A framed green glass pane carries the light pattern observed in the static shot.
 cx,cy=4.72,46.49
 box(st,"StageCabinetPlinth","Wood",(cx,cy+.35,.943),(1.56,.93,.163),bevel=.028)
@@ -2184,61 +2381,32 @@ decal_panel(st,"StageCabinetGlazing","ScenicGlass",
 lathe(st,"StageCabinetPull","Brass",cx+.596,1.506,[(cy-.086,.025),(cy-.043,.034),
       (cy+.029,.027)],12,"y")
 box(ph,"06_StageCabinet","Black",(cx,cy+.34,1.667),(1.39,.77,1.63))
-light("StageCabinetGlow",(cx-.088,cy-.292,1.590),52,(.84,.86,.63),.50,3.9,unity=.67)
+light("StageCabinetGlow",(cx+.11,cy+.34,1.37),25,(1,.79,.54),.17,1.19,unity=.42)
 light("ApronRakingFill",(4.2,40.79,1.79),166,(1,.71,.44),.79,6.7,
       target=(3.98,42.49,.42),unity=3.05,angle=99)
-light("MoonWash",(0,44.1,6.25),420,(.39,.56,1),.64,11)
-light("SceneryArea",(0,45.4,7.42),725,(.43,.61,1),4.2,13,target=(.1,49,3.15),
-      unity=4.25,angle=100)
-light("StageFront",(0,40.45,5.91),390,(1,.76,.53),3.7,13,target=(0,44.6,.9),
-      unity=7.25,angle=95,shadows=True)
+light("MoonWash",(0,46.98,6.02),135,(.56,.69,1),1.18,6.6,
+      target=(0,49.84,4.90),unity=1.55,angle=98)
+for side in (-1,1):
+    light("ScenicColumnRake",(side*5.82,46.35,4.94),101,(.97,.89,.78),.66,4.4,
+          target=(side*4.38,48.35,2.54),unity=1.52,angle=63)
+    light("ScenicEdgeRake",(side*6.88,48.97,3.85),68,(.91,.81,.67),.26,2.9,
+          target=(side*6.18,49.80,2.61),unity=1.64,angle=75)
+light("SceneryArea",(0,45.4,7.42),403,(.54,.66,1),3.8,10.9,target=(.1,49,3.15),
+      unity=2.45,angle=99)
+light("StageFront",(0,39.95,5.21),283,(1,.79,.59),3.3,11.5,target=(0,44.6,.9),
+      unity=4.72,angle=91,shadows=True,bake="mixed")
 light("StageWindowEdge",(5.88,43.81,5.43),156,(.63,.76,1),1.13,8.1,
       target=(6.17,45.53,3.54),unity=1.83,angle=74)
+# These fixtures are a realtime stage lighting cue. The static house remains baked.
+for key in stage_surfaces.REVEAL_KEYS:
+    light(**key, reveal=True)
 plate(st,"FlyTowerRoof","Black",-12.51,12.51,42.24,51.77,11.77,.29)
 
-# The painted drop has a black reverse and a braced scenery frame on the service side.
-box(st,"MoonDropReverse","FlyMask",(0,50.017,4.09),(12.16,.064,6.45),bevel=.022)
-for z in (1.023,3.054,5.123,7.194):
-    box(st,"ScenicBackBattens","WorkOak",(0,50.089,z),(12.28,.126,.116),bevel=.021)
-for x in (-5.94,-3.95,-1.97,0,1.98,3.96,5.93):
-    box(st,"ScenicBackStiles","WorkOak",(x,50.137,4.061),(.118,.111,6.30),bevel=.018)
-    for z in (1.054,3.085,5.145,7.224):
-        box(st,"ScenicBackBoltPlates","ScenicIron",(x,50.204,z),(.157,.038,.149),bevel=.012)
-        for dx in (-.045,.047):
-            lathe(st,"ScenicBackBolts","Brass",x+dx,z,
-                  [(50.221,.017),(50.243,.024),(50.269,.018)],6,"y")
+# The two-sided canvas exposes its linen face to the stage crew.
+chapter_finish.scenery_reverse(st,box,tube,extrude,scenic_width,scenic_y,scenic_top)
 for side in (-1,1):
     for x in (2.18,5.33):
-        px=side*x
-        tube(st,"SceneryRakerBraces","WorkOak",[(px,50.158,3.72),(px,51.186,.986)],
-             .076,4,frame=(1,0,0))
-        tube(st,"SceneryRakerBraces","WorkOak",[(px-.337,50.210,2.43),(px,51.15,1.02)],
-             .047,4,frame=(1,0,0))
-        box(st,"SceneryBraceChocks","WorkOak",(px,51.175,.976),(.485,.371,.23),bevel=.038)
-        box(ph,"06_SceneryBraceChocks","Black",(px,51.110,1.047),(.389,.311,.395))
-    for row,y in enumerate((45.51,47.25,48.98,50.68)):
-        x=side*11.921
-        box(st,"FlyCounterweightGuides","ScenicIron",(x-.145*side,y,6.079),(.122,.634,8.91),bevel=.024)
-        for dy in (-.252,.251):
-            tube(st,"FlyCounterweightRails","ScenicIron",[(x-.242*side,y+dy,1.37),
-                 (x-.242*side,y+dy,10.71)],.027,8)
-        top=3.57+.49*(row%3)
-        for block in range(5):
-            box(st,"FlyCounterweightBlocks","ScenicIron",(x-.245*side,y,top+.108*block),
-                (.203,.425,.095),bevel=.013)
-        box(st,"FlyCounterweightFrame","WorkOak",(x-.335*side,y,top+.188),(.086,.541,.64),bevel=.017)
-        for dx,r,z in ((.22,.207,10.664),(.549,.149,10.945)):
-            lathe(st,"FlySheaves","Brass",x-dx*side,z,
-                  [(y-.058,r*.76),(y-.032,r),(y+.031,r),(y+.059,r*.76)],18,"y")
-        tube(st,"FlyCounterweightRopes","SilkGold",[(x-.299*side,y,top+.49),
-             (x-.299*side,y,10.653),(x-.54*side,y,10.966),(x-.77*side,y,10.38),
-             (x-.77*side,y,2.083)],.013,6,frame=(0,1,0))
-        box(st,"FlyRopeLockRail","WorkOak",(x-.384*side,y,1.538),(.293,.827,.121),bevel=.024)
-    x=side*11.198
-    box(st,"FlyGalleryDeck","ScenicIron",(x,47.728,7.771),(1.303,6.401,.194),bevel=.031)
-    for d in (-.508,-.251,0,.249,.506):
-        tube(st,"FlyGalleryTreadStrips","CarvedOak",[(x+d,44.56,7.884),
-             (x+d,50.911,7.884)],.021,7)
+        box(ph,"06_SceneryBraceChocks","Black",(side*x,51.110,1.047),(.389,.311,.395))
     rx=side*10.559
     for y in (44.62,45.89,47.16,48.43,49.70,50.91):
         tube(st,"FlyGalleryGuardPosts","ScenicIron",[(rx,y,7.827),(rx,y,8.918)],.037,7)
@@ -2251,10 +2419,14 @@ for side in (-1,1):
     for y in (46.33,49.58):
         lamp(st,"FlyGalleryWorkLights",(side*11.70,y,8.43),91,
              "FlyGalleryWorkGlow",.14,4.7,.063)
-    for y in (46.91,50.43):
-        light("WingWorkingLight",(side*11.22,y,4.27),153,(.74,.81,.92),.73,7.07,
-              target=(side*10.19,y-.42,1.72),unity=2.39,angle=96)
-for x,y,h,w,finish in ((-6.40,50.58,2.83,1.06,"FlyMask"),(-7.48,50.81,3.03,.94,"CloakBlue"),
+    if side > 0:
+        for y in (46.91,50.43):
+            light("WingWorkingLight",(side*11.22,y,4.27),153,(.74,.81,.92),.73,7.07,
+                  target=(side*10.19,y-.42,1.72),unity=2.39,angle=96)
+backstage_finish.wing(st,box,tube,mesh,join_rings,light)
+fly_rig.build(st,box,tube,extrude,mesh,join_rings,light)
+fly_rig.build_right(st,box,tube,extrude,mesh,join_rings,light)
+for x,y,h,w,finish in ((-5.85,50.58,2.83,1.06,"FlyMask"),(-6.93,50.81,3.03,.94,"CloakBlue"),
                        (6.47,50.58,2.77,1.01,"WorkOak"),(7.49,50.83,3.13,.91,"CloakBrown")):
     z0=.88
     zt=z0+h
@@ -2269,9 +2441,12 @@ for x,y,h,w,finish in ((-6.40,50.58,2.83,1.06,"FlyMask"),(-7.48,50.81,3.03,.94,"
     box(st,"WingScenicPanelChocks","CarvedOak",(x,y+.11,.962),(w+.15,.414,.184),bevel=.023)
     box(ph,"06_WingPanelStorage","Black",(x,y+.275,2.157),(w+.094,.53,2.61))
 light("SceneryBackWorkFill",(4.91,51.339,4.61),181,(1,.76,.51),1.05,10.4,
-      target=(.35,50.155,3.02),unity=4.25,angle=111)
+      target=(.35,50.046,2.72),unity=3.35,angle=108)
 light("SceneryReverseSideFill",(-4.24,51.49,3.89),144,(.77,.86,1),.85,8.1,
-      target=(-.68,50.12,2.72),unity=2.60,angle=112)
+      target=(-.68,50.121,2.45),unity=2.15,angle=110)
+for side in (-1,1):
+    light("ChapterScenicRakerWorkLight",(side*6.91,51.19,3.86),58,(.84,.87,.92),.71,4.32,
+          target=(side*5.45,50.61,1.62),unity=1.63,angle=92)
 def staff_plaque(area, name, caption, x, y, z, width, outward=1, yaw=0,
                  font_size=.167, height=.28):
     finish="ScorePaper"
@@ -2283,6 +2458,10 @@ def staff_plaque(area, name, caption, x, y, z, width, outward=1, yaw=0,
         origin=center+facing*.041+Vector((0,0,h))
         tube(area,name+"Trim","VaultMoulding",
              [origin-across*(width*.462),origin+across*(width*.462)],.011,6)
+    plaque_lettering(area,name+"Lettering",caption,center,across,facing,font_size,finish)
+
+
+def plaque_lettering(area, name, caption, center, across, facing, font_size, finish):
     data=bpy.data.curves.new(name,"FONT")
     data.body=caption
     data.align_x="CENTER"
@@ -2293,9 +2472,8 @@ def staff_plaque(area, name, caption, x, y, z, width, outward=1, yaw=0,
     look.objects.link(text)
     bpy.context.view_layer.update()
     shape=text.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    lettering=name+"Lettering"
-    bm=mesh(area,lettering,finish)
-    plaque_normals[(area,lettering,finish)]=facing
+    bm=mesh(area,name,finish)
+    plaque_normals[(area,name,finish)]=facing
     coords=[]
     for vert in shape.vertices:
         u,v,d=vert.co
@@ -2352,10 +2530,15 @@ def instrument_case(x,y,z,yaw):
     tube(hh,"InstrumentCaseHandles","WorkOak",
          [point(-.136,-.209,.108),point(-.110,-.278,.105),point(.038,-.266,.103),
           point(.061,-.153,.106)],.026,8)
+    final_details.case_fittings(hh,box,tube,point,yaw)
     box(ph,"03_PitInstrumentCases","Black",point(.02,0,.098),(.783,.414,.196),yaw)
 
 
 def pit_music_stand(x,y,height):
+    if (round(x,3),round(y,3)) in close_pit.HERO_STANDS:
+        close_pit.hero(hh,box,tube,extrude,lathe,mesh,authored_uvs,light,x,y,height)
+        return
+    chapter_finish.pit_stand(hh,box,tube,x,y,height)
     lathe(hh,"PitMusicStandPosts","ScenicIron",x,y,
           [(height+.03,.026),(height+.15,.021),(height+.97,.015)],8)
     for side in (-1,1):
@@ -2371,12 +2554,7 @@ def pit_music_stand(x,y,height):
         (.223,.072,.061),bevel=.017)
     box(hh,"PitDeskLightGlass","ChandelierFlame",(x-.031,y-.084,height+1.22),
         (.189,.051,.015),bevel=.006)
-    for sign in (-1,1):
-        box(hh,"PitSheetMusic","ScorePaper",(x+sign*.102,y-.026,height+.994),
-            (.196,.009,.246),bevel=.003)
-        for row in range(4):
-            box(hh,"PitScoreMarkings","Black",(x+sign*.102,y-.032,height+.933+row*.039),
-                (.134,.002,.004))
+    close_pit.pages(hh,mesh,authored_uvs,x,y,height)
 
 
 # The orchestra has its own entry off the stalls aisle.
@@ -2402,7 +2580,10 @@ partition(hh,"PitRetainingWall","WorkOak","y",pit_front-.073,-pit_half_width-.02
 partition(hh,"PitRetainingWall","WorkOak","y",pit_rear+.021,
           -pit_half_width-.147,pit_half_width+.146,pit_level,-.040,depth=.14)
 arch_lines(hh,"MusiciansEntrance",(pit_entry_x,pit_entry_head+.082),(1,0),.86,.45,0,2.02,False)
-staff_plaque(hh,"MusiciansEntrance","ORCHESTRA",pit_entry_x,pit_entry_head-.235,2.69,1.55)
+staff_plaque(hh,"MusiciansEntrance","ORCHESTRA ACCESS",pit_entry_x,pit_entry_head-.235,
+             2.69,1.85,font_size=.129)
+staff_plaque(hh,"MusiciansOnly","MUSICIANS ONLY",pit_entry_left-.10,pit_entry_head-.19,
+             1.72,.76,font_size=.070,height=.17,yaw=math.pi/2)
 for edge in (pit_entry_left-.036,pit_entry_right+.039):
     tube(hh,"PitEntryWallCap","Brass",[(edge,pit_entry_head,1.035),
          (edge,pit_entry_end if edge<pit_entry_x else pit_entry_foot,1.035)],.042,8)
@@ -2435,52 +2616,51 @@ lathe(hh,"ConductorPodiumCarpet","PitFelt",0,42.53,[(pit_level+.207,.635),
 pit_music_stand(0,42.41,pit_level+.224)
 for x,y,yaw in ((-6.08,43.18,.24),(2.91,43.17,-.12),(6.25,43.07,-.35)):
     instrument_case(x,y,pit_level+.024,yaw)
-for x,y in ((-4.27,40.79),(-3.28,42.62),(0,42.34),(4.34,42.61)):
-    light("PitScoreLamp",(x,y,pit_level+1.28),17,(1,.83,.52),.09,1.2,
-          target=(x,y+.075,pit_level+.76),unity=.18,angle=92)
 box(ph,"03_PitConductorPodium","Black",(0,42.53,pit_level+.101),(1.31,1.31,.210))
+chapter_finish.pit_finish(hh,box,tube,pit_level,pit_front,pit_half_width,pit_entry_left)
+close_pit.podium(hh,box,tube,lathe,pit_level,pit_front)
+final_details.conductor(hh,box,tube,lathe,light,pit_level)
 # Separate collision rows keep the transverse pit aisle clear.
 for x,y,w,d in ((0,40.519,12.82,.69),(-3.86,42.34,4.46,.68),(3.69,42.34,4.49,.68)):
     box(ph,"03_PitSeating","Black",(x,y,pit_level+.43),(w,d,.86))
 light("ConductorLight",(0,41.44,1.29),176,(1,.80,.58),.60,5.5,
-      target=(0,42.56,pit_level+.42),unity=3.43,angle=84)
+      target=(0,42.52,pit_level+.49),unity=3.08,angle=86)
+light("ChapterConductorStandWash",(-1.46,42.14,-.31),47,(.95,.88,.75),.66,3.1,
+      target=(0,42.40,pit_level+.83),unity=1.34,angle=88)
 
 
 # The dressing room and holding area open onto the existing backstage crossover.
 plate(se,"ServiceFloor","Wood",-12.46,12.46,51.72,55.80,.85)
+transport_half = backstage_finish.TRANSPORT_HALF_WIDTH
+transport_head = backstage_finish.TRANSPORT_HEAD
+wing_portal = backstage_finish.WING_PORTAL_X
+store_portal = backstage_finish.STORE_PORTAL_X
 partition(se,"StageRear","Black","y",51.72,-12.46,12.46,.85,11.5,
-          [(-10.24,-8.05,.85,3.37),(8.05,10.24,.85,3.37)])
+          [(wing_portal-transport_half,wing_portal+transport_half,.85,transport_head),
+           (8.05,10.24,.85,3.37)])
 partition(se,"BackHallEnd","Plaster","y",55.80,-12.46,12.46,.85,4.27,
-          [(-10.46,-7.99,.85,3.70),(4.54,6.04,.85,3.06),(8.46,9.88,.85,3.06)],depth=.20)
+          [(store_portal-transport_half,store_portal+transport_half,.85,transport_head),
+           (4.54,6.04,.85,3.06),(8.46,9.88,.85,3.06)],depth=.20)
 for s in (-1,1):
     partition(se,"BackHallSides","Wood","x",s*12.30,51.88,55.63,.85,4.23)
-    arch_lines(se,"ServiceDoor",(s*9.145,51.806),(1,0),1.07,.49,.85,2.88,False)
+    if s<0:
+        backstage_finish.crossover(se,box,tube,extrude,light)
+        box(se,"BackstageSconcePlate","BackstageSteel",(-10.60,51.982,2.65),
+            (.157,.073,.229),bevel=.020)
+        tube(se,"BackstageSconceArm","PatinatedTrim",
+             [(-10.60,52.015,2.617),(-10.60,52.059,2.603),
+              (-10.60,52.103,2.613),(-10.60,52.116,2.630)],.025,10)
+        lamp(se,"WingThresholdPractical",(-10.60,52.116,2.74),74,
+             "WingPractical",.13,4.1,.060)
+        continue
+    chapter_finish.service_door(se,box,tube,extrude,mesh,join_rings,authored_uvs)
     light("ServicePractical",(s*8.34,53.55,3.43),180,(1,.69,.41),.45,7.5)
-    for near,far in ((5.58,7.815),(10.471,12.293)):
-        x=s*(near+far)/2
-        box(se,"WingThresholdWallPanels","FlyMask",(x,51.912,2.122),
-            (far-near,.104,2.613),bevel=.043)
-        for z,depth,finish in ((1.012,.177,"WorkOak"),(1.795,.139,"PatinatedTrim"),(3.36,.167,"WorkOak")):
-            box(se,"WingThresholdWallRails",finish,(x,51.964,z),
-                (far-near,.133,depth),bevel=.026)
-        for t in (.17,.5,.83):
-            px=s*(near+(far-near)*t)
-            box(se,"WingThresholdWainscot","WorkOak",(px,51.982,1.386),
-                (.081,.075,.648),bevel=.016)
-    vertical_arch(se,"WingThresholdChamfer","WorkOak",(s*9.145,51.927),(1,0),
-                  .994,.423,.883,2.884,.111,.246,30)
-    box(se,"WingThresholdSill","StageWood",(s*9.145,51.746,.863),
-        (2.087,.374,.041),bevel=.012)
-    for dx in (-1.21,1.21):
-        x=s*9.145+dx
-        box(se,"WingThresholdDoorShoes","ScenicIron",(x,52.024,1.023),
-            (.182,.097,.246),bevel=.027)
     ox=s*10.60
     lamp(se,"WingThresholdPractical",(ox,52.054,2.72),74,"WingPractical",.13,4.9,.060)
     light("WingJambFace",(s*8.82,52.70,3.39),86,(.89,.77,.58),.73,5.1,
-          target=(s*9.35,51.846,2.13),unity=2.25,angle=102)
+          target=(s*9.35,51.846,1.70),unity=1.23,angle=105)
     light("WingCoolSpill",(s*9.42,50.54,3.48),82,(.65,.76,.94),.71,5.5,
-          target=(s*9.44,52.67,1.17),unity=1.62,angle=89)
+          target=(s*9.44,51.83,1.17),unity=1.16,angle=101)
 for x in (-5.71,-3.88,-2.02):
     solid(se,"ServiceCrates","Wood",(x,55.02,1.22),(1.33,.68,.74))
     for z in (.94,1.48):
@@ -2491,6 +2671,7 @@ plate(se,"BackstageRoomsCeiling","CapitalIvory",2.58,12.42,55.80,61.01,4.425,.22
 partition(se,"DressingWalls","Green","x",2.65,55.80,61.01,.85,4.302,depth=.18)
 partition(se,"HoldingWalls","Plaster","x",12.30,55.80,61.01,.85,4.306,depth=.18)
 partition(se,"DressingWalls","Green","y",60.91,2.65,7.48,.85,4.302,depth=.18)
+material_slots[mesh(se,"DressingWalls","Green")] = ["DressingWallpaper"]
 partition(se,"HoldingWalls","Damask","y",60.91,7.48,12.30,.85,4.306,depth=.18)
 partition(se,"BackstageRoomDivider","WorkOak","x",7.48,55.775,60.985,.822,4.334,
           [(57.91,59.63,.822,3.19)],depth=.19)
@@ -2498,81 +2679,136 @@ for x,caption in ((5.29,"DRESSING ROOM"),(9.17,"STAGE CALL")):
     arch_lines(se,"BackstageDoorways",(x,55.686),(1,0),.683,.47,.85,2.565,False)
     staff_plaque(se,"BackstageDoorways"+str(round(x)),caption,x,55.45,3.24,1.54)
 arch_lines(se,"BackstageThroughDoor",(7.355,58.77),(0,1),.762,.52,.85,2.66,False)
-staff_plaque(se,"StageWingEntry","RIGHT WING",9.15,51.97,3.62,1.47,outward=-1)
+staff_plaque(se,"StageWingEntry","CAST TO STAGE",9.15,51.97,3.62,1.62,outward=-1,font_size=.139)
+staff_plaque(se,"CastReturn","DRESSING / STAGE CALL",9.15,51.48,3.63,1.77,font_size=.118)
+staff_plaque(st,"StageDoorStaff","STAGE DOOR",9.11,44.99,2.88,1.38,font_size=.139)
+staff_plaque(st,"StageDoorAccess","CAST & CREW",9.11,44.99,2.62,1.17,font_size=.102,height=.19)
+transition_finish.service(se,box,tube,mesh,join_rings,authored_uvs,light)
 
 for y in (56.41,59.81):
-    lamp(se,"DressingWallLamps",(2.92,y,3.38),148,"DressingWallLight",.14,5.8,.075)
+    lamp(se,"DressingWallLamps",(2.92,y,3.38),79,"DressingWallLight",.14,5.8,.075)
 for y in (56.41,59.84):
-    lamp(se,"HoldingWallLamps",(12.03,y,3.38),123,"HoldingWallLight",.14,5.2,.067)
+    lamp(se,"HoldingWallLamps",(12.03,y,3.38),83,"HoldingWallLight",.14,5.2,.067)
 for yy in (56.32,58.65):
-    light("BackstageRoomFill",(9.67,yy,3.97),171,(1,.86,.65),1.37,6.8,
-          target=(9.4,yy,1.89),unity=4.57,angle=107)
-light("DressingVanityBounce",(4.95,58.46,3.75),188,(1,.84,.65),.88,5.9,
-      target=(4.98,60.30,2.37),unity=4.79,angle=102)
+    light("BackstageRoomFill",(9.67,yy,3.97),102,(1,.91,.78),1.37,5.9,
+          target=(9.4,yy,1.89),unity=2.54,angle=107)
+light("DressingVanityBounce",(4.95,58.46,3.75),121,(1,.955,.87),.92,5.4,
+      target=(4.98,60.30,2.37),unity=2.15,angle=102)
 light("BackstageCrossoverLamp",(3.33,53.64,3.89),164,(1,.78,.52),.84,7.8,
-      target=(3.62,54.16,1.30),unity=3.79,angle=102)
+      target=(4.16,54.40,1.24),unity=3.08,angle=108)
+light("ChapterCrossoverSillWash",(7.13,54.63,3.45),44,(.97,.90,.79),.65,4.01,
+      target=(8.81,53.16,1.11),unity=1.32,angle=88)
+# Walnut cases with separate fronts and a stone top at the original positions.
 for x in (3.70,5.02,6.34):
-    solid(se,"MakeupVanity","CarvedOak",(x,60.41,1.238),(1.24,.72,.758))
-    box(se,"VanityMarbleTop","Lime",(x,60.37,1.654),(1.27,.787,.106),bevel=.035)
-    for dx in (-.272,.272):
-        box(se,"VanityDrawers","WorkOak",(x+dx,60.028,1.425),(.514,.09,.258),bevel=.023)
-        tube(se,"VanityDrawerBeads","CarvedOak",
-             [(x+dx-.197,59.975,1.349),(x+dx+.197,59.975,1.349),
-              (x+dx+.197,59.975,1.506),(x+dx-.197,59.975,1.506),
-              (x+dx-.197,59.975,1.349)],.008,6,frame=(0,1,0))
-    for sign in (-1,1):
-        tube(se,"VanityDrawerPulls","Brass",[(x+sign*.27-.059,59.969,1.429),
-             (x+sign*.27,59.934,1.420),(x+sign*.27+.059,59.969,1.429)],.014,6)
-        box(se,"VanityMirrorFrame","VaultMoulding",(x+sign*.499,60.654,2.321),
-             (.091,.115,1.263),bevel=.017)
-    for z in (1.711,2.922):
-        box(se,"VanityMirrorFrame","VaultMoulding",(x,60.654,z),(1.061,.115,.083),bevel=.017)
-    decal_panel(se,"VanityMirrors","MirrorGlass",[(x-.454,60.603,1.756),(x+.454,60.603,1.756),
-         (x+.454,60.603,2.883),(x-.454,60.603,2.883)],(0,.027,0),
-         (0,x-.454,x+.454,2,1.756,2.883))
-    tube(se,"VanityMirrorBeads","Gold",[(x-.453,60.588,1.757),(x+.453,60.588,1.757),
-         (x+.453,60.588,2.880),(x-.453,60.588,2.880),(x-.453,60.588,1.757)],
-         .015,8,frame=(0,1,0))
-    for sign in (-1,1):
+    box(ph,"07_MakeupVanity","Black",(x,60.41,1.238),(1.24,.72,.758))
+    box(se,"MakeupVanity","GalleryWalnut",(x,60.423,1.292),(1.219,.690,.632),bevel=.023)
+    box(se,"VanityKick","WorkOak",(x,60.409,.909),(1.144,.635,.118),bevel=.012)
+    box(se,"VanityBaseBead","GalleryWalnut",(x,60.412,.983),(1.233,.710,.037),bevel=.009)
+    box(se,"StudioRoomVanityStone","RoomStone",(x,60.37,1.654),(1.27,.787,.106),bevel=.026)
+    for z in (1.113,1.416):
+        for dx in (-.302,.302):
+            xx=x+dx
+            box(se,"VanityDrawers","GalleryWalnut",(xx,60.057,z),(.572,.112,.264),bevel=.014)
+            box(se,"VanityDrawerInserts","GalleryWalnut",(xx,59.995,z),(.470,.030,.175),bevel=.010)
+            for tx in (-.091,.091):
+                lathe(se,"VanityPullRosettes","PatinatedTrim",xx+tx,z,
+                      [(59.962,.018),(59.973,.025),(59.987,.027)],14,"y",smooth=True)
+            tube(se,"VanityDrawerPulls","PatinatedTrim",
+                 [(xx-.090,59.965,z),(xx-.071,59.945,z-.025),(xx-.036,59.933,z-.048),
+                  (xx+.036,59.933,z-.048),(xx+.071,59.945,z-.025),(xx+.090,59.965,z)],
+                 .009,10)
+    box(se,"VanityMirrorBack","GalleryWalnut",(x,60.685,2.301),(1.133,.064,1.185),bevel=.013)
+    for side in (-1,1):
+        box(se,"VanityMirrorFrame","GalleryWalnut",(x+side*.491,60.603,2.324),
+            (.127,.132,1.146),bevel=.014)
+        box(se,"VanityFrameInlay","PatinatedTrim",(x+side*.436,60.540,2.317),
+            (.022,.045,1.024),bevel=.006)
+    for z in (1.754,2.886):
+        box(se,"VanityMirrorFrame","GalleryWalnut",(x,60.599,z),(1.113,.137,.108),bevel=.015)
+        box(se,"VanityFrameInlay","PatinatedTrim",(x,60.540,z+(.049 if z<2 else -.051)),
+            (.847,.045,.022),bevel=.005)
+    box(se,"VanityCrown","GalleryWalnut",(x,60.601,2.963),(1.172,.155,.084),bevel=.020)
+    box(se,"VanityCrownFillet","PatinatedTrim",(x,60.518,2.942),(1.070,.029,.018),bevel=.005)
+    # The three pane fronts are coplanar so the engine can share one planar reflection.
+    decal_panel(se,"VanityMirrors","VanityMirrorPane",
+                [(x-.425,60.569,1.800),(x+.425,60.569,1.800),
+                 (x+.425,60.569,2.834),(x-.425,60.569,2.834)],
+                (0,.095,0),(0,x-.425,x+.425,2,1.80,2.834))
+    for side in (-1,1):
+        xx=x+side*.499
         for i in range(4):
-            xx=x+sign*.55
-            zz=1.86+i*.29
-            lathe(se,"VanityBulbHolders","Brass",xx,zz,
-                  [(60.55,.041),(60.604,.057),(60.682,.054)],10,"y")
-            lathe(se,"VanityBulbs","ChandelierFlame",xx,zz,
-                  [(60.476,.021),(60.496,.051),(60.540,.055),(60.563,.039)],12,"y")
+            z=1.890+i*.270
+            lathe(se,"VanityBulbHolders","PatinatedTrim",xx,z,
+                  [(60.471,.034),(60.490,.036),(60.500,.046),(60.526,.047),(60.547,.040)],
+                  14,"y",smooth=True)
+            lathe(se,"VanityBulbs","VanityOpal",xx,z,
+                  [(60.414,.014),(60.424,.033),(60.446,.044),(60.467,.044),
+                   (60.483,.035),(60.491,.022)],20,"y",smooth=True)
+    light("VanityFaceLight",(x,60.161,2.775),127,(1,.925,.83),.43,3.44,
+          target=(x,59.327,2.13),unity=2.07,angle=98)
+    light("VanityCounterLight",(x,59.762,2.829),80,(1,.94,.85),.46,2.82,
+          target=(x,60.347,1.647),unity=1.29,angle=92)
     x_stool=x-.049
-    lathe(se,"MakeupStoolBases","WorkOak",x_stool,59.52,
-          [(.857,.181),(.899,.205),(1.096,.091),(1.281,.136),(1.313,.204)],16)
+    lathe(se,"MakeupStoolBases","GalleryWalnut",x_stool,59.52,
+          [(.851,.184),(.867,.193),(.896,.202),(.947,.164),(1.074,.100),
+           (1.152,.094),(1.208,.123),(1.269,.159),(1.311,.197)],22,smooth=True)
     lathe(se,"MakeupStoolCushions","Crimson",x_stool,59.52,
-          [(1.29,.202),(1.348,.235),(1.438,.226),(1.471,.203)],20)
+          [(1.292,.194),(1.307,.216),(1.338,.228),(1.397,.224),(1.435,.214),
+           (1.455,.186),(1.464,.141)],28,smooth=True)
+    lathe(se,"MakeupStoolWelts","Red",x_stool,59.52,
+          [(1.335,.226),(1.342,.232),(1.350,.230)],28,smooth=True)
     box(ph,"07_MakeupStools","Black",(x_stool,59.52,1.155),(.41,.41,.625))
-    lathe(se,"MakeupBottles","Green",x+.252,60.319,
-          [(1.709,.039),(1.752,.043),(1.806,.032),(1.841,.019)],12)
-    lathe(se,"MakeupBottles","Brass",x+.252,60.319,
-          [(1.836,.026),(1.875,.021)],10)
 
-# The three stations have different objects on their working surfaces.
-for x,y in ((3.55,60.18),(6.19,60.13)):
-    for layer in range(3):
-        box(se,"VanityHandTowels","Porcelain",(x,y+.014*layer,1.721+.031*layer),
-            (.284,.207,.039),-.095,.017)
-    box(se,"VanityTowelEdge","CloakBlue",(x, y-.081,1.793),(.221,.024,.010),-.095,.004)
-for x,y,finish,top in ((3.91,60.46,"Enamel",1.919),(5.43,60.35,"MirrorGlass",1.855),
-                        (6.04,60.38,"CloakBrown",1.935)):
-    lathe(se,"VanityPerfume","Porcelain",x,y,[(1.706,.047),(1.723,.075)],16)
-    lathe(se,"VanityPerfume",finish,x,y,
-          [(1.719,.070),(top-.087,.071),(top-.04,.032),(top-.019,.032)],16)
-    lathe(se,"VanityPerfumeStoppers","Brass",x,y,[(top-.022,.037),(top,.040),(top+.034,.028)],12)
-lathe(se,"VanityPowderCompacts","Brass",4.82,60.24,[(1.705,.093),(1.737,.101),(1.752,.095)],20)
-lathe(se,"VanityPowderCompacts","ScorePaper",4.82,60.24,[(1.745,.081),(1.757,.082)],18)
-lathe(se,"VanityPowderLids","Brass",4.82,1.844,[(60.321,.089),(60.353,.093)],18,"y")
-lathe(se,"VanityPowderLids","MirrorGlass",4.82,1.844,[(60.311,.075),(60.326,.077)],18,"y")
-for x,y,turn in ((4.99,60.106,-.16),(5.028,60.152,.13)):
-    tube(se,"VanityBrushHandles","WorkOak",[(x-.104,y,1.718),(x+.051,y+turn*.2,1.720)],.012,8)
-    tube(se,"VanityBrushFerrules","Brass",[(x+.045,y+turn*.2,1.721),
-         (x+.083,y+turn*.3,1.722)],.015,8)
-    padded(se,"VanityBrushHeads","CloakBrown",(x+.107,y+turn*.31,1.725),(.074,.038,.032))
+# Wardrobe station, powder station and hair station have distinct working surfaces.
+for i in range(3):
+    box(se,"VanityFoldedLinen","ScorePaper",(3.463,60.178+.008*i,1.727+.041*i),
+        (.333-.014*i,.245-.012*i,.042),(-.10+.035*i),.015)
+for j in range(2):
+    tube(se,"VanityLinenStitches","CloakBlue",
+         [(3.329,60.064+j*.010,1.828),(3.445,60.060+j*.010,1.828),
+          (3.584,60.056+j*.010,1.828)],.0034,6)
+
+def vanity_bottle(x, y, size, finish):
+    top=1.706+size
+    lathe(se,"VanityFlacons",finish,x,y,
+          [(1.704,.041),(1.715,.052),(1.746,.057),(top-.058,.053),
+           (top-.026,.026),(top,.023)],18,smooth=True)
+    lathe(se,"VanityStopperRings","PatinatedTrim",x,y,
+          [(top-.010,.026),(top+.007,.030),(top+.021,.027),(top+.028,.019)],14,smooth=True)
+
+vanity_bottle(3.885,60.249,.210,"Enamel")
+vanity_bottle(4.033,60.454,.165,"CloakBrown")
+vanity_bottle(5.443,60.405,.183,"Enamel")
+vanity_bottle(6.659,60.398,.186,"ScenicIron")
+vanity_bottle(6.812,60.399,.226,"CloakBrown")
+
+lathe(se,"VanityCompactCase","PatinatedTrim",4.777,60.204,
+      [(1.706,.095),(1.716,.112),(1.738,.112),(1.753,.104)],24,smooth=True)
+lathe(se,"VanityCompactPowder","ScorePaper",4.777,60.204,
+      [(1.749,.092),(1.755,.092),(1.758,.085)],22,smooth=True)
+tube(se,"VanityCompactHinge","PatinatedTrim",[(4.732,60.294,1.756),(4.822,60.294,1.756)],.020,10)
+lathe(se,"VanityCompactLid","PatinatedTrim",4.777,1.861,
+      [(60.301,.105),(60.319,.109),(60.330,.102)],22,"y",smooth=True)
+lathe(se,"VanityCompactInset","GalleryMirror",4.777,1.861,
+      [(60.296,.088),(60.303,.088)],22,"y",smooth=True)
+
+for x,y,turn in ((4.988,60.152,-.16),(5.122,60.235,.19)):
+    tube(se,"VanityBrushHandles","GalleryWalnut",[(x-.120,y,1.719),(x-.047,y,1.720),
+          (x+.035,y+turn*.22,1.727)],.010,10)
+    tube(se,"VanityBrushFerrules","PatinatedTrim",[(x+.024,y+turn*.22,1.727),
+          (x+.091,y+turn*.32,1.731)],.015,10)
+    padded(se,"VanityBrushHeads","CloakBrown",(x+.107,y+turn*.36,1.735),(.065,.041,.052))
+
+box(se,"VanityAccessoryTray","GalleryWalnut",(6.239,60.192,1.719),(.546,.262,.028),bevel=.012)
+box(se,"VanityTrayFelt","ScenicLinen",(6.239,60.192,1.735),(.496,.213,.012),bevel=.007)
+for sign in (-1,1):
+    box(se,"VanityTrayRims","PatinatedTrim",(6.239,60.192+sign*.119,1.742),(.532,.021,.031),bevel=.006)
+    box(se,"VanityTrayRims","PatinatedTrim",(6.239+sign*.257,60.192,1.742),(.024,.225,.031),bevel=.006)
+box(se,"VanityCombSpine","CloakBrown",(6.179,60.160,1.751),(.276,.033,.019),bevel=.005)
+for i in range(17):
+    box(se,"VanityCombTeeth","CloakBrown",(6.057+i*.015,60.189,1.746),(.008,.048,.011),bevel=.002)
+lathe(se,"VanityPinTin","PatinatedTrim",6.402,60.236,
+      [(1.740,.047),(1.745,.054),(1.773,.054),(1.782,.049)],18,smooth=True)
 
 for y in (58.82,59.85):
     solid(se,"CostumeCabinet","WorkOak",(3.05,y,1.911),(.64,.92,2.12))
@@ -2584,37 +2820,62 @@ for i in range(3):
     solid(se,"WaitingBenchFrame","WorkOak",(11.83,y,1.112),(.70,.89,.495))
     box(se,"WaitingBenchUpholstery","Crimson",(11.83,y,1.417),(.76,.91,.183),bevel=.074)
     box(se,"WaitingBenchBack","Crimson",(12.073,y,1.733),(.204,.91,.605),bevel=.069)
-box(se,"CallBoard","WorkOak",(9.46,60.762,2.363),(1.72,.19,1.13),bevel=.038)
-for x in (9.13,9.72):
-    for z in (2.15,2.49):
-        box(se,"CallBoardCards","ScorePaper",(x,60.650,z),(.393,.026,.212),bevel=.008)
-        for row in range(3):
-            box(se,"CallBoardLines","WorkOak",(x,60.633,z-.055+row*.046),(.269,.006,.009))
-staff_plaque(se,"HoldingCallBoard","CALL BOARD",9.46,60.697,2.925,1.22)
+# The display uses real paper edges, rail, brass pins and readable cue headings.
+box(se,"CallBoard","GalleryWalnut",(9.46,60.768,2.363),(1.72,.151,1.13),bevel=.021)
+box(se,"CallBoardBaize","CallBaize",(9.46,60.686,2.369),(1.541,.030,.940),bevel=.013)
+for sign in (-1,1):
+    box(se,"CallBoardStiles","GalleryWalnut",(9.46+sign*.808,60.658,2.365),
+        (.079,.076,1.114),bevel=.012)
+    box(se,"CallBoardInlay","PatinatedTrim",(9.46+sign*.774,60.617,2.367),
+        (.016,.022,.978),bevel=.003)
+for z in (1.848,2.880):
+    box(se,"CallBoardRails","GalleryWalnut",(9.46,60.653,z),(1.558,.082,.063),bevel=.011)
+box(se,"CallBoardShelf","GalleryWalnut",(9.46,60.606,1.826),(1.645,.171,.046),bevel=.010)
+staff_plaque(se,"HoldingCallBoard","CALL BOARD",9.46,60.686,2.953,1.32,font_size=.137,height=.181)
+
+for x,z,width,h,accent in (
+    (9.065,2.590,.550,.306,"PatinatedTrim"),
+    (9.805,2.590,.565,.305,"PatinatedTrim"),
+    (9.058,2.147,.514,.327,"ScenicIron"),
+    (9.806,2.140,.565,.338,"PatinatedTrim"),
+):
+    for sign in (-1,1):
+        lathe(se,"CallBoardPins",accent,x+sign*(width*.36),z+h*.387,
+              [(60.654,.007),(60.656,.012),(60.660,.013),(60.673,.006)],12,"y",smooth=True)
+tube(se,"CallBoardGreasePencil","CloakBrown",[(9.938,60.555,1.856),(10.148,60.571,1.857)],.010,8)
+light("CallBoardWash",(9.31,59.08,3.31),103,(1,.90,.73),.43,3.62,
+      target=(9.47,60.64,2.33),unity=1.91,angle=76)
+light("StageCallDoorWash",(9.17,56.56,3.32),74,(1,.92,.81),.49,4.02,
+      target=(9.18,55.51,1.29),unity=1.68,angle=94)
+light("RightCrossoverGuide",(9.19,54.11,3.56),67,(.95,.89,.81),.71,4.96,
+      target=(9.11,52.62,1.30),unity=1.08,angle=101)
+right_wing_work.lights(light)
+
+
+room_finish.backstage(se,mesh,authored_uvs)
 
 # Green salon and the ticket niches are visible in the video; its opposite wall is inferred.
 plate(se,"GreenSalonFloor","Parquet",10.60,15.32,7.03,11.89,0)
-partition(se,"SalonEnd","Green","x",15.22,7.05,11.87,0,3.36,depth=.22)
+partition(se,"SalonEnd","SalonWallpaper","x",15.22,7.05,11.87,0,3.36,depth=.22)
 for y in (7.18,11.77):
-    partition(se,"SalonSides","Green","y",y,10.57,15.10,0,3.37,depth=.24)
-plate(se,"GreenSalonCeiling","Ivory",10.59,15.341,7.077,11.887,3.480,.20)
-box(se,"SetteeBase","Wood",(14.33,9.42,.281),(.90,2.21,.397),bevel=.085)
-padded(se,"SetteeCushion","Damask",(14.15,9.42,.55),(.99,2.16,.275))
-padded(se,"SetteeBack","Crimson",(14.65,9.42,1.016),(.397,2.27,.803))
-for s in (-1,1):
-    y=9.42+s*1.044
-    arm=[(13.805,y,.583),(13.914,y,.681),(14.113,y,.793),(14.335,y,.824),(14.59,y,.903)]
-    tube(se,"SetteeArms","WorkOak",arm,.067,10)
-    tube(se,"SetteeArmInlay","Brass",[(x-.031,v+s*.006,z+.042) for x,v,z in arm],.019,8)
-    for x in (14.002,14.622):
-        lathe(se,"SetteeFeet","WorkOak",x,y+s*-.080,
-              [(.003,.052),(.05,.063),(.11,.044),(.203,.074)],12)
-for u in range(2):
-    for i in range(5):
-        y=9.42+(i-2)*.300
-        x=14.465+.033*(abs(i-2)/2)+.029*u
-        z=1.02+.182*u-.024*abs(i-2)
-        lathe(se,"SetteeButtons","PatinatedTrim",x,y,[(z-.019,.024),(z+.017,.022)],10)
+    partition(se,"SalonSides","SalonWallpaper","y",y,10.57,15.10,0,3.37,depth=.24)
+box(ph,"07_GreenSalonCeiling","Black",
+    ((10.59+15.341)/2,(7.077+11.887)/2,3.480-.20/2),
+    (15.341-10.59,11.887-7.077,.20))
+box(se,"StudioTransitionSalonCeiling","SalonCeilingPlaster",
+    ((10.59+15.341)/2,(7.077+11.887)/2,3.480-.20/2),
+    (15.341-10.59,11.887-7.077,.20))
+transition_finish.salon(se,box,tube,extrude,mesh,join_rings,authored_uvs,light)
+def settee_part(part, finish, vertices, faces, smooth):
+    source_names = {"BackWelt":"Back", "SeatLowerWelt":"Cushion", "SeatUpperWelt":"Cushion",
+                    "ArmWelt":"Arms", "ArmShoes":"Feet"}
+    bm = mesh(se, "Settee"+source_names.get(part,part), finish)
+    verts = [bm.verts.new((14.33+y,9.42-x,z)) for x,y,z in vertices]
+    for indices in faces:
+        face = bm.faces.new([verts[i] for i in indices])
+        face.smooth = smooth and len(indices) < 5
+
+green_salon.settee(settee_part)
 rug=[(11.15,8.16,-.006),(13.49,8.16,-.006),(13.49,10.69,-.006),(11.15,10.69,-.006)]
 decal_panel(se,"SalonRunner","RunnerVelvet",rug,(0,0,.037),(0,11.15,13.49,1,8.16,10.69))
 for z,finish,r in ((.17,"WorkOak",.045),(.87,"VaultMoulding",.034),(3.267,"CarvedOak",.054)):
@@ -2629,25 +2890,46 @@ for z in (1.673,2.816):
     box(se,"PortraitFrame","Brass",(15.002,9.455,z),(.18,1.167,.079),bevel=.016)
 for y in (8.33,10.58):
     box(se,"PortraitSides","SalonSide",(15.038,y,2.19),(.164,.68,1.14),bevel=.038)
-    for width,rise,dep,finish in ((.217,.357,14.933,"PatinatedTrim"),(.184,.314,14.918,"ReliefLeaf")):
-        tube(se,"SalonSideInlay",finish,
-             [(dep,y+width*math.cos(k*math.tau/34),2.19+rise*math.sin(k*math.tau/34))
-              for k in range(35)],.018,8,frame=(1,0,0))
-    for dy in (-.082,.082):
-        acanthus(se,"SalonSideSprigs","CarvedOak",(14.90,y+dy,2.069),
-                 (0,1,0),(-1,0,0),.093,.215,.022,dy*.47)
     for zz in (1.598,2.801):
         box(se,"PortraitHorizontalFrames","Ivory",(14.953,y,zz),(.167,.653,.070),bevel=.016)
     for off in (-.371,.371):
         box(se,"PortraitSideFrames","Ivory",(14.951,y+off,2.19),(.176,.072,1.25),bevel=.016)
-lamp(se,"PortraitLight",(14.83,9.43,2.88),61,"PortraitWarm",.25,4.2)
-light("SalonWallBounce",(12.52,10.64,2.54),129,(.86,.87,.71),1.02,5.31,
-      target=(14.92,9.68,1.94),unity=2.75,angle=100)
+# A shielded horizontal picture light washes the canvas and both adjacent panels.
+box(se,"PortraitLightMount","PatinatedTrim",(15.070,9.438,2.942),(.110,.390,.065),bevel=.009)
+for y in (9.286,9.590):
+    tube(se,"PortraitLightArms","PatinatedTrim",
+         [(15.022,y,2.944),(14.926,y,2.947),(14.815,y,2.935)],.012,8)
+box(se,"PortraitLightHood","PatinatedTrim",(14.807,9.438,2.947),(.103,.615,.041),bevel=.010)
+box(se,"PortraitLightDiffuser","SalonPictureDiffuser",(14.815,9.438,2.917),
+    (.059,.559,.020),bevel=.006)
+for y in (9.288,9.588):
+    light("PortraitWash",(14.651,y,2.876),32,(1,.90,.75),.20,2.24,
+          target=(15.02,y+(y-9.438)*.73,2.232),unity=.48,angle=86)
+light("SalonWallBounce",(12.35,9.48,2.67),216,(1,.953,.835),1.22,5.32,
+      target=(14.65,9.66,2.11),unity=2.53,angle=110)
+light("SalonCeilingBounce",(12.47,9.42,2.04),74,(1,.935,.786),1.38,3.22,
+      target=(13.00,9.43,3.38),unity=.94,angle=114)
 x,y=13.94,11.24
-solid(se,"SalonTable","Wood",(x,y,.32),(.61,.63,.64))
-lathe(se,"TableLampShade","Lamp",x,y,[(.86,.19),(1.12,.101)],18)
-lathe(se,"TableLampBase","Brass",x,y,[(.65,.114),(.71,.071),(.91,.052)],16)
-light("TableLamp",(x,y,1.17),132,(1,.75,.41),.28,4.5)
+box(ph,"07_SalonTable","Black",(x,y,.32),(.61,.63,.64))
+box(se,"StudioRoomSalonTableTop","GalleryWalnut",(x,y,.613),(.610,.630,.054),bevel=.024)
+for dx in (-.231,.231):
+    for dy in (-.241,.241):
+        lathe(se,"StudioRoomSalonTableLeg","GalleryWalnut",x+dx,y+dy,
+              [(.008,.028),(.063,.033),(.245,.027),(.404,.035),(.529,.047),(.593,.044)],
+              16,smooth=True)
+for dy in (-.251,.251):
+    box(se,"StudioRoomSalonTableApron","GalleryWalnut",(x,y+dy,.550),(.503,.054,.094),bevel=.013)
+lathe(se,"StudioRoomSalonLampShade","RoomShade",x,y,
+      [(.86,.190),(.885,.187),(1.105,.105),(1.12,.101),(1.122,.092),
+       (1.103,.095),(.878,.177),(.859,.179)],30,smooth=True)
+for profile in (
+    ((.853,.185),(.858,.193),(.871,.193),(.875,.184),(.870,.183),(.856,.182)),
+    ((1.113,.095),(1.116,.105),(1.124,.105),(1.127,.097),(1.122,.094),(1.115,.093)),
+):
+    lathe(se,"StudioRoomSalonLampBinding","PatinatedTrim",x,y,profile,30,smooth=True)
+lathe(se,"StudioRoomSalonLampFoot","PatinatedTrim",x,y,
+      [(.637,.103),(.647,.121),(.663,.121),(.685,.091),(.721,.058),(.890,.051)],24,smooth=True)
+light("TableLamp",(x,y,1.062),83,(1,.86,.69),.29,3.1,unity=.76)
 for s in (-1,1):
     x=s*8.03
     solid(fo,"TicketCounter","Wood",(x,1.98,.482),(3.38,.87,.966))
@@ -2678,7 +2960,10 @@ arch_lines(pu,"WestExitDoor",(-20.462,3.53),(0,1),.917,.62,0,2.25,False)
 staff_plaque(fo,"WestLobbyDirection","CLOAKROOM  /  WASHROOM",-10.108,3.46,3.18,3.25,yaw=math.pi/2)
 staff_plaque(pu,"CloakroomDirection","CLOAKROOM",-13.18,4.65,3.27,1.45)
 staff_plaque(pu,"WashroomDirection","WASHROOM",-18.50,4.65,3.13,1.43)
-staff_plaque(pu,"SideExitDirection","SIDE EXIT",-20.343,3.53,3.15,1.40,yaw=math.pi/2)
+staff_plaque(pu,"SideExitDirection","SIDE COURTYARD",-20.343,3.53,3.15,1.63,
+             yaw=math.pi/2,font_size=.139)
+staff_plaque(pu,"CourtyardReturnSign","TO FOYER",-21.11,3.53,3.28,1.22,
+             yaw=math.pi/2,outward=-1,font_size=.135)
 staff_plaque(fo,"HallStallsDirection","STALLS",0,13.22,3.31,1.18)
 staff_plaque(ga,"DressCircleDirection","DRESS CIRCLE",-7.25,13.18,6.04,1.55)
 staff_plaque(bo,"UpperCircleDirection","UPPER CIRCLE",11.75,41.96,8.29,1.58)
@@ -2715,8 +3000,7 @@ for y in (2.404,4.230):
     for offset,finish in ((0,"PatinatedTrim"),(.071,"Marble")):
         box(pu,"WestLobbyFloorInlay",finish,(-15.676,y+offset,.006),
             (9.42,.030,.018),bevel=.005)
-for x,w in ((-13.18,2.36),(-18.50,1.66)):
-    box(pu,"WestLobbyRoomSills","StairStone",(x,4.864,.011),(w,.339,.038),bevel=.013)
+transition_finish.west(pu,box,tube,mesh,join_rings,authored_uvs,light)
 light("CloakroomDoorSpill",(-13.01,5.61,2.98),88,(1,.87,.72),.92,5.37,
       target=(-12.92,4.1,.31),unity=2.04,angle=108)
 for x in (-18.93,-15.55,-12.52):
@@ -2726,7 +3010,7 @@ for x in (-18.93,-15.55,-12.52):
 
 # The coat check is an open counter facing the audience, with numbered rack bays beyond it.
 solid(pu,"CloakroomCounter","CarvedOak",(-13.45,7.56,.507),(4.13,.86,1.014))
-box(pu,"CloakroomCounterLip","Lime",(-13.45,7.54,1.025),(4.24,.94,.106),bevel=.031)
+box(pu,"StudioRoomCoatStone","RoomStone",(-13.45,7.54,1.025),(4.24,.94,.106),bevel=.031)
 for x in (-15.14,-14.29,-13.44,-12.59,-11.74):
     box(pu,"CloakroomCounterPanels","Wood",(x,7.091,.529),(.70,.08,.666),bevel=.025)
     box(pu,"CloakroomCounterPanelTrim","VaultMoulding",(x,7.041,.527),
@@ -2736,7 +3020,6 @@ for x,tag in ((-15.20,"01"),(-14.29,"02"),(-13.38,"03"),(-12.47,"04"),(-11.56,"0
     solid(pu,"CloakroomRackDividers","WorkOak",(x-.45,10.087,1.21),(.071,.65,2.42))
     box(pu,"CloakroomShelf","CarvedOak",(x,10.094,2.21),(.86,.663,.075),bevel=.019)
     tube(pu,"CloakroomCoatRails","Brass",[(x-.434,9.974,1.971),(x+.434,9.974,1.971)],.021,8)
-    staff_plaque(pu,"CoatBay"+tag,tag,x,10.369,2.517,.342)
     for dx in (-.282,.282):
         tube(pu,"CloakroomCoatHooks","Brass",[(x+dx,10.369,1.83),
              (x+dx,10.257,1.819),(x+dx,10.205,1.851),(x+dx,10.202,1.906)],.015,8)
@@ -2751,39 +3034,26 @@ for x,tag in ((-15.20,"01"),(-14.29,"02"),(-13.38,"03"),(-12.47,"04"),(-11.56,"0
                 (xx+.149,9.933,1.555),(xx+.138,9.939,.90),(xx-.111,9.939,.89),
                 (xx-.127,9.931,1.53),(xx-.22,9.913,1.692)]
         extrude(pu,"CloakroomCoats",finish,points,(0,.104,0),True)
-for x in (-14.70,-12.12):
-    lathe(pu,"CloakroomHatboxes","CloakBrown",x,10.137,[(2.245,.218),(2.47,.218)],20)
-    lathe(pu,"CloakroomHatboxLids","Brass",x,10.137,
-          [(2.455,.234),(2.497,.234),(2.521,.221)],20)
 # A shallow tray holds the brass claim checks and the counter has its own ledger and bell.
 box(pu,"CloakroomCheckTray","WorkOak",(-13.06,7.35,1.098),(.569,.326,.044),bevel=.013)
 for dx in (-.269,.269):
     box(pu,"CloakroomCheckTrayRim","CarvedOak",(-13.06+dx,7.35,1.128),(.052,.324,.072),bevel=.014)
 for dy in (-.144,.144):
     box(pu,"CloakroomCheckTrayRim","CarvedOak",(-13.06,7.35+dy,1.128),(.480,.045,.073),bevel=.014)
-for idx,(dx,dy) in enumerate(((-.143,-.036),(.010,.048),(.152,-.029))):
-    x,y=-13.06+dx,7.35+dy
-    lathe(pu,"CloakroomClaimChecks","Brass",x,y,[(1.121,.047),(1.143,.047),
-          (1.149,.041)],16)
-    tube(pu,"CloakroomClaimStrings","CloakBrown",[(x,y+.037,1.149),
-         (x+.034,y+.055,1.139),(x+.057,y+.071,1.131),(x+.022,y+.076,1.13)],.004,6)
-    for tick in range(idx+1):
-        box(pu,"CloakroomClaimMarks","Enamel",(x-.012+tick*.012,y-.004,1.15),
-            (.004,.026,.003),bevel=.001)
 box(pu,"CloakroomLedgerCover","CloakBrown",(-13.77,7.44,1.1),(.435,.338,.044),.08,.013)
 for side in (-1,1):
     box(pu,"CloakroomLedgerLeaves","ScorePaper",(-13.77+side*.108,7.44,1.126),
         (.202,.307,.033),.08,.011)
-    for row in range(6):
-        box(pu,"CloakroomLedgerRules","WorkOak",(-13.77+side*.105,7.349+row*.035,1.144),
-            (.147,.0028,.003),.08)
 lathe(pu,"CloakroomServiceBell","Brass",-12.65,7.313,[(1.079,.082),(1.101,.083),
       (1.113,.074),(1.163,.069),(1.190,.035),(1.198,.024)],20)
 lathe(pu,"CloakroomBellButton","WorkOak",-12.65,7.313,[(1.191,.018),(1.224,.020)],12)
 lamp(pu,"CoatCheckCounterLamp",(-11.79,7.64,1.36),88,"CoatCheckCounter",.17,4.4,.086)
 light("CoatCheckWarmWash",(-13.48,6.47,3.62),339,(1,.82,.58),1.37,7.25,
-      target=(-13.43,8.85,1.88),unity=6.67,angle=91)
+      target=(-13.43,8.38,1.61),unity=5.38,angle=94)
 
+chapter_finish.cloakroom_finish(pu,box,tube)
+room_finish.coat_counter(pu,mesh,authored_uvs,lathe,tube)
+final_details.coat_check(pu,box,tube,lathe,staff_plaque,light)
 # Ceramic fixtures and full-height privacy doors behind the entrance vestibule.
 box(pu,"WashroomTileFloor","ServiceTiles",(-18.375,7.79,.005),(4.20,5.51,.018))
 for y in (5.45,7.48,9.49):
@@ -2794,19 +3064,12 @@ for z in (.13,1.077):
     tube(pu,"WashroomTileTrim","Brass",[(-20.428,5.11,z),(-20.428,10.442,z),
           (-16.39,10.442,z)],.018,8)
 solid(pu,"WashroomVanityBase","CarvedOak",(-20.107,6.55,.431),(.615,2.18,.862))
-box(pu,"WashroomVanityTop","Lime",(-20.043,6.55,.869),(.748,2.27,.107),bevel=.028)
+box(pu,"StudioRoomWashroomStone","RoomStone",(-20.043,6.55,.869),(.748,2.27,.107),bevel=.028)
 for y in (5.99,7.14):
     x=-19.951
-    lathe(pu,"WashroomBasins","Porcelain",x,y,[(.869,.14),(.913,.217),(.974,.249),
-          (1.002,.240),(1.006,.209),(.986,.193),(.932,.080),(.926,.021)],26)
-    lathe(pu,"WashroomBasinDrain","ScenicIron",x,y,[(.927,.035),(.937,.036)],12)
-    tube(pu,"WashroomFaucets","Brass",[(-20.259,y,.909),(-20.259,y,1.132),
-         (-20.157,y,1.201),(-20.054,y,1.134)],.024,10)
-    for dy in (-.131,.129):
-        lathe(pu,"WashroomFaucetHandles","Brass",-20.226,y+dy,
-              [(.917,.043),(.954,.049),(1.002,.030)],12)
+    room_finish.basin(pu,lathe,tube,x,y,.921,.245,-20.243)
     box(pu,"WashroomMirrorFrame","VaultMoulding",(-20.422,y,1.849),(.075,.864,1.07),bevel=.049)
-    box(pu,"WashroomMirrors","MirrorGlass",(-20.378,y,1.849),(.026,.753,.943),bevel=.009)
+    room_finish.mirror(pu,mesh,authored_uvs,tube,-20.363,y,1.849,.753,.943)
     for off in (-.474,.474):
         lamp(pu,"WashroomMirrorLight",(-20.32,y+off,2.141),71,"WashroomMirrorGlow",.12,3.9,.061)
 partition(pu,"WashroomStallFronts","WorkOak","y",8.43,-20.481,-16.324,-.029,2.52,
@@ -2826,9 +3089,13 @@ for x in (-19.63,-17.04):
     tube(pu,"WashroomToiletSeats","WorkOak",[(x+.208*math.cos(i*math.tau/40),
           9.970+.236*math.sin(i*math.tau/40),.483) for i in range(41)],.020,8)
     box(ph,"08_WashroomToiletFootprint","Black",(x,9.987,.238),(.477,.543,.476))
+    room_finish.cistern(pu,box,tube,lathe,(x,10.345,.850),(x+.163,10.143),(x,10.100,.383))
+final_details.washroom(pu,box,tube,lathe,east=False)
 lamp(pu,"WashroomCeilingGlobe",(-17.78,7.02,3.53),113,"WashroomCeilingGlow",.22,5.9,.108)
-light("WashroomTileBounce",(-17.14,6.16,3.63),192,(1,.87,.68),1.52,5.9,
-      target=(-19.21,7.36,1.69),unity=4.65,angle=101)
+light("WashroomTileBounce",(-17.14,6.16,3.63),173,(1,.89,.73),1.52,5.9,
+      target=(-19.21,7.36,1.69),unity=3.58,angle=101)
+light("WestWashroomStallBounce",(-18.51,7.63,3.18),65,(1,.91,.79),.54,4.0,
+      target=(-17.39,8.98,1.19),unity=1.18,angle=87)
 
 # The side exit has a sheltered landing and the stonework of a service-side facade.
 plate(pu,"StreetSideLanding","ExteriorStone",-24.06,-20.735,1.45,5.54,0,.27)
@@ -2929,6 +3196,7 @@ for y in (2.73,4.324):
          (court_near-1.223,y,.54),(court_near-1.44,y,.54)],.044,9)
     for x,z in ((court_near+.087,.0),(court_near-.616,-.247),(court_near-1.27,court_level)):
         lathe(pu,"WestCourtStairRailPosts","ScenicIron",x,y,[(z,.05),(z+.075,.05),(z+1.01,.031)],10)
+chapter_finish.side_exit_finish(pu,box,tube,lathe,court_near,court_level)
 # Low stone returns define the courtyard edge and give the facade a visible base.
 for y in (.47,8.023):
     solid(pu,"CourtyardReturnWalls","ExteriorStone",(-26.251,y,.078),(4.48,.237,1.129))
@@ -2960,6 +3228,7 @@ for y in (1.464,6.804):
     box(ph,"08_CourtyardStoneUrns","Black",(x,y,-.108),(.64,.65,.742))
     for dx,dy,dz in ((-.09,.02,.52),(.105,-.107,.49),(.021,.106,.62)):
         padded(pu,"CourtyardEvergreen","CloakBlue",(x+dx,y+dy,dz),(.437,.418,.596))
+final_details.courtyard(pu,box,tube,lathe)
 light("WestExteriorNightFill",(-24.50,5.48,5.08),261,(.56,.70,1),1.0,10.0,
       target=(-25.68,3.63,-.10),unity=4.28,angle=106)
 light("CourtyardMasonryFill",(-27.53,3.31,3.81),174,(.55,.67,.91),1.10,10.4,
@@ -3081,7 +3350,7 @@ for name,x,opening,y,z,face in (
     stem=name.replace(" ","")
     arch_lines(an,stem+"Arch",(x,y),(1,0),opening,.52,0,2.49,False)
     staff_plaque(an,stem+"Direction",name,x,y+.109*(-face),z,1.48,outward=face)
-    box(an,stem+"Sill","StairStone",(x,y,.010),(2*opening,.525,.040),bevel=.012)
+transition_finish.east(an,box,tube,mesh,join_rings,authored_uvs,light)
 for lo,hi,y in ((10.70,15.36,5.05),(15.56,17.25,5.02),(19.53,22.30,5.02),
                 (10.68,11.37,3.17),(13.93,17.11,3.17),(19.57,22.28,3.17)):
     for z,h,material in ((.12,.18,"WorkOak"),(.57,.69,"Wood"),(.94,.095,"VaultMoulding")):
@@ -3096,7 +3365,7 @@ for y in (3.51,4.57):
 
 # Recessed ticket windows face a short queue area, with a working aisle behind.
 solid(an,"BoxOfficeCounter","WorkOak",(13.12,1.256,.521),(4.49,.726,1.044))
-box(an,"BoxOfficeStoneCounter","Lime",(13.12,1.27,1.077),(4.58,.882,.114),bevel=.036)
+box(an,"StudioRoomBoxOfficeStone","RoomStone",(13.12,1.27,1.077),(4.58,.882,.114),bevel=.036)
 for x in (11.43,12.58,13.68,14.80):
     box(an,"BoxOfficeCounterPanels","CarvedOak",(x,1.64,.514),(.861,.076,.679),bevel=.029)
     box(an,"BoxOfficeCounterBeads","VaultMoulding",(x,1.688,.732),
@@ -3110,21 +3379,14 @@ for x in (11.95,14.25):
     for j in (-4,-3,-2,2,3,4):
         px=x+j*.159
         tube(an,"BoxOfficeBrassWickets","Brass",[(px,1.396,1.15),(px,1.396,2.09)],.022,8)
-    for z in (1.362,1.976):
-        tube(an,"BoxOfficeWicketRails","Brass",[(x-.998,1.399,z),(x+.998,1.399,z)],.028,8)
-    box(an,"BoxOfficeTicketTray","PatinatedTrim",(x,1.634,1.148),(.318,.242,.047),bevel=.015)
-    for side in (-1,1):
-        box(an,"BoxOfficeTickets","ScorePaper",(x+side*.236,1.490,1.157),(.115,.181,.023),side*.22,.005)
+    tube(an,"BoxOfficeWicketRails","PatinatedTrim",[(x-.998,1.399,1.976),(x+.998,1.399,1.976)],.025,10)
+    box(an,"StudioRoomWicketTray","GalleryWalnut",(x,1.634,1.148),(.318,.242,.047),bevel=.015)
+    room_finish.wicket(an,box,tube,mesh,authored_uvs,x)
     staff_plaque(an,"BoxOfficeWindow"+str(round(x)),"TICKETS" if x<13 else "COLLECTION",
                  x,1.507,2.218,1.25,outward=-1)
     lamp(an,"BoxOfficeWicketLantern",(x,1.331,2.590),101,"TicketWicketLight",.16,4.9,.068)
-for z in (.62,1.01,1.46,1.93):
-    box(an,"BoxOfficeLedgerShelves","WorkOak",(13.02,.129,z),(4.35,.318,.087),bevel=.020)
-    for j in range(12):
-        x=11.09+.35*j
-        finish=("CarvedOak","ScorePaper","CloakBrown","Crimson")[j%4]
-        box(an,"BoxOfficeLedgers",finish,(x,.163,z+.154),(.247,.235,.229+.026*(j%3)),
-            bevel=.013)
+ticket_office.build(an,box,tube,lathe,light,mesh,join_rings,authored_uvs)
+final_details.ticket_drop(an,box,tube,mesh,authored_uvs)
 for x in (11.98,14.40):
     light("BoxOfficeCounterFill",(x,2.743,3.49),159,(1,.83,.66),1.0,5.4,
           target=(x,1.507,1.62),unity=4.16,angle=96)
@@ -3162,16 +3424,12 @@ for j in range(4):
     box(an,"EastWashroomTowels","Porcelain",(17.216,.248+.008*j,1.355+.039*j),
         (.467,.211,.052),bevel=.021)
 solid(an,"EastWashroomVanityBase","WorkOak",(16.961,1.347,.441),(.703,2.192,.882))
-box(an,"EastWashroomVanityTop","StairStone",(16.988,1.349,.919),(.783,2.287,.101),bevel=.027)
+box(an,"StudioRoomWashroomStone","RoomStone",(16.988,1.349,.919),(.783,2.287,.101),bevel=.027)
 for y in (.835,1.86):
     x=17.025
-    lathe(an,"EastWashroomBasins","Porcelain",x,y,[(.963,.118),(1.012,.184),(1.091,.212),
-          (1.107,.197),(1.108,.181),(1.071,.154),(1.017,.055),(1.014,.028)],24)
-    lathe(an,"EastWashroomDrains","ScenicIron",x,y,[(1.015,.029),(1.025,.030)],10)
-    tube(an,"EastWashroomFaucets","Brass",[(16.740,y,.956),(16.748,y,1.214),
-         (16.844,y,1.235),(16.915,y,1.157)],.024,8)
+    room_finish.basin(an,lathe,tube,x,y,.969,.212,16.746)
     box(an,"EastWashroomMirrorFrames","PatinatedTrim",(16.516,y,1.846),(.096,.822,1.064),bevel=.044)
-    box(an,"EastWashroomMirrors","MirrorGlass",(16.564,y,1.844),(.020,.703,.932),bevel=.007)
+    room_finish.mirror(an,mesh,authored_uvs,tube,16.577,y,1.844,.703,.932)
     lamp(an,"EastMirrorLamp",(16.680,y,2.483),76,"EastWashroomMirror",.14,5.2,.064)
 for y in (.718,2.238):
     x=21.935
@@ -3182,18 +3440,21 @@ for y in (.718,2.238):
     box(ph,"10_EastWashroomBowls","Black",(x,y,.245),(.445,.448,.490))
     solid(an,"EastWashroomCisterns","Porcelain",(22.266,y,1.081),(.256,.477,.422))
     box(an,"EastWashroomCisternLids","StairStone",(22.258,y,1.306),(.287,.507,.077),bevel=.024)
+    room_finish.cistern(an,box,tube,lathe,(22.264,y,.878),(22.135,y-.144),(22.070,y,.391))
 for y,dy in ((1.18,.033),(2.746,.060)):
     solid(an,"EastCubicleOpenDoors","WorkOak",(20.505,y+dy,1.087),(.973,.075,2.148))
     box(an,"EastCubicleEdge","VaultMoulding",(20.927,y+dy-.044,1.29),(.104,.031,.121),bevel=.015)
     tube(an,"EastCubicleLatch","Brass",[(20.833,y+dy-.059,1.266),(20.963,y+dy-.068,1.266)],.016,8)
+final_details.washroom(an,box,tube,lathe,east=True)
 light("EastWashroomCeilingFill",(18.45,1.98,3.69),205,(.95,.92,.82),1.33,7.1,
-      target=(19.58,1.52,.95),unity=5.39,angle=107)
+      target=(19.52,1.31,.89),unity=4.86,angle=110)
 light("EastWashroomTilesFill",(18.75,2.56,3.40),105,(.88,.93,1),.91,6.0,
       target=(18.19,.136,.93),unity=2.35,angle=87)
 
+chapter_finish.washroom_finish(pu,an,box,tube)
 # From the same hall, the interval buffet has its own seating and service counter.
 solid(an,"IntervalBuffetCounter","CarvedOak",(19.35,9.574,.542),(5.136,.812,1.084))
-box(an,"IntervalBuffetMarbleTop","Marble",(19.35,9.506,1.103),(5.27,.983,.118),bevel=.037)
+box(an,"StudioRoomBuffetMarbleTop","RoomBarMarble",(19.35,9.506,1.103),(5.27,.983,.118),bevel=.037)
 for x in (17.273,18.32,19.36,20.405,21.442):
     box(an,"BuffetRaisedPanels","WorkOak",(x,9.139,.556),(.842,.075,.698),bevel=.035)
     tube(an,"BuffetPanelInlay","Brass",[(x-.329,9.089,.310),(x+.329,9.089,.310),
@@ -3211,28 +3472,30 @@ for x in (17.16,19.35,21.52):
             height=.29+.049*((j+round(x))%4)
             finish=("Enamel","Clerestory","CloakBrown","StreetDarkGlass")[(j+round(z*3))%4]
             lathe(an,"BuffetBottles",finish,px,10.446,[(z+.046,.044),(z+.063,.069),
-                  (z+height*.70,.062),(z+height*.80,.028),(z+height,.025)],12)
+                  (z+height*.70,.062),(z+height*.80,.028),(z+height,.025)],22,smooth=True)
             lathe(an,"BuffetBottleCaps","PatinatedTrim",px,10.446,
-                  [(z+height-.013,.028),(z+height+.018,.028)],8)
+                  [(z+height-.013,.028),(z+height+.018,.028)],12)
+            if j in (0,2,4):
+                room_finish.bottle_label(an,mesh,authored_uvs,px,10.446,z,height)
     lamp(an,"BackbarWallLamp",(x,10.275,2.970),120,"BackbarLight",.21,5.9,.071)
 for x,y in ((16.814,6.394),(20.965,7.124)):
     solid(an,"BuffetStandingTableFoot","WorkOak",(x,y,.118),(.60,.59,.236))
     lathe(an,"BuffetStandingTable","Wood",x,y,[(.022,.312),(.069,.323),(.246,.133),
           (.915,.072),(1.012,.128),(1.022,.404)],20)
-    lathe(an,"BuffetStandingTableTop","Marble",x,y,[(1.008,.398),(1.033,.417),(1.079,.395)],24)
-    lathe(an,"BuffetTableMenus","ScorePaper",x+.108,y,[(1.08,.064),(1.091,.063)],10)
+    lathe(an,"StudioRoomBuffetTableMarble","RoomBarMarble",x,y,[(1.008,.398),(1.033,.417),(1.079,.395)],24)
     lathe(an,"BuffetTableGlasses","CutGlass",x-.11,y+.068,
           [(1.08,.038),(1.099,.037),(1.142,.018),(1.172,.054),(1.233,.052)],12)
-solid(an,"BuffetBenchBase","Wood",(22.070,7.030,.240),(.686,2.837,.48))
-box(an,"BuffetBenchSeat","Crimson",(22.032,7.030,.522),(.709,2.852,.161),bevel=.062)
-box(an,"BuffetBenchBack","Red",(22.286,7.030,.875),(.195,2.864,.635),bevel=.063)
+buffet_seating.build(an,box,tube,lathe,light,mesh,join_rings,authored_uvs)
+box(ph,"10_BuffetBenchBase","Black",(22.070,7.030,.240),(.686,2.837,.48))
 for x in (17.93,20.42):
     lathe(an,"BuffetPendantChains","Brass",x,7.421,
           [(3.27,.073),(3.41,.035),(4.014,.035),(4.05,.097)],12)
     lamp(an,"BuffetPendant",(x,7.421,3.15),151,"BuffetPendantLight",.29,6.2,.106)
     light("BuffetBarWash",(x,8.16,3.35),141,(1,.81,.61),.92,5.7,
-          target=(x,9.57,1.42),unity=3.65,angle=91)
+          target=(x,9.37,1.31),unity=3.24,angle=96)
 
+chapter_finish.buffet_finish(an,box,tube)
+room_finish.buffet(an,lathe,tube,box,mesh,authored_uvs)
 # Exterior trim gives the annex a distinct street-facing, lower roofline.
 for x in (11.45,14.40,17.56,20.79):
     fanlight(an,"AnnexFacadeFanlights",x,-.288,2.27,.829,.68)
@@ -3250,55 +3513,48 @@ plate(ks,"SceneryStoreFloor","StageWood",-12.49,-2.29,55.80,61.00,.85,.26)
 plate(ks,"SceneryStoreCeiling","Plaster",-12.50,-2.28,55.80,61.00,4.425,.25)
 partition(ks,"SceneryStoreLeft","WorkOak","x",-12.36,55.82,60.93,.85,4.29,depth=.23)
 partition(ks,"SceneryStoreRight","WorkOak","x",-2.38,55.82,60.93,.85,4.29,depth=.22)
-partition(ks,"SceneryStoreBack","FlyMask","y",60.91,-12.35,-2.39,.85,4.31,depth=.25)
-arch_lines(ks,"SceneryStorePortal",(-9.225,55.650),(1,0),1.17,.41,.85,3.19,False)
-staff_plaque(ks,"SceneryStoreSign","SCENERY STORE",-9.225,55.603,3.985,2.15)
-box(ks,"SceneryStoreSill","ScenicIron",(-9.225,55.798,.866),(2.263,.425,.042),bevel=.012)
-for x in (-6.66,-5.54,-4.46):
-    solid(ks,"SceneryRackBase","WorkOak",(x,60.14,1.014),(.86,1.146,.328))
-    for y in (59.642,60.602):
-        box(ks,"SceneryRackUprights","ScenicIron",(x-.412,y,2.237),(.080,.109,2.714),bevel=.015)
-    for h in (1.117,3.164):
-        box(ks,"SceneryRackBraces","ScenicIron",(x,59.631,h),(.974,.115,.095),bevel=.016)
-    for k in range(2):
-        fx=x-.153+k*.246
-        top=3.42-.26*((k+round(x))%3)
-        board=[(fx-.141,60.03,1.161),(fx+.116,60.04,1.161),
-               (fx+.116,60.44,top),(fx-.141,60.43,top)]
-        extrude(ks,"StoredScenicPanels",("FlyMask","CloakBlue","CarvedOak")[(k+round(x))%3],
-                board,(0,.101,0))
-        for y,z in ((60.128,1.505),(60.381,top-.251)):
-            box(ks,"StoredScenicBattens","WorkOak",(fx,y,z),(.271,.091,.069),bevel=.012)
+partition(ks,"SceneryStoreBack","FlyMask","y",backstage_finish.LOADING_DOOR_Y,
+          -12.35,-2.39,.85,4.31,
+          [(store_portal-transport_half,store_portal+transport_half,.85,transport_head)],depth=.25)
+backstage_finish.store_entrance(ks,box,tube,extrude)
+backstage_finish.loading_bay(ks,ph,box,tube,extrude,solid,plate,partition,light,lamp,staff_plaque)
+staff_plaque(ks,"SceneryStoreSign","SCENERY STORE",-6.37,55.63,3.56,1.72,font_size=.139)
+staff_plaque(se,"SceneryRouteSign","TO STAGE",-11.55,51.99,3.53,1.01,outward=-1,font_size=.117)
+def store_box(*args,**kwargs):
+    return box(ks,*args,**kwargs)
+
+def store_tube(*args,**kwargs):
+    return tube(ks,*args,**kwargs)
+
+def store_extrude(*args,**kwargs):
+    return extrude(ks,*args,**kwargs)
+
+def store_ink(name,text,x,y,z,size):
+    plaque_lettering(ks,name,text,Vector((x,y+.045,z)),
+                     Vector((1,0,0)),Vector((0,-1,0)),size,"CallInk")
+
+scenery_store.racks(store_box,store_tube,store_extrude)
+scenery_store.crates(store_box,store_tube,store_ink)
+scenery_store.dolly(store_box,store_tube)
+for x in scenery_store.RACKS:
+    box(ph,"11_SceneryRackBase","Black",(x,60.14,1.014),(.86,1.146,.328))
     box(ph,"11_SceneryRackFootprint","Black",(x,60.14,2.265),(.805,1.003,2.773))
-for x,y in ((-10.65,59.91),(-7.92,59.96)):
-    solid(ks,"SceneryPackingCrates","WorkOak",(x,y,1.236),(1.24,.854,.772))
-    for dx in (-.447,.447):
-        box(ks,"SceneryCrateStraps","PatinatedTrim",(x+dx,y-.429,1.242),(.063,.043,.771),bevel=.013)
-    tube(ks,"SceneryCrateHandles","ScenicIron",[(x-.091,y-.436,1.434),
-         (x-.071,y-.494,1.385),(x+.077,y-.493,1.386),(x+.094,y-.436,1.433)],.020,7)
-box(ks,"SceneryDollyPlatform","WorkOak",(-11.30,57.892,1.032),(1.239,.913,.154),bevel=.026)
-box(ph,"11_SceneryDolly","Black",(-11.30,57.892,1.016),(1.195,.887,.328))
-for dx in (-.423,.424):
-    for dy in (-.344,.343):
-        lathe(ks,"SceneryDollyWheels","Black",-11.30+dx,.929,
-              [(57.892+dy-.064,.107),(57.892+dy+.056,.107)],16,"y")
-for dx in (-.514,.514):
-    tube(ks,"SceneryDollyHandle","ScenicIron",[(-11.30+dx,58.296,1.03),
-         (-11.30+dx,58.391,1.521),(-11.30+dx,58.315,1.757)],.032,8)
-tube(ks,"SceneryDollyHandle","ScenicIron",[(-11.814,58.315,1.757),(-10.786,58.315,1.757)],.033,8)
-# The painted face of a spare portal flat is visible behind the trolley crates.
+for x,y in scenery_store.CRATES:
+    box(ph,"11_SceneryPackingCrates","Black",(x,y,1.236),(1.24,.854,.772))
+box(ph,"11_SceneryDolly","Black",(*scenery_store.DOLLY,1.016),(1.195,.887,.328))
+# Park the widest spare flat along the west wall, outside the loading line.
 def spare_flat_point(x,z):
-    return (x,60.38+.121*(z-.88),z)
+    return (-12.15+.121*(z-.88),59.23+x+8.61,z)
 outline=[spare_flat_point(x,z) for x,z in
          ((-9.83,.878),(-7.39,.878),(-7.39,3.624),(-9.83,3.624))]
-extrude(ks,"ScenerySparePaintedFlat","Plaster",outline,(0,.112,0))
-box(ph,"11_SpareScenicFlat","Black",(-8.610,60.523,2.189),(2.324,.259,2.646))
+extrude(ks,"ScenerySparePaintedFlat","Plaster",outline,(.112,0,0))
+box(ph,"11_SpareScenicFlat","Black",(-11.91,59.23,2.25),(.50,2.44,2.75))
 for x in (-9.812,-7.408):
     edge=[spare_flat_point(x,z) for z in (.917,3.594)]
-    tube(ks,"ScenerySpareFlatEdging","CarvedOak",[(a,b-.037,c) for a,b,c in edge],.052,8)
+    tube(ks,"ScenerySpareFlatEdging","CarvedOak",[(a+.149,b,c) for a,b,c in edge],.052,8)
 for z in (1.109,3.557):
     edge=[spare_flat_point(x,z) for x in (-9.807,-7.413)]
-    tube(ks,"ScenerySpareFlatEdging","CarvedOak",[(a,b-.036,c) for a,b,c in edge],.048,8)
+    tube(ks,"ScenerySpareFlatEdging","CarvedOak",[(a+.148,b,c) for a,b,c in edge],.048,8)
 for x in (-9.27,-7.98):
     for dx in (-.049,.048):
         line=[spare_flat_point(x+dx,z) for z in (1.131,2.59)]
@@ -3308,14 +3564,20 @@ for r in (.651,.757):
     arc=[spare_flat_point(-8.618+r*math.cos(i*math.pi/29),
           2.577+r*.83*math.sin(i*math.pi/29)) for i in range(30)]
     tube(ks,"ScenerySpareFlatPaintedArch","StairStone",
-         [(a,b-.030,c) for a,b,c in arc],.027,8)
-light("SceneryFlatWorkWash",(-9.84,56.76,3.66),128,(.96,.80,.60),1.24,8.0,
-      target=(-8.36,60.33,2.10),unity=3.79,angle=93)
+         [(a+.142,b,c) for a,b,c in arc],.027,8)
+light("SceneryFlatWorkWash",(-9.84,57.56,3.66),128,(.96,.80,.60),1.24,8.0,
+      target=(-11.92,59.15,2.10),unity=3.79,angle=93)
 for x,y in ((-9.68,58.81),(-5.58,57.413)):
     box(ks,"SceneryCagedFixture","ScenicIron",(x,y,4.102),(.337,.383,.159),bevel=.030)
     lamp(ks,"SceneryPractical",(x,y,3.94),131,"SceneryStoreLamp",.28,6.7,.075)
     light("SceneryRoomWorkLight",(x,y,3.84),126,(.83,.83,.72),1.18,7.3,
           target=(x+.459,y+.752,1.08),unity=3.69,angle=103)
+room_finish.store_fixture(ks,lathe,tube,mesh,authored_uvs)
+light("SceneryRackWorkFill",(-7.33,57.92,3.37),105,(.91,.91,.78),.67,4.71,
+      target=(-5.86,60.11,2.12),unity=2.19,angle=89)
+light("SceneryWagonSideFill",(-9.35,57.33,2.85),74,(.98,.86,.69),.45,3.93,
+      target=(-6.92,58.62,1.10),unity=1.71,angle=82)
+
 
 
 # The shared box anteroom occupies part of the existing lower gallery floor.
@@ -3355,6 +3617,7 @@ lamp(gr,"BoxAnteroomEntrySconce",(10.478,17.112,5.346),83,
      "BoxAnteroomEntryLight",.13,4.4,.062)
 box(gr,"BoxAnteroomSill","StairStone",(10.293,18.445,3.214),
     (.432,1.537,.041),bevel=.012)
+chapter_finish.gallery_finish(gr,box,tube)
 decal_panel(gr,"BoxAnteroomRug","RunnerVelvet",[(8.25,17.114,3.196),
     (9.786,17.114,3.196),(9.786,19.882,3.196),(7.281,19.882,3.196),
     (7.281,18.19,3.196)],(0,0,.029),(0,7.281,9.786,1,17.114,18.498))
@@ -3367,7 +3630,7 @@ lathe(gr,"BoxAnteroomPendantMount","Brass",8.648,18.464,
       [(5.403,.059),(5.741,.036),(5.815,.087),(5.858,.137)],16)
 lamp(gr,"BoxAnteroomPendant",(8.648,18.464,5.324),104,"BoxAnteroomPendantLight",.19,5.1,.091)
 light("BoxAnteroomFill",(9.351,18.751,5.306),165,(1,.88,.74),.97,5.3,
-      target=(7.37,18.76,4.245),unity=3.91,angle=92)
+      target=(7.65,18.90,4.13),unity=3.42,angle=98)
 light("BoxAnteroomMirrorBounce",(8.70,18.21,5.18),45,(.90,.92,.97),.74,3.6,
       target=(9.27,16.90,4.59),unity=.49,angle=107)
 for x in (7.608,8.594,9.580):
@@ -3553,6 +3816,9 @@ tube(gr,"UpperUsherSeatPlanBead","Brass",[(9.418,14.594,7.357),
      (9.418,14.594,7.357)],.012,8,frame=(0,1,0))
 
 
+final_details.gallery(gr,box,tube)
+
+
 def upper_plan(x,y,depth=14.592):
     return (9.948-.032*x,depth,7.438+.019*(y-14.16))
 
@@ -3581,6 +3847,7 @@ tube(gr,"UpperSeatPlanHereRing","Gold",[(x+.030*math.cos(i*math.tau/20),
      y-.009,z+.030*math.sin(i*math.tau/20)) for i in range(21)],.006,6,frame=(0,1,0))
 for x in (8.623,11.291):
     lamp(gr,"UpperUsherSconce",(x,14.562,8.124),60,"UpperUsherSconceLight",.18,4.7,.059)
+room_finish.gallery(gr,box,tube,mesh,authored_uvs)
 light("UpperUsherFill",(10.186,15.834,8.547),105,(1,.90,.77),.87,4.75,
       target=(9.971,14.602,7.682),unity=2.31,angle=95)
 
@@ -3702,30 +3969,54 @@ def finalize():
                 major=max(range(3),key=lambda i: abs(f.normal[i]))
                 u,v=[i for i in range(3) if i!=major]
                 scale=(.37,.37)
-                if finish=="ServiceTiles":
+                if finish in {"ServiceTiles","RoomStone"}:
                     scale=(.96,.96)
+                elif finish=="RoomBarMarble":
+                    scale=(.57,.47)
+                elif finish=="SalonWallpaper":
+                    scale=(.42,.42)
+                elif finish=="SalonSide":
+                    scale=(.84,.76)
+                elif finish in green_salon.UPHOLSTERY:
+                    scale=(1.15,1.15)
                 elif finish in {"Damask","Green","Carpet"}:
                     scale=(.81,.81)
                 elif finish=="Wood":
                     scale=(1.27,.34) if major!=2 else (1.4,.25)
-                elif finish=="GalleryWalnut":
+                elif finish=="TicketPageBlock":
+                    scale=(.94,11.2) if major!=2 else (.82,.82)
+                elif finish in {"GalleryWalnut","BoxInteriorWalnut"}:
                     scale=(.72,.43) if major!=2 else (.84,.35)
-                elif finish=="StageWood":
+                elif finish in {"StageWood","SceneryPine"}:
                     scale=(.37,.92)
+                elif finish=="BackstageOak":
+                    scale=(.38,.83)
                 elif finish=="Parquet":
                     scale=(.49,.68)
                 elif finish=="Marble":
                     scale=(.89,.27)
                 elif finish in {"LandingPlaster","LandingLimestone","LandingGilt"}:
                     scale=(1.18,1.18)
+                elif finish in {"StageGilding","StageValance"}:
+                    scale=(2.05,1.18)
                 for loop in f.loops:
                     co=loop.vert.co
                     # Vertical image panels need a dedicated plane projection.
                     fixed_uv=uv_assignment.get(loop.vert)
                     if fixed_uv is not None:
                         raw=fixed_uv
-                        if (finish=="Fresco" and major!=2) or (finish in {"Sky","ScenicGlass","MirrorGlass"} and major!=1) or (finish=="Painting" and major!=0):
+                        if (finish=="Fresco" and major!=2) or (finish in {"Sky","ScenicGlass","MirrorGlass","VanityMirrorPane"} and major!=1) or (finish=="Painting" and major!=0):
                             raw=(co[u]*.5,co[v]*.5)
+                    elif finish in {"TicketCabinetWalnut","TicketCabinetBacking"}:
+                        vertical="Stile" in part or finish=="TicketCabinetBacking"
+                        if major==0:
+                            raw=(co.y*2.35,co.z*1.53)
+                        elif vertical and major==1:
+                            raw=(co.x*1.05,co.z*.70)
+                        else:
+                            raw=(co[v]*1.88,co.x*.63)
+                    elif finish=="SalonCeilingPlaster" and major==2:
+                        raw=((co.x-10.59)/(15.341-10.59), (co.y-7.077)/(11.887-7.077))
                     else:
                         raw=(co[u]*scale[0],co[v]*scale[1])
                     loop[uv].uv=raw
@@ -3751,8 +4042,16 @@ def finalize():
                 section.free()
             data.validate()
             data.update()
-            data.materials.append(mats[finish])
+            slots = material_slots.get(bm,[finish])
+            for material in slots:
+                data.materials.append(mats[material])
             data.calc_loop_triangles()
+            if len(slots) > 1 or slots[0] != finish:
+                counts = [0]*len(slots)
+                for triangle in data.loop_triangles:
+                    counts[triangle.material_index] += 1
+                render_material_slots.append({"renderer":name,"slots":[mats[key].name for key in slots],
+                                              "triangles":counts})
             ob = bpy.data.objects.new(name,data)
             area.objects.link(ob)
         bm.free()
@@ -3767,6 +4066,11 @@ def camera(name,p,t,lens=24):
     obj.location=p
     obj.rotation_euler=(Vector(t)-obj.location).to_track_quat("-Z","Y").to_euler()
     return obj
+
+for fixture in backstage_lighting.work_lights():
+    light(fixture["name"],fixture["position"],fixture["intensity"]*52,
+          fixture["color"],.42,fixture["range"],target=fixture["target"],
+          unity=fixture["intensity"],angle=fixture["angle"])
 
 
 finalize()
@@ -3815,17 +4119,24 @@ def export(name, objects):
     assert res=={"FINISHED"} and path.stat().st_size>0
 
 
+final_details.light_profile(point_lights,bpy.data.lights)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"C7_OperaReference.blend"))
 landing = [o for o in visible if o.name.split("_")[2] in {"LandingEast","LandingWest"}]
-export("C7_OperaReference",[o for o in visible if o not in landing])
+stage_receivers = ("MainCurtain","ValanceScallops","ValanceFoldLining","BowedStageDeck",
+                   "Proscenium","MoonBackdrop","SceneryPillars","ScenicPedestals","SceneryCapitals",
+                   "ScenicColumnCollars","ScenicFrame")
+stage_look = [o for o in st.objects if o.name.split("_")[2].startswith(stage_receivers)]
+separate = set(landing+stage_look)
+export("C7_OperaReference",[o for o in visible if o not in separate])
 export("C7_OperaReference_Landings",landing)
+export("C7_OperaReference_StageLook",stage_look)
 ph.hide_viewport=False
 bpy.context.view_layer.update()
 export("C7_OperaReference_Collision",collision)
 ph.hide_viewport=True
 stats={"mesh_objects":len(visible),"collision_meshes":len(collision),
        "triangles":sum(len(o.data.loop_triangles) for o in visible),
-       "landing_meshes":len(landing),
+       "landing_meshes":len(landing),"stage_look_meshes":len(stage_look),
        "landing_triangles":sum(len(o.data.loop_triangles) for o in landing),
        "collision_triangles":sum(len(o.data.loop_triangles) for o in collision),
        "bounds":[[round(min(v.co[i] for o in visible for v in o.data.vertices),3),
@@ -3833,10 +4144,20 @@ stats={"mesh_objects":len(visible),"collision_meshes":len(collision),
 (OUT/"Stats.json").write_text(json.dumps(stats,indent=2)+"\n")
 data={"materials":[{"name":"M_C7R_"+key,"color":v[0],"metallic":v[1],"smoothness":1-v[2],
                     "baseMap":("T_Opera_"+v[3]+".png") if v[3] and (TEX/("T_Opera_"+v[3]+".png")).is_file() else "",
-                    "normalMap":f"T_Opera_{key}_N.png" if key in landing_surfaces.NORMAL_STRENGTH else "",
-                    "maskMap":f"T_Opera_{key}_Mask.png" if key in landing_surfaces.NORMAL_STRENGTH else "",
-                    "normalStrength":landing_surfaces.NORMAL_STRENGTH.get(key,0),"emission":v[4]} for key,v in palette.items()],
+                    "normalMap":f"T_Opera_{key}_N.png" if key in normal_strength else "",
+                    "maskMap":f"T_Opera_{key}_Mask.png" if key in normal_strength else "",
+                    "emissionMap":f"T_Opera_{emission_textures[key]}.png"
+                        if key in emission_textures and (TEX/f"T_Opera_{emission_textures[key]}.png").is_file() else "",
+                    "normalStrength":normal_strength.get(key,0),"emission":v[4]} for key,v in palette.items()],
+      "meshMaterials":render_material_slots,
       "lights":point_lights,
+      "stallCenterSteps":opera_rake.core_steps(0),
+      "stallSideSteps":opera_rake.SIDE_STEPS,
+      "stallRowHeights":[opera_rake.row_height(row) for row in range(opera_rake.ROW_COUNT)],
+      "upperBoxSeats":upper_box_aims,
+      "privateBoxes":private_boxes,
+      "galleryStairCenter":box_samples.GALLERY_STAIR_CENTER,
+      "boxRearJoints":box_back_joints,
       "foyerStair":[{"x":p.x,"y":p.z,"z":p.y} for p in foyer_stair]}
 (OUT/"SceneData.json").write_text(json.dumps(data,indent=2)+"\n")
 print("OPERA_REFERENCE_STATS",stats,flush=True)

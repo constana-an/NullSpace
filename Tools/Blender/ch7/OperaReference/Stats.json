@@ -1,10 +1,11 @@
 {
-  "mesh_objects": 1271,
-  "collision_meshes": 168,
-  "triangles": 1177716,
-  "landing_meshes": 136,
-  "landing_triangles": 214632,
-  "collision_triangles": 13252,
+  "mesh_objects": 1942,
+  "collision_meshes": 181,
+  "triangles": 2263969,
+  "landing_meshes": 140,
+  "stage_look_meshes": 29,
+  "landing_triangles": 216712,
+  "collision_triangles": 22672,
   "bounds": [
     [
       -41.736,
@@ -12,10 +13,10 @@
     ],
     [
       -7.835,
-      61.035
+      67.465
     ],
     [
-      -2.37,
+      -2.59,
       11.77
     ]
   ]

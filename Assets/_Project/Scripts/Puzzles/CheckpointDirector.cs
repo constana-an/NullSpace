@@ -102,7 +102,7 @@ namespace NullSpace.Puzzles
             m_Traversal = FindAnyObjectByType<DoorTraversalController>();
             m_Rotation = FindAnyObjectByType<RoomRotationController>();
             string json = m_Graph.LevelJson.text;
-            Layout = LevelLayout.FromJson(json);
+            Layout = m_Graph.Layout ?? LevelLayout.FromJson(json);
             if (!Layout.HasZones) { enabled = false; return; }
             LayoutHash = WorldSnapshot.LayoutHash(json);
             LevelInfo info = LevelInfo.Find();

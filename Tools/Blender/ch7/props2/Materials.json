@@ -55,8 +55,10 @@
       "颜色": "Glass：共享反照率与粗糙度图集"
     },
     "M_C7P2_ScenicGlass": {
-      "贴图": [],
-      "颜色": "浅灰绿玻璃，保留厚度与半透明"
+      "贴图": [
+        "T_C7P2_CabinetPane_N"
+      ],
+      "颜色": "浅灰绿压花玻璃，保留厚度与半透明"
     },
     "M_C7Puzzle_Paper": {
       "贴图": [
@@ -129,6 +131,12 @@
         "T_C7Puzzle_Roughness"
       ],
       "颜色": "Peach：共享反照率与粗糙度图集"
+    },
+    "M_C7P2_CabinetHotLens": {
+      "贴图": [
+        "T_C7P2_CabinetLens_Emission"
+      ],
+      "颜色": "原剧院授权布景贴图。"
     }
   },
   "单件材质覆盖": {

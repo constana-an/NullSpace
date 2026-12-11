@@ -205,6 +205,11 @@ namespace NullSpace.Puzzles
             yield return WalkTo(BeforeStalls, 0.3f, 8f);
             yield return WalkThrough(BeyondStalls, m_Traversal.TraversalCount + 1, 10f);
             if (!Check(InRoom("Room_STALLS"), $"in the stalls (in {PlayerRoomId})")) yield break;
+            if (VisitDetours)
+            {
+                yield return VisitDome();
+                if (Passed == false) yield break;
+            }
             yield return WalkTo(StallsLookout, 0.3f, 8f);
             yield return Discover(CorridorRed);
             if (!Check(m_Graph.Graph.Socket(CorridorRed).IsDiscovered, "corridor red door discovered through the windows")) yield break;
@@ -388,6 +393,11 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Through(CorridorAtWingL, BeyondWingLN, "Room_WINGL");
             if (Passed == false) yield break;
+            if (VisitDetours)
+            {
+                yield return VisitFlyLines();
+                if (Passed == false) yield break;
+            }
             yield return Through(AtFlyStairDoor, BeyondFlyStairDoor, "Room_FLYST");
             if (Passed == false) yield break;
             var flyDoor = m_Graph.FrameOf("Socket_FS_N");
@@ -395,7 +405,7 @@ namespace NullSpace.Puzzles
             yield return WalkThrough(flyDoor.Center + flyDoor.Normal * 2f, m_Traversal.TraversalCount + 1, 10f);
             yield return WaitAct("act2");
             if (Passed == false) yield break;
-            if (ChapterRoutePath != null) yield return FinishChapter();
+            if (Segment != "ThroughIntermission" && (ChapterRoutePath != null || LevelSequence.Contains(Id))) yield return FinishChapter();
             else Pass();
         }
 
@@ -403,6 +413,11 @@ namespace NullSpace.Puzzles
         {
             CarrySystem carry = CarrySystem.Find();
             RoomGraph g = m_Graph.Graph;
+            if (VisitDetours)
+            {
+                yield return VisitMask();
+                if (Passed == false) yield break;
+            }
             Step("I-1. Prompt side -> back corridor -> scenery store -> the cube");
             yield return Through(WingRNorth, BeyondWingRN, "Room_XCORR");
             if (Passed == false) yield break;
@@ -410,6 +425,11 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return Through(StoreNorth, BeyondCubeS, Cube);
             if (Passed == false) yield break;
+            if (VisitDetours)
+            {
+                yield return VisitPrints();
+                if (Passed == false) yield break;
+            }
             Step("I-2. ROTATE the cube +90° about X: its high north door rolls down into a floor hatch");
             DoorFrame hatch = m_Graph.FrameOf(CubeHatch);
             if (!Check(hatch.Class == DoorClass.HighWall, $"door 405 starts high in the wall ({hatch.Class})")) yield break;

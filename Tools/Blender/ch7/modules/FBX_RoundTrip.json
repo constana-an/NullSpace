@@ -1167,28 +1167,28 @@
   },
   "SM_C7_SalonSofa_LOD0": {
     "通过": true,
-    "误差米": 8.940696716308594e-08,
+    "误差米": 5.960464477539063e-08,
     "轴向及根点": true,
     "输出": {
       "bounds_m": [
         [
-          -1.0789999961853027,
-          -0.526207447052002,
-          -2.770772766780283e-08
+          -1.1095187664031982,
+          -0.5099999904632568,
+          -2.402533461065559e-08
         ],
         [
-          1.0789999961853027,
-          0.4118300974369049,
-          1.536699652671814
+          1.1095187664031982,
+          0.4020499885082245,
+          1.0070321559906006
         ]
       ],
-      "triangles": 4914,
+      "triangles": 7064,
       "materials": [
-        "M_C7M_Gilt",
-        "M_C7M_Oak",
-        "M_C7M_OxbloodVelvet",
         "M_C7M_PatinatedBrass",
-        "M_C7M_Walnut"
+        "M_C7M_Walnut",
+        "M_C7R_SalonSeat",
+        "M_C7R_SalonVelvet",
+        "M_C7R_SalonWelt"
       ],
       "meshes": [
         "Geo_SalonSofa_Structure"
@@ -1202,23 +1202,23 @@
     "源": {
       "bounds_m": [
         [
-          -1.0789999961853027,
-          -0.5262075066566467,
+          -1.1095187664031982,
+          -0.5099999904632568,
           0.0
         ],
         [
-          1.0789999961853027,
-          0.41183000802993774,
-          1.536699652671814
+          1.1095187664031982,
+          0.4020499289035797,
+          1.0070321559906006
         ]
       ],
-      "triangles": 4914,
+      "triangles": 7064,
       "materials": [
-        "M_C7M_Gilt",
-        "M_C7M_Oak",
-        "M_C7M_OxbloodVelvet",
         "M_C7M_PatinatedBrass",
-        "M_C7M_Walnut"
+        "M_C7M_Walnut",
+        "M_C7R_SalonSeat",
+        "M_C7R_SalonVelvet",
+        "M_C7R_SalonWelt"
       ],
       "meshes": [
         "Geo_SalonSofa_Structure"
@@ -2719,28 +2719,28 @@
   },
   "SM_C7_SalonSofa_LOD1": {
     "通过": true,
-    "误差米": 8.940696716308594e-08,
+    "误差米": 5.960464477539063e-08,
     "轴向及根点": true,
     "输出": {
       "bounds_m": [
         [
-          -1.0792486667633057,
-          -0.526207447052002,
-          -0.000859963649418205
+          -1.1097606420516968,
+          -0.5087960362434387,
+          -0.00045976866385899484
         ],
         [
-          1.0789999961853027,
-          0.409646213054657,
-          1.5399378538131714
+          1.1097606420516968,
+          0.40224984288215637,
+          1.0036154985427856
         ]
       ],
-      "triangles": 1387,
+      "triangles": 2048,
       "materials": [
-        "M_C7M_Gilt",
-        "M_C7M_Oak",
-        "M_C7M_OxbloodVelvet",
         "M_C7M_PatinatedBrass",
-        "M_C7M_Walnut"
+        "M_C7M_Walnut",
+        "M_C7R_SalonSeat",
+        "M_C7R_SalonVelvet",
+        "M_C7R_SalonWelt"
       ],
       "meshes": [
         "Geo_SalonSofa_Structure_L1"
@@ -2754,23 +2754,23 @@
     "源": {
       "bounds_m": [
         [
-          -1.0792486667633057,
-          -0.5262075066566467,
-          -0.0008599425200372934
+          -1.1097606420516968,
+          -0.5087960362434387,
+          -0.00045974983368068933
         ],
         [
-          1.0789999961853027,
-          0.4096461236476898,
-          1.5399378538131714
+          1.1097606420516968,
+          0.4022497832775116,
+          1.0036154985427856
         ]
       ],
-      "triangles": 1387,
+      "triangles": 2048,
       "materials": [
-        "M_C7M_Gilt",
-        "M_C7M_Oak",
-        "M_C7M_OxbloodVelvet",
         "M_C7M_PatinatedBrass",
-        "M_C7M_Walnut"
+        "M_C7M_Walnut",
+        "M_C7R_SalonSeat",
+        "M_C7R_SalonVelvet",
+        "M_C7R_SalonWelt"
       ],
       "meshes": [
         "Geo_SalonSofa_Structure_L1"

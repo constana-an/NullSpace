@@ -1,4 +1,3 @@
-#if NULLSPACE_OPERA_REVIEW
 using System.Collections.Generic;
 using System.IO;
 using NullSpace.Core;
@@ -14,6 +13,8 @@ namespace NullSpace.Playtests
         {
             "Watercourt floor", "Cistern entrance", "Service stair head", "Nave landing", "Tower approach", "Roof east"
         };
+        internal static bool IsStop(string name) => Stops.Contains(name);
+#if NULLSPACE_OPERA_REVIEW
         PlayerMotor player;
         ParadoxWalkRoute route;
         int next;
@@ -46,6 +47,6 @@ namespace NullSpace.Playtests
                 break;
             }
         }
+#endif
     }
 }
-#endif

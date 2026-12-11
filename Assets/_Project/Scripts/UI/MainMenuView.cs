@@ -47,7 +47,7 @@ namespace NullSpace.UI
 #else
         public bool ContinueAvailable => GameProgress.Current.HasContinue;
         /// <summary>The level Continue opens.</summary>
-        public string ContinueLevel => ContinueAvailable ? GameProgress.Current.CurrentLevel : null;
+        public string ContinueLevel => ContinueAvailable ? LevelFlow.ContinueTarget : null;
 #endif
         public bool LevelSelectOpen { get; private set; }
         public bool ChaptersOpen { get; private set; }
@@ -193,7 +193,7 @@ namespace NullSpace.UI
         }
 
         static string LevelLabel(string levelId) =>
-            $"{LevelSequence.DisplayNumber(levelId)}  {LevelSequence.DisplayName(levelId)}";
+            $"{LevelSequence.DisplayNumber(levelId == OperaSanctuaryProgress.Street ? OperaSanctuaryProgress.Opera : levelId)}  {LevelSequence.DisplayName(levelId)}";
 
         void BuildChapterList()
         {
@@ -461,6 +461,19 @@ namespace NullSpace.UI
         {
             if (!IsUnlocked(levelId)) return false;
             Debug.Log($"[MainMenu] Select {levelId}");
+            if (levelId == OperaSanctuaryProgress.Opera)
+            {
+                if (GameProgress.Current.IsCompleted(levelId))
+                {
+                    CheckpointStore.Clear();
+                    GameProgress.Current.ClearOperaRun();
+                }
+                else if (OperaSanctuaryProgress.Load() != null)
+                {
+                    LevelFlow.LoadLevel(OperaSanctuaryProgress.Street);
+                    return true;
+                }
+            }
             LevelFlow.LoadLevel(levelId);
             return true;
         }

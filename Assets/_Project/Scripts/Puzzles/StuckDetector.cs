@@ -61,6 +61,7 @@ namespace NullSpace.Puzzles
         RoomRotationController m_Rotation;
         PuzzleDirector m_Puzzle;
         LightBeamSystem m_Beams;
+        SocketGazeDiscovery m_Gaze;
         string m_Goal;
         string m_NightGoal;
         bool m_HasNight;
@@ -74,6 +75,7 @@ namespace NullSpace.Puzzles
         /// <summary>Ch5 §2.3: rooms where an anamorph bridge figure lies (see <see cref="StuckRoom.HasFigureBridge"/>).</summary>
         readonly HashSet<string> m_FigureBridgeRooms = new HashSet<string>();
         readonly Dictionary<string, int> m_Openings = new Dictionary<string, int>();
+        readonly HashSet<string> m_WindowRooms = new HashSet<string>();
         readonly HashSet<string> m_Controlled = new HashSet<string>();
         readonly HashSet<string> m_LatchSources = new HashSet<string>(StringComparer.Ordinal);
         readonly HashSet<string> m_LightOnlySockets = new HashSet<string>(StringComparer.Ordinal);
@@ -113,6 +115,7 @@ namespace NullSpace.Puzzles
             m_Traversal = FindAnyObjectByType<DoorTraversalController>();
             m_Rotation = FindAnyObjectByType<RoomRotationController>();
             m_Beams = FindAnyObjectByType<LightBeamSystem>();
+            m_Gaze = FindAnyObjectByType<SocketGazeDiscovery>();
             LevelInfo info = LevelInfo.Find();
             m_LevelId = info != null && !string.IsNullOrEmpty(info.LevelId) ? info.LevelId : gameObject.scene.name;
 
@@ -129,6 +132,7 @@ namespace NullSpace.Puzzles
                 bool sideways = (room.GravityAxisDirection - Vector3.down).sqrMagnitude > 1e-4f;
                 if (room.IsExterior || !room.ceiling || sideways) m_Unjudgeable.Add(room.roomId);
                 m_Openings[room.roomId] = (room.windows?.Count ?? 0) + (room.apertures?.Count ?? 0);
+                if (room.windows?.Count > 0) m_WindowRooms.Add(room.roomId);
                 m_Stand[room.roomId] = StandHeight(room, sideways);
             }
             if (layout.HasBoxTraps)
@@ -405,7 +409,8 @@ namespace NullSpace.Puzzles
                 PlayerRoom = m_Graph.PlayerRoom != null ? m_Graph.PlayerRoom.RoomId : null,
                 GoalRoom = ActGoalRoom() ?? m_Goal,
                 NightGoalRoom = m_NightGoal,
-                HasNight = m_HasNight
+                HasNight = m_HasNight,
+                DiscoveryUnbounded = ShojiSystem.Find() != null || FindAnyObjectByType<WaterSystem>() != null
             };
             if (m_Graph.PlayerRoom != null && m_Gravity != null
                 && Vector3.Dot(m_Gravity.Down, m_Graph.PlayerRoom.CellGravity.normalized) < 0.99f)
@@ -434,13 +439,14 @@ namespace NullSpace.Puzzles
             {
                 RoomShell room = m_Graph.RoomOf(info.SocketId);
                 bool lightOnly = m_LightOnlySockets.Contains(info.SocketId);
-                world.Sockets[info.SocketId] = new StuckSocket
+                var socket = new StuckSocket
                 {
                     Id = info.SocketId,
                     RoomId = room != null ? room.RoomId : info.RoomId,
                     Kind = info.Kind,
                     Type = info.SocketType,
                     Enabled = info.IsEnabled,
+                    Discovered = info.IsDiscovered,
                     Partner = g.PartnerOf(info.SocketId),
                     CutPartner = g.CutPartnerOf(info.SocketId),
                     IsCut = g.IsCut(info.SocketId),
@@ -450,8 +456,11 @@ namespace NullSpace.Puzzles
                     Concealed = info.IsConcealed,
                     LightOnly = lightOnly,
                     Departable = !lightOnly && (room == null || (shadowDeparts.TryGetValue(info.SocketId, out bool viaShadow)
-                        ? viaShadow : Departable(room, room.GetDoorFrame(info.SocketId))))
+                        ? viaShadow : Departable(room, room.GetDoorFrame(info.SocketId), g.IsCut(info.SocketId))))
                 };
+                if (!info.IsDiscovered && !info.IsConcealed)
+                    socket.DiscoveryRooms.UnionWith(WindowDiscoveryRooms(info.SocketId));
+                world.Sockets[info.SocketId] = socket;
             }
 
             var beamLit = new HashSet<string>();
@@ -568,7 +577,66 @@ namespace NullSpace.Puzzles
             return result;
         }
 
-        bool Departable(RoomShell room, DoorFrame frame)
+        HashSet<string> WindowDiscoveryRooms(string socketId)
+        {
+            var result = new HashSet<string>(StringComparer.Ordinal);
+            bool movingSightlines = false;
+            foreach (RoomShell room in m_Graph.Rooms)
+                if (room != null && room.IsRotatable) movingSightlines = true;
+            if (m_Gaze == null || movingSightlines)
+            {
+                result.UnionWith(m_WindowRooms);
+                return result;
+            }
+            DoorFrame target = m_Graph.FrameOf(socketId);
+            foreach (RoomShell source in m_Graph.Rooms)
+            {
+                if (source == null || !m_WindowRooms.Contains(source.RoomId)) continue;
+                var eyes = new List<Vector3> { source.PivotWorld };
+                if (source == m_Graph.PlayerRoom)
+                {
+                    PlayerCamera camera = m_Player.GetComponentInChildren<PlayerCamera>();
+                    if (camera != null) eyes.Add(camera.transform.position);
+                }
+                foreach (WindowGlass glass in source.GetComponentsInChildren<WindowGlass>())
+                {
+                    Collider pane = glass.GetComponent<Collider>();
+                    if (pane == null) continue;
+                    Bounds bounds = pane.bounds;
+                    int normal = bounds.size.x < bounds.size.y
+                        ? (bounds.size.x < bounds.size.z ? 0 : 2) : (bounds.size.y < bounds.size.z ? 1 : 2);
+                    int horizontal = normal == 0 ? 1 : 0;
+                    int vertical = normal == 2 ? 1 : 2;
+                    for (int u = -2; u <= 2; u++)
+                    for (int v = -2; v <= 2; v++)
+                    {
+                        Vector3 crossing = bounds.center;
+                        crossing[horizontal] += u * bounds.size[horizontal] * 0.2f;
+                        crossing[vertical] += v * bounds.size[vertical] * 0.2f;
+                        Vector3 away = crossing - target.Center;
+                        if (away.sqrMagnitude > 1e-4f) eyes.Add(crossing + away.normalized * 0.2f);
+                    }
+                }
+                bool visible = false;
+                foreach (Vector3 eye in eyes)
+                {
+                    for (int x = -1; x <= 1 && !visible; x++)
+                    for (int y = -1; y <= 1 && !visible; y++)
+                    {
+                        Vector3 point = target.Center + target.Right * (x * target.Width * 0.4f)
+                            + target.Up * (y * target.Height * 0.4f);
+                        Vector3 ray = point - eye;
+                        if (ray.sqrMagnitude > 1e-4f && m_Gaze.FindGazedSocket(eye, ray.normalized) == socketId)
+                            visible = true;
+                    }
+                    if (visible) break;
+                }
+                if (visible) result.Add(source.RoomId);
+            }
+            return result;
+        }
+
+        bool Departable(RoomShell room, DoorFrame frame, bool isCut)
         {
             if (room.IsRotatable) return true;
             float stand = m_Stand.TryGetValue(room.RoomId, out float s) ? s : float.PositiveInfinity;
@@ -580,7 +648,8 @@ namespace NullSpace.Puzzles
                 case DoorClass.HighWall:
                     return frame.Threshold <= SelfLoopStand(stand, SelfJoinedWallPairs(room)) + WallReach;
                 default:
-                    return frame.Threshold <= SelfLoopStand(stand, SelfJoinedWallPairs(room)) + CeilingReach;
+                    float reach = isCut ? WallReach : CeilingReach;
+                    return frame.Threshold <= SelfLoopStand(stand, SelfJoinedWallPairs(room)) + reach;
             }
         }
 

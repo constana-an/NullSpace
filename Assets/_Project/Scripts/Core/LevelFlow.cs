@@ -50,13 +50,23 @@ namespace NullSpace.Core
         }
 
         /// <summary>The saved level, or the first one when there is no save.</summary>
+        public static string ContinueTarget
+        {
+            get
+            {
+                var progress = GameProgress.Current;
+                string level = progress.HasContinue ? progress.CurrentLevel : LevelSequence.First;
+                return level == OperaSanctuaryProgress.Opera && OperaSanctuaryProgress.Load() != null
+                    ? OperaSanctuaryProgress.Street : level;
+            }
+        }
+
         public static void Continue()
         {
 #if NULLSPACE_OPERA_REVIEW
             LoadLevel(OperaReviewProgress.ResumeScene);
 #else
-            GameProgress progress = GameProgress.Current;
-            LoadLevel(progress.HasContinue ? progress.CurrentLevel : LevelSequence.First);
+            LoadLevel(ContinueTarget);
 #endif
         }
 
