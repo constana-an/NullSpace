@@ -65,21 +65,51 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(pickNext, "AmbientDirector.PickNextWindGust");
             Assert.IsNotNull(updateGust, "AmbientDirector.UpdateWindGust");
 
-            var durations = new HashSet<float>();
-            for (int i = 0; i < 8; i++)
+            // Deterministic (2026-12-11): one run failed with a gain delta of 8.9e-05, because the next random target
+            // happened to land next to the current gain and 3 s is less than one gust. Seed UnityEngine.Random for this
+            // test only (state restored afterwards) and step several FULL gust cycles, asserting the spread of the level
+            // rather than the distance from one starting value.
+            UnityEngine.Random.State saved = UnityEngine.Random.state;
+            try
             {
-                pickNext.Invoke(amb, null);
-                float dur = amb.WindGustDuration;
-                Assert.That(dur, Is.InRange(5f, 11f), $"Gust duration #{i} out of range");
-                durations.Add(Mathf.Round(dur * 100f));
-            }
-            Assert.Greater(durations.Count, 2, "Gust durations must vary randomly, not lock to a fixed period");
+                UnityEngine.Random.InitState(20261211);
+                var durations = new HashSet<float>();
+                for (int i = 0; i < 8; i++)
+                {
+                    pickNext.Invoke(amb, null);
+                    float dur = amb.WindGustDuration;
+                    Assert.That(dur, Is.InRange(5f, 11f), $"Gust duration #{i} out of range");
+                    durations.Add(Mathf.Round(dur * 100f));
+                }
+                Assert.Greater(durations.Count, 2, "Gust durations must vary randomly, not lock to a fixed period");
 
-            // Stepping a full gust cycle changes WindGustGain away from a static constant.
-            float gStart = amb.WindGustGain;
-            for (int s = 0; s < 30; s++)
-                updateGust.Invoke(amb, new object[] { 0.1f });
-            Assert.Greater(Mathf.Abs(amb.WindGustGain - gStart), 0.005f, "Runtime gust modulation moves wind level");
+                // Step at least four full gusts (each <= 11 s): the level keeps moving inside the gust range and the
+                // period keeps being re-picked inside [5, 11] s.
+                float gMin = float.MaxValue, gMax = float.MinValue;
+                int repicks = 0;
+                float lastDuration = amb.WindGustDuration;
+                const float step = 0.1f;
+                for (int s = 0; s < 450; s++)
+                {
+                    updateGust.Invoke(amb, new object[] { step });
+                    float g = amb.WindGustGain;
+                    gMin = Mathf.Min(gMin, g);
+                    gMax = Mathf.Max(gMax, g);
+                    Assert.That(g, Is.InRange(0.72f - 1e-4f, 1.22f + 1e-4f), $"Gust gain inside its range at step {s}");
+                    if (!Mathf.Approximately(amb.WindGustDuration, lastDuration))
+                    {
+                        repicks++;
+                        lastDuration = amb.WindGustDuration;
+                        Assert.That(lastDuration, Is.InRange(5f, 11f), "Re-picked gust period in [5, 11]s");
+                    }
+                }
+                Assert.GreaterOrEqual(repicks, 3, "45 s of gusts re-pick the period at least every 11 s");
+                Assert.Greater(gMax - gMin, 0.05f, "Runtime gust modulation moves wind level");
+            }
+            finally
+            {
+                UnityEngine.Random.state = saved;
+            }
         }
     }
 
