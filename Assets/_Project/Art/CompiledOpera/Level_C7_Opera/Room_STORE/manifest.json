@@ -1,0 +1,213 @@
+{
+  "hash": "a67b462e54b8d1af2ad733e1ffd41818fa7a65bc07e335a0e880edff34f71e78",
+  "room": "Room_STORE",
+  "tris": 17132,
+  "texelsPerMetre": 42.0,
+  "exposure": 1,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_MachCloth",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#A49D83"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_Mask.png",
+      "slot": "M_C7R_MachDeck",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#DBD5CB"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachEnamel",
+      "smoothness": 0.39,
+      "metallic": 0,
+      "tint": "#4F5A5B"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachHemp",
+      "smoothness": 0.15000000000000002,
+      "metallic": 0,
+      "tint": "#A68D66"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachLamp",
+      "smoothness": 0.43999999999999995,
+      "metallic": 0,
+      "tint": "#DFE6DF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachLimeBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#D8D9D2"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachOilBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#879790"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachSootBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#666B6D"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachSteel",
+      "smoothness": 0.41000000000000003,
+      "metallic": 1,
+      "tint": "#C5C8C7"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_AqueductStudy.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_AqueductStudy_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_AqueductStudy_Mask.png",
+      "slot": "M_C7R_m4backAqueductStudy",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#DFDCD0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_WorkshopOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_WorkshopOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_WorkshopOak_Mask.png",
+      "slot": "M_C7R_m4backWorkshopOak",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#D4C7B1"
+    }
+  ],
+  "hide": [
+    "Fixture_FlatRack",
+    "Fixture_Crates"
+  ],
+  "lights": [
+    {
+      "name": "Task_West_01",
+      "kind": "spot",
+      "position": [
+        -3.93,
+        2.49,
+        -0.76
+      ],
+      "target": [
+        -4.28,
+        1.12,
+        -0.59
+      ],
+      "color": "#F4E7D2",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 69,
+      "realtime": true
+    },
+    {
+      "name": "Task_West_02",
+      "kind": "spot",
+      "position": [
+        -4.36,
+        2.692,
+        1.746
+      ],
+      "target": [
+        -3.72,
+        0.42,
+        1.13
+      ],
+      "color": "#DEEAF7",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 68,
+      "realtime": true
+    },
+    {
+      "name": "Task_East_03",
+      "kind": "spot",
+      "position": [
+        4.26,
+        2.55,
+        1.251
+      ],
+      "target": [
+        4.18,
+        0.91,
+        1.37
+      ],
+      "color": "#E6EDF6",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 68,
+      "realtime": true
+    },
+    {
+      "name": "Task_East_04",
+      "kind": "spot",
+      "position": [
+        4.32,
+        2.5229999999999997,
+        -1.54
+      ],
+      "target": [
+        3.75,
+        0.19,
+        -0.85
+      ],
+      "color": "#F1E4CF",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 68,
+      "realtime": true
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        1.54,
+        0
+      ],
+      "size": [
+        9.57,
+        3.45,
+        5.06
+      ]
+    }
+  ]
+}

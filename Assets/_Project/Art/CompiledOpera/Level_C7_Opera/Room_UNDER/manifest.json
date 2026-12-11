@@ -1,0 +1,283 @@
+{
+  "hash": "dbe6ef3572b832317b4a28e1bf9cc1241b0bc750cc44b919e98267b5c36ade95",
+  "room": "Room_UNDER",
+  "tris": 31780,
+  "texelsPerMetre": 37.0,
+  "exposure": 1,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachBlue",
+      "smoothness": 0.20999999999999996,
+      "metallic": 0,
+      "tint": "#718782"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachBrass",
+      "smoothness": 0.51,
+      "metallic": 1,
+      "tint": "#C8B48B"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_MachCloth",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#A49D83"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachEnamel",
+      "smoothness": 0.39,
+      "metallic": 0,
+      "tint": "#4F5A5B"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachHemp",
+      "smoothness": 0.15000000000000002,
+      "metallic": 0,
+      "tint": "#A68D66"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachLamp",
+      "smoothness": 0.43999999999999995,
+      "metallic": 0,
+      "tint": "#DFE6DF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachLimeBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#D8D9D2"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachOilBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#879790"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_MachSootBrick",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#666B6D"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachSteel",
+      "smoothness": 0.41000000000000003,
+      "metallic": 1,
+      "tint": "#C5C8C7"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png",
+      "slot": "M_C7R_m4backUnderStone",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#9BA2A0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_WorkshopOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_WorkshopOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_WorkshopOak_Mask.png",
+      "slot": "M_C7R_m4backWorkshopOak",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#D4C7B1"
+    }
+  ],
+  "hide": [
+    "Fixture_TrapShelf"
+  ],
+  "lights": [
+    {
+      "name": "Task_North_01",
+      "kind": "spot",
+      "position": [
+        -7.13,
+        2.537,
+        4.51
+      ],
+      "target": [
+        -6.9,
+        0.66,
+        4.31
+      ],
+      "color": "#F1D3A7",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 74,
+      "realtime": true
+    },
+    {
+      "name": "Task_South_02",
+      "kind": "spot",
+      "position": [
+        -4.08,
+        2.455,
+        -4.56
+      ],
+      "target": [
+        -3.75,
+        0.14,
+        -2.99
+      ],
+      "color": "#DFE9F6",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 68,
+      "realtime": true
+    },
+    {
+      "name": "Task_North_03",
+      "kind": "spot",
+      "position": [
+        -0.94,
+        2.45,
+        4.48
+      ],
+      "target": [
+        -1.22,
+        0.99,
+        4.45
+      ],
+      "color": "#F8E2B9",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 61,
+      "realtime": true
+    },
+    {
+      "name": "Task_South_04",
+      "kind": "spot",
+      "position": [
+        2.23,
+        2.4320000000000004,
+        -4.59
+      ],
+      "target": [
+        1.6,
+        0.01,
+        -3.02
+      ],
+      "color": "#D9EAFE",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 67,
+      "realtime": true
+    },
+    {
+      "name": "Task_South_05",
+      "kind": "spot",
+      "position": [
+        7.27,
+        2.542,
+        -4.37
+      ],
+      "target": [
+        7.11,
+        0.71,
+        -4.05
+      ],
+      "color": "#DEDFF0",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 71,
+      "realtime": true
+    },
+    {
+      "name": "Task_North_06",
+      "kind": "spot",
+      "position": [
+        6.98,
+        2.465,
+        4.6
+      ],
+      "target": [
+        7.31,
+        0.14,
+        3.21
+      ],
+      "color": "#E3EAF5",
+      "intensity": 0.56,
+      "range": 5.6,
+      "angle": 67,
+      "realtime": true
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        -6.66,
+        1.7,
+        0
+      ],
+      "size": [
+        6.77,
+        3.8,
+        10.06
+      ]
+    },
+    {
+      "center": [
+        0,
+        1.7,
+        0
+      ],
+      "size": [
+        6.77,
+        3.8,
+        10.06
+      ]
+    },
+    {
+      "center": [
+        6.66,
+        1.7,
+        0
+      ],
+      "size": [
+        6.77,
+        3.8,
+        10.06
+      ]
+    }
+  ]
+}

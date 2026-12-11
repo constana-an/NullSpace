@@ -1,0 +1,20 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    { "name": "xcorr_01_from_west_wing", "room": "Room_XCORR", "local": true, "eye": { "x": -16.5, "y": 1.6, "z": -0.64 }, "yaw": 82, "pitch": -4, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "xcorr_02_store_junction", "room": "Room_XCORR", "local": true, "eye": { "x": -3.0, "y": 1.6, "z": -0.73 }, "yaw": 292, "pitch": -2, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "xcorr_03_from_east_wing", "room": "Room_XCORR", "local": true, "eye": { "x": 15.7, "y": 1.6, "z": -0.32 }, "yaw": 276, "pitch": -4, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "xcorr_04_scenery_bay", "room": "Room_XCORR", "local": true, "eye": { "x": 3.8, "y": 1.6, "z": -0.82 }, "yaw": 76, "pitch": -5, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "store_01_from_corridor", "room": "Room_STORE", "local": true, "eye": { "x": -0.5, "y": 1.6, "z": -2.05 }, "yaw": 327, "pitch": -3, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "store_02_crate_and_rope", "room": "Room_STORE", "local": true, "eye": { "x": 0.8, "y": 1.6, "z": 1.87 }, "yaw": 123, "pitch": -7, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "store_03_return_to_corridor", "room": "Room_STORE", "local": true, "eye": { "x": -2.5, "y": 1.6, "z": 1.8 }, "yaw": 138, "pitch": -3, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "under_01_from_pit", "room": "Room_UNDER", "local": true, "eye": { "x": -8.9, "y": 1.6, "z": -0.25 }, "yaw": 87, "pitch": 0, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "under_02_hatch_and_guide", "room": "Room_UNDER", "local": true, "eye": { "x": 3.45, "y": 1.6, "z": 1.75 }, "yaw": 249, "pitch": 10, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "under_03_score_shelf", "room": "Room_UNDER", "local": true, "eye": { "x": 4.45, "y": 1.6, "z": 1.45 }, "yaw": 299, "pitch": -3, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "under_04_drum_and_sheaves", "room": "Room_UNDER", "local": true, "eye": { "x": 5.37, "y": 1.6, "z": -2.67 }, "yaw": 124, "pitch": -8, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "lcorrx_01_south_to_bench", "room": "Room_LCORRX", "local": true, "eye": { "x": 0.08, "y": 1.6, "z": -5.0 }, "yaw": 357, "pitch": -4, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" },
+    { "name": "lcorrx_02_turn_at_dead_end", "room": "Room_LCORRX", "local": true, "eye": { "x": 0.33, "y": 1.6, "z": 4.99 }, "yaw": 187, "pitch": -4, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg" }
+  ]
+}

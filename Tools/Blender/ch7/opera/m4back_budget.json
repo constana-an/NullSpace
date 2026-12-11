@@ -1,0 +1,73 @@
+{
+  "pass_": true,
+  "rooms": [
+    {
+      "room": "Room_XCORR",
+      "triangles": 31112,
+      "budget": 250000,
+      "slots": 14,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 31.2,
+      "exposure": 1,
+      "seconds": 15.71,
+      "atlasBytes": 9386389,
+      "hash": "9d0c3caf9d0594d31c76f979787bd08647604084a6c2b4ac0c7c90a7ab3d88ae",
+      "fresh": true,
+      "pass_": true
+    },
+    {
+      "room": "Room_STORE",
+      "triangles": 17132,
+      "budget": 250000,
+      "slots": 12,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 42.0,
+      "exposure": 1,
+      "seconds": 11.76,
+      "atlasBytes": 7698291,
+      "hash": "a67b462e54b8d1af2ad733e1ffd41818fa7a65bc07e335a0e880edff34f71e78",
+      "fresh": true,
+      "pass_": true
+    },
+    {
+      "room": "Room_UNDER",
+      "triangles": 31780,
+      "budget": 250000,
+      "slots": 13,
+      "atlas": [
+        4096,
+        4096
+      ],
+      "texelsPerMetre": 37.0,
+      "exposure": 1,
+      "seconds": 28.28,
+      "atlasBytes": 14205020,
+      "hash": "dbe6ef3572b832317b4a28e1bf9cc1241b0bc750cc44b919e98267b5c36ade95",
+      "fresh": true,
+      "pass_": true
+    },
+    {
+      "room": "Room_LCORRX",
+      "triangles": 40746,
+      "budget": 250000,
+      "slots": 12,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 37.6,
+      "exposure": 1,
+      "seconds": 18.4,
+      "atlasBytes": 10662145,
+      "hash": "f2e0c8a5de51866c5d429ffc3829ee8872b3a31d3573cec7b578e94975f2f77a",
+      "fresh": true,
+      "pass_": true
+    }
+  ]
+}

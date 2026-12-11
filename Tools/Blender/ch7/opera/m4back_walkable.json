@@ -1,0 +1,171 @@
+{
+  "step": 0.25,
+  "tolerance": 0.03,
+  "rooms": [
+    {
+      "room": "Room_XCORR",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 1776,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.004,
+          "worstUnity": [
+            -10.125,
+            0.0,
+            1.2
+          ]
+        }
+      },
+      "openings": {
+        "South_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "South_2": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "North_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_STORE",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 701,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.029646,
+          "worstUnity": [
+            -2.625,
+            0.0,
+            -2.125
+          ]
+        },
+        "FlatRack": {
+          "samples": 39,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.0,
+          "worstUnity": [
+            -4.624,
+            2.6,
+            -1.475
+          ]
+        },
+        "Crates": {
+          "samples": 35,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.0,
+          "worstUnity": [
+            3.674,
+            0.8,
+            -1.275
+          ]
+        }
+      },
+      "openings": {
+        "South_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "North_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_UNDER",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 3188,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.018,
+          "worstUnity": [
+            6.125,
+            0.0,
+            -2.125
+          ]
+        },
+        "TrapShelf": {
+          "samples": 21,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.0125,
+          "worstUnity": [
+            -1.875,
+            1.0,
+            4.524
+          ]
+        }
+      },
+      "openings": {
+        "West_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LCORRX",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 552,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            -0.875,
+            0.0,
+            5.875
+          ]
+        },
+        "Bench_LX": {
+          "samples": 36,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.0,
+          "worstUnity": [
+            -1.374,
+            0.45,
+            -1.375
+          ]
+        }
+      },
+      "openings": {
+        "South_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "East_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "East_2": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        }
+      }
+    }
+  ]
+}

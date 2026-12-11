@@ -1,0 +1,983 @@
+{
+  "units": "metres",
+  "axis": "Unity room-local X/Y/Z",
+  "motionMargin": 0.1,
+  "pass_": true,
+  "rooms": [
+    {
+      "room": "Room_XCORR",
+      "shellEnvelope": {
+        "minUnity": [
+          -18.75,
+          -0.251,
+          -1.675
+        ],
+        "maxUnity": [
+          18.75,
+          3.638,
+          1.675
+        ],
+        "pass_": true
+      },
+      "checks": [
+        {
+          "id": "Locker07_Door",
+          "sourceRoom": "Room_CLOAK",
+          "stops": [
+            0,
+            0.5
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            -13.5,
+            0.35,
+            -47.925001
+          ],
+          "maxUnity": [
+            -12.879999,
+            1.508,
+            -47.625004
+          ],
+          "paddedAxisGapLowerBound": 45.950004,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_13",
+          "sourceRoom": "Room_LOGE13",
+          "minUnity": [
+            12.35,
+            8.29,
+            -7.734999
+          ],
+          "maxUnity": [
+            13.85,
+            9.49,
+            -6.414999
+          ],
+          "paddedAxisGapLowerBound": 4.889999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Gallery",
+          "sourceRoom": "Room_GALLERY",
+          "minUnity": [
+            -4.75,
+            7.990001,
+            -44.984997
+          ],
+          "maxUnity": [
+            -3.25,
+            9.190001,
+            -43.664997
+          ],
+          "paddedAxisGapLowerBound": 41.989997,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PitLift",
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            1.4,
+            -3.0,
+            -16.774
+          ],
+          "maxUnity": [
+            7.099,
+            0.107,
+            -13.075999
+          ],
+          "paddedAxisGapLowerBound": 11.400999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonL",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            -5.921,
+            0.0,
+            -3.494999
+          ],
+          "maxUnity": [
+            -2.079,
+            11.108,
+            -2.855
+          ],
+          "paddedAxisGapLowerBound": 1.18,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonR",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            2.079,
+            0.0,
+            -3.494999
+          ],
+          "maxUnity": [
+            5.921,
+            11.108,
+            -2.855
+          ],
+          "paddedAxisGapLowerBound": 1.18,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "GrandCurtain",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            -3.5,
+            0.0,
+            -5.134999
+          ],
+          "maxUnity": [
+            3.5,
+            9.008,
+            -4.614999
+          ],
+          "paddedAxisGapLowerBound": 2.939999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PromptRoll",
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            17.589001,
+            1.0,
+            -10.974999
+          ],
+          "maxUnity": [
+            17.889,
+            2.208,
+            -9.024999
+          ],
+          "paddedAxisGapLowerBound": 7.349999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "WinchCover",
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            -16.2,
+            0.85,
+            -12.159999
+          ],
+          "maxUnity": [
+            -14.799999,
+            2.328,
+            -11.849998
+          ],
+          "paddedAxisGapLowerBound": 10.174999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Wing",
+          "sourceRoom": "Room_WINGL",
+          "minUnity": [
+            -14.85,
+            0.74,
+            -4.334999
+          ],
+          "maxUnity": [
+            -13.35,
+            1.94,
+            -3.014999
+          ],
+          "paddedAxisGapLowerBound": 1.339999,
+          "intersectionTriangles": 0,
+          "examples": []
+        }
+      ]
+    },
+    {
+      "room": "Room_STORE",
+      "shellEnvelope": {
+        "minUnity": [
+          -5.0,
+          -0.251,
+          -2.75
+        ],
+        "maxUnity": [
+          5.0,
+          3.638,
+          2.75
+        ],
+        "pass_": true
+      },
+      "checks": [
+        {
+          "id": "Locker07_Door",
+          "sourceRoom": "Room_CLOAK",
+          "stops": [
+            0,
+            0.5
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            -6.25,
+            0.35,
+            -52.35
+          ],
+          "maxUnity": [
+            -5.63,
+            1.508,
+            -52.050003
+          ],
+          "paddedAxisGapLowerBound": 49.300003,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_13",
+          "sourceRoom": "Room_LOGE13",
+          "minUnity": [
+            19.599998,
+            8.29,
+            -12.159998
+          ],
+          "maxUnity": [
+            21.099998,
+            9.49,
+            -10.839998
+          ],
+          "paddedAxisGapLowerBound": 14.599998,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Gallery",
+          "sourceRoom": "Room_GALLERY",
+          "minUnity": [
+            2.5,
+            7.990001,
+            -49.41
+          ],
+          "maxUnity": [
+            4.0,
+            9.190001,
+            -48.09
+          ],
+          "paddedAxisGapLowerBound": 45.34,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PitLift",
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            8.65,
+            -3.0,
+            -21.198999
+          ],
+          "maxUnity": [
+            14.349001,
+            0.107,
+            -17.500998
+          ],
+          "paddedAxisGapLowerBound": 14.750998,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonL",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            1.329,
+            0.0,
+            -7.919998
+          ],
+          "maxUnity": [
+            5.171,
+            11.108,
+            -7.279999
+          ],
+          "paddedAxisGapLowerBound": 4.529999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonR",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            9.329,
+            0.0,
+            -7.919998
+          ],
+          "maxUnity": [
+            13.171,
+            11.108,
+            -7.279999
+          ],
+          "paddedAxisGapLowerBound": 4.579,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "GrandCurtain",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            3.75,
+            0.0,
+            -9.559998
+          ],
+          "maxUnity": [
+            10.75,
+            9.008,
+            -9.039998
+          ],
+          "paddedAxisGapLowerBound": 6.289998,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PromptRoll",
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            24.839001,
+            1.0,
+            -15.399998
+          ],
+          "maxUnity": [
+            25.139,
+            2.208,
+            -13.449998
+          ],
+          "paddedAxisGapLowerBound": 19.839001,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "WinchCover",
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            -8.95,
+            0.85,
+            -16.584999
+          ],
+          "maxUnity": [
+            -7.55,
+            2.328,
+            -16.274998
+          ],
+          "paddedAxisGapLowerBound": 13.524998,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Wing",
+          "sourceRoom": "Room_WINGL",
+          "minUnity": [
+            -7.6,
+            0.74,
+            -8.759998
+          ],
+          "maxUnity": [
+            -6.1,
+            1.94,
+            -7.439998
+          ],
+          "paddedAxisGapLowerBound": 4.689998,
+          "intersectionTriangles": 0,
+          "examples": []
+        }
+      ]
+    },
+    {
+      "room": "Room_UNDER",
+      "shellEnvelope": {
+        "minUnity": [
+          -10.25,
+          -0.251,
+          -5.25
+        ],
+        "maxUnity": [
+          10.25,
+          3.988,
+          5.25
+        ],
+        "pass_": true
+      },
+      "checks": [
+        {
+          "id": "Locker07_Door",
+          "sourceRoom": "Room_CLOAK",
+          "stops": [
+            0,
+            0.5
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            -13.5,
+            4.6,
+            -40.250002
+          ],
+          "maxUnity": [
+            -12.879999,
+            5.757999,
+            -39.950005
+          ],
+          "paddedAxisGapLowerBound": 34.700005,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_13",
+          "sourceRoom": "Room_LOGE13",
+          "minUnity": [
+            12.35,
+            12.54,
+            -0.06
+          ],
+          "maxUnity": [
+            13.85,
+            13.74,
+            1.26
+          ],
+          "paddedAxisGapLowerBound": 8.551999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Gallery",
+          "sourceRoom": "Room_GALLERY",
+          "minUnity": [
+            -4.75,
+            12.240001,
+            -37.310002
+          ],
+          "maxUnity": [
+            -3.25,
+            13.440001,
+            -35.990002
+          ],
+          "paddedAxisGapLowerBound": 30.740002,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PitLift",
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            1.4,
+            1.25,
+            -9.099
+          ],
+          "maxUnity": [
+            7.099,
+            4.357,
+            -5.401
+          ],
+          "paddedAxisGapLowerBound": 0.151,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonL",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            -5.921,
+            4.25,
+            4.18
+          ],
+          "maxUnity": [
+            -2.079,
+            15.358,
+            4.82
+          ],
+          "paddedAxisGapLowerBound": 0.262,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonR",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            2.079,
+            4.25,
+            4.18
+          ],
+          "maxUnity": [
+            5.921,
+            15.358,
+            4.82
+          ],
+          "paddedAxisGapLowerBound": 0.262,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "GrandCurtain",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            -3.5,
+            4.25,
+            2.54
+          ],
+          "maxUnity": [
+            3.5,
+            13.258,
+            3.06
+          ],
+          "paddedAxisGapLowerBound": 0.262,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PromptRoll",
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            17.589001,
+            5.25,
+            -3.3
+          ],
+          "maxUnity": [
+            17.889,
+            6.458,
+            -1.35
+          ],
+          "paddedAxisGapLowerBound": 7.339001,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "WinchCover",
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            -16.2,
+            5.1,
+            -4.485
+          ],
+          "maxUnity": [
+            -14.799999,
+            6.578,
+            -4.175
+          ],
+          "paddedAxisGapLowerBound": 4.549999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Wing",
+          "sourceRoom": "Room_WINGL",
+          "minUnity": [
+            -14.85,
+            4.99,
+            3.34
+          ],
+          "maxUnity": [
+            -13.35,
+            6.19,
+            4.66
+          ],
+          "paddedAxisGapLowerBound": 3.1,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Shelf_U",
+          "items": [
+            "Page_Street"
+          ],
+          "playerSightlineClear": true,
+          "gapBelowMountingPlate": [
+            0.0005,
+            0.0005,
+            0.0005,
+            0.0005,
+            0.0005,
+            0.0005,
+            0.0005,
+            0.0005,
+            0.0005
+          ],
+          "supportPass": true,
+          "minUnity": [
+            -1.5,
+            0.988,
+            4.399
+          ],
+          "maxUnity": [
+            -0.9,
+            1.4,
+            4.999
+          ],
+          "paddedAxisGapLowerBound": 0.0005,
+          "intersectionTriangles": 0,
+          "examples": []
+        }
+      ],
+      "ceilingHatch": {
+        "id": "Socket_UND_C",
+        "frameVolume": {
+          "minUnity": [
+            -1.25,
+            3.4,
+            -1.25
+          ],
+          "maxUnity": [
+            1.25,
+            4.11,
+            1.25
+          ],
+          "paddedAxisGapLowerBound": -0.0,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        "samples": 121,
+        "blocked": 0,
+        "examples": []
+      }
+    },
+    {
+      "room": "Room_LCORRX",
+      "shellEnvelope": {
+        "minUnity": [
+          -1.75,
+          -0.251,
+          -6.25
+        ],
+        "maxUnity": [
+          1.75,
+          4.04,
+          6.25
+        ],
+        "pass_": true
+      },
+      "checks": [
+        {
+          "id": "Locker07_Door",
+          "sourceRoom": "Room_CLOAK",
+          "stops": [
+            0,
+            0.5
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            30.0,
+            -2.0,
+            -23.25
+          ],
+          "maxUnity": [
+            30.619999,
+            -0.842,
+            -22.950001
+          ],
+          "paddedAxisGapLowerBound": 28.25,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_13",
+          "sourceRoom": "Room_LOGE13",
+          "minUnity": [
+            55.849998,
+            5.939999,
+            16.94
+          ],
+          "maxUnity": [
+            57.349998,
+            7.139999,
+            18.26
+          ],
+          "paddedAxisGapLowerBound": 54.099998,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Gallery",
+          "sourceRoom": "Room_GALLERY",
+          "minUnity": [
+            38.75,
+            5.64,
+            -20.310002
+          ],
+          "maxUnity": [
+            40.25,
+            6.84,
+            -18.990002
+          ],
+          "paddedAxisGapLowerBound": 37.0,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PitLift",
+          "sourceRoom": "Room_PIT",
+          "stops": [
+            0,
+            2.799
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            44.9,
+            -5.35,
+            7.901
+          ],
+          "maxUnity": [
+            50.598999,
+            -2.243001,
+            11.599
+          ],
+          "paddedAxisGapLowerBound": 43.15,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonL",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            37.579001,
+            -2.35,
+            21.179999
+          ],
+          "maxUnity": [
+            41.420998,
+            8.758,
+            21.820002
+          ],
+          "paddedAxisGapLowerBound": 35.829001,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Fly_MoonR",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            7
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            45.579001,
+            -2.35,
+            21.179999
+          ],
+          "maxUnity": [
+            49.420998,
+            8.758,
+            21.820002
+          ],
+          "paddedAxisGapLowerBound": 43.829001,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "GrandCurtain",
+          "sourceRoom": "Room_STAGE",
+          "stops": [
+            0,
+            5
+          ],
+          "lowestStopSupportedByFloor": true,
+          "minUnity": [
+            39.999998,
+            -2.35,
+            19.539999
+          ],
+          "maxUnity": [
+            47.0,
+            6.658,
+            20.059999
+          ],
+          "paddedAxisGapLowerBound": 38.249998,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "PromptRoll",
+          "sourceRoom": "Room_WINGR",
+          "stops": [
+            0,
+            0.6
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            61.088999,
+            -1.35,
+            13.7
+          ],
+          "maxUnity": [
+            61.388996,
+            -0.142,
+            15.650001
+          ],
+          "paddedAxisGapLowerBound": 59.338999,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "WinchCover",
+          "sourceRoom": "Room_WINGL",
+          "stops": [
+            0,
+            0.7
+          ],
+          "lowestStopSupportedByFloor": false,
+          "minUnity": [
+            27.3,
+            -1.5,
+            12.515
+          ],
+          "maxUnity": [
+            28.700001,
+            -0.022,
+            12.825001
+          ],
+          "paddedAxisGapLowerBound": 25.55,
+          "intersectionTriangles": 0,
+          "examples": []
+        },
+        {
+          "id": "Spot_Wing",
+          "sourceRoom": "Room_WINGL",
+          "minUnity": [
+            28.65,
+            -1.61,
+            20.34
+          ],
+          "maxUnity": [
+            30.15,
+            -0.41,
+            21.66
+          ],
+          "paddedAxisGapLowerBound": 26.9,
+          "intersectionTriangles": 0,
+          "examples": []
+        }
+      ]
+    }
+  ],
+  "alignedDoorways": [
+    {
+      "sockets": [
+        "Socket_XC_WL",
+        "Socket_WL_N"
+      ],
+      "samples": 121,
+      "blocked": 0,
+      "examples": []
+    },
+    {
+      "sockets": [
+        "Socket_XC_WR",
+        "Socket_WR_N"
+      ],
+      "samples": 121,
+      "blocked": 0,
+      "examples": []
+    },
+    {
+      "sockets": [
+        "Socket_XC_ST",
+        "Socket_ST_S"
+      ],
+      "samples": 121,
+      "blocked": 0,
+      "examples": []
+    }
+  ],
+  "method": "Blender 5.2.3 LTS FBX reimport"
+}
