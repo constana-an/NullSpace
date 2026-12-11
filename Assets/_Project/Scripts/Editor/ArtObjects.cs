@@ -134,14 +134,16 @@ namespace NullSpace.EditorTools
         /// Movable box (SYS-10), unit cube (the object's scale is its size): a Peach crate body recessed 1.5 cm
         /// (sub-mesh 1) inside a Navy edge frame 11 cm wide (sub-mesh 0). Stays inside the collider.
         /// </summary>
-        public static Mesh Crate(string name)
+        /// <param name="band">The band round the middle (default). The inverted 1-06 crate has none: with a bright frame,
+        /// frame + band drew a four-pane window on each face (decision 2026-12-11).</param>
+        public static Mesh Crate(string name, bool band = true)
         {
             var b = new PartMeshBuilder();
             const float frame = 0.11f, recess = 0.015f;
             Arrises(b, Vector3.one, frame, 0f, 0);
             b.Box(Vector3.zero, Vector3.one * (1f - 2f * recess), 1);
             // A Navy band round the middle of the four vertical faces: reads as a crate, and shows the box turning.
-            b.Box(Vector3.zero, new Vector3(1f - 2f * recess + 0.008f, 0.07f, 1f - 2f * recess + 0.008f), 0);
+            if (band) b.Box(Vector3.zero, new Vector3(1f - 2f * recess + 0.008f, 0.07f, 1f - 2f * recess + 0.008f), 0);
             return b.Bake(name);
         }
 

@@ -96,6 +96,15 @@ namespace NullSpace.EditorTools
         /// <summary>The level mood this instance applies (null = shared baseline).</summary>
         public LevelMood Mood => m_Mood;
 
+        /// <summary>
+        /// Levels whose movable boxes are the crate inverted: a Navy body in a half-flat Peach edge frame (stays Peach in
+        /// shade). Decision 2026-12-11 (ch1 playtest v2 §4 #2): in 1-06 the box is first seen through H's south window,
+        /// lying on S's glass with its underside towards H; the usual light crate in a Navy frame read as one more lit
+        /// window. A dark body with a bright outline reads as a solid object against S's light interior. Presentation
+        /// only (the box is not a bake input).
+        /// </summary>
+        public static readonly HashSet<string> InvertedCrateLevels = new HashSet<string>(StringComparer.Ordinal) { "Level_C1M_05_Parcel" };
+
         public void Decorate(LevelBuildContext ctx)
         {
             s_Suffix = m_Suffix;
@@ -149,10 +158,18 @@ namespace NullSpace.EditorTools
 
             // SYS-10 / S7A: movable objects are Peach crates in a Navy edge frame (gameplay builds collider + renderer;
             // look is presentation). MovableBodyVisuals tints every sub-mesh through _BaseColor for flash / phase.
+            bool inverted = InvertedCrateLevels.Contains(ctx.Level.levelId);
+            Material[] crate = inverted
+                ? new[]
+                {
+                    Flat("Crate_InvertedEdge_Peach", NullSpacePalette.Peach, s, highlight: 0.3f, emission: 0.5f, warm: false),
+                    Flat("Crate_InvertedBody_Navy", Color.Lerp(NullSpacePalette.Navy, NullSpacePalette.Ivory, 0.12f), s, highlight: 0.12f, warm: false),
+                }
+                : new[] { m_Mats.FrameNavy, m_Mats.Crate };
             foreach (var (layout, go) in ctx.Objects)
             {
-                go.GetComponent<MeshFilter>().sharedMesh = ArtObjects.Crate($"Crate_{layout.id}");
-                go.GetComponent<Renderer>().sharedMaterials = new[] { m_Mats.FrameNavy, m_Mats.Crate };
+                go.GetComponent<MeshFilter>().sharedMesh = ArtObjects.Crate($"Crate_{layout.id}", band: !inverted);
+                go.GetComponent<Renderer>().sharedMaterials = crate;
             }
 
             BuildSunAndSky(ctx.PlayerCamera);
