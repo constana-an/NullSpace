@@ -53,7 +53,102 @@ namespace NullSpace.EditorTools
                 }
                 if (Apply(root, room, asset)) compiled.Add(room.roomId);
             }
-            Debug.Log($"[OperaLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}]");
+            int restyled = RestyleRuntime(ctx, compiled);
+            Debug.Log($"[OperaLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], {restyled} runtime parts restyled");
+        }
+
+        // ------------------------------------------------------------------------------------------ runtime parts
+
+        public const string PlaqueName = NameplateDecor.StylePlateName;
+        static readonly Color Lacquer = Hex("#B3201B"), FixedLacquer = Hex("#1C2233"), Walnut = Hex("#3A2518"), Brass = Hex("#B08A4A"),
+            PlaqueText = Hex("#EADBB8");
+
+        static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
+
+        static Material Lit(string name, Color colour, float smoothness, float metallic = 0f)
+        {
+            string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}{name}.mat";
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
+            mat.shader = shader;
+            mat.SetColor("_BaseColor", colour);
+            mat.SetFloat("_Smoothness", smoothness);
+            mat.SetFloat("_Metallic", metallic);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>The runtime-built door frames, window frames, glass and nameplates of the compiled rooms take the
+        /// theatre's materials: the reconfigurable red stays the most saturated thing on screen (a glossy lacquer), the
+        /// fixed navy becomes a near-black blue lacquer, window frames walnut, glass clear; nameplates get a walnut plaque
+        /// with a brass edge and warm ivory letters (NameplateDecor then skips its greybox board). Material swaps only:
+        /// runtime look-ups by name and colour flashes (Renderer.material) keep working.</summary>
+        static int RestyleRuntime(LevelBuildContext ctx, List<string> compiled)
+        {
+            if (compiled.Count == 0) return 0;
+            Material red = Lit("ReconfigurableLacquer", Lacquer, 0.62f);
+            Material navy = Lit("FixedLacquer", FixedLacquer, 0.5f);
+            Material walnut = Lit("WindowWalnut", Walnut, 0.42f);
+            Material brass = Lit("PlaqueBrass", Brass, 0.55f, 0.85f);
+            Material glass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Glass", GreyboxLevelStyle.GlassShader);
+            glass.SetColor("_BaseColor", new Color(0.88f, 0.9f, 0.95f, 0.03f));
+            glass.SetColor("_RimColor", new Color(0.95f, 0.9f, 0.8f, 0.14f));
+            glass.SetColor("_StreakColor", new Color(1f, 1f, 1f, 0.05f));
+            EditorUtility.SetDirty(glass);
+            int n = 0;
+            foreach (string id in compiled)
+            {
+                if (!ctx.Rooms.TryGetValue(id, out Transform root)) continue;
+                foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.GetComponentInParent<NullSpace.Rooms.DoorNameplate>(true) != null) continue;
+                    string mn = r.sharedMaterial != null ? r.sharedMaterial.name : "";
+                    bool window = r.name.StartsWith("Window_", StringComparison.Ordinal) && r.name.Contains("_Frame");
+                    if (mn == "MAT_Greybox_SignalRed") { r.sharedMaterial = red; n++; }
+                    else if (window) { r.sharedMaterial = walnut; n++; }
+                    else if (mn == "MAT_Greybox_Navy") { r.sharedMaterial = navy; n++; }
+                    else if (mn == "MAT_Greybox_Glass") { r.sharedMaterial = glass; n++; }
+                }
+                foreach (NullSpace.Rooms.DoorNameplate plate in root.GetComponentsInChildren<NullSpace.Rooms.DoorNameplate>(true))
+                    if (Plaque(plate.transform, walnut, brass)) n++;
+            }
+            return n;
+        }
+
+        static bool Plaque(Transform plate, Material board, Material edge)
+        {
+            Transform name = plate.Find(GreyboxRoomBuilder.NameplateNameLine);
+            Transform link = plate.Find(GreyboxRoomBuilder.NameplateLinkLine);
+            if (name == null || link == null || plate.Find(PlaqueName) != null) return false;
+            // the greybox board (NameplateDecor, already built by the Greybox pass) gives way to the plaque
+            Transform greyBoard = plate.Find(NameplateDecor.BoardName);
+            if (greyBoard != null && greyBoard.TryGetComponent(out Renderer greyRenderer)) greyRenderer.enabled = false;
+            foreach (Transform line in new[] { name, link })
+                if (line.TryGetComponent(out TextMesh text)) text.color = PlaqueText;
+            float centre = (name.localPosition.y + link.localPosition.y) * 0.5f + 0.02f;
+            float w = GreyboxRoomBuilder.NameplateWidth, h = GreyboxRoomBuilder.NameplateHeight;
+            var root = new GameObject(PlaqueName).transform;
+            root.SetParent(plate, false);
+            root.localPosition = new Vector3(0f, centre, 0.014f);
+            void Box(string n, Vector3 pos, Vector3 size, Material m)
+            {
+                var go = new GameObject(n);
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = pos;
+                go.transform.localScale = size;
+                go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = m;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            const float e = 0.035f;   // brass edge
+            Box("Board", Vector3.zero, new Vector3(w, h, 0.016f), board);
+            Box("EdgeTop", new Vector3(0f, (h - e) * 0.5f, -0.004f), new Vector3(w, e, 0.022f), edge);
+            Box("EdgeBottom", new Vector3(0f, -(h - e) * 0.5f, -0.004f), new Vector3(w, e, 0.022f), edge);
+            Box("EdgeLeft", new Vector3(-(w - e) * 0.5f, 0f, -0.004f), new Vector3(e, h, 0.022f), edge);
+            Box("EdgeRight", new Vector3((w - e) * 0.5f, 0f, -0.004f), new Vector3(e, h, 0.022f), edge);
+            return true;
         }
 
         // ------------------------------------------------------------------------------------------ hash (ohash.py)
@@ -108,9 +203,9 @@ namespace NullSpace.EditorTools
             string n = r.name;
             if (n == "Lamp") return r.transform.parent != null && r.transform.parent.name == GreyboxRoomBuilder.GeometryName;
             if (n.EndsWith("_Glass", StringComparison.Ordinal)) return false;
-            if (n.StartsWith("Wall_", StringComparison.Ordinal) || n == "Floor" || n.StartsWith("Floor_", StringComparison.Ordinal)
-                || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal)) return true;
-            return n.StartsWith("Window_", StringComparison.Ordinal) && n.Contains("_Frame");
+            return n.StartsWith("Wall_", StringComparison.Ordinal) || n == "Floor" || n.StartsWith("Floor_", StringComparison.Ordinal)
+                || n == "Ceiling" || n.StartsWith("Ceiling_", StringComparison.Ordinal);
+            // window frames stay: the compiled shell leaves their clearance (contract §5.2); RestyleRuntime re-materials them
         }
 
         static bool Apply(Transform root, RoomLayout room, OperaCompiledRoom asset)

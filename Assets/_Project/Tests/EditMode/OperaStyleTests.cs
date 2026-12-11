@@ -47,7 +47,7 @@ namespace NullSpace.Tests.EditMode
                 Assert.That(OperaLevelStyle.Replaced(Make("Floor", geometry)), Is.True);
                 Assert.That(OperaLevelStyle.Replaced(Make("Ceiling", geometry)), Is.True);
                 Assert.That(OperaLevelStyle.Replaced(Make("Lamp", geometry)), Is.True);
-                Assert.That(OperaLevelStyle.Replaced(Make("Window_East_0_Frame", geometry)), Is.True);
+                Assert.That(OperaLevelStyle.Replaced(Make("Window_East_0_Frame", geometry)), Is.False, "window frames are restyled, not hidden");
                 Assert.That(OperaLevelStyle.Replaced(Make("Window_East_0_Glass", geometry)), Is.False);
                 Assert.That(OperaLevelStyle.Replaced(Make("Membrane_Socket_A_01", geometry)), Is.False);
                 Assert.That(OperaLevelStyle.Replaced(Make("SensorEmblem_X", geometry)), Is.False);
