@@ -26,6 +26,7 @@ namespace NullSpace.EditorTools
                 foreach (var part in platform.GetComponentsInChildren<MeshRenderer>())
                     part.sharedMaterial = part.name.EndsWith("_Deck") ? cloth : trim;
             }
+            OperaStageCueLook.Build(ctx);
             // Project one photograph over the set walls and floor. Its joints line up from the painted sill.
             var room = ctx.Rooms["Room_STREET"];
             const string path = Sanctuary + "/OperaStreetBacking.mat";
