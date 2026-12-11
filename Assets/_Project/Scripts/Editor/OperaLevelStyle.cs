@@ -54,8 +54,9 @@ namespace NullSpace.EditorTools
                 if (Apply(root, room, asset)) compiled.Add(room.roomId);
             }
             int vistas = HideCoveredVistas(ctx, compiled);
+            int spots = DressFollowSpots(ctx);
             int restyled = RestyleRuntime(ctx, compiled);
-            Debug.Log($"[OperaLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], {restyled} runtime parts restyled, {vistas} stand-in vistas hidden");
+            Debug.Log($"[OperaLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}], {restyled} runtime parts restyled, {vistas} stand-in vistas hidden, {spots} follow spots dressed");
         }
 
         /// <summary>True once <see cref="Apply"/> has put a compiled shell into this room.</summary>
@@ -90,6 +91,56 @@ namespace NullSpace.EditorTools
                 }
             }
             return n;
+        }
+
+        public const string FollowSpotModel = "Assets/_Project/Art/Chapter7/OperaKit/m2b/SM_C7_FollowSpot.fbx";
+        const string FollowSpotTextures = "Assets/_Project/Art/Chapter7/OperaKit/m2b/T_C7_m2b_FollowSpot_";
+
+        /// <summary>M2b: the follow spots (LevelGameplayBuilder.Ch7Spot: <c>_Base</c>, <c>_Head/_Lamp</c>, <c>_Head/_Lens</c>)
+        /// take the theatre lamp's meshes. The model's three parts all pivot on the head's turning centre, so each
+        /// renderer goes to the origin of its parent at scale 1; names, the head pivot, the lens material, the hanger,
+        /// the port rims and the collider stay as built.</summary>
+        static int DressFollowSpots(LevelBuildContext ctx)
+        {
+            var spots = new List<Transform>();
+            foreach (Transform room in ctx.Rooms.Values)
+                foreach (Transform t in room.GetComponentsInChildren<Transform>(true))
+                    if (t.name.StartsWith("FollowSpot_", StringComparison.Ordinal) && t.GetComponent<BoxCollider>() != null) spots.Add(t);
+            if (spots.Count == 0) return 0;
+            GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(FollowSpotModel);
+            if (model == null) { Debug.LogWarning($"[OperaLevelStyle] {FollowSpotModel} missing; greybox follow spots kept."); return 0; }
+            Mesh Part(string n) => model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == n)?.sharedMesh;
+            Mesh baseMesh = Part("Base"), lampMesh = Part("Lamp"), lensMesh = Part("Lens");
+            if (baseMesh == null || lampMesh == null || lensMesh == null) { Debug.LogWarning("[OperaLevelStyle] follow spot model lacks Base / Lamp / Lens"); return 0; }
+            Material body = Lit("FollowSpot", Color.white, 0.5f);
+            body.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(FollowSpotTextures + "Base.png"));
+            body.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(FollowSpotTextures + "N.png"));
+            body.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(FollowSpotTextures + "Mask.png"));
+            body.EnableKeyword("_NORMALMAP");
+            body.EnableKeyword("_METALLICSPECGLOSSMAP");
+            body.SetFloat("_Metallic", 1f);
+            body.SetFloat("_Smoothness", 1f);
+            EditorUtility.SetDirty(body);
+            int n = 0;
+            foreach (Transform spot in spots)
+            {
+                string id = spot.name;
+                n += Swap(spot.Find(id + "_Base"), baseMesh, body);
+                n += Swap(spot.Find($"{id}_Head/{id}_Lamp"), lampMesh, body);
+                n += Swap(spot.Find($"{id}_Head/{id}_Lens"), lensMesh, null);
+            }
+            return n > 0 ? spots.Count : 0;
+        }
+
+        static int Swap(Transform part, Mesh mesh, Material material)
+        {
+            if (part == null || !part.TryGetComponent(out MeshFilter filter)) return 0;
+            filter.sharedMesh = mesh;
+            part.localPosition = Vector3.zero;
+            part.localRotation = Quaternion.identity;
+            part.localScale = Vector3.one;
+            if (material != null) part.GetComponent<Renderer>().sharedMaterial = material;
+            return 1;
         }
 
         // ------------------------------------------------------------------------------------------ runtime parts
@@ -128,10 +179,29 @@ namespace NullSpace.EditorTools
             Material walnut = Lit("WindowWalnut", Walnut, 0.42f);
             Material brass = Lit("PlaqueBrass", Brass, 0.55f, 0.85f);
             Material glass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Glass", GreyboxLevelStyle.GlassShader);
-            glass.SetColor("_BaseColor", new Color(0.88f, 0.9f, 0.95f, 0.03f));
-            glass.SetColor("_RimColor", new Color(0.95f, 0.9f, 0.8f, 0.14f));
-            glass.SetColor("_StreakColor", new Color(1f, 1f, 1f, 0.05f));
+            // a box window has a pane on each side (the box's and the stalls'): keep each nearly clear (M2 review: haze)
+            glass.SetColor("_BaseColor", new Color(0.88f, 0.9f, 0.95f, 0.015f));
+            glass.SetColor("_RimColor", new Color(0.95f, 0.9f, 0.8f, 0.05f));
+            glass.SetColor("_StreakColor", new Color(1f, 1f, 1f, 0.03f));
             EditorUtility.SetDirty(glass);
+            // M2 review: door films. Connected = a dim gilt veil over the partner room (thin warm edge, clear up close)
+            // instead of the greybox peach; sealed = a dark walnut leaf. Whole level (the films are graph-wide).
+            ctx.Graph.MembraneSealed = Lit("SealedLeaf", Hex("#2B1B14"), 0.35f);
+            Material film = ThroughViewSetup.Material(MaterialPrefix + "MembraneView", FilmLook);
+            if (UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.MembraneThroughView>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Any(v => v.gameObject.scene == ctx.Graph.gameObject.scene))
+                ctx.Graph.MembraneOpen = film;
+            else
+                ThroughViewSetup.Install(ctx, film, -1).CubeSize = StandingDoorThroughView.CubeSize;
+            // the build-time films carry the greybox materials until RoomGraphManager's first refresh: same look from frame 0
+            foreach (Transform room in ctx.Rooms.Values)
+                foreach (Renderer r in room.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!r.name.StartsWith("Membrane_", StringComparison.Ordinal) || r.sharedMaterial == null) continue;
+                    string mn = r.sharedMaterial.name;
+                    if (mn == "MAT_Greybox_Membrane") r.sharedMaterial = ctx.Graph.MembraneSealed;
+                    else if (mn == "MAT_Greybox_MembraneOpen" || mn == StandingDoorThroughView.MaterialName) r.sharedMaterial = film;
+                }
             int n = 0;
             foreach (string id in compiled)
             {
@@ -151,6 +221,14 @@ namespace NullSpace.EditorTools
             }
             return n;
         }
+
+        /// <summary>Opera_v1 door film: a dim gilt veil, a thin warm edge, the partner room slightly darker.</summary>
+        public static ThroughViewSetup.Look FilmLook => new ThroughViewSetup.Look
+        {
+            Film = Hex("#B8925C"), Edge = Hex("#E2C48A"), Ring = Hex("#E2C48A"),
+            See = 0.7f, Tint = 0.25f, ClearNear = 1.6f, ClearFar = 6f, EdgeGlow = 0.25f, EdgeWidth = 0.04f, Sheen = 0.1f,
+            Exposure = 0.9f, EdgeMode = 0,
+        };
 
         static bool Plaque(Transform plate, Material board, Material edge)
         {

@@ -119,6 +119,10 @@ namespace NullSpace.EditorTools
                 if (string.IsNullOrEmpty(group.Key)) throw new InvalidDataException($"[ArtCapture] {file}: shot without a level");
                 if (generate) LevelSceneGenerator.GenerateOne(group.Key);
                 EditorSceneManager.OpenScene(ScenePathOf(group.Key), OpenSceneMode.Single);
+                // NULLSPACE_SHOTS_FILMS=1: connected door films show their partner rooms (as in Play), not a flat colour
+                if (Environment.GetEnvironmentVariable("NULLSPACE_SHOTS_FILMS") == "1" &&
+                    UnityEngine.Object.FindAnyObjectByType<NullSpace.Rendering.MembraneThroughView>() is NullSpace.Rendering.MembraneThroughView films)
+                    films.RefreshInEditor(LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{group.Key}.json")));
                 foreach (ShotSpec s in group)
                 {
                     List<(RoomShell shell, RoomShell.Snapshot was)> posed = PlacePoses(file, group.Key, s.poses);

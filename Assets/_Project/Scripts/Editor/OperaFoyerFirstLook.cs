@@ -25,6 +25,10 @@ namespace NullSpace.EditorTools
                 foreach (Transform part in original)
                     if (part.name.StartsWith("C7_Foyer_Tiles") || part.name == "C7_Foyer_Runner" || part.name.StartsWith("C7_Foyer_Sconce"))
                         part.GetComponent<MeshRenderer>().enabled = false;
+                // M2b: the compiled chandelier hangs at ChandelierLocal; the greybox one keeps its node and light only
+                Transform chandelier = original.Find(C7GreyboxDressing.ChandelierName);
+                if (chandelier != null)
+                    foreach (Renderer r in chandelier.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
                 foyer.Find("InteractionPoints/ItemSlot_Gate_Foyer/ItemSlot_Gate_Foyer_Base")
                     .GetComponent<MeshRenderer>().sharedMaterial = Finish("Brass");
                 return;
