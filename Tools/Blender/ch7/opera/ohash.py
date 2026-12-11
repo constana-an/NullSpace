@@ -19,8 +19,11 @@ def read(path):
 
 
 def digest(path):
+    h = hashlib.sha256()   # chunked: Unity calls this with macOS's /usr/bin/python3 (3.9, no hashlib.file_digest)
     with path.open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
+        for block in iter(lambda: file.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
 def config_path(room_id):
