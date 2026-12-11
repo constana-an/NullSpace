@@ -57,6 +57,21 @@ def clip(polygon, axis, value, sign):
     return result
 
 
+def source_islands(mesh):
+    roots = list(range(len(mesh.vertices)))
+
+    def root(i):
+        while roots[i] != i:
+            roots[i] = roots[roots[i]]
+            i = roots[i]
+        return i
+
+    for edge in mesh.edges:
+        a,b = edge.vertices
+        roots[root(a)] = root(b)
+    return [root(i) for i in range(len(roots))]
+
+
 class Mesh:
     def __init__(self):
         self.verts = []
@@ -86,7 +101,7 @@ class Mesh:
                 uvs.append([project(verts[i], n, uv_scale) for i in face])
         self.append(verts, faces, uvs, [material] * len(faces), [smooth] * len(faces))
 
-    def box(self, center, size, material, bevel=0, transform=None, uv_scale=1.0):
+    def box(self, center, size, material, bevel=0, transform=None, uv_scale=1.0, grain_axis=None):
         x, y, z = center
         a, b, c = (v / 2 for v in size)
         verts = [Vector((x + i * a, y + j * b, z + k * c))
@@ -102,11 +117,22 @@ class Mesh:
             verts = [v.co.copy() for v in bm.verts]
             faces = [tuple(v.index for v in f.verts) for f in bm.faces]
             bm.free()
+        uvs = None
+        if grain_axis is not None:
+            uvs = []
+            for face in faces:
+                a, b, c = [verts[i] for i in face[:3]]
+                normal = (b-a).cross(c-a)
+                across, along = ((0, 1), (0, 2), (1, 2))[2 - max(range(3), key=lambda i: abs(normal[i]))]
+                if across == grain_axis:
+                    across, along = along, across
+                uvs.append([(verts[i][across]/uv_scale, verts[i][along]/uv_scale) for i in face])
         if transform:
             verts = [transform(v) for v in verts]
-        self.part(verts, faces, material, uv_scale)
+        self.part(verts, faces, material, uv_scale, uvs=uvs)
 
-    def reference(self, obj, offset, bounds=None, transform=None, holes=(), substitute=None):
+    def reference(self, obj, offset, bounds=None, transform=None, holes=(), substitute=None,
+                  omit_planes=(), preserve_islands=False):
         """复制求值网格。裁边时插值 UV；完全在裁切盒里的部件保留连接关系。"""
         self.group = object()
         depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -122,8 +148,12 @@ class Mesh:
             uv = mesh.uv_layers.active
             uv = uv.uv if uv else None
             names = [substitute or m.name for m in mesh.materials]
+            islands = source_islands(mesh) if preserve_islands else None
+            groups = {}
             for tri in mesh.loop_triangles:
                 verts = [coords[i] for i in tri.vertices]
+                if any(all(abs(v[axis]-plane)<.006 for v in verts) for axis,plane in omit_planes):
+                    continue
                 polygon = [(p, uv[l].vector.copy() if uv else Vector(project(p, tri.normal, 1)))
                            for p, l in zip(verts, tri.loops)]
                 if bounds:
@@ -144,6 +174,8 @@ class Mesh:
                 for piece in pieces:
                     if len(piece) < 3:
                         continue
+                    if islands is not None:
+                        self.group = groups.setdefault(islands[tri.vertices[0]],object())
                     material = names[tri.material_index]
                     self.part([p for p, _ in piece], [tuple(range(len(piece)))], material,
                               smooth=mesh.polygons[tri.polygon_index].use_smooth, uvs=[[uv for _, uv in piece]])

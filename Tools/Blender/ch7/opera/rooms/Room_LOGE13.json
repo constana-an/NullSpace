@@ -1,6 +1,6 @@
 {
   "finish": "box",
-  "intent": "追光员将换班的座椅靠在北侧木柜旁，滤片格与提示本台面留给运行时。",
+  "intent": "技师在西窗边看舞台，脚边收着木箱、帆布工具卷和刷子。提示本台、滤片柜和插槽仍按关卡摆放。",
   "sconces": [
     {
       "wall": "North",
@@ -44,13 +44,38 @@
         2.3,
         1.46
       ],
-      "watts": 53,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 7.2,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_01Wash",
+      "kind": "spot",
+      "position": [
+        0.54,
+        2.288,
+        1.425
+      ],
+      "target": [
+        0.54,
+        1.3699999999999999,
+        1.79
+      ],
+      "watts": 44.8,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "WallSconce_02",
@@ -65,13 +90,38 @@
         2.78,
         -1.46
       ],
-      "watts": 53,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 7.2,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_02Wash",
+      "kind": "spot",
+      "position": [
+        -0.94,
+        2.768,
+        -1.425
+      ],
+      "target": [
+        -0.94,
+        1.8499999999999999,
+        -1.79
+      ],
+      "watts": 44.8,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "WallSconce_03",
@@ -86,30 +136,82 @@
         2.36,
         1.37
       ],
-      "watts": 53,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 7.2,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_03Wash",
+      "kind": "spot",
+      "position": [
+        1.425,
+        2.348,
+        1.37
+      ],
+      "target": [
+        1.79,
+        1.43,
+        1.37
+      ],
+      "watts": 44.8,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "StageWindowBounce",
       "kind": "area",
       "position": [
-        -3.25,
-        2.4,
-        0.0
+        -2.88,
+        2.15,
+        -0.44
       ],
       "target": [
-        0.65,
-        1.0,
-        0.22
+        -0.66,
+        0.18,
+        0.2
       ],
-      "watts": 185,
-      "radius": 0.88,
-      "color": "#8EA9DD"
+      "watts": 151,
+      "radius": 0.52,
+      "color": "#BFD6FF",
+      "angle": 0,
+      "blend": 0.54,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
+    },
+    {
+      "name": "RunnerPool",
+      "kind": "spot",
+      "position": [
+        0.53,
+        3.1,
+        -0.38
+      ],
+      "target": [
+        -0.33,
+        0,
+        0.29
+      ],
+      "watts": 237,
+      "radius": 0.19,
+      "color": "#FFDFB7",
+      "angle": 43,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     },
     {
       "name": "SouthRoomReturn",
@@ -124,9 +226,14 @@
         1.1,
         -0.2
       ],
-      "watts": 57.0,
+      "watts": 22,
       "radius": 0.75,
-      "color": "#F9D8AC"
+      "color": "#D8C0A4",
+      "angle": 0,
+      "blend": 0.54,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     },
     {
       "name": "EastRoomReturn",
@@ -141,26 +248,58 @@
         1.1,
         0.1
       ],
-      "watts": 39.0,
+      "watts": 15,
       "radius": 0.65,
-      "color": "#C3C8DC"
+      "color": "#C3C8DC",
+      "angle": 0,
+      "blend": 0.54,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     },
     {
-      "name": "CrownBounce",
-      "kind": "area",
+      "name": "PromptDeskPool",
+      "kind": "spot",
       "position": [
-        0.1,
-        2.98,
-        -0.21
+        -0.13,
+        2.57,
+        0.78
       ],
       "target": [
-        0.1,
-        3.68,
-        -0.19
+        -0.48,
+        0.81,
+        1.49
       ],
-      "watts": 48,
-      "radius": 1.1,
-      "color": "#FFE5C5"
+      "watts": 140,
+      "radius": 0.18,
+      "color": "#FFEACF",
+      "angle": 55,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
+    },
+    {
+      "name": "CrewCasePool",
+      "kind": "spot",
+      "position": [
+        -0.37,
+        2.43,
+        0.2
+      ],
+      "target": [
+        -1.45,
+        0.32,
+        0.34
+      ],
+      "watts": 70,
+      "radius": 0.14,
+      "color": "#D6DEFB",
+      "angle": 29,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     }
   ],
   "vista": [
@@ -484,37 +623,103 @@
   "bake": {
     "resolution": 2048,
     "margin": 5,
-    "texelsPerMetre": 40,
-    "samples": 36,
-    "previewSamples": 8,
+    "texelsPerMetre": 46,
+    "samples": 56,
+    "previewSamples": 16,
     "device": "CPU",
-    "maxResolution": 4096
+    "maxResolution": 4096,
+    "worldStrength": 0.028
   },
-  "exposure": 1.28,
+  "exposure": 1.0,
   "materials": {
     "M_C7R_BoxSeatVelvet": {
-      "tint": "#C8BCBB"
+      "tint": "#FFFFFF",
+      "smoothness": 0.24,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Oxblood.png",
+      "normalMap": "",
+      "maskMap": ""
     },
     "M_C7R_Damask": {
       "tint": "#A4A6A8"
     },
     "M_C7R_RunnerVelvet": {
-      "tint": "#AA9B92"
+      "tint": "#AA9B92",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Runner.png"
     },
     "M_C7R_BoxInteriorWalnut": {
-      "tint": "#D9CEB8"
+      "tint": "#E7D8C8",
+      "metallic": 0.0,
+      "smoothness": 1.0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "normalStrength": 1.0
     },
     "M_C7R_BoxInteriorPlaster": {
-      "tint": "#F3E8D6"
+      "tint": "#C4B5A0",
+      "smoothness": 0.36
     },
     "M_C7R_LandingLimestone": {
       "tint": "#E1DFDB"
     },
     "M_C7R_DressingWallpaper": {
-      "tint": "#D4D8D4"
+      "tint": "#FFFFFF",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_CrewPaper.png"
+    },
+    "M_C7R_GalleryWalnut": {
+      "tint": "#C9BCA8",
+      "metallic": 0.0,
+      "smoothness": 1.0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "normalStrength": 1.0
+    },
+    "M_C7R_M1bCeiling": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#8B8176",
+      "metallic": 0,
+      "smoothness": 0.22,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_BoxFasciaGilt": {
+      "tint": "#BA9F79"
+    },
+    "M_C7R_LandingGilt": {
+      "tint": "#D9BB90"
+    },
+    "M_C7R_LandingLamp": {
+      "tint": "#F5DDB4"
+    },
+    "M_C7R_M1bLens": {
+      "source": "M_C7R_Black",
+      "tint": "#38474A",
+      "metallic": 0,
+      "smoothness": 0.78,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_M1bCanvas": {
+      "source": "M_C7R_TicketDeskLeather",
+      "tint": "#FFFFFF",
+      "metallic": 0,
+      "smoothness": 0.16,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Canvas.png",
+      "normalMap": "",
+      "maskMap": ""
     }
   },
   "extraSources": [
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Canvas.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_CrewPaper.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Oxblood.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Runner.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
     "Assets/_Project/Art/Chapter7/OperaReference/SceneData.json",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
@@ -622,7 +827,7 @@
         1.0,
         -4.6
       ],
-      "watts": 94,
+      "watts": 40.42,
       "radius": 0.68,
       "color": "#FFE4C4"
     },
@@ -639,7 +844,7 @@
         1.05,
         0
       ],
-      "watts": 72,
+      "watts": 30.96,
       "radius": 0.64,
       "color": "#C6D4EA"
     },
@@ -731,5 +936,13 @@
         }
       ]
     }
-  }
+  },
+  "ceiling": "M1bCeiling",
+  "woodRepeat": 1.0,
+  "wallpaperRepeat": 1.2,
+  "flyCrewCase": [
+    -1.45,
+    0.34
+  ],
+  "railBrackets": false
 }

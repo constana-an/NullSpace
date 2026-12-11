@@ -164,3 +164,11 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | 文件 | 声音来源 | SHA-256 |
 |---|---|---|
 | Assets/_Project/Resources/C7_NightStreet.wav | 项目自制。用噪声和振荡器合成夜街的环境声、车轮和马蹄声，长 14 秒。 | `f4f6cff0ec63bd3e7f913a31dbc90fb91931f019208aef6fd93f3e7f87adc2b1` |
+
+## 第七章 M1b 木纹
+
+| 素材和来源 | 作者 | 许可 | 下载原件 SHA-256 | 修改和使用范围 |
+|---|---|---|---|---|
+| [Wood Table 001 · Diffuse 2K](https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_001/wood_table_001_diff_2k.png) | Dimitrios Savva（摄影）、Rico Cilliers（处理） | [CC0 1.0](https://polyhaven.com/license) | `42a0ed3b3ec0c47b6b7dc7c4a996d3827cd5abdefd76bd4baab15fb938682f7d` | 转 8 位并调为胡桃木色，用于 13 号、02 号和西弧廊的固定木作 |
+| [Wood Table 001 · Normal GL 2K](https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_001/wood_table_001_nor_gl_2k.png) | Dimitrios Savva（摄影）、Rico Cilliers（处理） | [CC0 1.0](https://polyhaven.com/license) | `989b53757e5555c5c06f12622efc2d1ac2fc8a2ffa40088f44bc130495281879` | 转 8 位，保留 OpenGL Y+，用于同一批木作 |
+| [Wood Table 001 · Rough 2K](https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_001/wood_table_001_rough_2k.png) | Dimitrios Savva（摄影）、Rico Cilliers（处理） | [CC0 1.0](https://polyhaven.com/license) | `56e67514689acae42cbf3c0e7d168614f79713ba8c8e05d1f8bcc884d87bfaf0` | 压到家具漆面所需的粗糙度范围，转为 URP 遮罩 A 通道，用于同一批木作 |

@@ -1,0 +1,737 @@
+{
+  "pass_": true,
+  "projectGate": {
+    "pass": false,
+    "results": [
+      {
+        "file": "Assets/_Project/Art/CompiledOpera/Level_C7_Opera/Room_LOGE13/Room.fbx",
+        "pass": false,
+        "triangles": 14812,
+        "size_m": [
+          26.446,
+          7.05,
+          8.73
+        ],
+        "lowest_z": -4.79,
+        "materials": [
+          "M_C7R_Black",
+          "M_C7R_BoxFasciaGilt",
+          "M_C7R_BoxFasciaOak",
+          "M_C7R_BoxInteriorPlaster",
+          "M_C7R_BoxInteriorWalnut",
+          "M_C7R_BoxSeatVelvet",
+          "M_C7R_DressingWallpaper",
+          "M_C7R_GalleryWalnut",
+          "M_C7R_LandingGilt",
+          "M_C7R_LandingLamp",
+          "M_C7R_M1bCanvas",
+          "M_C7R_M1bCeiling",
+          "M_C7R_Parquet",
+          "M_C7R_RoomAgedBrass",
+          "M_C7R_RunnerVelvet",
+          "M_C7R_TicketDeskLeather"
+        ],
+        "errors": [
+          "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+          "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+          "qa_check: floating/detached part in Vista (848 verts at [-22.971, -3.457, -4.667])"
+        ],
+        "warnings": [
+          "qa_check: Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "qa_check: Shell: duplicate verts=272 loose verts=0",
+          "qa_check: hidden back-to-back faces: Shell (620 pairs) - delete to save tris",
+          "qa_check: asset lowest point z=-4.79 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "file": "Assets/_Project/Art/CompiledOpera/Level_C7_Opera/Room_LCORR1/Room.fbx",
+        "pass": false,
+        "triangles": 37966,
+        "size_m": [
+          3.5,
+          12.5,
+          4.291
+        ],
+        "lowest_z": -0.251,
+        "materials": [
+          "M_C7R_Black",
+          "M_C7R_BoxFasciaGilt",
+          "M_C7R_BoxInteriorPlaster",
+          "M_C7R_BoxInteriorWalnut",
+          "M_C7R_DressingWallpaper",
+          "M_C7R_GalleryWalnut",
+          "M_C7R_LandingGilt",
+          "M_C7R_LandingLamp",
+          "M_C7R_LandingLimestone",
+          "M_C7R_M1bCeiling",
+          "M_C7R_M1bLens",
+          "M_C7R_M1bProgramPaper",
+          "M_C7R_RoomAgedBrass",
+          "M_C7R_RunnerVelvet",
+          "M_C7R_TicketDeskLeather"
+        ],
+        "errors": [
+          "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+          "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+        ],
+        "warnings": [
+          "qa_check: Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "qa_check: hidden back-to-back faces: Shell (1171 pairs) - delete to save tris",
+          "qa_check: asset lowest point z=-0.251 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "file": "Assets/_Project/Art/CompiledOpera/Level_C7_Opera/Room_LOGE02/Room.fbx",
+        "pass": false,
+        "triangles": 111568,
+        "size_m": [
+          23.1,
+          28.05,
+          12.11
+        ],
+        "lowest_z": -3.85,
+        "materials": [
+          "M_C7R_Black",
+          "M_C7R_BoxFasciaGilt",
+          "M_C7R_BoxFasciaOak",
+          "M_C7R_BoxFasciaStone",
+          "M_C7R_BoxInteriorPlaster",
+          "M_C7R_BoxInteriorWalnut",
+          "M_C7R_BoxSeatVelvet",
+          "M_C7R_Crimson",
+          "M_C7R_Damask",
+          "M_C7R_DomeFresco",
+          "M_C7R_GalleryWalnut",
+          "M_C7R_LandingGilt",
+          "M_C7R_LandingLamp",
+          "M_C7R_M1bCanvas",
+          "M_C7R_M1bCeiling",
+          "M_C7R_M1bGalleryMezz",
+          "M_C7R_M1bGalleryRear",
+          "M_C7R_M1bLens",
+          "M_C7R_M1bShawl",
+          "M_C7R_M1bStallsVelvet",
+          "M_C7R_M1bStallsVelvetSeat",
+          "M_C7R_Parquet",
+          "M_C7R_RoomAgedBrass",
+          "M_C7R_RunnerVelvet",
+          "M_C7R_TicketDeskLeather"
+        ],
+        "errors": [
+          "qa_check: floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+          "qa_check: floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+          "qa_check: floating/detached part in Vista (21 verts at [1.585, 16.835, -3.32])",
+          "qa_check: floating/detached part in Vista (384 verts at [9.175, 3.975, 7.816])",
+          "qa_check: floating/detached part in Vista (9735 verts at [15.139, 3.428, 0.277])"
+        ],
+        "warnings": [
+          "qa_check: Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "qa_check: Shell: duplicate verts=248 loose verts=0",
+          "qa_check: Vista: ~66.47% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "qa_check: Vista: duplicate verts=115 loose verts=0",
+          "qa_check: hidden back-to-back faces: Shell (767 pairs) - delete to save tris",
+          "qa_check: hidden back-to-back faces: Vista (137 pairs) - delete to save tris",
+          "qa_check: asset lowest point z=-3.85 (not resting on ground plane z=0)"
+        ]
+      }
+    ]
+  },
+  "operaRoles": [
+    {
+      "room": "Room_LOGE13",
+      "pass_": true,
+      "errors": [],
+      "expectedDetached": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (848 verts at [-22.971, -3.457, -4.667])"
+      ],
+      "triangles": 14812,
+      "budget": 250000,
+      "raw": {
+        "ok": true,
+        "pass": false,
+        "errors": [
+          "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+          "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+          "floating/detached part in Vista (848 verts at [-22.971, -3.457, -4.667])"
+        ],
+        "warnings": [
+          "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "Shell: duplicate verts=272 loose verts=0",
+          "hidden back-to-back faces: Shell (620 pairs) - delete to save tris",
+          "asset lowest point z=-4.79 (not resting on ground plane z=0)"
+        ],
+        "ground_z": -4.79,
+        "zfighting": [],
+        "floating": [
+          {
+            "object": "Axis_X",
+            "island_verts": 8,
+            "center": [
+              1.0,
+              0.0,
+              0.5
+            ]
+          },
+          {
+            "object": "Axis_Z",
+            "island_verts": 8,
+            "center": [
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          {
+            "object": "Vista",
+            "island_verts": 848,
+            "center": [
+              -22.971,
+              -3.457,
+              -4.667
+            ]
+          }
+        ],
+        "back_to_back": [
+          {
+            "where": "Shell",
+            "tri_pairs": 620
+          }
+        ],
+        "enclosed": [],
+        "objects": {
+          "Axis_X": {
+            "verts": 8,
+            "faces": 12,
+            "tris": 12,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 1,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 0.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 25.1
+          },
+          "Axis_Z": {
+            "verts": 8,
+            "faces": 12,
+            "tris": 12,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 1,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 0.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 25.1
+          },
+          "Emissive": {
+            "verts": 468,
+            "faces": 924,
+            "tris": 924,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 3,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 100.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 0.0
+          },
+          "Shell": {
+            "verts": 6576,
+            "faces": 12198,
+            "tris": 12198,
+            "ngons": 0,
+            "boundary_edges": 4,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 272,
+            "islands": 239,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 13,
+            "uv_maps": 2,
+            "uv_oob_pct": 82.13,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 100.0,
+            "uv_coverage_pct": 100.0
+          },
+          "Vista": {
+            "verts": 848,
+            "faces": 1666,
+            "tris": 1666,
+            "ngons": 0,
+            "boundary_edges": 28,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 1,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 2,
+            "uv_maps": 1,
+            "uv_oob_pct": 87.9,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 100.0
+          }
+        }
+      }
+    },
+    {
+      "room": "Room_LCORR1",
+      "pass_": true,
+      "errors": [],
+      "expectedDetached": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+      ],
+      "triangles": 37966,
+      "budget": 250000,
+      "raw": {
+        "ok": true,
+        "pass": false,
+        "errors": [
+          "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+          "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])"
+        ],
+        "warnings": [
+          "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Shell (1171 pairs) - delete to save tris",
+          "asset lowest point z=-0.251 (not resting on ground plane z=0)"
+        ],
+        "ground_z": -0.251,
+        "zfighting": [],
+        "floating": [
+          {
+            "object": "Axis_X",
+            "island_verts": 8,
+            "center": [
+              1.0,
+              0.0,
+              0.5
+            ]
+          },
+          {
+            "object": "Axis_Z",
+            "island_verts": 8,
+            "center": [
+              0.0,
+              1.0,
+              0.5
+            ]
+          }
+        ],
+        "back_to_back": [
+          {
+            "where": "Shell",
+            "tri_pairs": 1171
+          }
+        ],
+        "enclosed": [],
+        "objects": {
+          "Axis_X": {
+            "verts": 8,
+            "faces": 12,
+            "tris": 12,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 1,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 0.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 25.1
+          },
+          "Axis_Z": {
+            "verts": 8,
+            "faces": 12,
+            "tris": 12,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 1,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 0.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 25.1
+          },
+          "Emissive": {
+            "verts": 936,
+            "faces": 1848,
+            "tris": 1848,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 6,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 100.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 0.0
+          },
+          "Shell": {
+            "verts": 18798,
+            "faces": 36094,
+            "tris": 36094,
+            "ngons": 0,
+            "boundary_edges": 4,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 376,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 14,
+            "uv_maps": 2,
+            "uv_oob_pct": 76.12,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 100.0,
+            "uv_coverage_pct": 100.0
+          }
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE02",
+      "pass_": true,
+      "errors": [],
+      "expectedDetached": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (21 verts at [1.585, 16.835, -3.32])",
+        "floating/detached part in Vista (384 verts at [9.175, 3.975, 7.816])",
+        "floating/detached part in Vista (9735 verts at [15.139, 3.428, 0.277])"
+      ],
+      "triangles": 111568,
+      "budget": 250000,
+      "raw": {
+        "ok": true,
+        "pass": false,
+        "errors": [
+          "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+          "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+          "floating/detached part in Vista (21 verts at [1.585, 16.835, -3.32])",
+          "floating/detached part in Vista (384 verts at [9.175, 3.975, 7.816])",
+          "floating/detached part in Vista (9735 verts at [15.139, 3.428, 0.277])"
+        ],
+        "warnings": [
+          "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "Shell: duplicate verts=248 loose verts=0",
+          "Vista: ~66.47% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "Vista: duplicate verts=115 loose verts=0",
+          "hidden back-to-back faces: Shell (767 pairs) - delete to save tris",
+          "hidden back-to-back faces: Vista (137 pairs) - delete to save tris",
+          "asset lowest point z=-3.85 (not resting on ground plane z=0)"
+        ],
+        "ground_z": -3.85,
+        "zfighting": [],
+        "floating": [
+          {
+            "object": "Axis_X",
+            "island_verts": 8,
+            "center": [
+              1.0,
+              0.0,
+              0.5
+            ]
+          },
+          {
+            "object": "Axis_Z",
+            "island_verts": 8,
+            "center": [
+              0.0,
+              1.0,
+              0.5
+            ]
+          },
+          {
+            "object": "Vista",
+            "island_verts": 21,
+            "center": [
+              1.585,
+              16.835,
+              -3.32
+            ]
+          },
+          {
+            "object": "Vista",
+            "island_verts": 384,
+            "center": [
+              9.175,
+              3.975,
+              7.816
+            ]
+          },
+          {
+            "object": "Vista",
+            "island_verts": 9735,
+            "center": [
+              15.139,
+              3.428,
+              0.277
+            ]
+          }
+        ],
+        "back_to_back": [
+          {
+            "where": "Shell",
+            "tri_pairs": 767
+          },
+          {
+            "where": "Vista",
+            "tri_pairs": 137
+          }
+        ],
+        "enclosed": [],
+        "objects": {
+          "Axis_X": {
+            "verts": 8,
+            "faces": 12,
+            "tris": 12,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 1,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 0.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 25.1
+          },
+          "Axis_Z": {
+            "verts": 8,
+            "faces": 12,
+            "tris": 12,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 1,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 0.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 25.1
+          },
+          "Emissive": {
+            "verts": 468,
+            "faces": 924,
+            "tris": 924,
+            "ngons": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 0,
+            "islands": 3,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 1,
+            "uv_maps": 1,
+            "uv_oob_pct": 100.0,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 0.0,
+            "uv_coverage_pct": 0.0
+          },
+          "Shell": {
+            "verts": 8196,
+            "faces": 15290,
+            "tris": 15290,
+            "ngons": 0,
+            "boundary_edges": 4,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 248,
+            "islands": 278,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 15,
+            "uv_maps": 2,
+            "uv_oob_pct": 82.3,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 100.0,
+            "uv_coverage_pct": 100.0
+          },
+          "Vista": {
+            "verts": 49456,
+            "faces": 95330,
+            "tris": 95330,
+            "ngons": 0,
+            "boundary_edges": 1032,
+            "nonmanifold_edges": 0,
+            "wire_edges": 0,
+            "loose_verts": 0,
+            "degenerate_faces": 0,
+            "zero_length_edges": 0,
+            "inconsistent_normals_edges": 0,
+            "duplicate_verts": 115,
+            "islands": 644,
+            "inside_out_islands": 0,
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "materials": 12,
+            "uv_maps": 1,
+            "uv_oob_pct": 98.79,
+            "uv_zero_area_faces": 0,
+            "uv_overlap_pct": 66.47,
+            "uv_coverage_pct": 81.1
+          }
+        }
+      }
+    }
+  ]
+}

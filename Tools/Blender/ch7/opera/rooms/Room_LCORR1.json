@@ -1,6 +1,6 @@
 {
   "finish": "corridor",
-  "intent": "引座员停在西侧固定台登记，沿墙灯和地毯引导通行。",
+  "intent": "引座员把未发完的节目单叠入浅托盘，把手电关了横放在旁边。西墙的提示本谱台仍留给玩法。",
   "corridorBend": 0.077,
   "wallpaper": "DressingWallpaper",
   "sconces": [
@@ -52,13 +52,38 @@
         2.25,
         -1.49
       ],
-      "watts": 55,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 9.0,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_01Wash",
+      "kind": "spot",
+      "position": [
+        -1.125,
+        2.238,
+        -1.49
+      ],
+      "target": [
+        -1.49,
+        1.32,
+        -1.49
+      ],
+      "watts": 62.4,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "WallSconce_02",
@@ -73,13 +98,38 @@
         2.26,
         1.54
       ],
-      "watts": 55,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 9.0,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_02Wash",
+      "kind": "spot",
+      "position": [
+        1.125,
+        2.2479999999999998,
+        1.54
+      ],
+      "target": [
+        1.49,
+        1.3299999999999998,
+        1.54
+      ],
+      "watts": 82.99199999999999,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "WallSconce_03",
@@ -94,13 +144,38 @@
         2.23,
         2.45
       ],
-      "watts": 55,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 9.0,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_03Wash",
+      "kind": "spot",
+      "position": [
+        -1.125,
+        2.218,
+        2.45
+      ],
+      "target": [
+        -1.49,
+        1.3,
+        2.45
+      ],
+      "watts": 82.99199999999999,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "WallSconce_04",
@@ -115,13 +190,38 @@
         2.23,
         -5.17
       ],
-      "watts": 55,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 9.0,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_04Wash",
+      "kind": "spot",
+      "position": [
+        1.125,
+        2.218,
+        -5.17
+      ],
+      "target": [
+        1.49,
+        1.3,
+        -5.17
+      ],
+      "watts": 62.4,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "WallSconce_05",
@@ -136,13 +236,38 @@
         2.28,
         -5.18
       ],
-      "watts": 55,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 9.0,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_05Wash",
+      "kind": "spot",
+      "position": [
+        -1.125,
+        2.268,
+        -5.18
+      ],
+      "target": [
+        -1.49,
+        1.3499999999999999,
+        -5.18
+      ],
+      "watts": 62.4,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
     },
     {
       "name": "WallSconce_06",
@@ -157,30 +282,148 @@
         2.26,
         5.35
       ],
-      "watts": 55,
-      "radius": 0.19,
-      "color": "#FFEAD4",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 9.0,
+      "radius": 0.06,
+      "color": "#FFE1BB",
       "angle": 0,
-      "realtime": true
+      "blend": 0.54,
+      "realtime": true,
+      "intensity": 0.38,
+      "range": 2.6,
+      "specular": 0.4
+    },
+    {
+      "name": "WallSconce_06Wash",
+      "kind": "spot",
+      "position": [
+        1.125,
+        2.2479999999999998,
+        5.35
+      ],
+      "target": [
+        1.49,
+        1.3299999999999998,
+        5.35
+      ],
+      "watts": 62.4,
+      "radius": 0.065,
+      "color": "#FFE0BC",
+      "angle": 58,
+      "blend": 0.66,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0,
+      "specular": 0.12
+    },
+    {
+      "name": "RunnerNorthPool",
+      "kind": "spot",
+      "position": [
+        -0.31,
+        3.38,
+        3.23
+      ],
+      "target": [
+        0.03,
+        0,
+        2.56
+      ],
+      "watts": 454,
+      "radius": 0.18,
+      "color": "#FFE0B4",
+      "angle": 37,
+      "blend": 0.67,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
+    },
+    {
+      "name": "RunnerMiddlePool",
+      "kind": "spot",
+      "position": [
+        0.33,
+        3.36,
+        0.0
+      ],
+      "target": [
+        0,
+        0,
+        -0.6
+      ],
+      "watts": 348,
+      "radius": 0.18,
+      "color": "#FFD5A5",
+      "angle": 38,
+      "blend": 0.64,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
+    },
+    {
+      "name": "RunnerSouthPool",
+      "kind": "spot",
+      "position": [
+        0.1,
+        3.31,
+        -3.2
+      ],
+      "target": [
+        0,
+        0,
+        -3.85
+      ],
+      "watts": 302,
+      "radius": 0.18,
+      "color": "#F6DDC5",
+      "angle": 34,
+      "blend": 0.64,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
+    },
+    {
+      "name": "ProgrammePool",
+      "kind": "spot",
+      "position": [
+        0.66,
+        2.39,
+        1.44
+      ],
+      "target": [
+        1.22,
+        0.91,
+        1.61
+      ],
+      "watts": 78,
+      "radius": 0.16,
+      "color": "#FFE1B9",
+      "angle": 45,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     },
     {
       "name": "HouseWindowBounce",
       "kind": "area",
       "position": [
-        3.03,
-        2.15,
-        -3.5
+        2.86,
+        1.72,
+        -3.63
       ],
       "target": [
-        -0.4,
-        0.8,
-        -3.5
+        0.15,
+        0.33,
+        -3.84
       ],
-      "watts": 111,
-      "radius": 0.85,
-      "color": "#E6DDE1"
+      "watts": 22,
+      "radius": 0.66,
+      "color": "#BAC9E6",
+      "angle": 0,
+      "blend": 0.54,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     },
     {
       "name": "MezzanineReturn",
@@ -195,9 +438,14 @@
         1.2,
         -3.8
       ],
-      "watts": 94.5,
+      "watts": 19,
       "radius": 0.8,
-      "color": "#FFD4A2"
+      "color": "#FFD4A2",
+      "angle": 0,
+      "blend": 0.54,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     },
     {
       "name": "NorthReturn",
@@ -212,43 +460,14 @@
         1,
         4.2
       ],
-      "watts": 48.0,
+      "watts": 15,
       "radius": 0.72,
-      "color": "#E4C2AC"
-    },
-    {
-      "name": "SconceCrownSouth",
-      "kind": "area",
-      "position": [
-        0,
-        2.98,
-        -3
-      ],
-      "target": [
-        0,
-        3.7,
-        -3
-      ],
-      "watts": 53,
-      "radius": 0.94,
-      "color": "#FFE3B9"
-    },
-    {
-      "name": "SconceCrownNorth",
-      "kind": "area",
-      "position": [
-        0,
-        2.98,
-        3
-      ],
-      "target": [
-        0,
-        3.7,
-        3
-      ],
-      "watts": 53,
-      "radius": 0.94,
-      "color": "#FFE3B9"
+      "color": "#E4C2AC",
+      "angle": 0,
+      "blend": 0.54,
+      "realtime": false,
+      "intensity": 0.0,
+      "range": 3.0
     }
   ],
   "vista": [],
@@ -523,37 +742,102 @@
   "bake": {
     "resolution": 2048,
     "margin": 5,
-    "texelsPerMetre": 40,
-    "samples": 32,
-    "previewSamples": 8,
+    "texelsPerMetre": 42,
+    "samples": 56,
+    "previewSamples": 16,
     "device": "CPU",
-    "maxResolution": 4096
+    "maxResolution": 4096,
+    "worldStrength": 0.042
   },
-  "exposure": 1.3,
+  "exposure": 1.0,
   "materials": {
     "M_C7R_BoxSeatVelvet": {
-      "tint": "#C8BCBB"
+      "tint": "#FFFFFF",
+      "smoothness": 0.24,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Oxblood.png",
+      "normalMap": "",
+      "maskMap": ""
     },
     "M_C7R_Damask": {
       "tint": "#A4A6A8"
     },
     "M_C7R_RunnerVelvet": {
-      "tint": "#AA9B92"
+      "tint": "#AA9B92",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Runner.png"
     },
     "M_C7R_BoxInteriorWalnut": {
-      "tint": "#D9CEB8"
+      "tint": "#E7D8C8",
+      "metallic": 0.0,
+      "smoothness": 1.0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "normalStrength": 1.0
     },
     "M_C7R_BoxInteriorPlaster": {
-      "tint": "#F3E8D6"
+      "tint": "#BAB4A6",
+      "smoothness": 0.36
     },
     "M_C7R_LandingLimestone": {
-      "tint": "#E1DFDB"
+      "tint": "#B6AFA2"
     },
     "M_C7R_DressingWallpaper": {
-      "tint": "#DDD6C2"
+      "tint": "#E5DDC6",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_CrewPaper.png"
+    },
+    "M_C7R_GalleryWalnut": {
+      "tint": "#C9BCA8",
+      "metallic": 0.0,
+      "smoothness": 1.0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "normalStrength": 1.0
+    },
+    "M_C7R_M1bCeiling": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#8B8176",
+      "metallic": 0,
+      "smoothness": 0.22,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_BoxFasciaGilt": {
+      "tint": "#BA9F79"
+    },
+    "M_C7R_LandingGilt": {
+      "tint": "#D9BB90"
+    },
+    "M_C7R_LandingLamp": {
+      "tint": "#F5DDB4"
+    },
+    "M_C7R_M1bLens": {
+      "source": "M_C7R_Black",
+      "tint": "#38474A",
+      "metallic": 0,
+      "smoothness": 0.78,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_M1bProgramPaper": {
+      "source": "M_C7R_Ivory",
+      "tint": "#CDC2A9",
+      "metallic": 0,
+      "smoothness": 0.18,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": ""
     }
   },
   "extraSources": [
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_CrewPaper.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Oxblood.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Runner.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
     "Assets/_Project/Art/Chapter7/OperaReference/SceneData.json",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
@@ -654,7 +938,7 @@
         0.8,
         8.3
       ],
-      "watts": 92,
+      "watts": 39.56,
       "radius": 0.7,
       "color": "#FFDCC7"
     },
@@ -671,9 +955,16 @@
         0.8,
         -8.4
       ],
-      "watts": 91,
+      "watts": 39.13,
       "radius": 0.69,
       "color": "#FFE1C4"
     }
+  ],
+  "ceiling": "M1bCeiling",
+  "woodRepeat": 1.0,
+  "wallpaperRepeat": 1.2,
+  "usherTable": [
+    1.248,
+    1.61
   ]
 }
