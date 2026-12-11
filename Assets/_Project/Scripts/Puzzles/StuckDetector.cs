@@ -519,10 +519,6 @@ namespace NullSpace.Puzzles
         }
 
         /// <summary>
-        /// Issue #73: boxes at rest (not sliding, grounded, not being pushed onward) whose centre is inside one of the
-        /// level's box traps. Box traps are in fixed rooms (validated), so room-local = world − room position.
-        /// </summary>
-        /// <summary>
         /// Order-independent key of the same "box in trap" pairs as <see cref="LostBoxes"/>, without allocating (every
         /// frame): 0 = none; the count is folded in so that one pair and its "absence" never coincide.
         /// </summary>
@@ -546,6 +542,10 @@ namespace NullSpace.Puzzles
             return count == 0 ? 0 : unchecked(key * 31 + count);
         }
 
+        /// <summary>
+        /// Issue #73: boxes at rest (not sliding, grounded, not being pushed onward) whose centre is inside one of the
+        /// level's box traps. Box traps are in fixed rooms (validated), so room-local = world − room position.
+        /// </summary>
         List<string> LostBoxes()
         {
             var lost = new List<string>();
