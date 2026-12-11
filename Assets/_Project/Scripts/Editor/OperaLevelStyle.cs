@@ -306,7 +306,7 @@ namespace NullSpace.EditorTools
 
         Material Create(string room, string part, string slot, MaterialSpec spec)
         {
-            Material mat = LevelPresentationBuilder.GetOrCreateShaderMaterial($"{OperaLevelStyle.MaterialPrefix}{room}_{part}_{Sanitise(slot)}", OperaLevelStyle.ShellShader);
+            Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{OperaLevelStyle.MaterialPrefix}{room}_{part}_{Sanitise(slot)}", OperaLevelStyle.ShellShader);
             mat.SetTexture("_BaseMap", Tex(spec?.baseMap));
             mat.SetTexture("_NormalMap", Tex(spec?.normalMap));
             mat.SetTexture("_MaskMap", Tex(spec?.maskMap));
