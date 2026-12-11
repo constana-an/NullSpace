@@ -27,6 +27,7 @@ namespace NullSpace.EditorTools
 
             var sg = stage.Find("Geometry");
             var wg = wing.Find("Geometry");
+            FinishPaintedDoor(sg);
             sg.Find("Floor").GetComponent<MeshRenderer>().sharedMaterial = oak;
             foreach (Transform part in sg)
                 if (part.name.StartsWith("Wall_North"))
@@ -101,6 +102,62 @@ namespace NullSpace.EditorTools
                 foreach (int side in new[] { -1, 1 })
                     Block(flat.transform, "Scenic stile", side * 1.71f, 0, .125f, .11f, 3.97f, .082f, timber);
             }
+        }
+
+        // Mount each render-only piece beside the original frame so the existing reveal/reset owns its visibility.
+        static void FinishPaintedDoor(Transform stageGeometry)
+        {
+            const string prefix = "DoorFrame_Socket_STAGE_Paint_";
+            var head = stageGeometry.Find(prefix + "Head");
+            var l = stageGeometry.Find(prefix + "JambL");
+            var r = stageGeometry.Find(prefix + "JambR");
+            bool shown = head.GetComponent<MeshRenderer>().enabled;
+            var wood = Finish("ScenicTimber");
+            var pine = Finish("SceneryPine");
+            var linen = Finish("SceneryCanvas");
+            var bronze = Finish("PatinatedTrim");
+            var gilt = Finish("Gold");
+            var black = Finish("ScenicIron");
+
+            foreach (var part in new[] { l, r, head })
+                part.GetComponent<MeshRenderer>().sharedMaterial = wood;
+
+            // The lip of the stock frame is the aperture limit. No new trim crosses that line.
+            float face = head.localPosition.z - head.localScale.z * .5f;
+            float width = head.localScale.x;
+            float height = head.localPosition.y + .5f * head.localScale.y;
+            void Strip(string name, float x, float y, float z, float w, float h, float d, Material m)
+            {
+                var piece = Block(stageGeometry, prefix + name, x, y, z, w, h, d, m);
+                piece.GetComponent<MeshRenderer>().enabled = shown;
+            }
+
+            foreach (int side in new[] { -1, 1 })
+            {
+                var jamb = side < 0 ? l : r;
+                float x = Mathf.Abs(jamb.localPosition.x);
+                Strip("Canvas stile", side*x, height*.5f, face-.022f, .121f, height-.014f, .046f, linen);
+                Strip("Painted narrow bead", side*(x-.054f), (height-.12f)*.5f, face-.053f,
+                    .018f, height-.12f, .021f, gilt);
+                Strip("Scribed outer edge", side*(x+.053f), (height-.13f)*.5f, face-.049f,
+                    .010f, height-.16f, .017f, bronze);
+                // Timber cleats are visible from a three-quarter view, outside the clear opening.
+                Strip("Pine return", side*(x+.101f), 1.08f, face+.082f, .064f, 2.09f, .23f, pine);
+                Strip("Iron cleat", side*(x+.137f), .26f, face+.043f, .022f, .22f, .225f, black);
+                Strip("Iron cleat high", side*(x+.137f), 1.98f, face+.043f, .022f, .15f, .225f, black);
+                foreach (float y in new[] { .232f, 1.96f })
+                    Strip("Recessed screw", side*(x+.012f), y, face-.051f, .022f, .022f, .017f, bronze);
+            }
+            float yh = head.localPosition.y;
+            Strip("Canvas lintel", 0, yh, face-.024f, width+.268f, .12f, .052f, linen);
+            Strip("Gilt lintel bead", 0, yh-.052f, face-.059f, width+.29f, .020f, .019f, gilt);
+            Strip("Lifted edge of canvas", 0, yh+.045f, face-.051f, width+.261f, .012f, .021f, bronze);
+            Strip("Batten cap", 0, yh+.093f, face+.000f, width+.31f, .032f, .174f, pine);
+            // A thin, non-colliding strap set into the stage-side decking, before the actual portal plane.
+            Strip("Worn flush threshold", 0, .006f, face-.055f, width-.023f, .008f, .104f, bronze);
+            Strip("Worn threshold lip", 0, .010f, face-.099f, width-.031f, .004f, .013f, gilt);
+            for (int i=-2; i<=2; i++)
+                Strip("Threshold pin", i*.408f, .0105f, face-.049f, .016f, .003f, .015f, black);
         }
 
         static void Weight(Transform rack, float x, MovingPlatform batten, Material enamel, Material brass, Material dark)
