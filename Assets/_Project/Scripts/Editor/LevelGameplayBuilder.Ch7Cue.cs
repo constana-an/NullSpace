@@ -110,7 +110,7 @@ namespace NullSpace.EditorTools
             Font font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>(ItemMarkFontPath) ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Vector3 page = s_ItemLook["score"];
             float w = page.x + 0.04f, d = page.z + 0.04f;
-            const float strip = 0.012f, lift = 0.0015f;
+            const float strip = 0.012f, lift = SlotPlateRise + 0.0015f; // on the slot plate
             for (int i = 0; i < level.cueDesk.slots.Count; i++)
             {
                 string id = level.cueDesk.slots[i];
@@ -121,7 +121,7 @@ namespace NullSpace.EditorTools
                 LanternPart(slot, $"ItemSlot_{id}_Outline_W", new Vector3(-w * 0.5f, lift, 0f), new Vector3(strip, 0.002f, d), cube, ink, false);
                 var label = new GameObject($"ItemSlot_{id}_Number");
                 label.transform.SetParent(slot, false);
-                label.transform.localPosition = new Vector3(0f, 0.002f, 0f);
+                label.transform.localPosition = new Vector3(0f, SlotPlateRise + 0.002f, 0f);
                 label.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); // lying on the plate, reading from -Z (like the item codes)
                 var text = label.AddComponent<TextMesh>();
                 text.text = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);

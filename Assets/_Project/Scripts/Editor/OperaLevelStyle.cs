@@ -221,7 +221,39 @@ namespace NullSpace.EditorTools
                 foreach (NullSpace.Rooms.DoorNameplate plate in root.GetComponentsInChildren<NullSpace.Rooms.DoorNameplate>(true))
                     if (Plaque(plate.transform, walnut, brass)) n++;
             }
+            return n + MatchNeighbourFrames(ctx, compiled, red, navy);
+        }
+
+        /// <summary>Z-fighting (2026-12-11): where two rooms' walls overlap at a connected pair (111 foyer / green room),
+        /// both rooms' door frames stand in the same place and their jambs share planes. A Greybox neighbour's frame piece
+        /// that overlaps a compiled room's takes the same lacquer, so the shared faces are one material.</summary>
+        static int MatchNeighbourFrames(LevelBuildContext ctx, List<string> compiled, Material red, Material navy)
+        {
+            IEnumerable<Renderer> Frames(Transform room) =>
+                room.Find(GreyboxRoomBuilder.GeometryName)?.GetComponentsInChildren<Renderer>(true)
+                    .Where(r => r.name.StartsWith("DoorFrame_", StringComparison.Ordinal)) ?? Enumerable.Empty<Renderer>();
+            var lacquered = compiled.Where(ctx.Rooms.ContainsKey).SelectMany(id => Frames(ctx.Rooms[id])).Select(r => r.bounds).ToList();
+            int n = 0;
+            foreach (KeyValuePair<string, Transform> room in ctx.Rooms)
+            {
+                if (compiled.Contains(room.Key)) continue;
+                foreach (Renderer r in Frames(room.Value))
+                {
+                    string mn = r.sharedMaterial != null ? r.sharedMaterial.name : "";
+                    Material to = mn == "MAT_Greybox_SignalRed" ? red : mn == "MAT_Greybox_Navy" ? navy : null;
+                    if (to == null || !lacquered.Any(b => Overlaps(b, r.bounds))) continue;
+                    r.sharedMaterial = to;
+                    n++;
+                }
+            }
             return n;
+        }
+
+        static bool Overlaps(Bounds a, Bounds b)
+        {
+            for (int i = 0; i < 3; i++)
+                if (Mathf.Min(a.max[i], b.max[i]) - Mathf.Max(a.min[i], b.min[i]) < 0.001f) return false;
+            return true;
         }
 
         /// <summary>Opera_v1 door film: a dim gilt veil, a thin warm edge, the partner room slightly darker.</summary>
@@ -289,11 +321,14 @@ namespace NullSpace.EditorTools
                 r.shadowCastingMode = ShadowCastingMode.Off;
             }
             const float e = 0.035f;   // brass edge
-            Box("Board", Vector3.zero, new Vector3(w, h, 0.016f), board);
-            Box("EdgeTop", new Vector3(0f, (h - e) * 0.5f, -0.004f), new Vector3(w, e, 0.022f), edge);
-            Box("EdgeBottom", new Vector3(0f, -(h - e) * 0.5f, -0.004f), new Vector3(w, e, 0.022f), edge);
-            Box("EdgeLeft", new Vector3(-(w - e) * 0.5f, 0f, -0.004f), new Vector3(e, h, 0.022f), edge);
-            Box("EdgeRight", new Vector3((w - e) * 0.5f, 0f, -0.004f), new Vector3(e, h, 0.022f), edge);
+            // Z-fighting (CoplanarFaceCheck): the board's sides stay 2 mm inside the brass frame, and no face of either lies
+            // in a plane of the compiled walls behind (wall face root +0.006, panel and moulding faces at +0.004 and
+            // -0.008, +0.0025): board -0.0105..0, frame -0.015..+0.001.
+            Box("Board", new Vector3(0f, 0f, -0.00525f), new Vector3(w - 0.004f, h - 0.004f, 0.0105f), board);
+            Box("EdgeTop", new Vector3(0f, (h - e) * 0.5f, -0.007f), new Vector3(w, e, 0.016f), edge);
+            Box("EdgeBottom", new Vector3(0f, -(h - e) * 0.5f, -0.007f), new Vector3(w, e, 0.016f), edge);
+            Box("EdgeLeft", new Vector3(-(w - e) * 0.5f, 0f, -0.007f), new Vector3(e, h, 0.016f), edge);
+            Box("EdgeRight", new Vector3((w - e) * 0.5f, 0f, -0.007f), new Vector3(e, h, 0.016f), edge);
             return true;
         }
 

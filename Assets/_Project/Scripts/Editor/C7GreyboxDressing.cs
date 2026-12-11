@@ -114,7 +114,7 @@ namespace NullSpace.EditorTools
                     columns.Sort();
                     float half = columns.Count > 1 ? (columns[1] - columns[0]) * 0.5f : p.size.x * 0.5f;
                     float faceZ = p.center.z + p.size.z * 0.5f;      // the lockers' face (the door stands in front of it)
-                    float bottom = driver.position.y;
+                    float bottom = driver.position.y - 0.002f; // 2 mm into the ledge, not in its top plane
                     var edges = new List<float>();
                     for (int i = 0; i < columns.Count; i++) edges.Add(columns[i] - half);
                     edges.Add(columns[columns.Count - 1] + half);
@@ -127,8 +127,11 @@ namespace NullSpace.EditorTools
                             Vector3 lo = f.center - f.size * 0.5f, hi = f.center + f.size * 0.5f;
                             if (lo.z >= faceZ - 0.01f && lo.x <= x + 0.01f && hi.x >= x - 0.01f) top = Mathf.Max(top, hi.y);
                         }
-                        Box(geometry, $"{CompartmentPrefix}Divider_{x:0.00}", new Vector3(x, (bottom + top) * 0.5f, faceZ - p.size.z * 0.6f),
-                            new Vector3(0.025f, top - bottom, p.size.z * 1.2f), cube, divider, false);
+                        // back 1 cm into the lockers (not in the plane of their face and the moving door's back), so the top
+                        // stays 2 mm under theirs
+                        top -= 0.002f;
+                        Box(geometry, $"{CompartmentPrefix}Divider_{x:0.00}", new Vector3(x, (bottom + top) * 0.5f, faceZ - p.size.z * 0.6f + 0.005f),
+                            new Vector3(0.025f, top - bottom, p.size.z * 1.2f + 0.01f), cube, divider, false);
                     }
                 }
             }

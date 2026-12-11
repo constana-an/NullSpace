@@ -1,0 +1,12 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1600, "height": 900,
+  "shots": [
+    { "name": "gate_1_front", "room": "Room_FOYER", "local": true, "eye": { "x": 0.0, "y": 1.6, "z": 1.1 }, "yaw": 0, "pitch": -40 },
+    { "name": "gate_2_left", "room": "Room_FOYER", "local": true, "eye": { "x": -0.8, "y": 1.6, "z": 1.3 }, "yaw": 35, "pitch": -35 },
+    { "name": "gate_3_grazing", "room": "Room_FOYER", "local": true, "eye": { "x": 0.5, "y": 1.15, "z": 1.0 }, "yaw": -12, "pitch": -12 },
+    { "name": "locker07_1_front", "room": "Room_CLOAK", "local": true, "eye": { "x": 0.21, "y": 1.6, "z": 0.9 }, "yaw": 0, "pitch": -40 },
+    { "name": "locker07_2_left", "room": "Room_CLOAK", "local": true, "eye": { "x": -0.5, "y": 1.6, "z": 1.0 }, "yaw": 35, "pitch": -35 },
+    { "name": "locker07_3_grazing", "room": "Room_CLOAK", "local": true, "eye": { "x": 0.6, "y": 1.1, "z": 0.8 }, "yaw": -15, "pitch": -10 }
+  ]
+}

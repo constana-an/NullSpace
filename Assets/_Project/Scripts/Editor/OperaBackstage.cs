@@ -85,8 +85,9 @@ namespace NullSpace.EditorTools
             }
             Part(frame, "Fly loft", PrimitiveType.Cube, new Vector3(cx,cy+height+.02f,-.12f),
                 new Vector3(width+.13f,height+.04f,.06f), velvet);
-            Part(frame, "Valance edge", PrimitiveType.Cube, new Vector3(cx,cy+height/2+.025f,-.16f),
-                new Vector3(width+.17f,.05f,.07f), trim);
+            // 4 mm below the loft's bottom (not in its plane: z-fighting)
+            Part(frame, "Valance edge", PrimitiveType.Cube, new Vector3(cx,cy+height/2+.023f,-.16f),
+                new Vector3(width+.17f,.054f,.07f), trim);
         }
 
         static Material Plate(Texture2D atlas, int index, int half = -1)
