@@ -1,0 +1,519 @@
+{
+  "hash": "3b8643b77bf7a7cf702e6d12cded276e30111adfa6690ea26e9e49f0f414ac00",
+  "room": "Room_USHER",
+  "tris": 18116,
+  "texelsPerMetre": 32.2,
+  "exposure": 1,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
+      "slot": "M_C7R_BoxFasciaGilt",
+      "smoothness": 0.43000000000000005,
+      "metallic": 0.72,
+      "tint": "#BA9F79"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_BoxInteriorPlaster",
+      "smoothness": 0.36,
+      "metallic": 0,
+      "tint": "#BAB4A6"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "slot": "M_C7R_BoxInteriorWalnut",
+      "smoothness": 1.0,
+      "metallic": 0.0,
+      "tint": "#E7D8C8"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Velvet.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_CloakBrown",
+      "smoothness": 0.17000000000000004,
+      "metallic": 0,
+      "tint": "#94714C"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Serge.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Serge_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Serge_Mask.png",
+      "slot": "M_C7R_DressingWallpaper",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#E5DDC6"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "slot": "M_C7R_GalleryWalnut",
+      "smoothness": 1.0,
+      "metallic": 0.0,
+      "tint": "#C9BCA8"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_LandingLamp",
+      "smoothness": 0.72,
+      "metallic": 0,
+      "tint": "#F5DDB4"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_M1bCeiling",
+      "smoothness": 0.22,
+      "metallic": 0,
+      "tint": "#8B8176"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_M1bProgramPaper",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "tint": "#CDC2A9"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Breccia.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Breccia_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Breccia_Mask.png",
+      "slot": "M_C7R_M2FohBreccia",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#FFFFFF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_Mask.png",
+      "slot": "M_C7R_M2FohLimestone",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#FFFFFF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Runner.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Runner_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Runner_Mask.png",
+      "slot": "M_C7R_RunnerVelvet",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#AA9B92"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_TicketBookcloth.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_TicketDeskLeather",
+      "smoothness": 0.31000000000000005,
+      "metallic": 0,
+      "tint": "#5A4735"
+    }
+  ],
+  "hide": [
+    "Fixture_StairU_01",
+    "Fixture_StairU_02",
+    "Fixture_StairU_03",
+    "Fixture_StairU_04",
+    "Fixture_StairU_05",
+    "Fixture_StairU_06",
+    "Fixture_StairU_07",
+    "Fixture_StairU_08",
+    "Fixture_StairU_09",
+    "Fixture_StairU_10",
+    "Fixture_StairU_11",
+    "Fixture_StairU_12",
+    "Fixture_StairU_13",
+    "Fixture_StairU_14",
+    "Fixture_StairU_15",
+    "Fixture_StairU_16",
+    "Fixture_StairU_17",
+    "Fixture_StairU_18",
+    "Fixture_StairU_19",
+    "Fixture_StairU_20",
+    "Fixture_StairU_21",
+    "Fixture_StairU_22",
+    "Fixture_StairU_23",
+    "Fixture_StairU_Landing"
+  ],
+  "lights": [
+    {
+      "name": "Lamp_01",
+      "kind": "point",
+      "position": [
+        -2.1100000000000003,
+        2.5,
+        4.65
+      ],
+      "target": [
+        -2.1100000000000003,
+        2.5,
+        4.65
+      ],
+      "color": "#FFE4BB",
+      "intensity": 0.38,
+      "range": 3.6,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "WallWash_01",
+      "kind": "spot",
+      "position": [
+        -2.06,
+        2.41,
+        4.65
+      ],
+      "target": [
+        -2.418,
+        1.1500000000000001,
+        4.65
+      ],
+      "color": "#F9DAB6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 66,
+      "realtime": false
+    },
+    {
+      "name": "Lamp_02",
+      "kind": "point",
+      "position": [
+        -2.1100000000000003,
+        3.3,
+        2.01
+      ],
+      "target": [
+        -2.1100000000000003,
+        3.3,
+        2.01
+      ],
+      "color": "#FFE4BB",
+      "intensity": 0.38,
+      "range": 3.6,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "WallWash_02",
+      "kind": "spot",
+      "position": [
+        -2.06,
+        3.21,
+        2.01
+      ],
+      "target": [
+        -2.418,
+        1.95,
+        2.01
+      ],
+      "color": "#F9DAB6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 66,
+      "realtime": false
+    },
+    {
+      "name": "Lamp_03",
+      "kind": "point",
+      "position": [
+        -2.1100000000000003,
+        4.74,
+        -0.35
+      ],
+      "target": [
+        -2.1100000000000003,
+        4.74,
+        -0.35
+      ],
+      "color": "#FFE4BB",
+      "intensity": 0.38,
+      "range": 3.6,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "WallWash_03",
+      "kind": "spot",
+      "position": [
+        -2.06,
+        4.65,
+        -0.35
+      ],
+      "target": [
+        -2.418,
+        3.3900000000000006,
+        -0.35
+      ],
+      "color": "#F9DAB6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 66,
+      "realtime": false
+    },
+    {
+      "name": "Lamp_04",
+      "kind": "point",
+      "position": [
+        -2.1100000000000003,
+        6.24,
+        -2.96
+      ],
+      "target": [
+        -2.1100000000000003,
+        6.24,
+        -2.96
+      ],
+      "color": "#FFE4BB",
+      "intensity": 0.38,
+      "range": 3.6,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "WallWash_04",
+      "kind": "spot",
+      "position": [
+        -2.06,
+        6.15,
+        -2.96
+      ],
+      "target": [
+        -2.418,
+        4.890000000000001,
+        -2.96
+      ],
+      "color": "#F9DAB6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 66,
+      "realtime": false
+    },
+    {
+      "name": "Lamp_05",
+      "kind": "point",
+      "position": [
+        -0.94,
+        6.54,
+        -5.66
+      ],
+      "target": [
+        -0.94,
+        6.54,
+        -5.66
+      ],
+      "color": "#FFE4BB",
+      "intensity": 0.38,
+      "range": 3.6,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "WallWash_05",
+      "kind": "spot",
+      "position": [
+        -0.94,
+        6.45,
+        -5.61
+      ],
+      "target": [
+        -0.94,
+        5.19,
+        -5.968
+      ],
+      "color": "#F9DAB6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 66,
+      "realtime": false
+    },
+    {
+      "name": "Lamp_06",
+      "kind": "point",
+      "position": [
+        2.1100000000000003,
+        2.89,
+        -1.45
+      ],
+      "target": [
+        2.1100000000000003,
+        2.89,
+        -1.45
+      ],
+      "color": "#FFE4BB",
+      "intensity": 0.38,
+      "range": 3.6,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "WallWash_06",
+      "kind": "spot",
+      "position": [
+        2.06,
+        2.8000000000000003,
+        -1.45
+      ],
+      "target": [
+        2.418,
+        1.5400000000000003,
+        -1.45
+      ],
+      "color": "#F9DAB6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 66,
+      "realtime": false
+    },
+    {
+      "name": "Lamp_07",
+      "kind": "point",
+      "position": [
+        2.1100000000000003,
+        2.46,
+        1.77
+      ],
+      "target": [
+        2.1100000000000003,
+        2.46,
+        1.77
+      ],
+      "color": "#FFE4BB",
+      "intensity": 0.38,
+      "range": 3.6,
+      "angle": 65,
+      "realtime": true
+    },
+    {
+      "name": "WallWash_07",
+      "kind": "spot",
+      "position": [
+        2.06,
+        2.37,
+        1.77
+      ],
+      "target": [
+        2.418,
+        1.11,
+        1.77
+      ],
+      "color": "#F9DAB6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 66,
+      "realtime": false
+    },
+    {
+      "name": "ArrivalSteps",
+      "kind": "spot",
+      "position": [
+        -0.16,
+        3.07,
+        4.96
+      ],
+      "target": [
+        -1.19,
+        0.37,
+        3.31
+      ],
+      "color": "#FFE4BC",
+      "intensity": 0,
+      "range": 5,
+      "angle": 74,
+      "realtime": false
+    },
+    {
+      "name": "MidFlight",
+      "kind": "spot",
+      "position": [
+        -0.28,
+        4.9,
+        0.86
+      ],
+      "target": [
+        -1.31,
+        2.33,
+        0.04
+      ],
+      "color": "#F5DEC5",
+      "intensity": 0,
+      "range": 5,
+      "angle": 69,
+      "realtime": false
+    },
+    {
+      "name": "UpperFlight",
+      "kind": "spot",
+      "position": [
+        -0.53,
+        6.63,
+        -1.45
+      ],
+      "target": [
+        -1.35,
+        3.94,
+        -2.63
+      ],
+      "color": "#F3E2C9",
+      "intensity": 0,
+      "range": 5,
+      "angle": 71,
+      "realtime": false
+    },
+    {
+      "name": "GalleryLanding",
+      "kind": "spot",
+      "position": [
+        1.1,
+        7.1,
+        -3.9
+      ],
+      "target": [
+        -0.28,
+        4.82,
+        -4.81
+      ],
+      "color": "#E7DED0",
+      "intensity": 0,
+      "range": 5,
+      "angle": 69,
+      "realtime": false
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        3.8,
+        0
+      ],
+      "size": [
+        4.9,
+        7.6,
+        12.0
+      ]
+    }
+  ]
+}

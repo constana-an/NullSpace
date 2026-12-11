@@ -1,0 +1,107 @@
+[
+  {
+    "room": "Room_FOYER",
+    "channel": "LightUV",
+    "triangles": 57776,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      4096,
+      4096
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 119.375,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_MEZZ",
+    "channel": "LightUV",
+    "triangles": 13012,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 32.9375,
+    "baseMapCount": 10,
+    "dataMapCount": 12,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_WCORR",
+    "channel": "LightUV",
+    "triangles": 6328,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 33.96875,
+    "baseMapCount": 8,
+    "dataMapCount": 10,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_CLOAK",
+    "channel": "LightUV",
+    "triangles": 9444,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 27.90625,
+    "baseMapCount": 10,
+    "dataMapCount": 12,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_USHER",
+    "channel": "LightUV",
+    "triangles": 16776,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 29.796875,
+    "baseMapCount": 9,
+    "dataMapCount": 12,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  }
+]
