@@ -425,8 +425,9 @@ namespace NullSpace.EditorTools
             var facade = UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsSortMode.None)
                 .First(r => r.RoomId == "Room_O");
             Vector3 centre = roof.transform.position;
-            Vector3 heading = new Vector3(-1.5f, 0f, 4.8f).normalized;
-            Vector3 feet = roof.transform.TransformPoint(new Vector3(6.5f, 0f, 8.2f)) - heading * .75f;
+            // F-1 (2026-12-10): the pad is in front of the shed's south door; the rise looks from the pad at the yard's centre.
+            Vector3 feet = roof.transform.TransformPoint(new Vector3(0f, 0f, -6.6f));
+            Vector3 heading = Vector3.ProjectOnPlane(centre - feet, Vector3.up).normalized;
             Vector3 start = feet + Vector3.up * EyeHeight;
             Quaternion rotation = Quaternion.LookRotation(heading, Vector3.up);
             Vector3 rise = centre - heading * EndingDirector.RiseFirstBack + Vector3.up * EndingDirector.RiseFirstHeight;

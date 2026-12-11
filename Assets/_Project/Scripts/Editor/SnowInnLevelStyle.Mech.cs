@@ -90,7 +90,15 @@ namespace NullSpace.EditorTools
                     else if (min == dE) { into = Vector3.right; onWall.x = half.x - t; along = new Vector3(0f, 0f, -Mathf.Sign(h.z)); }
                     else { into = Vector3.left; onWall.x = -half.x + t; along = new Vector3(0f, 0f, -Mathf.Sign(h.z)); }
                     Vector3 valveAt = onWall + along * 0.45f - into * 0.008f;
-                    Plaque(root, InletPlaquePrefix + inlet.id + "_Valve", valveAt, Quaternion.LookRotation(into, Vector3.up));
+                    // On the full level, the stop lever has moved off the wall onto the screen. Put its
+                    // existing water mark on the mounting box, facing the west gallery approach; a wall
+                    // mark beyond the screen looks like a separate control when the crank is edge-on.
+                    bool galleryMount = ctx.Level.levelId == "Level_C6_SnowInn" && room.roomId == "Room_POND" && inlet.id == "Inlet_A";
+                    if (galleryMount)
+                        Plaque(root, InletPlaquePrefix + inlet.id + "_Valve",
+                            h + new Vector3(-.246f, .045f, .118f), Quaternion.LookRotation(Vector3.right, Vector3.up), .19f);
+                    else
+                        Plaque(root, InletPlaquePrefix + inlet.id + "_Valve", valveAt, Quaternion.LookRotation(into, Vector3.up));
 
                     // the spout: flush on the top of the room's block (a deck) beside it, from the level data (no physics
                     // queries here: the style must not touch colliders, not even their synced bounds)
@@ -127,7 +135,7 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>A brass square (+z into the surface) with three engraved water lines.</summary>
-        static void Plaque(Transform room, string name, Vector3 localPosition, Quaternion localRotation)
+        static void Plaque(Transform room, string name, Vector3 localPosition, Quaternion localRotation, float size = InletPlaqueSize)
         {
             Transform parent = room.Find(GreyboxRoomBuilder.InteractionPointsName) ?? room;
             var go = new GameObject(name);
@@ -148,10 +156,11 @@ namespace NullSpace.EditorTools
                 r.sharedMaterial = m;
                 r.shadowCastingMode = ShadowCastingMode.Off;
             }
-            float s = InletPlaqueSize;
-            Part("Board", Vector3.zero, new Vector3(s, s, 0.012f), brass);
+            Part("Board", Vector3.zero, new Vector3(size, size, 0.012f), brass);
+            float scale = size / InletPlaqueSize;
             for (int i = 0; i < 3; i++)
-                Part($"Line_{i}", new Vector3((i - 1) * 0.02f, (1 - i) * 0.07f, -0.0065f), new Vector3(s * 0.62f, 0.022f, 0.003f), groove);
+                Part($"Line_{i}", new Vector3((i - 1) * 0.02f * scale, (1 - i) * 0.07f * scale, -0.0065f),
+                    new Vector3(size * 0.62f, 0.022f * scale, 0.003f), groove);
         }
 
         /// <summary>Top of the gate plaque band in socket space (kabuki beam bottom 3.23 m, 3 cm margin).</summary>

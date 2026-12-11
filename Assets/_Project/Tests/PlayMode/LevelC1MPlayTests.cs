@@ -119,6 +119,39 @@ namespace NullSpace.Tests.PlayMode
         /// the box side-on against S's glass (only window glass on the line of sight) and the door, whose film shows the
         /// same box on a floor, is in the same view.
         /// </summary>
+        /// <summary>
+        /// Ch1 playtest v2 §4 #2 (2026-12-10): seen from H the box shows the faces turned away from S's lights and read as
+        /// a dark panel in a dark room. A presentation fill light (WayLights.json, off at generation so no bake input)
+        /// is switched on at runtime on the spawn's side of the box, close enough to light the face the spawn sees.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SpawnView_TheBoxFaceTurnedToTheSpawnIsLit()
+        {
+            yield return LoadAndSettle();
+            MovableBody box = Body("Box_01");
+            yield return WaitUntil(() => box.IsGrounded, 3f);
+            var fill = Object.FindObjectsByType<NullSpace.Rendering.WayFillLight>(FindObjectsSortMode.None)
+                .SingleOrDefault(f => f.name == NullSpace.Rendering.WayFillLight.Prefix + "S_BoxFace");
+            Assert.IsNotNull(fill, "the box-face fill light is generated");
+            Assert.IsNotNull(fill.Fill);
+            Assert.IsTrue(fill.Fill.enabled, "switched on at runtime");
+            Vector3 face = box.transform.position + Vector3.left * 0.5f; // the west face, turned to the spawn
+            Vector3 lamp = fill.Fill.transform.position;
+            Assert.Less(lamp.x, face.x - 0.5f, "the lamp is on the spawn's side of the face");
+            Assert.Less(Vector3.Distance(lamp, face), fill.Fill.range * 0.6f, "the face is well inside the lamp's range");
+            Vector3 hWallInside = new Vector3(lamp.x, lamp.y, -3.9f);
+            Assert.Greater(Vector3.Distance(lamp, hWallInside), fill.Fill.range, "the lamp does not reach H's south wall");
+            // Most of what H's window shows is the face lying on the glass: a second lamp in the gap between the walls.
+            var gap = Object.FindObjectsByType<NullSpace.Rendering.WayFillLight>(FindObjectsSortMode.None)
+                .SingleOrDefault(f => f.name == NullSpace.Rendering.WayFillLight.Prefix + "Gap_BoxGlassFace");
+            Assert.IsNotNull(gap, "the glass-face fill light is generated");
+            Assert.IsTrue(gap.Fill.enabled, "switched on at runtime");
+            Vector3 glassFace = box.transform.position + Vector3.forward * 0.5f;
+            Vector3 g = gap.Fill.transform.position;
+            Assert.That(g.z, Is.InRange(-5.4f, -4.1f), "between H's wall and S's glass");
+            Assert.Less(Vector3.Distance(g, glassFace), gap.Fill.range * 0.6f, "the face on the glass is well inside its range");
+        }
+
         [UnityTest]
         public IEnumerator SpawnView_BoxOnTheGlassAndTheDoorInOnePicture()
         {

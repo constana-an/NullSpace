@@ -1,6 +1,13 @@
 {
   "levels": [
     {
+      "levelId": "Level_C1M_05_Parcel",
+      "fills": [
+        { "roomId": "Room_S", "name": "S_BoxFace", "position": { "x": -3.9, "y": 2.8, "z": 1.3 }, "intensity": 6, "range": 2.2 },
+        { "roomId": "Room_H", "name": "Gap_BoxGlassFace", "position": { "x": 3.2, "y": 2.5, "z": -4.2 }, "aim": { "x": 0, "y": 0, "z": -1 }, "spotAngle": 62, "intensity": 6, "range": 2.4 }
+      ]
+    },
+    {
       "levelId": "Level_04_Gravity",
       "spills": [
         { "socketId": "Socket_R_02", "open": 9, "closed": 3, "range": 8, "angle": 120 }

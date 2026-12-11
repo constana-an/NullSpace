@@ -135,7 +135,7 @@ namespace NullSpace.Tests.PlayMode
             ending.StateChanged += Changed;
             try
             {
-                yield return WalkOntoGoal();
+                yield return WalkOntoGoal(Level06Autoplay.YardRoute);
                 Assert.AreEqual(PuzzleState.Ending, Puzzle.State);
                 Assert.GreaterOrEqual(detaching, 0f, "observed the real Detaching transition");
                 Assert.AreEqual(reduced, ending.UsedReducedMotionPath);

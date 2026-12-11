@@ -180,9 +180,19 @@ namespace NullSpace.Tests.EditMode
             DoorLayout top = Room("Room_O").doors.Single(d => d.socketId == "Socket_O_02");
             Assert.AreEqual("South", top.Side.ToString(), "exterior rooms take wall doors only: the top door is on the facade's south edge");
             AssertVector(Vector3.right, top.LocalUp, "upright for the player on the facade");
-            // The EXIT pad is in the fenced garden, a few steps from the gate (x 8, z 3.4), with the shed over the railing.
-            Assert.Greater(m_Level.goal.center.x, 5.2f, "inside the garden fence (x 5)");
-            Assert.Greater(Vector3.Distance(m_Level.goal.center, new Vector3(8f, 0f, 3.4f)), 4f, "a walk, not a step, from the gate");
+            // Ch1 playtest v2 F-1 (2026-12-10): out of the gate (x 8, z 3.4) the shed is over the railing; the EXIT pad
+            // is in front of the shed's south door (1-02's opening spot), >= 8 m away past the railing's south end, so
+            // the player has seconds in the yard (Level06Autoplay checks >= 3 s and that the shed's door is seen).
+            Vector3 gate = new Vector3(8f, 0f, 3.4f), pad = m_Level.goal.center;
+            Assert.GreaterOrEqual(Vector3.Distance(pad, gate), 8f, "EXIT at least 8 m from the gate");
+            Assert.Less(pad.z, -1.7f - 3f, "south of the shed, in front of its south door");
+            Assert.Less(Mathf.Abs(pad.x), 1.5f, "on the shed's south door axis");
+            FixtureLayout rail = yard.fixtures.Single(f => f.id == "Garden_Rail_W");
+            Assert.IsFalse(yard.fixtures.Any(f => f.id == "Garden_Fence_S" || f.id == "Garden_Rail_S"),
+                "the garden's south side is open (the way out of the garden)");
+            Vector3 corner = NullSpace.Puzzles.Level06Autoplay.YardRoute[0] - yard.position; // the robots' way round
+            Assert.Less(corner.z, rail.center.z - rail.size.z * 0.5f - 0.6f, "the robots' waypoint clears the railing's south end");
+            Assert.Greater(corner.x, rail.center.x + 0.6f, "the robots' waypoint is still on the garden side");
             Assert.IsTrue(m_Level.abilities.scan);
             Assert.IsTrue(m_Level.abilities.rotate);
             Assert.IsTrue(m_Level.abilities.connect);
