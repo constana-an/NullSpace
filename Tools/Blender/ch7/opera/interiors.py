@@ -34,7 +34,7 @@ def wall_offset(u, span, bend, holes):
     return bend * (1 - (u/span)**2) * fade
 
 
-def wall_shell(mesh, room, wall, bend, paper):
+def wall_shell(mesh, room, wall, bend, paper, paper_repeat=None, wood_repeat=None):
     axis, sign = WALLS[wall]
     half = xyz(room["size"]) / 2
     span, height = half[1-axis], 2 * half.z
@@ -63,7 +63,11 @@ def wall_shell(mesh, room, wall, bend, paper):
     def quad(verts, finish, scale):
         if (axis == 0) == (sign == 1):
             verts.reverse()
-        mesh.part(verts, [(0, 1, 2, 3)], finish, scale)
+        uvs = None
+        if finish == paper and paper_repeat:
+            # 同一面墙从下到上用同一套米制坐标，洞口切线不重启 UV。
+            uvs = [[(v[1-axis]/paper_repeat, v[2]/paper_repeat) for v in verts]]
+        mesh.part(verts, [(0, 1, 2, 3)], finish, scale, uvs=uvs)
 
     mesh.group = object()
     for i, j in sorted(cells):
@@ -74,7 +78,8 @@ def wall_shell(mesh, room, wall, bend, paper):
         ij = [(i,j), (i+1,j), (i+1,j+1), (i,j+1)]
         inner = [place(u, v, 0) for u, v in ij]
         outer = [place(u, v, thickness) for u, v in ij]
-        quad(inner.copy(), finish, 1.20 if finish == paper else .85)
+        scale = 1.20 if finish == paper else wood_repeat or .85
+        quad(inner.copy(), finish, scale)
         quad(outer[::-1], PLASTER, 1)
         for k, neighbor in enumerate(((i,j-1),(i+1,j),(i,j+1),(i-1,j))):
             if neighbor not in cells:
@@ -83,7 +88,7 @@ def wall_shell(mesh, room, wall, bend, paper):
     mesh.group = None
 
 
-def wall_details(mesh, room, wall, bend, lamps, paper):
+def wall_details(mesh, room, wall, bend, lamps, wood_repeat):
     axis, sign = WALLS[wall]
     half = xyz(room["size"]) / 2
     span, height = half[1-axis], 2 * half.z
@@ -102,7 +107,7 @@ def wall_details(mesh, room, wall, bend, lamps, paper):
         section = [(-depth*.48,z-h*.36),(-depth*.22,z-h/2),(depth*.22,z-h/2),
                    (depth*.48,z-h*.36),(depth*.48,z+h*.36),(depth*.22,z+h/2),
                    (-depth*.22,z+h/2),(-depth*.48,z+h*.36)]
-        profile(mesh, line, section, finish, .65)
+        profile(mesh, line, section, finish, wood_repeat or .65)
 
     for z, h, finish, inset, depth in (
             (.083,.12,EDGE,.011,.034), (.156,.027,GILT,.014,.036),
@@ -123,7 +128,7 @@ def wall_details(mesh, room, wall, bend, lamps, paper):
             l, r = a+(b-a)*i/count+.046, a+(b-a)*(i+1)/count-.046
             for u in (l,r):
                 size = point(axis,.022,.023,.44)
-                mesh.box(at(u,.465,.010),size,EDGE,bevel=.004,uv_scale=.6)
+                mesh.box(at(u,.465,.010),size,EDGE,bevel=.004,uv_scale=wood_repeat or .6)
             for z in (.233,.697):
                 molding(l-.014,r+.014,z,.021,EDGE,.010,.025)
     # 壁布用细金线分幅，开口和门牌区域保持空白。
@@ -144,11 +149,11 @@ def wall_details(mesh, room, wall, bend, lamps, paper):
             yield at(lamp["offset"], lamp["height"], 0)
 
 
-def slab(mesh, room, style):
+def slab(mesh, room, style, ceiling):
     w, length, height = xyz(room["size"])
     floor = "Parquet" if style == "box" else STONE
     mesh.box((0,0,-.126),(w+.003,length+.003,.25),floor,uv_scale=1.5)
-    mesh.box((0,0,height+.12),(w+.007,length+.007,.24),PLASTER,uv_scale=1.25)
+    mesh.box((0,0,height+.12),(w+.007,length+.007,.24),ceiling,uv_scale=1.25)
     # 铺毯嵌边有专用 UV，保留团花和纵向织边。
     width, depth = (w-.74,length-.84) if style == "corridor" else (w-.54,length-.54)
     x, y = width/2, depth/2
@@ -157,14 +162,14 @@ def slab(mesh, room, style):
     mesh.part(verts,[(0,1,2,3)],"RunnerVelvet",uvs=[[(0,0),(1,0),(1,repeats),(0,repeats)]])
     if style == "corridor":
         for y in [i*.9 for i in range(-int(length/1.8),int(length/1.8)+1)]:
-            mesh.box((0,y,height-.072),(w-.29,.085,.145),PLASTER,bevel=.025)
+            mesh.box((0,y,height-.072),(w-.29,.085,.145),ceiling,bevel=.025)
             mesh.box((0,y,height-.145),(w-.410,.041,.021),GILT,bevel=.007)
     for side in (-1,1):
         mesh.box((side*(w/2-.159),0,height-.135),(.046,length-.316,.047),GILT,bevel=.008)
         mesh.box((0,side*(length/2-.161),height-.135),(w-.365,.043,.047),GILT,bevel=.007)
 
 
-def rail(mesh, room, wall):
+def rail(mesh, room, wall, brackets, wood_repeat):
     axis, sign = WALLS[wall]
     half = xyz(room["size"]) / 2
     for a,b,c,_,frame,kind in openings(room,wall):
@@ -178,23 +183,25 @@ def rail(mesh, room, wall):
         if (axis == 0) == (sign == 1):
             line.reverse()
         profile(mesh,line,[(-.04,top-.085),(-.05,top-.033),(-.036,top),
-                            (.044,top),(.055,top-.03),(.05,top-.085)],WALNUT,.8)
+                            (.044,top),(.055,top-.03),(.05,top-.085)],WALNUT,wood_repeat or .8)
         profile(mesh,line,[(-.033,top-.096),(-.044,top-.089),
                            (.055,top-.089),(.05,top-.103)],GILT,.75)
-        count = max(2, round((u1-u0)/.40))
+        count = max(2, round((u1-u0)/.40)) if brackets else 0
         for i in range(count):
             u = u0 + (u1-u0)*(i+.5)/count
             mesh.box(point(axis,sign*(half[axis]-.020),u,top-.175),
                      point(axis,.053,.075,.177),GILT,bevel=.013)
 
 
-def fixture(mesh, block):
+def fixture(mesh, block, wood_repeat):
     center, size = xyz(block["center"]), xyz(block["size"])
     top = center.z + size.z/2
     # 带盖木柜的顶面和支架分开，盖板上方留出运行时插槽空间。
-    mesh.box((center.x,center.y,top-.04),(size.x,size.y,.08),WALNUT,bevel=.006,uv_scale=.55)
+    mesh.box((center.x,center.y,top-.04),(size.x,size.y,.08),WALNUT,
+             bevel=.012 if wood_repeat else .006,uv_scale=wood_repeat or .55,
+             grain_axis=0 if wood_repeat else None)
     body = Vector((size.x-.034,size.y-.039,size.z-.069))
-    mesh.box((center.x,center.y,center.z-.038),body,WALNUT,bevel=.009,uv_scale=.62)
+    mesh.box((center.x,center.y,center.z-.038),body,WALNUT,bevel=.009,uv_scale=wood_repeat or .62)
     for z in (top-.165, .112):
         mesh.box((center.x,center.y-size.y/2+.014,z),
                  (size.x-.064,.032,.036),EDGE,bevel=.007)
@@ -203,7 +210,7 @@ def fixture(mesh, block):
                  (.034,.035,top-.34),EDGE,bevel=.005)
 
 
-def lathe(mesh, center, rings, mat, sides=24):
+def lathe(mesh, center, rings, mat, sides=24, transform=None):
     cx,cy,cz = center
     verts = [(cx+r*math.cos(i*math.tau/sides),cy+r*math.sin(i*math.tau/sides),cz+z)
              for z,r in rings for i in range(sides)]
@@ -212,6 +219,8 @@ def lathe(mesh, center, rings, mat, sides=24):
         faces.extend((k*sides+i,k*sides+(i+1)%sides,(k+1)*sides+(i+1)%sides,(k+1)*sides+i)
                      for i in range(sides))
     faces.append(tuple(range(len(verts)-sides,len(verts))))
+    if transform:
+        verts = [transform(v) for v in verts]
     mesh.part(verts,faces,mat,uv_scale=.4,smooth=True)
 
 
@@ -230,10 +239,11 @@ def sconce(shell, glow, wall, anchor):
 def chair(mesh, base, yaw, cloth):
     """按参考包厢椅的绒面、弧背和胡桃木接合重排。椅子靠墙成组。"""
     a = math.radians(yaw)
+    s,c = math.sin(a), math.cos(a)
     x,y,z = base
     def place(p):
-        return Vector((x+math.cos(a)*p.x-math.sin(a)*p.y,
-                       y+math.sin(a)*p.x+math.cos(a)*p.y,z+p.z))
+        u,v,w = p
+        return Vector((x+c*u-s*v,y+s*u+c*v,z+w))
 
     frame = []
     for side in (-1,1):
@@ -275,30 +285,106 @@ def side_table(mesh, x, y, angle):
     mesh.group = None
 
 
+def horizontal_lathe(mesh, center, angle, rings, material, place=Vector):
+    cx, cy, cz = center
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    lathe(mesh,(0,0,0),rings,material,sides=32,
+          transform=lambda p: place((cx+c*p[2]-s*p[0], cy+s*p[2]+c*p[0], cz+p[1])))
+
+
+def usher_set(mesh, x, y):
+    # 靠墙的小桌沿廊向排放，节目单朝来客，手电已经关掉。
+    def box(center, size, material, bevel):
+        u,v,w = center
+        mesh.box((x+u,y+v,w),size,material,bevel=bevel,grain_axis=1 if material==WALNUT else None)
+
+    box((0,0,.867),(.337,.69,.058),WALNUT,.013)
+    box((0,0,.794),(.278,.60,.101),WALNUT,.008)
+    for u in (-.120,.120):
+        for v in (-.268,.268):
+            box((u,v,.39),(.037,.047,.779),WALNUT,.007)
+    box((.021,-.064,.905),(.218,.375,.026),"TicketDeskLeather",.008)
+    for v in (-.225,.096):
+        box((.021,v,.924),(.164,.018,.025),"RoomAgedBrass",.004)
+    for u in (-.079,.121):
+        box((u,-.064,.927),(.014,.320,.029),"RoomAgedBrass",.004)
+    for i in range(4):
+        box((.025+(i-1.5)*.004,-.075+i*.012,.924+i*.009),(.176,.239,.012),
+            "M1bProgramPaper",.002)
+    origin = (x-.028,y+.171,.922)
+    horizontal_lathe(mesh,origin,78,[(-.058,.020),(-.046,.023),(.070,.022),(.096,.029),(.111,.029)],"Black")
+    horizontal_lathe(mesh,origin,78,[(.098,.0295),(.103,.031),(.114,.031),(.118,.027)],"RoomAgedBrass")
+    horizontal_lathe(mesh,origin,78,[(.116,.022),(.121,.022)],"M1bLens")
+
+
+def fly_crew_set(mesh, x, y):
+    # 舞台技师的便携木箱靠窗收好，上面有帆布工具卷和一把短柄刷。
+    mesh.box((x,y,.15),(.34,.52,.302),WALNUT,bevel=.018,grain_axis=1)
+    mesh.box((x,y,.322),(.351,.531,.047),WALNUT,bevel=.010,grain_axis=1)
+    for v in (-.166,.166):
+        mesh.box((x+.168,y+v,.296),(.019,.059,.112),"RoomAgedBrass",bevel=.004)
+    mesh.box((x,y-.036,.371),(.24,.27,.074),"M1bCanvas",bevel=.033)
+    for v in (-.105,.023):
+        mesh.box((x,y+v,.393),(.24,.026,.032),"TicketDeskLeather",bevel=.006)
+    origin = (x+.068,y+.057,.382)
+    horizontal_lathe(mesh,origin,106,[(-.082,.013),(-.064,.018),(.023,.014),(.045,.018)],WALNUT)
+    horizontal_lathe(mesh,origin,106,[(.035,.0185),(.074,.019)],"RoomAgedBrass")
+    horizontal_lathe(mesh,origin,106,[(.068,.016),(.129,.023),(.14,.017)],"TicketDeskLeather")
+
+
+def spectator_set(mesh, x, y):
+    # 披肩叠在窗侧的小桌上，眼镜盒搁在折层上，掀开的一边朝向椅子。
+    lathe(mesh,(x,y,.0006),[(0,.143),(.016,.139),(.038,.116),(.064,.068),(.138,.051),
+                          (.32,.037),(.521,.054),(.575,.084),(.603,.169),(.638,.188),(.650,.184)],WALNUT)
+    def place(p):
+        u,v,w = p
+        return Vector((x-v,y+u,w+.1506))
+
+    mesh.box((.009,.048,.514),(.286,.263,.038),"M1bShawl",bevel=.017,uv_scale=.42,transform=place)
+    mesh.box((.003,.148,.534),(.269,.067,.022),"M1bShawl",bevel=.010,uv_scale=.42,transform=place)
+    mesh.box((-.005,.009,.5395),(.246,.166,.030),"TicketDeskLeather",bevel=.009,transform=place)
+    mesh.box((-.004,.023,.559),(.214,.111,.018),"M1bCanvas",bevel=.005,transform=place)
+    mesh.box((-.005,-.061,.611),(.241,.032,.108),"TicketDeskLeather",bevel=.011,transform=place)
+    for u in (-.057,.047):
+        origin = (u,.027,.600)
+        horizontal_lathe(mesh,origin,90,[(-.077,.024),(-.063,.028),(-.029,.026),(.024,.033),(.049,.037)],
+                         "TicketDeskLeather",place)
+        horizontal_lathe(mesh,origin,90,[(.032,.036),(.047,.038),(.055,.035)],"RoomAgedBrass",place)
+        horizontal_lathe(mesh,origin,90,[(.054,.025),(.058,.025)],"M1bLens",place)
+    mesh.box((-.005,.027,.600),(.082,.021,.021),"RoomAgedBrass",bevel=.005,transform=place)
+
+
 def finish(shell, glow, room, config):
     style = config["finish"]
     bend = config.get("corridorBend", 0)
     paper = config.get("wallpaper", PAPER)
+    wood_repeat = config.get("woodRepeat")
     lamps = config.get("sconces", [])
-    slab(shell, room, style)
+    slab(shell, room, style, config.get("ceiling", PLASTER))
     lamp_places = []
     for wall in WALLS:
         wall_bend = bend if wall in ("East","West") else 0
-        wall_shell(shell,room,wall,wall_bend,paper)
+        wall_shell(shell,room,wall,wall_bend,paper,config.get("wallpaperRepeat"),wood_repeat)
         placements = [lamp for lamp in lamps if lamp["wall"] == wall]
-        for anchor in wall_details(shell,room,wall,wall_bend,placements,paper):
+        for anchor in wall_details(shell,room,wall,wall_bend,placements,wood_repeat):
             if config.get("sourceSconces"):
                 lamp_places.append((wall,anchor))
             else:
                 sconce(shell,glow,wall,anchor)
         if style == "box":
-            rail(shell,room,wall)
+            rail(shell,room,wall,config.get("railBrackets",True),wood_repeat)
     replacements = set(config.get("fixtureFinishes", []))
     for block in room.get("fixtures", []):
         if block["id"] in replacements:
-            fixture(shell,block)
+            fixture(shell,block,wood_repeat)
     for placement in config.get("chairs", []):
         chair(shell,[*placement[:2],.0006],placement[3],CLOTH)
     for table in config.get("tables", []):
         side_table(shell,*table)
+    if "usherTable" in config:
+        usher_set(shell,*config["usherTable"])
+    if "flyCrewCase" in config:
+        fly_crew_set(shell,*config["flyCrewCase"])
+    if "spectatorTable" in config:
+        spectator_set(shell,*config["spectatorTable"])
     return lamp_places

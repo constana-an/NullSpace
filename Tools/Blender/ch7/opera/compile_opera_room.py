@@ -51,7 +51,8 @@ class Materials:
             slot = "M_C7R_" + slot
         if slot in self.made:
             return self.made[slot]
-        if slot not in self.records:
+        source = self.overrides.get(slot, {}).get("source", slot)
+        if source not in self.records:
             raise ValueError(f"参考材质未登记：{slot}")
         m = self.made[slot] = bpy.data.materials.new(slot)
         p = principled(m)
@@ -84,27 +85,37 @@ class Materials:
             elif key == "normalMap":
                 n = tree.nodes.new("ShaderNodeNormalMap")
                 n.uv_map = "UV0"
-                n.inputs["Strength"].default_value = self.records[slot]["normalStrength"]
+                n.inputs["Strength"].default_value = self.overrides.get(slot, {}).get(
+                    "normalStrength", self.records[source]["normalStrength"])
                 tree.links.new(tex.outputs["Color"],n.inputs["Color"])
                 tree.links.new(n.outputs["Normal"],p.inputs["Normal"])
             else:
                 red = tree.nodes.new("ShaderNodeSeparateColor")
                 tree.links.new(tex.outputs["Color"],red.inputs[0])
-                tree.links.new(red.outputs[0],p.inputs["Metallic"])
+                metal = tree.nodes.new("ShaderNodeMath")
+                metal.operation = "MULTIPLY"
+                metal.inputs[1].default_value = rec["metallic"]
+                tree.links.new(red.outputs[0],metal.inputs[0])
+                tree.links.new(metal.outputs[0],p.inputs["Metallic"])
+                smooth = tree.nodes.new("ShaderNodeMath")
+                smooth.operation = "MULTIPLY"
+                smooth.inputs[1].default_value = rec["smoothness"]
+                tree.links.new(tex.outputs["Alpha"],smooth.inputs[0])
                 invert = tree.nodes.new("ShaderNodeMath")
                 invert.operation = "SUBTRACT"
                 invert.inputs[0].default_value = 1
-                tree.links.new(tex.outputs["Alpha"],invert.inputs[1])
+                tree.links.new(smooth.outputs[0],invert.inputs[1])
                 tree.links.new(invert.outputs[0],p.inputs["Roughness"])
         return m
 
     def record(self, material):
         slot = material.name
-        src = self.records[slot]
+        override = self.overrides.get(slot, {})
+        src = self.records[override.get("source", slot)]
         rec = {key: f"{TEXTURES.removeprefix('Assets/')}/{src[key]}" if src[key] else ""
                for key in ("baseMap","normalMap","maskMap")}
         rec.update(slot=slot,smoothness=src["smoothness"],metallic=src["metallic"],tint="#" + src["color"])
-        return rec | self.overrides.get(slot, {})
+        return rec | {key: override[key] for key in rec if key in override}
 
 
 def matching(objects, pattern):
@@ -142,8 +153,10 @@ def reference_meshes(buffer, objects, entries, origin, bounds, holes=()):
         found = list(matching(objects,spec["objects"]))
         if not found:
             raise ValueError(f"参考地图无匹配对象：{spec['objects']}")
+        omit_planes = [(axis, value+translation[axis]) for axis, value in spec.get("omitPlanes", [])]
         for obj in found:
-            buffer.reference(obj,translation,cut,holes=holes,substitute=spec.get("material"))
+            buffer.reference(obj,translation,cut,holes=holes,substitute=spec.get("material"),
+                             omit_planes=omit_planes,preserve_islands=spec.get("preserveIslands",False))
 
 
 def sconces(sources, config, placements, shell, glow):
@@ -172,7 +185,8 @@ def doorway_context(room, config, buffer):
             tangent = 1-axis
             mid = (a+b)/2
             depth = 2.63 if kind == "doors" else 2.03
-            room_edge = half[axis]+.049
+            # 反弹面的盒子沿深度各加宽 0.05 m。近端退进墙内，避免顶面露成门楣上的横条。
+            room_edge = half[axis]+.075
             def box(across,away,z,w,thick,h,mat):
                 center,size = Vector((0,0,z)),Vector((0,0,h))
                 center[axis],center[tangent] = sign*(room_edge+away),mid+across
@@ -208,7 +222,7 @@ def atlas(shell, settings):
     scene.world = bpy.data.worlds.new("Opera 环境")
     bg = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
     bg.inputs[0].default_value = (.27,.33,.43,1)
-    bg.inputs[1].default_value = .13
+    bg.inputs[1].default_value = settings.get("worldStrength", .13)
     if settings.get("device","CPU") == "METAL":
         use_metal(scene)
     scene.view_settings.view_transform = "AgX"
@@ -237,6 +251,7 @@ def add_light(spec):
     obj.location = (x, z, y)
     light.color = srgb(spec["color"])
     light.energy = spec["watts"]
+    light.specular_factor = spec.get("specular",1.0)
     radius = spec.get("radius",.16)
     if light.type == "AREA":
         light.shape = "DISK"
@@ -248,7 +263,7 @@ def add_light(spec):
         obj.rotation_euler = (Vector((x,z,y))-obj.location).to_track_quat("-Z","Y").to_euler()
     if light.type == "SPOT":
         light.spot_size = math.radians(spec.get("angle",80))
-        light.spot_blend = .7
+        light.spot_blend = spec.get("blend", .7)
     return obj
 
 
@@ -394,7 +409,24 @@ def bake_preview(obj, image, exposure):
         tree.links.new(multiply.outputs[0],emission.inputs["Color"])
         # 图集提供漫反射；实际灯光只在粗糙的镜面闭合项上出高光。
         gloss = tree.nodes.new("ShaderNodeBsdfGlossy")
-        gloss.inputs["Color"].default_value = (.11,.09,.07,1)
+        reflectance = tree.nodes.new("ShaderNodeMixRGB")
+        reflectance.inputs[0].default_value = p.inputs["Metallic"].default_value
+        reflectance.inputs[1].default_value = (.04,.04,.04,1)
+        reflectance.inputs[2].default_value = p.inputs["Base Color"].default_value
+        for link in p.inputs["Metallic"].links:
+            tree.links.new(link.from_socket, reflectance.inputs[0])
+        for link in p.inputs["Base Color"].links:
+            tree.links.new(link.from_socket, reflectance.inputs[2])
+        occlusion = tree.nodes.new("ShaderNodeMath")
+        occlusion.operation = "MULTIPLY"
+        occlusion.use_clamp = True
+        occlusion.inputs[1].default_value = 1 / .6
+        tree.links.new(tex.outputs["Color"], occlusion.inputs[0])
+        reflection = tree.nodes.new("ShaderNodeMixRGB")
+        reflection.inputs[1].default_value = (0,0,0,1)
+        tree.links.new(occlusion.outputs[0], reflection.inputs[0])
+        tree.links.new(reflectance.outputs[0], reflection.inputs[2])
+        tree.links.new(reflection.outputs[0], gloss.inputs["Color"])
         gloss.inputs["Roughness"].default_value = p.inputs["Roughness"].default_value
         for name in ("Normal","Roughness"):
             for link in p.inputs[name].links:
@@ -405,8 +437,10 @@ def bake_preview(obj, image, exposure):
         tree.links.new(add.outputs[0],next(n for n in tree.nodes if n.type=="OUTPUT_MATERIAL").inputs["Surface"])
 
 
-def render_shots(shell,image,room,settings,exposure,output,draft):
+def render_shots(shell,image,room,settings,exposure,output,draft,exposure_tests=()):
     scene = bpy.context.scene
+    if os.environ.get("OPERA_PREVIEW_DEVICE") == "METAL":
+        use_metal(scene)
     shot_data = read(ROOT / "Tools/ArtShots/c7_m1.json")
     output.mkdir(parents=True,exist_ok=True)
     bake_preview(shell,image,exposure)
@@ -437,8 +471,12 @@ def render_shots(shell,image,room,settings,exposure,output,draft):
         yaw,pitch = (math.radians(shot[k]) for k in ("yaw","pitch"))
         direction = Vector((math.sin(yaw)*math.cos(pitch),math.cos(yaw)*math.cos(pitch),math.sin(pitch)))
         camera.rotation_euler = direction.to_track_quat("-Z","Y").to_euler()
-        scene.render.filepath = str(output / f'{shot["name"]}.png')
-        bpy.ops.render.render(write_still=True)
+        bpy.ops.render.render()
+        for ev in (exposure_tests or [0]):
+            scene.view_settings.exposure = ev  # EV 只用于看样，EXR 保留原始入射光。
+            suffix = f"_ev{ev:+.2f}" if exposure_tests else ""
+            path = output / f'{shot["name"]}{suffix}.png'
+            bpy.data.images["Render Result"].save_render(str(path), scene=scene)
 
 
 def marker(name, position, materials):
@@ -472,6 +510,7 @@ def run(args):
     sources = list(scene.objects)
     origin = xyz(room["position"])
     shell_buf, glow_buf, vista_buf, environment_buf = Mesh(), Mesh(), Mesh(), Mesh()
+    obscured_buf = Mesh()
     bounds = room_bounds(room,room.get("wallThickness",.25))
     lamp_places = finish(shell_buf,glow_buf,room,config)
     if lamp_places:
@@ -491,17 +530,21 @@ def run(args):
         environment_buf.groups[-len(local.groups):] = local.groups
     reference_meshes(shell_buf,sources,config.get("shellSource",[]),origin,bounds,list(hole_boxes(room)))
     reference_meshes(vista_buf,sources,config.get("vista",[]),origin,None)
-    reference_meshes(environment_buf,sources,config.get("context",[]),origin,None,[bounds])
+    for spec in config.get("context", []):
+        buffer = obscured_buf if spec.get("coveredByVista") else environment_buf
+        reference_meshes(buffer,sources,[spec],origin,None,[bounds])
     for obj in sources:
         bpy.data.objects.remove(obj,do_unlink=True)
     # 原材质图保持在只读源文件里，编译件按 SceneData 重建可复用的贴图槽。
     for mat in list(bpy.data.materials):
         bpy.data.materials.remove(mat)
+    bpy.data.orphans_purge(do_recursive=True)
     materials = Materials(config)
     shell = shell_buf.build("Shell",materials.get)
     glow = glow_buf.build("Emissive",materials.get) if glow_buf.faces else None
     vista = vista_buf.build("Vista",materials.get) if vista_buf.faces else None
     exterior = environment_buf.build("BakeContext",materials.get) if environment_buf.faces else None
+    obscured = obscured_buf.build("BakeContextBehindVista",materials.get) if obscured_buf.faces else None
     scene.render.film_transparent = False
     uv1 = atlas(shell,settings)
     values = np.empty(len(uv1.uv)*2,np.float32)
@@ -517,7 +560,7 @@ def run(args):
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".build-",dir=out.parent) as staging:
         staging = Path(staging)
-        bake(shell,[exterior] if exterior else [],settings,staging / "Light.exr")
+        bake(shell,[obj for obj in (exterior, obscured) if obj],settings,staging / "Light.exr")
         markers = [marker("Axis_X",(1,0,.5),materials),marker("Axis_Z",(0,1,.5),materials)]
         exported = [shell, *[obj for obj in (glow,vista) if obj], *markers]
         select(*exported)
@@ -561,13 +604,31 @@ def run(args):
                 p.inputs["Emission Color"].default_value = p.inputs["Base Color"].default_value
                 p.inputs["Emission Strength"].default_value = 1.7
         # 环境为实景片，门洞外的反弹面也在镜头里提供纵深。
-        if vista and not exterior:
+        if obscured:
+            obscured.hide_render = True
+        if vista and (obscured or not exterior):
             vista.hide_render = False
             vista.visible_shadow = False
             vista.visible_diffuse = False
+            vista.visible_glossy = False
+            for i, old in enumerate(vista.data.materials):
+                mat = old.copy()
+                vista.data.materials[i] = mat
+                tree = mat.node_tree
+                color = principled(mat).inputs["Base Color"]
+                emiss = tree.nodes.new("ShaderNodeEmission")
+                emiss.inputs["Color"].default_value = color.default_value
+                for link in color.links:
+                    tree.links.new(link.from_socket, emiss.inputs["Color"])
+                emiss.inputs["Strength"].default_value = .6 * exposure
+                mat.cycles.emission_sampling = "NONE"
+                output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+                tree.links.new(emiss.outputs[0], output.inputs["Surface"])
         saved_bake = bpy.data.images.load(str(out/"Light.exr"))
+        shot_dir = os.environ.get("OPERA_SHOT_DIR", "Screenshots/c7_m1b/blender")
+        shot_output = work / "shots" if args.draft and "OPERA_SHOT_DIR" not in os.environ else ROOT / shot_dir
         render_shots(shell,saved_bake,room,settings,exposure,
-                     work / "shots" if args.draft else ROOT / "Screenshots/c7_m1/blender",args.draft)
+                     shot_output,args.draft,args.exposure_tests)
 
 
 if __name__ == "__main__":
@@ -577,4 +638,5 @@ if __name__ == "__main__":
     parser.add_argument("hash")
     parser.add_argument("--shots",action="store_true")
     parser.add_argument("--draft",action="store_true")
+    parser.add_argument("--exposure-tests",nargs="*",type=float,default=[])
     run(parser.parse_args(sys.argv[sys.argv.index("--")+1:]))
