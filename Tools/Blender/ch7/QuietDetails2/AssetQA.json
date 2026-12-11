@@ -1,0 +1,192 @@
+{
+  "SM_C7QD_BoxOfficeChangeDish": {
+    "source": {
+      "tris": 2404,
+      "size": [
+        0.3864,
+        0.22244,
+        0.037
+      ],
+      "uv2_islands": 2404,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_IronFinish",
+        "M_C7QD_GiltLens",
+        "M_C7QD_Dielectric"
+      ],
+      "warnings": [
+        "SM_C7QD_BoxOfficeChangeDish: ~21.3% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 2404,
+      "size": [
+        0.3864,
+        0.037,
+        0.22244
+      ],
+      "uv2_islands": 2404,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_IronFinish",
+        "M_C7QD_GiltLens",
+        "M_C7QD_Dielectric"
+      ],
+      "warnings": [
+        "SM_C7QD_BoxOfficeChangeDish: ~21.3% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  },
+  "SM_C7QD_BuffetSugarBowl": {
+    "source": {
+      "tris": 2288,
+      "size": [
+        0.29875,
+        0.23861,
+        0.10409
+      ],
+      "uv2_islands": 2288,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_GiltLens",
+        "M_C7QD_Dielectric",
+        "M_C7QD_GlazedPorcelain",
+        "M_C7QD_PatinaBrass"
+      ],
+      "warnings": [
+        "SM_C7QD_BuffetSugarBowl: ~72.02% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 2288,
+      "size": [
+        0.29875,
+        0.10409,
+        0.23861
+      ],
+      "uv2_islands": 2288,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_GiltLens",
+        "M_C7QD_Dielectric",
+        "M_C7QD_GlazedPorcelain",
+        "M_C7QD_PatinaBrass"
+      ],
+      "warnings": [
+        "SM_C7QD_BuffetSugarBowl: ~72.02% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  },
+  "SM_C7QD_CloakroomUmbrella": {
+    "source": {
+      "tris": 1324,
+      "size": [
+        0.57998,
+        0.11466,
+        0.095
+      ],
+      "uv2_islands": 1324,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_IronFinish",
+        "M_C7QD_Dielectric",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_GiltLens"
+      ],
+      "warnings": [
+        "SM_C7QD_CloakroomUmbrella: ~51.01% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 1324,
+      "size": [
+        0.57998,
+        0.095,
+        0.11466
+      ],
+      "uv2_islands": 1324,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_IronFinish",
+        "M_C7QD_Dielectric",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_GiltLens"
+      ],
+      "warnings": [
+        "SM_C7QD_CloakroomUmbrella: ~51.01% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  },
+  "SM_C7QD_PitRosinAndStrings": {
+    "source": {
+      "tris": 1292,
+      "size": [
+        0.29052,
+        0.18808,
+        0.07647
+      ],
+      "uv2_islands": 1292,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_Dielectric",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_GiltLens",
+        "M_C7QD_IronFinish"
+      ],
+      "warnings": [
+        "SM_C7QD_PitRosinAndStrings: ~98.11% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: SM_C7QD_PitRosinAndStrings (71 pairs) - delete to save tris"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    },
+    "fbx": {
+      "tris": 1292,
+      "size": [
+        0.29052,
+        0.07647,
+        0.18808
+      ],
+      "uv2_islands": 1292,
+      "ao_min": 0.462,
+      "slots": [
+        "M_C7QD_PatinaEnamel",
+        "M_C7QD_Dielectric",
+        "M_C7QD_PatinaBrass",
+        "M_C7QD_GiltLens",
+        "M_C7QD_IronFinish"
+      ],
+      "warnings": [
+        "SM_C7QD_PitRosinAndStrings: ~98.11% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: SM_C7QD_PitRosinAndStrings (73 pairs) - delete to save tris"
+      ],
+      "errors": [],
+      "floating": [],
+      "enclosed": []
+    }
+  }
+}

@@ -126,6 +126,24 @@
         "T_C7M_CoatFabric_Roughness"
       ],
       "颜色": "中性织纹。运行时逐实例对 Fabric 的 Base Color 贴图乘以 placements.json 的色值。"
+    },
+    "M_C7R_SalonVelvet": {
+      "贴图": [
+        "T_Opera_SalonVelvet.png",
+        "T_Opera_SalonVelvet_N.png"
+      ],
+      "颜色": "原剧院授权布景贴图。"
+    },
+    "M_C7R_SalonSeat": {
+      "贴图": [
+        "T_Opera_SalonSeat.png",
+        "T_Opera_SalonSeat_N.png"
+      ],
+      "颜色": "原剧院授权布景贴图。"
+    },
+    "M_C7R_SalonWelt": {
+      "贴图": [],
+      "颜色": "原剧院授权布景贴图。"
     }
   },
   "单件材质覆盖": {

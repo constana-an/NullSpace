@@ -1,0 +1,59 @@
+{
+  "CostumeTopHat": {
+    "tris": 1772,
+    "m": [
+      0.328,
+      0.269,
+      0.303
+    ],
+    "materials": [
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_Dielectric",
+      "M_C7QD_GiltLens",
+      "M_C7QD_IronFinish",
+      "M_C7QD_PatinaEnamel"
+    ]
+  },
+  "CanvasSeamKit": {
+    "tris": 1240,
+    "m": [
+      0.302,
+      0.2356,
+      0.0697
+    ],
+    "materials": [
+      "M_C7QD_Dielectric",
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_GiltLens",
+      "M_C7QD_IronFinish"
+    ]
+  },
+  "SpareHempReel": {
+    "tris": 2666,
+    "m": [
+      0.3673,
+      0.256,
+      0.149
+    ],
+    "materials": [
+      "M_C7QD_Dielectric",
+      "M_C7QD_IronFinish",
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_GiltLens"
+    ]
+  },
+  "DressingStageBoots": {
+    "tris": 2100,
+    "m": [
+      0.3198,
+      0.3109,
+      0.229
+    ],
+    "materials": [
+      "M_C7QD_IronFinish",
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_Dielectric",
+      "M_C7QD_PatinaEnamel"
+    ]
+  }
+}

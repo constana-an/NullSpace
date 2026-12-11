@@ -73,10 +73,11 @@
       0.677,
       1.3665
     ],
-    "面数": 3728,
+    "面数": 5964,
     "预算": 6000,
     "材质": [
       "M_C7P2_CabinetDiffuser",
+      "M_C7P2_CabinetHotLens",
       "M_C7P2_ScenicGlass",
       "M_C7Puzzle_Brass",
       "M_C7Puzzle_Iron",
@@ -367,35 +368,40 @@
     ],
     "尺寸米": [
       1.235,
-      0.6755,
-      1.527
+      0.6762,
+      1.632
     ],
-    "面数": 2568,
+    "面数": 5988,
     "预算": 6000,
     "材质": [
-      "M_C7P2_Enamel",
       "M_C7Puzzle_Brass",
       "M_C7Puzzle_Iron",
-      "M_C7Puzzle_Paper",
-      "M_C7Puzzle_Peach_Emit",
-      "M_C7Puzzle_Walnut"
+      "M_C7R_BackstageSteel",
+      "M_C7R_BoxInteriorOpal",
+      "M_C7R_CallBaize",
+      "M_C7R_RightWingDeskPrint",
+      "M_C7R_RoomAgedBrass",
+      "M_C7R_TicketCabinetWalnut",
+      "M_C7R_TicketClaret",
+      "M_C7R_TicketDeskLeather"
     ],
     "通过": true
   },
   "SceneryWagon_Patina": {
-    "用途": "更大轮和真景片背架",
+    "用途": "景片车，承托槽、收紧带和脚轮刹车",
     "活动节点": [
       "Wheel_Pivot"
     ],
     "尺寸米": [
-      1.125,
-      1.183,
-      1.57
+      1.156,
+      1.19,
+      1.5385
     ],
-    "面数": 1760,
+    "面数": 4316,
     "预算": 6000,
     "材质": [
       "M_C7P2_Canvas",
+      "M_C7P2_Enamel",
       "M_C7Puzzle_Brass",
       "M_C7Puzzle_Iron",
       "M_C7Puzzle_Walnut"

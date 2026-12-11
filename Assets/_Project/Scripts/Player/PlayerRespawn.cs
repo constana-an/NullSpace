@@ -16,9 +16,9 @@ namespace NullSpace.Player
         PlayerGravity m_Gravity;
         Vector3 m_SpawnFeet;
         Quaternion m_SpawnRotation;
-        Bounds m_Area;
-        float m_AreaMargin;
-        bool m_HasArea;
+        [SerializeField, HideInInspector] Bounds m_Area;
+        [SerializeField, HideInInspector] float m_AreaMargin;
+        [SerializeField, HideInInspector] bool m_HasArea;
 
         /// <summary>
         /// Called instead of <see cref="Respawn"/> when the player fell out. Return true when handled (or deliberately

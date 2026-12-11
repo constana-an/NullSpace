@@ -1,0 +1,62 @@
+{
+  "BoxOperaGlasses": {
+    "tris": 2440,
+    "m": [
+      0.238,
+      0.155,
+      0.102
+    ],
+    "materials": [
+      "M_C7QD_Dielectric",
+      "M_C7QD_GiltLens",
+      "M_C7QD_IronFinish",
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_PatinaEnamel"
+    ]
+  },
+  "SalonFoldedFan": {
+    "tris": 2036,
+    "m": [
+      0.3111,
+      0.2555,
+      0.0301
+    ],
+    "materials": [
+      "M_C7QD_Dielectric",
+      "M_C7QD_PatinaEnamel",
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_GiltLens"
+    ]
+  },
+  "VanityAtomizer": {
+    "tris": 1372,
+    "m": [
+      0.2488,
+      0.196,
+      0.1945
+    ],
+    "materials": [
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_PatinaEnamel",
+      "M_C7QD_GlazedPorcelain",
+      "M_C7QD_Dielectric",
+      "M_C7QD_GiltLens",
+      "M_C7QD_IronFinish"
+    ]
+  },
+  "ScenicPaintTray": {
+    "tris": 1976,
+    "m": [
+      0.363,
+      0.26,
+      0.068
+    ],
+    "materials": [
+      "M_C7QD_Dielectric",
+      "M_C7QD_IronFinish",
+      "M_C7QD_PatinaBrass",
+      "M_C7QD_PatinaEnamel",
+      "M_C7QD_GiltLens"
+    ]
+  }
+}

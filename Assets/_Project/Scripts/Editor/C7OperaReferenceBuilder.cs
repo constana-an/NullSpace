@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using NullSpace.Player;
+using NullSpace.Rendering;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -21,8 +24,18 @@ namespace NullSpace.EditorTools
         sealed class SceneData
         {
             public Finish[] materials;
+            public MeshMaterialBinding[] meshMaterials;
             public Fixture[] lights;
             public Vector3[] foyerStair;
+            public float galleryStairCenter;
+        }
+
+        [Serializable]
+        sealed class MeshMaterialBinding
+        {
+            public string renderer;
+            public string[] slots;
+            public int[] triangles;
         }
 
         [Serializable]
@@ -30,7 +43,7 @@ namespace NullSpace.EditorTools
         {
             public string name;
             public string color;
-            public string baseMap, normalMap, maskMap;
+            public string baseMap, normalMap, maskMap, emissionMap;
             public float metallic, smoothness, emission, normalStrength;
         }
 
@@ -40,7 +53,7 @@ namespace NullSpace.EditorTools
             public string name, kind, bake;
             public float[] position, color, target;
             public float intensity, range, angle;
-            public bool shadows;
+            public bool shadows, reveal;
         }
 
         [MenuItem("NULL SPACE/Levels/Build C7 Opera Reference")]
@@ -57,21 +70,82 @@ namespace NullSpace.EditorTools
 
             Directory.CreateDirectory(AssetFolder + "/Materials");
             var materials = data.materials.ToDictionary(finish => finish.name, finish => MakeMaterial(finish, shader));
+            var meshMaterials = (data.meshMaterials ?? Array.Empty<MeshMaterialBinding>())
+                .ToDictionary(binding => binding.renderer);
             var building = new GameObject("C7 Opera Reference");
             var visual = InstantiateModel("C7_OperaReference", building.transform);
             var landings = InstantiateModel("C7_OperaReference_Landings", visual.transform, lightmapUV: true);
-            var landingRenderers = landings.GetComponentsInChildren<MeshRenderer>().ToHashSet();
+            var stage = InstantiateModel("C7_OperaReference_StageLook", visual.transform, lightmapUV: true);
+            var landingRenderers = landings.GetComponentsInChildren<MeshRenderer>();
+            var stageRenderers = stage.GetComponentsInChildren<MeshRenderer>();
+            var localBakeRenderers = landingRenderers.Concat(stageRenderers).ToHashSet();
+            float lateralSign = Mathf.Sign(visual.GetComponentsInChildren<MeshRenderer>()
+                .Single(r => r.name.Contains("_SalonEnd_")).bounds.center.x);
             foreach (var renderer in visual.GetComponentsInChildren<MeshRenderer>())
             {
-                var materialName = "M_C7R_" + renderer.gameObject.name.Split('_').Last();
-                renderer.sharedMaterial = materials[materialName];
+                if (meshMaterials.TryGetValue(renderer.name, out var binding))
+                {
+                    var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                    if (mesh.subMeshCount != binding.slots.Length
+                        || Enumerable.Range(0, mesh.subMeshCount).Any(i => mesh.GetIndexCount(i) != binding.triangles[i] * 3))
+                        throw new InvalidDataException("FBX material slots changed for " + renderer.name);
+                    renderer.sharedMaterials = Array.ConvertAll(binding.slots, name => materials[name]);
+                }
+                else
+                {
+                    var materialName = "M_C7R_" + renderer.gameObject.name.Split('_').Last();
+                    renderer.sharedMaterial = materials[materialName];
+                }
                 var flags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic
                     | StaticEditorFlags.ReflectionProbeStatic;
-                if (landingRenderers.Contains(renderer))
+                var nameParts = renderer.name.Split('_');
+                var part = nameParts.Length > 2 ? nameParts[2] : string.Empty;
+                var sceneryStoreEquipment = nameParts.Length > 3 && nameParts[1] == "11"
+                    && (part.StartsWith("Rack", StringComparison.Ordinal)
+                        || part.StartsWith("SceneryRack", StringComparison.Ordinal)
+                        || part.StartsWith("StoredScenicPanels", StringComparison.Ordinal)
+                        || part.StartsWith("StoredFlat", StringComparison.Ordinal)
+                        || part.StartsWith("Crate", StringComparison.Ordinal)
+                        || part.StartsWith("SceneryPackingCrates", StringComparison.Ordinal)
+                        || part.StartsWith("SceneryDolly", StringComparison.Ordinal)
+                        || part.StartsWith("Dolly", StringComparison.Ordinal));
+                var backstageFinish = part.StartsWith("BackstageLeftPortal", StringComparison.Ordinal)
+                    || part.StartsWith("BackstageStorePortal", StringComparison.Ordinal)
+                    || part.StartsWith("BackstageHall", StringComparison.Ordinal)
+                    || part.StartsWith("BackstagePortal", StringComparison.Ordinal)
+                    || part.StartsWith("BackstageWingReturn", StringComparison.Ordinal)
+                    || part.StartsWith("BackstageLamp", StringComparison.Ordinal)
+                    || part.StartsWith("BackstageSconce", StringComparison.Ordinal);
+                var flyRig = part.StartsWith("LeftFly", StringComparison.Ordinal)
+                    || part.StartsWith("RightFly", StringComparison.Ordinal);
+                var chapterFinish = part.StartsWith("Chapter", StringComparison.Ordinal)
+                    || part.StartsWith("Studio", StringComparison.Ordinal);
+                if (sceneryStoreEquipment || backstageFinish || flyRig || chapterFinish
+                    || part is "MainCurtainLeft" or "MoonBackdrop" or "SceneryPillars"
+                    or "SceneryCapitals" or "ScenicPedestals" or "ScenicColumnCollars" or "ScenicFrame")
+                {
+                    renderer.receiveGI = ReceiveGI.LightProbes;
+                    renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
+                }
+                else if (localBakeRenderers.Contains(renderer))
                 {
                     flags |= StaticEditorFlags.ContributeGI;
                     renderer.receiveGI = ReceiveGI.Lightmaps;
+                    if (stageRenderers.Contains(renderer))
+                    {
+                        var bakeProperties = new SerializedObject(renderer);
+                        var scale = bakeProperties.FindProperty("m_ScaleInLightmap");
+                        if (scale != null)
+                        {
+                            // Large stage surfaces receive a broad bounce. Trim detail comes from UV0.
+                            scale.floatValue = renderer.name.Contains("BowedStageDeck") ? .30f : .52f;
+                            bakeProperties.ApplyModifiedPropertiesWithoutUndo();
+                        }
+                    }
                 }
+                if ((part == "VanityMirrors" && ConfigureVanityMirror(renderer))
+                    || (part == "StudioRoomWashroomMirror" && ConfigureWashroomMirror(renderer, lateralSign)))
+                    flags = StaticEditorFlags.OccludeeStatic;
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, flags);
             }
 
@@ -86,12 +160,101 @@ namespace NullSpace.EditorTools
                 UnityEngine.Object.DestroyImmediate(filter);
             }
 
-            float lateralSign = Mathf.Sign(visual.GetComponentsInChildren<MeshRenderer>()
-                .Single(r => r.name.Contains("_SalonEnd_")).bounds.center.x);
             var lighting = new GameObject("Opera fixtures").transform;
             lighting.SetParent(building.transform, false);
+            AddFixtures(lighting, data.lights.Where(fixture => !fixture.reveal), lateralSign);
+
+            AddLeftCurtainLightProbes(building.transform, lateralSign);
+            AddMoonSceneryLightProbes(building.transform);
+            var probes = AddOperaReflectionProbes(building.transform, lateralSign);
+            PrefabUtility.SaveAsPrefabAssetAndConnect(building, PrefabPath, InteractionMode.AutomatedAction);
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(PlayerPath), scene);
+            ConfigureRespawnArea(player.GetComponent<PlayerRespawn>(), collision);
+            var body = player.GetComponent<CapsuleCollider>();
+            player.transform.position = new Vector3(0, body.height * .5f - body.center.y + .045f, 1.65f);
+            var camera = player.GetComponentInChildren<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(.082f, .109f, .166f);
+
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderPostProcessing = true;
+            cameraData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            cameraData.antialiasingQuality = AntialiasingQuality.High;
+            AddOperaVolume();
+
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(.33f, .276f, .23f);
+            var moon = new GameObject("Exterior moonlight").AddComponent<Light>();
+            moon.type = LightType.Directional;
+            moon.color = new Color(.62f, .75f, 1f);
+            moon.intensity = .18f;
+            moon.shadows = LightShadows.Soft;
+            moon.transform.rotation = Quaternion.Euler(37f, -21f, 0);
+
+            ConfigureOperaBake();
+            Validate(visual, collision, body.radius, body.height, lateralSign, data.foyerStair,
+                data.galleryStairCenter > 0f ? data.galleryStairCenter : 11.30f);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new IOException("Could not save " + ScenePath);
+            AssetDatabase.SaveAssets();
+            if (!Lightmapping.Bake())
+                throw new InvalidOperationException("Could not bake the opera lightmaps.");
+            bool HasLightmap(MeshRenderer renderer) => renderer.lightmapIndex >= 0
+                && renderer.lightmapIndex < LightmapSettings.lightmaps.Length;
+            var bakedLandings = landingRenderers.Count(HasLightmap);
+            var bakedStage = stageRenderers.Count(HasLightmap);
+            if (bakedLandings == 0 || bakedStage == 0)
+                throw new InvalidOperationException("The landings and stage both require baked lighting.");
+            foreach (var probe in probes)
+            {
+                if (probe.bakedTexture)
+                    continue;
+                var path = AssetFolder + "/" + probe.name + ".exr";
+                if (!Lightmapping.BakeReflectionProbe(probe, path))
+                    throw new IOException("Could not bake " + probe.name);
+            }
+            AddStageRevealKeys(scene, data, lateralSign);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new IOException("Could not save baked lighting for " + ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"C7_OPERA_BAKED {bakedLandings} landing renderers, {bakedStage} stage renderers, "
+                + $"{LightmapSettings.lightmaps.Length} atlases, {probes.Count(p => p.bakedTexture)} reflection cubemaps");
+
+            var saved = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            if (!saved.GetRootGameObjects().Any(root => root.GetComponentInChildren<Camera>()))
+                throw new InvalidOperationException("Saved scene is missing the player camera.");
+            Debug.Log("C7_REFERENCE_SCENE_SAVED " + ScenePath);
+        }
+
+        internal static void ConfigureRespawnArea(PlayerRespawn respawn, GameObject collision)
+        {
+            var area = collision.GetComponentsInChildren<MeshCollider>()
+                .Select(collider => collider.bounds)
+                .Aggregate((bounds, next) =>
+                {
+                    bounds.Encapsulate(next);
+                    return bounds;
+                });
+            respawn.SetLevelArea(area, 4f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(respawn);
+        }
+
+        static void AddStageRevealKeys(Scene scene, SceneData data, float lateralSign)
+        {
+            var keys = data.lights.Where(fixture => fixture.reveal).ToArray();
+            if (keys.Length == 0)
+                return;
+
+            // A direct lighting cue independent of the static house and stage bounce.
+            var obj = new GameObject("Stage reveal key lights");
+            SceneManager.MoveGameObjectToScene(obj, scene);
+            AddFixtures(obj.transform, keys, lateralSign);
+        }
+
+        static void AddFixtures(Transform lighting, IEnumerable<Fixture> fixtures, float lateralSign)
+        {
             Vector3 ToUnity(float[] xyz) => new Vector3(lateralSign * xyz[0], xyz[2], xyz[1]);
-            foreach (var fixture in data.lights)
+            foreach (var fixture in fixtures)
             {
                 var obj = new GameObject(fixture.name);
                 obj.transform.SetParent(lighting, false);
@@ -131,88 +294,71 @@ namespace NullSpace.EditorTools
                 }
             }
 
-            var probes = AddLandingReflectionProbes(building.transform, lateralSign);
-            PrefabUtility.SaveAsPrefabAssetAndConnect(building, PrefabPath, InteractionMode.AutomatedAction);
-            var player = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(PlayerPath), scene);
-            var body = player.GetComponent<CapsuleCollider>();
-            player.transform.position = new Vector3(0, body.height * .5f - body.center.y + .045f, 1.65f);
-            var camera = player.GetComponentInChildren<Camera>();
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(.082f, .109f, .166f);
-
-            var cameraData = camera.GetUniversalAdditionalCameraData();
-            cameraData.renderPostProcessing = true;
-            cameraData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            cameraData.antialiasingQuality = AntialiasingQuality.High;
-            AddOperaVolume();
-
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.33f, .276f, .23f);
-            var moon = new GameObject("Exterior moonlight").AddComponent<Light>();
-            moon.type = LightType.Directional;
-            moon.color = new Color(.62f, .75f, 1f);
-            moon.intensity = .18f;
-            moon.shadows = LightShadows.Soft;
-            moon.transform.rotation = Quaternion.Euler(37f, -21f, 0);
-
-            ConfigureLandingBake();
-            Validate(visual, collision, body.radius, body.height, lateralSign, data.foyerStair);
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
-                throw new IOException("Could not save " + ScenePath);
-            AssetDatabase.SaveAssets();
-            if (!Lightmapping.Bake())
-                throw new InvalidOperationException("Could not bake the landing lightmaps.");
-            var lightmappedCount = landingRenderers.Count(r => r.lightmapIndex >= 0
-                && r.lightmapIndex < LightmapSettings.lightmaps.Length);
-            if (lightmappedCount == 0)
-                throw new InvalidOperationException("The landing bake produced no assigned lightmaps.");
-            foreach (var probe in probes)
-            {
-                if (probe.bakedTexture)
-                    continue;
-                var path = AssetFolder + "/" + probe.name + ".exr";
-                if (!Lightmapping.BakeReflectionProbe(probe, path))
-                    throw new IOException("Could not bake " + probe.name);
-            }
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
-                throw new IOException("Could not save baked lighting for " + ScenePath);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"C7_LANDING_BAKED {lightmappedCount} renderers, "
-                + $"{LightmapSettings.lightmaps.Length} atlases, {probes.Count(p => p.bakedTexture)} reflection cubemaps");
-
-            var saved = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            if (!saved.GetRootGameObjects().Any(root => root.GetComponentInChildren<Camera>()))
-                throw new InvalidOperationException("Saved scene is missing the player camera.");
-            Debug.Log("C7_REFERENCE_SCENE_SAVED " + ScenePath);
         }
 
-        static ReflectionProbe[] AddLandingReflectionProbes(Transform building, float lateralSign)
+        static void AddLeftCurtainLightProbes(Transform building, float lateralSign)
         {
-            var probes = new ReflectionProbe[2];
-            for (int i = 0; i < probes.Length; i++)
-            {
-                float side = i == 0 ? -1f : 1f;
-                var obj = new GameObject(i == 0 ? "LandingReflectionWest" : "LandingReflectionEast");
-                obj.transform.SetParent(building, false);
-                obj.transform.localPosition = new Vector3(lateralSign * side * 7.95f, 4.8f, 12.25f);
-                var probe = obj.AddComponent<ReflectionProbe>();
-                probe.mode = ReflectionProbeMode.Baked;
-                probe.boxProjection = true;
-                probe.size = new Vector3(6.28f, 4.5f, 4.25f);
-                probe.center = new Vector3(0, -.14f, .14f);
-                probe.blendDistance = .70f;
-                probe.importance = 3;
-                probe.resolution = 128;
-                probe.clearFlags = ReflectionProbeClearFlags.SolidColor;
-                probe.backgroundColor = new Color(.082f, .075f, .064f, 1f);
-                probe.intensity = .62f;
-                probe.farClipPlane = 28f;
-                probes[i] = probe;
-            }
-            return probes;
+            var group = new GameObject("Left curtain light probes").AddComponent<LightProbeGroup>();
+            group.transform.SetParent(building, false);
+            // The curtain receives broad stage bounce while retaining direct light on its folds.
+            group.probePositions = (
+                from x in new[] { 5.35f, 6.95f }
+                from height in new[] { 1.25f, 3.1f, 5.0f, 7.2f }
+                from depth in new[] { 42.15f, 44.25f }
+                select new Vector3(-lateralSign * x, height, depth)
+            ).ToArray();
         }
 
-        static void ConfigureLandingBake()
+        static void AddMoonSceneryLightProbes(Transform building)
+        {
+            var group = new GameObject("Moon scenery light probes").AddComponent<LightProbeGroup>();
+            group.transform.SetParent(building, false);
+            group.probePositions = (
+                from x in new[] { -5.71f, -3.81f, 0.0f, 3.81f, 5.71f }
+                from height in new[] { 1.24f, 3.28f, 5.92f }
+                from depth in new[] { 47.78f, 49.46f }
+                select new Vector3(x, height, depth)
+            ).ToArray();
+        }
+
+        static ReflectionProbe[] AddOperaReflectionProbes(Transform building, float lateralSign)
+        {
+            return new[]
+            {
+                CreateOperaProbe(building, "LandingReflectionWest",
+                    new Vector3(-lateralSign * 7.95f, 4.8f, 12.25f),
+                    new Vector3(6.28f, 4.5f, 4.25f), new Vector3(0, -.14f, .14f), .62f),
+                CreateOperaProbe(building, "LandingReflectionEast",
+                    new Vector3(lateralSign * 7.95f, 4.8f, 12.25f),
+                    new Vector3(6.28f, 4.5f, 4.25f), new Vector3(0, -.14f, .14f), .62f),
+                CreateOperaProbe(building, "ProsceniumReflection",
+                    new Vector3(0, 4.48f, 41.06f), new Vector3(21f, 9.6f, 11.4f),
+                    new Vector3(0, -.05f, 2.3f), .54f),
+            };
+        }
+
+        static ReflectionProbe CreateOperaProbe(Transform building, string name,
+            Vector3 position, Vector3 size, Vector3 center, float intensity)
+        {
+            var obj = new GameObject(name);
+            obj.transform.SetParent(building, false);
+            obj.transform.localPosition = position;
+            var probe = obj.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Baked;
+            probe.boxProjection = true;
+            probe.size = size;
+            probe.center = center;
+            probe.blendDistance = .70f;
+            probe.importance = 3;
+            probe.resolution = 128;
+            probe.clearFlags = ReflectionProbeClearFlags.SolidColor;
+            probe.backgroundColor = new Color(.082f, .075f, .064f, 1f);
+            probe.intensity = intensity;
+            probe.farClipPlane = 28f;
+            return probe;
+        }
+
+        static void ConfigureOperaBake()
         {
             const string path = AssetFolder + "/LandingLighting.lighting";
             var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(path);
@@ -305,8 +451,37 @@ namespace NullSpace.EditorTools
             return obj;
         }
 
+        internal static bool ConfigureVanityMirror(MeshRenderer renderer) =>
+            ConfigurePlanarMirror(renderer, Vector3.back, .70f);
+
+        internal static bool ConfigureWashroomMirror(MeshRenderer renderer, float lateralSign) =>
+            ConfigurePlanarMirror(renderer, Vector3.right * lateralSign, .60f);
+
+        static bool ConfigurePlanarMirror(MeshRenderer renderer, Vector3 facing, float resolutionScale)
+        {
+            if (renderer.sharedMaterial == null || renderer.sharedMaterial.name != "M_C7R_VanityMirrorPane")
+                return false;
+
+            // Each coplanar group shares a reflection camera.
+            var bounds = renderer.bounds;
+            var point = bounds.center + Vector3.Scale(bounds.extents, facing);
+            if (!renderer.TryGetComponent(out PlanarMirror mirror))
+                mirror = renderer.gameObject.AddComponent<PlanarMirror>();
+            mirror.Configure(renderer, renderer.transform.InverseTransformDirection(facing),
+                renderer.transform.InverseTransformPoint(point));
+            mirror.ResolutionScale = resolutionScale;
+            mirror.Hdr = true;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return true;
+        }
+
         static Material MakeMaterial(Finish finish, Shader shader)
         {
+            bool vanityMirror = finish.name == "M_C7R_VanityMirrorPane";
+            if (vanityMirror)
+                shader = Shader.Find("NullSpace/SHD_School_Mirror")
+                    ?? throw new InvalidOperationException("Vanity mirror shader missing.");
             var path = AssetFolder + "/Materials/" + finish.name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!material)
@@ -315,13 +490,34 @@ namespace NullSpace.EditorTools
                 AssetDatabase.CreateAsset(material, path);
             }
 
+            if (vanityMirror)
+            {
+                material.shader = shader;
+                material.SetColor("_Tint", new Color(.94f, .95f, .97f));
+                material.SetColor("_FallbackColor", new Color(.36f, .37f, .39f));
+                material.SetFloat("_EdgeDarken", .17f);
+                material.SetColor("_SheenColor", Color.clear);
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+
             if (!ColorUtility.TryParseHtmlString("#" + finish.color, out var color))
                 throw new InvalidDataException(finish.name + " has an invalid color.");
+            bool ticketGlass = finish.name == "M_C7R_FinalTicketGlass";
+            if (ticketGlass)
+            {
+                color.a = .22f;
+                material.SetFloat("_Surface", 1f);
+                material.SetFloat("_Blend", 0f);
+                material.SetFloat("_BlendModePreserveSpecular", 1f);
+            }
             material.SetColor("_BaseColor", color);
             material.SetFloat("_Metallic", finish.metallic);
             material.SetFloat("_Smoothness", finish.smoothness);
             var baseMap = string.IsNullOrEmpty(finish.baseMap) ? null : Load<Texture2D>(TexturePath(finish.baseMap));
             material.SetTexture("_BaseMap", baseMap);
+            if (finish.name == "M_C7R_DressingWallpaper")
+                material.SetTextureScale("_BaseMap", Vector2.one * .5f);
             if (!string.IsNullOrEmpty(finish.normalMap))
             {
                 var normalPath = TexturePath(finish.normalMap);
@@ -372,7 +568,8 @@ namespace NullSpace.EditorTools
             {
                 material.EnableKeyword("_EMISSION");
                 material.SetColor("_EmissionColor", color * finish.emission);
-                material.SetTexture("_EmissionMap", baseMap);
+                material.SetTexture("_EmissionMap", string.IsNullOrEmpty(finish.emissionMap)
+                    ? baseMap : Load<Texture2D>(TexturePath(finish.emissionMap)));
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             else
@@ -383,6 +580,22 @@ namespace NullSpace.EditorTools
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
 
+            if (ticketGlass)
+            {
+                material.SetColor("_Color", color);
+                material.SetFloat("_SrcBlend", (float)BlendMode.One);
+                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+                material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+                material.SetFloat("_ZWrite", 0f);
+                material.SetOverrideTag("RenderType", "Transparent");
+                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                material.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+                material.SetShaderPassEnabled("MotionVectors", false);
+                material.SetShaderPassEnabled("ShadowCaster", false);
+                material.SetShaderPassEnabled("DepthOnly", false);
+                material.renderQueue = (int)RenderQueue.Transparent;
+            }
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -393,7 +606,8 @@ namespace NullSpace.EditorTools
 
         static Vector3 Point(float x, float forward, float height = 0) => new Vector3(x, height, forward);
 
-        static void Validate(GameObject visual, GameObject collision, float radius, float height, float lateralSign, Vector3[] foyerStair)
+        static void Validate(GameObject visual, GameObject collision, float radius, float height, float lateralSign,
+            Vector3[] foyerStair, float galleryStairCenter)
         {
             var renderers = visual.GetComponentsInChildren<MeshRenderer>();
             if (renderers.Length == 0 || renderers.Any(r => !r.sharedMaterial))
@@ -476,8 +690,9 @@ namespace NullSpace.EditorTools
                                     Point(side * 7.25f, 15.69f, 3.20f) }).ToArray());
                 count += CheckRoute(collision, radius, height, "upper gallery staircase and return",
                     Point(side * 7.25f, 15.70f, 3.20f), Point(side * 11.30f, 15.70f, 3.20f),
-                    Point(side * 11.30f, 35.12f, 3.20f), Point(side * 11.30f, 41.39f, 6.24f),
-                    Point(side * 11.30f, 41.84f, 6.24f), Point(side * 9.68f, 41.84f, 6.24f),
+                    Point(side * galleryStairCenter, 35.12f, 3.20f),
+                    Point(side * galleryStairCenter, 41.39f, 6.24f),
+                    Point(side * galleryStairCenter, 41.84f, 6.24f), Point(side * 9.68f, 41.84f, 6.24f),
                     Point(side * 9.68f, 34.66f, 6.24f), Point(side * 11.25f, 34.66f, 6.24f),
                     Point(side * 11.25f, 15.72f, 6.24f));
             }

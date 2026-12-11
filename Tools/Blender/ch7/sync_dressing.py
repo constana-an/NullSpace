@@ -23,6 +23,8 @@ import math
 import shutil
 from pathlib import Path
 
+from OperaReference.opera_rake import placed_seat
+
 ROOT = Path(__file__).resolve().parents[3]
 CH7 = ROOT / "Tools/Blender/ch7"
 DST = ROOT / "Assets/_Project/Art/Chapter7/Dressing"
@@ -89,7 +91,9 @@ def main():
         if kind.startswith(("BoxFascia_", "Balustrade_")):
             continue  # see SKIPPED
         for e in entries:
-            instances.append({"model": "Modules/SM_C7_" + e.get("模块", kind), "lods": True, "position": e["位置"],
+            model = e.get("模块", kind)
+            position = placed_seat(e) if model == "StallSeat" and e["区域"] == "03" else e["位置"]
+            instances.append({"model": "Modules/SM_C7_" + model, "lods": True, "position": position,
                               "yaw": e["绕Z弧度"], "tilt": e.get("绕Y弧度", 0), "scale": e.get("缩放", [1, 1, 1]),
                               "tintSlot": e.get("材质槽", ""), "tint": e.get("sRGB", "")})
             hide += [f"SM_{e['区域']}_{part}_" for part in e.get("原部件", [])]
