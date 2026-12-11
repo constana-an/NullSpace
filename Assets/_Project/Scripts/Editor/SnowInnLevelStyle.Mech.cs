@@ -94,11 +94,11 @@ namespace NullSpace.EditorTools
                     // existing water mark on the mounting box, facing the west gallery approach; a wall
                     // mark beyond the screen looks like a separate control when the crank is edge-on.
                     bool galleryMount = ctx.Level.levelId == "Level_C6_SnowInn" && room.roomId == "Room_POND" && inlet.id == "Inlet_A";
-                    if (galleryMount)
-                        Plaque(root, InletPlaquePrefix + inlet.id + "_Valve",
-                            h + new Vector3(-.246f, .045f, .118f), Quaternion.LookRotation(Vector3.right, Vector3.up), .19f);
-                    else
-                        Plaque(root, InletPlaquePrefix + inlet.id + "_Valve", valveAt, Quaternion.LookRotation(into, Vector3.up));
+                    GameObject valvePlaque = galleryMount
+                        ? Plaque(root, InletPlaquePrefix + inlet.id + "_Valve",
+                            h + new Vector3(-.246f, .045f, .118f), Quaternion.LookRotation(Vector3.right, Vector3.up), .19f)
+                        : Plaque(root, InletPlaquePrefix + inlet.id + "_Valve", valveAt, Quaternion.LookRotation(into, Vector3.up));
+                    AddPlaqueGlow(valvePlaque, inlet, galleryMount ? .19f : InletPlaqueSize);
 
                     // the spout: flush on the top of the room's block (a deck) beside it, from the level data (no physics
                     // queries here: the style must not touch colliders, not even their synced bounds)
@@ -135,7 +135,7 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>A brass square (+z into the surface) with three engraved water lines.</summary>
-        static void Plaque(Transform room, string name, Vector3 localPosition, Quaternion localRotation, float size = InletPlaqueSize)
+        static GameObject Plaque(Transform room, string name, Vector3 localPosition, Quaternion localRotation, float size = InletPlaqueSize)
         {
             Transform parent = room.Find(GreyboxRoomBuilder.InteractionPointsName) ?? room;
             var go = new GameObject(name);
@@ -161,6 +161,46 @@ namespace NullSpace.EditorTools
             for (int i = 0; i < 3; i++)
                 Part($"Line_{i}", new Vector3((i - 1) * 0.02f * scale, (1 - i) * 0.07f * scale, -0.0065f),
                     new Vector3(size * 0.62f, 0.022f * scale, 0.003f), groove);
+            return go;
+        }
+
+        public const string InletPlaqueGlowName = "Glow", InletPlaqueLightName = "GlowLight";
+
+        /// <summary>
+        /// Review v2 §2-3 (D1, decision 2026-12-11): the valve plate glows when the water goes into the pool its open inlet
+        /// feeds (<see cref="NullSpace.Rendering.InletPlaqueGlow"/>): an unlit warm halo just behind the brass square (a rim
+        /// around it) and a small warm light in front of it, both disabled until the hint. Renderers / light only.
+        /// </summary>
+        static void AddPlaqueGlow(GameObject plaque, PoolInletLayout inlet, float size)
+        {
+            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            Material glow = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "InletGlow", "Universal Render Pipeline/Unlit");
+            glow.SetColor("_BaseColor", new Color(1f, 0.74f, 0.38f));
+            EditorUtility.SetDirty(glow);
+            var halo = new GameObject(InletPlaqueGlowName);
+            halo.transform.SetParent(plaque.transform, false);
+            halo.transform.localPosition = new Vector3(0f, 0f, 0.003f);   // behind the board's face: a rim around it
+            halo.transform.localScale = new Vector3(size * 1.36f, size * 1.36f, 0.004f);
+            halo.AddComponent<MeshFilter>().sharedMesh = cube;
+            var hr = halo.AddComponent<MeshRenderer>();
+            hr.sharedMaterial = glow;
+            hr.shadowCastingMode = ShadowCastingMode.Off;
+            hr.receiveShadows = false;
+            hr.enabled = false;
+
+            var lightGo = new GameObject(InletPlaqueLightName);
+            lightGo.transform.SetParent(plaque.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0f, -0.22f);  // in front of the face (+z is into the surface)
+            Light light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.74f, 0.42f);
+            light.range = 1.4f;
+            light.intensity = 0f;
+            light.shadows = LightShadows.None;
+            light.lightmapBakeType = LightmapBakeType.Realtime;
+            light.enabled = false;
+
+            plaque.AddComponent<NullSpace.Rendering.InletPlaqueGlow>().Configure(inlet.id, inlet.pool, hr, light);
         }
 
         /// <summary>Top of the gate plaque band in socket space (kabuki beam bottom 3.23 m, 3 cm margin).</summary>
