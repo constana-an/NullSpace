@@ -71,7 +71,7 @@ namespace NullSpace.Puzzles
         /// <summary>Issue #73: the level's box traps, and room positions to make box centres room-local.</summary>
         readonly List<BoxTrapLayout> m_BoxTraps = new List<BoxTrapLayout>();
         readonly Dictionary<string, Vector3> m_RoomOrigins = new Dictionary<string, Vector3>();
-        int m_LastTrapped;
+        long m_LastTrapped;
         /// <summary>Ch5 §2.3: rooms where an anamorph bridge figure lies (see <see cref="StuckRoom.HasFigureBridge"/>).</summary>
         readonly HashSet<string> m_FigureBridgeRooms = new HashSet<string>();
         readonly Dictionary<string, int> m_Openings = new Dictionary<string, int>();
@@ -336,10 +336,12 @@ namespace NullSpace.Puzzles
                 m_LastRoom = room;
                 MarkDirty();
             }
-            // Issue #73: a box coming to rest in (or leaving) a box trap is an event, even without a door crossing.
+            // Issue #73: a box coming to rest in (or leaving) a box trap is an event, even without a door crossing; so is a
+            // box moving from one trap into another (2026-12-11: pushed along a wall strip into its corner, the reason and
+            // the prompt must follow it), so the event key stands for the set of "box in trap" pairs, not their count.
             if (m_BoxTraps.Count > 0)
             {
-                int trapped = LostBoxes().Count;
+                long trapped = TrappedKey();
                 if (trapped != m_LastTrapped) { m_LastTrapped = trapped; MarkDirty(); }
             }
             if (Busy) return;
@@ -520,6 +522,30 @@ namespace NullSpace.Puzzles
         /// Issue #73: boxes at rest (not sliding, grounded, not being pushed onward) whose centre is inside one of the
         /// level's box traps. Box traps are in fixed rooms (validated), so room-local = world − room position.
         /// </summary>
+        /// <summary>
+        /// Order-independent key of the same "box in trap" pairs as <see cref="LostBoxes"/>, without allocating (every
+        /// frame): 0 = none; the count is folded in so that one pair and its "absence" never coincide.
+        /// </summary>
+        long TrappedKey()
+        {
+            long key = 0;
+            int count = 0;
+            foreach (MovableBody body in MovableBody.All)
+            {
+                if (body == null || body.IsSliding || !body.IsGrounded) continue;
+                foreach (BoxTrapLayout trap in m_BoxTraps)
+                    if (m_RoomOrigins.TryGetValue(trap.roomId, out Vector3 origin)
+                        && trap.Contains(body.transform.position - origin))
+                    {
+                        unchecked { key += (long)(uint)StringComparer.Ordinal.GetHashCode(body.Id ?? "") * 1000003L
+                                           ^ (uint)StringComparer.Ordinal.GetHashCode(trap.id ?? ""); }
+                        count++;
+                        break;
+                    }
+            }
+            return count == 0 ? 0 : unchecked(key * 31 + count);
+        }
+
         List<string> LostBoxes()
         {
             var lost = new List<string>();

@@ -311,6 +311,230 @@ namespace NullSpace.Tests.PlayMode
             yield return Cross("Socket_P_exit", "Room_X");
             yield return WalkOntoGoal();
         }
+
+        // ------------------------------------------------------------------ box traps (decision 2026-12-11)
+        // The corners where Box_A can be pushed and never moved again (no door lined up with either wall, a 1.5 m riser
+        // or P's curb on one side): the level JSON's boxTraps mark them, so StuckDetector prompts a reset. Each test
+        // pushes the box there with the motor, as a player would.
+
+        static void Drive(bool robot)
+        {
+            Motor.GetComponent<PlayerInputController>().enabled = !robot;
+            Motor.ClearInput();
+        }
+
+        /// <summary>Walk to the face opposite <paramref name="axis"/> and keep walking into the box (into a wall).</summary>
+        IEnumerator ShoveInto(MovableBody box, Vector3 axis)
+        {
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, axis, (ok, why) => Assert.IsTrue(ok, why));
+            // keep walking into it until it has not moved for half a second (a wall, a riser, a curb stops it)
+            float end = RobotTime + 15f, still = RobotTime + 1f;
+            Vector3 last = box.transform.position;
+            try
+            {
+                while (RobotTime < end && RobotTime < still)
+                {
+                    float angle = ObjectPushRobot.TurnToward(Motor, Camera, axis);
+                    Motor.MoveInput = Mathf.Abs(angle) < 10f ? Vector2.up : Vector2.zero;
+                    yield return null;
+                    if (Vector3.Distance(box.transform.position, last) > 0.01f)
+                    {
+                        last = box.transform.position;
+                        still = RobotTime + 0.5f;
+                    }
+                }
+            }
+            finally { Motor.ClearInput(); }
+            yield return WaitSeconds(0.4f);
+            yield return WaitUntil(() => box.IsGrounded && !box.IsSliding && !box.IsBeingPushed, 3f);
+        }
+
+        static IEnumerator ExpectTrap(MovableBody box, string trapId)
+        {
+            StuckDetector detector = StuckDetector.Active;
+            // no forced re-judge: a box moved from one trap into the next (a wall strip into its corner) must update the
+            // reason by itself (StuckDetector keys its events on the set of "box in trap" pairs, 2026-12-11)
+            yield return WaitUntil(() => Hud.StuckPromptVisible && (detector.LastVerdict?.Reason ?? "").Contains(trapId),
+                StuckDetector.SettleSeconds + StuckDetector.PromptDelaySeconds + 4f);
+            Assert.IsTrue(detector.IsStuck, $"{trapId}: stuck ({detector.LastVerdict?.Reason}); box={box.transform.position}");
+            StringAssert.Contains($"{box.Id} in {trapId}", detector.LastVerdict?.Reason ?? "", $"box={box.transform.position}");
+            Assert.IsTrue(Hud.StuckPromptVisible, $"{trapId}: the reset prompt is shown");
+        }
+
+        /// <summary>The box stays where it was wedged.</summary>
+        static IEnumerator AssertWedged(MovableBody box)
+        {
+            Vector3 at = box.transform.position;
+            yield return WaitSeconds(0.3f);
+            Assert.Less(Vector3.Distance(at, box.transform.position), 0.02f, "the box stays in the corner");
+        }
+
+        // Box_A starts at (8, 0, -2), in line with BOX ONLY (east wall) and next to M's door (south wall, x 7.9..10.1):
+        // the routes keep clear of both doors, as the corners themselves are.
+        [UnityTest, Timeout(300000), AllowStuck("the box is wedged in a box trap on purpose")]
+        public IEnumerator BoxTrap_1F_NorthEastCorner_PromptsReset()
+        {
+            yield return Corner1F("A2_1F_NE", new Vector3(11.5f, 0f, 3.5f), (Vector3.forward, null), (Vector3.right, null));
+        }
+
+        [UnityTest, Timeout(300000), AllowStuck("the box is wedged in a box trap on purpose")]
+        public IEnumerator BoxTrap_1F_SouthEastCorner_PromptsReset()
+        {
+            yield return Corner1F("A2_1F_SE", new Vector3(11.5f, 0f, -3.5f),
+                (Vector3.forward, new Vector3(8f, 0f, 0.5f)), (Vector3.right, new Vector3(11f, 0f, 0.5f)),
+                (Vector3.back, null), (Vector3.right, null));
+        }
+
+        [UnityTest, Timeout(300000), AllowStuck("the box is wedged in a box trap on purpose")]
+        public IEnumerator BoxTrap_1F_NorthWestCorner_AtTheRiser_PromptsReset()
+        {
+            yield return Corner1F("A2_1F_NW", new Vector3(6.5f, 0f, 3.5f), (Vector3.left, null), (Vector3.forward, null));
+        }
+
+        [UnityTest, Timeout(300000), AllowStuck("the box is wedged in a box trap on purpose")]
+        public IEnumerator BoxTrap_1F_SouthWestCorner_AtTheRiser_PromptsReset()
+        {
+            // strip first, prompt shown, then along the riser into the corner: the reason follows the box by itself
+            yield return LoadAndSettle();
+            Drive(robot: true);
+            MovableBody box = Body("Box_A");
+            yield return ShoveInto(box, Vector3.left);
+            Assert.AreEqual(6.5f, box.transform.position.x, 0.12f, $"against the riser; box={box.transform.position}");
+            yield return ExpectTrap(box, "A2_1F_RISER");
+            yield return ShoveInto(box, Vector3.back);
+            Vector3 b = box.transform.position;
+            Assert.AreEqual(6.5f, b.x, 0.12f, $"in the corner; box={b}");
+            Assert.AreEqual(-3.5f, b.z, 0.12f, $"in the corner; box={b}");
+            yield return ExpectTrap(box, "A2_1F_SW");
+            yield return AssertWedged(box);
+            Drive(robot: false);
+        }
+
+        // Wall strips (decision 2026-12-11): a box against a wall with no door in it, or against a 1.5 m riser, can only
+        // slide along it. One quick test per kind; the corner tests cross the strips too.
+        [UnityTest, Timeout(300000), AllowStuck("the box is wedged in a box trap on purpose")]
+        public IEnumerator BoxTrap_1F_NorthWallStrip_PromptsReset()
+        {
+            yield return Strip1F("A2_1F_N", Vector3.forward, b => Assert.AreEqual(3.5f, b.z, 0.12f, $"against the north wall; box={b}"));
+        }
+
+        [UnityTest, Timeout(300000), AllowStuck("the box is wedged in a box trap on purpose")]
+        public IEnumerator BoxTrap_1F_RiserStrip_PromptsReset()
+        {
+            yield return Strip1F("A2_1F_RISER", Vector3.left, b => Assert.AreEqual(6.5f, b.x, 0.12f, $"against the 2F riser; box={b}"));
+        }
+
+        IEnumerator Strip1F(string trapId, Vector3 axis, System.Action<Vector3> where)
+        {
+            yield return LoadAndSettle();
+            Drive(robot: true);
+            MovableBody box = Body("Box_A");
+            yield return WaitSeconds(StuckDetector.SettleSeconds + StuckDetector.PromptDelaySeconds + 0.5f);
+            Assert.IsFalse(Hud.StuckPromptVisible, "the start is not a trap");
+            yield return ShoveInto(box, axis);
+            where(box.transform.position);
+            yield return ExpectTrap(box, trapId);
+            Drive(robot: false);
+        }
+
+        /// <summary>Each step pushes along its axis: to the given point (<see cref="C2AAutoplay.PushTo"/>), or with no
+        /// point until something stops the box (a wall, the 4F riser).</summary>
+        IEnumerator Corner1F(string trapId, Vector3 corner, params (Vector3 axis, Vector3? to)[] steps)
+        {
+            yield return LoadAndSettle();
+            Drive(robot: true);
+            MovableBody box = Body("Box_A");
+            foreach ((Vector3 axis, Vector3? to) in steps)
+            {
+                if (to is Vector3 t)
+                    yield return C2AAutoplay.PushTo(Motor, Camera, box, axis, new Vector3(t.x, box.transform.position.y, t.z),
+                        (ok, why) => Assert.IsTrue(ok, why));
+                else
+                    yield return ShoveInto(box, axis);
+                Assert.AreEqual("Room_S", box.Room.RoomId, "the box went through no door");
+            }
+            Vector3 b = box.transform.position;
+            Assert.AreEqual(corner.x, b.x, 0.12f, $"in the corner; box={b}");
+            Assert.AreEqual(corner.z, b.z, 0.12f, $"in the corner; box={b}");
+            Assert.Less(b.y, 1f, "still on 1F");
+            yield return ExpectTrap(box, trapId);
+            yield return AssertWedged(box);
+            Drive(robot: false);
+        }
+
+        [UnityTest, Timeout(900000), AllowStuck("the box is wedged in a box trap on purpose")] // ~10 s (2026-12-11)
+        public IEnumerator BoxTrap_4F_SouthWestCorner_PromptsReset()
+        {
+            yield return PushBoxTo4FAndArrive();
+            MovableBody box = Body("Box_A");
+            yield return WaitSeconds(StuckDetector.SettleSeconds + StuckDetector.PromptDelaySeconds + 0.5f);
+            Assert.IsFalse(Hud.StuckPromptVisible, "on 4F in front of BOX ONLY's top door: not lost");
+            yield return ShoveInto(box, Vector3.back);
+            yield return ShoveInto(box, Vector3.left);
+            Vector3 b = box.transform.position;
+            Assert.AreEqual(-11.5f, b.x, 0.12f, $"against the west wall, south of the BOX ONLY door; box={b}");
+            Assert.AreEqual(-3.5f, b.z, 0.12f, $"against the south wall, west of the M door; box={b}");
+            Assert.Greater(b.y, LevelC1MA2Autoplay.TopY, "on 4F");
+            yield return ExpectTrap(box, "A2_4F_SW");
+            yield return AssertWedged(box);
+            Drive(robot: false);
+        }
+
+        IEnumerator BoxOntoPlateInP()
+        {
+            yield return PushBoxTo4FAndArrive();
+            MovableBody box = Body("Box_A");
+            Vector3 b = box.transform.position;
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.forward, new Vector3(b.x, b.y, 2f),
+                (ok, why) => Assert.IsTrue(ok, why));
+            var outcome = ObjectPushRobot.Outcome.TimedOut;
+            yield return C2AAutoplay.ApproachBox(Motor, Camera, box, Vector3.left, (ok, why) => Assert.IsTrue(ok, why));
+            yield return ObjectPushRobot.PushThrough(Motor, Camera, Graph, box, "Socket_S_p", 15f, o => outcome = o);
+            Assert.AreEqual(ObjectPushRobot.Outcome.Traversed, outcome, box.Traversal.LastRejection.ToString());
+            yield return WaitUntil(() => box.IsGrounded && !box.IsBeingPushed, 5f);
+            Drive(robot: false);
+            yield return Cross("Socket_S_p", "Room_P");
+            Drive(robot: true);
+            yield return HoldPushAlong(Vector3.left, 2.5f); // onto the plate, against Curb_P
+            yield return WaitUntil(() => PlateOf("Plate_P").IsPressed, 2f);
+            Assert.IsTrue(PlateOf("Plate_P").IsPressed, "the box is on Plate_P");
+            Assert.IsFalse(Hud.StuckPromptVisible, "on the plate: not lost");
+        }
+
+        /// <summary>From the plate along Curb_P into the north / south wall (P's west corner on the box's side of the curb),
+        /// then along that wall into the east wall (P_in is in the middle of it, not in the corner).</summary>
+        [UnityTest, Timeout(900000), AllowStuck("the box is wedged in a box trap on purpose")] // ~10 s (2026-12-11)
+        public IEnumerator BoxTrap_P_NorthWestThenNorthEastCorner_PromptsReset() { yield return CornersP(1f, "A2_P_NW", "A2_P_NE"); }
+
+        [UnityTest, Timeout(900000), AllowStuck("the box is wedged in a box trap on purpose")] // ~10 s (2026-12-11)
+        public IEnumerator BoxTrap_P_SouthWestThenSouthEastCorner_PromptsReset() { yield return CornersP(-1f, "A2_P_SW", "A2_P_SE"); }
+
+        IEnumerator CornersP(float north, string curbTrap, string eastTrap)
+        {
+            yield return BoxOntoPlateInP();
+            MovableBody box = Body("Box_A");
+            Vector3 p = new Vector3(-18f, 0f, 2f); // Room_P
+            yield return ShoveInto(box, north > 0f ? Vector3.forward : Vector3.back);
+            Vector3 local = box.transform.position - p;
+            Assert.AreEqual(1.05f, local.x, 0.15f, $"still against Curb_P; box local={local}");
+            Assert.AreEqual(3.5f * north, local.z, 0.12f, $"against P's {(north > 0f ? "north" : "south")} wall; box local={local}");
+            Assert.IsFalse(PlateOf("Plate_P").IsPressed, "off the plate");
+            yield return ExpectTrap(box, curbTrap);
+
+            // along the wall to its middle: the wall strip (P's north / south wall has no door)
+            yield return C2AAutoplay.PushTo(Motor, Camera, box, Vector3.right, new Vector3(p.x + 2.3f, box.transform.position.y,
+                box.transform.position.z), (ok, why) => Assert.IsTrue(ok, why));
+            yield return ExpectTrap(box, north > 0f ? "A2_P_N" : "A2_P_S");
+
+            yield return ShoveInto(box, Vector3.right);
+            local = box.transform.position - p;
+            Assert.AreEqual(3.5f, local.x, 0.12f, $"against P's east wall, clear of P_in; box local={local}");
+            Assert.AreEqual(3.5f * north, local.z, 0.12f, $"box local={local}");
+            Assert.AreEqual("Room_P", box.Room.RoomId, "the box did not go back through P_in");
+            yield return ExpectTrap(box, eastTrap);
+            yield return AssertWedged(box);
+            Drive(robot: false);
+        }
     }
 
     [PrebuildSetup(typeof(GeneratedScenesSetup))]
