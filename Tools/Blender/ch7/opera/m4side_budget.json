@@ -1,0 +1,47 @@
+[
+  {
+    "room": "Room_GREEN",
+    "triangles": 16048,
+    "budget": 250000,
+    "materialSlots": 21,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "texelsPerMetre": 40.0,
+    "exposure": 1.0,
+    "manifestHash": "837daca0c0cefb6c6a835bd7711ebe93a5b5383ea89ca14d27d1aba6bbb8df82",
+    "ohash": "837daca0c0cefb6c6a835bd7711ebe93a5b5383ea89ca14d27d1aba6bbb8df82",
+    "fresh": true
+  },
+  {
+    "room": "Room_ALCOVE",
+    "triangles": 5312,
+    "budget": 250000,
+    "materialSlots": 13,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "texelsPerMetre": 43.0,
+    "exposure": 1.0,
+    "manifestHash": "7ee3ac01b758a8dd0c79ee40f3197ce62d6b126089f2c4df7f451c8dd70379ee",
+    "ohash": "7ee3ac01b758a8dd0c79ee40f3197ce62d6b126089f2c4df7f451c8dd70379ee",
+    "fresh": true
+  },
+  {
+    "room": "Room_CUBE",
+    "triangles": 11220,
+    "budget": 250000,
+    "materialSlots": 12,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "texelsPerMetre": 39.0,
+    "exposure": 1.0,
+    "manifestHash": "967dbb43f80987f35357c05ef6719ed8a3da053e0159d672259b27b32e0a4ad7",
+    "ohash": "967dbb43f80987f35357c05ef6719ed8a3da053e0159d672259b27b32e0a4ad7",
+    "fresh": true
+  }
+]

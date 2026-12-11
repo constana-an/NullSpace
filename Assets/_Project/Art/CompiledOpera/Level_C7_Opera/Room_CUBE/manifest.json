@@ -1,0 +1,120 @@
+{
+  "hash": "967dbb43f80987f35357c05ef6719ed8a3da053e0159d672259b27b32e0a4ad7",
+  "room": "Room_CUBE",
+  "tris": 11220,
+  "texelsPerMetre": 39.0,
+  "exposure": 1.0,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_SideBrick",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#D8D9D0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_SideCanvas",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#B5A689"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_Mask.png",
+      "slot": "M_C7R_SideCubeBoard",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#A7B1A4"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_Mask.png",
+      "slot": "M_C7R_SideCubeBoardAlt",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#909C93"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_Mask.png",
+      "slot": "M_C7R_SideCubeEdge",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#667D7A"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideEnamel",
+      "smoothness": 0.39,
+      "metallic": 0,
+      "tint": "#444F4D"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideLens",
+      "smoothness": 0.35,
+      "metallic": 0,
+      "tint": "#F1E4C5"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_SidePanelOchre",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#BC9A55"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_SidePanelSlate",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#789897"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideRecessSteel",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "tint": "#454841"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideSteel",
+      "smoothness": 0.42,
+      "metallic": 1,
+      "tint": "#BFC7C1"
+    }
+  ],
+  "hide": [],
+  "lights": [],
+  "probes": []
+}

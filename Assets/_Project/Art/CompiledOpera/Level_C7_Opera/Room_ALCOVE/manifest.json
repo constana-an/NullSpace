@@ -1,0 +1,164 @@
+{
+  "hash": "7ee3ac01b758a8dd0c79ee40f3197ce62d6b126089f2c4df7f451c8dd70379ee",
+  "room": "Room_ALCOVE",
+  "tris": 5312,
+  "texelsPerMetre": 43.0,
+  "exposure": 1.0,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_SideBlueCloth",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#81999B"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideBrass",
+      "smoothness": 0.53,
+      "metallic": 1,
+      "tint": "#DAC092"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_SideBrick",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#D8D9D0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_SideCeiling",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#6A7067"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_Mask.png",
+      "slot": "M_C7R_SideDeck",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#DED9CC"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideEnamel",
+      "smoothness": 0.39,
+      "metallic": 0,
+      "tint": "#444F4D"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen_Mask.png",
+      "slot": "M_C7R_SideGoldCloth",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#C0AA72"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideLens",
+      "smoothness": 0.35,
+      "metallic": 0,
+      "tint": "#F1E4C5"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_Mask.png",
+      "slot": "M_C7R_SideOak",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#BBBB9E"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
+      "slot": "M_C7R_SideOilBrick",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#859888"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m4side/T_Opera_M4Side_Velvet.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m4side/T_Opera_M4Side_Velvet_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m4side/T_Opera_M4Side_Velvet_Mask.png",
+      "slot": "M_C7R_SidePlumVelvet",
+      "smoothness": 1,
+      "metallic": 0,
+      "tint": "#886773"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_SideSteel",
+      "smoothness": 0.42,
+      "metallic": 1,
+      "tint": "#BFC7C1"
+    }
+  ],
+  "hide": [
+    "Fixture_AlcoveShelf"
+  ],
+  "lights": [
+    {
+      "name": "CuttingLamp",
+      "kind": "spot",
+      "position": [
+        0.854,
+        2.026,
+        -0.9
+      ],
+      "target": [
+        0.97,
+        0.34,
+        -0.74
+      ],
+      "color": "#FFE2AA",
+      "intensity": 0.52,
+      "range": 3,
+      "angle": 63,
+      "realtime": true
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        1.35,
+        0
+      ],
+      "size": [
+        2.48,
+        2.68,
+        2.78
+      ]
+    }
+  ]
+}

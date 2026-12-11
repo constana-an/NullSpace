@@ -1,0 +1,128 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {
+      "name": "green_01_from_foyer",
+      "room": "Room_GREEN",
+      "local": true,
+      "eye": {
+        "x": -1.98,
+        "y": 1.6,
+        "z": 0.13
+      },
+      "yaw": 82,
+      "pitch": -4,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "green_02_vanity_and_costumes",
+      "room": "Room_GREEN",
+      "local": true,
+      "eye": {
+        "x": 0.18,
+        "y": 1.6,
+        "z": -1.45
+      },
+      "yaw": 5,
+      "pitch": -5,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "green_03_tea_and_settee",
+      "room": "Room_GREEN",
+      "local": true,
+      "eye": {
+        "x": -1.26,
+        "y": 1.6,
+        "z": 1.2
+      },
+      "yaw": 151,
+      "pitch": -14,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "alcove_01_threshold",
+      "room": "Room_ALCOVE",
+      "local": true,
+      "eye": {
+        "x": -1.13,
+        "y": 1.6,
+        "z": 0.27
+      },
+      "yaw": 111,
+      "pitch": -19,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "alcove_02_cutting_bench",
+      "room": "Room_ALCOVE",
+      "local": true,
+      "eye": {
+        "x": 0.12,
+        "y": 1.6,
+        "z": 0.855
+      },
+      "yaw": 157,
+      "pitch": -22,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"
+    },
+    {
+      "name": "cube_01_entry",
+      "room": "Room_CUBE",
+      "local": true,
+      "eye": {
+        "x": 0,
+        "y": 1.6,
+        "z": -3.26
+      },
+      "yaw": 34,
+      "pitch": 9,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "roomTurns": "I"
+    },
+    {
+      "name": "cube_02_hatch",
+      "room": "Room_CUBE",
+      "local": true,
+      "eye": {
+        "x": -2.7,
+        "y": 1.6,
+        "z": -2.8
+      },
+      "yaw": 33,
+      "pitch": 26,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "roomTurns": "I"
+    },
+    {
+      "name": "cube_03_turned",
+      "room": "Room_CUBE",
+      "local": true,
+      "eye": {
+        "x": 2.0,
+        "y": 1.6,
+        "z": 2.1
+      },
+      "yaw": 245,
+      "pitch": -16,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "roomTurns": "X+"
+    },
+    {
+      "name": "cube_04_reverse",
+      "room": "Room_CUBE",
+      "local": true,
+      "eye": {
+        "x": -0.7,
+        "y": 1.6,
+        "z": -2.7
+      },
+      "yaw": 65,
+      "pitch": 13,
+      "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg",
+      "roomTurns": "X+,X+,X+"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+[
+  {
+    "room": "Room_GREEN",
+    "pass_": true,
+    "surfaces": {
+      "Floor": {
+        "samples": 336,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.001,
+        "worstUnity": [
+          -2.125,
+          0.0,
+          2.375
+        ]
+      },
+      "HolderLedge_1": {
+        "samples": 4,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.003,
+        "worstUnity": [
+          2.024,
+          2.29,
+          2.025
+        ]
+      },
+      "HolderLedge_2": {
+        "samples": 4,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.003,
+        "worstUnity": [
+          2.024,
+          1.74,
+          2.025
+        ]
+      },
+      "HolderLedge_3": {
+        "samples": 4,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.003,
+        "worstUnity": [
+          2.024,
+          1.19,
+          2.025
+        ]
+      },
+      "Settee": {
+        "samples": 24,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.0,
+        "worstUnity": [
+          -0.875,
+          0.45,
+          -2.374
+        ]
+      }
+    },
+    "openings": {
+      "West_1": {
+        "kind": "doors",
+        "samples": 121,
+        "blocked": []
+      },
+      "East_1": {
+        "kind": "doors",
+        "samples": 121,
+        "blocked": []
+      }
+    }
+  },
+  {
+    "room": "Room_ALCOVE",
+    "pass_": true,
+    "surfaces": {
+      "Floor": {
+        "samples": 110,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.001,
+        "worstUnity": [
+          -0.875,
+          0.0,
+          1.375
+        ]
+      },
+      "AlcoveShelf": {
+        "samples": 10,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.013,
+        "worstUnity": [
+          0.874,
+          1.0,
+          0.5
+        ]
+      }
+    },
+    "openings": {
+      "West_1": {
+        "kind": "doors",
+        "samples": 121,
+        "blocked": []
+      }
+    }
+  },
+  {
+    "room": "Room_CUBE",
+    "pass_": true,
+    "surfaces": {
+      "Floor": {
+        "samples": 1024,
+        "misses": 0,
+        "overTolerance": 0,
+        "maxDelta": 0.00155,
+        "worstUnity": [
+          -3.875,
+          0.0,
+          -3.875
+        ]
+      }
+    },
+    "openings": {
+      "South_1": {
+        "kind": "doors",
+        "samples": 121,
+        "blocked": []
+      },
+      "North_1": {
+        "kind": "doors",
+        "samples": 121,
+        "blocked": []
+      }
+    }
+  }
+]

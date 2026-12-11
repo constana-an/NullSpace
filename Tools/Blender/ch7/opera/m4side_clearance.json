@@ -1,0 +1,335 @@
+[
+  {
+    "room": "Room_GREEN",
+    "localBounds": [
+      [
+        -2.496,
+        -0.249,
+        -2.748
+      ],
+      [
+        2.496,
+        3.536,
+        2.748
+      ]
+    ],
+    "platformSweeps": [],
+    "distantPlatformSweeps": 7,
+    "itemSlots": [
+      {
+        "id": "Holder_1",
+        "min": [
+          1.799,
+          2.288,
+          1.85
+        ],
+        "max": [
+          2.339,
+          2.66,
+          2.35
+        ],
+        "intersectionTriangles": 0,
+        "examples": [],
+        "unpaddedMin": [
+          1.899,
+          2.288,
+          1.95
+        ],
+        "unpaddedMax": [
+          2.239,
+          2.56,
+          2.25
+        ]
+      },
+      {
+        "id": "Holder_2",
+        "min": [
+          1.799,
+          1.738,
+          1.85
+        ],
+        "max": [
+          2.339,
+          2.11,
+          2.35
+        ],
+        "intersectionTriangles": 0,
+        "examples": [],
+        "unpaddedMin": [
+          1.899,
+          1.738,
+          1.95
+        ],
+        "unpaddedMax": [
+          2.239,
+          2.01,
+          2.25
+        ]
+      },
+      {
+        "id": "Holder_3",
+        "min": [
+          1.799,
+          1.188,
+          1.85
+        ],
+        "max": [
+          2.339,
+          1.56,
+          2.35
+        ],
+        "intersectionTriangles": 0,
+        "examples": [],
+        "unpaddedMin": [
+          1.899,
+          1.188,
+          1.95
+        ],
+        "unpaddedMax": [
+          2.239,
+          1.46,
+          2.25
+        ]
+      }
+    ],
+    "symbolRows": [
+      {
+        "id": "PaintingRow_1",
+        "min": [
+          2.214,
+          2.26,
+          0.8
+        ],
+        "max": [
+          2.222,
+          2.64,
+          1.43
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      },
+      {
+        "id": "PaintingRow_2",
+        "min": [
+          2.214,
+          1.71,
+          0.8
+        ],
+        "max": [
+          2.222,
+          2.09,
+          1.43
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      },
+      {
+        "id": "PaintingRow_3",
+        "min": [
+          2.214,
+          1.16,
+          0.8
+        ],
+        "max": [
+          2.222,
+          1.54,
+          1.43
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      }
+    ],
+    "pass_": true
+  },
+  {
+    "room": "Room_ALCOVE",
+    "localBounds": [
+      [
+        -1.496,
+        -0.249,
+        -1.648
+      ],
+      [
+        1.496,
+        2.936,
+        1.648
+      ]
+    ],
+    "platformSweeps": [],
+    "distantPlatformSweeps": 7,
+    "itemSlots": [
+      {
+        "id": "Shelf_A",
+        "min": [
+          0.699,
+          0.988,
+          -0.3
+        ],
+        "max": [
+          1.299,
+          1.4,
+          0.3
+        ],
+        "intersectionTriangles": 0,
+        "examples": [],
+        "unpaddedMin": [
+          0.799,
+          0.988,
+          -0.2
+        ],
+        "unpaddedMax": [
+          1.199,
+          1.3,
+          0.2
+        ]
+      }
+    ],
+    "pass_": true
+  },
+  {
+    "room": "Room_CUBE",
+    "localBounds": [
+      [
+        -4.0,
+        -1e-06,
+        -4.0
+      ],
+      [
+        4.0,
+        8.0,
+        4.000001
+      ]
+    ],
+    "platformSweeps": [],
+    "distantPlatformSweeps": 7,
+    "itemSlots": [],
+    "runtimeWallDecor": [
+      {
+        "id": "Playbill_AEROSTATO",
+        "min": [
+          3.934,
+          0.79,
+          -0.66
+        ],
+        "max": [
+          3.97,
+          2.45,
+          0.66
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      },
+      {
+        "id": "Playbill_IL TRAGHETTO",
+        "min": [
+          -3.97,
+          3.34,
+          1.55
+        ],
+        "max": [
+          -3.934,
+          4.66,
+          3.21
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      },
+      {
+        "id": "Playbill_NOTTURNO",
+        "min": [
+          3.934,
+          5.55,
+          -0.66
+        ],
+        "max": [
+          3.97,
+          7.21,
+          0.66
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      },
+      {
+        "id": "Playbill_L'ACQUEDOTTO",
+        "min": [
+          -3.97,
+          3.34,
+          -3.21
+        ],
+        "max": [
+          -3.934,
+          4.66,
+          -1.55
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      },
+      {
+        "id": "AxisDisc_Neg",
+        "min": [
+          -3.998,
+          3.4,
+          -0.6
+        ],
+        "max": [
+          -3.972,
+          4.6,
+          0.6
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      },
+      {
+        "id": "AxisDisc_Pos",
+        "min": [
+          3.972,
+          3.4,
+          -0.6
+        ],
+        "max": [
+          3.998,
+          4.6,
+          0.6
+        ],
+        "intersectionTriangles": 0,
+        "examples": []
+      }
+    ],
+    "within8m": true,
+    "fourFloorPoses": [
+      {
+        "quarterTurns": 0,
+        "localFloor": "Floor",
+        "samples": 1024,
+        "excludedDoorOpening": 0,
+        "misses": 0,
+        "maxDelta": 0.00155
+      },
+      {
+        "quarterTurns": 1,
+        "localFloor": "North",
+        "samples": 924,
+        "excludedDoorOpening": 100,
+        "misses": 0,
+        "maxDelta": 0.00155
+      },
+      {
+        "quarterTurns": 2,
+        "localFloor": "Ceiling",
+        "samples": 1024,
+        "excludedDoorOpening": 0,
+        "misses": 0,
+        "maxDelta": 0.001551
+      },
+      {
+        "quarterTurns": 3,
+        "localFloor": "South",
+        "samples": 934,
+        "excludedDoorOpening": 90,
+        "misses": 0,
+        "maxDelta": 0.001551
+      }
+    ],
+    "pass_": true
+  }
+]
