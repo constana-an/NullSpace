@@ -1,0 +1,145 @@
+{
+  "model": "Paradox_Sanctuary_V10_3.blend",
+  "unchanged_protected_meshes": [
+    "SM_PS_V10_Overlook_Parapet",
+    "SM_PS_V9_Runoff_Grate_And_Valve",
+    "SM_PS_Service_Switchback_Staircase",
+    "SM_PS_V6_Stone_Drainage_Conduit",
+    "SM_PS_V6_Drainage_Water_And_Cistern_Feed",
+    "SM_PS_V6_Continuous_Aqueduct_Water",
+    "SM_PS_Street_Paving_And_Stairs"
+  ],
+  "player_stance": {
+    "lens_mm": 22.5,
+    "probe_count": 210,
+    "errors": [],
+    "coverage_percent": {
+      "CAM_55_V10_3_Player_Corridor": {
+        "overflow": 0.0,
+        "sill": 0.0,
+        "roof": 0.181,
+        "v9 deck": 0.0,
+        "upper rail": 7.679,
+        "aqueduct": 11.054
+      },
+      "CAM_56_V10_3_Player_Middle": {
+        "overflow": 0.164,
+        "sill": 0.026,
+        "roof": 6.853,
+        "v9 deck": 0.327,
+        "upper rail": 23.45,
+        "aqueduct": 27.617
+      },
+      "CAM_57_V10_3_Player_Overlook": {
+        "overflow": 0.181,
+        "sill": 0.026,
+        "roof": 12.664,
+        "v9 deck": 0.783,
+        "upper rail": 0.0,
+        "aqueduct": 42.691
+      },
+      "CAM_58_V10_3_Lower_Overflow": {
+        "overflow": 4.296,
+        "sill": 0.241,
+        "roof": 0.0,
+        "v9 deck": 13.456,
+        "upper rail": 0.0,
+        "aqueduct": 29.675
+      }
+    },
+    "walks": {
+      "main": {
+        "sample_count": 2507,
+        "distance_m": 297.974,
+        "failures": []
+      },
+      "branch": {
+        "sample_count": 416,
+        "distance_m": 49.47,
+        "failures": []
+      }
+    }
+  },
+  "overflow": {
+    "grille_hit": [
+      "SM_PS_V10_1_V9_Half_Round_Overflow_Mouth",
+      [
+        23.222,
+        1.3973,
+        -3.9
+      ]
+    ],
+    "inner_wall_hit": [
+      "SM_PS_V10_1_V9_Half_Round_Overflow_Mouth",
+      [
+        22.673,
+        1.46,
+        -3.722
+      ]
+    ],
+    "inner_depth_from_mouth_m": 1.048,
+    "grille_setback_from_mouth_m": 0.499
+  },
+  "inverted_frame": {
+    "inverted end": {
+      "uv": [
+        0.49,
+        0.699
+      ],
+      "visible": true
+    },
+    "normal threshold": {
+      "uv": [
+        0.628,
+        0.167
+      ],
+      "visible": true
+    },
+    "sign_hidden_for_render_only": [
+      "SM_PS_V8_Aqueduct_Crossing_Plaque",
+      "FT_PS_V8_Aqueduct_Crossing"
+    ]
+  },
+  "corner_ground_contact_samples": [
+    [
+      6.5,
+      -19.0,
+      -15.887
+    ],
+    [
+      7.9,
+      -19.0,
+      -15.47
+    ],
+    [
+      8.5,
+      -18.1,
+      -15.98
+    ],
+    [
+      6.5,
+      -17.0,
+      -16.91
+    ]
+  ],
+  "water": {
+    "unchanged_conduit_and_aqueduct_meshes": 3,
+    "surface_checks": 20,
+    "cascade_checks": 12,
+    "flow_clearance_checks": 115,
+    "approx_cascade_width_m": {
+      "lip": 3.439,
+      "middle": 3.153,
+      "impact": 4.198
+    }
+  },
+  "geometry": {
+    "levels_m": [
+      -4.5,
+      16.5
+    ],
+    "difference_m": 21.0,
+    "region_errors": {},
+    "topology_errors": []
+  }
+}
