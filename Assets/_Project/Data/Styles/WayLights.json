@@ -8,6 +8,13 @@
       ]
     },
     {
+      "levelId": "Level_06_Outside",
+      "glows": [
+        { "socketId": "Socket_FY_01" },
+        { "socketId": "Socket_FY_03" }
+      ]
+    },
+    {
       "levelId": "Level_04_Gravity",
       "spills": [
         { "socketId": "Socket_R_02", "open": 9, "closed": 3, "range": 8, "angle": 120 }

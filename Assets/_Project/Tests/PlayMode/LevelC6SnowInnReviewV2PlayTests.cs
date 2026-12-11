@@ -102,6 +102,13 @@ namespace NullSpace.Tests.PlayMode
             WaterSystem water = WaterSystem.Find();
             Assert.IsTrue(water.Rules.IsOpen("Inlet_A"), "dawn starts with the inlet open");
             Assert.AreEqual("Pool_B", water.Rules.FullPool("Valve_POND"));
+            // decision 2026-12-11: the brass plate on the stop lever glows with the line, until the inlet is closed
+            InletPlaqueGlow glow = Object.FindObjectsByType<InletPlaqueGlow>(FindObjectsSortMode.None)
+                .SingleOrDefault(g => g.InletId == "Inlet_A");
+            Assert.IsNotNull(glow, "Inlet_A's valve plate has its glow");
+            Renderer halo = glow.transform.Find("Glow").GetComponent<Renderer>();
+            Assert.IsFalse(glow.Glowing, "dark before the hint");
+            Assert.IsFalse(halo.enabled, "halo hidden before the hint");
 
             Assert.IsTrue(water.Turn("Valve_POND"));
             yield return WaitUntil(() => !water.Rules.IsMoving("Valve_POND"), 8f);
@@ -109,15 +116,27 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Pool_A", water.Rules.FullPool("Valve_POND"));
             Assert.AreEqual(1, water.FedPoolHintCount, "water into the fed pool: one line");
             Assert.AreEqual(UiText.Get(WaterSystem.FedPoolHintKey), Hud.ToastText);
+            Assert.IsTrue(glow.Glowing, "the plate lights with the line");
+            Assert.Greater(glow.Level, 0f);
+            Assert.IsTrue(halo.enabled, "halo shown");
+            Assert.IsTrue(glow.transform.Find("GlowLight").GetComponent<Light>().enabled, "plate light on");
 
             Assert.IsTrue(water.Turn("Valve_POND"));
             yield return WaitUntil(() => !water.Rules.IsMoving("Valve_POND"), 8f);
             Assert.AreEqual(1, water.FedPoolHintCount, "back into B: nothing to say");
+            yield return WaitSeconds(InletPlaqueGlow.PulseSeconds + 0.2f); // past the pulse: the gentle glow
+            Assert.IsTrue(glow.Glowing, "still glowing while the inlet is open");
+            Assert.That(glow.Level, Is.InRange(0.3f, 0.55f), "gentle glow after the pulse");
             Assert.IsTrue(water.Toggle("Inlet_A"));
             Assert.IsFalse(water.Rules.IsOpen("Inlet_A"));
+            yield return null;
+            yield return null;
+            Assert.IsFalse(glow.Glowing, "closing the inlet puts the plate out");
+            Assert.IsFalse(halo.enabled, "halo hidden again");
             Assert.IsTrue(water.Turn("Valve_POND"));
             yield return WaitUntil(() => !water.Rules.IsMoving("Valve_POND"), 8f);
             Assert.AreEqual(1, water.FedPoolHintCount, "inlet closed first (the solution): nothing to say");
+            Assert.IsFalse(glow.Glowing, "and the plate stays dark");
         }
 
         /// <summary>
