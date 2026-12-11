@@ -204,6 +204,8 @@ namespace NullSpace.EditorTools
                 }
             int n = 0;
             foreach (string id in compiled)
+                if (ctx.Rooms.TryGetValue(id, out Transform banded)) n += StyleSafetyBand(banded, brass);
+            foreach (string id in compiled)
             {
                 if (!ctx.Rooms.TryGetValue(id, out Transform root)) continue;
                 foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
@@ -229,6 +231,36 @@ namespace NullSpace.EditorTools
             See = 0.7f, Tint = 0.25f, ClearNear = 1.6f, ClearFar = 6f, EdgeGlow = 0.25f, EdgeWidth = 0.04f, Sheen = 0.1f,
             Exposure = 0.9f, EdgeMode = 0,
         };
+
+        /// <summary>M4 review (CUBE): the rotatable room's safety band (Geometry/SafetyBand, same boxes and names) no
+        /// longer paints the compiled boards salmon. Its edge lines become brass strips (they still mark the safe zone);
+        /// the fill is a clear coat (alpha 0) that RoomRotationController's refusal flash (_BaseColor = Signal Red, alpha 1
+        /// via a property block) floods red, as before.</summary>
+        static int StyleSafetyBand(Transform root, Material brass)
+        {
+            Transform band = root.Find($"{GreyboxRoomBuilder.GeometryName}/{GreyboxRoomBuilder.SafetyBandName}");
+            if (band == null) return 0;
+            Material clear = Lit("BandClearCoat", new Color(0.70f, 0.08f, 0.07f, 0f), 0.3f);
+            clear.SetFloat("_Surface", 1f);
+            clear.SetFloat("_Blend", 0f);
+            clear.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            clear.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            clear.SetFloat("_ZWrite", 0f);
+            clear.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            clear.SetOverrideTag("RenderType", "Transparent");
+            clear.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(clear);
+            int n = 0;
+            foreach (Renderer r in band.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name.Contains("BandLine_")) r.sharedMaterial = brass;
+                else if (r.name.Contains("Band_")) r.sharedMaterial = clear;
+                else continue;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                n++;
+            }
+            return n;
+        }
 
         static bool Plaque(Transform plate, Material board, Material edge)
         {
