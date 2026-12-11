@@ -1,0 +1,710 @@
+{
+  "Room_STAGE": {
+    "sweeps": [
+      {
+        "id": "PitLift",
+        "source": "Room_PIT",
+        "stops": [
+          0,
+          2.799
+        ],
+        "sweptMin": [
+          1.5,
+          -3.0,
+          -8.999
+        ],
+        "sweptMax": [
+          6.999,
+          0.007,
+          -5.501
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": 0.27599
+      },
+      {
+        "id": "Fly_MoonL",
+        "source": "Room_STAGE",
+        "stops": [
+          0,
+          7
+        ],
+        "clearanceRule": {
+          "source": "lead",
+          "requiredMetres": 0.1,
+          "faces": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "top"
+          ],
+          "supportStop": 0,
+          "supportPlaneLocalY": 0.0,
+          "supportContactToleranceMetres": 1e-06
+        },
+        "sweptMin": [
+          -5.81,
+          0.0,
+          4.328
+        ],
+        "sweptMax": [
+          -2.19,
+          11.008,
+          4.679
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": 0.104,
+        "supportAtStop0": {
+          "samples": 666,
+          "missingOak": 0,
+          "maxDeltaMetres": 0.0
+        }
+      },
+      {
+        "id": "Fly_MoonR",
+        "source": "Room_STAGE",
+        "stops": [
+          0,
+          7
+        ],
+        "clearanceRule": {
+          "source": "lead",
+          "requiredMetres": 0.1,
+          "faces": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "top"
+          ],
+          "supportStop": 0,
+          "supportPlaneLocalY": 0.0,
+          "supportContactToleranceMetres": 1e-06
+        },
+        "sweptMin": [
+          2.19,
+          0.0,
+          4.328
+        ],
+        "sweptMax": [
+          5.81,
+          11.008,
+          4.679
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": 0.104,
+        "supportAtStop0": {
+          "samples": 666,
+          "missingOak": 0,
+          "maxDeltaMetres": 0.0
+        }
+      },
+      {
+        "id": "GrandCurtain",
+        "source": "Room_STAGE",
+        "stops": [
+          0,
+          5
+        ],
+        "clearanceRule": {
+          "source": "lead",
+          "requiredMetres": 0.1,
+          "faces": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "top"
+          ],
+          "supportStop": 0,
+          "supportPlaneLocalY": 0.0,
+          "supportContactToleranceMetres": 1e-06
+        },
+        "sweptMin": [
+          -3.4,
+          0.0,
+          2.66
+        ],
+        "sweptMax": [
+          3.4,
+          8.908,
+          2.88
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0",
+        "supportAtStop0": {
+          "samples": 822,
+          "missingOak": 0,
+          "maxDeltaMetres": 0.0
+        }
+      },
+      {
+        "id": "PromptRoll",
+        "source": "Room_WINGR",
+        "stops": [
+          0,
+          0.6
+        ],
+        "sweptMin": [
+          17.689,
+          1.1,
+          -3.2
+        ],
+        "sweptMax": [
+          17.789,
+          2.108,
+          -1.45
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0"
+      },
+      {
+        "id": "WinchCover",
+        "source": "Room_WINGL",
+        "stops": [
+          0,
+          0.7
+        ],
+        "sweptMin": [
+          -16.1,
+          0.95,
+          -4.391
+        ],
+        "sweptMax": [
+          -14.9,
+          2.228,
+          -4.275
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0"
+      }
+    ],
+    "slotsAndSpots": [
+      {
+        "id": "Seat_13",
+        "source": "Room_LOGE13",
+        "part": "interaction box including base plate",
+        "min": [
+          12.9,
+          7.638,
+          1.3
+        ],
+        "max": [
+          13.3,
+          7.958,
+          1.7
+        ],
+        "overlaps": 0
+      },
+      {
+        "id": "Spot_13",
+        "source": "Room_LOGE13",
+        "part": "head and base",
+        "min": [
+          12.85,
+          8.7,
+          0.35
+        ],
+        "max": [
+          13.35,
+          9.2,
+          0.85
+        ],
+        "overlaps": 0
+      },
+      {
+        "id": "MoonHolder",
+        "source": "Room_STAGE",
+        "part": "interaction box including base plate",
+        "min": [
+          10.8,
+          0.988,
+          -4.9
+        ],
+        "max": [
+          11.2,
+          1.308,
+          -4.5
+        ],
+        "overlaps": 0
+      }
+    ],
+    "spotDirectRays": [
+      {
+        "spot": "Spot_13",
+        "aim": "badge",
+        "entry": [
+          12.0,
+          8.71486,
+          0.12968
+        ],
+        "intendedExit": [
+          0.00267,
+          6.15021,
+          -5.0
+        ],
+        "firstShellHit": null,
+        "unobstructed": true
+      },
+      {
+        "spot": "Spot_13",
+        "aim": "floor",
+        "entry": [
+          12.0,
+          8.19856,
+          0.54966
+        ],
+        "intendedExit": [
+          -0.00158,
+          0.0,
+          0.00048
+        ],
+        "firstShellHit": null,
+        "unobstructed": true
+      },
+      {
+        "spot": "Spot_13",
+        "aim": "moon",
+        "entry": [
+          12.0,
+          8.66931,
+          1.10408
+        ],
+        "intendedExit": [
+          3.49842,
+          6.49998,
+          5.0
+        ],
+        "firstShellHit": null,
+        "unobstructed": true
+      },
+      {
+        "spot": "Spot_Wing",
+        "aim": "badge",
+        "entry": [
+          -12.0,
+          2.10733,
+          2.65957
+        ],
+        "intendedExit": [
+          0.0,
+          6.14918,
+          -5.0
+        ],
+        "firstShellHit": null,
+        "unobstructed": true
+      }
+    ],
+    "existingStageCueMeshes": [
+      {
+        "renderer": "ConcealPanel_Socket_STAGE_Paint",
+        "min": [
+          -1.25,
+          0.0,
+          5.0
+        ],
+        "max": [
+          1.25,
+          2.35,
+          5.25
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted scenery flat/Painted canvas",
+        "min": [
+          -1.65,
+          0.02,
+          4.965
+        ],
+        "max": [
+          1.65,
+          3.6,
+          4.985
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted scenery flat/Ground row",
+        "min": [
+          -1.81756,
+          -0.31601,
+          4.915
+        ],
+        "max": [
+          -0.42244,
+          0.69601,
+          4.945
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted scenery flat/Ground row",
+        "min": [
+          -0.87678,
+          -0.30407,
+          4.915
+        ],
+        "max": [
+          0.67678,
+          0.50407,
+          4.945
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted scenery flat/Ground row",
+        "min": [
+          0.36567,
+          -0.32241,
+          4.915
+        ],
+        "max": [
+          1.73433,
+          0.78241,
+          4.945
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Walnut pilaster",
+        "min": [
+          -2.1,
+          0.005,
+          4.8987
+        ],
+        "max": [
+          -1.62,
+          3.715,
+          4.9861
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Casing bead",
+        "min": [
+          -1.702,
+          0.105,
+          4.87432
+        ],
+        "max": [
+          -1.658,
+          3.335,
+          4.901
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Plinth",
+        "min": [
+          -2.185,
+          0.0,
+          4.8619
+        ],
+        "max": [
+          -1.535,
+          0.25,
+          4.9769
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Capital",
+        "min": [
+          -2.18,
+          3.455,
+          4.8527
+        ],
+        "max": [
+          -1.54,
+          3.645,
+          4.9861
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Walnut pilaster",
+        "min": [
+          1.62,
+          0.005,
+          4.8987
+        ],
+        "max": [
+          2.1,
+          3.715,
+          4.9861
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Casing bead",
+        "min": [
+          1.658,
+          0.105,
+          4.87432
+        ],
+        "max": [
+          1.702,
+          3.335,
+          4.901
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Plinth",
+        "min": [
+          1.535,
+          0.0,
+          4.8619
+        ],
+        "max": [
+          2.185,
+          0.25,
+          4.9769
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Capital",
+        "min": [
+          1.54,
+          3.455,
+          4.8527
+        ],
+        "max": [
+          2.18,
+          3.645,
+          4.9861
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Timber frieze",
+        "min": [
+          -2.18,
+          3.565,
+          4.8734
+        ],
+        "max": [
+          2.18,
+          3.915,
+          4.9884
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Crimson frieze field",
+        "min": [
+          -2.005,
+          3.6425,
+          4.85454
+        ],
+        "max": [
+          2.005,
+          3.8375,
+          4.87846
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Gold crown",
+        "min": [
+          -2.275,
+          3.9125,
+          4.8435
+        ],
+        "max": [
+          2.275,
+          3.9875,
+          4.9769
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "Painted door proscenium/Gold bead",
+        "min": [
+          -2.14,
+          3.51,
+          4.8527
+        ],
+        "max": [
+          2.14,
+          3.55,
+          4.9677
+        ],
+        "overlappingTriangles": 0
+      },
+      {
+        "renderer": "CueDoorHint_Socket_STAGE_Paint_Wire_Sensor_Moon",
+        "alongWireSamples": 101,
+        "samplesWithOverlap": 0
+      }
+    ],
+    "shellMin": [
+      -12.225,
+      -0.182,
+      -5.225
+    ],
+    "shellMax": [
+      12.225,
+      11.2395,
+      5.225
+    ],
+    "shellOutside250mm": 0
+  },
+  "Room_PIT": {
+    "sweeps": [
+      {
+        "id": "PitLift",
+        "source": "Room_PIT",
+        "stops": [
+          0,
+          2.799
+        ],
+        "sweptMin": [
+          1.5,
+          0.0,
+          -1.749
+        ],
+        "sweptMax": [
+          6.999,
+          3.007,
+          1.749
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": 0.10249
+      },
+      {
+        "id": "Fly_MoonL",
+        "source": "Room_STAGE",
+        "stops": [
+          0,
+          7
+        ],
+        "sweptMin": [
+          -5.81,
+          3.0,
+          11.578
+        ],
+        "sweptMax": [
+          -2.19,
+          14.008,
+          11.929
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0"
+      },
+      {
+        "id": "Fly_MoonR",
+        "source": "Room_STAGE",
+        "stops": [
+          0,
+          7
+        ],
+        "sweptMin": [
+          2.19,
+          3.0,
+          11.578
+        ],
+        "sweptMax": [
+          5.81,
+          14.008,
+          11.929
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0"
+      },
+      {
+        "id": "GrandCurtain",
+        "source": "Room_STAGE",
+        "stops": [
+          0,
+          5
+        ],
+        "sweptMin": [
+          -3.4,
+          3.0,
+          9.91
+        ],
+        "sweptMax": [
+          3.4,
+          11.908,
+          10.13
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0"
+      },
+      {
+        "id": "PromptRoll",
+        "source": "Room_WINGR",
+        "stops": [
+          0,
+          0.6
+        ],
+        "sweptMin": [
+          17.689,
+          4.1,
+          4.05
+        ],
+        "sweptMax": [
+          17.789,
+          5.108,
+          5.8
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0"
+      },
+      {
+        "id": "WinchCover",
+        "source": "Room_WINGL",
+        "stops": [
+          0,
+          0.7
+        ],
+        "sweptMin": [
+          -16.1,
+          3.95,
+          2.859
+        ],
+        "sweptMax": [
+          -14.9,
+          5.228,
+          2.975
+        ],
+        "trianglesInside100mm": 0,
+        "minClearanceMetres": ">=1.0"
+      }
+    ],
+    "slotsAndSpots": [
+      {
+        "id": "Podium",
+        "source": "Room_PIT",
+        "part": "interaction box including base plate",
+        "min": [
+          0.6,
+          0.988,
+          1.049
+        ],
+        "max": [
+          1.0,
+          1.308,
+          1.449
+        ],
+        "overlaps": 0
+      }
+    ],
+    "spotDirectRays": [],
+    "existingStageCueMeshes": [],
+    "shellMin": [
+      -7.216,
+      -0.237,
+      -1.992
+    ],
+    "shellMax": [
+      7.238,
+      5.7035,
+      1.992
+    ],
+    "shellOutside250mm": 0
+  }
+}

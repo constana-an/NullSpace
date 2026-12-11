@@ -1,67 +1,393 @@
 {
   "finish": "corridor",
-  "intent": "M2 以后按对齐报告制作。该配置可编译关卡墙壳，供对齐检查。",
+  "exposure": 1.0,
+  "doorwayContext": true,
+  "intent": "沿胡桃木踏步下到乐池。暖光照到排练留下的空白谱页和绒座，蓝灰反光照出升降井的深度。",
+  "sets": [
+    "m3stage_common",
+    "m3stage_pit"
+  ],
+  "fixtureFinishes": [
+    "PitLanding",
+    "PitStair_01",
+    "PitStair_02",
+    "PitStair_03",
+    "PitStair_04",
+    "PitStair_05",
+    "PitStair_06",
+    "PitStair_07",
+    "PitStair_08",
+    "PitStair_09",
+    "PitStair_10",
+    "Podium"
+  ],
   "lights": [
     {
-      "name": "RoomBounce",
-      "kind": "point",
+      "name": "Orchestra_warm_key",
+      "kind": "area",
       "position": [
-        0,
-        4.9,
-        0
+        -3.15,
+        4.41,
+        0.04
       ],
       "target": [
-        0,
-        4.9,
-        0
+        -3.38,
+        0.28,
+        0.52
       ],
-      "watts": 90,
-      "radius": 0.14,
-      "color": "#FFDDB5",
-      "intensity": 1.1,
-      "range": 4,
+      "watts": 430,
+      "radius": 0.74,
+      "color": "#FFE0B6",
+      "intensity": 0,
+      "range": 5.1,
       "angle": 0,
-      "realtime": false
+      "blend": 0.74,
+      "realtime": false,
+      "specular": 0.39
+    },
+    {
+      "name": "Stalls_return",
+      "kind": "area",
+      "position": [
+        0.0,
+        3.34,
+        -1.61
+      ],
+      "target": [
+        -2.23,
+        1.1,
+        -0.11
+      ],
+      "watts": 290,
+      "radius": 0.54,
+      "color": "#FFDDAD",
+      "intensity": 0,
+      "range": 5.1,
+      "angle": 0,
+      "blend": 0.74,
+      "realtime": false,
+      "specular": 0.39
+    },
+    {
+      "name": "Stair_wall_pool",
+      "kind": "spot",
+      "position": [
+        -3.4,
+        3.53,
+        -1.55
+      ],
+      "target": [
+        -3.85,
+        1.13,
+        -1.87
+      ],
+      "watts": 139,
+      "radius": 0.12,
+      "color": "#FFE1B1",
+      "intensity": 0,
+      "range": 5.1,
+      "angle": 72,
+      "blend": 0.74,
+      "realtime": false,
+      "specular": 0.39
+    },
+    {
+      "name": "West_wall_pool",
+      "kind": "spot",
+      "position": [
+        -6.44,
+        3.1,
+        0.38
+      ],
+      "target": [
+        -6.85,
+        1.31,
+        0.96
+      ],
+      "watts": 125,
+      "radius": 0.13,
+      "color": "#FFE1B6",
+      "intensity": 0.45,
+      "range": 4.4,
+      "angle": 68,
+      "blend": 0.74,
+      "realtime": true,
+      "specular": 0.39
+    },
+    {
+      "name": "Music_stand_spill",
+      "kind": "spot",
+      "position": [
+        -5.56,
+        3.1,
+        1.29
+      ],
+      "target": [
+        -4.68,
+        0.35,
+        0.64
+      ],
+      "watts": 180,
+      "radius": 0.23,
+      "color": "#FFD3A4",
+      "intensity": 0,
+      "range": 5.1,
+      "angle": 73,
+      "blend": 0.74,
+      "realtime": false,
+      "specular": 0.39
+    },
+    {
+      "name": "Podium_spill",
+      "kind": "spot",
+      "position": [
+        -1.45,
+        3.26,
+        1.51
+      ],
+      "target": [
+        0.72,
+        1,
+        1.24
+      ],
+      "watts": 150,
+      "radius": 0.15,
+      "color": "#FFE4BE",
+      "intensity": 0.54,
+      "range": 5,
+      "angle": 61,
+      "blend": 0.74,
+      "realtime": true,
+      "specular": 0.39
+    },
+    {
+      "name": "Lift_overhead_rake",
+      "kind": "area",
+      "position": [
+        3.72,
+        4.37,
+        -0.72
+      ],
+      "target": [
+        6.52,
+        1.62,
+        1.78
+      ],
+      "watts": 245,
+      "radius": 1.18,
+      "color": "#B4C9E8",
+      "intensity": 0,
+      "range": 5.1,
+      "angle": 0,
+      "blend": 0.74,
+      "realtime": false,
+      "specular": 0.39
+    },
+    {
+      "name": "Lift_threshold_return",
+      "kind": "area",
+      "position": [
+        4.3,
+        3.95,
+        1.51
+      ],
+      "target": [
+        2.31,
+        1.63,
+        0.25
+      ],
+      "watts": 145,
+      "radius": 0.62,
+      "color": "#E8D5B5",
+      "intensity": 0,
+      "range": 5.1,
+      "angle": 0,
+      "blend": 0.74,
+      "realtime": false,
+      "specular": 0.39
     }
   ],
-  "bake": {
-    "resolution": 1024,
-    "margin": 5,
-    "texelsPerMetre": 40,
-    "samples": 48,
-    "previewSamples": 40,
-    "device": "CPU"
-  },
-  "exposure": 1,
   "materials": {
-    "M_C7R_BoxSeatVelvet": {
-      "tint": "#D4C0BF"
+    "M_C7R_m3stageDeckOak": {
+      "source": "M_C7R_StageWood",
+      "tint": "#FFFFFF",
+      "smoothness": 0.77,
+      "normalStrength": 0.49,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak_Mask.png"
     },
-    "M_C7R_Damask": {
-      "tint": "#E6C6B3"
+    "M_C7R_m3stageWalnut": {
+      "source": "M_C7R_WorkOak",
+      "tint": "#C0A08B",
+      "smoothness": 0.72,
+      "normalStrength": 0.42,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png"
     },
-    "M_C7R_RunnerVelvet": {
-      "tint": "#E3C9B7"
+    "M_C7R_m3stageLimestone": {
+      "source": "M_C7R_LandingLimestone",
+      "tint": "#DFD1B7",
+      "smoothness": 0.66,
+      "normalStrength": 0.31,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png"
+    },
+    "M_C7R_m3stageMasonry": {
+      "source": "M_C7R_ScenicPlaster",
+      "tint": "#877A6E",
+      "smoothness": 0.58,
+      "normalStrength": 0.48,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png"
+    },
+    "M_C7R_m3stageCeiling": {
+      "source": "M_C7R_ScenicPlaster",
+      "tint": "#56565C",
+      "smoothness": 0.49,
+      "normalStrength": 0.27,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png"
+    },
+    "M_C7R_m3stageDarkWood": {
+      "source": "M_C7R_WorkOak",
+      "tint": "#78675A",
+      "smoothness": 0.66,
+      "normalStrength": 0.41,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png"
+    },
+    "M_C7R_m3stageOxbloodVelvet": {
+      "source": "M_C7R_StageVelvet",
+      "tint": "#FAEADB",
+      "smoothness": 0.67,
+      "normalStrength": 0.38,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png"
+    },
+    "M_C7R_m3stageMaskingLinen": {
+      "source": "M_C7R_ScenicLinen",
+      "tint": "#716D69",
+      "smoothness": 0.55,
+      "normalStrength": 0.44,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_Mask.png"
+    },
+    "M_C7R_m3stagePaper": {
+      "source": "M_C7R_ScorePaper",
+      "tint": "#CCBEA0",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Plaster.png",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_m3stagePaintedIron": {
+      "source": "M_C7R_RigCastIron",
+      "tint": "#545659",
+      "smoothness": 0.37,
+      "metallic": 0,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_m3stageSteel": {
+      "source": "M_C7R_RigSteel",
+      "tint": "#B8B9B6",
+      "smoothness": 0.34,
+      "metallic": 1,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_m3stageFrostedGlass": {
+      "source": "M_C7R_BackstageLens",
+      "tint": "#CDB68F",
+      "smoothness": 0.38,
+      "metallic": 0,
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_BoxFasciaGilt": {
+      "source": "M_C7R_BoxFasciaGilt",
+      "tint": "#F1D7A1",
+      "smoothness": 0.64,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png"
+    },
+    "M_C7R_BoxFasciaEnamel": {
+      "source": "M_C7R_BoxFasciaEnamel",
+      "tint": "#DBC9AC",
+      "smoothness": 0.73,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_Mask.png"
     }
   },
+  "bake": {
+    "resolution": 2048,
+    "maxResolution": 2048,
+    "margin": 2,
+    "texelsPerMetre": 43,
+    "samples": 40,
+    "previewSamples": 32,
+    "device": "METAL",
+    "worldStrength": 0.055
+  },
+  "probes": [
+    {
+      "center": [
+        0,
+        2.65,
+        0
+      ],
+      "size": [
+        14,
+        5.5,
+        3.5
+      ]
+    }
+  ],
   "extraSources": [
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak_N.png",
     "Assets/_Project/Art/Chapter7/OperaReference/SceneData.json",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_N.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_Mask.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_N.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_Mask.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_N.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Damask.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_Mask.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_N.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Parquet.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StallsRunner.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png"
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Plaster.png"
   ]
 }

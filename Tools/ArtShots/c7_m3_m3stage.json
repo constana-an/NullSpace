@@ -1,0 +1,13 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {"name": "stage_1_apron_to_fly", "room": "Room_STAGE", "local": true, "eye": {"x": -4.94, "y": 1.6, "z": -4.35}, "yaw": 33, "pitch": 16, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"},
+    {"name": "stage_2_reverse_proscenium", "room": "Room_STAGE", "local": true, "eye": {"x": -0.85, "y": 1.6, "z": 4.08}, "yaw": 174, "pitch": 13, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"},
+    {"name": "stage_3_prompt_side", "room": "Room_STAGE", "local": true, "eye": {"x": 10.9, "y": 1.6, "z": -2.9}, "yaw": 285, "pitch": 12, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"},
+    {"name": "stage_4_west_workbench", "room": "Room_STAGE", "local": true, "eye": {"x": -10.65, "y": 1.6, "z": -0.55}, "yaw": 157, "pitch": -8, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"},
+    {"name": "pit_1_stair_landing", "room": "Room_PIT", "local": true, "eye": {"x": -0.48, "y": 3.749, "z": -1.1}, "yaw": 294, "pitch": -25, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"},
+    {"name": "pit_2_orchestra_to_lift", "room": "Room_PIT", "local": true, "eye": {"x": -5.6, "y": 1.6, "z": 0.12}, "yaw": 89, "pitch": 2, "ref": "Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg"}
+  ]
+}

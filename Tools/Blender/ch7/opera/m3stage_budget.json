@@ -1,0 +1,107 @@
+{
+  "rooms": {
+    "Room_STAGE": {
+      "triangles": 48356,
+      "cap": 600000,
+      "materialSlots": 17,
+      "atlas": [
+        4096,
+        4096
+      ],
+      "texelsPerMetre": 42.2,
+      "exposure": 1.0,
+      "hash": "958266212d11980350f6bc8d718158afde16a0e8f4f12719df34f4b0f3baa134",
+      "fresh": true,
+      "bytes": {
+        "Room.fbx": 5240268,
+        "Light.exr": 39685752,
+        "manifest.json": 8504
+      },
+      "walkableSamples": 3844,
+      "walkableOverTolerance": 0,
+      "apertureRays": 688,
+      "blockedApertureRays": 0,
+      "outsideShellBounds": 0
+    },
+    "Room_PIT": {
+      "triangles": 17724,
+      "cap": 250000,
+      "materialSlots": 15,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 39.3,
+      "exposure": 1.0,
+      "hash": "5b6a4bb64d5f6e18b8dec00cc471ea7209420372c9db7a566335ccf6db7a675b",
+      "fresh": true,
+      "bytes": {
+        "Room.fbx": 1969500,
+        "Light.exr": 9362147,
+        "manifest.json": 6774
+      },
+      "walkableSamples": 508,
+      "walkableOverTolerance": 0,
+      "apertureRays": 363,
+      "blockedApertureRays": 0,
+      "outsideShellBounds": 0
+    }
+  },
+  "textureMaps": {
+    "T_m3stage_MaskingLinen.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "srgb": true
+    },
+    "T_m3stage_MaskingLinen_Mask.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "srgb": false
+    },
+    "T_m3stage_MaskingLinen_N.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "srgb": false
+    },
+    "T_m3stage_StageOak.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "srgb": true
+    },
+    "T_m3stage_StageOak_Mask.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "srgb": false
+    },
+    "T_m3stage_StageOak_N.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "srgb": false
+    }
+  },
+  "color": {
+    "velvetMaxValue255": 86,
+    "velvetMaxSaturation": 0.4,
+    "signalRed": "#E34E5B",
+    "signalRedValue255": 227,
+    "signalRedSaturation": 0.65639
+  }
+}

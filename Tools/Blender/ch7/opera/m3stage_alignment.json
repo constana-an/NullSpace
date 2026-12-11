@@ -1,0 +1,105 @@
+{
+  "windows": [
+    {
+      "room": "Room_LOGE13",
+      "stage": {
+        "plane": 12.0,
+        "axis": 49.900000000000006,
+        "sill": 8.6,
+        "height": 1.6,
+        "width": 2.4
+      },
+      "neighbor": {
+        "plane": 12.5,
+        "axis": 49.9,
+        "sill": 8.6,
+        "height": 1.6,
+        "width": 2.4
+      },
+      "windowClearRays": 25,
+      "blocked": []
+    },
+    {
+      "room": "Room_FLY",
+      "stage": {
+        "plane": -12.0,
+        "axis": 49.9,
+        "sill": 8.9,
+        "height": 1.4,
+        "width": 2.4
+      },
+      "neighbor": {
+        "plane": -12.5,
+        "axis": 49.9,
+        "sill": 8.9,
+        "height": 1.4,
+        "width": 2.4
+      },
+      "windowClearRays": 0,
+      "blocked": []
+    }
+  ],
+  "doors": [
+    {
+      "pair": [
+        "Socket_STALLS_PIT",
+        "Socket_PIT_S"
+      ],
+      "sillCentersUnity": [
+        [
+          0.0,
+          0.0,
+          40.4
+        ],
+        [
+          0.0,
+          0.0,
+          40.9
+        ]
+      ],
+      "worldGap": 0.5,
+      "apertureRays": 25,
+      "blocked": []
+    },
+    {
+      "pair": [
+        "Socket_PIT_N",
+        "Socket_STAGE_S"
+      ],
+      "sillCentersUnity": [
+        [
+          4.25,
+          0.8500000000000001,
+          44.4
+        ],
+        [
+          4.25,
+          0.85,
+          44.9
+        ]
+      ],
+      "worldGap": 0.5,
+      "apertureRays": 25,
+      "blocked": []
+    }
+  ],
+  "proscenium": {
+    "houseSpringHeight": 6.25,
+    "stageSpringHeight": 6.233,
+    "housePilastersX": [
+      -5.88,
+      5.88
+    ],
+    "stagePilastersX": [
+      -5.88,
+      5.88
+    ],
+    "sightline": "STALLS north solid wall with PIT portal; stage arch is a reverse-side visual match"
+  },
+  "stageStanding": {
+    "samples": 3832,
+    "misses": 0,
+    "overTolerance": 0,
+    "maxDelta": 0.029
+  }
+}
