@@ -1,0 +1,233 @@
+[
+  {
+    "room": "Room_LOGE01",
+    "channel": "LightUV",
+    "triangles": 11542,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 191.75,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE03",
+    "channel": "LightUV",
+    "triangles": 24194,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 162.375,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE04",
+    "channel": "LightUV",
+    "triangles": 11814,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 208.25,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE05",
+    "channel": "LightUV",
+    "triangles": 13926,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 177.125,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE06",
+    "channel": "LightUV",
+    "triangles": 12222,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 187.875,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE07",
+    "channel": "LightUV",
+    "triangles": 14062,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 231.625,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE08",
+    "channel": "LightUV",
+    "triangles": 12582,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 180.125,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE09",
+    "channel": "LightUV",
+    "triangles": 14094,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 195.0,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE10",
+    "channel": "LightUV",
+    "triangles": 12106,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 204.125,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE11",
+    "channel": "LightUV",
+    "triangles": 13918,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 190.25,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_LOGE12",
+    "channel": "LightUV",
+    "triangles": 12550,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 199.625,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  }
+]

@@ -1,0 +1,4710 @@
+[
+  {
+    "room": "Room_LOGE01",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [17.755, 7.97, 1.82])",
+      "floating/detached part in Vista (32 verts at [16.877, -2.95, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -1.42, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 0.11, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 1.64, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 3.17, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 4.7, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 6.23, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 7.76, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 9.29, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 10.82, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 12.35, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 13.88, -1.78])",
+      "floating/detached part in Vista (8 verts at [17.525, -1.75, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 1.63, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 5.01, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 8.39, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 11.77, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 15.15, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 18.53, 1.19])"
+    ],
+    "triangles": 43398,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [17.755, 7.97, 1.82])",
+        "floating/detached part in Vista (32 verts at [16.877, -2.95, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -1.42, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 0.11, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 1.64, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 3.17, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 4.7, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 6.23, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 7.76, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 9.29, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 10.82, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 12.35, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 13.88, -1.78])",
+        "floating/detached part in Vista (8 verts at [17.525, -1.75, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 1.63, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 5.01, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 8.39, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 11.77, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 15.15, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 18.53, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=168 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Shell (545 pairs) - delete to save tris",
+        "hidden back-to-back faces: Vista (482 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.755,
+            7.97,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -2.95,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -1.42,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            0.11,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            1.64,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            3.17,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            4.7,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            6.23,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            7.76,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            9.29,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            10.82,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            12.35,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            13.88,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -1.75,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            1.63,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            5.01,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            8.39,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            11.77,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            15.15,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            18.53,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Shell",
+          "tri_pairs": 545
+        },
+        {
+          "where": "Vista",
+          "tri_pairs": 482
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 6168,
+          "faces": 11542,
+          "tris": 11542,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 168,
+          "islands": 200,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 16,
+          "uv_maps": 2,
+          "uv_oob_pct": 76.72,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.92,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE03",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [18.38, -0.18, 1.82])",
+      "floating/detached part in Vista (32 verts at [17.502, -11.1, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, -9.57, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, -8.04, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, -6.51, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, -4.98, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, -3.45, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, -1.92, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, -0.39, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, 1.14, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, 2.67, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, 4.2, -1.78])",
+      "floating/detached part in Vista (32 verts at [17.502, 5.73, -1.78])",
+      "floating/detached part in Vista (8 verts at [18.15, -9.9, 1.19])",
+      "floating/detached part in Vista (8 verts at [18.15, -6.52, 1.19])",
+      "floating/detached part in Vista (8 verts at [18.15, -3.14, 1.19])",
+      "floating/detached part in Vista (8 verts at [18.15, 0.24, 1.19])",
+      "floating/detached part in Vista (8 verts at [18.15, 3.62, 1.19])",
+      "floating/detached part in Vista (8 verts at [18.15, 7.0, 1.19])",
+      "floating/detached part in Vista (8 verts at [18.15, 10.38, 1.19])"
+    ],
+    "triangles": 56358,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [18.38, -0.18, 1.82])",
+        "floating/detached part in Vista (32 verts at [17.502, -11.1, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, -9.57, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, -8.04, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, -6.51, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, -4.98, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, -3.45, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, -1.92, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, -0.39, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, 1.14, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, 2.67, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, 4.2, -1.78])",
+        "floating/detached part in Vista (32 verts at [17.502, 5.73, -1.78])",
+        "floating/detached part in Vista (8 verts at [18.15, -9.9, 1.19])",
+        "floating/detached part in Vista (8 verts at [18.15, -6.52, 1.19])",
+        "floating/detached part in Vista (8 verts at [18.15, -3.14, 1.19])",
+        "floating/detached part in Vista (8 verts at [18.15, 0.24, 1.19])",
+        "floating/detached part in Vista (8 verts at [18.15, 3.62, 1.19])",
+        "floating/detached part in Vista (8 verts at [18.15, 7.0, 1.19])",
+        "floating/detached part in Vista (8 verts at [18.15, 10.38, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=462 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Shell (723 pairs) - delete to save tris",
+        "hidden back-to-back faces: Vista (477 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.38,
+            -0.18,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -11.1,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -9.57,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -8.04,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -6.51,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -4.98,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -3.45,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -1.92,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            -0.39,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            1.14,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            2.67,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            4.2,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            17.502,
+            5.73,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.15,
+            -9.9,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.15,
+            -6.52,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.15,
+            -3.14,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.15,
+            0.24,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.15,
+            3.62,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.15,
+            7.0,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            18.15,
+            10.38,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Shell",
+          "tri_pairs": 723
+        },
+        {
+          "where": "Vista",
+          "tri_pairs": 477
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 468,
+          "faces": 924,
+          "tris": 924,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 3,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 12868,
+          "faces": 24194,
+          "tris": 24194,
+          "ngons": 0,
+          "boundary_edges": 324,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 462,
+          "islands": 347,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 17,
+          "uv_maps": 2,
+          "uv_oob_pct": 63.27,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE04",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [17.755, -3.78, 1.82])",
+      "floating/detached part in Vista (32 verts at [16.877, -14.7, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -13.17, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -11.64, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -10.11, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -8.58, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -7.05, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -5.52, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -3.99, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -2.46, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -0.93, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 0.6, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, 2.13, -1.78])",
+      "floating/detached part in Vista (8 verts at [17.525, -13.5, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -10.12, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -6.74, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -3.36, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 0.02, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 3.4, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 6.78, 1.19])"
+    ],
+    "triangles": 43670,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [17.755, -3.78, 1.82])",
+        "floating/detached part in Vista (32 verts at [16.877, -14.7, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -13.17, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -11.64, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -10.11, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -8.58, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -7.05, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -5.52, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -3.99, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -2.46, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -0.93, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 0.6, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, 2.13, -1.78])",
+        "floating/detached part in Vista (8 verts at [17.525, -13.5, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -10.12, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -6.74, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -3.36, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 0.02, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 3.4, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 6.78, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (472 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (446 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.755,
+            -3.78,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -14.7,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -13.17,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -11.64,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -10.11,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -8.58,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -7.05,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -5.52,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -3.99,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -2.46,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -0.93,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            0.6,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            2.13,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -13.5,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -10.12,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -6.74,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -3.36,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            0.02,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            3.4,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            6.78,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 472
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 446
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 6320,
+          "faces": 11814,
+          "tris": 11814,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 207,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 15,
+          "uv_maps": 2,
+          "uv_oob_pct": 74.52,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.96,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE05",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [17.755, -7.08, 1.82])",
+      "floating/detached part in Vista (32 verts at [16.877, -18.0, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -16.47, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -14.94, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -13.41, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -11.88, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -10.35, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -8.82, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -7.29, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -5.76, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -4.23, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -2.7, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -1.17, -1.78])",
+      "floating/detached part in Vista (8 verts at [17.525, -16.8, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -13.42, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -10.04, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -6.66, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -3.28, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 0.1, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 3.48, 1.19])"
+    ],
+    "triangles": 45782,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [17.755, -7.08, 1.82])",
+        "floating/detached part in Vista (32 verts at [16.877, -18.0, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -16.47, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -14.94, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -13.41, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -11.88, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -10.35, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -8.82, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -7.29, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -5.76, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -4.23, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -2.7, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -1.17, -1.78])",
+        "floating/detached part in Vista (8 verts at [17.525, -16.8, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -13.42, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -10.04, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -6.66, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -3.28, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 0.1, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 3.48, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (468 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (357 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.755,
+            -7.08,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -18.0,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -16.47,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -14.94,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -13.41,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -11.88,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -10.35,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -8.82,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -7.29,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -5.76,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -4.23,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -2.7,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -1.17,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -16.8,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -13.42,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -10.04,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -6.66,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -3.28,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            0.1,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            3.48,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 468
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 357
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 7386,
+          "faces": 13926,
+          "tris": 13926,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 212,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 15,
+          "uv_maps": 2,
+          "uv_oob_pct": 63.11,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.97,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE06",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [17.755, -10.38, 1.82])",
+      "floating/detached part in Vista (32 verts at [16.877, -21.3, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -19.77, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -18.24, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -16.71, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -15.18, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -13.65, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -12.12, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -10.59, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -9.06, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -7.53, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -6.0, -1.78])",
+      "floating/detached part in Vista (32 verts at [16.877, -4.47, -1.78])",
+      "floating/detached part in Vista (8 verts at [17.525, -20.1, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -16.72, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -13.34, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -9.96, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -6.58, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, -3.2, 1.19])",
+      "floating/detached part in Vista (8 verts at [17.525, 0.18, 1.19])"
+    ],
+    "triangles": 44078,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [17.755, -10.38, 1.82])",
+        "floating/detached part in Vista (32 verts at [16.877, -21.3, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -19.77, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -18.24, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -16.71, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -15.18, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -13.65, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -12.12, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -10.59, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -9.06, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -7.53, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -6.0, -1.78])",
+        "floating/detached part in Vista (32 verts at [16.877, -4.47, -1.78])",
+        "floating/detached part in Vista (8 verts at [17.525, -20.1, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -16.72, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -13.34, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -9.96, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -6.58, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, -3.2, 1.19])",
+        "floating/detached part in Vista (8 verts at [17.525, 0.18, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (430 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (363 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.755,
+            -10.38,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -21.3,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -19.77,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -18.24,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -16.71,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -15.18,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -13.65,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -12.12,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -10.59,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -9.06,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -7.53,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -6.0,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            16.877,
+            -4.47,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -20.1,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -16.72,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -13.34,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -9.96,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -6.58,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            -3.2,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            17.525,
+            0.18,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 430
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 363
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 6540,
+          "faces": 12222,
+          "tris": 12222,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 215,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 13,
+          "uv_maps": 2,
+          "uv_oob_pct": 72.53,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.98,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE07",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [-17.755, -10.38, 1.82])",
+      "floating/detached part in Vista (32 verts at [-16.877, -21.3, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -19.77, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -18.24, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -16.71, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -15.18, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -13.65, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -12.12, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -10.59, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -9.06, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -7.53, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -6.0, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -4.47, -1.78])",
+      "floating/detached part in Vista (8 verts at [-17.525, -20.1, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -16.72, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -13.34, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -9.96, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -6.58, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -3.2, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 0.18, 1.19])"
+    ],
+    "triangles": 45918,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [-17.755, -10.38, 1.82])",
+        "floating/detached part in Vista (32 verts at [-16.877, -21.3, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -19.77, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -18.24, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -16.71, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -15.18, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -13.65, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -12.12, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -10.59, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -9.06, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -7.53, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -6.0, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -4.47, -1.78])",
+        "floating/detached part in Vista (8 verts at [-17.525, -20.1, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -16.72, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -13.34, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -9.96, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -6.58, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -3.2, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 0.18, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Shell (408 pairs) - delete to save tris",
+        "hidden back-to-back faces: Vista (406 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.755,
+            -10.38,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -21.3,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -19.77,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -18.24,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -16.71,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -15.18,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -13.65,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -12.12,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -10.59,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -9.06,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -7.53,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -6.0,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -4.47,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -20.1,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -16.72,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -13.34,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -9.96,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -6.58,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -3.2,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            0.18,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Shell",
+          "tri_pairs": 408
+        },
+        {
+          "where": "Vista",
+          "tri_pairs": 406
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 7460,
+          "faces": 14062,
+          "tris": 14062,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 215,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 15,
+          "uv_maps": 2,
+          "uv_oob_pct": 84.44,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.98,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE08",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [-17.755, -7.08, 1.82])",
+      "floating/detached part in Vista (32 verts at [-16.877, -18.0, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -16.47, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -14.94, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -13.41, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -11.88, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -10.35, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -8.82, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -7.29, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -5.76, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -4.23, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -2.7, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -1.17, -1.78])",
+      "floating/detached part in Vista (8 verts at [-17.525, -16.8, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -13.42, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -10.04, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -6.66, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -3.28, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 0.1, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 3.48, 1.19])"
+    ],
+    "triangles": 44438,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [-17.755, -7.08, 1.82])",
+        "floating/detached part in Vista (32 verts at [-16.877, -18.0, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -16.47, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -14.94, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -13.41, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -11.88, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -10.35, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -8.82, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -7.29, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -5.76, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -4.23, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -2.7, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -1.17, -1.78])",
+        "floating/detached part in Vista (8 verts at [-17.525, -16.8, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -13.42, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -10.04, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -6.66, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -3.28, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 0.1, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 3.48, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (444 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (434 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.755,
+            -7.08,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -18.0,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -16.47,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -14.94,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -13.41,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -11.88,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -10.35,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -8.82,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -7.29,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -5.76,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -4.23,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -2.7,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -1.17,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -16.8,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -13.42,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -10.04,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -6.66,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -3.28,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            0.1,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            3.48,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 444
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 434
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 6708,
+          "faces": 12582,
+          "tris": 12582,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 209,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 15,
+          "uv_maps": 2,
+          "uv_oob_pct": 83.01,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.97,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE09",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [-17.755, -3.78, 1.82])",
+      "floating/detached part in Vista (32 verts at [-16.877, -14.7, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -13.17, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -11.64, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -10.11, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -8.58, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -7.05, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -5.52, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -3.99, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -2.46, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -0.93, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 0.6, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 2.13, -1.78])",
+      "floating/detached part in Vista (8 verts at [-17.525, -13.5, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -10.12, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -6.74, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -3.36, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 0.02, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 3.4, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 6.78, 1.19])"
+    ],
+    "triangles": 45950,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [-17.755, -3.78, 1.82])",
+        "floating/detached part in Vista (32 verts at [-16.877, -14.7, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -13.17, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -11.64, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -10.11, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -8.58, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -7.05, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -5.52, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -3.99, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -2.46, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -0.93, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 0.6, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 2.13, -1.78])",
+        "floating/detached part in Vista (8 verts at [-17.525, -13.5, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -10.12, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -6.74, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -3.36, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 0.02, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 3.4, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 6.78, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (448 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (375 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.755,
+            -3.78,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -14.7,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -13.17,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -11.64,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -10.11,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -8.58,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -7.05,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -5.52,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -3.99,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -2.46,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -0.93,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            0.6,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            2.13,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -13.5,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -10.12,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -6.74,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -3.36,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            0.02,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            3.4,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            6.78,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 448
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 375
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 7462,
+          "faces": 14094,
+          "tris": 14094,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 208,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 14,
+          "uv_maps": 2,
+          "uv_oob_pct": 71.37,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.96,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE10",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [-17.755, -0.18, 1.82])",
+      "floating/detached part in Vista (32 verts at [-16.877, -11.1, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -9.57, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -8.04, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -6.51, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -4.98, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -3.45, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -1.92, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -0.39, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 1.14, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 2.67, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 4.2, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 5.73, -1.78])",
+      "floating/detached part in Vista (8 verts at [-17.525, -9.9, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -6.52, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -3.14, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 0.24, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 3.62, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 7.0, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 10.38, 1.19])"
+    ],
+    "triangles": 43962,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [-17.755, -0.18, 1.82])",
+        "floating/detached part in Vista (32 verts at [-16.877, -11.1, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -9.57, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -8.04, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -6.51, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -4.98, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -3.45, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -1.92, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -0.39, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 1.14, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 2.67, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 4.2, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 5.73, -1.78])",
+        "floating/detached part in Vista (8 verts at [-17.525, -9.9, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -6.52, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -3.14, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 0.24, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 3.62, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 7.0, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 10.38, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (454 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (367 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.755,
+            -0.18,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -11.1,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -9.57,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -8.04,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -6.51,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -4.98,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -3.45,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -1.92,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -0.39,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            1.14,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            2.67,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            4.2,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            5.73,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -9.9,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -6.52,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -3.14,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            0.24,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            3.62,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            7.0,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            10.38,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 454
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 367
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 6484,
+          "faces": 12106,
+          "tris": 12106,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 216,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 14,
+          "uv_maps": 2,
+          "uv_oob_pct": 82.38,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE11",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [-17.755, 3.895, 1.82])",
+      "floating/detached part in Vista (32 verts at [-16.877, -7.025, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -5.495, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -3.965, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -2.435, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -0.905, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 0.625, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 2.155, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 3.685, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 5.215, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 6.745, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 8.275, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 9.805, -1.78])",
+      "floating/detached part in Vista (8 verts at [-17.525, -5.825, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, -2.445, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 0.935, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 4.315, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 7.695, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 11.075, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 14.455, 1.19])"
+    ],
+    "triangles": 45774,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [-17.755, 3.895, 1.82])",
+        "floating/detached part in Vista (32 verts at [-16.877, -7.025, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -5.495, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -3.965, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -2.435, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -0.905, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 0.625, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 2.155, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 3.685, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 5.215, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 6.745, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 8.275, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 9.805, -1.78])",
+        "floating/detached part in Vista (8 verts at [-17.525, -5.825, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, -2.445, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 0.935, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 4.315, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 7.695, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 11.075, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 14.455, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (510 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (495 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.755,
+            3.895,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -7.025,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -5.495,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -3.965,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -2.435,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -0.905,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            0.625,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            2.155,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            3.685,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            5.215,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            6.745,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            8.275,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            9.805,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -5.825,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -2.445,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            0.935,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            4.315,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            7.695,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            11.075,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            14.455,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 510
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 495
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 7440,
+          "faces": 13918,
+          "tris": 13918,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 241,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 15,
+          "uv_maps": 2,
+          "uv_oob_pct": 83.35,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.96,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  },
+  {
+    "room": "Room_LOGE12",
+    "pass_": true,
+    "errors": [],
+    "expectedDetached": [
+      "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+      "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+      "floating/detached part in Vista (8 verts at [-17.755, 7.97, 1.82])",
+      "floating/detached part in Vista (32 verts at [-16.877, -2.95, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, -1.42, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 0.11, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 1.64, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 3.17, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 4.7, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 6.23, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 7.76, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 9.29, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 10.82, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 12.35, -1.78])",
+      "floating/detached part in Vista (32 verts at [-16.877, 13.88, -1.78])",
+      "floating/detached part in Vista (8 verts at [-17.525, -1.75, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 1.63, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 5.01, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 8.39, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 11.77, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 15.15, 1.19])",
+      "floating/detached part in Vista (8 verts at [-17.525, 18.53, 1.19])"
+    ],
+    "triangles": 44406,
+    "budget": 250000,
+    "raw": {
+      "ok": true,
+      "pass": false,
+      "errors": [
+        "floating/detached part in Axis_X (8 verts at [1.0, 0.0, 0.5])",
+        "floating/detached part in Axis_Z (8 verts at [0.0, 1.0, 0.5])",
+        "floating/detached part in Vista (8 verts at [-17.755, 7.97, 1.82])",
+        "floating/detached part in Vista (32 verts at [-16.877, -2.95, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, -1.42, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 0.11, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 1.64, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 3.17, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 4.7, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 6.23, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 7.76, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 9.29, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 10.82, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 12.35, -1.78])",
+        "floating/detached part in Vista (32 verts at [-16.877, 13.88, -1.78])",
+        "floating/detached part in Vista (8 verts at [-17.525, -1.75, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 1.63, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 5.01, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 8.39, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 11.77, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 15.15, 1.19])",
+        "floating/detached part in Vista (8 verts at [-17.525, 18.53, 1.19])"
+      ],
+      "warnings": [
+        "Shell: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "Shell: duplicate verts=112 loose verts=0",
+        "Vista: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "hidden back-to-back faces: Vista (458 pairs) - delete to save tris",
+        "hidden back-to-back faces: Shell (427 pairs) - delete to save tris",
+        "1 parts fully enclosed, not touching (eyes/internals?): ['Shell']",
+        "asset lowest point z=-3.52 (not resting on ground plane z=0)"
+      ],
+      "ground_z": -3.52,
+      "zfighting": [],
+      "floating": [
+        {
+          "object": "Axis_X",
+          "island_verts": 8,
+          "center": [
+            1.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Axis_Z",
+          "island_verts": 8,
+          "center": [
+            0.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.755,
+            7.97,
+            1.82
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -2.95,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            -1.42,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            0.11,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            1.64,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            3.17,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            4.7,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            6.23,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            7.76,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            9.29,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            10.82,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            12.35,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 32,
+          "center": [
+            -16.877,
+            13.88,
+            -1.78
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            -1.75,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            1.63,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            5.01,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            8.39,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            11.77,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            15.15,
+            1.19
+          ]
+        },
+        {
+          "object": "Vista",
+          "island_verts": 8,
+          "center": [
+            -17.525,
+            18.53,
+            1.19
+          ]
+        }
+      ],
+      "back_to_back": [
+        {
+          "where": "Vista",
+          "tri_pairs": 458
+        },
+        {
+          "where": "Shell",
+          "tri_pairs": 427
+        }
+      ],
+      "enclosed": [
+        {
+          "object": "Shell",
+          "island_verts": 144,
+          "center": [
+            0.0,
+            0.0,
+            3.772
+          ]
+        }
+      ],
+      "objects": {
+        "Axis_X": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Axis_Z": {
+          "verts": 8,
+          "faces": 12,
+          "tris": 12,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 1,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 0.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 25.1
+        },
+        "Emissive": {
+          "verts": 312,
+          "faces": 616,
+          "tris": 616,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 2,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 1,
+          "uv_maps": 1,
+          "uv_oob_pct": 100.0,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 0.0,
+          "uv_coverage_pct": 0.0
+        },
+        "Shell": {
+          "verts": 6692,
+          "faces": 12550,
+          "tris": 12550,
+          "ngons": 0,
+          "boundary_edges": 4,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 112,
+          "islands": 209,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 16,
+          "uv_maps": 2,
+          "uv_oob_pct": 83.35,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        },
+        "Vista": {
+          "verts": 16656,
+          "faces": 31216,
+          "tris": 31216,
+          "ngons": 0,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "wire_edges": 0,
+          "loose_verts": 0,
+          "degenerate_faces": 0,
+          "zero_length_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "duplicate_verts": 0,
+          "islands": 524,
+          "inside_out_islands": 0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": 7,
+          "uv_maps": 1,
+          "uv_oob_pct": 99.92,
+          "uv_zero_area_faces": 0,
+          "uv_overlap_pct": 100.0,
+          "uv_coverage_pct": 100.0
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,181 @@
+{
+  "totalTriangles": 503734,
+  "rooms": [
+    {
+      "room": "Room_LOGE01",
+      "triangles": 43398,
+      "triangleCap": 250000,
+      "materialSlots": 23,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "99cd01c5a97a79dfef7ff4e3a7cfce5dcb0a29716e5b64b139c735b8ebbd8ee3",
+      "ohash": "99cd01c5a97a79dfef7ff4e3a7cfce5dcb0a29716e5b64b139c735b8ebbd8ee3",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE03",
+      "triangles": 56358,
+      "triangleCap": 250000,
+      "materialSlots": 24,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "a0e5ab3767dcde73f5b969a3e6f3766752d57ea7b3186df117eab233a8350395",
+      "ohash": "a0e5ab3767dcde73f5b969a3e6f3766752d57ea7b3186df117eab233a8350395",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE04",
+      "triangles": 43670,
+      "triangleCap": 120000,
+      "materialSlots": 22,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "863899ef31e43ed5a4a8b748ea78d4a5c1385fec0616c79d2fdb21b2e37aa352",
+      "ohash": "863899ef31e43ed5a4a8b748ea78d4a5c1385fec0616c79d2fdb21b2e37aa352",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE05",
+      "triangles": 45782,
+      "triangleCap": 120000,
+      "materialSlots": 22,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "c6fc6f6157d84064e3152ea610912666706ddd31b6bbbd892426b02b6062f2eb",
+      "ohash": "c6fc6f6157d84064e3152ea610912666706ddd31b6bbbd892426b02b6062f2eb",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE06",
+      "triangles": 44078,
+      "triangleCap": 120000,
+      "materialSlots": 20,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "233364c2aef9f754c632efc3f8f7db737d888e6fbf1342cc5d8fc9ea112a46a7",
+      "ohash": "233364c2aef9f754c632efc3f8f7db737d888e6fbf1342cc5d8fc9ea112a46a7",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE07",
+      "triangles": 45918,
+      "triangleCap": 120000,
+      "materialSlots": 22,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "3a8cc7549183313e47531f27909569b0a79cbfb82c7bda49b8c94305634a8066",
+      "ohash": "3a8cc7549183313e47531f27909569b0a79cbfb82c7bda49b8c94305634a8066",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE08",
+      "triangles": 44438,
+      "triangleCap": 120000,
+      "materialSlots": 22,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "851ddc3b2711c61b47d523a24c4f0f7fd5c41191890846a16bfeceb3d7c0e442",
+      "ohash": "851ddc3b2711c61b47d523a24c4f0f7fd5c41191890846a16bfeceb3d7c0e442",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE09",
+      "triangles": 45950,
+      "triangleCap": 120000,
+      "materialSlots": 21,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "e1377ad6afdadde286cd486945bf8925f5ffec796744d2bc71c43d08c8c4ed89",
+      "ohash": "e1377ad6afdadde286cd486945bf8925f5ffec796744d2bc71c43d08c8c4ed89",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE10",
+      "triangles": 43962,
+      "triangleCap": 120000,
+      "materialSlots": 21,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "83dbed1ade4c18e5f8421e791a1eeaec48e174a6a4c756923a4abddb29c2485d",
+      "ohash": "83dbed1ade4c18e5f8421e791a1eeaec48e174a6a4c756923a4abddb29c2485d",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE11",
+      "triangles": 45774,
+      "triangleCap": 120000,
+      "materialSlots": 22,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "f4e483117182f88c510e55808b92981ba89aeac75cdfb293b4af835b94fdd069",
+      "ohash": "f4e483117182f88c510e55808b92981ba89aeac75cdfb293b4af835b94fdd069",
+      "compileStatus": "FRESH",
+      "pass_": true
+    },
+    {
+      "room": "Room_LOGE12",
+      "triangles": 44406,
+      "triangleCap": 120000,
+      "materialSlots": 23,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "texelsPerMetre": 45.9,
+      "exposure": 1.0,
+      "manifestHash": "c8b93cd8c54433b63795b03d7f0ac175111da5deef197df332d677a4495ac7fd",
+      "ohash": "c8b93cd8c54433b63795b03d7f0ac175111da5deef197df332d677a4495ac7fd",
+      "compileStatus": "FRESH",
+      "pass_": true
+    }
+  ]
+}

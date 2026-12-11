@@ -1,0 +1,306 @@
+{
+  "step": 0.25,
+  "tolerance": 0.03,
+  "rooms": [
+    {
+      "room": "Room_LOGE01",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.026351,
+          "worstUnity": [
+            0.45,
+            0.0,
+            -0.275
+          ]
+        }
+      },
+      "openings": {
+        "North_1": {
+          "kind": "windows",
+          "samples": 63,
+          "blocked": []
+        },
+        "West_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "East_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE03",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 180,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.022756,
+          "worstUnity": [
+            1.075,
+            0.0,
+            -0.025
+          ]
+        },
+        "Curtain_L03": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            1.574,
+            3.799,
+            -1.274
+          ]
+        }
+      },
+      "openings": {
+        "South_1": {
+          "kind": "windows",
+          "samples": 63,
+          "blocked": []
+        },
+        "North_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "West_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "East_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE04",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.020179,
+          "worstUnity": [
+            0.2,
+            0.0,
+            0.225
+          ]
+        }
+      },
+      "openings": {
+        "East_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE05",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            -0.8,
+            0.0,
+            1.375
+          ]
+        }
+      },
+      "openings": {
+        "East_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE06",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            -0.8,
+            0.0,
+            1.375
+          ]
+        }
+      },
+      "openings": {
+        "East_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE07",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            -0.8,
+            0.0,
+            1.375
+          ]
+        }
+      },
+      "openings": {
+        "West_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE08",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.029728,
+          "worstUnity": [
+            -0.3,
+            0.0,
+            -0.025
+          ]
+        }
+      },
+      "openings": {
+        "West_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE09",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.023319,
+          "worstUnity": [
+            -0.05,
+            0.0,
+            -0.025
+          ]
+        }
+      },
+      "openings": {
+        "West_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE10",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            -0.8,
+            0.0,
+            1.375
+          ]
+        }
+      },
+      "openings": {
+        "West_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE11",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 180,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            1.125,
+            0.0,
+            2.125
+          ]
+        }
+      },
+      "openings": {
+        "West_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_LOGE12",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 120,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.001,
+          "worstUnity": [
+            -0.8,
+            0.0,
+            1.375
+          ]
+        }
+      },
+      "openings": {
+        "West_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    }
+  ]
+}
