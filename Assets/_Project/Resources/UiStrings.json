@@ -341,7 +341,7 @@
     {"key": "fold.aimSource", "en": "FOLD: aim at a fold panel  {0}   [{1}] SELECT   [{2}] BACK", "zh": "折叠：瞄准折痕板  {0}   [{1}] 选择   [{2}] 返回"},
     {"key": "fold.chooseTarget", "en": "FOLD: {0} -> {1}   [{2}] TARGET   [{3}] FOLD   [{4}] BACK", "zh": "折叠：{0} -> {1}   [{2}] 切换目标   [{3}] 折叠   [{4}] 返回"},
     {"key": "fold.folding", "en": "FOLDING...", "zh": "正在折叠……"},
-    {"key": "hint.fold", "en": "[{0}] FOLD  -  open two fold panels into a connected doorway", "zh": "[{0}] 折叠：选两块折痕板，折成相连的门洞"},
+    {"key": "hint.fold", "en": "[{0}] FOLD  -  spot another fold panel through a window first, then fold two into a connected doorway", "zh": "[{0}] 折叠：先隔着窗户找到另一块折痕板，再折成相连的门洞"},
     {"key": "toast.folded", "en": "FOLDED {0} <-> {1}", "zh": "已折叠 {0} <-> {1}"},
     {"key": "scanner.foldSource", "en": "Aim at a fold panel   [{0}] SELECT", "zh": "瞄准折痕板   [{0}] 选择"},
     {"key": "scanner.foldTarget", "en": "FOLD {0}   [{1}] TARGET   [{2}] FOLD   [{3}] BACK", "zh": "折叠 {0}   [{1}] 切换目标   [{2}] 折叠   [{3}] 返回"},
