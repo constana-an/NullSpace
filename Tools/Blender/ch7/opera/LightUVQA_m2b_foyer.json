@@ -1,0 +1,23 @@
+[
+  {
+    "room": "Room_FOYER",
+    "channel": "LightUV",
+    "triangles": 57824,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      4096,
+      4096
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 198.5,
+    "baseMapCount": 10,
+    "dataMapCount": 14,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  }
+]

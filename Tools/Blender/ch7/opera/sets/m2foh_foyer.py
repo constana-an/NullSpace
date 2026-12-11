@@ -123,51 +123,6 @@ def ceiling(mesh):
         rosette(mesh,(x,0,9.825),.35,PLASTER)
 
 
-def chandelier(mesh, glow):
-    # 主厅新增的吊灯在中轴，运行时旧吊灯的右后方位置单独留空。
-    y = 1.59
-    base = (0,y,0)
-    lathe(mesh,base,[(5.25,.041),(5.33,.123),(5.47,.155),(5.54,.25),(5.59,.23),
-                    (5.64,.174),(5.79,.139),(6.68,.085),(9.82,.064),(9.92,.15)],
-          GILT,sides=24)
-    for height,radius in ((5.88,1.23),(6.54,.67)):
-        section = [(-.056,-.076),(0,-.091),(.059,-.076),(.077,-.046),
-                   (.077,.046),(.055,.067),(-.055,.067),(-.077,.046),(-.077,-.046)]
-        sides = 56
-        verts = [((radius+r)*math.cos(i*math.tau/sides),y+(radius+r)*math.sin(i*math.tau/sides),height+z)
-                 for r,z in section for i in range(sides)]
-        faces = []
-        for j in range(len(section)):
-            for i in range(sides):
-                k,next_j = (i+1)%sides,(j+1)%len(section)
-                faces.append((j*sides+i,j*sides+k,next_j*sides+k,next_j*sides+i))
-        mesh.part(verts,faces,GILT)
-        for i in range(12):
-            angle = i*math.tau/12
-            c,s = math.cos(angle),math.sin(angle)
-            def p(r,z):
-                return (c*r,y+s*r,z)
-            tube(mesh,[p(.17,height+.06),p(radius*.42,height-.11),
-                       p(radius*.76,height-.09),p(radius,height+.008),
-                       p(radius*1.11,height+.181)],.032,GILT,10)
-            lathe(mesh,p(radius*1.11,height+.17),[(-.018,.041),(.034,.071),
-                                                  (.079,.102),(.114,.076)],GILT,16)
-            lathe(glow,p(radius*1.11,height+.268),[(0,.056),(.084,.084),
-                                                   (.203,.073),(.259,.037),(.272,.011)],
-                  "LandingLamp",sides=12)
-            lathe(mesh,p(radius,height-.152),[(-.038,.031),(.007,.056),(.058,.051),
-                                               (.109,.035)],"M2FohCutCrystal",sides=8)
-    for i in range(12):
-        a = (i+.51)*math.tau/12
-        t = math.cos(a),math.sin(a)
-        tube(mesh,[(.15*t[0],y+.15*t[1],7.32),(.35*t[0],y+.35*t[1],6.94),
-                   (.63*t[0],y+.63*t[1],6.63),(.93*t[0],y+.93*t[1],6.26),
-                   (1.23*t[0],y+1.23*t[1],5.92)],.024,GILT,10)
-    lathe(mesh,base,[(5.094,.028),(5.182,.099),(5.298,.067),(5.345,.042)],
-          "M2FohCutCrystal",sides=12)
-    rosette(mesh,(0,y,9.91),.63,PLASTER)
-
-
 def stair_finish(mesh, room, side):
     prefix = "StairW_" if side<0 else "StairE_"
     flights = [f for f in room["fixtures"] if f["id"].startswith(prefix)]
@@ -232,7 +187,6 @@ def build(buffers, room, config, origin, sources):
     north_wall(shell,room)
     side_bays(shell,room)
     ceiling(shell)
-    chandelier(shell,buffers["glow"])
     for side in (-1,1):
         stair_finish(shell,room,side)
     rug(shell,(0,-.05,0),2.42,9.69,repeats=3)

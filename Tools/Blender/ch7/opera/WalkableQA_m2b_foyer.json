@@ -1,0 +1,444 @@
+{
+  "step": 0.25,
+  "tolerance": 0.03,
+  "rooms": [
+    {
+      "room": "Room_FOYER",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 2788,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.019009,
+          "worstUnity": [
+            -8.225,
+            0.0,
+            -3.675
+          ]
+        },
+        "StairW_01": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            0.2,
+            -0.925
+          ]
+        },
+        "StairW_02": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            0.4,
+            -0.605
+          ]
+        },
+        "StairW_03": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            0.6,
+            -0.285
+          ]
+        },
+        "StairW_04": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            0.8,
+            0.035
+          ]
+        },
+        "StairW_05": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            1.0,
+            0.355
+          ]
+        },
+        "StairW_06": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            1.2,
+            0.675
+          ]
+        },
+        "StairW_07": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            1.4,
+            0.995
+          ]
+        },
+        "StairW_08": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            1.6,
+            1.315
+          ]
+        },
+        "StairW_09": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            1.8,
+            1.635
+          ]
+        },
+        "StairW_10": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            2.0,
+            1.955
+          ]
+        },
+        "StairW_11": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            2.2,
+            2.275
+          ]
+        },
+        "StairW_12": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            2.4,
+            2.595
+          ]
+        },
+        "StairW_13": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            2.6,
+            2.915
+          ]
+        },
+        "StairW_14": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            2.8,
+            3.235
+          ]
+        },
+        "StairW_15": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            3.0,
+            3.555
+          ]
+        },
+        "StairW_Landing": {
+          "samples": 72,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            -7.625,
+            3.199,
+            3.875
+          ]
+        },
+        "StairE_01": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            0.2,
+            -0.925
+          ]
+        },
+        "StairE_02": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            0.4,
+            -0.605
+          ]
+        },
+        "StairE_03": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            0.6,
+            -0.285
+          ]
+        },
+        "StairE_04": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            0.8,
+            0.035
+          ]
+        },
+        "StairE_05": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            1.0,
+            0.355
+          ]
+        },
+        "StairE_06": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            1.2,
+            0.675
+          ]
+        },
+        "StairE_07": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            1.4,
+            0.995
+          ]
+        },
+        "StairE_08": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            1.6,
+            1.315
+          ]
+        },
+        "StairE_09": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            1.8,
+            1.635
+          ]
+        },
+        "StairE_10": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            2.0,
+            1.955
+          ]
+        },
+        "StairE_11": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            2.2,
+            2.275
+          ]
+        },
+        "StairE_12": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            2.4,
+            2.595
+          ]
+        },
+        "StairE_13": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            2.6,
+            2.915
+          ]
+        },
+        "StairE_14": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            2.8,
+            3.235
+          ]
+        },
+        "StairE_15": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            3.0,
+            3.555
+          ]
+        },
+        "StairE_Landing": {
+          "samples": 72,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.006,
+          "worstUnity": [
+            5.375,
+            3.199,
+            3.875
+          ]
+        },
+        "TicketGate": {
+          "samples": 12,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.0,
+          "worstUnity": [
+            -0.325,
+            0.95,
+            2.125
+          ]
+        },
+        "ProgrammeRack": {
+          "samples": 8,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.0,
+          "worstUnity": [
+            -10.224,
+            1.1,
+            -4.275
+          ]
+        }
+      },
+      "openings": {
+        "South_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "North_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "North_2": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "North_3": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "North_4": {
+          "kind": "windows",
+          "samples": 143,
+          "blocked": []
+        },
+        "North_5": {
+          "kind": "windows",
+          "samples": 143,
+          "blocked": []
+        },
+        "West_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "East_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "East_2": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        }
+      }
+    }
+  ]
+}

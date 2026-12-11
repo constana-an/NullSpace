@@ -1,13 +1,15 @@
 {
-  "intent": "入场先看见双梯、柱式北墙和中轴两层吊灯。",
+  "intent": "入场先看见双梯和柱式北墙，双层吊灯挂在验票台视线右侧。",
   "finish": "corridor",
   "woodRepeat": 1,
   "wallpaper": "M2FohDamask",
   "wallpaperRepeat": 1.2,
   "sets": [
     "m2foh_architecture",
-    "m2foh_foyer"
+    "m2foh_foyer",
+    "m2b_foyer_chandelier"
   ],
+  "chandelierAnchor": [2.0, 4.0, 3.7],
   "m2fohFloor": "M2FohPavement",
   "m2fohFloorRepeat": 2.66,
   "m2fohSconces": [
@@ -427,17 +429,17 @@
       "name": "ChandelierPool",
       "kind": "area",
       "position": [
-        0,
-        5.34,
-        1.39
+        2.0,
+        4.18,
+        3.7
       ],
       "target": [
+        0.95,
         0,
-        0,
-        0.62
+        2.88
       ],
-      "watts": 890,
-      "radius": 0.93,
+      "watts": 565,
+      "radius": 0.72,
       "color": "#FFE1B3",
       "angle": 65,
       "blend": 0.65,
@@ -450,17 +452,17 @@
       "name": "ChandelierUpperReflection",
       "kind": "area",
       "position": [
-        0,
-        6.48,
-        1.64
+        2.0,
+        5.1,
+        3.7
       ],
       "target": [
-        0,
-        8.22,
+        2.55,
+        7.35,
         4.89
       ],
-      "watts": 220,
-      "radius": 0.81,
+      "watts": 145,
+      "radius": 0.59,
       "color": "#FFE3BE",
       "angle": 65,
       "blend": 0.65,
