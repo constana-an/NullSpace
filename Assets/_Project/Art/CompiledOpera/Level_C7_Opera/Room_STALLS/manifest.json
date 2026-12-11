@@ -1,0 +1,849 @@
+{
+  "hash": "de979b2c51992173872651321de141b05ee96cb741f626a0094f11bd9f3dbf56",
+  "room": "Room_STALLS",
+  "tris": 147746,
+  "texelsPerMetre": 25.6,
+  "exposure": 1.0,
+  "materials": [
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_Black",
+      "smoothness": 0.5,
+      "metallic": 0,
+      "tint": "#201A1D"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_Mask.png",
+      "slot": "M_C7R_BoxFasciaEnamel",
+      "smoothness": 0.73,
+      "metallic": 0,
+      "tint": "#DBC9AC"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
+      "slot": "M_C7R_BoxFasciaGilt",
+      "smoothness": 0.64,
+      "metallic": 0.72,
+      "tint": "#F1D7A1"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_BoxInteriorPlaster",
+      "smoothness": 0.33999999999999997,
+      "metallic": 0,
+      "tint": "#B3ADA0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "slot": "M_C7R_BoxInteriorWalnut",
+      "smoothness": 0.48,
+      "metallic": 0,
+      "tint": "#DCC4AA"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_ChandelierFlame",
+      "smoothness": 0.6699999999999999,
+      "metallic": 0,
+      "tint": "#FFEBC0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_DomeFresco.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_DomeFresco",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "tint": "#FFFFFF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "slot": "M_C7R_GalleryWalnut",
+      "smoothness": 0.48,
+      "metallic": 0,
+      "tint": "#B8A48E"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_LandingLamp",
+      "smoothness": 0.72,
+      "metallic": 0,
+      "tint": "#FFE1A7"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Plaster.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_ScenicIron",
+      "smoothness": 0.51,
+      "metallic": 0.43,
+      "tint": "#565E67"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Plaster.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_ScorePaper",
+      "smoothness": 0.28,
+      "metallic": 0,
+      "tint": "#E6D4A0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_TicketBookcloth.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_TicketDeskLeather",
+      "smoothness": 0.31000000000000005,
+      "metallic": 0,
+      "tint": "#5A4735"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Canvas.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_m2audCanvas",
+      "smoothness": 0.18,
+      "metallic": 0,
+      "tint": "#ECDDC3"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_m2audCeiling",
+      "smoothness": 0.21,
+      "metallic": 0,
+      "tint": "#596164"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_m2audChandelierBrass",
+      "smoothness": 0.52,
+      "metallic": 1,
+      "tint": "#F4D9A6"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_m2audChandelierCut",
+      "smoothness": 0.78,
+      "metallic": 0,
+      "tint": "#C6D7DF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive_Mask.png",
+      "slot": "M_C7R_m2audDamaskOlive",
+      "smoothness": 0.95,
+      "metallic": 0,
+      "tint": "#E0D8BE"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png",
+      "slot": "M_C7R_m2audLimestone",
+      "smoothness": 0.9,
+      "metallic": 0,
+      "tint": "#E1D7C7"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
+      "slot": "M_C7R_m2audOxbloodVelvet",
+      "smoothness": 0.9,
+      "metallic": 0,
+      "tint": "#FFFFFF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_AisleRunner.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_m2audRunner",
+      "smoothness": 0.22,
+      "metallic": 0,
+      "tint": "#FAEEE3"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Shawl.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_m2audShawl",
+      "smoothness": 0.19,
+      "metallic": 0,
+      "tint": "#EBE9DB"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
+      "slot": "M_C7R_m2audStageVelvet",
+      "smoothness": 0.72,
+      "metallic": 0,
+      "tint": "#EDBBC0"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "slot": "M_C7R_m2audWalnut",
+      "smoothness": 0.88,
+      "metallic": 0,
+      "tint": "#DDC3A7"
+    }
+  ],
+  "hide": [
+    "Fixture_RowW_00",
+    "Fixture_RowE_00",
+    "Fixture_RowW_01",
+    "Fixture_RowE_01",
+    "Fixture_RowW_02",
+    "Fixture_RowE_02",
+    "Fixture_RowW_03",
+    "Fixture_RowE_03",
+    "Fixture_RowW_04",
+    "Fixture_RowE_04",
+    "Fixture_RowW_05",
+    "Fixture_RowE_05",
+    "Fixture_RowW_06",
+    "Fixture_RowE_06",
+    "Fixture_RowW_07",
+    "Fixture_RowE_07",
+    "Fixture_RowW_08",
+    "Fixture_RowE_08",
+    "Fixture_RowW_09",
+    "Fixture_RowE_09",
+    "Fixture_ApronFrontW",
+    "Fixture_ApronRailW",
+    "Fixture_ApronFrontE",
+    "Fixture_ApronRailE",
+    "Fixture_ApronRailAisleW",
+    "Fixture_ApronRailAisleE"
+  ],
+  "lights": [
+    {
+      "name": "Sconce_01",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        -7.25
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        -7.25
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_01_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        -7.25
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        -7.25
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_02",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        -3.95
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        -3.95
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_02_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        -3.95
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        -3.95
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_03",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        0.9
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        0.9
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_03_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        0.9
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        0.9
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_04",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        4.5
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        4.5
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_04_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        4.5
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        4.5
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_05",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        7.8
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        7.8
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_05_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        7.8
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        7.8
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_06",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        11.1
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        11.1
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_06_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        11.1
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        11.1
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_07",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        -7.25
+      ],
+      "target": [
+        7.18,
+        2.77,
+        -7.25
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_07_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        -7.25
+      ],
+      "target": [
+        7.488,
+        1.69,
+        -7.25
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_08",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        -3.95
+      ],
+      "target": [
+        7.18,
+        2.77,
+        -3.95
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_08_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        -3.95
+      ],
+      "target": [
+        7.488,
+        1.69,
+        -3.95
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_09",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        0.9
+      ],
+      "target": [
+        7.18,
+        2.77,
+        0.9
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_09_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        0.9
+      ],
+      "target": [
+        7.488,
+        1.69,
+        0.9
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_10",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        4.5
+      ],
+      "target": [
+        7.18,
+        2.77,
+        4.5
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_10_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        4.5
+      ],
+      "target": [
+        7.488,
+        1.69,
+        4.5
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_11",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        7.8
+      ],
+      "target": [
+        7.18,
+        2.77,
+        7.8
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_11_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        7.8
+      ],
+      "target": [
+        7.488,
+        1.69,
+        7.8
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_12",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        11.1
+      ],
+      "target": [
+        7.18,
+        2.77,
+        11.1
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_12_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        11.1
+      ],
+      "target": [
+        7.488,
+        1.69,
+        11.1
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_13",
+      "kind": "point",
+      "position": [
+        -4.0,
+        2.77,
+        -12.68
+      ],
+      "target": [
+        -4.0,
+        2.77,
+        -12.68
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_13_wash",
+      "kind": "spot",
+      "position": [
+        -4.0,
+        2.78,
+        -12.687
+      ],
+      "target": [
+        -4.0,
+        1.69,
+        -12.988
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Sconce_14",
+      "kind": "point",
+      "position": [
+        4.0,
+        2.77,
+        -12.68
+      ],
+      "target": [
+        4.0,
+        2.77,
+        -12.68
+      ],
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "realtime": true
+    },
+    {
+      "name": "Sconce_14_wash",
+      "kind": "spot",
+      "position": [
+        4.0,
+        2.78,
+        -12.687
+      ],
+      "target": [
+        4.0,
+        1.69,
+        -12.988
+      ],
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Oculus_aisle_key",
+      "kind": "spot",
+      "position": [
+        0,
+        8.05,
+        0.8
+      ],
+      "target": [
+        0,
+        0,
+        1.55
+      ],
+      "color": "#FFE9D1",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 47,
+      "realtime": false
+    },
+    {
+      "name": "Chandelier_ring",
+      "kind": "point",
+      "position": [
+        0,
+        8.55,
+        0.82
+      ],
+      "target": [
+        0,
+        5,
+        0.82
+      ],
+      "color": "#FFE6BD",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "realtime": false
+    },
+    {
+      "name": "Rear_usher_pool",
+      "kind": "spot",
+      "position": [
+        -4.63,
+        4.6,
+        -11.55
+      ],
+      "target": [
+        -5.72,
+        0.5,
+        -9.3
+      ],
+      "color": "#FFE2C4",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 51,
+      "realtime": false
+    }
+  ],
+  "probes": [
+    {
+      "center": [
+        0,
+        5.0,
+        0
+      ],
+      "size": [
+        15,
+        11.4,
+        26
+      ]
+    }
+  ]
+}

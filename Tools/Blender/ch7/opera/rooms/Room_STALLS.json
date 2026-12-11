@@ -1,67 +1,258 @@
 {
   "finish": "corridor",
-  "intent": "M2 以后按对齐报告制作。该配置可编译关卡墙壳，供对齐检查。",
+  "intent": "闭幕后的池座。牛血红排椅把视线引到台口，固定吊灯和青釉包厢立面从每个下层窗洞都可辨认。",
+  "sets": [
+    "m2aud_common",
+    "m2aud_stalls"
+  ],
+  "fixtureFinishes": [
+    "RowW_00",
+    "RowE_00",
+    "RowW_01",
+    "RowE_01",
+    "RowW_02",
+    "RowE_02",
+    "RowW_03",
+    "RowE_03",
+    "RowW_04",
+    "RowE_04",
+    "RowW_05",
+    "RowE_05",
+    "RowW_06",
+    "RowE_06",
+    "RowW_07",
+    "RowE_07",
+    "RowW_08",
+    "RowE_08",
+    "RowW_09",
+    "RowE_09",
+    "ApronFrontW",
+    "ApronRailW",
+    "ApronFrontE",
+    "ApronRailE",
+    "ApronRailAisleW",
+    "ApronRailAisleE"
+  ],
   "lights": [
-    {
-      "name": "RoomBounce",
-      "kind": "point",
-      "position": [
-        0,
-        10.8,
-        0
-      ],
-      "target": [
-        0,
-        10.8,
-        0
-      ],
-      "watts": 90,
-      "radius": 0.14,
-      "color": "#FFDDB5",
-      "intensity": 1.1,
-      "range": 4,
-      "angle": 0,
-      "realtime": false
-    }
+    {"name": "Sconce_01", "kind": "point", "position": [-7.18, 2.77, -7.25], "target": [-7.18, 2.77, -7.25], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_01_wash", "kind": "spot", "position": [-7.187, 2.78, -7.25], "target": [-7.488, 1.69, -7.25], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_02", "kind": "point", "position": [-7.18, 2.77, -3.95], "target": [-7.18, 2.77, -3.95], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_02_wash", "kind": "spot", "position": [-7.187, 2.78, -3.95], "target": [-7.488, 1.69, -3.95], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_03", "kind": "point", "position": [-7.18, 2.77, 0.9], "target": [-7.18, 2.77, 0.9], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_03_wash", "kind": "spot", "position": [-7.187, 2.78, 0.9], "target": [-7.488, 1.69, 0.9], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_04", "kind": "point", "position": [-7.18, 2.77, 4.5], "target": [-7.18, 2.77, 4.5], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_04_wash", "kind": "spot", "position": [-7.187, 2.78, 4.5], "target": [-7.488, 1.69, 4.5], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_05", "kind": "point", "position": [-7.18, 2.77, 7.8], "target": [-7.18, 2.77, 7.8], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_05_wash", "kind": "spot", "position": [-7.187, 2.78, 7.8], "target": [-7.488, 1.69, 7.8], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_06", "kind": "point", "position": [-7.18, 2.77, 11.1], "target": [-7.18, 2.77, 11.1], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_06_wash", "kind": "spot", "position": [-7.187, 2.78, 11.1], "target": [-7.488, 1.69, 11.1], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_07", "kind": "point", "position": [7.18, 2.77, -7.25], "target": [7.18, 2.77, -7.25], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_07_wash", "kind": "spot", "position": [7.187, 2.78, -7.25], "target": [7.488, 1.69, -7.25], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_08", "kind": "point", "position": [7.18, 2.77, -3.95], "target": [7.18, 2.77, -3.95], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_08_wash", "kind": "spot", "position": [7.187, 2.78, -3.95], "target": [7.488, 1.69, -3.95], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_09", "kind": "point", "position": [7.18, 2.77, 0.9], "target": [7.18, 2.77, 0.9], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_09_wash", "kind": "spot", "position": [7.187, 2.78, 0.9], "target": [7.488, 1.69, 0.9], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_10", "kind": "point", "position": [7.18, 2.77, 4.5], "target": [7.18, 2.77, 4.5], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_10_wash", "kind": "spot", "position": [7.187, 2.78, 4.5], "target": [7.488, 1.69, 4.5], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_11", "kind": "point", "position": [7.18, 2.77, 7.8], "target": [7.18, 2.77, 7.8], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_11_wash", "kind": "spot", "position": [7.187, 2.78, 7.8], "target": [7.488, 1.69, 7.8], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_12", "kind": "point", "position": [7.18, 2.77, 11.1], "target": [7.18, 2.77, 11.1], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_12_wash", "kind": "spot", "position": [7.187, 2.78, 11.1], "target": [7.488, 1.69, 11.1], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_13", "kind": "point", "position": [-4.0, 2.77, -12.68], "target": [-4.0, 2.77, -12.68], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_13_wash", "kind": "spot", "position": [-4.0, 2.78, -12.687], "target": [-4.0, 1.69, -12.988], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Sconce_14", "kind": "point", "position": [4.0, 2.77, -12.68], "target": [4.0, 2.77, -12.68], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
+    {"name": "Sconce_14_wash", "kind": "spot", "position": [4.0, 2.78, -12.687], "target": [4.0, 1.69, -12.988], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
+    {"name": "Oculus_aisle_key", "kind": "spot", "position": [0, 8.05, 0.8], "target": [0, 0, 1.55], "watts": 3050, "radius": 0.98, "color": "#FFE9D1", "intensity": 0, "range": 4.0, "angle": 47, "blend": 0.73, "realtime": false, "specular": 0.3},
+    {"name": "Chandelier_ring", "kind": "point", "position": [0, 8.55, 0.82], "target": [0, 5, 0.82], "watts": 84, "radius": 0.64, "color": "#FFE6BD", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.3},
+    {"name": "Apron_key", "kind": "area", "position": [-0.9, 7.5, 8.5], "target": [0, 5.0, 12.93], "watts": 1780, "radius": 1.53, "color": "#FFE3C5", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
+    {"name": "Apron_blue_bounce", "kind": "area", "position": [3.7, 6.87, 8.8], "target": [2.92, 4, 12.92], "watts": 650, "radius": 1.25, "color": "#C5DAFF", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
+    {"name": "Gallery_return", "kind": "area", "position": [-4.3, 9.46, -12.89], "target": [-2.75, 2.45, -4.3], "watts": 245, "radius": 0.58, "color": "#C6DBFC", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
+    {"name": "Rear_usher_pool", "kind": "spot", "position": [-4.63, 4.6, -11.55], "target": [-5.72, 0.5, -9.3], "watts": 510, "radius": 0.13, "color": "#FFE2C4", "intensity": 0, "range": 4.0, "angle": 51, "blend": 0.73, "realtime": false, "specular": 0.3},
+    {"name": "Dome_rim_light", "kind": "area", "position": [3.74, 8.96, 2.2], "target": [0, 10.9, -1.0], "watts": 740, "radius": 2.25, "color": "#E8D4C4", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
+    {"name": "House_side_return", "kind": "area", "position": [1.6, 5.65, -0.9], "target": [-7.35, 6.4, -0.9], "watts": 1010, "radius": 1.55, "color": "#F0D9C5", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
+    {"name": "House_box_return", "kind": "area", "position": [-1.7, 5.8, 3.7], "target": [7.35, 5.01, 0.5], "watts": 940, "radius": 1.48, "color": "#F3DDC5", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
+    {"name": "Pit_rest", "kind": "area", "position": [0, 2.62, 13.32], "target": [0, 1.24, 11.81], "watts": 42, "radius": 0.5, "color": "#E0E6F0", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52}
+  ],
+  "practicals": [
+    {"wall": "West", "offset": -7.25, "height": 2.69},
+    {"wall": "West", "offset": -3.95, "height": 2.69},
+    {"wall": "West", "offset": 0.9, "height": 2.69},
+    {"wall": "West", "offset": 4.5, "height": 2.69},
+    {"wall": "West", "offset": 7.8, "height": 2.69},
+    {"wall": "West", "offset": 11.1, "height": 2.69},
+    {"wall": "East", "offset": -7.25, "height": 2.69},
+    {"wall": "East", "offset": -3.95, "height": 2.69},
+    {"wall": "East", "offset": 0.9, "height": 2.69},
+    {"wall": "East", "offset": 4.5, "height": 2.69},
+    {"wall": "East", "offset": 7.8, "height": 2.69},
+    {"wall": "East", "offset": 11.1, "height": 2.69},
+    {"wall": "South", "offset": -4.0, "height": 2.69},
+    {"wall": "South", "offset": 4.0, "height": 2.69}
   ],
   "bake": {
-    "resolution": 1024,
-    "margin": 5,
-    "texelsPerMetre": 40,
-    "samples": 48,
-    "previewSamples": 40,
-    "device": "CPU"
+    "resolution": 4096,
+    "maxResolution": 4096,
+    "margin": 2,
+    "texelsPerMetre": 43,
+    "samples": 40,
+    "device": "CPU",
+    "worldStrength": 0.07,
+    "previewSamples": 24
   },
-  "exposure": 1,
+  "exposure": 1.0,
+  "probes": [
+    {"center": [0, 5.0, 0], "size": [15, 11.4, 26]}
+  ],
+  "doorwayContext": true,
   "materials": {
-    "M_C7R_BoxSeatVelvet": {
-      "tint": "#D4C0BF"
+    "M_C7R_BoxFasciaEnamel": {
+      "tint": "#DBC9AC",
+      "smoothness": 0.73
     },
-    "M_C7R_Damask": {
-      "tint": "#E6C6B3"
+    "M_C7R_BoxFasciaGilt": {
+      "tint": "#F1D7A1",
+      "smoothness": 0.64
     },
-    "M_C7R_RunnerVelvet": {
-      "tint": "#E3C9B7"
+    "M_C7R_BoxInteriorPlaster": {
+      "tint": "#B3ADA0"
+    },
+    "M_C7R_BoxInteriorWalnut": {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "tint": "#DCC4AA",
+      "normalStrength": 0.55
+    },
+    "M_C7R_GalleryWalnut": {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "tint": "#B8A48E",
+      "normalStrength": 0.55
+    },
+    "M_C7R_m2audCanvas": {
+      "source": "M_C7R_TicketDeskLeather",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Canvas.png",
+      "tint": "#ECDDC3",
+      "smoothness": 0.18
+    },
+    "M_C7R_m2audCeiling": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#596164",
+      "smoothness": 0.21,
+      "metallic": 0
+    },
+    "M_C7R_m2audChandelierBrass": {
+      "source": "M_C7R_RoomAgedBrass",
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "tint": "#F4D9A6",
+      "smoothness": 0.52,
+      "metallic": 1
+    },
+    "M_C7R_m2audChandelierCut": {
+      "source": "M_C7R_CutGlass",
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "tint": "#C6D7DF",
+      "smoothness": 0.78,
+      "metallic": 0
+    },
+    "M_C7R_m2audDamaskOlive": {
+      "source": "M_C7R_Damask",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive_Mask.png",
+      "tint": "#E0D8BE",
+      "smoothness": 0.95,
+      "metallic": 0,
+      "normalStrength": 0.48
+    },
+    "M_C7R_m2audLimestone": {
+      "source": "M_C7R_LandingLimestone",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png",
+      "tint": "#E1D7C7",
+      "smoothness": 0.9,
+      "metallic": 0,
+      "normalStrength": 0.42
+    },
+    "M_C7R_m2audOxbloodVelvet": {
+      "source": "M_C7R_BoxSeatVelvet",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
+      "tint": "#FFFFFF",
+      "smoothness": 0.9,
+      "metallic": 0,
+      "normalStrength": 0.35
+    },
+    "M_C7R_m2audRunner": {
+      "source": "M_C7R_RunnerVelvet",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_AisleRunner.png",
+      "tint": "#FAEEE3",
+      "smoothness": 0.22
+    },
+    "M_C7R_m2audShawl": {
+      "source": "M_C7R_TicketDeskLeather",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Shawl.png",
+      "tint": "#EBE9DB",
+      "smoothness": 0.19
+    },
+    "M_C7R_m2audStageVelvet": {
+      "source": "M_C7R_StageVelvet",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
+      "tint": "#EDBBC0",
+      "smoothness": 0.72,
+      "metallic": 0,
+      "normalStrength": 0.32
+    },
+    "M_C7R_m2audWalnut": {
+      "source": "M_C7R_BoxInteriorWalnut",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "tint": "#DDC3A7",
+      "smoothness": 0.88,
+      "metallic": 0,
+      "normalStrength": 0.53
     }
   },
   "extraSources": [
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Canvas.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Shawl.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_AisleRunner.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_DamaskOlive_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
     "Assets/_Project/Art/Chapter7/OperaReference/SceneData.json",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaEnamel_N.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_Mask.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxInteriorWalnut_N.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_Mask.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxSeatVelvet_N.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Damask.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_DomeFresco.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_Mask.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_LandingLimestone_N.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Parquet.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StallsRunner.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png"
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Plaster.png",
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_TicketBookcloth.png"
   ]
 }

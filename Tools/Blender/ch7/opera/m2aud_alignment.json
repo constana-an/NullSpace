@@ -1,0 +1,229 @@
+{
+  "boxProjections": [
+    {
+      "room": "Room_LOGE01",
+      "stallsWall": "West",
+      "wallPlaneGap": 0.5,
+      "worldZ": 20.15,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    },
+    {
+      "room": "Room_LOGE02",
+      "stallsWall": "West",
+      "wallPlaneGap": 0.5,
+      "worldZ": 23.0,
+      "worldSillY": 4.1,
+      "width": 1.6,
+      "height": 1.8,
+      "maxProjectionDelta": 1e-06
+    },
+    {
+      "room": "Room_LOGE03",
+      "stallsWall": "West",
+      "wallPlaneGap": 0.5,
+      "worldZ": 28.3,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    },
+    {
+      "room": "Room_LOGE04",
+      "stallsWall": "West",
+      "wallPlaneGap": 0.5,
+      "worldZ": 31.9,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    },
+    {
+      "room": "Room_LOGE05",
+      "stallsWall": "West",
+      "wallPlaneGap": 0.5,
+      "worldZ": 35.2,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 1e-06
+    },
+    {
+      "room": "Room_LOGE06",
+      "stallsWall": "West",
+      "wallPlaneGap": 0.5,
+      "worldZ": 38.5,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    },
+    {
+      "room": "Room_LOGE07",
+      "stallsWall": "East",
+      "wallPlaneGap": 0.5,
+      "worldZ": 38.5,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    },
+    {
+      "room": "Room_LOGE08",
+      "stallsWall": "East",
+      "wallPlaneGap": 0.5,
+      "worldZ": 35.2,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 1e-06
+    },
+    {
+      "room": "Room_LOGE09",
+      "stallsWall": "East",
+      "wallPlaneGap": 0.5,
+      "worldZ": 31.9,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    },
+    {
+      "room": "Room_LOGE10",
+      "stallsWall": "East",
+      "wallPlaneGap": 0.5,
+      "worldZ": 28.3,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    },
+    {
+      "room": "Room_LOGE11",
+      "stallsWall": "East",
+      "wallPlaneGap": 0.5,
+      "worldZ": 24.225,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 1e-06
+    },
+    {
+      "room": "Room_LOGE12",
+      "stallsWall": "East",
+      "wallPlaneGap": 0.5,
+      "worldZ": 20.15,
+      "worldSillY": 4.1,
+      "width": 2.0,
+      "height": 1.8,
+      "maxProjectionDelta": 0.0
+    }
+  ],
+  "galleryProjection": {
+    "wallPlaneGap": 0.55,
+    "maxProjectionDelta": 0.0
+  },
+  "crossWindowRays": {
+    "Room_LOGE02": {
+      "rays": 25,
+      "blocked": []
+    },
+    "Room_GALLERY": {
+      "rays": 25,
+      "blocked": []
+    }
+  },
+  "galleryDeskJamb": {
+    "samples": 15,
+    "blocked": []
+  },
+  "gallerySpot": {
+    "floor": {
+      "hitRoom": "Room_STALLS",
+      "hit": [
+        -0.0063359737396240234,
+        -0.01786327362060547,
+        0.01399993896484375
+      ],
+      "distanceFromTargetM": 0.01895,
+      "clear": true
+    },
+    "lintel": {
+      "hitRoom": "Room_STALLS",
+      "hit": [
+        -0.0005195140838623047,
+        13.000001907348633,
+        2.997574806213379
+      ],
+      "distanceFromTargetM": 0.00248,
+      "clear": true
+    }
+  },
+  "runtimeLiftCeiling": {
+    "ceilingRose": {
+      "samples": 144,
+      "minMarginM": 0.03332,
+      "clear": true
+    },
+    "headPulley": {
+      "samples": 9,
+      "minMarginM": 0.16,
+      "clear": true
+    }
+  },
+  "shellBounds": {
+    "Room_STALLS": {
+      "min": [
+        -7.75,
+        -13.25,
+        -0.2460009902715683
+      ],
+      "max": [
+        7.75,
+        13.250000953674316,
+        11.620000839233398
+      ],
+      "withinShellLimit": true
+    },
+    "Room_GALLERY": {
+      "min": [
+        -7.25,
+        -1.75,
+        -0.24600012600421906
+      ],
+      "max": [
+        7.25,
+        1.750000238418579,
+        4.0279998779296875
+      ],
+      "withinShellLimit": true
+    }
+  },
+  "loge13": {
+    "wall": "West",
+    "worldZ": 49.9,
+    "worldSillY": 8.6,
+    "width": 2.4,
+    "height": 1.6,
+    "stallsNorthWorldZ": 40.4,
+    "counterpartInStalls": false,
+    "faces": "Room_STAGE",
+    "stageWall": "East",
+    "maxStageProjectionDelta": 0.0
+  },
+  "hashes": {
+    "Room_STALLS": {
+      "ohash": "de979b2c51992173872651321de141b05ee96cb741f626a0094f11bd9f3dbf56",
+      "manifest": "de979b2c51992173872651321de141b05ee96cb741f626a0094f11bd9f3dbf56",
+      "matches": true
+    },
+    "Room_GALLERY": {
+      "ohash": "2399ba40522127deaaba9215121530b090c82bf5dfd7a3b16f0c935511ac2196",
+      "manifest": "2399ba40522127deaaba9215121530b090c82bf5dfd7a3b16f0c935511ac2196",
+      "matches": true
+    }
+  },
+  "pass_": true
+}

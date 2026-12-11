@@ -1,0 +1,44 @@
+[
+  {
+    "room": "Room_STALLS",
+    "channel": "LightUV",
+    "triangles": 145066,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      4096,
+      4096
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 174.875,
+    "baseMapCount": 13,
+    "dataMapCount": 12,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  },
+  {
+    "room": "Room_GALLERY",
+    "channel": "LightUV",
+    "triangles": 16476,
+    "overlaps": 0,
+    "zeroArea": 0,
+    "outside": 0,
+    "atlas": [
+      2048,
+      2048
+    ],
+    "exrColorspace": "Linear Rec.709",
+    "exrFinite": true,
+    "minRGB": 0.0,
+    "maxRGB": 42.5625,
+    "baseMapCount": 12,
+    "dataMapCount": 12,
+    "missingMaps": [],
+    "textureSpaceConflicts": [],
+    "pass_": true
+  }
+]

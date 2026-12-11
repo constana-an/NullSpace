@@ -1,0 +1,442 @@
+{
+  "step": 0.25,
+  "tolerance": 0.03,
+  "rooms": [
+    {
+      "room": "Room_STALLS",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 4896,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.014001,
+          "worstUnity": [
+            -0.125,
+            0.0,
+            -12.625
+          ]
+        },
+        "RowW_00": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.024999,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            -7.325
+          ]
+        },
+        "RowE_00": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.024999,
+          "worstUnity": [
+            2.325,
+            0.45,
+            -7.325
+          ]
+        },
+        "RowW_01": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            -5.725
+          ]
+        },
+        "RowE_01": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            -5.725
+          ]
+        },
+        "RowW_02": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            -3.95
+          ]
+        },
+        "RowE_02": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            -3.95
+          ]
+        },
+        "RowW_03": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            -2.35
+          ]
+        },
+        "RowE_03": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            -2.35
+          ]
+        },
+        "RowW_04": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            -0.75
+          ]
+        },
+        "RowE_04": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            -0.75
+          ]
+        },
+        "RowW_05": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            0.85
+          ]
+        },
+        "RowE_05": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            0.85
+          ]
+        },
+        "RowW_06": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            2.45
+          ]
+        },
+        "RowE_06": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            2.45
+          ]
+        },
+        "RowW_07": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            4.05
+          ]
+        },
+        "RowE_07": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            4.05
+          ]
+        },
+        "RowW_08": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            5.475
+          ]
+        },
+        "RowE_08": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025,
+          "worstUnity": [
+            2.325,
+            0.45,
+            5.475
+          ]
+        },
+        "RowW_09": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025001,
+          "worstUnity": [
+            -5.675,
+            0.45,
+            7.075
+          ]
+        },
+        "RowE_09": {
+          "samples": 69,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.025001,
+          "worstUnity": [
+            2.325,
+            0.45,
+            7.075
+          ]
+        },
+        "ApronFrontW": {
+          "samples": 144,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.028969,
+          "worstUnity": [
+            -4.124,
+            0.85,
+            12.8745
+          ]
+        },
+        "ApronRailW": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 1e-06,
+          "worstUnity": [
+            -7.374,
+            1.9,
+            11.45
+          ]
+        },
+        "ApronFrontE": {
+          "samples": 144,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.02897,
+          "worstUnity": [
+            4.125,
+            0.85,
+            12.8745
+          ]
+        },
+        "ApronRailE": {
+          "samples": 24,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 1e-06,
+          "worstUnity": [
+            1.625,
+            1.9,
+            11.45
+          ]
+        },
+        "ApronRailAisleW": {
+          "samples": 6,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 1e-06,
+          "worstUnity": [
+            -1.55,
+            1.9,
+            12.375
+          ]
+        },
+        "ApronRailAisleE": {
+          "samples": 6,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 1e-06,
+          "worstUnity": [
+            1.55,
+            1.9,
+            12.375
+          ]
+        }
+      },
+      "openings": {
+        "South_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "South_2": {
+          "kind": "windows",
+          "samples": 120,
+          "blocked": []
+        },
+        "North_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        },
+        "West_1": {
+          "kind": "windows",
+          "samples": 156,
+          "blocked": []
+        },
+        "West_2": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "West_3": {
+          "kind": "windows",
+          "samples": 81,
+          "blocked": []
+        },
+        "West_4": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "West_5": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "West_6": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "West_7": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "East_1": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "East_2": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "East_3": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "East_4": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "East_5": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        },
+        "East_6": {
+          "kind": "windows",
+          "samples": 90,
+          "blocked": []
+        }
+      }
+    },
+    {
+      "room": "Room_GALLERY",
+      "pass_": true,
+      "surfaces": {
+        "Floor": {
+          "samples": 560,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.014,
+          "worstUnity": [
+            -4.875,
+            0.0,
+            -0.375
+          ]
+        },
+        "GalleryRow": {
+          "samples": 150,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.022,
+          "worstUnity": [
+            -5.125,
+            0.45,
+            -1.124
+          ]
+        },
+        "UsherDesk": {
+          "samples": 16,
+          "misses": 0,
+          "overTolerance": 0,
+          "maxDelta": 0.0215,
+          "worstUnity": [
+            -5.125,
+            0.95,
+            1.024
+          ]
+        }
+      },
+      "openings": {
+        "North_1": {
+          "kind": "windows",
+          "samples": 120,
+          "blocked": []
+        },
+        "West_1": {
+          "kind": "doors",
+          "samples": 121,
+          "blocked": []
+        }
+      }
+    }
+  ]
+}
