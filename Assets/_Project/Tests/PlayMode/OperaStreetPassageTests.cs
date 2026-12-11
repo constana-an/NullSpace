@@ -139,9 +139,31 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(SceneName,ActiveScene, "approaching the sill is still inside the opera");
             Assert.IsTrue(streetSound.isPlaying && streetSound.volume > 0f,"street audible on the stage side");
             Press(m_Keyboard.wKey);
-            yield return WaitUntil(() => ActiveScene == "Level_ParadoxSanctuary", 12f);
+            // The crossing is a short fade straight into the street, not the chapter outro's overview of the opera's
+            // greybox shell (c7 playtest 2026-12-10): the camera never leaves the eye and the black lasts < 1 s.
+            var opera = Puzzle;
+            var eye = Camera.ViewCamera.transform;
+            float eyeHeight = eye.position.y - Motor.FeetPosition.y, maxRise = 0f, completingAt = -1f, handoff = -1f;
+            bool overview = false;
+            float until = RobotTime + 12f;
+            while (ActiveScene != "Level_ParadoxSanctuary" && RobotTime < until)
+            {
+                if (opera != null && eye != null)
+                {
+                    overview |= opera.Outro != null && opera.Outro.IsPlaying;
+                    maxRise = Mathf.Max(maxRise, eye.position.y - Motor.FeetPosition.y - eyeHeight);
+                    if (completingAt < 0f && opera.State == PuzzleState.Completing) completingAt = RobotTime;
+                    if (opera.SceneHandoff) handoff = 1f;
+                }
+                yield return null;
+            }
             Release(m_Keyboard.wKey);
             Assert.AreEqual("Level_ParadoxSanctuary", ActiveScene);
+            Assert.IsFalse(overview, "no chapter-outro overview on the way into the street");
+            Assert.Greater(handoff, 0f, "the street goal is a scene handoff");
+            Assert.Less(maxRise, 0.3f, "the camera stays at the eye through the crossing");
+            Assert.Greater(completingAt, 0f);
+            Assert.Less(RobotTime - completingAt, 3f, "a short fade, not the 4.5 s outro");
             yield return WaitSeconds(0.8f);
             Assert.IsFalse(LevelFlow.PendingFadeIn);
             Assert.IsNotNull(OperaSanctuaryProgress.Load(), "the painted door saves the street entrance");

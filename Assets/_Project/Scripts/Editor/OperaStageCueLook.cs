@@ -2,8 +2,10 @@ using System;
 using System.Linq;
 using NullSpace.Puzzles;
 using NullSpace.Rendering;
+using NullSpace.Rooms;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace NullSpace.EditorTools
 {
@@ -28,6 +30,7 @@ namespace NullSpace.EditorTools
             var sg = stage.Find("Geometry");
             var wg = wing.Find("Geometry");
             FinishPaintedDoor(sg);
+            PaintConcealedFlat(sg, blue, Finish("ScenicPaint"));
             sg.Find("Floor").GetComponent<MeshRenderer>().sharedMaterial = oak;
             foreach (Transform part in sg)
                 if (part.name.StartsWith("Wall_North"))
@@ -158,6 +161,39 @@ namespace NullSpace.EditorTools
             Strip("Worn threshold lip", 0, .010f, face-.099f, width-.031f, .004f, .013f, gilt);
             for (int i=-2; i<=2; i++)
                 Strip("Threshold pin", i*.408f, .0105f, face-.049f, .016f, .003f, .015f, black);
+        }
+
+        /// <summary>
+        /// c7 playtest 2026-12-10: until a GO reveals 113 the doorway's wall infill (<c>ConcealPanel_Socket_STAGE_Paint</c>)
+        /// was the bright greybox wall colour, a door-shaped slab in the blue backdrop that read as a dead door. It now
+        /// takes the backdrop blue, and a painted canvas fills the whole proscenium (wider and taller than the door, no
+        /// frame or number) with a low ground row in front, so before GO the back wall reads as a painted scenery flat.
+        /// Everything hangs under the infill, so the existing conceal / reveal (<see cref="GreyboxRoomBuilder.ApplyConcealedLook"/>,
+        /// which toggles the infill object) hides it with the infill at GO and brings it back on Reset or a checkpoint.
+        /// Render only: no collider, the infill's own collider is unchanged.
+        /// </summary>
+        static void PaintConcealedFlat(Transform stageGeometry, Material backdrop, Material paint)
+        {
+            const string socket = "Socket_STAGE_Paint";
+            var panel = stageGeometry.Find(GreyboxRoomSolver.ConcealPanelPrefix + socket)
+                ?? throw new InvalidOperationException("Opera painted door has no concealed infill: " + socket);
+            if (Quaternion.Angle(panel.localRotation, Quaternion.identity) > .01f)
+                throw new InvalidOperationException("Opera painted door infill is rotated: " + socket);
+            panel.GetComponent<MeshRenderer>().sharedMaterial = backdrop;
+            // A holder in the geometry's own metres under the (scaled) infill.
+            var holder = new GameObject("Painted scenery flat").transform;
+            holder.SetParent(panel, false);
+            Vector3 s = panel.localScale;
+            holder.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
+            holder.localPosition = new Vector3(-panel.localPosition.x / s.x, -panel.localPosition.y / s.y, -panel.localPosition.z / s.z);
+            // Canvas between the proscenium pilasters (inner edges ±1.62) and up behind the timber frieze (3.57).
+            Block(holder, "Painted canvas", 0, 1.81f, 4.975f, 3.30f, 3.58f, .02f, paint)
+                .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            // Ground row: low painted hills standing in front of the canvas foot.
+            var rows = new (float x, float h, float w, float tilt)[] { (-1.12f, .62f, 1.30f, 7f), (-.10f, .44f, 1.50f, -5f), (1.05f, .70f, 1.25f, -8f) };
+            foreach (var r in rows)
+                Block(holder, "Ground row", r.x, r.h * .5f - .12f, 4.93f, r.w, r.h + .24f, .03f, backdrop)
+                    .localRotation = Quaternion.Euler(0, 0, r.tilt);
         }
 
         static void Weight(Transform rack, float x, MovingPlatform batten, Material enamel, Material brass, Material dark)
