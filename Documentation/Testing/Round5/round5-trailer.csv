@@ -1,0 +1,16 @@
+start_frame_24fps,source_log,level,in_frame,out_frame_exclusive,clip_gain_db
+0,cut-rotate,Level_02_Rotation,228,348,2
+120,cut-shed,Level_C1M_02_ShedHall,167,252,3
+205,retake-connect,Level_03_Connection,267,372,2
+310,retake-fold,Level_C3_T1_FirstCrease,195,345,3.5
+460,cut-school,Level_C4_School,39,86,5
+507,cut-school,Level_C4_School,349,450,2
+608,cut-opera,Level_C7_Opera,118,176,0
+666,cut-opera,Level_C7_Opera,208,266,0
+724,cut-street,Level_ParadoxSanctuary,119,248,0
+853,cut-inn,Level_C6_SnowInn,79,154,3
+928,cut-inn,Level_C6_SnowInn,365,461,4
+1024,cut-dome,Level_C5_Monument,120,209,2
+1113,cut-dome,Level_C5_Monument,284,413,0
+1242,cut-dome,Level_C5_Monument,475,589,1
+1356,title,title,0,84,1
