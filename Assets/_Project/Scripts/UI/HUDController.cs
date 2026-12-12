@@ -474,7 +474,8 @@ namespace NullSpace.UI
                     string cycle = Key("RotateCycle") + (strafe.Length > 0 ? $" / {strafe}" : "");
                     string direction = rotation.Direction > 0 ? "+90" : "-90";
                     string comfort = UiText.Get("settings.comfort." + ComfortSettings.Rotation);
-                    m_Hint.text = UiText.Get("rotate.hint", direction, cycle, Key("RotateExecute"), Key("Cancel"),
+                    string hintKey = level != null && level.LevelId == "Level_02_Rotation" ? "opening.preview" : "rotate.hint";
+                    m_Hint.text = UiText.Get(hintKey, direction, cycle, Key("RotateExecute"), Key("Cancel"),
                         comfort, Key("CycleComfort"));
                     if (rotation.Room.Axes.Count > 1)
                         m_Hint.text = UiText.Get("rotate.axis", AxisLabel(rotation), Key("RotateAxis")) + "\n" + m_Hint.text;
@@ -629,9 +630,12 @@ namespace NullSpace.UI
                 case HintVerb.Move:
                     string look = input.ActiveScheme == PlayerInputController.GamepadScheme ? Key("Look") : UiText.Get("hint.mouse");
                     return UiText.Get("hint.move", Key("Move"), look);
-                case HintVerb.Scan: return UiText.Get(key, Key("Scan"));
-                case HintVerb.Rotate: return UiText.Get(key, Key("RotateMode"));
-                case HintVerb.Connect: return UiText.Get(key, Key("ConnectMode"));
+                case HintVerb.Scan:
+                    return UiText.Get(level != null && level.LevelId == "Level_01_Entry" ? "opening.scan" : key, Key("Scan"));
+                case HintVerb.Rotate:
+                    return UiText.Get(level != null && level.LevelId == "Level_02_Rotation" ? "opening.rotate" : key, Key("RotateMode"));
+                case HintVerb.Connect:
+                    return UiText.Get(level != null && level.LevelId == "Level_03_Connection" ? "opening.connect" : key, Key("ConnectMode"));
                 case HintVerb.Fold: return UiText.Get(key, Key("FoldMode"));
                 case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Mirror: return UiText.Get(key, Key("Interact"));
@@ -846,6 +850,12 @@ namespace NullSpace.UI
 
         void OnConnectRejected(string key)
         {
+            if (key == "connect.reject.noTargets" && level != null && level.LevelId == "Level_03_Connection")
+            {
+                ShowRejection(key, () => UiText.Get("opening.noTargets", Key("ConnectMode")),
+                    () => UiText.Get("opening.noTargets.more", Key("ConnectMode")));
+                return;
+            }
             Func<string> more = null;
             if (key == ConnectController.FoldPanelKey || key == ConnectController.CutPanelKey)
             {

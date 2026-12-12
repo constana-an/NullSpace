@@ -1,0 +1,25 @@
+{
+  "steps": [
+    "settle",
+    "shot entry",
+    "look 86 0",
+    "wait .6",
+    "shot across",
+    "look 0 -5",
+    "walkto -2.5 0 2",
+    "wait .3",
+    "shot approach",
+    "walkdoor -2.5 0 12",
+    "expect room Room_B",
+    "walkto 2.5 0 -6",
+    "look 0 0",
+    "wait .5",
+    "shot arrival",
+    "look -115 3",
+    "wait .55",
+    "shot recognise",
+    "look 180 0",
+    "wait .6",
+    "shot return"
+  ]
+}

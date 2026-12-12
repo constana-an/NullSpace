@@ -106,10 +106,22 @@ namespace NullSpace.Puzzles
             yield return Wait(0.5f);
             Step("1. Round the shed (outside, a few metres) and in at its back: the hall's north end");
             yield return Drive(new Vector3(3.2f, 0f, -3.6f));
+            if (AutoplaySession.OpeningTour)
+            {
+                yield return Aim(new Vector3(0f, 1.85f, 0f));
+                yield return Wait(1.2f);
+                m_Camera.SetPitch(0f);
+            }
             yield return Drive(new Vector3(3.2f, 0f, 3.6f));
             yield return Drive(new Vector3(0f, 0f, 3.6f));
             yield return CrossDoor(Vector3.back, "Room_HALL");
             if (!Check(m_Motor.FeetPosition.z > 10f, $"past the barrier (feet {m_Motor.FeetPosition})")) yield break;
+            if (AutoplaySession.OpeningTour)
+            {
+                yield return Aim(new Vector3(0f, HallY + 6.4f, -9f));
+                yield return Wait(1.35f);
+                m_Camera.SetPitch(0f);
+            }
             Step("2. The pillar's door: out of the garden gate, facing the yard and the shed over the low fence");
             yield return Drive(new Vector3(3.6f, HallY, 13f));
             yield return CrossDoor(Vector3.right, "Room_Y");

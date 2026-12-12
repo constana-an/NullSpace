@@ -18,6 +18,37 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => "Level_01_Entry";
         static readonly Vector3 SpawnFeet = new Vector3(-2.5f, 0f, -8f);
 
+        [UnityTest]
+        public IEnumerator WindowLight_RespectsReducedMotionAndPause()
+        {
+            yield return LoadAndSettle();
+            var layer = Graph.PlayerRoom.GetComponentInChildren<NullSpace.Rendering.FirstLightAir>();
+            Assert.IsNotNull(layer);
+            Assert.IsNull(layer.GetComponent<Collider>());
+            var initial = ComfortSettings.Rotation;
+            try
+            {
+                ComfortSettings.Rotation = RotationComfort.Smooth;
+                float t = layer.Elapsed;
+                yield return WaitSeconds(.3f);
+                Assert.Greater(layer.Elapsed, t);
+                ComfortSettings.Rotation = RotationComfort.ReducedMotion;
+                t = layer.Elapsed;
+                yield return WaitSeconds(.25f);
+                Assert.AreEqual(t, layer.Elapsed);
+                GamePause.Pause();
+                ComfortSettings.Rotation = RotationComfort.Smooth;
+                yield return null;
+                yield return null;
+                Assert.AreEqual(t, layer.Elapsed);
+            }
+            finally
+            {
+                GamePause.Resume();
+                ComfortSettings.Rotation = initial;
+            }
+        }
+
         static void AssertStartState()
         {
             Assert.AreEqual("Socket_B_01", G.PartnerOf("Socket_A_01"), "A_01 <-> B_01");

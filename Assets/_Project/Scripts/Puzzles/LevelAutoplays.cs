@@ -99,6 +99,13 @@ namespace NullSpace.Puzzles
             if (!Check(m_Traversal.LastResult.Compatible, "upright wall to upright wall: compatible")) yield break;
             if (!Check(Vector3.Dot(m_Motor.transform.forward, Vector3.forward) > 0.9f, "facing north in B")) yield break;
 
+            if (AutoplaySession.OpeningTour)
+            {
+                yield return WalkTo(new Vector3(2.5f, 0f, -6f), .3f, 6f);
+                yield return Aim(new Vector3(-2.5f, 1.75f, -8f));
+                yield return Wait(1.35f);
+                m_Camera.SetPitch(0f);
+            }
             Step("3. B: walk to the EXIT pad");
             yield return CompleteOnGoal();
             if (Passed == false) yield break;
@@ -124,6 +131,13 @@ namespace NullSpace.Puzzles
 
             Step("2. R: onto the band, ROTATE +90");
             yield return WalkTo(new Vector3(0f, 0f, 16f), 0.3f, 8f);
+            if (AutoplaySession.OpeningTour)
+            {
+                yield return Aim(m_Graph.FrameOf("Socket_R_02").Center);
+                yield return Wait(1.25f);
+                yield return Aim(new Vector3(0f, 2.4f, 20f));
+                yield return Wait(.5f);
+            }
             yield return Rotate(+1);
             if (Passed == false) yield break;
             if (!Check(m_Graph.FrameOf("Socket_R_02").Class == DoorClass.LowWall, "R_02 at the foot of the north wall")) yield break;
@@ -156,6 +170,7 @@ namespace NullSpace.Puzzles
             if (!Check(!m_Graph.Graph.Socket("Socket_X_01").IsDiscovered, "X_01 unknown at the start")) yield break;
             yield return WalkTo(new Vector3(1.5f, 0f, 0f), 0.3f, 6f);
             yield return Discover("Socket_L_01");
+            if (AutoplaySession.OpeningTour) yield return Wait(1f);
             if (!Check(m_Graph.Graph.Socket("Socket_L_01").IsDiscovered, "L_01 discovered")) yield break;
             yield return Discover("Socket_D_01");
             if (!Check(m_Graph.Graph.Socket("Socket_D_01").IsDiscovered, "D_01 discovered")) yield break;

@@ -1,0 +1,33 @@
+{
+  "steps": [
+    "settle",
+    "shot shed",
+    "feet 4.4 .01 -4.8 0",
+    "settle",
+    "lookat 0 1.7 0",
+    "wait .45",
+    "shot corner",
+    "feet 0 .01 -6.7 0",
+    "settle",
+    "walkdoor 0 0 0",
+    "expect room Room_HALL",
+    "walkto 0 -30 -11",
+    "look 0 9",
+    "wait .6",
+    "shot hall",
+    "look 180 7",
+    "wait .45",
+    "shot front",
+    "feet 0 -29.99 13 180 8",
+    "settle",
+    "shot balcony",
+    "lookat 6 -28 13",
+    "wait .5",
+    "shot pillar",
+    "walkdoor 8 -30 13",
+    "expect room Room_Y",
+    "lookat 0 2 0",
+    "wait .6",
+    "shot garden"
+  ]
+}
