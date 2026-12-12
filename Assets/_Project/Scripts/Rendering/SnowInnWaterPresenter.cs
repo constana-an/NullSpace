@@ -197,6 +197,8 @@ namespace NullSpace.Rendering
                     float sharp = p.IsPond ? PondSharpResolution : SharpResolution;
                     if (p.Mirror.ResolutionScale < sharp) p.Mirror.ResolutionScale = sharp;
                 }
+                // Follow the existing resolution hysteresis, before the red frame becomes readable.
+                p.Mirror.PreserveClarity = p.Mirror.ResolutionScale >= SharpResolution;
             }
             if (p.Renderer == null) return;
             p.Renderer.GetPropertyBlock(p.Block);

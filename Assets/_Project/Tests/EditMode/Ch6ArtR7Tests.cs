@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using NullSpace.Core;
 using NullSpace.EditorTools;
 using NullSpace.Puzzles;
 using NullSpace.Rendering;
@@ -31,6 +32,16 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void Shaders_Exist_WithThePropertiesThePresentersWrite()
         {
+            Shader shell = Shader.Find(SnowInnLevelStyle.ShellShader);
+            Assert.IsNotNull(shell);
+            var material = new Material(shell);
+            try
+            {
+                Assert.IsTrue(material.HasProperty("_BathOrigin"));
+                Assert.IsTrue(material.HasProperty("_BathHalfSize"));
+                Assert.AreEqual(0f, material.GetVector("_BathOrigin").w);
+            }
+            finally { Object.DestroyImmediate(material); }
             Shader water = Shader.Find(SnowInnLevelStyle.WaterShader);
             Assert.IsNotNull(water, "water shader");
             foreach (string p in new[] { "_ReflectionTex", "_ReflectionOn", "_Disturb", "_Level", "_Inlet" })
@@ -110,6 +121,51 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(-1f, looks.SurfaceHeight("R7"));
             Assert.IsFalse(m_Root.transform.Find("Pool_R7/Pool_R7_Surface").gameObject.activeSelf, "the greybox sheet stays hidden");
             Assert.AreEqual(0, m_Root.GetComponentsInChildren<Collider>(true).Length, "presentation only: no collider");
+        }
+
+        [Test]
+        public void Detail_ScalesDecorativeTargets_WithoutChangingTheAuthoredScale()
+        {
+            m_Root = new GameObject("Decorative mirror");
+            var mirror = m_Root.AddComponent<PlanarMirror>();
+            mirror.ResolutionScale = .5f;
+            Assert.AreEqual(new Vector2Int(720, 405), mirror.TextureSize(1920, 1080, DisplaySettings.DetailMode.Performance));
+            Assert.AreEqual(new Vector2Int(1200, 675), mirror.TextureSize(1920, 1080, DisplaySettings.DetailMode.High));
+            Assert.AreEqual(new Vector2Int(960, 540), mirror.TextureSize(1920, 1080, DisplaySettings.DetailMode.Default));
+            Assert.AreEqual(.5f, mirror.ResolutionScale);
+            mirror.MaxTextureHeight = 486;
+            Assert.AreEqual(486, mirror.TextureSize(3840, 2160, DisplaySettings.DetailMode.High).y);
+            Assert.That(mirror.TextureSize(3840, 2160, DisplaySettings.DetailMode.Performance).y, Is.InRange(364, 365));
+            Assert.AreEqual(486, mirror.MaxTextureHeight);
+        }
+
+        [Test]
+        public void Detail_ProtectsStillWaterBeforeTheClueIsReadable_AndReleasesItAfterwards()
+        {
+            var water = MakePool(out Transform pane);
+            var mirror = pane.GetComponent<PlanarMirror>();
+            const float dt = 1f / 60f;
+            water.Advance("R7", .8f, true, false, dt);
+            Assert.AreEqual(408, mirror.TextureSize(1600, 900, DisplaySettings.DetailMode.Performance).x);
+            for (int frame = 0; frame < 30; ++frame)
+            {
+                water.Advance("R7", .8f, false, true, dt);
+                if (water.ReflectionReadable("R7")) Assert.IsTrue(mirror.PreserveClarity);
+            }
+            Assert.IsTrue(water.ReflectionReadable("R7"));
+            foreach (DisplaySettings.DetailMode mode in System.Enum.GetValues(typeof(DisplaySettings.DetailMode)))
+                Assert.AreEqual(new Vector2Int(1200, 675), mirror.TextureSize(1600, 900, mode));
+            for (int frame = 0; frame < 30; ++frame) water.Advance("R7", .8f, true, false, dt);
+            Assert.IsFalse(mirror.PreserveClarity);
+            Assert.AreEqual(680, mirror.TextureSize(1600, 900, DisplaySettings.DetailMode.High).x);
+        }
+
+        [Test]
+        public void Detail_SceneryWeatherUsesTheAuthoredRateAsItsBaseline()
+        {
+            Assert.AreEqual(180f, 300f * SnowInnActLook.WeatherDensity(DisplaySettings.DetailMode.Performance), 1e-4f);
+            Assert.AreEqual(300f, 300f * SnowInnActLook.WeatherDensity(DisplaySettings.DetailMode.Default), 1e-4f);
+            Assert.AreEqual(375f, 300f * SnowInnActLook.WeatherDensity(DisplaySettings.DetailMode.High), 1e-4f);
         }
 
         [Test]

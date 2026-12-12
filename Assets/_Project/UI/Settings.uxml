@@ -61,6 +61,10 @@
                     <ui:Button name="settings-resolution-next" class="menu-button settings-step" text="&gt;" />
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-detail-label" class="settings-label" text="VISUAL DETAIL" />
+                    <ui:Button name="settings-detail" class="menu-button settings-cycle" text="DEFAULT" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
                     <ui:Label name="settings-vsync-label" class="settings-label" text="VSYNC" />
                     <ui:Button name="settings-vsync" class="menu-button settings-cycle" text="ON" />
                 </ui:VisualElement>

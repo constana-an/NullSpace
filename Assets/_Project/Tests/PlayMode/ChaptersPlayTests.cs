@@ -372,8 +372,17 @@ namespace NullSpace.Tests.PlayMode
         {
             yield return CompleteSingleLevelChapter(nextPlayable: true);
             Assert.IsTrue(GameProgress.Current.IsUnlocked("Level_02_Rotation"));
-            Menu.ChooseChapterContinue();
-            yield return WaitUntil(() => ActiveScene == "Level_02_Rotation" && Puzzle != null, 8f);
+            var priority = Application.backgroundLoadingPriority;
+            var menu = Menu;
+            try
+            {
+                Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
+                menu.ChooseChapterContinue();
+                menu.ChooseChapterContinue(); // double submit must not capture the temporary priority again
+                yield return WaitUntil(() => ActiveScene == "Level_02_Rotation" && Puzzle != null, 8f);
+                Assert.AreEqual(ThreadPriority.BelowNormal, Application.backgroundLoadingPriority);
+            }
+            finally { Application.backgroundLoadingPriority = priority; }
             Assert.AreEqual("Level_02_Rotation", ActiveScene);
             yield return WaitUntil(() => Object.FindAnyObjectByType<ChapterView>()?.IsShowing == true, 3f);
             Assert.IsTrue(Object.FindAnyObjectByType<ChapterView>().IsShowing);

@@ -27,6 +27,7 @@ namespace NullSpace.Playtests
         float revealAt;
         bool atEnding;
         AudioSource street, cistern;
+        readonly System.Collections.Generic.List<Material> streetMaterials = new();
 
         public bool ReachedSummit { get; private set; }
         public bool ChoicesVisible => atEnding && summitLayer.ClassListContains("menu-layer--visible");
@@ -109,7 +110,7 @@ namespace NullSpace.Playtests
                 player.Teleport(feet, Quaternion.Euler(0,180f + view.y,0));
                 player.GetComponentInChildren<PlayerCamera>().SetPitch(view.z);
             }
-            OperaStreetLight.Apply(gameObject.scene);
+            OperaStreetLight.Apply(gameObject.scene, streetMaterials);
             eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
             cameraData = eye.GetUniversalAdditionalCameraData();
             MatchOcclusionResolution();
@@ -201,6 +202,9 @@ namespace NullSpace.Playtests
 
         void OnDestroy()
         {
+            foreach (Material material in streetMaterials)
+                if (material) Destroy(material);
+            streetMaterials.Clear();
             if (street) AudioBus.Unregister(street);
             if (cistern) AudioBus.Unregister(cistern);
             UiText.LanguageChanged -= ApplyTexts;

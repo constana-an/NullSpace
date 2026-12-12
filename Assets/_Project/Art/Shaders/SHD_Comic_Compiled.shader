@@ -17,6 +17,10 @@ Shader "NullSpace/SHD_Comic_Compiled"
 {
     Properties
     {
+        [HideInInspector] _PrintX ("Paper X", Vector) = (1,0,0,0)
+        [HideInInspector] _PrintY ("Paper Y", Vector) = (0,1,0,0)
+        [HideInInspector] _PrintZ ("Paper Z", Vector) = (0,0,1,0)
+        [HideInInspector] _PrintBox ("Paper bounds", Vector) = (0,0,0,0)
         _LightMask ("Light mask (R: lit above 0.5)", 2D) = "white" {}
         _WorldThreshold ("World N.L lit above (mode 2)", Range(-1, 1)) = 0.1
         _ShadeMul ("Shade multiplier (display values)", Vector) = (0.79, 0.80, 0.93, 1)
@@ -33,6 +37,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _LightMask_ST;
+            float4 _PrintX, _PrintY, _PrintZ, _PrintBox;
             half _WorldThreshold;
             float4 _ShadeMul;
             half _ReceiveWorldShadows;
@@ -75,6 +80,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 nointerpolation float mode : TEXCOORD3;
+                float4 paper : TEXCOORD5;
                 half4 albedo : TEXCOORD4;   // rgb display (sRGB) values, a = shade depth
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -91,6 +97,8 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 o.uv = input.uv0;
                 o.mode = input.uv1.y;
                 o.albedo = input.color;
+                float4 vertex = float4(input.positionOS.xyz, 1);
+                o.paper = float4(dot(_PrintX, vertex), dot(_PrintY, vertex), dot(_PrintZ, vertex), round(input.uv1.x * 32));
                 return o;
             }
 
@@ -99,6 +107,44 @@ Shader "NullSpace/SHD_Comic_Compiled"
             {
                 half w = max(fwidth(v) * 0.75, 1e-4);
                 return saturate((v - t) / w + 0.5);
+            }
+
+            // cpalette.py ids 1..4 are walls, 5 the dado, 6..7 the checker floor.
+            // Keep the ceiling, painted clues, cut lines, ink pass and movable pieces untouched.
+            half3 PrintFinish(float4 paper, half3 display, half lit)
+            {
+                float3 p = paper.xyz;
+                float id = round(paper.w);
+                bool tile = id >= 6;
+                float2 margin = _PrintBox.xz - abs(p.xz);
+                float floorEdge = min(margin.x, margin.y);
+                float side = max(margin.x, margin.y);
+                float2 uv = tile ? p.xz : float2(margin.x < margin.y ? p.z : p.x, p.y);
+                // Elliptical footprint of the dot screen: soften the dot first, then fade
+                // the pattern completely before a cell occupies fewer than three pixels.
+                float2 screen = float2(uv.x + uv.y, uv.y - uv.x) * 8.0;
+                float2 fw = fwidth(screen);
+                float footprint = max(fw.x, fw.y);
+                float2 q = frac(screen + .5) - .5;
+                float width = clamp(footprint * .5, .004, .17);
+                float dotMask = (1 - smoothstep(.172 - width, .172 + width, length(q)))
+                                * (1 - smoothstep(.145, .32, footprint));
+                // Folded edges where sheets meet. The contact colour belongs to the paper,
+                // so the two baked light states and the trim around interactive doors stay intact.
+                float edge = tile ? floorEdge : min(side, min(p.y, _PrintBox.y - p.y));
+                float fold = 1 - smoothstep(0, .34, edge);
+                float printWeight = saturate(.14 + .44 * (1 - lit) + .55 * fold);
+                float h = max(.002, fwidth(p.y) * .65);
+                float inset = abs(p.y - .825);
+                float rule = saturate((.014 - inset) / h + .5) * (1 - smoothstep(.016, .048, h));
+                float lip = saturate((.021 - abs(p.y - .875)) / h + .5);
+                float seam = tile ? 0 : saturate(rule + .63 * (1 - smoothstep(.02, .095, p.y)));
+                float wash = saturate(.5 + uv.x * .085 + uv.y * .15);
+                half3 ink = half3(.125h, .116h, .196h);
+                half3 stock = half3(1.0h, .949h, .798h);
+                display = lerp(display, stock, .067 * wash + (id == 5 ? .39 * lip : 0));
+                display = lerp(display, ink, .17 * fold + .31 * seam + .21 * dotMask * printWeight);
+                return display;
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -121,6 +167,8 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 }
                 half3 shade = input.albedo.rgb * lerp(1.0, _ShadeMul.rgb, input.albedo.a);
                 half3 display = lerp(shade, input.albedo.rgb, lit);
+                if (_PrintBox.w > .5 && input.mode < .5 && input.paper.w >= .5 && input.paper.w < 7.5)
+                    display = PrintFinish(input.paper, display, lit);
                 #if UNITY_COLORSPACE_GAMMA
                 return half4(display, 1);
                 #else

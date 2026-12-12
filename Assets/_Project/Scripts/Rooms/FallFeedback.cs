@@ -111,14 +111,21 @@ namespace NullSpace.Rooms
             if (m_SpeedLines != null) m_SpeedLines.Intensity = SpeedLineIntensity;
         }
 
+        static readonly HandoffPcm<float[]> s_Wind = new HandoffPcm<float[]>();
+
+        internal static void PrepareWind(AsyncOperation loading) => s_Wind.Begin(loading, WindSamples);
+
+        static AudioClip SynthesizeWindLoop() =>
+            AsyncClipPool<int>.BuildClip("WindLoop", 1, SampleRate, s_Wind.Take("fall-wind", WindSamples));
+
         /// <summary>
         /// Seamless-looping wind: loop-periodic LFO gusts and filter wander over crossfaded noise, so the placeholder
         /// never clicks (same synthesis approach as <see cref="RoomRotationAudio"/>).
         /// </summary>
-        static AudioClip SynthesizeWindLoop()
+        static float[] WindSamples()
         {
             const int crossfade = SampleRate / 2;
-            int count = Mathf.CeilToInt(LoopSeconds * SampleRate) + crossfade; // trimmed back to LoopSeconds below
+            int count = (int)System.Math.Ceiling(LoopSeconds * SampleRate) + crossfade; // trimmed back to LoopSeconds below
             var data = new float[count];
             var random = new System.Random(9182);
             float brown = 0f, low = 0f;
@@ -127,10 +134,10 @@ namespace NullSpace.Rooms
             {
                 float t = i / (float)SampleRate;
                 // Gusts: exact loop multiples (0.25 Hz and 0.5 Hz over 4 s), plus a slow mid-frequency wander.
-                float gust = 0.62f + 0.24f * Mathf.Sin(2f * Mathf.PI * 0.25f * t)
-                           + 0.14f * Mathf.Sin(2f * Mathf.PI * 0.5f * t + 1.7f);
-                float cutoff = 520f + 260f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 0.6f);
-                float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * cutoff / SampleRate);
+                float gust = 0.62f + 0.24f * (float)System.Math.Sin(2f * Mathf.PI * 0.25f * t)
+                           + 0.14f * (float)System.Math.Sin(2f * Mathf.PI * 0.5f * t + 1.7f);
+                float cutoff = 520f + 260f * (float)System.Math.Sin(2f * Mathf.PI * 0.25f * t + 0.6f);
+                float alpha = 1f - (float)System.Math.Exp(-2f * Mathf.PI * cutoff / SampleRate);
 
                 float white = (float)(random.NextDouble() * 2.0 - 1.0);
                 brown += 0.02f * (white - brown);           // soften the noise before the filter
@@ -143,13 +150,11 @@ namespace NullSpace.Rooms
             count = data.Length;
 
             float peak = 0f;
-            for (int i = 0; i < count; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            for (int i = 0; i < count; i++) peak = System.Math.Max(peak, System.Math.Abs(data[i]));
             float normalize = peak > 0f ? 0.8f / peak : 1f;
             for (int i = 0; i < count; i++) data[i] *= normalize;
 
-            var clip = AudioClip.Create("WindLoop", count, 1, SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
     }
 }

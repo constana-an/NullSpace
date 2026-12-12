@@ -27,6 +27,7 @@ Shader "NullSpace/SHD_C7_Compiled"
         _HasMask ("Has mask map", Float) = 0
         _NormalStrength ("Normal strength", Range(0, 2)) = 1
         _Exposure ("Exposure", Range(0.05, 8)) = 1
+        [HideInInspector] _FoyerOrigin ("Foyer centre / active", Vector) = (0,0,0,0)
         _Mode ("Mode: 0 baked, 1 emissive, 2 vista, 3 glass", Float) = 0
         _EmissiveGain ("Emissive gain (mode 1)", Range(0, 50)) = 6
         _VistaLight ("Vista light (mode 2)", Range(0, 4)) = 0.6
@@ -53,6 +54,7 @@ Shader "NullSpace/SHD_C7_Compiled"
             half _HasMask;
             half _NormalStrength;
             half _Exposure;
+            float4 _FoyerOrigin;
             half _Mode;
             half _EmissiveGain;
             half _VistaLight;
@@ -75,7 +77,7 @@ Shader "NullSpace/SHD_C7_Compiled"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _FORWARD_PLUS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
@@ -140,6 +142,9 @@ Shader "NullSpace/SHD_C7_Compiled"
                 }
 
                 half4 mask = _HasMask > 0.5h ? SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, i.uv0) : half4(1, 1, 1, 1);
+                // BC4 slots store the original smoothness alpha in R. Their source
+                // metal and ambient-occlusion channels are constant black and white.
+                if (_HasMask > 1.5h) mask = half4(0, 1, 0, mask.r);
                 half metallic = saturate(mask.r * _Metallic);
                 half occlusion = mask.g;
                 half smoothness = saturate(mask.a * _Smoothness);
@@ -153,6 +158,9 @@ Shader "NullSpace/SHD_C7_Compiled"
                     n = normalize(mul(nTS, half3x3(t, b, n)));
                 }
 
+                // Broaden highlights only where the normal varies across a pixel.
+                float3 dx = ddx(n), dy = ddy(n);
+                smoothness *= 1 - .34 * saturate((dot(dx,dx) + dot(dy,dy)) * .55);
                 float3 viewWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half3 baked = SAMPLE_TEXTURE2D(_Light, sampler_Light, i.uv1).rgb;
                 half bakedLum = dot(baked, half3(0.2126h, 0.7152h, 0.0722h));
@@ -168,7 +176,8 @@ Shader "NullSpace/SHD_C7_Compiled"
                 half3 reflectVector = reflect(-viewWS, n);
                 half NoV = saturate(dot(n, viewWS));
                 half fresnelTerm = Pow4(1.0h - NoV);
-                half3 env = GlossyEnvironmentReflection(reflectVector, i.positionWS, brdf.perceptualRoughness, 1.0h, float2(0, 0));
+                float2 screenUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                half3 env = GlossyEnvironmentReflection(reflectVector, i.positionWS, brdf.perceptualRoughness, 1.0h, screenUV);
                 color += EnvironmentBRDFSpecular(brdf, fresnelTerm) * env * envOcc;
 
                 // gameplay (additional) lights: GGX specular plus a share of their diffuse (their wall light is baked)
@@ -176,7 +185,7 @@ Shader "NullSpace/SHD_C7_Compiled"
                 uint count = GetAdditionalLightsCount();
                 InputData inputData = (InputData)0;
                 inputData.positionWS = i.positionWS;
-                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                inputData.normalizedScreenSpaceUV = screenUV;
                 LIGHT_LOOP_BEGIN(count)
                     Light light = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
                     half3 radiance = light.color * (light.distanceAttenuation * light.shadowAttenuation) * saturate(dot(n, light.direction));
@@ -185,6 +194,18 @@ Shader "NullSpace/SHD_C7_Compiled"
                 #endif
 
                 color *= _Exposure;
+                if (_FoyerOrigin.w > .5)
+                {
+                    float3 p = i.positionWS - _FoyerOrigin.xyz;
+                    // Falloff from the chandelier across the runner, fading under
+                    // the stairs. Work with the baked light so recesses stay dark.
+                    float2 f = float2(p.x*.36, (p.z+.45)*.24);
+                    float pool = exp2(-dot(f,f)*1.65);
+                    float floorWeight = saturate(n.y) * (1-smoothstep(.25,1.6,abs(p.y)));
+                    float side = smoothstep(1.75,4.8,abs(p.x));
+                    color *= 1 - side * half3(.23,.20,.14) * (1-smoothstep(1,4,p.y));
+                    color += color * pool * floorWeight * half3(.52,.32,.13);
+                }
                 half outAlpha = (_Mode > 2.5h) ? saturate(alpha + fresnelTerm * 0.5h) : 1.0h;
                 return half4(MixFog(color, i.fog), outAlpha);
             }

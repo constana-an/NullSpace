@@ -50,7 +50,7 @@ namespace NullSpace.Puzzles
             m_Graph = FindAnyObjectByType<RoomGraphManager>();
             if (m_Graph != null && m_Graph.LevelJson != null)
             {
-                LevelLayout layout = LevelLayout.FromJson(m_Graph.LevelJson.text);
+                LevelLayout layout = m_Graph.Layout ?? LevelLayout.FromJson(m_Graph.LevelJson.text);
                 // Zones no progress lamp shows are not tracked (light there is not "progress"): chapter 4's sixth floor
                 // (zones R / S, impossible spaces) has suns of its own, which must not show up as reached zones in the
                 // scanner's sun line (a spoiler) nor in the music's progress count. Without lamps every zone counts.

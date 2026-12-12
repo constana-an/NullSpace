@@ -132,7 +132,7 @@ namespace NullSpace.UI
             if (input != null) input.ScanToggled += Toggle;
             if (graph != null && graph.LevelJson != null)
             {
-                LevelLayout layout = LevelLayout.FromJson(graph.LevelJson.text);
+                LevelLayout layout = graph.Layout ?? LevelLayout.FromJson(graph.LevelJson.text);
                 if (layout.HasZones)
                 {
                     m_Layout = layout;

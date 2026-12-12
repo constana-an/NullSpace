@@ -211,7 +211,7 @@ namespace NullSpace.EditorTools
                 origin[v] = mid.y - c[v];
                 origin[k] = faceLocal;
                 // Panel x along U, y along V, front (+Z) facing into the room; its body (z < 0) sits behind the face.
-                b.Add(panel, origin, AxisMap.Fitted(nU, w, PanelMargin), AxisMap.Fitted(nV, h, PanelMargin), AxisMap.Raw(nK));
+                b.Add(panel, origin, AxisMap.Fitted(nU, w, PanelMargin), AxisMap.Fitted(nV, h, PanelMargin), AxisMap.Raw(nK), panel: true);
             }
 
             // Backing slab: the box minus the panel layer (and minus the holes). Its inner face sits behind the panels

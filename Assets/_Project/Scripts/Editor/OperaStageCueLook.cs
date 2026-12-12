@@ -135,13 +135,21 @@ namespace NullSpace.EditorTools
             void Strip(string name, float x, float y, float z, float w, float h, float d, Material m)
             {
                 var piece = Block(stageGeometry, prefix + name, x, y, z, w, h, d, m);
-                piece.GetComponent<MeshRenderer>().enabled = shown;
+                var renderer = piece.GetComponent<MeshRenderer>();
+                renderer.enabled = shown;
+                // These are applied finishes on the existing shadow-casting door.
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
             }
 
             foreach (int side in new[] { -1, 1 })
             {
                 var jamb = side < 0 ? l : r;
                 float x = Mathf.Abs(jamb.localPosition.x);
+                // The compiled backdrop has a dark rebate wider than the working
+                // frame. Close it with a stepped casing, clear of the 2.2 m opening.
+                Strip("Outer casing", side*(x+.200f), 1.185f, face+.009f, .310f, 2.374f, .056f, wood);
+                Strip("Casing inlay", side*(x+.285f), 1.188f, face-.026f, .026f, 2.367f, .020f, bronze);
+                Strip("Casing foot", side*(x+.224f), .134f, face-.020f, .247f, .271f, .069f, pine);
                 Strip("Canvas stile", side*x, height*.5f, face-.022f, .121f, height-.014f, .046f, linen);
                 Strip("Painted narrow bead", side*(x-.054f), (height-.12f)*.5f, face-.053f,
                     .018f, height-.12f, .021f, gilt);
@@ -155,6 +163,20 @@ namespace NullSpace.EditorTools
                     Strip("Recessed screw", side*(x+.012f), y, face-.051f, .022f, .022f, .017f, bronze);
             }
             float yh = head.localPosition.y;
+            // Keep both lines of the live number plate visible from the approach and the stairs.
+            Strip("Scenic overdoor", 0, height+.069f, face+.007f, width+.874f, .156f, .062f, wood);
+            Strip("Overdoor velvet", 0, height+.085f, face-.031f, width+.687f, .111f, .020f, Finish("Curtain"));
+            Strip("Overdoor crown", 0, height+.15f, face-.025f, width+.934f, .035f, .080f, bronze);
+            Strip("Overdoor fillet", 0, height+.04f, face-.049f, width+.718f, .018f, .023f, gilt);
+            foreach (int side in new[] { -1, 1 })
+            {
+                const float inner = .83f;
+                float span = width*.5f + .437f - inner;
+                float center = side*(inner + span*.5f);
+                Strip("Shoulder", center, height+.307f, face+.007f, span, .32f, .062f, wood);
+                Strip("Shoulder velvet", center, height+.31f, face-.031f, span-.088f, .246f, .020f, Finish("Curtain"));
+                Strip("Shoulder crown", center, height+.467f, face-.025f, span+.038f, .047f, .08f, bronze);
+            }
             Strip("Canvas lintel", 0, yh, face-.024f, width+.268f, .12f, .052f, linen);
             Strip("Gilt lintel bead", 0, yh-.052f, face-.059f, width+.29f, .020f, .019f, gilt);
             Strip("Lifted edge of canvas", 0, yh+.045f, face-.051f, width+.261f, .012f, .021f, bronze);

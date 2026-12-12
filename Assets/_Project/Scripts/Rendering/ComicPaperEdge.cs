@@ -100,7 +100,11 @@ namespace NullSpace.Rendering
 
             float tip = .42f / Mathf.Min(width, height);
             // The lifted red corner retains its independent beam flash.
-            Quad(P(tip, 0, .003f), P(tip, 1, .003f), P(tip * 2.2f, .52f, .003f), P(tip * 2.2f, .49f, .003f), Shade, Shade);
+            // Offset the cast shadow down and right, leaving the red tab free to flash.
+            Vector3 baseLeft = P(tip, 0, .003f), baseRight = P(tip, 1, .003f);
+            Vector3 corner = P(tip * 2.30f, .48f, .003f);
+            Quad(baseLeft, baseRight, corner, corner, Shade, Shade);
+            Band(tip * .92f, tip * .99f, .005f, .005f, Back, Back);
             if (step != 0)
                 for (int i = 0; i < step; i++)
                 {
@@ -131,11 +135,17 @@ namespace NullSpace.Rendering
             // fold and a triangular flap with a high centre describe the paper thickness.
             Vector3 a = P(1.81f, .008f, .005f), b = P(1.81f, .992f, .005f);
             Vector3 tip = P(1.656f, .5f, .076f);
-            Quad(a, b, P(1.604f, .56f, .003f), P(1.604f, .54f, .003f), Shade, Shade);
+            // A single hard shade step and a pale edge keep the corner distinct on
+            // both the lit and the lavender sides without a real-time shadow.
+            Vector3 shadow = P(1.57f, .57f, .003f);
+            Quad(a, b, shadow, shadow, Shade, Shade);
             Vector3 mid = P(1.84f, .5f, .036f);
-            Quad(a, b, mid, mid, Back, Light);
-            Quad(mid, b, tip, a, Back, Light);
-            Quad(a, b, P(1.812f, .99f, .007f), P(1.812f, .01f, .007f), Ink, Ink);
+            Quad(a, b, mid, mid, Shade, Shade);
+            Vector3 left = Vector3.Lerp(a, mid, .13f), right = Vector3.Lerp(b, mid, .13f);
+            Quad(a, left, tip, tip, Light, Light);
+            Quad(mid, right, tip, left, Back, Back);
+            Quad(right, b, tip, tip, Light, Light);
+            Band(1.842f, 1.863f, .005f, .005f, Ink, Ink, .04f, .96f);
         }
 
         void Curl(float edge)

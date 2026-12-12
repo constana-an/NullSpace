@@ -102,6 +102,35 @@ namespace NullSpace.Tests.EditMode
             finally { EditorSceneManager.RestoreSceneManagerSetup(previous); }
         }
 
+        [Test]
+        public void ShedStreet_OnePaintedBatchOutsideThePlayableRooms()
+        {
+            const string levelId = "Level_C1M_02_ShedHall";
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json"));
+            Bounds bounds = ArtVista.LevelBounds(level);
+            bounds.Expand(2f * ArtVista.Clearance);
+            InScene(levelId, scene =>
+            {
+                Transform vista = scene.GetRootGameObjects().Single(o => o.name == ArtVista.RootName).transform;
+                Transform street = vista.Find("Vista_Near");
+                Assert.IsNotNull(street);
+                var renderer = street.GetComponent<MeshRenderer>();
+                var mesh = street.GetComponent<MeshFilter>().sharedMesh;
+                Assert.AreEqual(1, renderer.sharedMaterials.Length);
+                Assert.AreEqual(1, mesh.subMeshCount);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, renderer.shadowCastingMode);
+                Assert.IsNull(street.GetComponentInChildren<Collider>(true));
+                Assert.AreEqual(mesh.vertexCount, mesh.colors32.Length);
+                Assert.Less(mesh.vertexCount, 8192);
+                foreach (Vector3 local in mesh.vertices)
+                {
+                    Vector3 p = street.TransformPoint(local);
+                    if (p.x > bounds.min.x && p.x < bounds.max.x && p.z > bounds.min.z && p.z < bounds.max.z)
+                        Assert.Fail($"Street intrudes on the yard at {p}");
+                }
+            });
+        }
+
         static IEnumerable<string> OtherLevels() => Directory.GetFiles(LevelSceneGenerator.LevelsFolder, "*.json")
             .Select(Path.GetFileNameWithoutExtension).Where(id => id != Outside).OrderBy(id => id);
 

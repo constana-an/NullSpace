@@ -83,6 +83,8 @@ namespace NullSpace.Rooms
         [SerializeField] ScaleLevel currentScale = ScaleLevel.One;
         [SerializeField] float scaleFactor = 1f;
 
+        // Bound at graph Awake before the room's plaques start. Never shared between scenes.
+        internal RoomGraphManager GraphOwner { get; set; }
         public string RoomId => roomId;
         /// <summary>
         /// Interior size (x, y, z) along the shell's axes, in world metres: the authored size × <see cref="ScaleFactor"/>

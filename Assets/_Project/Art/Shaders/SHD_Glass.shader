@@ -68,7 +68,7 @@ Shader "NullSpace/SHD_Glass"
             half4 Frag(Varyings input) : SV_Target
             {
                 half facing = abs(dot(normalize(input.normalWS), normalize(input.viewWS)));
-                half rim = pow(1.0h - facing, _RimPower);
+                half rim = pow(max(1e-5h, 1.0h - facing), _RimPower);
                 half4 color = lerp(_BaseColor, _RimColor, rim);
 
                 // Along-pane coordinate: the horizontal object axis the pane's normal is not on.
@@ -76,7 +76,15 @@ Shader "NullSpace/SHD_Glass"
                 float along = abs(input.normalOS.x) > 0.5 ? p.z : p.x;
                 float diag = along + p.y * _StreakParams.x + _StreakParams.w;
                 float w = _StreakParams.y, gap = _StreakParams.z;
-                float streak = step(abs(diag), w) + step(abs(diag - (w + gap + w * 0.5)), w * 0.45);
+                // Average each painted stripe over the pixel footprint. At a grazing
+                // angle both sides of a thin stripe can land inside the same pixel.
+                float pixel = max(fwidth(diag), 1e-5);
+                float2 centre = float2(diag, diag - (1.5 * w + gap));
+                float2 radius = w * float2(1, .45);
+                float2 right = min(centre + pixel * .5, radius);
+                float2 left = max(centre - pixel * .5, -radius);
+                float2 coverage = saturate((right - left) / pixel);
+                float streak = coverage.x + coverage.y;
                 color = lerp(color, _StreakColor, saturate(streak) * _StreakColor.a);
                 return color;
             }

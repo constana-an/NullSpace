@@ -148,15 +148,212 @@ namespace NullSpace.EditorTools
             Fan(s, x, y + .63f * k, .63f * k, z + .056f);
         }
 
+        // The two bronze witness marks sit at y = 1.71. Keep the lamp above them
+        // and the enamel kick panel below, leaving the jamb and the glass clear.
+        static void Porch(PaintedSheet s, PaintedSheet air, float x)
+        {
+            s.Rail(x, .49f, .292f, .91f, -.018f, .075f, Deep);
+            s.Quad(s.P(x-.117f,.15f,-.011f), s.P(x+.117f,.15f,-.011f),
+                   s.P(x+.117f,.90f,-.011f), s.P(x-.117f,.90f,-.011f), Verdigris, Mint);
+            s.Rail(x, .952f, .319f, .056f, .023f, .11f, Brass);
+            for (int i = -1; i <= 1; ++i)
+                s.Panel(x + i*.066f, .49f, .033f, i == 0 ? .54f : .37f, -.004f, Verdigris);
+
+            s.Rail(x, 2.08f, .216f, .43f, .047f, .14f, Deep);
+            s.Quad(s.P(x-.079f,1.9f,.054f), s.P(x+.079f,1.9f,.054f),
+                   s.P(x+.079f,2.26f,.054f), s.P(x-.079f,2.26f,.054f), Honey, Sun);
+            s.Panel(x, 2.175f, .176f, .026f, .062f, Brass);
+            s.Rail(x, 2.304f, .275f, .049f, .074f, .164f, Verdigris);
+            s.Rail(x, 1.864f, .241f, .048f, .065f, .15f, Brass);
+            air.Quad(s.P(x-.094f,1.844f,-.058f), s.P(x+.094f,1.844f,-.058f),
+                     s.P(x+.155f,1.36f,-.058f), s.P(x-.155f,1.36f,-.058f), Fade(Honey,.66f), Fade(Honey,0));
+        }
+
+        // A folded copper window box. The leaves share a single batch with the
+        // sash and stay below its glass. Stagger their tips on the two elevations.
+        static void WindowBox(PaintedSheet s, PaintedSheet air, int side)
+        {
+            s.Rail(0, .534f, 1.83f, .245f, .158f, .232f, Deep);
+            s.Quad(s.P(-.862f,.455f,.165f), s.P(.862f,.455f,.165f),
+                   s.P(.862f,.644f,.165f), s.P(-.862f,.644f,.165f), C(0x8f5046), Brass);
+            s.Rail(0, .658f, 1.91f, .047f, .187f, .24f, Verdigris);
+            for (int i = -9; i <= 9; ++i)
+            {
+                float x = i * .088f, z = .071f + .065f * Mathf.Cos(i * 1.4f);
+                float w = .149f * Mathf.Sin(4.2f*i + side), h = .173f + .082f * Mathf.Cos(i*3.7f - side);
+                Color tip = i % 5 == 0 ? C(0xed9866) : i % 3 == 0 ? Mint : C(0x9caa70);
+                s.Quad(s.P(x,.665f,z), s.P(x+.47f*w-.06f,.75f,z+.014f),
+                       s.P(x+w,.69f+h,z+.052f), s.P(x+.47f*w+.06f,.75f,z+.02f), Verdigris, tip);
+            }
+            air.Quad(s.P(-.93f,.42f,-.032f), s.P(.93f,.42f,-.032f),
+                     s.P(1.02f,.285f,-.032f), s.P(-.87f,.285f,-.032f), Fade(Ink,.53f), Fade(Ink,0));
+        }
+
+        // The half sun outside the portal opens into a full rosette in the hall.
+        // Leave a gap around the centre joint, keeping the baked paving visible.
+        static void SunInlay(PaintedSheet s, float r, Color edge, Color stone)
+        {
+            s.Arc(0, 0, r, .938f*r, 2, 178, 0, edge);
+            s.Arc(0, 0, .878f*r, .846f*r, 2, 178, 0, stone);
+            s.Arc(0, 0, .285f*r, .195f*r, 7, 173, 0, edge);
+            for (int j = 0; j < 7; j++)
+            {
+                float start = j * 180f / 7, end = (j+1) * 180f / 7;
+                Vector3 Ray(float angle, float length)
+                {
+                    float t = angle * Mathf.Deg2Rad;
+                    return s.P(Mathf.Cos(t)*length*r, Mathf.Sin(t)*length*r);
+                }
+                s.Quad(Ray(start+5,.35f), Ray(end-5,.35f), Ray(end-2,.79f), Ray(start+2,.79f),
+                       edge, j == 3 ? edge : stone);
+            }
+        }
+
+        // Each mass has a sun face, a cooler return and a little reflected pink
+        // at street level. No real windows or emissive dots in the distant city.
+        static void StreetBlock(PaintedSheet s, Vector3 centre, Vector3 size, Color sun, Color shade)
+        {
+            foreach (var n in new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left })
+            {
+                float w = .5f * (n.x == 0 ? size.x : size.z), h = size.y*.5f;
+                s.Face(centre + Vector3.Scale(size, n)*.5f, Vector3.Cross(n,Vector3.up), Vector3.up);
+                Color high = n.x > 0 || n.z < 0 ? sun : shade;
+                s.Quad(s.P(-w,-h),s.P(w,-h),s.P(w,h),s.P(-w,h),Color.Lerp(high,C(0xac8188),.42f),high);
+            }
+            s.Face(centre, Vector3.right, Vector3.forward);
+            s.Panel(0, 0, size.x, size.z, size.y*.5f, sun);
+            s.Panel(0, 0, size.x, size.z, -size.y*.5f, shade);
+        }
+
+        public static void StreetBridge(PaintedSheet s, Vector3 centre, Vector3 size)
+        {
+            StreetBlock(s, centre, size, C(0xc49788), C(0x8f6f78));
+            StreetBlock(s, centre + Vector3.up*1.37f, size + new Vector3(.46f,-1.54f,.46f),
+                        C(0xb78469), C(0x735865));
+        }
+
+        // Keep the old tower footprints. Alternate glazed ribbons with narrow
+        // vertical bays, then give each roof a different terraced silhouette.
+        public static void StreetTower(PaintedSheet s, int index, Vector2 p, float w, float d, float h, float ground)
+        {
+            int style = index % 3;
+            Color stucco = style == 0 ? C(0xf0d2b7) : style == 1 ? C(0xe3ad94) : C(0xf1c3aa);
+            Color dusk = style == 1 ? C(0x956d78) : C(0xa37f86);
+            Color bronze = C(0xaa7360), umber = C(0x685364);
+            Vector3 At(float y) => new Vector3(p.x,y,p.y);
+            StreetBlock(s, At((ground+h)*.5f), new Vector3(w,h-ground,d), stucco, dusk);
+
+            // Only the two inward elevations are seen from the yard. Window
+            // reveals are broad colour facets, without subpixel mullions.
+            foreach (var n in new[] { Vector3.left * Mathf.Sign(p.x), Vector3.back * Mathf.Sign(p.y) })
+            {
+                float span = n.x == 0 ? w : d, depth = n.x == 0 ? d : w;
+                s.Face(At(0) + n*(depth*.5f), Vector3.Cross(n,Vector3.up), Vector3.up);
+                bool lit = n.x > 0 || n.z < 0;
+                Color stone = lit ? stucco : dusk;
+                Color frame = lit ? C(0x966b65) : umber;
+                Color glass = lit ? C(0x90858b) : C(0x70657b);
+                Color sky = lit ? C(0xe8c9af) : C(0xc4928e);
+                int rows = Mathf.Max(2, Mathf.RoundToInt((h-4)/5.1f));
+                int bays = style == 0 ? 2 : style == 1 ? 3 : 4;
+                float pitch = (h-4)/rows, bay = (span-2.4f)/bays;
+                for (int j = 0; j < bays; ++j)
+                {
+                    float x = bay * (j-(bays-1)*.5f);
+                    float a = x - bay*.39f, b = x + bay*.39f;
+                    if (style == 2)
+                        s.Panel(x,(h+2)*.5f,bay*.91f,h-4,.08f,Color.Lerp(stone,frame,.42f));
+                    for (int i = 0; i < rows; ++i)
+                    {
+                        float bottom = 3.4f + i*pitch, top = bottom + pitch*(style == 0 ? .45f : .63f);
+                        Color reflection = (index+3*j+i)%7 == 0 ? sky : Color.Lerp(glass, sky, .32f);
+                        s.Quad(s.P(a,bottom,.16f),s.P(b,bottom,.16f),s.P(b,top,.16f),s.P(a,top,.16f),
+                               reflection, glass);
+                        s.Panel(x,top+.16f,b-a,.32f,.16f,frame);
+                        if (style == 0)
+                            s.Panel(x+bay*.13f,(top+bottom)*.5f,.43f,top-bottom,.24f,stone);
+                    }
+                }
+                foreach (int sign in new[] { -1, 1 })
+                {
+                    float x = sign*(span*.5f-.77f);
+                    s.Panel(x,h*.5f,.66f,h-.8f,.11f,Color.Lerp(stone,frame,.58f));
+                    s.Panel(x,h-2.48f,.39f,2.52f,.19f,lit ? C(0xf6ce90) : C(0xc18a77));
+                }
+                if (style != 2)
+                    for (int i = 1; i < rows; i+=2)
+                        s.Panel(0, 2.64f+i*pitch,span,.43f,.31f,frame);
+            }
+
+            StreetBlock(s, At(h+.32f), new Vector3(w+.74f,.88f,d+.74f), bronze, umber);
+            float y = h+.70f;
+            for (int i = 0; i <= style; ++i)
+            {
+                float k = .74f - .195f*i, rise = style == 0 ? 2.3f : 3.08f-i*.56f;
+                StreetBlock(s,At(y+rise*.5f),new Vector3(w*k,rise,d*k),stucco,dusk);
+                StreetBlock(s,At(y+rise-.31f),new Vector3(w*k+.51f,.66f,d*k+.51f),bronze,umber);
+                y += rise;
+            }
+            if (style == 1)
+            {
+                StreetBlock(s, At(y+1.73f), new Vector3(3,3.55f,3), C(0xd4a685), dusk);
+                StreetBlock(s, At(y+4.52f), new Vector3(.91f,2.2f,.91f), bronze, umber);
+            }
+        }
+
+        // Low garden walls are part of the navigable yard. Keep the crown below
+        // the gate plates, with the vines and metalwork tight to the solid walls.
+        static void Courtyard(PaintedSheet s, PaintedSheet air)
+        {
+            foreach (var n in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+            {
+                s.Face(-n*9.645f, Vector3.Cross(n,Vector3.up), Vector3.up);
+                Color stone = n.x > 0 || n.z < 0 ? C(0xe7c7a9) : C(0xb08f93);
+                // Butt the corner returns against each other without overlapping caps.
+                float span = n.x == 0 ? 19.26f : 19.12f;
+                s.Rail(0, 2.15f, span, .106f, .082f, .17f, Deep);
+                s.Panel(0, 2.126f, span-.05f, .038f, .093f, Brass);
+                s.Rail(0, .164f, span, .29f, .045f, .14f, Verdigris);
+                s.Panel(0, .283f, span-.08f, .04f, .052f, Mint);
+                for (int i = -2; i <= 2; i++)
+                {
+                    float x = i*3.83f;
+                    s.Quad(s.P(x-1.86f,.32f), s.P(x+1.86f,.32f), s.P(x+1.86f,.92f), s.P(x-1.86f,.92f),
+                           Color.Lerp(stone,Deep,.24f),stone);
+                    s.Panel(x,.878f,3.68f,.057f,.012f,C(0xaf8166));
+                }
+                air.Quad(s.P(-9.6f,2.10f,.016f),s.P(9.6f,2.10f,.016f),
+                         s.P(9.6f,1.78f,.016f),s.P(-9.6f,1.62f,.016f), Fade(Deep,.36f),Fade(Deep,0));
+                air.Quad(s.P(-9.6f,.016f,.05f),s.P(9.6f,.016f,.05f),
+                         s.P(9.6f,.016f,.68f),s.P(-9.6f,.016f,.68f), Fade(Ink,.4f),Fade(Ink,0));
+                foreach (int sign in new[] { -1, 1 })
+                {
+                    // Keep the return by the garden gate bare. Stagger the other
+                    // baskets so the two views through the shed read differently.
+                    if (n.x < 0 && sign < 0) continue;
+                    float x = sign*(5.28f + .96f*sign*n.x + 1.59f*n.z);
+                    s.Rail(x, 2.18f, 2.41f, .195f, .136f, .23f, Verdigris);
+                    s.Panel(x, 2.19f, 2.28f, .044f, .145f, Honey);
+                    Sprig(s,x-.91f,2.11f,1,.68f+.21f*sign,.099f,6);
+                    Sprig(s,x+.18f,2.11f,-1,.96f-.18f*sign,.105f,8);
+                    if (sign*n.z <= 0) Sprig(s,x+.94f,2.11f,-1,.48f,.11f,4);
+                }
+            }
+        }
+
         static void Yard(LevelBuildContext ctx)
         {
             var s = new PaintedSheet();
+            var air = new PaintedSheet();
             Transform room = ctx.Rooms["Room_Y"];
+            HallFoot(air, 0, 0, 1.814f, 1.814f, .78f);
+            Courtyard(s, air);
             foreach (int sign in new[] { -1, 1 })
             {
                 // Keep the small house's scale obvious even when the front
                 // opening fills the view. The side glass is opaque back-painted enamel.
                 s.Face(new Vector3(sign * 1.87f, 0, 0), Vector3.forward * sign, Vector3.up);
+                WindowBox(s, air, sign);
                 Sash(s, 0, 1.54f, .92f, .065f);
                 s.Rail(0, 2.94f, 3.84f, .11f, .095f, .18f, Ink);
                 s.Rail(0, 2.89f, 3.72f, .036f, .10f, .11f, Brass);
@@ -176,16 +373,112 @@ namespace NullSpace.EditorTools
                 s.Panel(0, 2.982f, 3.74f, .024f, .127f, Honey);
                 foreach (int j in new[] { -1, 1 })
                 {
+                    Porch(s, air, j * 1.427f);
                     s.Rail(j * 1.67f, 1.54f, .128f, 2.72f, .038f, .14f, Deep);
                     s.Panel(j * 1.67f, 1.54f, .032f, 2.51f, .047f, Brass);
                     s.Rail(j * 1.67f, .20f, .22f, .27f, .08f, .17f, Verdigris);
                     s.Rail(j * 1.67f, 2.84f, .28f, .17f, .10f, .18f, Verdigris);
                     s.Panel(j * .94f, 2.68f, .83f, .055f, .063f, Brass);
                 }
+                air.Quad(s.P(-1.8f,2.96f,-.045f), s.P(1.8f,2.96f,-.045f),
+                         s.P(1.8f,2.51f,-.045f), s.P(-1.8f,2.32f,-.045f), Fade(Deep,.49f), Fade(Deep,0));
                 Fan(s, 0, 3.025f, .57f, .16f);
                 Sprig(s, -1.64f, 2.93f, 1, .69f, .145f, 7);
+
+                s.Face(new Vector3(0, .023f, sign * 1.97f), Vector3.right * sign, Vector3.forward * sign);
+                SunInlay(s, 1.055f, Verdigris, C(0xbb8861));
             }
             s.Save(room,"Gatehouse");
+            air.Save(room,"Gatehouse", true);
+        }
+
+        // Four tapered strips, packed into the existing transparent sheet. The outer
+        // corners meet along the diagonals, so contact colour is never applied twice.
+        static void HallFoot(PaintedSheet air, float x, float z, float w, float d, float reach, bool againstWall = false)
+        {
+            Vector3 centre = new Vector3(x, .008f, z);
+            foreach (var normal in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+            {
+                if (againstWall && normal.z < 0) continue;
+                Vector3 along = Vector3.Cross(Vector3.up, normal);
+                float halfSpan = normal.x == 0 ? w : d;
+                Vector3 mid = centre + normal * (normal.x == 0 ? d : w);
+                Vector3 a = mid - along * halfSpan, b = mid + along * halfSpan;
+                Vector3 c = b + reach * (normal + along), e = a + reach * (normal - along);
+                if (againstWall) { c.z = Mathf.Max(c.z, -16f); e.z = Mathf.Max(e.z, -16f); }
+                air.Quad(a, b, c, e, Fade(Ink, .56f), Fade(Ink, 0));
+            }
+        }
+
+        static void HallGallery(PaintedSheet s, PaintedSheet air)
+        {
+            // Fanlight ribs and the soft pool below each sill. Keep the opening
+            // clear so the glass and the baked sun patch still agree.
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector3 right = Vector3.back * side;
+                // A deep dado returns into the divider. The east and west faces
+                // pick up different colours from the sunlit and shaded walls.
+                s.Face(new Vector3(side*11.875f, 0, -6.2f), right, Vector3.up);
+                Color wood = side > 0 ? C(0x4b4b60) : C(0x9f7870);
+                s.Quad(s.P(-9.75f,.33f), s.P(9.75f,.33f), s.P(9.75f,1.46f), s.P(-9.75f,1.46f),
+                       Color.Lerp(wood,Ink,.64f), wood);
+                s.Rail(0, 1.435f, 19.5f, .123f, .101f, .15f, Deep);
+                s.Panel(0, 1.46f, 19.48f, .045f, .11f, Brass);
+                for (int i = -2; i <= 2; i++)
+                {
+                    float x = i * 4;
+                    s.Panel(x, .846f, 3.34f, .81f, .009f, Color.Lerp(wood, Ink, .39f));
+                    s.Panel(x, .837f, 3.18f, .68f, .017f, Color.Lerp(wood, Ink, .19f));
+                }
+                air.Quad(s.P(-9.75f,.012f,.08f), s.P(9.75f,.012f,.08f),
+                         s.P(9.75f,.012f,1.34f), s.P(-9.75f,.012f,1.34f), Fade(Ink,.56f), Fade(Ink,0));
+                foreach (float z in new[] { -13.5f, -9.25f, -5f, -.75f })
+                {
+                    s.Face(new Vector3(side * 11.86f, 0, z), right, Vector3.up);
+                    s.Rail(0, 5.19f, 3.03f, .16f, .24f, .30f, Deep);
+                    s.Panel(0, 5.22f, 2.91f, .042f, .25f, Brass);
+                    foreach (float sign in new[] { -1f, 1f })
+                    {
+                        s.Rail(sign * 1.31f, 6.49f, .14f, 2.52f, .083f, .17f, Verdigris);
+                        s.Rail(sign * 1.07f, 4.9f, .20f, .48f, .16f, .23f, Deep);
+                        s.Panel(sign * 1.07f, 4.94f, .066f, .23f, .17f, Brass);
+                    }
+                    s.Rail(0, 7.81f, 2.97f, .14f, .13f, .20f, Deep);
+                    s.Rail(0, 7.96f, 2.41f, .16f, .09f, .14f, Verdigris);
+                    s.Panel(0, 7.97f, 1.28f, .06f, .10f, Honey);
+                    air.Quad(s.P(-1.62f, 2.32f), s.P(1.62f, 2.32f), s.P(1.18f, 5.12f), s.P(-1.18f, 5.12f),
+                        Fade(Honey, 0), Fade(Honey, side > 0 ? .09f : .15f));
+                }
+
+                // Low skirting continues around the dividing wall. The ornament
+                // sits above the floor and never crosses the moving door faces.
+                s.Face(new Vector3(0, 0, 4 + side * .36f), Vector3.left * side, Vector3.up);
+                s.Rail(0, .17f, 23.57f, .32f, .10f, .16f, Deep);
+                s.Panel(0, .27f, 23.51f, .053f, .11f, Brass);
+                for (int j = -2; j <= 2; ++j)
+                {
+                    float x = 4 * j;
+                    s.Rail(x, 1.59f, .29f, 2.66f, .088f, .15f, Verdigris);
+                    s.Panel(x, 1.58f, .118f, 2.36f, .10f, Deep);
+                    s.Panel(x, 2.55f, .126f, .30f, .11f, Brass);
+                }
+            }
+            foreach (int side in new[] { -1, 1 })
+            {
+                s.Face(new Vector3(0,.011f,-6f), Vector3.forward*side, Vector3.right*side);
+                SunInlay(s, 2.52f, C(0xb08a69), C(0x64545d));
+            }
+            // Flush brass joint between the two rows of terrazzo under the
+            // three panes. The projected window light passes over the joint.
+            s.Face(new Vector3(0, .006f, -5.15f), Vector3.right, Vector3.forward);
+            s.Panel(0, 0, .082f, 17.74f, 0, C(0x856357));
+            for (int i = -2; i <= 1; ++i)
+            {
+                float z = 4 * i + 3.15f;
+                s.Panel(0, z, .24f, .24f, .002f, Deep);
+                s.Panel(0, z, .14f, .14f, .004f, Brass);
+            }
         }
 
         static void Hall(LevelBuildContext ctx)
@@ -193,6 +486,8 @@ namespace NullSpace.EditorTools
             var s = new PaintedSheet();
             var air = new PaintedSheet();
             var room = ctx.Rooms["Room_HALL"];
+            HallGallery(s, air);
+            HallFoot(air, 0, -15, 1.99f, 1, .68f, againstWall: true);
             // Three panes of the shed fanlight, over the dais lip and onto the gallery floor.
             for (int j = -1; j <= 1; j++)
             {
@@ -237,6 +532,15 @@ namespace NullSpace.EditorTools
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float x = side * 8f;
+                    HallFoot(air, x, z, .51f, .51f, .84f);
+                    // Carry the oxidised metal and brass down from the high sconces.
+                    foreach (var tangent in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                    {
+                        s.Face(new Vector3(x, 0, z), tangent, Vector3.up);
+                        s.Rail(0, .148f, 1.16f, .292f, .58f, .10f, Deep);
+                        s.Rail(0, .363f, 1.12f, .138f, .56f, .08f, Verdigris);
+                        s.Panel(0, .394f, 1.09f, .034f, .565f, Brass);
+                    }
                     s.Face(new Vector3(x - side * .66f, 0, z), Vector3.back * side, Vector3.up);
                     s.Rail(0, 5.79f, .66f, 1.87f, .06f, .19f, Ink);
                     s.Panel(0, 5.84f, .5f, 1.43f, .08f, Cloud);

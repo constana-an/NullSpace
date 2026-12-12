@@ -62,6 +62,21 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsNotNull(t5.Find($"{SchoolDressing.WashroomName}/Tap_1"), "washroom taps keep their names (faucet interaction)");
                 var mirror = t5.GetComponentsInChildren<PlanarMirror>(true).Single();
                 Assert.IsNotNull(mirror.Pane, "mirror pane");
+                Transform washroom = t5.Find(SchoolDressing.WashroomName);
+                foreach (string name in new[] { "BasinEnamel", "BasinRecess", "BasinOpal" })
+                {
+                    var part = washroom.Find(name);
+                    Assert.IsNotNull(part, name);
+                    var mesh = part.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.AreEqual(1, mesh.subMeshCount);
+                    Assert.Less(mesh.vertexCount, 512, name);
+                    Assert.Less(mesh.bounds.max.z, -.93f, "trim must remain over the trough");
+                }
+                Assert.LessOrEqual(washroom.Find("Mirror/FrameEdge").GetComponent<Renderer>()
+                    .sharedMaterial.GetFloat("_Smoothness"), .7f);
+                var pipe = washroom.Find("Pipe").GetComponent<Renderer>().sharedMaterial;
+                Assert.LessOrEqual(pipe.GetFloat("_Smoothness"), .45f);
+                Assert.AreSame(pipe, washroom.Find("Tap_2/Spout").GetComponent<Renderer>().sharedMaterial);
                 Assert.AreEqual(SchoolDressing.PlanarMirrorShader, mirror.Pane.sharedMaterial.shader.name);
                 Assert.Greater(Vector3.Dot(mirror.PlaneNormal, Vector3.forward), 0.99f, "T5 mirror on the south wall faces north into the room");
                 // the hoarding block keeps its collider; only its plain renderer is hidden
@@ -74,6 +89,14 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsTrue(preview.TryGetAxisColour(NullSpace.Spatial.RotationAxis.Z, out Color z));
                 Assert.Greater(Vector4.Distance(x, z), 0.5f, "the two axes read apart");
                 RoomShell lecture = markings.GetComponent<RoomShell>();
+                var upper = lecture.transform.Find($"{GreyboxRoomBuilder.DoorSocketsName}/Socket_LT_u/{GreyboxRoomBuilder.NameplateName}");
+                Assert.IsNotNull(upper);
+                float plateY = lecture.transform.InverseTransformPoint(upper.position).y;
+                Assert.Greater(plateY - GreyboxRoomBuilder.NameplateHeight * .5f, 2.35f, "above the seating rail");
+                Assert.Less(plateY + GreyboxRoomBuilder.NameplateHeight * .5f, 3.82f, "below the horizontal X stripe");
+                Transform north = lecture.GetComponentsInChildren<Transform>(true).Single(t => t.name == "AxisMark_North");
+                Assert.Greater(north.localPosition.y - 3.85f, .16f + .6f * SchoolAxisMarkings.RestDiscScale,
+                    "the dial clears the fluorescent fitting at the larger resting scale");
                 Assert.IsTrue(preview.UsesLandingPreview(lecture));
                 Assert.IsFalse(preview.UsesLandingPreview(roots.SelectMany(r => r.GetComponentsInChildren<RoomShell>(true))
                     .First(r => r.RoomId == "Room_SHAFT")), "the theatre's visual simplification cannot leak into other rooms");

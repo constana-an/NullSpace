@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using NullSpace.Audio;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NUnit.Framework;
 using UnityEngine;
@@ -13,6 +15,63 @@ namespace NullSpace.Tests.EditMode
     public class AudioFixesTests
     {
         const BindingFlags StaticPrivate = BindingFlags.Static | BindingFlags.NonPublic;
+
+        [Test]
+        public void HandoffSamples_AreConsumedOnce_ThenDirectLoadsUseFreshData()
+        {
+            // Insert a completed job without needing a scene or a Unity AsyncOperation.
+            Type type = typeof(AmbientDirector).Assembly.GetType("NullSpace.Audio.HandoffPcm`1", true)
+                .MakeGenericType(typeof(float[]));
+            object slot = Activator.CreateInstance(type, true);
+            var samples = new float[] { 0.5f, 0.25f };
+            var fresh = new float[] { -0.75f };
+            type.GetField("m_Pending", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(slot, Task.FromResult(samples));
+            int calls = 0;
+            Func<float[]> direct = () => { calls++; return fresh; };
+            var take = type.GetMethod("Take");
+            Assert.AreSame(samples, take.Invoke(slot, new object[] { "test", direct }));
+            Assert.AreEqual(0, calls);
+            Assert.AreSame(fresh, take.Invoke(slot, new object[] { "test", direct }));
+            Assert.AreEqual(1, calls);
+        }
+
+        [Test]
+        public void SnowInn_BothBellsMatchOriginalSynthesisOnWorker()
+        {
+            MethodInfo build = typeof(SnowInnFootprintPresenter).GetMethod("BuildSounds", StaticPrivate);
+            Assert.IsNotNull(build);
+            // PrepareSounds normally touches the presenter static fields on the main thread.
+            System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(SnowInnFootprintPresenter).TypeHandle);
+            object result = Task.Run(() => build.Invoke(null, null)).GetAwaiter().GetResult();
+            var sounds = ((float[][] crunch, float[] bell, float[] clank))result;
+            Assert.AreEqual(3, sounds.crunch.Length);
+            Assert.IsTrue(sounds.crunch.All(samples => samples.Length == (int)(44100 * 0.16f)));
+            Assert.IsFalse(sounds.crunch[0].SequenceEqual(sounds.crunch[1]));
+            CheckBell(sounds.bell, true);
+            CheckBell(sounds.clank, false);
+        }
+
+        // Independent reference for the pre-handoff sound. Check every sample, including the attack.
+        static void CheckBell(float[] data, bool clear)
+        {
+            Assert.AreEqual((int)(44100 * (clear ? 2.4f : 0.35f)), data.Length);
+            float f0 = clear ? 784f : 196f;
+            float[] ratios = clear ? new[] { 1f, 2.01f, 2.76f, 4.07f, 5.43f } : new[] { 1f, 1.58f, 2.31f };
+            float[] gains = clear ? new[] { 0.5f, 0.25f, 0.18f, 0.1f, 0.06f } : new[] { 0.6f, 0.3f, 0.15f };
+            float[] decays = clear ? new[] { 1.6f, 2.2f, 3.2f, 5f, 7f } : new[] { 12f, 16f, 22f };
+            float maxError = 0f;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / 44100f;
+                float value = 0f;
+                for (int k = 0; k < ratios.Length; k++)
+                    value += gains[k] * Mathf.Exp(-decays[k] * t) * Mathf.Sin(2f * Mathf.PI * f0 * ratios[k] * t);
+                float expected = value * Mathf.Clamp01(t / 0.003f) * 0.7f;
+                maxError = Mathf.Max(maxError, Mathf.Abs(data[i] - expected));
+            }
+            Assert.LessOrEqual(maxError, 1e-6f);
+        }
 
         [TestCase(typeof(AmbientDirector), "SynthesizeDrone", true)]
         [TestCase(typeof(AmbientDirector), "SynthesizeWindBed", true)]

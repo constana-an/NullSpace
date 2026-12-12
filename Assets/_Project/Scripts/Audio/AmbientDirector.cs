@@ -240,7 +240,7 @@ namespace NullSpace.Audio
             float droneHz = Mathf.Round(m_Mood.DroneHz * LoopSeconds) / LoopSeconds; // whole cycles per loop
             float cutoff = Mathf.Round(m_Mood.WindCutoffHz);
             bool swapped = SetClip(m_Music, Clip(m_DroneClips, Mathf.RoundToInt(droneHz * LoopSeconds),
-                () => SynthesizeDroneAt(droneHz)), SoundId.AmbientDrone, AudioBusId.Music);
+                () => DroneForScene(droneHz)), SoundId.AmbientDrone, AudioBusId.Music);
             swapped |= SetClip(m_Wind, Clip(m_WindClips, Mathf.RoundToInt(cutoff),
                 () => SynthesizeWindBedAt(cutoff)), SoundId.AmbientWind, AudioBusId.Ambient);
             m_DroneClip = m_Music.clip;
@@ -633,6 +633,27 @@ namespace NullSpace.Audio
 
         // --- Synthesis -----------------------------------------------------------------------------------------
 
+        readonly HandoffPcm<float[]> m_NextDrone = new HandoffPcm<float[]>();
+        float m_NextDroneHz;
+
+        internal static void PrepareDrone(string levelId, AsyncOperation loading)
+        {
+            var director = s_Instance;
+            if (director == null) return;
+            int cycles = Mathf.RoundToInt(LevelAudioMoods.For(levelId).DroneHz * LoopSeconds);
+            if (director.m_DroneClips.TryGetValue(cycles, out var clip) && clip != null) return;
+            float hz = cycles / LoopSeconds;
+            director.m_NextDroneHz = hz;
+            director.m_NextDrone.Begin(loading, () => DroneSamples(hz));
+        }
+
+        AudioClip DroneForScene(float hz)
+        {
+            if (hz != m_NextDroneHz) return SynthesizeDroneAt(hz);
+            var data = m_NextDrone.Take("ambient-drone", () => DroneSamples(hz));
+            return AsyncClipPool<int>.BuildClip("AmbientDrone", 1, SampleRate, data);
+        }
+
         /// <summary>The baseline drone (52 Hz).</summary>
         static AudioClip SynthesizeDrone() => SynthesizeDroneAt(LevelAudioMoods.DefaultDroneHz);
 
@@ -641,25 +662,28 @@ namespace NullSpace.Audio
         /// harmonic, amplitude drifting slowly (loop-periodic LFOs, so the 8 s loop is seamless) over a quiet
         /// filtered-noise bed. No melody, no rhythm.
         /// </summary>
-        static AudioClip SynthesizeDroneAt(float hz)
+        static AudioClip SynthesizeDroneAt(float hz) =>
+            AsyncClipPool<int>.BuildClip("AmbientDrone", 1, SampleRate, DroneSamples(hz));
+
+        static float[] DroneSamples(float hz)
         {
-            int count = Mathf.CeilToInt(LoopSeconds * SampleRate) + LoopCrossfade;
+            int count = (int)Math.Ceiling(LoopSeconds * SampleRate) + LoopCrossfade;
             var data = new float[count];
             var random = new System.Random(8108);
+            float alpha = 1f - (float)Math.Exp(-2f * Mathf.PI * 240f / SampleRate);
             float low = 0f;
             for (int i = 0; i < count; i++)
             {
                 float t = i / (float)SampleRate;
                 // Loop-periodic drift: 0.125 Hz and 0.25 Hz are exact cycles over 8 s.
-                float drift = 0.7f + 0.2f * Mathf.Sin(2f * Mathf.PI * 0.125f * t)
-                            + 0.1f * Mathf.Sin(2f * Mathf.PI * 0.25f * t + 1.3f);
-                float fundamental = Mathf.Sin(2f * Mathf.PI * hz * t);
-                float harmonic = 0.35f * Mathf.Sin(2f * Mathf.PI * 2f * hz * t + 0.4f);
-                float alpha = 1f - Mathf.Exp(-2f * Mathf.PI * 240f / SampleRate);
+                float drift = 0.7f + 0.2f * (float)Math.Sin(2f * Mathf.PI * 0.125f * t)
+                            + 0.1f * (float)Math.Sin(2f * Mathf.PI * 0.25f * t + 1.3f);
+                float fundamental = (float)Math.Sin(2f * Mathf.PI * hz * t);
+                float harmonic = 0.35f * (float)Math.Sin(2f * Mathf.PI * 2f * hz * t + 0.4f);
                 low += alpha * ((float)(random.NextDouble() * 2.0 - 1.0) - low);
                 data[i] = drift * (0.5f * (fundamental + harmonic) + 0.18f * low);
             }
-            return FinishLoop("AmbientDrone", data);
+            return LoopSamples(data);
         }
 
         /// <summary>The baseline wind bed (420 Hz centre).</summary>
@@ -683,23 +707,21 @@ namespace NullSpace.Audio
                 low += alpha * (brown - low);
                 data[i] = low * 6f;
             }
-            return FinishLoop("AmbientWind", data);
+            return AsyncClipPool<int>.BuildClip("AmbientWind", 1, SampleRate, LoopSamples(data));
         }
 
         /// <summary>Crossfade the overflow tail into the head (seamless, LoopSeconds long) and normalise.</summary>
-        static AudioClip FinishLoop(string name, float[] synthesized)
+        static float[] LoopSamples(float[] synthesized)
         {
             float[] data = SynthLoop.Trim(synthesized, LoopCrossfade);
             int count = data.Length;
 
             float peak = 0f;
-            for (int i = 0; i < count; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+            for (int i = 0; i < count; i++) peak = Math.Max(peak, Math.Abs(data[i]));
             float normalize = peak > 0f ? 0.8f / peak : 1f;
             for (int i = 0; i < count; i++) data[i] *= normalize;
 
-            var clip = AudioClip.Create(name, count, 1, SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

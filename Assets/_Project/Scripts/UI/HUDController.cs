@@ -313,7 +313,7 @@ namespace NullSpace.UI
             m_Checkpoints = FindAnyObjectByType<CheckpointDirector>();
             if (m_Checkpoints != null && m_Graph != null && m_Graph.LevelJson != null)
             {
-                m_ZoneNames = new LevelNames(LevelLayout.FromJson(m_Graph.LevelJson.text));
+                m_ZoneNames = new LevelNames(m_Graph.Layout ?? LevelLayout.FromJson(m_Graph.LevelJson.text));
                 m_Checkpoints.ZoneEntered += OnZoneEntered;
                 m_Checkpoints.Saved += OnSaved;
             }
@@ -496,6 +496,11 @@ namespace NullSpace.UI
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
             m_CutRing?.MarkDirtyRepaint();
             UpdateTutorial(mode);
+            // The first cut lesson already names the key, hold duration and permanence.
+            // Keep the centre clear until the player starts holding or the lesson expires.
+            if (m_Prompt != null && m_Tutorial != null && !ResetHoldVisible && m_ActiveHint == HintVerb.Cut
+                && TutorialText.Length > 0 && m_Cut != null && m_Cut.AimedCut != null && !m_Cut.IsHolding)
+                m_Prompt.EnableInClassList(VisibleClass, false);
         }
 
         /// <summary>The selected axis's letter, in its preview colour when the level paints its axes apart (chapter 4).</summary>

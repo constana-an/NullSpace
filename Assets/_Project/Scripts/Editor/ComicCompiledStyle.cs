@@ -317,6 +317,16 @@ namespace NullSpace.EditorTools
             return g.Width;
         }
 
+        // Keep the print in the shell's local frame, including the importer's FBX axis correction.
+        // A renderer can rotate or move between portals without having to update these rows.
+        public static void BindPrint(Material material, Matrix4x4 meshToRoom, Vector3 size)
+        {
+            material.SetVector("_PrintX", meshToRoom.GetRow(0));
+            material.SetVector("_PrintY", meshToRoom.GetRow(1));
+            material.SetVector("_PrintZ", meshToRoom.GetRow(2));
+            material.SetVector("_PrintBox", new Vector4(size.x * .5f, size.y, size.z * .5f, 1f));
+        }
+
         static bool Apply(Transform root, string levelId, RoomLayout room, ComicCompiledRoom asset)
         {
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
@@ -368,7 +378,9 @@ namespace NullSpace.EditorTools
             if (levelId == "Level_C3_T1_FirstCrease" && room.roomId == "Room_P")
                 ShiftFirstCreaseMullion(filter);
             var renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = asset.CreateMaterial();
+            var finish = asset.CreateMaterial();
+            BindPrint(finish, Matrix4x4.TRS(go.transform.localPosition, go.transform.localRotation, go.transform.localScale), room.size);
+            renderer.sharedMaterial = finish;
             renderer.shadowCastingMode = ShadowCastingMode.Off;   // closed rooms: the world key light must still reach real-time objects
             renderer.receiveShadows = true;
             Debug.Log($"[ComicCompiledStyle] {room.roomId}: compiled shell ({shell.sharedMesh.triangles.Length / 3} tris), axis fix {best.rotation.eulerAngles} x{best.lossyScale.x}, worst opening error {bestErr:F3} m, {hidden} Comic_v1 renderers hidden, {furniture} furniture blocks drawn by the shell");

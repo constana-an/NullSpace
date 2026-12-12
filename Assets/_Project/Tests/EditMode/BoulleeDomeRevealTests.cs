@@ -15,6 +15,19 @@ namespace NullSpace.Tests.EditMode
             new BoulleeDomeTimeline { Rings = 11, Reduced = reduced, LookSeconds = 0f, GazeSeconds = 0f, ReducedWaitSeconds = 0f };
 
         [Test]
+        public void DomeShaft_AuthoredSamplesAndQualityTiers()
+        {
+            var shader = Shader.Find("NullSpace/SHD_Boullee_Shaft");
+            Assert.IsNotNull(shader);
+            int property = shader.FindPropertyIndex("_ShaftSamples");
+            Assert.GreaterOrEqual(property, 0);
+            Assert.AreEqual(14f, shader.GetPropertyDefaultFloatValue(property));
+            Assert.AreEqual(10, BoulleeDomeReveal.ShaftSamples(DisplaySettings.DetailMode.Performance));
+            Assert.AreEqual(14, BoulleeDomeReveal.ShaftSamples(DisplaySettings.DetailMode.Default));
+            Assert.AreEqual(20, BoulleeDomeReveal.ShaftSamples(DisplaySettings.DetailMode.High));
+        }
+
+        [Test]
         public void A12_TheOpenSkyIsHeld_BeforeAnythingMoves()
         {
             var full = new BoulleeDomeTimeline { Rings = 11 };

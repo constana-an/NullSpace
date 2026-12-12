@@ -36,7 +36,7 @@ namespace NullSpace.UI
         readonly Label m_SensitivityValue, m_FovValue, m_BobValue, m_UiScaleValue, m_InvertValue, m_MasterVolumeValue,
             m_MusicVolumeValue, m_AmbientVolumeValue, m_EffectsVolumeValue, m_Keys;
         readonly Button m_Comfort, m_Language, m_Back, m_Defaults;
-        readonly Button m_DisplayMode, m_ResolutionPrev, m_ResolutionNext, m_VSync, m_FrameCap;
+        readonly Button m_DisplayMode, m_ResolutionPrev, m_ResolutionNext, m_Detail, m_VSync, m_FrameCap;
         readonly Label m_ResolutionValue;
         // CONTROLS page (step 5): one row per InputBindings slot, built in code.
         readonly VisualElement m_ControlsList;
@@ -78,6 +78,7 @@ namespace NullSpace.UI
         /// <summary>The page showing (one of <see cref="PageNames"/>).</summary>
         public string Page { get; private set; } = PageNames[0];
         public string DisplayModeText => m_DisplayMode?.text ?? "";
+        public string DetailText => m_Detail?.text ?? "";
         public string ResolutionText => m_ResolutionValue?.text ?? "";
         public string VSyncText => m_VSync?.text ?? "";
         public string FrameCapText => m_FrameCap?.text ?? "";
@@ -134,6 +135,7 @@ namespace NullSpace.UI
             m_Language = m_Layer.Q<Button>("settings-language");
             m_Back = m_Layer.Q<Button>("settings-back");
             m_DisplayMode = m_Layer.Q<Button>("settings-display-mode");
+            m_Detail = m_Layer.Q<Button>("settings-detail");
             m_ResolutionPrev = m_Layer.Q<Button>("settings-resolution-prev");
             m_ResolutionNext = m_Layer.Q<Button>("settings-resolution-next");
             m_ResolutionValue = m_Layer.Q<Label>("settings-resolution-value");
@@ -206,6 +208,7 @@ namespace NullSpace.UI
             Wire(m_DisplayMode, CycleDisplayMode);
             Wire(m_ResolutionPrev, PreviousResolution);
             Wire(m_ResolutionNext, NextResolution);
+            Wire(m_Detail, CycleDetail);
             Wire(m_VSync, ToggleVSync);
             Wire(m_FrameCap, CycleFrameCap);
             Wire(m_Contrast, ToggleContrast);
@@ -270,6 +273,7 @@ namespace NullSpace.UI
             Unwire(m_DisplayMode, CycleDisplayMode);
             Unwire(m_ResolutionPrev, PreviousResolution);
             Unwire(m_ResolutionNext, NextResolution);
+            Unwire(m_Detail, CycleDetail);
             Unwire(m_VSync, ToggleVSync);
             Unwire(m_FrameCap, CycleFrameCap);
             Unwire(m_Contrast, ToggleContrast);
@@ -311,6 +315,7 @@ namespace NullSpace.UI
             foreach (var pair in m_BindLabels) pair.Value.text = UiText.Get($"settings.bind.{pair.Key}");
             SetText("settings-display-mode-label", "settings.displayMode");
             SetText("settings-resolution-label", "settings.resolution");
+            SetText("settings-detail-label", "settings.detail");
             SetText("settings-vsync-label", "settings.vsync");
             SetText("settings-" + "ui-scale-label", "settings.uiScale");
             SetText("settings-frame-cap-label", "settings.frameCap");
@@ -496,6 +501,12 @@ namespace NullSpace.UI
         public void ToggleLinkMusic()
         {
             GameSettings.SetAmbientLinked(!GameSettings.AmbientLinked);
+            Refresh();
+        }
+
+        public void CycleDetail()
+        {
+            DisplaySettings.Detail = DisplaySettings.NextDetail(DisplaySettings.Detail);
             Refresh();
         }
 
@@ -690,6 +701,7 @@ namespace NullSpace.UI
                 if (m_Language != null) m_Language.text = UiText.Get("settings.lang." + UiText.Language);
 
                 if (m_DisplayMode != null) m_DisplayMode.text = UiText.Get("settings.displayMode." + DisplaySettings.Mode);
+                if (m_Detail != null) m_Detail.text = UiText.Get("settings.detail." + DisplaySettings.Detail);
                 Vector2Int size = DisplaySettings.Resolution(CurrentResolution());
                 if (m_ResolutionValue != null) m_ResolutionValue.text = UiText.Get("settings.resolutionValue", size.x, size.y);
                 if (m_VSync != null) m_VSync.text = UiText.Get(DisplaySettings.VSync ? "settings.on" : "settings.off");

@@ -29,21 +29,27 @@ Shader "NullSpace/Opera/Threshold"
                 float2 p = i.floor;
                 float z = p.y, x = abs(p.x);
                 float falloff = 1 - smoothstep(.1, 3.75, z);
-                float penumbra = .025 + z*.13;
-                float edge = .65 + z*.21;
+                float pixel = max(fwidth(p.x), fwidth(p.y));
+                float penumbra = max(pixel, .035 + z*.13);
+                float edge = .93 + z*.16;
                 float shaft = 1 - smoothstep(edge-penumbra,edge+penumbra,x);
                 // A carpet edged in gilt, or two broken ribbons cast by the street lamps.
-                float border = 1 - smoothstep(.012, .025+z*.038, abs(x-edge*.78));
-                float grain = sin(p.x*86 + 2*sin(p.y*3)) * sin(31*p.x - p.y);
-                float streak = abs(x - .34 - .12*z - grain*.021);
-                float lamps = (1-smoothstep(.02,.14+z*.055,streak)) * (.72+.28*sin(36*z+grain*3));
-                half3 warm = half3(.326,.044,.017) + border*half3(.195,.110,.027);
-                half3 cold = half3(.023,.145,.312) + lamps*half3(.281,.257,.164);
+                float border = 1 - smoothstep(.012, .036+z*.038+pixel, abs(x-edge*.78));
+                // Attenuate the projected grain before the fibres fall below a pixel.
+                float grain = sin(p.x*86 + 2*sin(p.y*3)) * sin(31*p.x - p.y)
+                            * (1-smoothstep(.012,.035,pixel));
+                float streak = abs(abs(p.x-.13*z) - .38 - .12*z - grain*.018);
+                float lamps = (1-smoothstep(.03,.19+z*.075+pixel,streak)) * (.76+.24*sin(18*z+grain)*(1-smoothstep(.045,.11,pixel)));
+                float folds = .86 + .14*cos(8*p.x - 1.4*z);
+                half3 warm = half3(.423,.043,.022)*folds + border*half3(.26,.14,.035);
+                half3 cold = half3(.026,.18,.376) + lamps*half3(.37,.31,.185);
                 half3 spill = lerp(warm,cold,_Mood.x) * (shaft + .115*(1-smoothstep(.3,1.95,x)));
                 // Contact below the plinths and door jambs is part of the same draw.
                 float base = 1 - smoothstep(.30,.58,abs(x-1.86));
-                float jamb = 1 - smoothstep(.055,.28,abs(x-.86));
-                float contact = (base*.60+jamb*.39)*(1-smoothstep(.06,.43,z));
+                float jamb = 1 - smoothstep(.085,.27,abs(x-1.20));
+                // A narrow warm reflection from the worn metal lip in both states.
+                spill += half3(.188,.10,.036) * exp(-abs(z-.18)*8) * (1-smoothstep(.92,1.11,x));
+                float contact = (base*.67+jamb*.49)*(1-smoothstep(.06,.57,z));
                 return half4(spill * falloff * _Mood.y * (.85+.08*grain), contact * _Mood.y);
             }
             ENDHLSL

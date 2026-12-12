@@ -71,9 +71,12 @@ namespace NullSpace.Rendering
             m_Material.enableInstancing = true;
             m_Quad = BuildQuad();
             m_Block = new MaterialPropertyBlock();
-            m_CrunchClips = new[] { SynthCrunch(new System.Random(6601)), SynthCrunch(new System.Random(6602)), SynthCrunch(new System.Random(6603)) };
-            m_BellClip = SynthBell(true);
-            m_ClankClip = SynthBell(false);
+            var sounds = s_Sounds.Take("snow-footprints", BuildSounds);
+            m_CrunchClips = new AudioClip[sounds.crunch.Length];
+            for (int i = 0; i < sounds.crunch.Length; i++)
+                m_CrunchClips[i] = AsyncClipPool<int>.BuildClip("SnowInnFootprintCrunch", 1, SampleRate, sounds.crunch[i]);
+            m_BellClip = AsyncClipPool<int>.BuildClip("SnowInnFootprintBell", 1, SampleRate, sounds.bell);
+            m_ClankClip = AsyncClipPool<int>.BuildClip("SnowInnFootprintClank", 1, SampleRate, sounds.clank);
             m_Crunch = new AudioSource[3];
             for (int i = 0; i < m_Crunch.Length; i++) m_Crunch[i] = NewSource($"Crunch_{i}", 2f, 18f);
             m_Bell = NewSource("Bell", 4f, 40f);
@@ -257,7 +260,15 @@ namespace NullSpace.Rendering
 
         // ---------------------------------------------------------------- synthesis (placeholders = the greybox sounds)
 
-        static AudioClip SynthCrunch(System.Random rng)
+        static readonly HandoffPcm<(float[][] crunch, float[] bell, float[] clank)> s_Sounds = new();
+
+        internal static void PrepareSounds(AsyncOperation loading) => s_Sounds.Begin(loading, BuildSounds);
+
+        static (float[][] crunch, float[] bell, float[] clank) BuildSounds() =>
+            (new[] { SynthCrunch(new System.Random(6601)), SynthCrunch(new System.Random(6602)), SynthCrunch(new System.Random(6603)) },
+                SynthBell(true), SynthBell(false));
+
+        static float[] SynthCrunch(System.Random rng)
         {
             int n = (int)(SampleRate * 0.16f);
             var data = new float[n];
@@ -271,12 +282,10 @@ namespace NullSpace.Rendering
                 lp += (noise - lp) * 0.35f;
                 data[i] = (lp * 0.45f + grain * 0.5f) * env * 0.6f;
             }
-            AudioClip clip = AudioClip.Create("SnowInnFootprintCrunch", n, 1, SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
-        static AudioClip SynthBell(bool clear)
+        static float[] SynthBell(bool clear)
         {
             float seconds = clear ? 2.4f : 0.35f;
             int n = (int)(SampleRate * seconds);
@@ -293,9 +302,7 @@ namespace NullSpace.Rendering
                     s += gains[k] * Mathf.Exp(-decays[k] * t) * Mathf.Sin(2f * Mathf.PI * f0 * ratios[k] * t);
                 data[i] = s * Mathf.Clamp01(t / 0.003f) * 0.7f;
             }
-            AudioClip clip = AudioClip.Create(clear ? "SnowInnFootprintBell" : "SnowInnFootprintClank", n, 1, SampleRate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
     }
 }

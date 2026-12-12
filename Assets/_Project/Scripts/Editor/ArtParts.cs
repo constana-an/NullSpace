@@ -101,6 +101,8 @@ namespace NullSpace.EditorTools
             public string recipes;
             /// <summary>Optional recipe palettes for Art_v2: keep its shader and add low-contrast material detail.</summary>
             public bool artDetail;
+            // Stationary panelled surfaces only. xyz = inward normal, w = dot(normal, face position).
+            public Vector4 panelPlaneWS;
             /// <summary>Opaque shell pieces that must exist when ArtBake gathers receivers and occluders.</summary>
             public bool beforeBake;
             /// <summary>Opt-in baked direct sun on this entry's surface, not a deferred projected decal.</summary>
@@ -405,8 +407,16 @@ namespace NullSpace.EditorTools
                         throw new InvalidDataException($"[ArtParts] {e.model}: no Art_v2 recipe for {palette} ({slot})");
                     if (over == null && !ColorUtility.TryParseHtmlString(detail.baseColorSRGB, out color))
                         throw new InvalidDataException($"[ArtParts] {e.model}: invalid Art_v2 recipe color for {palette}");
-                    return art.PartMaterial("Detail_" + Strip(palette), color, emissive || e.unlit || detail.emissionMultiplier > .5f,
+                    bool panel = e.panelPlaneWS != Vector4.zero;
+                    string key = "Detail_" + Strip(palette) + (panel ? "_" + e.name : "");
+                    Material mat = art.PartMaterial(key, color, emissive || e.unlit || detail.emissionMultiplier > .5f,
                         RecipeMap(e.recipes, palette, detail), shade: over != null && over.shade > 0f ? Mathf.Clamp01(over.shade) : -1f);
+                    if (panel)
+                    {
+                        mat.SetVector("_PanelPlaneWS", e.panelPlaneWS);
+                        EditorUtility.SetDirty(mat);
+                    }
+                    return mat;
                 }
                 return art.PartMaterial(Strip(slot), color, emissive || e.unlit);
             }

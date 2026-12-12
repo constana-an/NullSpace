@@ -34,6 +34,7 @@ namespace NullSpace.Puzzles
             public int Initial, Target, Authored;
             public float Progress;
             public string BlockedBy;
+            public float BlockedDepth;
             public bool Moving => Progress != Target;
         }
 
@@ -192,7 +193,12 @@ namespace NullSpace.Puzzles
                 float next = Math.Abs(gap) <= step ? valve.Target : valve.Progress + Math.Sign(gap) * step;
                 Pool rising = valve.Pools[valve.Target];
                 float depth = rising.FullLevel * (rising.Second ? next : 1f - next);
-                valve.BlockedBy = blocked?.Invoke(rising.Id, depth);
+                // A shorter frame must not clear a contact just because its proposed rise is smaller.
+                // Recheck that contact, but advance by this frame's step only when clear.
+                float probe = valve.BlockedBy == null ? depth : Math.Max(depth, valve.BlockedDepth);
+                string obstacle = blocked?.Invoke(rising.Id, probe);
+                if (obstacle != null && valve.BlockedBy == null) valve.BlockedDepth = depth;
+                valve.BlockedBy = obstacle;
                 if (valve.BlockedBy != null) continue;
                 valve.Progress = next;
                 if (!valve.Moving) arrived.Add(valve.Id);

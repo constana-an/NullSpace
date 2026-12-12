@@ -480,7 +480,24 @@ namespace NullSpace.EditorTools
             float zf = -t * 0.5f - 0.004f;
 
             var sheet = new MeshBuild(1);
-            sheet.Quad(0, new Vector3(0f, 0f, zf), new Vector3(w * 0.5f, 0f, 0f), new Vector3(0f, h * 0.5f, 0f), Vector3.back, false);
+            // A shallow return along the lower and right edges shows the paper stack.
+            // Use the sheet's second ink, well outside the live cut. The three faces
+            // share their edges, so no floating decal or coplanar shadow can shimmer.
+            const float rim = .055f, recess = .018f;
+            float right = w * .5f, top = h * .5f;
+            sheet.Quad(0, new Vector3(-rim * .5f, rim * .5f, zf), new Vector3(right - rim*.5f, 0, 0),
+                new Vector3(0, top - rim*.5f, 0), Vector3.back, false);
+            Vector3 outer = new Vector3(right, -top, zf + recess);
+            Vector3 inner = new Vector3(right-rim, -top+rim, zf);
+            void Return(Vector3 a, Vector3 b)
+            {
+                Vector3 normal = Vector3.Cross(b-a, inner-a).normalized;
+                if (normal.z > 0) normal = -normal;
+                sheet.Tri(0, a, b, inner, normal, true);
+                sheet.Tri(0, inner, b, outer, normal, true);
+            }
+            Return(new Vector3(right-rim, top, zf), new Vector3(right, top, zf + recess));
+            Return(new Vector3(-right, -top+rim, zf), new Vector3(-right, -top, zf + recess));
             Part(geometry, $"CutPanel_{id}_Sheet", centre, r, sheet.Build($"Comic_CutSheet_{id}"), PaperUnlit(mat));
 
             // 2026-11-19 playtest: the hold progress is drawn on the paper (ComicCutProgress): the dashed line is one

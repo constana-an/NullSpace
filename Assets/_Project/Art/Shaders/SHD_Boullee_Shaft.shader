@@ -17,6 +17,7 @@ Shader "NullSpace/SHD_Boullee_Shaft"
         _Radius ("Radius (m)", Float) = 2.5
         _Edge ("Soft edge (fraction of radius)", Range(0.02, 0.8)) = 0.35
         _Dust ("Dust motes", Range(0, 2)) = 0.6
+        [HideInInspector] _ShaftSamples ("Ray samples", Float) = 14
         _Streaks ("Streaks", Range(0, 1)) = 0.35
     }
 
@@ -50,6 +51,7 @@ Shader "NullSpace/SHD_Boullee_Shaft"
                 float _Radius;
                 half _Edge;
                 half _Dust;
+                float _ShaftSamples;
                 half _Streaks;
             CBUFFER_END
 
@@ -111,11 +113,14 @@ Shader "NullSpace/SHD_Boullee_Shaft"
                 float3 fwd = -UNITY_MATRIX_V[2].xyz;
                 t1 = min(t1, eye / max(dot(d, fwd), 1e-4));
                 if (t1 <= t0) discard;
-                const int STEPS = 14;
-                float dt = (t1 - t0) / STEPS;
-                float jitter = Hash31(float3(input.positionCS.xy, _Time.y * 60.0));
+                int steps = clamp((int)_ShaftSamples, 10, 20);
+                float dt = (t1 - t0) / steps;
+                // The authored look keeps the original pattern. Other tiers use a stationary
+                // sampling pattern so the marching itself cannot introduce a temporal sparkle.
+                float jitter = steps == 14 ? Hash31(float3(input.positionCS.xy, _Time.y * 60.0))
+                                          : 0.35 + 0.3 * Hash31(float3(input.positionCS.xy, 0.0));
                 float sum = 0.0;
-                [loop] for (int i = 0; i < STEPS; i++)
+                [loop] for (int i = 0; i < steps; i++)
                 {
                     float t = t0 + (i + jitter) * dt;
                     float3 p = o + d * t;
@@ -130,9 +135,13 @@ Shader "NullSpace/SHD_Boullee_Shaft"
                     float3 side = normalize(cross(a, abs(a.y) < 0.9 ? float3(0, 1, 0) : float3(1, 0, 0)));
                     float ang = atan2(dot(rv, cross(a, side)), dot(rv, side));
                     float streak = 1.0 + _Streaks * (Noise3(float3(ang * 2.5, s * 0.04, _Time.y * 0.03)) - 0.5) * 2.0;
-                    // dust: sparse motes drifting slowly downward
-                    float3 dpos = p * 9.0 + float3(0.0, _Time.y * 0.25, _Time.y * 0.07);
-                    float mote = smoothstep(0.82, 0.95, Noise3(dpos)) * smoothstep(0.4, 0.9, Noise3(p * 0.7 + _Time.y * 0.05));
+                    // Skip the two high-frequency noise fields in performance mode.
+                    float mote = 0.0;
+                    [branch] if (steps >= 14)
+                    {
+                        float3 dpos = p * 9.0 + float3(0.0, _Time.y * 0.25, _Time.y * 0.07);
+                        mote = smoothstep(0.82, 0.95, Noise3(dpos)) * smoothstep(0.4, 0.9, Noise3(p * 0.7 + _Time.y * 0.05));
+                    }
                     sum += prof * along * (streak + _Dust * mote * 6.0);
                 }
                 float light = sum * dt * _Density * _Intensity;

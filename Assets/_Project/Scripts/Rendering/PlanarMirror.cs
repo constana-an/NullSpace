@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using NullSpace.Core;
 using NullSpace.Player;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -34,6 +35,7 @@ namespace NullSpace.Rendering
         Camera m_Reflection;
         RenderTexture m_Texture;
         MaterialPropertyBlock m_Block;
+        bool m_HasReflection;
         Camera m_Viewer;
         readonly Plane[] m_Frustum = new Plane[6];
         readonly Stopwatch m_Watch = new Stopwatch();
@@ -46,11 +48,25 @@ namespace NullSpace.Rendering
         /// <summary>Optional height limit for soft reflections. Zero keeps the authored resolution.</summary>
         public int MaxTextureHeight { get; set; }
 
-        public Vector2Int TextureSize(int width, int height)
+        /// <summary>Set by a puzzle while its reflected image must remain readable at the authored density.</summary>
+        public bool PreserveClarity { get; set; }
+
+        // Keep authored sizes for editor captures and diagnostics. Only the live reflection target scales.
+        public Vector2Int TextureSize(int width, int height) => TextureSize(width, height, DisplaySettings.DetailMode.Default);
+
+        public Vector2Int TextureSize(int width, int height, DisplaySettings.DetailMode detail)
         {
             float scale = resolutionScale;
-            if (MaxTextureHeight > 0 && height * scale > MaxTextureHeight)
-                scale = (float)MaxTextureHeight / height;
+            if (!PreserveClarity && detail == DisplaySettings.DetailMode.High)
+                scale = Mathf.Min(1f, scale * 1.25f);
+            float cap = MaxTextureHeight;
+            if (!PreserveClarity && detail == DisplaySettings.DetailMode.Performance)
+            {
+                scale = Mathf.Max(.25f, scale * .75f);
+                cap *= .75f; // the wet street also saves pixels when its height limit is binding
+            }
+            if (cap > 0 && height * scale > cap)
+                scale = cap / height;
             return new Vector2Int(Mathf.Max(16, Mathf.RoundToInt(width * scale)),
                 Mathf.Max(16, Mathf.RoundToInt(height * scale)));
         }
@@ -70,6 +86,7 @@ namespace NullSpace.Rendering
 
         public void Configure(Renderer mirrorPane, Vector3 normal, Vector3 point)
         {
+            if (pane != mirrorPane) ClearReflection();
             pane = mirrorPane;
             localNormal = normal;
             localPoint = point;
@@ -82,15 +99,21 @@ namespace NullSpace.Rendering
                 var player = FindAnyObjectByType<PlayerCamera>();
                 m_Viewer = player != null ? player.GetComponent<Camera>() : null;
             }
-            if (m_Viewer == null || !ShouldRender(m_Viewer)) return;
-            Vector2Int size = TextureSize(m_Viewer.pixelWidth, m_Viewer.pixelHeight);
+            if (m_Viewer == null || !ShouldRender(m_Viewer))
+            {
+                // The old texture is in the previous viewer's screen coordinates.
+                // Even if the pane stays visible (range limit or gate), never sample it.
+                ClearReflection();
+                return;
+            }
+            Vector2Int size = TextureSize(m_Viewer.pixelWidth, m_Viewer.pixelHeight, DisplaySettings.Detail);
             RenderFor(m_Viewer, size.x, size.y);
         }
 
         /// <summary>Whether <paramref name="viewer"/> can see the pane this frame.</summary>
         public bool ShouldRender(Camera viewer)
         {
-            if (pane == null || !pane.enabled || pane.forceRenderingOff || !pane.gameObject.activeInHierarchy) return false;
+            if (viewer == null || pane == null || !pane.enabled || pane.forceRenderingOff || !pane.gameObject.activeInHierarchy) return false;
             if (CommandLineOff || (Gate != null && !Gate(viewer))) return false;
             Vector3 eye = viewer.transform.position;
             float side = Vector3.Dot(eye - PlanePoint, PlaneNormal);
@@ -120,7 +143,9 @@ namespace NullSpace.Rendering
             m_Reflection.targetTexture = m_Texture;
             m_Reflection.transform.SetPositionAndRotation(reflectedEye, Quaternion.LookRotation(forward, up));
             m_Reflection.ResetProjectionMatrix();
-            m_Reflection.aspect = (float)width / height;
+            // The target may be rounded (e.g. one-third resolution). Project to
+            // the eye aspect, since the shaders sample with the eye's screen UV.
+            m_Reflection.aspect = viewer.aspect;
             m_Reflection.fieldOfView = viewer.fieldOfView;
             Matrix4x4 view = m_Reflection.worldToCameraMatrix;
             Vector3 cp = view.MultiplyPoint(p + n * ClipOffset);
@@ -135,7 +160,14 @@ namespace NullSpace.Rendering
             m_Block ??= new MaterialPropertyBlock();
             pane.GetPropertyBlock(m_Block);
             m_Block.SetTexture(ReflectionTexId, m_Texture);
-            m_Block.SetFloat(ReflectionOnId, 1f);
+            float weight = 1f;
+            if (Application.isPlaying && viewer == m_Viewer && !PreserveClarity)
+            {
+                float distance = Mathf.Sqrt(pane.bounds.SqrDistance(eye));
+                weight = Mathf.SmoothStep(0f, 1f, (MaxDistance - distance) / 2f);
+            }
+            m_Block.SetFloat(ReflectionOnId, weight);
+            m_HasReflection = true;
             pane.SetPropertyBlock(m_Block);
         }
 
@@ -156,11 +188,12 @@ namespace NullSpace.Rendering
         void EnsureTexture(int width, int height)
         {
             RenderTextureFormat format = Hdr ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32;
-            if (m_Texture != null && m_Texture.width == width && m_Texture.height == height && m_Texture.format == format) return;
+            if (m_Texture != null && m_Texture.width == width && m_Texture.height == height && m_Texture.format == format && m_Texture.IsCreated()) return;
             ReleaseTexture();
             m_Texture = new RenderTexture(width, height, 24, format)
             {
                 name = "PlanarMirror", antiAliasing = 1, hideFlags = HideFlags.HideAndDontSave,
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear,
             };
             m_Texture.Create();
         }
@@ -174,8 +207,12 @@ namespace NullSpace.Rendering
             m_Texture = null;
         }
 
-        void OnDisable()
+        void OnDisable() => ClearReflection();
+
+        void ClearReflection()
         {
+            if (!m_HasReflection) return;
+            m_HasReflection = false;
             if (pane != null && m_Block != null)
             {
                 pane.GetPropertyBlock(m_Block);

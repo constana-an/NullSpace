@@ -99,6 +99,7 @@ namespace NullSpace.Rendering
         static readonly int SkyId = Shader.PropertyToID("_BoulleeDomeSky");
         static readonly int StarClockId = Shader.PropertyToID("_BoulleeStarClock");
         static readonly int IntensityId = Shader.PropertyToID("_Intensity");
+        static readonly int SamplesId = Shader.PropertyToID("_ShaftSamples");
         static readonly int HoleClockId = Shader.PropertyToID("_BoulleeHoleClock");
 
         [SerializeField] string levelId = "";
@@ -487,6 +488,12 @@ namespace NullSpace.Rendering
 
         void Update()
         {
+            int samples = ShaftSamples(DisplaySettings.Detail);
+            if (samples != m_ShaftSamples)
+            {
+                m_ShaftSamples = samples;
+                SetShaft(m_ShaftStrength);
+            }
             bool night = NightLook;
             if (!m_LookKnown || night != m_LastNight)
             {
@@ -871,12 +878,25 @@ namespace NullSpace.Rendering
             pitch = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;   // PlayerCamera: negative = up
         }
 
+        // Affect only the dome shaft's integration quality, never the mirror, light path or cue timing.
+        public static int ShaftSamples(DisplaySettings.DetailMode detail) => detail switch
+        {
+            DisplaySettings.DetailMode.Performance => 10,
+            DisplaySettings.DetailMode.High => 20,
+            _ => 14
+        };
+
+        int m_ShaftSamples = 14;
+        float m_ShaftStrength = 1f;
+
         void SetShaft(float k)
         {
+            m_ShaftStrength = k;
             m_Block ??= new MaterialPropertyBlock();
             if (shaft != null)
             {
                 shaft.GetPropertyBlock(m_Block);
+                m_Block.SetFloat(SamplesId, m_ShaftSamples);
                 m_Block.SetFloat(IntensityId, shaftIntensity * k);
                 shaft.SetPropertyBlock(m_Block);
             }
@@ -884,6 +904,7 @@ namespace NullSpace.Rendering
             {
                 if (shafts[i] == null) continue;
                 shafts[i].GetPropertyBlock(m_Block);
+                m_Block.SetFloat(SamplesId, m_ShaftSamples);
                 m_Block.SetFloat(IntensityId, (i < shaftsFull.Length ? shaftsFull[i] : 1f) * k);
                 shafts[i].SetPropertyBlock(m_Block);
             }

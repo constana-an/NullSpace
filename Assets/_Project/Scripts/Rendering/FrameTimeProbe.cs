@@ -4,6 +4,7 @@ using System.Linq;
 using NullSpace.Rooms;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 namespace NullSpace.Rendering
 {
@@ -57,12 +58,126 @@ namespace NullSpace.Rendering
             go.AddComponent<FrameTimeProbe>();
         }
 
+        // Keep these probes dormant in normal play. Report the first accepted movement
+        // update independently of the first rendered frame and of the fade animation.
+        static FrameTimeProbe s_Active;
+        string m_Target;
+        double m_Begin, m_Activation, m_Loaded, m_LastUnload;
+        int m_FromHandle = -1;
+        // Scene handles are opaque. A negative value can designate a loaded scene.
+        Scene? m_PendingCamera;
+        int m_TargetHandle = -1;
+
+        void OnEnable()
+        {
+            s_Active = this;
+            SceneManager.sceneLoaded += OnLoaded;
+            SceneManager.sceneUnloaded += OnUnloaded;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += OnCamera;
+        }
+
+        void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnLoaded;
+            SceneManager.sceneUnloaded -= OnUnloaded;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= OnCamera;
+            if (s_Active == this) s_Active = null;
+        }
+
+        internal static void Handoff(string target, bool activate)
+        {
+            var probe = s_Active;
+            if (probe == null) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (!activate || probe.m_Target != target)
+            {
+                probe.m_Target = target;
+                probe.m_TargetHandle = -1;
+                probe.m_Begin = now;
+                probe.m_FromHandle = SceneManager.GetActiveScene().handle;
+                probe.m_PendingCamera = null;
+                probe.m_LastUnload = -1;
+            }
+            if (activate) probe.m_Activation = now;
+        }
+
+        void OnUnloaded(Scene scene)
+        {
+            if (scene.handle != m_FromHandle) return;
+            m_FromHandle = -1;
+            m_LastUnload = Time.realtimeSinceStartupAsDouble;
+        }
+
+        // RenderTexture captures of partner rooms precede the player's first image.
+        // Time the primary camera separately to distinguish setup from actual rendering.
+        void OnCamera(UnityEngine.Rendering.ScriptableRenderContext _, Camera camera)
+        {
+            if (!m_PendingCamera.HasValue || camera == null || !camera.isActiveAndEnabled ||
+                camera.cameraType != CameraType.Game || camera.targetTexture != null ||
+                camera.gameObject.scene != m_PendingCamera.Value || !camera.CompareTag("MainCamera")) return;
+            m_PendingCamera = null;
+            double now = Time.realtimeSinceStartupAsDouble;
+            Debug.Log($"[FrameTimes] firstCamera scene={camera.gameObject.scene.name} " +
+                      $"handle={camera.gameObject.scene.handle} loadedToCameraMs={(now - m_Loaded) * 1000:F1} sinceRequestMs={(now - m_Begin) * 1000:F1}");
+        }
+
+        void OnLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != m_Target || mode == LoadSceneMode.Additive) return;
+            m_TargetHandle = scene.handle;
+            m_PendingCamera = scene;
+            m_Loaded = Time.realtimeSinceStartupAsDouble;
+            // These are callback boundaries, not isolated CPU costs of Unload or Awake.
+            if (m_LastUnload >= m_Activation && m_LastUnload <= m_Loaded)
+                Debug.Log($"[FrameTimes] unload scene={scene.name} activationToUnloadMs={(m_LastUnload - m_Activation) * 1000:F1} " +
+                          $"unloadToLoadedMs={(m_Loaded - m_LastUnload) * 1000:F1}");
+            Debug.Log($"[FrameTimes] handoff scene={scene.name} prepareMs={(m_Activation - m_Begin) * 1000:F1} " +
+                      $"activationToLoadMs={(m_Loaded - m_Activation) * 1000:F1}");
+            StartCoroutine(FirstFrame(scene, m_Begin));
+        }
+
+        System.Collections.IEnumerator FirstFrame(Scene scene, double begin)
+        {
+            yield return new WaitForEndOfFrame();
+            if (!scene.isLoaded) yield break;
+            if (m_PendingCamera.HasValue && m_PendingCamera.Value == scene)
+            {
+                m_PendingCamera = null;
+                Debug.Log($"[FrameTimes] no primary camera at first frame scene={scene.name} handle={scene.handle}");
+            }
+            double elapsed = Time.realtimeSinceStartupAsDouble - begin;
+            Debug.Log($"[FrameTimes] handoff scene={scene.name} firstFrameMs={elapsed * 1000:F1} " +
+                      $"unityAllocatedMiB={UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f:F1}");
+        }
+
+        internal static void MovementReady(Scene scene)
+        {
+            var probe = s_Active;
+            if (probe == null || probe.m_TargetHandle != scene.handle) return;
+            double elapsed = Time.realtimeSinceStartupAsDouble - probe.m_Begin;
+            Debug.Log($"[FrameTimes] handoff scene={scene.name} movementReadyMs={elapsed * 1000:F1}");
+            probe.m_TargetHandle = -1;
+            probe.m_Target = null;
+        }
+
+        internal static void DoorCapture(string socket, int cubes, double ms)
+        {
+            if (s_Active != null && cubes > 0)
+                Debug.Log($"[FrameTimes] through={socket} cubes={cubes} cpuMs={ms:F2} frame={Time.frameCount}");
+        }
+
         void Start()
         {
             m_Started = Time.realtimeSinceStartup;
             string[] args = Environment.GetCommandLineArgs();
             int aa = Array.IndexOf(args, "-aa");
-            if (aa >= 0 && aa + 1 < args.Length) m_AaOverride = args[aa + 1];
+            if (aa >= 0 && aa + 1 < args.Length)
+            {
+                string requested = args[aa + 1];
+                if (requested == "none" || requested == "fxaa" || requested == "smaa-low"
+                    || requested == "smaa-medium" || requested == "smaa-high") m_AaOverride = requested;
+                else Debug.LogWarning($"[FrameTimes] unsupported -aa {requested}, leaving the scene AA unchanged");
+            }
             Debug.Log($"[FrameTimes] start {Screen.width}x{Screen.height} vSync={QualitySettings.vSyncCount} " +
                       $"target={Application.targetFrameRate} gpu={SystemInfo.graphicsDeviceName}");
         }

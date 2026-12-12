@@ -35,11 +35,30 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(Mathf.RoundToInt(cam.pixelWidth * 0.5f), mirror.Texture.width, "half resolution");
             Debug.Log($"[MirrorTest] reflection {mirror.Texture.width}x{mirror.Texture.height}, last render call {mirror.LastRenderMs:F2} ms CPU");
 
+            var block = new MaterialPropertyBlock();
+            var originalTexture = mirror.Texture;
+            Assert.AreEqual(TextureWrapMode.Clamp, originalTexture.wrapMode);
+            mirror.Pane.GetPropertyBlock(block);
+            Assert.AreEqual(1f, block.GetFloat("_ReflectionOn"));
+            mirror.Gate = _ => false;
+            yield return WaitSeconds(.1f);
+            Assert.AreEqual(seen, mirror.RenderCount);
+            mirror.Pane.GetPropertyBlock(block);
+            Assert.AreEqual(0f, block.GetFloat("_ReflectionOn"), "A gated surface must not sample stale screen UVs");
+            mirror.Gate = null;
+            yield return WaitSeconds(.15f);
+            Assert.Greater(mirror.RenderCount, seen);
+            mirror.Pane.GetPropertyBlock(block);
+            Assert.AreEqual(1f, block.GetFloat("_ReflectionOn"));
+            Assert.AreSame(originalTexture, mirror.Texture, "Changing visibility must not churn render targets");
+
             Motor.Teleport(new Vector3(32.2f, 16.02f, 6.9f), Quaternion.LookRotation(Vector3.forward, Vector3.up));
             yield return WaitSeconds(0.3f);
             int away = mirror.RenderCount;
             yield return WaitSeconds(0.6f);
             Assert.AreEqual(away, mirror.RenderCount, "facing away, nothing is rendered");
+            mirror.Pane.GetPropertyBlock(block);
+            Assert.AreEqual(0f, block.GetFloat("_ReflectionOn"));
         }
     }
 }

@@ -43,6 +43,24 @@ namespace NullSpace.Tests.EditMode
         // ---------------------------------------------------------------- transfer
 
         [Test]
+        public void BothPoolsHoldAcrossShortFramesUntilContactClears()
+        {
+            WaterRules rules = Make();
+            rules.Turn(V);
+            rules.Tick(1.99f, null);
+            float a = rules.Level(A), b = rules.Level(B);
+            string Obstacle(string pool, float depth) => pool == B && depth >= .6f ? "player" : null;
+            rules.Tick(.02f, Obstacle);
+            rules.Tick(.004f, Obstacle);
+            Assert.AreEqual("player", rules.BlockedBy(V));
+            Assert.AreEqual(a, rules.Level(A));
+            Assert.AreEqual(b, rules.Level(B));
+            rules.Tick(.004f, (pool, depth) => null);
+            Assert.IsNull(rules.BlockedBy(V));
+            Assert.AreEqual(b + .0012f, rules.Level(B), 1e-6f);
+        }
+
+        [Test]
         public void Transfer_ConstantSpeed_BothLevels_AndRefusedWhileMoving()
         {
             WaterRules rules = Make();

@@ -77,8 +77,9 @@ namespace NullSpace.Rooms
 
         void Start()
         {
-            m_Graph = FindAnyObjectByType<RoomGraphManager>();
             m_Room = GetComponentInParent<RoomShell>();
+            m_Graph = m_Room != null ? m_Room.GraphOwner : null;
+            if (m_Graph == null) m_Graph = FindAnyObjectByType<RoomGraphManager>();
             m_BaseLocalRotation = transform.localRotation;
         }
 

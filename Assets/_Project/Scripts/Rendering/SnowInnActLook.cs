@@ -216,6 +216,47 @@ namespace NullSpace.Rendering
         Sky m_SkyFrom, m_SkyTo;
         float m_T = 1f, m_Delay;
 
+        // Only root-level scenery emitters. Snow from sockets and steam at doors communicate puzzle state.
+        readonly System.Collections.Generic.List<(ParticleSystem system, float rate, int limit)> m_Weather = new();
+        DisplaySettings.DetailMode m_WeatherDetail = DisplaySettings.DetailMode.Default;
+
+        public static float WeatherDensity(DisplaySettings.DetailMode detail) => detail switch
+        {
+            DisplaySettings.DetailMode.Performance => 0.60f,
+            DisplaySettings.DetailMode.High => 1.25f,
+            _ => 1f
+        };
+
+        void ApplyWeatherDetail(DisplaySettings.DetailMode detail)
+        {
+            if (detail == m_WeatherDetail) return;
+            m_WeatherDetail = detail;
+            float density = WeatherDensity(detail);
+            foreach (var (system, rate, limit) in m_Weather)
+            {
+                if (!system) continue;
+                var emission = system.emission;
+                emission.rateOverTimeMultiplier = rate * density;
+                // Bound particles already alive when switching down. Never grow the authored pool.
+                var main = system.main;
+                int cap = Mathf.Max(1, Mathf.RoundToInt(limit * Mathf.Min(1f, density)));
+                if (main.maxParticles != cap) main.maxParticles = cap;
+            }
+        }
+
+        void Start()
+        {
+            // Start runs after the scene has finished loading. Cache both the emitters and
+            // their authored values once so repeated changes never compound the scale.
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                if (!root.TryGetComponent(out ParticleSystem ps)) continue;
+                if (root.name == "SnowInn_Snowfall" || root.name.StartsWith("SnowInn_Steam_", System.StringComparison.Ordinal))
+                    m_Weather.Add((ps, ps.emission.rateOverTimeMultiplier, ps.main.maxParticles));
+            }
+            ApplyWeatherDetail(DisplaySettings.Detail);
+        }
+
         void OnEnable()
         {
             Active = this;
@@ -228,12 +269,14 @@ namespace NullSpace.Rendering
         void OnDisable()
         {
             ActDirector.Changed -= OnChanged;
+            ApplyWeatherDetail(DisplaySettings.DetailMode.Default);
             Restore();
             if (Active == this) Active = null;
         }
 
         void Update()
         {
+            ApplyWeatherDetail(DisplaySettings.Detail);
             string act = ActDirector.CurrentActId;
             if (Normalise(act) != AppliedAct) Apply(act, false);
             if (m_T < 1f)

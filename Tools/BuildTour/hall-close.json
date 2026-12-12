@@ -1,0 +1,31 @@
+{
+  "steps": [
+    "settle",
+    "shot shed",
+    "feet 4.4 .01 -4.8 0",
+    "settle",
+    "lookat 0 1.7 0",
+    "wait .45",
+    "shot corner",
+    "feet 0 .01 -6.7 0",
+    "settle",
+    "walkdoor 0 0 0",
+    "expect room Room_HALL",
+    "walkto 0 -30 -11",
+    "wait .6",
+    "shot forward",
+    "feet 10 -29.98 -5.35 57 4",
+    "settle",
+    "lookat 11.9 -28.63 -4",
+    "wait .45",
+    "shot close",
+    "look 90 36",
+    "wait .35",
+    "shot floor",
+    "look 315 0",
+    "wait .35",
+    "shot west",
+    "frames play 3",
+    "expect room Room_HALL"
+  ]
+}

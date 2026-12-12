@@ -113,8 +113,19 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("display", view.Page, "unknown pages are ignored");
             StringAssert.Contains("1920", view.ResolutionText);
             Assert.IsFalse(view.ResolutionText.StartsWith("#"), "the resolution text has a string");
-            foreach (string text in new[] { view.DisplayModeText, view.VSyncText, view.FrameCapText })
+            foreach (string text in new[] { view.DisplayModeText, view.DetailText, view.VSyncText, view.FrameCapText })
                 Assert.IsFalse(string.IsNullOrEmpty(text) || text.StartsWith("#"), "every display control has a string: " + text);
+
+            Assert.AreEqual(UiText.Get("settings.detail.Default"), view.DetailText);
+            view.CycleDetail();
+            Assert.AreEqual(DisplaySettings.DetailMode.High, DisplaySettings.Detail);
+            Assert.AreEqual(UiText.Get("settings.detail.High"), view.DetailText);
+            view.CycleDetail();
+            Assert.AreEqual(DisplaySettings.DetailMode.Performance, DisplaySettings.Detail);
+            Assert.AreEqual(UiText.Get("settings.detail.Performance"), view.DetailText);
+            view.ShowPage("game");
+            view.ShowPage("display");
+            Assert.AreEqual(UiText.Get("settings.detail.Performance"), view.DetailText);
 
             view.NextResolution();
             Assert.AreEqual(new Vector2Int(2560, 1440), DisplaySettings.Resolution(Vector2Int.zero));
@@ -137,6 +148,8 @@ namespace NullSpace.Tests.PlayMode
 
             view.ResetToDefaults();
             Assert.IsFalse(DisplaySettings.HasResolution || DisplaySettings.HasMode, "reset forgets the display choices");
+            Assert.AreEqual(DisplaySettings.DetailMode.Default, DisplaySettings.Detail);
+            Assert.AreEqual(UiText.Get("settings.detail.Default"), view.DetailText);
             Assert.IsTrue(DisplaySettings.VSync);
             Assert.AreEqual(0, DisplaySettings.FrameCap);
             StringAssert.Contains("1920", view.ResolutionText, "back to what the screen shows");

@@ -138,14 +138,30 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 float ndv = saturate(dot(n, v));
                 float ndvFlat = saturate(v.y);
 
+                // Integrate the narrow specular lobe over the pixel footprint. Keep its energy as
+                // it broadens, and leave the still-water clue completely unchanged.
+                float3 dx = ddx(n), dy = ddy(n);
+                float variance = min(0.12, (dot(dx, dx) + dot(dy, dy)) * (1.0 / 12.0)) * chop;
+                float sunFocus = rcp(1.0 + 400.0 * variance);
+                float lampFocus = rcp(1.0 + 300.0 * variance);
+
                 // ---- reflection: the mirrored camera's image at this pixel, pushed sideways by the slope
                 float2 uv = input.screen.xy / input.screen.w;
                 float2 offs = g * _RippleScale * (1.0 + 3.5 * chop) * (1.0 - 0.22 * brokenGlare) / max(ndvFlat * 2.0 + 0.3, 0.3);
                 float2 ruv = float2(1.0 - uv.x, uv.y) + float2(-offs.x, offs.y);
-                half3 refl = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv).rgb;
-                // broken water also smears: a second, further-pushed tap (calm: the same pixel)
-                half3 refl2 = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv + float2(-offs.y, offs.x) * 1.7).rgb;
-                refl = lerp(refl, (refl + refl2) * 0.5, chop);
+                half3 refl = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, saturate(ruv)).rgb;
+                // Sample along the most stretched axis of the reflected image. Retain the torn
+                // image of moving water without isolated, blinking amber pixels at grazing angles.
+                float2 du = ddx(ruv), dv = ddy(ruv);
+                float2 span = dot(du,du) > dot(dv,dv) ? du : dv;
+                span = clamp(span * 0.4, -0.028, 0.028);
+                [branch] if (chop > 0.0)
+                {
+                    float2 smear = float2(-offs.y, offs.x) * 0.85;
+                    half3 streak = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, saturate(ruv + smear + span)).rgb
+                                 + SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, saturate(ruv - smear - span)).rgb;
+                    refl = lerp(refl, (refl + streak) * (1.0h / 3.0h), chop);
+                }
                 float3 r = reflect(-v, n);
                 half3 sky = lerp(_FallbackSky.rgb * 0.35, _FallbackSky.rgb, saturate(r.y * 2.0));
                 // calm water is a mirror: the tint goes neutral and the reflectance gets a floor, so a door frame seen
@@ -162,7 +178,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 Light main = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 amb = SampleSH(float3(0, 1, 0));
                 half3 lightIn = amb * 1.4 + main.color * main.shadowAttenuation * 0.35;
-                half3 spec = main.color * main.shadowAttenuation * pow(saturate(dot(n, normalize(main.direction + v))), 400.0) * 2.0;
+                half3 spec = main.color * main.shadowAttenuation * pow(saturate(dot(n, SafeNormalize(main.direction + v))), 400.0 * sunFocus) * (2.0 * sunFocus);
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
@@ -173,7 +189,7 @@ Shader "NullSpace/SHD_SnowInn_Water"
                     half3 c = l.color * l.distanceAttenuation;
                     lightIn += c * 0.35;
                     // glints only where the surface moves (a calm pool's lamp is in the reflection already)
-                    spec += c * pow(saturate(dot(n, normalize(l.direction + v))), 300.0) * (0.3 + 2.5 * chop);
+                    spec += c * pow(saturate(dot(n, SafeNormalize(l.direction + v))), 300.0 * lampFocus) * (0.3 + 2.5 * chop) * lampFocus;
                 LIGHT_LOOP_END
                 #endif
                 half3 bodyCol = lerp(_DeepColor.rgb, _ShallowColor.rgb, trans) * lightIn;
@@ -186,14 +202,19 @@ Shader "NullSpace/SHD_SnowInn_Water"
                 float cosF = max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2);
                 float drop = max(sceneZ - input.screen.w, 0.0) / cosF * ndvFlat;
                 float meet = min(edge, drop < _Level - 0.04 ? drop : 1e3);
-                float jag = 0.75 + 0.5 * Hash(floor(input.positionWS.xz * 41.0));
+                float2 rimCell = input.positionWS.xz * 41.0;
+                float2 rimWidth = fwidth(rimCell);
+                float rimDetail = 1.0 - smoothstep(0.2, 0.85, max(rimWidth.x, rimWidth.y));
+                float jag = 1.0 + 0.5 * (Hash(floor(rimCell)) - 0.5) * rimDetail;
                 float frost = 1.0 - smoothstep(0.0, _FrostWidth * jag, meet);
                 float seam = (1.0 - smoothstep(_FrostWidth, _FrostWidth * 3.0, meet)) * (1.0 - frost);
 
                 half one = 1.0h;
                 // Keep the calm, clue-bearing reflection untouched. Suppress bright, broken amber peaks.
                 half reflectLum = dot(refl, half3(0.2126h, 0.7152h, 0.0722h));
-                half glare = _ChopGlare * (1.0h - calm) * smoothstep(0.16h, 0.75h, reflectLum);
+                // Only the pond overrides _ChopGlare. The indoor bath also needs a gentle
+                // shoulder for its lamps, retaining their amber hue against the teal water.
+                half glare = max(.36h, _ChopGlare) * (1.0h - calm) * smoothstep(0.16h, 0.75h, reflectLum);
                 refl = lerp(refl, lerp(refl, reflectLum.xxx, 0.48h) * 0.57h, glare);
                 float3 eyeFromSlit = GetCameraPositionWS() - _ClueLook.xyz;
                 half clue = _ClueLook.w * calm * smoothstep(0.72, 0.92, v.x)

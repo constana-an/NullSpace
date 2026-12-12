@@ -516,8 +516,8 @@ namespace NullSpace.EditorTools
             const float tileTop = 1.8f;
             if (wallTex != null)
             {
-                Material tiles = Lit("WallTiles", Color.white, 0.55f, 0f, wallTex);
-                Material trim = Lit("TileTrim", new Color(0.86f, 0.88f, 0.86f), 0.5f);
+                Material tiles = Lit("WallTiles", new Color(.86f, .95f, .94f), .42f, 0f, wallTex);
+                Material trim = Lit("TileTrim", new Color(.22f, .42f, .43f), .44f);
                 var walls = new (string name, Vector3 origin, Vector3 u, Vector3 n, float len)[]
                 {
                     ("South", new Vector3(-hx, 0f, -hz + 0.0015f), Vector3.right, Vector3.forward, room.size.x),
@@ -555,16 +555,16 @@ namespace NullSpace.EditorTools
 
             // wash trough along the south wall: white tiled body, terrazzo rim, a sunk trough, a row of taps on a pipe
             Material body = Lit("TroughBody", new Color(0.93f, 0.94f, 0.93f), 0.5f);
-            Material rim = Lit("TroughRim", new Color(0.80f, 0.79f, 0.75f), 0.35f);
-            Material basin = Lit("TroughBasin", new Color(0.88f, 0.90f, 0.90f), 0.75f);
-            Material chrome = Lit("Chrome", new Color(0.82f, 0.84f, 0.86f), 0.9f, 0.95f);
+            Material rim = Lit("TroughRim", new Color(.56f, .70f, .68f), .38f);
+            Material basin = Lit("TroughBasin", new Color(.70f, .83f, .82f), .48f);
+            Material chrome = Lit("Chrome", new Color(0.75f, 0.80f, 0.81f), 0.63f, 0.79f);
             Material drain = Lit("Drain", new Color(0.35f, 0.36f, 0.38f), 0.6f, 0.8f);
             float xa = -hx + 0.75f, xb = hx - 0.25f, zw = -hz, depth = 0.55f, h = 0.8f;
             float cx = (xa + xb) * 0.5f, len = xb - xa;
             var basinRoot = Group(g, "Basin");
             Box(basinRoot, "Front", body, new Vector3(cx, (h - 0.04f) * 0.5f, zw + depth - 0.03f), new Vector3(len, h - 0.04f, 0.06f));
             if (wallTex != null)   // the front is tiled like the walls
-                Patch(basinRoot, "FrontTiles", Lit("WallTiles", Color.white, 0.55f, 0f, wallTex), new Vector3(xa, 0f, zw + depth + 0.0008f), Vector3.right,
+                Patch(basinRoot, "FrontTiles", Lit("WallTiles", new Color(.86f, .95f, .94f), .42f, 0f, wallTex), new Vector3(xa, 0f, zw + depth + 0.0008f), Vector3.right,
                     Vector3.up, Vector3.forward, 0f, len, 0f, h - 0.04f, new Vector2(0.4f, 0.6f));
             foreach (int s in new[] { -1, 1 })
                 Box(basinRoot, "End", body, new Vector3(cx + s * (len * 0.5f - 0.03f), (h - 0.04f) * 0.5f, zw + depth * 0.5f), new Vector3(0.06f, h - 0.04f, depth));
@@ -576,26 +576,29 @@ namespace NullSpace.EditorTools
             Box(basinRoot, "TroughBack", basin, new Vector3(cx, h - 0.11f, zw + 0.125f), new Vector3(len - 0.12f, 0.17f, 0.01f));
             Box(basinRoot, "TroughFront", basin, new Vector3(cx, h - 0.11f, zw + depth - 0.085f), new Vector3(len - 0.12f, 0.17f, 0.01f));
             Box(basinRoot, "Splash", body, new Vector3(cx, h + 0.12f, zw + 0.0035f), new Vector3(len, 0.24f, 0.005f));
+            // The long cylindrical pipe otherwise projects a narrow overexposed stripe
+            // across multiple taps as the eye turns. It needs a rougher finish than the flat frame.
+            Material brushed = Lit("BrushedPipe", new Color(.58f, .67f, .69f), .39f, .52f);
             // supply pipe along the wall, three taps over the trough
-            Rod(g, "Pipe", chrome, new Vector3(xa + 0.05f, 1.02f, zw + 0.045f), new Vector3(xb - 0.05f, 1.02f, zw + 0.045f), 0.013f);
-            Rod(g, "PipeDrop", chrome, new Vector3(xb - 0.05f, 1.02f, zw + 0.045f), new Vector3(xb - 0.05f, 1.4f, zw + 0.045f), 0.013f);
+            Rod(g, "Pipe", brushed, new Vector3(xa + 0.05f, 1.02f, zw + 0.045f), new Vector3(xb - 0.05f, 1.02f, zw + 0.045f), 0.013f);
+            Rod(g, "PipeDrop", brushed, new Vector3(xb - 0.05f, 1.02f, zw + 0.045f), new Vector3(xb - 0.05f, 1.4f, zw + 0.045f), 0.013f);
             int taps = 0;
             for (int k = 0; k < 3; k++)
             {
                 float x = xa + len * (k + 0.5f) / 3f;
                 var tap = Group(g, $"Tap_{k + 1}");
                 tap.localPosition = new Vector3(x, 1.02f, zw + 0.045f);
-                Rod(tap, "Body", chrome, Vector3.zero, new Vector3(0f, 0f, 0.09f), 0.016f);
-                Rod(tap, "Spout", chrome, new Vector3(0f, 0f, 0.085f), new Vector3(0f, -0.07f, 0.13f), 0.009f);
-                Rod(tap, "Handle", chrome, new Vector3(0f, 0.0f, 0.04f), new Vector3(0f, 0.05f, 0.04f), 0.006f);
-                Box(tap, "Lever", chrome, new Vector3(0f, 0.055f, 0.04f), new Vector3(0.07f, 0.008f, 0.012f));
+                Rod(tap, "Body", brushed, Vector3.zero, new Vector3(0f, 0f, 0.09f), 0.016f);
+                Rod(tap, "Spout", brushed, new Vector3(0f, 0f, 0.085f), new Vector3(0f, -0.07f, 0.13f), 0.009f);
+                Rod(tap, "Handle", brushed, new Vector3(0f, 0.0f, 0.04f), new Vector3(0f, 0.05f, 0.04f), 0.006f);
+                Box(tap, "Lever", brushed, new Vector3(0f, 0.055f, 0.04f), new Vector3(0.07f, 0.008f, 0.012f));
                 Rod(g, $"Drain_{k + 1}", drain, new Vector3(x, h - 0.19f, zw + depth * 0.5f), new Vector3(x, h - 0.186f, zw + depth * 0.5f), 0.03f);
                 taps++;
             }
             // mirror: a stainless-framed pane over the splashback, plus a small "save water" card
             float my0 = 1.25f, my1 = 2.05f;
             var mirror = Group(g, "Mirror");
-            Box(mirror, "Backing", Lit("MirrorPane", new Color(0.70f, 0.73f, 0.74f), 0.95f, 0.7f),
+            Box(mirror, "Backing", Lit("MirrorPane", new Color(0.50f, 0.58f, 0.60f), 0.46f, 0.55f),
                 new Vector3(cx, (my0 + my1) * 0.5f, zw + 0.006f), new Vector3(len - 0.3f, my1 - my0, 0.006f));
             // the pane: a planar reflection (PlanarMirror + SHD_School_Mirror), 0.5 mm proud of the backing
             Material glassMat = GreyboxLevelStyle.GetOrCreateShaderMaterial(Prefix + "Mirror", PlanarMirrorShader);
@@ -616,11 +619,61 @@ namespace NullSpace.EditorTools
                 Box(mirror, "FrameSide", chrome, new Vector3(cx + s * ((len - 0.3f) * 0.5f + 0.018f), (my0 + my1) * 0.5f, zw + 0.009f), new Vector3(0.036f, my1 - my0 + 0.072f, 0.016f));
                 Box(mirror, "FrameEdge", chrome, new Vector3(cx, s < 0 ? my0 - 0.018f : my1 + 0.018f, zw + 0.009f), new Vector3(len - 0.3f, 0.036f, 0.016f));
             }
+            WashroomTrim(g, cx, zw, len, depth, my0, my1);
             Texture2D waterTex = Tex("WaterSign");
             if (waterTex != null)
                 Card(g, "SaveWater", Unlit("WaterSign", new Color(0.92f, 0.92f, 0.90f), waterTex),
                     new Vector3(xa - 0.38f, 1.45f, zw + 0.004f), Vector3.left, Vector3.up, 0.42f, 0.21f);
             return $"washroom in T5 ({taps} taps)";
+        }
+
+        // Three shared batches in room space. All brackets and ceramics stay behind the
+        // front of the trough. The tap roots, interaction colliders and mirror are independent.
+        static void WashroomTrim(Transform parent, float cx, float wall, float len, float depth, float low, float high)
+        {
+            var enamel = new List<CombineInstance>();
+            var edge = new List<CombineInstance>();
+            var opal = new List<CombineInstance>();
+            void Bar(List<CombineInstance> group, float x, float y, float z, float w, float h, float d)
+            {
+                group.Add(new CombineInstance { mesh = Cube, transform = Matrix4x4.TRS(
+                    new Vector3(cx + x, y, wall + z), Quaternion.identity, new Vector3(w, h, d)) });
+            }
+            void Bake(string name, List<CombineInstance> items, Material material)
+            {
+                var mesh = new Mesh { name = "Dress_" + name };
+                mesh.CombineMeshes(items.ToArray(), true, true);
+                Part(parent, name, mesh, material, Vector3.zero, Quaternion.identity, Vector3.one);
+            }
+            // Glazed sea-green tile course, with a dark lip under the terrazzo and a toe kick.
+            Bar(enamel, 0, .687f, depth + .003f, len, .108f, .003f);
+            Bar(edge, 0, .750f, depth + .004f, len, .018f, .004f);
+            Bar(enamel, 0, .053f, depth + .003f, len, .095f, .003f);
+            Bar(edge, 0, .617f, depth + .003f, len, .014f, .003f);
+            for (int i = -1; i <= 1; i++)
+            {
+                float x = i * len / 3;
+                Bar(opal, x, .687f, depth + .006f, .215f, .045f, .002f);
+                Bar(enamel, x, .687f, depth + .008f, .15f, .021f, .001f);
+                Bar(edge, x, 1.024f, .015f, .076f, .104f, .013f);
+                Bar(enamel, x, 1.024f, .026f, .052f, .080f, .012f);
+            }
+            // Recessed mirror surround, projecting sill and one long porcelain light.
+            float width = len - .3f;
+            Bar(enamel, 0, low - .065f, .045f, width + .18f, .052f, .08f);
+            Bar(edge, 0, low - .106f, .018f, width + .1f, .030f, .024f);
+            Bar(enamel, 0, high + .069f, .027f, width + .18f, .064f, .042f);
+            Bar(edge, 0, high + .192f, .041f, width * .73f, .107f, .064f);
+            Bar(opal, 0, high + .192f, .084f, width * .69f, .072f, .044f);
+            foreach (int sign in new[] { -1, 1 })
+            {
+                Bar(enamel, sign * (width * .5f + .061f), (low + high) * .5f, .018f, .046f, high - low + .074f, .020f);
+                Bar(enamel, sign * width * .352f, high + .192f, .088f, .037f, .108f, .061f);
+                Bar(edge, sign * width * .27f, high + .12f, .027f, .046f, .047f, .032f);
+            }
+            Bake("BasinEnamel", enamel, Lit("BasinEnamel", new Color(.18f,.426f,.43f), .42f));
+            Bake("BasinRecess", edge, Lit("BasinRecess", new Color(.12f,.21f,.23f), .35f));
+            Bake("BasinOpal", opal, Unlit("BasinOpal", new Color(1f,.95f,.79f)));
         }
 
         static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
@@ -686,6 +739,20 @@ namespace NullSpace.EditorTools
             Transform geometry = root.parent;
             float half = room.size.x * 0.5f;
 
+            // Leave the safety stripe in its true position. LT-1 hangs below the upper
+            // threshold, in the clear space between the rail and the stripe.
+            bool lecture = room.roomId == "Room_LT" && ctx.Level.levelId == "Level_C4_School";
+            if (lecture)
+            {
+                Transform plate = shellRoot.Find($"{GreyboxRoomBuilder.DoorSocketsName}/Socket_LT_u/{GreyboxRoomBuilder.NameplateName}");
+                if (plate)
+                {
+                    Vector3 p = plate.localPosition;
+                    p.y = half - .74f - plate.parent.localPosition.y;
+                    plate.localPosition = p;
+                }
+            }
+
             // axis colours: preview + HUD
             if (ctx.RotationPreview != null)
             {
@@ -742,7 +809,11 @@ namespace NullSpace.EditorTools
                 Vector3 n = FaceNormals[fi];
                 Vector3 centre = pivot + n * half;
                 Bounds lampBox = lamps.FirstOrDefault(b => b.SqrDistance(centre) < 0.04f);
-                bool lampFace = lampBox.size != Vector3.zero;
+                // The compiled theatre has a flush fluorescent fitting on each face.
+                // Keep each dial on the paint line but clear of the fitting at both scales.
+                if (lecture)
+                    centre += (Mathf.Abs(n.y) > .5f ? Vector3.forward : Vector3.up) * .62f - n * .016f;
+                bool lampFace = !lecture && lampBox.size != Vector3.zero;
                 // letters sit just clear of the lamp, the disc just clear of the letters
                 float lampHalf = lampFace ? Vector3.Scale(lampBox.extents, Vector3.one - Abs(n)).magnitude * 0.7072f : 0f;
                 float letterX = lampHalf + 0.28f;

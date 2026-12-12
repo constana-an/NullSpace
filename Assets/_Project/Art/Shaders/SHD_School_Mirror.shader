@@ -34,6 +34,7 @@ Shader "NullSpace/SHD_School_Mirror"
 
             TEXTURE2D(_ReflectionTex);
             SAMPLER(sampler_ReflectionTex);
+            float4 _ReflectionTex_TexelSize;
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint;
@@ -48,6 +49,7 @@ Shader "NullSpace/SHD_School_Mirror"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
             };
 
             struct Varyings
@@ -57,6 +59,7 @@ Shader "NullSpace/SHD_School_Mirror"
                 float3 viewWS : TEXCOORD1;
                 float3 positionOS : TEXCOORD2;
                 float3 normalOS : TEXCOORD3;
+                float2 panel : TEXCOORD4;
             };
 
             Varyings Vert(Attributes input)
@@ -67,6 +70,7 @@ Shader "NullSpace/SHD_School_Mirror"
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.viewWS = GetWorldSpaceViewDir(positionWS);
                 output.positionOS = input.positionOS.xyz;
+                output.panel = input.uv;
                 output.normalOS = input.normalOS;
                 return output;
             }
@@ -74,7 +78,14 @@ Shader "NullSpace/SHD_School_Mirror"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 uv = GetNormalizedScreenSpaceUV(input.positionCS);
-                half3 reflection = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, float2(1.0 - uv.x, uv.y)).rgb;
+                float2 at = float2(1.0 - uv.x, uv.y);
+                // Small tent over the half-resolution image. Clamp at screen edges.
+                float2 t = abs(_ReflectionTex_TexelSize.xy) * .55;
+                half3 reflection = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, at).rgb * .5h;
+                reflection += (SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, at + t).rgb
+                            + SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, at - t).rgb
+                            + SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, at + float2(-t.x,t.y)).rgb
+                            + SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, at + float2(t.x,-t.y)).rgb) * .125h;
                 half3 color = lerp(_FallbackColor.rgb, reflection * _Tint.rgb, saturate(_ReflectionOn));
 
                 half facing = saturate(abs(dot(normalize(input.normalWS), normalize(input.viewWS))));
@@ -86,6 +97,14 @@ Shader "NullSpace/SHD_School_Mirror"
                 float diag = along + p.y * _SheenParams.x + _SheenParams.z;
                 half sheen = 1.0h - smoothstep(_SheenParams.y, _SheenParams.y + _SheenParams.w, abs(diag));
                 color = lerp(color, _SheenColor.rgb, sheen * _SheenColor.a);
+                // The edge is ground into the glass, so the ribbon and its
+                // occlusion follow the pane even as the reflected camera moves.
+                float2 edges = min(input.panel, 1 - input.panel) * float2(2.7, .8);
+                float edge = min(edges.x, edges.y);
+                float aa = max(.001, fwidth(edge));
+                float bevel = (1 - smoothstep(.004 - aa, .011 + aa, abs(edge - .014))) * saturate(.012 / aa);
+                color *= 1.0h - .28h * (1 - smoothstep(0.0, .058, edge));
+                color = lerp(color, half3(.65,.82,.82), bevel * .34);
                 return half4(color, 1.0h);
             }
             ENDHLSL

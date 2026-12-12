@@ -91,11 +91,71 @@ namespace NullSpace.EditorTools
             light.Panel(0, 1.034f, 1.19f, .026f, .003f, new Color32(255, 231, 157, 211));
             light.Face(new Vector3(2.75f, .021f, -.85f), Vector3.right, Vector3.forward);
             light.Quad(light.P(-.69f,-.91f),light.P(.02f,-.59f),light.P(.02f,.59f),light.P(-.69f,.27f), shade, shade);
+            // Diffuse bounce below the board and on the wall above the desks.
+            // All of these faces rotate with the shell, like the window light.
+            Color cool = new Color32(44, 51, 67, 88), clear = new Color32(44, 51, 67, 0);
+            light.Face(new Vector3(3.811f, 0, .1f), Vector3.back, Vector3.up);
+            light.Quad(light.P(-2.38f,.11f), light.P(2.38f,.11f), light.P(2.38f,.55f), light.P(-2.38f,.55f),
+                       cool, clear);
+            light.Quad(light.P(-2.42f,2.29f), light.P(2.42f,2.29f),
+                       light.P(2.53f,2.89f), light.P(-2.53f,2.89f), pale, new Color32(255,230,164,0));
+            light.Face(new Vector3(0, 0, 3.828f), Vector3.right, Vector3.up);
+            for (int i = 0; i < 3; i++)
+            {
+                float x = .37f - i*.85f, y = .45f * (i+1);
+                light.Quad(light.P(x-.85f, y), light.P(x, y),
+                           light.P(x, y+.98f), light.P(x-.85f, y+.98f), cool, clear);
+            }
+            SeatingShadows(light);
             light.Save(room, "Lectern", true, group: "SchoolStudy");
+        }
+
+        // Ground the three stepped desks in the same local space as the lectern.
+        // The shadow fades away from the join, including when a wall becomes the floor.
+        static void SeatingShadows(PaintedSheet light)
+        {
+            Color dark = new Color32(45, 36, 42, 142), clear = new Color32(63, 53, 65, 0);
+            void Contact(float x0, float x1, float z, float depth, float y)
+            {
+                light.Quad(new Vector3(x0,y,z), new Vector3(x1,y,z),
+                    new Vector3(x1+.03f,y,z-depth), new Vector3(x0-.03f,y,z-depth), dark, clear);
+            }
+            Contact(-2.21f, .39f, 2.112f, .37f, .009f);
+            light.Quad(new Vector3(.365f,.009f,2.1f), new Vector3(.365f,.009f,3.84f),
+                new Vector3(.64f,.009f,3.84f), new Vector3(.64f,.009f,2.1f), dark, clear);
+            for (int row = 0; row < 3; row++)
+            {
+                float x = .37f - row * .85f, y = .45f * (row + 1) + .004f;
+                light.Quad(new Vector3(x-.81f,y,3.847f), new Vector3(x-.05f,y,3.847f),
+                    new Vector3(x-.05f,y,3.56f), new Vector3(x-.81f,y,3.56f), dark, clear);
+                for (int i = 0; i < 3; i++)
+                {
+                    float z = 2.29f + i * .71f;
+                    Contact(x-.205f, x-.05f, z+.02f, .14f, y);
+                    Contact(x-.64f, x-.55f, z+.02f, .10f, y);
+                }
+            }
+            // A narrow shade under the chalk tray leaves the board and axis free.
+            light.Quad(new Vector3(3.811f,.86f,-2.21f), new Vector3(3.811f,.86f,2.4f),
+                new Vector3(3.811f,.69f,2.44f), new Vector3(3.811f,.69f,-2.17f), dark, clear);
         }
 
         static void Lecture(PaintedSheet s)
         {
+            // Shallow oak panels, clipped to the width of the board so the
+            // cube's coloured rotation rails remain visible on both sides.
+            s.Face(new Vector3(3.84f, 0, .1f), Vector3.back, Vector3.up);
+            Color walnut = new Color32(94, 66, 54, 255), oak = new Color32(172, 125, 80, 255);
+            s.Panel(0, .463f, 4.72f, .79f, 0, walnut);
+            for (int i = -3; i <= 3; i++)
+            {
+                float x = .664f * i;
+                Color tone = Color.Lerp(oak, walnut, .1f + .07f * ((i+4)%3));
+                s.Quad(s.P(x-.315f,.137f,.007f), s.P(x+.315f,.137f,.007f),
+                       s.P(x+.315f,.835f,.007f), s.P(x-.315f,.835f,.007f), tone, Color.Lerp(tone,walnut,.56f));
+            }
+            s.Rail(0, .079f, 4.74f, .125f, .023f, .035f, Ink);
+            s.Panel(0, .118f, 4.69f, .018f, .028f, oak);
             // A chalk construction of a sphere and its parallel projections.
             s.Face(new Vector3(3.814f, 1.52f, .1f), Vector3.back, Vector3.up);
             Color faint = new Color32(110, 138, 119, 255);

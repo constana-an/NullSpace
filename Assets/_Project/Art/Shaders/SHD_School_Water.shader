@@ -61,14 +61,23 @@ Shader "NullSpace/SHD_School_Water"
                     float ang = atan2(input.posOS.z, input.posOS.x);
                     float lane = floor((ang + PI) / (2.0 * PI) * 7.0);
                     float y = input.posOS.y * 6.0 + t * (1.0 + 0.35 * Hash(lane));
-                    float streak = smoothstep(0.55, 0.95, frac(y + Hash(lane + 3.1)));
+                    // Keep the pulses continuous across the phase wrap. Average
+                    // subpixel streams rather than showing single-frame white flecks.
+                    float phase = abs(frac(y + Hash(lane + 3.1) + 0.65) - 0.5);
+                    float footprint = fwidth(input.posOS.y) * 6.0;
+                    float streak = lerp(1.0 - smoothstep(.045, .205, phase), .25, smoothstep(.08, .48, footprint));
                     half rim = 1.0h - saturate(abs(dot(normalize(input.normalWS), normalize(input.viewWS))));
                     half a = saturate(_Color.a + rim * 0.45h + streak * _Highlight.a * 0.6h);
                     half3 c = lerp(_Color.rgb, _Highlight.rgb, saturate(streak * 0.8h + rim * 0.3h));
                     return half4(c, a);
                 }
                 float r = length(input.posOS.xz) * 2.0;           // 0 centre .. 1 rim
-                float ring = smoothstep(0.75, 1.0, frac(r * 4.0 - t * 0.6)) * (1.0 - r);
+                float cycles = r * 4.0 - t * 0.6;
+                float pixel = fwidth(cycles);
+                float dist = abs(frac(cycles + .62) - .5);
+                float width = max(.125, pixel * .65);
+                float band = (1.0 - smoothstep(0.0, width * 1.65, dist)) * (.125 / width);
+                float ring = lerp(band, .103, smoothstep(.25, .65, pixel)) * saturate(1.0 - r);
                 half a2 = saturate((ring * 0.9 + (1.0 - smoothstep(0.0, 0.25, r)) * 0.5) * _Highlight.a);
                 return half4(_Highlight.rgb, a2 * step(r, 1.0));
             }

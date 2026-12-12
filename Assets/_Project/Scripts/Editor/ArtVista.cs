@@ -42,7 +42,11 @@ namespace NullSpace.EditorTools
             float F(float a, float b) => a + (float)rng.NextDouble() * (b - a);
 
             var root = new GameObject(RootName);
-            var near = new PartMeshBuilder();
+            // The shed's street uses a single vertex-painted mesh in the near
+            // slot. Keep the same placement, bridge and setback random stream.
+            bool courtyard = level.levelId == "Level_C1M_02_ShedHall";
+            var street = courtyard ? new PaintedSheet() : null;
+            var near = courtyard ? null : new PartMeshBuilder();
             var mid = new PartMeshBuilder();
             var far = new PartMeshBuilder();
             var all = new List<Rect>(); // footprints placed so far (XZ), so blocks never interpenetrate
@@ -74,6 +78,7 @@ namespace NullSpace.EditorTools
                 if (!Place(angle, r + Clearance + F(6f, 26f), w, d, out Vector2 p)) continue;
                 nearBlocks.Add((p, w, d, h));
                 Tower(near, p, w, d, h, rng, bands: true, groundY);
+                if (courtyard) FirstLight.StreetTower(street, nearBlocks.Count-1, p, w, d, h, groundY);
                 placed?.Add((new Rect(p.x - w * 0.5f, p.y - d * 0.5f, w, d), h));
             }
             for (int i = 0; i + 1 < nearBlocks.Count; i += 3)
@@ -88,6 +93,11 @@ namespace NullSpace.EditorTools
                 bool alongX = Mathf.Abs(dir.x) > Mathf.Abs(dir.z);
                 Vector3 mid3 = (pa + pb) * 0.5f;
                 Vector3 size = alongX ? new Vector3(Mathf.Abs(dir.x), 2.2f, 4f) : new Vector3(4f, 2.2f, Mathf.Abs(dir.z));
+                if (courtyard)
+                {
+                    FirstLight.StreetBridge(street, mid3, size);
+                    continue;
+                }
                 near.Box(mid3, size, 0);
                 near.Box(mid3 + Vector3.up * 1.4f, size + new Vector3(alongX ? 0f : 0.6f, -1.6f, alongX ? 0.6f : 0f), 1);
             }
@@ -98,7 +108,7 @@ namespace NullSpace.EditorTools
                 float angle = (i + 0.5f + F(-0.35f, 0.35f)) / midCount * Mathf.PI * 2f;
                 float w = F(14f, 32f), d = F(14f, 32f), h = F(22f, 60f);
                 if (!Place(angle, r + Clearance + F(45f, 80f), w, d, out Vector2 p)) continue;
-                Tower(mid, p, w, d, h, rng, bands: true, groundY);
+                Tower(mid, p, w, d, h, rng, bands: true, groundY, sparse: courtyard);
                 placed?.Add((new Rect(p.x - w * 0.5f, p.y - d * 0.5f, w, d), h));
             }
 
@@ -112,7 +122,12 @@ namespace NullSpace.EditorTools
                 placed?.Add((new Rect(p.x - w * 0.5f, p.y - d * 0.5f, w, d), h));
             }
 
-            Emit(root, "Vista_Near", near, new[] { mats.VistaNear, mats.FrameNavy });
+            if (courtyard && nearBlocks.Count > 0)
+            {
+                street.Save(root.transform, "ShedStreet");
+                root.transform.Find("Opening Enamel").name = "Vista_Near";
+            }
+            else if (near != null) Emit(root, "Vista_Near", near, new[] { mats.VistaNear, mats.FrameNavy });
             Emit(root, "Vista_Mid", mid, new[] { mats.VistaMid, mats.VistaMidBand });
             Emit(root, "Vista_Far", far, placed != null ? new[] { mats.VistaFar, mats.VistaMidBand } : new[] { mats.VistaFar });
 
@@ -125,10 +140,10 @@ namespace NullSpace.EditorTools
         }
 
         /// <summary>A block from the ground up: main mass, one or two setbacks, Navy slab bands every few storeys.</summary>
-        static void Tower(PartMeshBuilder b, Vector2 p, float w, float d, float h, System.Random rng, bool bands, float y0)
+        static void Tower(PartMeshBuilder b, Vector2 p, float w, float d, float h, System.Random rng, bool bands, float y0, bool sparse = false)
         {
             float F(float a, float z) => a + (float)rng.NextDouble() * (z - a);
-            b.Box(new Vector3(p.x, (y0 + h) * 0.5f, p.y), new Vector3(w, h - y0, d), 0);
+            b?.Box(new Vector3(p.x, (y0 + h) * 0.5f, p.y), new Vector3(w, h - y0, d), 0);
             float top = h;
             int setbacks = rng.Next(0, 3);
             float sw = w, sd = d;
@@ -138,12 +153,15 @@ namespace NullSpace.EditorTools
                 sd *= F(0.45f, 0.75f);
                 float sh = F(4f, 12f);
                 float ox = F(-0.2f, 0.2f) * (w - sw), oz = F(-0.2f, 0.2f) * (d - sd);
-                b.Box(new Vector3(p.x + ox, top + sh * 0.5f, p.y + oz), new Vector3(sw, sh, sd), 0);
+                b?.Box(new Vector3(p.x + ox, top + sh * 0.5f, p.y + oz), new Vector3(sw, sh, sd), 0);
                 top += sh;
             }
             if (!bands) return;
             float step = F(5f, 8f);
-            for (float y = 3f; y < h - 2f; y += step)
+            if (b == null) return;
+            // Put the middle distance in broader, quieter groups behind the windows.
+            if (sparse) step *= 2.35f;
+            for (float y = sparse ? 8f : 3f; y < h - 2f; y += step)
                 b.Box(new Vector3(p.x, y, p.y), new Vector3(w + 0.8f, 0.9f, d + 0.8f), 1);
             b.Box(new Vector3(p.x, h - 0.3f, p.y), new Vector3(w + 1.0f, 1.2f, d + 1.0f), 1); // parapet, proud of the roof
         }

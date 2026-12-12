@@ -6,6 +6,42 @@ using Object = UnityEngine.Object;
 
 namespace NullSpace.Audio
 {
+    // One pure PCM calculation during an already committed scene load. The job has
+    // no scene objects, audio sources or Unity callbacks. Main-thread owners still
+    // create and destroy their own clips, including on a direct level load.
+    internal sealed class HandoffPcm<T>
+    {
+        Task<T> m_Pending;
+
+        public void Begin(AsyncOperation load, Func<T> synthesize)
+        {
+            var job = Task.Run(synthesize);
+            m_Pending = job;
+            load.completed += _ =>
+            {
+                if (m_Pending == job) m_Pending = null; // no receiver, or a cache hit
+                if (job.IsFaulted) Debug.LogException(job.Exception);
+            };
+        }
+
+        public T Take(string name, Func<T> synthesize)
+        {
+            var job = m_Pending;
+            if (job == null) return synthesize();
+            m_Pending = null;
+            bool ready = job.IsCompleted;
+            double start = Time.realtimeSinceStartupAsDouble;
+            // A very short load can beat the worker. Finish the same calculation
+            // once, before any sounds can play, never on a later gameplay frame.
+            T data;
+            try { data = job.GetAwaiter().GetResult(); }
+            catch (Exception) when (job.IsFaulted) { return synthesize(); }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-frametimes") >= 0)
+                Debug.Log($"[HandoffAudio] {name} ready={ready} waitMs={(Time.realtimeSinceStartupAsDouble - start) * 1000:F2}");
+            return data;
+        }
+    }
+
     /// <summary>
     /// Background PCM pre-synthesis pool for long stereo music beds and atmospheric loops.
     /// Heavy floating-point synthesis runs off the main thread in <see cref="Task"/>;

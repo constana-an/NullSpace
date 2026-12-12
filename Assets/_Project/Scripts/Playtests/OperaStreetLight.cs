@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NullSpace.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -13,8 +14,27 @@ namespace NullSpace.Playtests
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly int Emission = Shader.PropertyToID("_EmissionColor");
 
-        public static void Apply(Scene scene)
+        // The courtyard meshes share many of the same limestone slots. Keep a single
+        // runtime copy of each finish so all matching draws can still batch together.
+        static bool Masonry(string name) => name switch
         {
+            "M_PS_LimestonePale" or "M_PS_LimestoneCool" or "M_PS_LimestoneHoney"
+            or "M_PS_LimestoneGrey" or "M_PS_LimestoneIvory" or "M_PS_HonedTravertine"
+            or "M_PS_Honed_Threshold_Stone" or "M_PS_BlueBasaltDoorway" or "M_PS_CopingStone"
+            or "M_PS_DarkSubstructure" or "M_PS_V10_1_Court_Shaded_Ashlar"
+            or "M_PS_V10_Fine_Grey_Limestone" or "M_PS_V6_Waterline_Basalt"
+            or "M_PS_StreetBrickA" or "M_PS_StreetBrickB" or "M_PS_StreetBrickC"
+            or "M_PS_Opera_Rose_Brick" or "M_PS_WetPaving" or "M_PS_WetPavingPale"
+            or "M_PS_WetPavingSlate" or "Tower_DistantAshlar" => true,
+            _ => name.StartsWith("CourtHoned_M_PS_WetPaving", System.StringComparison.Ordinal)
+              || name.StartsWith("TowerMatt_M_PS_Limestone", System.StringComparison.Ordinal)
+        };
+
+        public static void Apply(Scene scene, List<Material> owned)
+        {
+            var finish = Resources.Load<Shader>("SHD_OperaMasonry");
+            bool ready = finish && finish.isSupported;
+            var copies = new Dictionary<Material,Material>();
             var properties = new MaterialPropertyBlock();
             foreach (var root in scene.GetRootGameObjects())
             {
@@ -22,11 +42,39 @@ namespace NullSpace.Playtests
                 {
                     string id = light.name;
                     if (id.StartsWith("Street_Lamp_") || id.StartsWith("Street_East_Lamp_"))
-                        light.intensity *= .61f;
+                    {
+                        light.color = new Color(1f,.717f,.47f);
+                        light.intensity *= .56f;
+                    }
                     else if (id == "Court_Soft_Fill" || id == "V10_Court_Sky_Bounce")
                     {
                         light.color = new Color(.64f,.83f,1f);
-                        light.intensity *= 1.24f;
+                        // Let the high openings read against the shaded lower arcades.
+                        light.intensity *= id == "V10_Court_Sky_Bounce" ? 1.69f : .86f;
+                    }
+                    else if (id == "V7_Roof_Court_Rim")
+                    {
+                        light.color = new Color(.64f,.81f,1f);
+                        light.intensity *= 1.42f;
+                    }
+                    else if (id == "V3_Portal_Coping_Rim")
+                    {
+                        light.color = new Color(1f,.74f,.48f);
+                        light.intensity *= 1.26f;
+                    }
+                    // Separate the pool from the cool architecture with turquoise
+                    // reflected light, keeping the stair landing warm for navigation.
+                    else if (id == "V4_Court_Pool_Soft")
+                    {
+                        light.color = new Color(.45f,.85f,.88f);
+                        light.intensity *= 1.70f;
+                        if (light.type == LightType.Spot)
+                            light.transform.LookAt(new Vector3(-3.925f, -5.11f, -8.26f));
+                    }
+                    else if (id == "V8_Court_Descent_Side_Light")
+                    {
+                        light.color = new Color(1f,.77f,.52f);
+                        light.intensity *= 1.12f;
                     }
                     else if (id == "V10_Aqueduct_Threshold" || id == "Aqueduct_Rim" ||
                              id == "V10_1_Inverted_Arch_Stone_Graze" || id == "Nave_Slit_Rim")
@@ -62,11 +110,29 @@ namespace NullSpace.Playtests
                         mirror.MaxTextureHeight = 486; // 1080 x the authored 0.45 scale
                     Bounds b = r.bounds;
                     bool nearStreet = b.max.z >= 13f && b.min.z <= 29f && b.min.x <= 10 && b.max.x >= -4;
+                    bool stonework = ready && (nearStreet ||
+                        (b.max.x > -14 && b.min.x < 19 && b.max.z > -32 && b.min.z < 14) ||
+                        r.name == "SM_PS_Lower_Passage_And_Piers" ||
+                        r.name == "SM_PS_V2_Rock_Passage_Barrel_Vault");
+                    bool changed = false;
                     var materials = r.sharedMaterials;
                     for (int i=0; i<materials.Length; ++i)
                     {
                         var m = materials[i];
                         if (!m) continue;
+                        if (stonework && Masonry(m.name) && m.shader.name == "Universal Render Pipeline/Lit"
+                            && m.GetTexture("_BumpMap") && m.GetTexture("_MetallicGlossMap") && m.GetTexture("_OcclusionMap"))
+                        {
+                            if (!copies.TryGetValue(m, out Material copy))
+                            {
+                                copy = new Material(m) { name = m.name, shader = finish };
+                                copies.Add(m,copy);
+                                owned.Add(copy);
+                            }
+                            materials[i] = copy;
+                            changed = true;
+                            continue;
+                        }
                         int tint = BaseColor;
                         Color value;
                         switch (m.name)
@@ -91,6 +157,7 @@ namespace NullSpace.Playtests
                         properties.SetColor(tint,value);
                         r.SetPropertyBlock(properties,i);
                     }
+                    if (changed) r.sharedMaterials = materials;
                 }
             }
 

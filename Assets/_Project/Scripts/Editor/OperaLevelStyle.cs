@@ -440,6 +440,16 @@ namespace NullSpace.EditorTools
                 go.AddComponent<MeshFilter>().sharedMesh = src.sharedMesh;
                 var r = go.AddComponent<MeshRenderer>();
                 Material[] mats = asset.Materials(src, part);
+                if (room.roomId == C7GreyboxDressing.FoyerRoomId && part == "Shell")
+                {
+                    Vector3 p = root.position;
+                    foreach (var mat in mats)
+                    {
+                        if (!mat || !mat.HasProperty("_FoyerOrigin")) continue;
+                        mat.SetVector("_FoyerOrigin", new Vector4(p.x,p.y,p.z,1));
+                        EditorUtility.SetDirty(mat);
+                    }
+                }
                 r.sharedMaterials = mats;
                 r.shadowCastingMode = part == "Shell" ? ShadowCastingMode.On : ShadowCastingMode.Off;   // gameplay lights stay inside
                 r.receiveShadows = false;
@@ -604,13 +614,17 @@ namespace NullSpace.EditorTools
             Material mat = GreyboxLevelStyle.GetOrCreateShaderMaterial($"{OperaLevelStyle.MaterialPrefix}{room}_{part}_{Sanitise(slot)}", OperaLevelStyle.ShellShader);
             mat.SetTexture("_BaseMap", Tex(spec?.baseMap));
             mat.SetTexture("_NormalMap", Tex(spec?.normalMap));
-            mat.SetTexture("_MaskMap", Tex(spec?.maskMap));
+            var mask = Tex(spec?.maskMap);
+            mat.SetTexture("_MaskMap", mask);
             mat.SetTexture("_Light", Light);
             mat.SetColor("_BaseColor", spec != null && ColorUtility.TryParseHtmlString(spec.tint, out Color c) ? c : Color.white);
             mat.SetFloat("_Metallic", spec?.metallic ?? 0f);
             mat.SetFloat("_Smoothness", spec?.smoothness ?? 0.3f);
             mat.SetFloat("_HasNormal", string.IsNullOrEmpty(spec?.normalMap) ? 0f : 1f);
-            mat.SetFloat("_HasMask", string.IsNullOrEmpty(spec?.maskMap) ? 0f : 1f);
+            // The importer swizzle runs before BC4 compression. Use the same
+            // mapping on platforms which fall back to an uncompressed format.
+            var importer = mask ? AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(mask)) as TextureImporter : null;
+            mat.SetFloat("_HasMask", !mask ? 0f : importer && importer.swizzleR == TextureImporterSwizzle.A ? 2f : 1f);
             mat.SetFloat("_Exposure", Manifest.exposure > 0 ? Manifest.exposure : 1f);
             mat.SetFloat("_Mode", part == "Emissive" ? 1f : part == "Vista" ? 2f : part == "Glass" ? 3f : 0f);
             if (part == "Glass")

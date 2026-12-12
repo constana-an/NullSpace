@@ -448,6 +448,7 @@ namespace NullSpace.Rendering
                 if (m_Cubes.TryGetValue(p, out Cube c) && c.Texture != null) continue; // has a look to keep meanwhile
                 if (m_JobKey == p) AbortJob();
                 Capture(p);
+                FrameTimeProbe.DoorCapture(p, 1, LastCaptureMs);
                 ImmediateCaptureCount++;
                 return true; // at most one whole cube a frame; any other falls back to one face a frame
             }
@@ -643,6 +644,26 @@ namespace NullSpace.Rendering
             }
         }
 
+        // At the inn entrance the courtyard is visible only through the gate. Make
+        // that view immediately. Stagger the secondary views while the entrance fades
+        // in, then let FilmGotView refresh the gate once with the completed courtyard.
+        readonly Queue<string> m_Warmup = new Queue<string>();
+        RoomShell m_Entrance;
+
+        bool WarmNextDoor()
+        {
+            if (m_Entrance != m_LastPlayerRoom) m_Warmup.Clear();
+            while (m_Warmup.Count != 0)
+            {
+                string p = m_Warmup.Dequeue();
+                if (!m_Wanted.Contains(p) || Fresh(p) || m_BySocket[p].Room.IsBusy) continue;
+                Capture(p);
+                FrameTimeProbe.DoorCapture(p, 1, LastCaptureMs);
+                return true;
+            }
+            return false;
+        }
+
         void ApplyPartnerDoor(int captureBudget)
         {
             // Drop cubes no film needs any more.
@@ -657,11 +678,21 @@ namespace NullSpace.Rendering
 
             if (captureBudget == int.MaxValue)
             {
-                // Level start (under the fade-in) / editor capture: everything now, six faces at a time.
                 AbortJob();
-                foreach (string p in StaleInPriorityOrder()) Capture(p);
+                int before = CaptureCount;
+                double start = Time.realtimeSinceStartupAsDouble;
+                bool spread = Application.isPlaying && before == 0 && gameObject.scene.name == "Level_C6_SnowInn"
+                              && m_LastPlayerRoom != null && m_LastPlayerRoom.RoomId == "Room_GATE";
+                if (spread) m_Entrance = m_LastPlayerRoom;
+                foreach (string p in StaleInPriorityOrder())
+                {
+                    if (spread && SizeFor(p) < cubeSize) m_Warmup.Enqueue(p);
+                    else Capture(p);
+                }
+                FrameTimeProbe.DoorCapture("initial", CaptureCount - before,
+                    (Time.realtimeSinceStartupAsDouble - start) * 1000);
             }
-            else if (captureBudget > 0)
+            else if (captureBudget > 0 && !WarmNextDoor())
             {
                 // In play: one cube face a frame (each face is one extra camera render), the finished cube swapped in
                 // whole, so a film never shows half old, half new faces and no frame pays for six renders.

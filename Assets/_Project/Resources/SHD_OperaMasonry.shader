@@ -1,0 +1,159 @@
+// Campaign-only opaque masonry. The original URP packed maps, lightmaps,
+// cast shadows, SSAO, and fog remain in use. No screen colour or depth taps.
+Shader "NullSpace/Opera/CourtMasonry"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
+        [MainColor] _BaseColor("Colour", Color) = (1,1,1,1)
+        [Normal] _BumpMap("Normal", 2D) = "bump" {}
+        _BumpScale("Strength", Float) = 1
+        _MetallicGlossMap("Metallic and gloss", 2D) = "white" {}
+        _OcclusionMap("Occlusion", 2D) = "white" {}
+        _OcclusionStrength("Occlusion strength", Range(0,1)) = 1
+        _Smoothness("Smoothness", Range(0,1)) = .5
+        [HideInInspector] _Metallic("Metallic", Float) = 0
+        [HideInInspector] _Cull("Cull", Float) = 2
+        [HideInInspector] _ZWrite("Z write", Float) = 1
+        [HideInInspector] _Surface("Surface", Float) = 0
+        [HideInInspector] _Cutoff("Cutoff", Float) = .5
+        [HideInInspector] _AlphaToMask("Coverage", Float) = 0
+        [HideInInspector] _DetailAlbedoMap("Detail", 2D) = "linearGrey" {}
+        [HideInInspector] _Parallax("Parallax", Float) = 0
+        [HideInInspector] _SpecColor("Specular", Color) = (.2,.2,.2,1)
+        [HideInInspector] _EmissionColor("Emission", Color) = (0,0,0,0)
+        [HideInInspector] _ClearCoatMask("Coat", Float) = 0
+        [HideInInspector] _ClearCoatSmoothness("Coat gloss", Float) = 0
+        [HideInInspector] _DetailAlbedoMapScale("Albedo scale", Float) = 1
+        [HideInInspector] _DetailNormalMapScale("Normal scale", Float) = 1
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        Pass
+        {
+            Name "CourtForward"
+            Tags { "LightMode"="UniversalForwardOnly" }
+            Cull [_Cull]
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex LitPassVertex
+            #pragma fragment CourtFragment
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ LIGHTMAP_ON
+            #pragma multi_compile _ DIRLIGHTMAP_COMBINED
+            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
+            #pragma multi_compile _ SHADOWS_SHADOWMASK
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+
+            // All selected stone surfaces carry this same set of maps.
+            #define _NORMALMAP 1
+            #define _METALLICSPECGLOSSMAP 1
+            #define _OCCLUSIONMAP 1
+            // Match SanctuaryPipeline's clustered reflection probes.
+            #if defined(_CLUSTER_LIGHT_LOOP)
+                #define _REFLECTION_PROBE_BLENDING 1
+                #define _REFLECTION_PROBE_BOX_PROJECTION 1
+            #endif
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+
+            float Pool(float2 delta)
+            {
+                return exp2(-dot(delta,delta));
+            }
+
+            half3 MasonryBounce(float3 p, half3 n)
+            {
+                half up = saturate(n.y);
+                half wall = 1-abs(n.y);
+                half3 bounce = 0;
+                // Three storeys of the water court. Sky grazes the exposed side of
+                // the voussoirs, while the reflected water reaches the spring line.
+                float court = (1-smoothstep(10,14,p.z)) * smoothstep(-19,-13,p.x);
+                if (court > 0)
+                {
+                    half high = smoothstep(2.2,11,p.y);
+                    half face = saturate(dot(n,half3(.79,.49,.36)));
+                    half back = saturate(dot(n,half3(-.83,.31,.47)));
+                    float openSky = .55 + .45*smoothstep(-9,4,p.x+.54*p.y);
+                    half3 sky = half3(.126,.191,.285)*face*(.41+.91*high)*openSky;
+                    sky += half3(.134,.094,.064)*back*high;
+                    float2 basin = (p.xz-float2(-3.925,-8.26))*float2(.083,.087);
+                    half reflected = Pool(basin)*(1-smoothstep(-3,6.4,p.y));
+                    half3 water = half3(.044,.196,.219)*reflected*saturate(.58-.47*n.y+.19*n.z);
+                    // The broken cornices at each landing catch a thin cold edge.
+                    half ledge = (1-smoothstep(.04,.59,min(abs(p.y-1.5),abs(p.y-7.4))));
+                    float2 gate = float2(abs(p.x-3.34)-4.29,p.z-6.82);
+                    half landing = Pool(gate*float2(.82,.54)) * (1-smoothstep(.17,2.6,abs(p.y-1.5)));
+                    bounce += court*(sky+water+half3(.085,.117,.151)*ledge*up
+                                    +half3(.197,.089,.028)*landing*(up+.31*wall));
+                }
+
+                // Broad penumbrae beneath the two iron standards and wall lamps.
+                // Their centres are the campaign light transforms projected to the paving.
+                float street = smoothstep(11.5,14,p.z)*(1-smoothstep(29,31,p.z));
+                if (street > 0)
+                {
+                    float2 foot = float2(abs(p.x-3.41)-2.86,p.z-15.53);
+                    float2 east = float2(p.x+2.18,abs(p.z-20.215)-2.775);
+                    float2 west = float2(p.x-7.89,abs(p.z-22.315)-2.775);
+                    half pool = Pool(foot*float2(.75,.48)) + .74*Pool(east*float2(.52,.62))
+                              + .88*Pool(west*float2(.52,.62));
+                    half pavement = up*(1-smoothstep(.1,1.1,abs(p.y)));
+                    half brick = wall*(1-smoothstep(.38,2.9,abs(p.y-1.2)));
+                    bounce += half3(.382,.176,.056)*pool*street*(pavement+.42*brick);
+                }
+
+                // The side passage has a sequence of lamps on one wall.
+                if (p.x < -11)
+                {
+                    float passage = Pool((p.xz-float2(-24,8.4))*float2(.16,.46));
+                    float lamp = min(abs(p.x+24.56),min(abs(p.x+20.85),abs(p.x+27.72)));
+                    half graze = saturate(.58*n.z+.43*n.y+.32);
+                    bounce += half3(.29,.166,.063)*passage*graze*(1-smoothstep(-3,1,p.y))
+                            * (.21+.79*exp2(-lamp*lamp));
+                }
+                return bounce;
+            }
+
+            half4 CourtFragment(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                SurfaceData stone;
+                InitializeStandardLitSurfaceData(i.uv, stone);
+                float3 p = i.positionWS;
+                half3 n = normalize(i.normalWS);
+                float distanceWS = length(p-GetCameraPositionWS());
+                // Thin roughness detail gives way to the cut of the masonry at distance.
+                half distant = smoothstep(5,24,distanceWS);
+                stone.normalTS.xy *= .83-.47*distant;
+                stone.normalTS = normalize(stone.normalTS);
+                stone.smoothness *= .93-.18*distant;
+                InputData data;
+                InitializeInputData(i,stone.normalTS,data);
+                InitializeBakedGIData(i,data);
+                // Vary the stone along the damp base. No animated or sub-pixel grain.
+                float dry = smoothstep(-5,-.45,p.y+.31*sin(p.x*1.8+p.z*.91));
+                stone.albedo *= lerp(half3(.68,.85,.92),half3(1.03,1.01,.99),dry);
+                data.bakedGI += MasonryBounce(p,n);
+                half4 lit = UniversalFragmentPBR(data,stone);
+                // Aerial separation increases behind the nearer arcade.
+                half haze = .16*smoothstep(23,52,distanceWS);
+                lit.rgb = lerp(lit.rgb,half3(.084,.136,.213),haze);
+                return half4(MixFog(lit.rgb,data.fogCoord),1);
+            }
+            ENDHLSL
+        }
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        UsePass "Universal Render Pipeline/Lit/DepthOnly"
+        UsePass "Universal Render Pipeline/Lit/DepthNormals"
+    }
+    FallBack "Universal Render Pipeline/Lit"
+}

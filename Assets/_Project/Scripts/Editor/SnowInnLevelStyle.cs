@@ -131,6 +131,20 @@ namespace NullSpace.EditorTools
                 Debug.LogWarning($"[SnowInnLevelStyle] {room.roomId}: {error}; Greybox room kept.");
                 return false;
             }
+            // Only the decorative south bath has painted water in the shell. The
+            // puzzle pools keep their independent, readable mirror surfaces.
+            var bath = room.roomId == "Room_BATH"
+                ? room.fixtures?.FirstOrDefault(f => f.id == "Dressing_SouthBath") : null;
+            Material shellMaterial = go.GetComponent<MeshRenderer>().sharedMaterial;
+            Vector4 origin = Vector4.zero;
+            if (bath != null)
+            {
+                Vector3 p = root.TransformPoint(bath.center + Vector3.up * (bath.size.y * .5f));
+                origin = new Vector4(p.x, p.y, p.z, 1f);
+                shellMaterial.SetVector("_BathHalfSize", new Vector4(bath.size.x*.5f, bath.size.z*.5f, 0, 0));
+            }
+            shellMaterial.SetVector("_BathOrigin", origin);
+            EditorUtility.SetDirty(shellMaterial);
             int hidden = 0;
             GameObject shafts = PlaceShafts(asset, geometry);   // C6-L2: light shafts (no collider, not baked)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))

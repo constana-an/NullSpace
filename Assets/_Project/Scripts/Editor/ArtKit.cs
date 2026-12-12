@@ -133,7 +133,7 @@ namespace NullSpace.EditorTools
         /// Copies a module. <paramref name="origin"/> is where the module's bounds centre (fitted axes) or origin
         /// (raw axes) lands; module sub-mesh i goes to part sub-mesh <paramref name="subMeshMap"/>[i] (default i).
         /// </summary>
-        public void Add(ArtKit.Module module, Vector3 origin, AxisMap x, AxisMap y, AxisMap z, int[] subMeshMap = null)
+        public void Add(ArtKit.Module module, Vector3 origin, AxisMap x, AxisMap y, AxisMap z, int[] subMeshMap = null, bool panel = false)
         {
             var axes = new[] { x, y, z };
             var m = new Matrix4x4(x.Direction, y.Direction, z.Direction, new Vector4(0, 0, 0, 1));
@@ -150,7 +150,12 @@ namespace NullSpace.EditorTools
                     local[k] = a.Fit ? SliceFit(v[k] - c[k], e[k], a.Size * 0.5f, a.Margin) : v[k];
                 }
                 m_Vertices.Add(origin + (Vector3)(m * local));
-                m_Normals.Add(((Vector3)(m * module.Normals[i])).normalized);
+                // On the panel kit, +Z faces the room. A subpixel return must stay in the
+                // face's light band even when its geometric normal points at the sky fill.
+                Vector3 normal = module.Normals[i];
+                if (panel && normal.z >= -.001f && normal.z < .82f)
+                    normal = new Vector3(normal.x * .55f, normal.y * .55f, 1f);
+                m_Normals.Add(((Vector3)(m * normal)).normalized);
             }
             for (int s = 0; s < module.SubMeshes.Length; s++)
             {

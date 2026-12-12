@@ -295,26 +295,30 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             // rgb = stone value (sRGB-encoded, normalised to _TexMean), a = roughness (linear data, A4)
             half4 Texture(float id, float2 uv)
             {
-                [branch] if (id < 0.5) return SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uv);
-                [branch] if (id < 1.5) return SAMPLE_TEXTURE2D(_Tex1, sampler_Tex0, uv);
-                [branch] if (id < 2.5) return SAMPLE_TEXTURE2D(_Tex2, sampler_Tex2, uv);   // clamped, not tiling
-                [branch] if (id < 3.5) return SAMPLE_TEXTURE2D(_Tex3, sampler_Tex0, uv);
-                [branch] if (id < 4.5) return SAMPLE_TEXTURE2D(_Tex4, sampler_Tex0, uv);
-                [branch] if (id < 5.5) return SAMPLE_TEXTURE2D(_Tex5, sampler_Tex0, uv);
-                [branch] if (id < 6.5) return SAMPLE_TEXTURE2D(_Tex6, sampler_Tex0, uv);
-                return half4(_TexMean.xxx, 0.8h);
+                float2 gradX = ddx(uv), gradY = ddy(uv);
+                half4 result = half4(_TexMean.xxx, 0.8h);
+                [branch] if (id < 0.5) result = SAMPLE_TEXTURE2D_GRAD(_Tex0, sampler_Tex0, uv, gradX, gradY);
+                else if (id < 1.5) result = SAMPLE_TEXTURE2D_GRAD(_Tex1, sampler_Tex0, uv, gradX, gradY);
+                else if (id < 2.5) result = SAMPLE_TEXTURE2D_GRAD(_Tex2, sampler_Tex2, uv, gradX, gradY);   // clamped, not tiling
+                else if (id < 3.5) result = SAMPLE_TEXTURE2D_GRAD(_Tex3, sampler_Tex0, uv, gradX, gradY);
+                else if (id < 4.5) result = SAMPLE_TEXTURE2D_GRAD(_Tex4, sampler_Tex0, uv, gradX, gradY);
+                else if (id < 5.5) result = SAMPLE_TEXTURE2D_GRAD(_Tex5, sampler_Tex0, uv, gradX, gradY);
+                else if (id < 6.5) result = SAMPLE_TEXTURE2D_GRAD(_Tex6, sampler_Tex0, uv, gradX, gradY);
+                return result;
             }
 
             // A5 trim map (gen_textures.py TRIM): rg = tangent-space normal (OpenGL), b = micro AO; flat for dark stone
             half4 Trim(float id, float2 uv)
             {
-                [branch] if (id < 0.5) return SAMPLE_TEXTURE2D(_Nrm0, sampler_Tex0, uv);
-                [branch] if (id < 1.5) return SAMPLE_TEXTURE2D(_Nrm1, sampler_Tex0, uv);
-                [branch] if (id < 2.5) return SAMPLE_TEXTURE2D(_Nrm2, sampler_Tex2, uv);
-                [branch] if (id < 3.5) return SAMPLE_TEXTURE2D(_Nrm3, sampler_Tex0, uv);
-                [branch] if (id > 4.5 && id < 5.5) return SAMPLE_TEXTURE2D(_Nrm5, sampler_Tex0, uv);
-                [branch] if (id > 5.5 && id < 6.5) return SAMPLE_TEXTURE2D(_Nrm6, sampler_Tex0, uv);
-                return half4(0.5h, 0.5h, 1.0h, 1.0h);
+                float2 gradX = ddx(uv), gradY = ddy(uv);
+                half4 result = half4(0.5h, 0.5h, 1.0h, 1.0h);
+                [branch] if (id < 0.5) result = SAMPLE_TEXTURE2D_GRAD(_Nrm0, sampler_Tex0, uv, gradX, gradY);
+                else if (id < 1.5) result = SAMPLE_TEXTURE2D_GRAD(_Nrm1, sampler_Tex0, uv, gradX, gradY);
+                else if (id < 2.5) result = SAMPLE_TEXTURE2D_GRAD(_Nrm2, sampler_Tex2, uv, gradX, gradY);
+                else if (id < 3.5) result = SAMPLE_TEXTURE2D_GRAD(_Nrm3, sampler_Tex0, uv, gradX, gradY);
+                else if (id > 4.5 && id < 5.5) result = SAMPLE_TEXTURE2D_GRAD(_Nrm5, sampler_Tex0, uv, gradX, gradY);
+                else if (id > 5.5 && id < 6.5) result = SAMPLE_TEXTURE2D_GRAD(_Nrm6, sampler_Tex0, uv, gradX, gradY);
+                return result;
             }
 
             // the trim normal in world space: tangent frame from screen derivatives of position and texture coordinates
@@ -432,6 +436,12 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 // normal may only darken. A joint's tilted bevel normal caught the probe at grazing Fresnel and the
                 // mirror's sun at a better angle than its face, so every joint read as a light line in the shadow hall
                 half nv = saturate(dot(ng, v));
+                // Filter the specular lobe where trim normals change faster than one pixel.
+                // The probe and GGX sun use the same roughness. Broad stone faces are unchanged.
+                float3 nx = ddx(n), ny = ddy(n);
+                float slopeVariance = min(0.018, (dot(nx, nx) + dot(ny, ny)) * (1.0 / 12.0));
+                float alpha = rough * rough;
+                rough = (half)sqrt(sqrt(saturate(alpha * alpha + slopeVariance)));
                 // Fresnel with roughness (rough stone barely brightens at grazing angles)
                 half fres = f0 + (max(1.0h - rough, f0) - f0) * pow(1.0h - nv, 5.0h);
                 half3 spec = 0;
@@ -496,6 +506,12 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     half cone = (half)smoothstep(_BoulleePoolDir.w, 1.0, dot(-L, _BoulleePoolDir.xyz));
                     cone *= cone;
                     light += _BoulleePoolColour.rgb * (cone * saturate(dot(ng, L) * 0.8 + 0.2));
+                    // Night hall only. A cool bounce traces upward-facing treads and landings
+                    // outside the moon pool. Preserve the dark crown, the pits and the star holes.
+                    half tread = saturate(ng.y * 0.86h + 0.14h);
+                    half dark = 1.0h - smoothstep(0.02h, 0.28h, dot(light, half3(0.3h, 0.5h, 0.2h)));
+                    if (!pit)
+                        light += _BoulleePoolColour.rgb * (0.068h * tread * dark * (1.0h - cone));
                 }
                 half3 c = albedo * light * (1.0h - fres);
                 // probe reflection of the room for every stone, by its own roughness; the probe sees a baked room, so

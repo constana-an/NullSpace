@@ -108,7 +108,8 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 half3 col = input.color.rgb;
                 col = input.uv3.x > 0.5 && input.uv3.x < 1.5 ? col * _BandTint.rgb : col;
                 // quad half-size in pixels: the core needs 3 sigma; a halo widens it
-                float half_px = 3.0 * (halo > 0.001 ? hs : _CoreSigma) + 0.5;
+                float coreSigma = sqrt(_CoreSigma * _CoreSigma + 1.0 / 12.0);
+                float half_px = 3.0 * (halo > 0.001 ? max(hs, coreSigma) : coreSigma) + 0.5;
                 float3 ws = TransformObjectToWorld(input.positionOS.xyz);
                 if (_SkyMode > 0.5) ws = _WorldSpaceCameraPos + normalize(ws - _DomeCentre.xyz) * _SkyDistance;
                 float4 cs = TransformWorldToHClip(ws);
@@ -131,6 +132,8 @@ Shader "NullSpace/SHD_Boullee_Stars"
                 o.positionCS = cs;
                 o.px = dir * half_px;
                 if (peak < _Floor) o.positionCS = float4(0, 0, -1, 1);   // culled: below the faintest drawn star
+                // Ease in the faintest stars rather than popping as twinkle crosses the floor.
+                peak *= saturate((peak - _Floor) / max(_Floor * 0.5h, 1e-4h));
                 o.star = half4(col * peak, halo);
                 o.haloSigma = hs;
                 return o;
@@ -139,7 +142,11 @@ Shader "NullSpace/SHD_Boullee_Stars"
             half4 Frag(Varyings i) : SV_Target
             {
                 float r2 = dot(i.px, i.px);
-                half core = exp(-r2 / (2.0 * _CoreSigma * _CoreSigma));
+                // Approximate the pixel box by its variance. Normalise the broadened
+                // Gaussian so subpixel motion changes neither total flux nor halo strength.
+                float core2 = _CoreSigma * _CoreSigma;
+                float pixel2 = core2 + 1.0 / 12.0;
+                half core = (core2 / pixel2) * exp(-r2 / (2.0 * pixel2));
                 half halo = i.star.a * exp(-r2 / (2.0 * i.haloSigma * i.haloSigma));
                 return half4(i.star.rgb * (core + halo), 0);
             }

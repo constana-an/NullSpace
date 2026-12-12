@@ -129,6 +129,16 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 return sqrt(d2) - sqrt(d1);
             }
 
+            // Filter a thin line in its own metric, including the energy of
+            // partially covered pixels. Prevent a bright one-pixel ridge at grazing angles.
+            float IceLine(float dist, float inner, float outer, float span)
+            {
+                float feather = max(outer - inner, span);
+                float halfWidth = .5 * (outer + inner);
+                float width = max(.5 * feather, halfWidth);
+                return (1 - smoothstep(width - .5 * feather, width + .5 * feather, dist)) * halfWidth / width;
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 n = normalize(input.normalWS);
@@ -143,7 +153,11 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 float floorSheet = step(0.5, _Floor);
                 // the floor sheet only frosts at its rim (its thin sides are always "edge")
                 float frost = 1 - smoothstep(0.0, _FrostWidth * (floorSheet > 0.5 ? 2.6 : 1.0), edge);
-                frost *= 0.75 + 0.25 * Hash(floor(input.positionWS.xz * 37) + floor(input.positionWS.y * 37));
+                float3 granule = input.positionWS * 37.0;
+                float3 pixels = fwidth(granule);
+                float detail = 1 - smoothstep(.28, 1.0, max(pixels.x, max(pixels.y, pixels.z)));
+                float grain = Hash(floor(granule.xz) + floor(granule.y));
+                frost *= lerp(.875, .75 + .25 * grain, detail);
                 float wet = saturate((_Smoothness - 0.3) / 0.7);       // 0 = dry frosted ice, 1 = wet, glassy
                 frost *= 1 - wet * 0.85;
                 float gloss = lerp(60, 160, wet);
@@ -189,7 +203,11 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 float2 cp = floorSheet > 0.5 ? input.positionWS.xz * float2(0.9, 2.6)
                           : (an.y > 0.5 ? input.positionWS.xz : (an.x > 0.5 ? input.positionWS.zy : input.positionWS.xy)) * 1.6;
                 float crack;
-                if (floorSheet > 0.5) crack = 1 - smoothstep(0.0, 0.025, CrackLines(cp));
+                if (floorSheet > 0.5)
+                {
+                    float2 footprint = fwidth(cp);
+                    crack = IceLine(CrackLines(cp), 0, .025, max(footprint.x, footprint.y));
+                }
                 else
                 {
                     // two crack layers inside the body, shifted along the view ray (parallax): depth, not paint
@@ -198,7 +216,9 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     float3 p2 = input.positionWS + vin * min(thick * 0.7, 0.3);
                     float2 c1 = (an.y > 0.5 ? p1.xz : (an.x > 0.5 ? p1.zy : p1.xy)) * 1.1;
                     float2 c2 = (an.y > 0.5 ? p2.xz : (an.x > 0.5 ? p2.zy : p2.xy)) * 0.7 + 5.3;
-                    crack = (1 - smoothstep(0.0, 0.03, CrackLines(c1))) * 0.8 + (1 - smoothstep(0.0, 0.025, CrackLines(c2))) * 0.45;
+                    float2 a1 = fwidth(c1), a2 = fwidth(c2);
+                    crack = IceLine(CrackLines(c1), 0, .03, max(a1.x, a1.y)) * .8
+                          + IceLine(CrackLines(c2), 0, .025, max(a2.x, a2.y)) * .45;
                 }
                 // a thin seal (one axis much thinner than the others) seen through its big face: the hatch frame's
                 // lacquer glows faintly through the margin just inside the frost rim
@@ -227,12 +247,17 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     float ang = Hash(c0.xz + 0.37) * 3.1416;
                     float2 d1 = float2(cos(ang), sin(ang)), rel = q - c0.xz;
                     float wob = (VNoise(q * 2.3) - 0.5) * 0.22 + (VNoise(q * 9.0) - 0.5) * 0.04;
-                    float l1 = abs(dot(rel, float2(-d1.y, d1.x)) + wob);
+                    float signed1 = dot(rel, float2(-d1.y, d1.x)) + wob;
+                    float l1 = abs(signed1);
                     float ang2 = ang + 0.9 + Hash(c0.zx + 1.3) * 0.9;
                     float2 d2 = float2(cos(ang2), sin(ang2));
-                    float l2 = abs(dot(rel, float2(-d2.y, d2.x)) - (Hash(c0.xz + 3.7) - 0.5) * 1.2 + wob * 0.8);
-                    float branch = step(0.0, dot(rel, d1) + (Hash(c0.xz + 9.1) - 0.5));
-                    float longCrack = (1 - smoothstep(0.008, 0.024, l1)) + (1 - smoothstep(0.006, 0.02, l2)) * branch * 0.8;
+                    float signed2 = dot(rel, float2(-d2.y, d2.x)) - (Hash(c0.xz + 3.7) - 0.5) * 1.2 + wob * 0.8;
+                    float l2 = abs(signed2);
+                    float fork = dot(rel, d1) + (Hash(c0.xz + 9.1) - 0.5);
+                    float forkWidth = max(.004, fwidth(fork) * .5);
+                    float branch = smoothstep(-forkWidth, forkWidth, fork);
+                    float longCrack = saturate(IceLine(l1, .008, .024, fwidth(signed1))
+                        + IceLine(l2, .006, .02, fwidth(signed2)) * branch * .8);
                     float halo = (1 - smoothstep(0.0, 0.18, l1)) * 0.6 + (1 - smoothstep(0.0, 0.13, l2)) * branch * 0.45;
 
                     float3 t1 = normalize(cross(n, v) + float3(1e-4, 0, 0));
@@ -273,7 +298,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     half3 hi = max(rl - 0.55h, 0) * half3(1.0, 0.97, 0.92);
                     col += reflOn * _ReflectStrength * (rs * (0.04 + 0.22 * fres) * half3(0.82, 0.9, 1.0) + hi * 0.9);
                     col += _PondSheet * lerp(half3(0.070, 0.116, 0.18), half3(0.145, 0.23, 0.32), big);
-                    col = lerp(col, half3(0.93, 0.96, 1.0) * (lum + 0.3), halo * 0.2 + longCrack * 0.85);
+                    col = lerp(col, half3(0.93, 0.96, 1.0) * (lum + 0.3), saturate(halo * .2 + longCrack * .85));
                     float thickLine = smoothstep(0.1, 0.15, edge) * (1 - smoothstep(0.15, 0.24, edge));
                     col *= 1 - thickLine * 0.25;
                     crack = 0;

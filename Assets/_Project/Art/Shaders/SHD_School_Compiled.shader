@@ -171,19 +171,21 @@ Shader "NullSpace/SHD_School_Compiled"
                 return o;
             }
 
-            #define SCHOOL_TEX(T, uv, k) lerp(SAMPLE_TEXTURE2D_LOD(T, sampler_Tex0, uv, 12).rgb, SAMPLE_TEXTURE2D(T, sampler_Tex0, uv).rgb, k)
+            #define SCHOOL_TEX(T, uv, k, gx, gy) lerp(SAMPLE_TEXTURE2D_LOD(T, sampler_Tex0, uv, 12).rgb, SAMPLE_TEXTURE2D_GRAD(T, sampler_Tex0, uv, gx, gy).rgb, k)
 
             half3 Albedo(float id, float2 uv)
             {
                 // one texture per face (the id is constant over a face): a branch, not seven samples
-                [branch] if (id < 0.5) return SCHOOL_TEX(_Tex0, uv, _Detail0.x);
-                [branch] if (id < 1.5) return SCHOOL_TEX(_Tex1, uv, _Detail0.y);
-                [branch] if (id < 2.5) return SCHOOL_TEX(_Tex2, uv, _Detail0.z);
-                [branch] if (id < 3.5) return SCHOOL_TEX(_Tex3, uv, _Detail0.w);
-                [branch] if (id < 4.5) return SCHOOL_TEX(_Tex4, uv, _Detail1.x);
-                [branch] if (id < 5.5) return SCHOOL_TEX(_Tex5, uv, _Detail1.y);
-                [branch] if (id < 6.5) return SCHOOL_TEX(_Tex6, uv, _Detail1.z);
-                return half3(1, 1, 1);
+                float2 gradX = ddx(uv), gradY = ddy(uv);
+                half3 result = half3(1, 1, 1);
+                [branch] if (id < 0.5) result = SCHOOL_TEX(_Tex0, uv, _Detail0.x, gradX, gradY);
+                else if (id < 1.5) result = SCHOOL_TEX(_Tex1, uv, _Detail0.y, gradX, gradY);
+                else if (id < 2.5) result = SCHOOL_TEX(_Tex2, uv, _Detail0.z, gradX, gradY);
+                else if (id < 3.5) result = SCHOOL_TEX(_Tex3, uv, _Detail0.w, gradX, gradY);
+                else if (id < 4.5) result = SCHOOL_TEX(_Tex4, uv, _Detail1.x, gradX, gradY);
+                else if (id < 5.5) result = SCHOOL_TEX(_Tex5, uv, _Detail1.y, gradX, gradY);
+                else if (id < 6.5) result = SCHOOL_TEX(_Tex6, uv, _Detail1.z, gradX, gradY);
+                return result;
             }
 
             float Hash21(float2 p)

@@ -13,6 +13,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
 {
     Properties
     {
+        _PanelPlaneWS ("Fixed panel plane (normal, distance)", Vector) = (0,0,0,0)
         _BaseColor ("Base (mid band)", Color) = (0.96, 0.94, 0.91, 1)
         _ShadeColor ("Shadow band", Color) = (0.30, 0.29, 0.40, 1)
         _HighlightColor ("Sunlit target", Color) = (0.96, 0.94, 0.91, 1)
@@ -59,6 +60,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
+            float4 _PanelPlaneWS;
             half4 _BaseColor;
             half4 _ShadeColor;
             half4 _HighlightColor;
@@ -267,6 +269,18 @@ Shader "NullSpace/SHD_Stylized_Flat"
                                : ao.y >= ao.z ? float3(0, sign(no.y), 0) : float3(0, 0, sign(no.z));
                 float3 n = normalize(TransformObjectToWorldNormal(snapped));
 
+                #if defined(_PART_DETAIL)
+                // The hall's stone facing is 26 mm proud of its backing. Keep shallow
+                // returns in the same light band. Deeper window reveals retain their relief.
+                half groove = 0;
+                if (dot(_PanelPlaneWS.xyz, _PanelPlaneWS.xyz) > .5 &&
+                    abs(dot(positionWS, _PanelPlaneWS.xyz) - _PanelPlaneWS.w) < .031)
+                {
+                    n = _PanelPlaneWS.xyz;
+                    groove = 1.0h - saturate(dot(input.normalWS, n));
+                }
+                #endif
+
                 // Hemispheric ambient energy: up-facing surfaces catch more bounce than walls, ceilings none.
                 half ambient = n.y >= 0 ? lerp(_AmbientSide, _AmbientUp, n.y) : lerp(_AmbientSide, _AmbientDown, -n.y);
                 // Sky fill: planes facing the sun's side of the sky read a band lighter, as whole planes (graphic-novel
@@ -307,7 +321,7 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 half energyLo = ambient + sun.lo + min(lamps.lo, _LampCap);
                 half energyHi = ambient + sun.hi + min(lamps.hi, _LampCap);
                 half edgeEnergy = sun.edgeEnergy + lamps.edgeEnergy;
-                half coverage = edgeEnergy > 1e-4h ? (sun.edgeCovered + lamps.edgeCovered) / edgeEnergy : 0.0h;
+                half coverage = edgeEnergy > 1e-4h ? (sun.edgeCovered + lamps.edgeCovered) / max(edgeEnergy, 1e-4h) : 0.0h;
 
                 half3 baseColor = _BaseColor.rgb;
                 half3 shade = lerp(_ShadeColor.rgb, MixPerceptual(baseColor, _ShadeTarget.rgb, _ShadeAmount), _ShadeFromBase);
@@ -319,6 +333,9 @@ Shader "NullSpace/SHD_Stylized_Flat"
                 // Bevel facets (normals off the part's own axes, e.g. the 2 cm panel seams) read a step darker. Object
                 // space, so a room shell caught mid-rotation does not darken as a whole.
                 half offAxis = saturate((1.0 - max(ao.x, max(ao.y, ao.z))) / 0.25);
+                #if defined(_PART_DETAIL)
+                offAxis = max(offAxis, .55h * groove);
+                #endif
                 color = MixPerceptual(color, _ShadeTarget.rgb, offAxis * _FacetDarken);
 
                 // Step 2A: baked indirect + sky light, relative to the room's mean. Occluded places (corners, under

@@ -12,8 +12,25 @@ namespace NullSpace.Rooms
     /// and checks only those objects; every error names the level and the item (CLAUDE.md: name the container).
     /// Older data is not checked, so existing levels behave exactly as before.
     /// </summary>
-    internal static class LevelJsonKeys
+    internal sealed class LevelJsonKeys
     {
+        // A single FromJson call can inspect the same document for unknown keys,
+        // optional lamp positions, sun, night requirements and act overrides.
+        // Keep this tree local to one parse, including failed reads.
+        readonly string json;
+        bool m_Read;
+        object m_Root;
+        public LevelJsonKeys(string source) => json = source;
+
+        object Root()
+        {
+            if (m_Read) return m_Root;
+            m_Read = true;
+            try { m_Root = new Reader(json).ReadDocument(); }
+            catch (FormatException) { } // JsonUtility already accepted it. Keep the existing fallback.
+            return m_Root;
+        }
+
         static readonly string[] s_Ch5Keys =
         {
             "\"scale\"", "\"figures\"", "\"pits\"", "\"mirrors\"", "\"shadowSurfaces\"", "\"casters\"",
@@ -108,13 +125,11 @@ namespace NullSpace.Rooms
         /// Ch5 night §10 rule C: whether the level JSON writes a <c>timeSwitch.requires</c> key (any value, null
         /// included). JsonUtility cannot tell an unwritten nested object from an empty one.
         /// </summary>
-        public static bool TimeSwitchWritesRequires(string json)
+        public bool TimeSwitchWritesRequires()
         {
             if (string.IsNullOrEmpty(json) || json.IndexOf("\"timeSwitch\"", StringComparison.Ordinal) < 0
                 || json.IndexOf("\"requires\"", StringComparison.Ordinal) < 0) return false;
-            object rootValue;
-            try { rootValue = new Reader(json).ReadDocument(); }
-            catch (FormatException) { return false; }
+            object rootValue = Root();
             return rootValue is Obj root && root.Get("timeSwitch") is Obj timeSwitch && timeSwitch.Has("requires")
                    && !IsSerializedDefault(timeSwitch);
         }
@@ -138,17 +153,15 @@ namespace NullSpace.Rooms
         /// Ch6 §3.3: whether the level JSON writes the top-level key <paramref name="key"/> (any value). JsonUtility gives a
         /// missing nested object as an all-default instance, so presence needs the raw text.
         /// </summary>
-        public static bool WritesRootKey(string json, string key)
+        public bool WritesRootKey(string key)
         {
             if (string.IsNullOrEmpty(json) || json.IndexOf("\"" + key + "\"", StringComparison.Ordinal) < 0) return false;
-            object rootValue;
-            try { rootValue = new Reader(json).ReadDocument(); }
-            catch (FormatException) { return false; }
+            object rootValue = Root();
             return rootValue is Obj root && root.Has(key);
         }
 
         /// <summary>Throws <see cref="FormatException"/> for an unknown or duplicate key inside chapter 5 data.</summary>
-        public static void Check(string json)
+        public void Check()
         {
             if (string.IsNullOrEmpty(json)) return;
             bool any = false;
@@ -158,9 +171,7 @@ namespace NullSpace.Rooms
                 if (!any && json.IndexOf(key, StringComparison.Ordinal) >= 0) { any = true; break; }
             if (!any) return;
 
-            object rootValue;
-            try { rootValue = new Reader(json).ReadDocument(); }
-            catch (FormatException) { return; } // JsonUtility already accepted it; leave odd syntax to it
+            object rootValue = Root();
             if (!(rootValue is Obj root)) return;
             string level = root.Get("levelId") as string ?? "?";
 
@@ -357,12 +368,10 @@ namespace NullSpace.Rooms
         /// Ch6 P2 §7.3: sets <see cref="LampLayout.positionWritten"/> from the text (JsonUtility cannot tell an unwritten
         /// <c>position</c> from (0, 0, 0)). Rooms and lamps are matched by array index, the order JsonUtility keeps.
         /// </summary>
-        public static void MarkLampPositions(string json, LevelLayout layout)
+        public void MarkLampPositions(LevelLayout layout)
         {
             if (layout?.rooms == null || string.IsNullOrEmpty(json) || json.IndexOf("\"lamps\"", StringComparison.Ordinal) < 0) return;
-            object rootValue;
-            try { rootValue = new Reader(json).ReadDocument(); }
-            catch (FormatException) { return; }
+            object rootValue = Root();
             if (!(rootValue is Obj root) || !(root.Get("rooms") is List<object> rooms)) return;
             for (int i = 0; i < rooms.Count && i < layout.rooms.Count; i++)
             {
@@ -377,12 +386,10 @@ namespace NullSpace.Rooms
         /// Ch6 phase 2 §1.1: the optional <c>enabled / powered / discovered</c> (Ch7 §5: <c>revealed</c>) flags of each act's <c>sockets</c> entry
         /// (JsonUtility has no nullable bool: unwritten must stay null). Acts and entries are matched by array index.
         /// </summary>
-        public static void ReadActSocketFlags(string json, LevelLayout layout)
+        public void ReadActSocketFlags(LevelLayout layout)
         {
             if (layout?.acts == null || layout.acts.Count == 0 || string.IsNullOrEmpty(json)) return;
-            object rootValue;
-            try { rootValue = new Reader(json).ReadDocument(); }
-            catch (FormatException) { return; }
+            object rootValue = Root();
             if (!(rootValue is Obj root) || !(root.Get("acts") is List<object> acts)) return;
             for (int i = 0; i < acts.Count && i < layout.acts.Count; i++)
             {

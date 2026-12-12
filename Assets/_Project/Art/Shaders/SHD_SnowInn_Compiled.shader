@@ -23,6 +23,8 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
         _Detail ("Detail (R mottle, G weave, B grain, A swell)", 2D) = "gray" {}
         _DetailStrength ("Detail strength", Float) = 1
         _Layered ("Light layers (C6-L2: R sun, G sky, B lamp)", Float) = 0
+        [HideInInspector] _BathOrigin ("Decorative bath origin and enable", Vector) = (0,0,0,0)
+        [HideInInspector] _BathHalfSize ("Decorative bath half size", Vector) = (0,0,0,0)
     }
 
     SubShader
@@ -41,6 +43,8 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
             float4 _Detail_ST;
             half _DetailStrength;
             half _Layered;
+            float4 _BathOrigin;
+            float4 _BathHalfSize;
         CBUFFER_END
         TEXTURE2D(_Light);
         SAMPLER(sampler_Light);
@@ -122,6 +126,7 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                 float3 positionM : TEXCOORD3;   // object space x object scale (metres on the shell)
                 float3 normalOS : TEXCOORD4;
                 nointerpolation float cls : TEXCOORD5;
+                float3 bath : TEXCOORD6;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -132,6 +137,7 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
                 o.positionCS = p.positionCS;
+                o.bath = p.positionWS - _BathOrigin.xyz;
                 o.uv = input.uv0;
                 float3 sc = float3(length(GetObjectToWorldMatrix()._m00_m10_m20), length(GetObjectToWorldMatrix()._m01_m11_m21),
                                    length(GetObjectToWorldMatrix()._m02_m12_m22));
@@ -157,7 +163,22 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                      + SAMPLE_TEXTURE2D(_Detail, sampler_Detail, p.xy * scale) * w.z;
             }
 
-            float Hash3(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
+            // Snow is anchored to the shell, even when the room turns. A crystal fades to zero
+            // at its cell boundary and disappears before a pixel spans a whole cell.
+            float SnowCrystal(float2 metres)
+            {
+                float2 q = metres * 55.0;
+                float2 footprint = fwidth(q);
+                float visibility = 1.0 - smoothstep(0.18, 0.75, max(footprint.x, footprint.y));
+                float2 delta = frac(q) - 0.5;
+                float shape = 1.0 - smoothstep(0.015, 0.24, dot(delta, delta));
+                // Integer hash avoids the large-argument sin error on distant geometry.
+                uint2 cell = asuint((int2)floor(q));
+                uint seed = cell.x * 0x9e3779b9u + cell.y * 0x85ebca6bu;
+                seed = (seed ^ (seed >> 16)) * 0x7feb352du;
+                seed ^= seed >> 15;
+                return visibility * shape * smoothstep(0.986, 1.0, (seed & 65535u) / 65535.0);
+            }
 
             // albedo multiplier per detail class (a few per cent: material, not noise)
             half3 Detail(float3 p, float3 n, float cls)
@@ -171,8 +192,7 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                 else if (k == 4)                                                                        // snow: swell + glints
                 {
                     m = (Tri(p, n, 0.12).a - 0.5) * 0.12 + (Tri(p, n, 0.6).r - 0.5) * 0.04;
-                    float3 cell = floor(p * 55);
-                    m += step(0.9965, Hash3(cell)) * 0.6 * saturate(n.y);
+                    m += SnowCrystal(p.xz) * 0.48 * saturate(n.y);
                 }
                 else m = (Tri(p, n, 1.4).r - 0.5) * 0.2 + (Tri(p, n, 3.1).g - 0.5) * 0.08;           // stone: speckle
                 return 1 + m * _DetailStrength;
@@ -210,8 +230,54 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                 half3 c = albedo * (light * _Exposure * _Tint.rgb + _SnowInnActLift.rgb);
                 // Recolour baked snow's diffuse light at the same luminance, retaining most of the amber in lamp pools.
                 if ((int)round(input.cls) == 4)
+                {
                     c = lerp(c, Luminance(c) * _SnowInnActSnowTint.rgb, _SnowInnActSnowTint.a * (1 - .72h * lampShare));
+                    // Exposed caps catch the sky. Banks and eaves turn blue below the lip,
+                    // leaving pools of warm light and the colour of the lanterns intact.
+                    half skyFace = saturate(input.normalOS.y);
+                    half3 snowGrade = lerp(half3(.76h, .86h, .98h), half3(1.03h, 1.04h, 1.05h), skyFace);
+                    c *= lerp(snowGrade, half3(1, 1, 1), lampShare);
+                }
                 c += emit;
+                [branch] if (_BathOrigin.w > .5)
+                {
+                    // Project the south shoji into the water. The hinge between panes
+                    // follows the wall as the eye moves. All geometry and baked colours
+                    // remain in place. There is no extra camera or texture lookup.
+                    float3 b = input.bath;
+                    float2 inset = _BathHalfSize.xy - abs(b.xz);
+                    float border = min(inset.x, inset.y);
+                    float3 eye = GetCameraPositionWS() - _BathOrigin.xyz;
+                    float3 ray = b - eye;
+                    float travel = max(0, b.z + 1.43) / max(.18, -ray.z);
+                    float2 pane = float2(b.x, b.y) + float2(ray.x, -ray.y) * travel;
+                    float2 footprint = fwidth(pane);
+                    float fade = 1-smoothstep(.05,.23,max(footprint.x, footprint.y));
+                    if (border > .21 && b.y > -.28 && b.y < .07)
+                    {
+                        float phase = b.z * 12.0 + 1.7 * sin(b.x * 2.2 + b.z * 3.3);
+                        pane += float2(.042,.084) * sin(phase) * fade;
+                        float frame = abs(frac(pane.x / 1.17 + .5) - .5);
+                        float band = (1-smoothstep(.36,.49,frame))*fade + .81*(1-fade);
+                        float window = smoothstep(.12,.56,pane.y) * (1-smoothstep(1.48,1.95,pane.y))
+                                     * (1-smoothstep(2.10,2.43,abs(pane.x))) * smoothstep(.08,.60,-ray.z);
+                        float broad = .75 + .19*sin(phase) + .06*sin(phase*1.9);
+                        float reflected = window * band * lerp(.75,broad,fade);
+                        half3 water = half3(.009,.053,.066) + half3(.009,.034,.033)*saturate(.55+b.z*.34);
+                        // Soften the original thin gold inlays without crushing the dark teal.
+                        water += min(c,half3(.42,.26,.12))*.32;
+                        water += half3(.46,.246,.087)*reflected*(1+_SnowInnLampEmit);
+                        c = lerp(c,water,smoothstep(.21,.285,border));
+                    }
+                    // Warm light rakes the near lip; the stone gets cooler towards the floor.
+                    float under = 1-smoothstep(-.64,-.20,b.y);
+                    float contact = 1-smoothstep(.02,.52,abs(border));
+                    c *= 1 - .37 * under * contact;
+                    float poolside = smoothstep(.02,.19,-border) * (1-smoothstep(.21,1.42,-border));
+                    float windowBand = 1-smoothstep(.31,.48,abs(frac((b.x+.28*b.z)/1.17+.5)-.5));
+                    c += half3(.066,.034,.014) * poolside * windowBand * (1-smoothstep(1.79,2.25,abs(b.x)))
+                       * smoothstep(1.21,1.40,b.z) * (1-smoothstep(-.635,-.58,b.y));
+                }
                 c = MixFog(c, input.fog);
                 return half4(c, 1);
             }

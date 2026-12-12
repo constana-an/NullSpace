@@ -115,17 +115,21 @@ Shader "NullSpace/Paradox Walk/Water"
                     float fall = saturate((7.373-y)/12.485);
                     float width = (1.72 + .08*pow(fall,.34) + .23*pow(fall,2.3)) *
                                   (.841 + .159*exp(-fall*13) + .205*pow(fall,6));
-                    float streams = Noise(float2(x*19, y*.85 + t*3.4))*.62
-                                  + Noise(float2(x*44, y*2.7 + t*8.8))*.38;
+                    // Thin threads merge into longer ribbons in the distance.
+                    float fine = 1 - smoothstep(.008,.035,fwidth(x));
+                    float ribbons = Noise(float2(x*3.8, y*.29 + t*1.38));
+                    float streams = lerp(ribbons, Noise(float2(x*16, y*1.3 + t*4.4)), .42*fine);
                     float edge = saturate(1 - abs(x + 3.925) / width);
-                    float white = smoothstep(.68,.96, streams);
+                    float white = smoothstep(.56,.92, streams);
                     float lip = 1 - smoothstep(0,.054,fall);
                     float impact = smoothstep(.90,1,fall);
                     float fingers = smoothstep(.015,.53,edge + (streams-.5)*.28);
                     half3 frost = _Shallow.rgb * (.82 + white*.32);
-                    half3 col = lerp(_Deep.rgb, frost, .16 + white*.43 + lip*.51 + impact*.23);
+                    float sideLight = smoothstep(-.55,.85,(x+3.925)/width);
+                    half3 col = lerp(_Deep.rgb, frost, saturate(.22 + white*.47 + lip*.51 + impact*.31));
+                    col += half3(.11,.26,.28) * sideLight * (.32 + .68*streams);
                     col = lerp(col, half3(.46,.64,.64), lip * (.38 + .23*streams));
-                    half alpha = _Opacity * fingers * saturate(.22 + streams*.43 + lip*.32 + impact*.20) *
+                    half alpha = _Opacity * fingers * saturate(.32 + streams*.43 + lip*.32 + impact*.20) *
                                  smoothstep(.005,.16,separation);
                     return half4(MixFog(col, i.fog), alpha);
                 }
@@ -168,6 +172,9 @@ Shader "NullSpace/Paradox Walk/Water"
 
                 if (i.normalWS.y < .45)
                     discard; // FBX pools are shallow boxes; only their top surfaces are liquid.
+                // At grazing angles a single pixel can cover several ripple
+                // crests or wet stone grains. Filter the distortion in world space.
+                float footprint = max(length(ddx(world)), length(ddy(world)));
                 float2 p = world - t * _Motion.xy;
                 float2 ripples = .044 * sin(p.x * 9.2 + p.y * 3.3 + t * 1.7) * float2(.94,.34)
                                + .025 * sin(p.y * 16.8 - p.x * 4.8 - 2.0 * t) * float2(-.26,.97);
@@ -186,6 +193,7 @@ Shader "NullSpace/Paradox Walk/Water"
                     float crest = current.x * 4.5 + 1.8 * sin(current.y * 1.7) + 5.0 * drift;
                     ripples = ripples * .56 + float2(.085, .025) * cos(crest);
                 }
+                ripples *= 1 - smoothstep(.048,.18,footprint);
                 float3 n = normalize(float3(ripples.x, 1, ripples.y));
                 float ndv = saturate(dot(n, view));
                 float fresnel = pow(1 - ndv, 4);
@@ -200,12 +208,13 @@ Shader "NullSpace/Paradox Walk/Water"
                     // glints break up at the scale of the rough finish instead of
                     // oscillating with the water in the cistern.
                     float coverageNoise = Noise(world * float2(1.6,.78))*.64 + Noise(world*4.1)*.36;
-                    float grit = Noise(world*26.0);
+                    float fine = 1 - smoothstep(.012,.044,footprint);
+                    float grit = lerp(.5, Noise(world*16.0), fine);
                     float patches = smoothstep(.22,.69,coverageNoise + (grit-.5)*.12);
                     float rough = 1-patches*.78;
-                    float2 slope = float2(Noise(world*float2(9,21)),grit)-.5;
+                    float2 slope = float2((Noise(world*float2(9,21))-.5)*fine,grit-.5);
                     float2 center = float2(1-uv.x,uv.y) + slope * float2(.007,.017)*rough;
-                    float2 smear = float2(.001,.006)*rough;
+                    float2 smear = float2(.0014,.009)*rough * (1.35 - .35*fine);
                     half3 image = SAMPLE_TEXTURE2D(_ReflectionTex,sampler_ReflectionTex,saturate(center)).rgb*.5;
                     image += SAMPLE_TEXTURE2D(_ReflectionTex,sampler_ReflectionTex,saturate(center+smear)).rgb*.25;
                     image += SAMPLE_TEXTURE2D(_ReflectionTex,sampler_ReflectionTex,saturate(center-smear)).rgb*.25;
@@ -258,9 +267,17 @@ Shader "NullSpace/Paradox Walk/Water"
                     surface += half3(.057,.092,.087) * (crest + splash) + min(glint,.075);
                     return half4(MixFog(surface,i.fog),.91+.075*coverage);
                 }
+                if (_Bounds.w > .1 && _ChannelFlow < .5)
+                {
+                    // Diffuse light carried into the basin by the falling sheet.
+                    float2 plume = (world - _Bounds.xy) / _Bounds.w * float2(1.12,.65);
+                    color += half3(.044,.148,.155) * exp2(-dot(plume,plume)*1.8) * coverage;
+                }
                 // Soft rippled waterline where real scene geometry is just under the surface.
                 float rim = exp(-thickness*18) * smoothstep(.52,.9,Noise(p*8.3));
-                color += _Shallow.rgb * rim * .13;
+                // Fade the broken edge into a soft waterline in the distance.
+                rim = lerp(rim, exp(-thickness*18)*.26, smoothstep(.035,.11,footprint));
+                color += _Shallow.rgb * rim * .16;
                 return half4(MixFog(color, i.fog), (0.39 + coverage*.53 + fresnel*.08) * _Opacity);
             }
             ENDHLSL

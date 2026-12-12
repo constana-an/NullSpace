@@ -11,6 +11,25 @@ namespace NullSpace.Tests.EditMode
     public class ComicLightMaskTests
     {
         [Test]
+        public void PaperPrint_UsesTheCorrectedMeshAxes_AndLeavesExteriorDisabled()
+        {
+            var mat = new Material(Shader.Find(ComicCompiledStyle.ShellShader));
+            try
+            {
+                Assert.AreEqual(0f, mat.GetVector("_PrintBox").w);
+                var correction = Matrix4x4.TRS(new Vector3(.12f, -.36f, 1.5f),
+                    Quaternion.Euler(-90, 180, 0), new Vector3(.01f, .01f, .01f));
+                ComicCompiledStyle.BindPrint(mat, correction, new Vector3(10, 4, 6));
+                Assert.AreEqual(new Vector4(5, 4, 3, 1), mat.GetVector("_PrintBox"));
+                Vector4 vertex = new Vector4(241, 57, -73, 1);
+                Vector4 expected = correction * vertex;
+                for (int i = 0; i < 3; ++i)
+                    Assert.AreEqual(expected[i], Vector4.Dot(mat.GetVector("_Print" + "XYZ"[i]), vertex), 1e-5f);
+            }
+            finally { Object.DestroyImmediate(mat); }
+        }
+
+        [Test]
         public void Fold_IsLitAboveHalf_ExactlyWhenKeyOrLampIsAboveItsThreshold()
         {
             for (int r = 0; r < 256; r++)

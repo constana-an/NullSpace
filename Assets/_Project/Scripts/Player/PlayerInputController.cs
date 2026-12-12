@@ -85,6 +85,8 @@ namespace NullSpace.Player
         // pause and Reset still work. Release reads input again from the next frame, with nothing carried over.
         readonly System.Collections.Generic.List<string> m_Holds = new System.Collections.Generic.List<string>();
 
+        bool m_ReportedReady;
+
         /// <summary>A presentation holds the view (cinematic).</summary>
         public bool IsHeld => m_Holds.Count > 0;
 
@@ -512,6 +514,11 @@ namespace NullSpace.Player
             }
             if (canMove)
             {
+                if (!m_ReportedReady)
+                {
+                    Rendering.FrameTimeProbe.MovementReady(gameObject.scene);
+                    m_ReportedReady = true;
+                }
                 motor.MoveInput = move;
                 NoteReading();
                 if (m_Jump.WasPressedThisFrame()) motor.RequestJump();

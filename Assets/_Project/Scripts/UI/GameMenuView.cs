@@ -32,6 +32,7 @@ namespace NullSpace.UI
         Label m_NewBest;
         Button m_ChapterContinue;
         bool m_LoadingChapter;
+        ThreadPriority? m_PreviousLoadingPriority;
         // Post-game (user 2026-11-29): "return to the hall" and "replay from the start" on a chapter-complete screen
         // whose level has a return point (chapter 5's day ending). Created at runtime before MAIN MENU.
         Button m_ChapterReturn, m_ChapterReplay;
@@ -204,6 +205,7 @@ namespace NullSpace.UI
 
         void OnDisable()
         {
+            RestoreLoadingPriority();
             UiText.LanguageChanged -= OnLanguageChanged;
             if (m_Settings != null)
             {
@@ -299,13 +301,45 @@ namespace NullSpace.UI
             if (level == null || !level.InSequence) return;
             ChapterInfo next = Chapters.NextChapter(Chapters.Of(level.LevelId));
             if (next == null || next.Levels.Count == 0) return;
-            if (m_LoadingChapter) return;
+            if (m_LoadingChapter || !isActiveAndEnabled) return;
             Debug.Log($"[GameMenu] Continue to chapter {next.Id}");
             m_LoadingChapter = true;
             m_ChapterComplete?.SetEnabled(false);
             if (m_ChapterContinue != null) m_ChapterContinue.text = UiText.Get("chapter.loading");
             var target = next.Levels[0];
-            LevelFlow.ActivateHandoff(target, LevelFlow.PrepareHandoff(target));
+            // Spend more of the frozen results screen on asset integration. No
+            // scene request is made until the player commits to the next chapter.
+            try
+            {
+                if (Application.backgroundLoadingPriority != ThreadPriority.High)
+                {
+                    m_PreviousLoadingPriority = Application.backgroundLoadingPriority;
+                    Application.backgroundLoadingPriority = ThreadPriority.High;
+                }
+                var loading = LevelFlow.PrepareHandoff(target);
+                LevelFlow.ActivateHandoff(target, loading);
+                if (loading == null) RestoreLoadingPriority();
+                else loading.completed += OnChapterLoaded;
+            }
+            catch
+            {
+                RestoreLoadingPriority();
+                m_LoadingChapter = false;
+                m_ChapterComplete?.SetEnabled(true);
+                throw;
+            }
+        }
+
+        void OnChapterLoaded(AsyncOperation _) => RestoreLoadingPriority();
+
+        // OnDisable normally runs while the outgoing scene unloads, before the
+        // next scene starts. Completion covers a retained owner. Both are idempotent.
+        void RestoreLoadingPriority()
+        {
+            if (!m_PreviousLoadingPriority.HasValue) return;
+            if (Application.backgroundLoadingPriority == ThreadPriority.High)
+                Application.backgroundLoadingPriority = m_PreviousLoadingPriority.Value;
+            m_PreviousLoadingPriority = null;
         }
 
         /// <summary>

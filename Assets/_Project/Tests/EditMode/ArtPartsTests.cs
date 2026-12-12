@@ -34,6 +34,26 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void HallFacing_PlanesAreAtTheFinishedSurfaceInWorldSpace()
+        {
+            var entries = ArtParts.Load().parts.Where(p => p.panelPlaneWS != Vector4.zero).ToArray();
+            Assert.That(entries, Has.Length.EqualTo(3));
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/Level_C1M_02_ShedHall.json"));
+            Vector3 floor = level.rooms.Single(r => r.roomId == "Room_HALL").position;
+            void Check(string name, Vector3 inward, Vector3 point)
+            {
+                var entry = entries.Single(p => p.model.EndsWith(name, System.StringComparison.Ordinal));
+                Assert.IsTrue(entry.artDetail && entry.beforeBake);
+                Assert.AreEqual("Room_HALL", entry.roomId);
+                Assert.AreEqual(inward, (Vector3)entry.panelPlaneWS);
+                Assert.AreEqual(Vector3.Dot(inward, floor + point), entry.panelPlaneWS.w, .001f);
+            }
+            Check("HallPaving", Vector3.up, Vector3.zero);
+            Check("HallRevealEast", Vector3.left, 11.904f * Vector3.right);
+            Check("HallRevealWest", Vector3.right, 11.904f * Vector3.left);
+        }
+
+        [Test]
         public void ObjectSkin_PreservesRendererAndPhysics()
         {
             const string level = "ArtParts_ObjectSkin_Test", room = "Room_Test";

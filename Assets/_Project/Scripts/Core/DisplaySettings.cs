@@ -8,7 +8,7 @@ namespace NullSpace.Core
     public enum DisplayMode { Fullscreen, Windowed }
 
     /// <summary>
-    /// Step 5 display settings (Settings screen, DISPLAY tab): window mode, resolution, vSync and a frame-rate cap.
+    /// Display settings: window mode, resolution, detail, vSync and a frame-rate cap.
     /// Persisted in PlayerPrefs like <see cref="GameSettings"/> and applied at once.
     ///
     /// Applying is a no-op in the Editor and in batch mode (tests, -nographics autoplay), so nothing here can change a
@@ -19,6 +19,10 @@ namespace NullSpace.Core
     /// </summary>
     public static class DisplaySettings
     {
+        // Persistent values. Keep the default at 1 when an older profile has no key.
+        public enum DetailMode { Performance = 0, Default = 1, High = 2 }
+
+        const string DetailKey = "NullSpace.Settings.Detail";
         const string ModeKey = "NullSpace.Settings.DisplayMode";
         const string WidthKey = "NullSpace.Settings.ResolutionWidth";
         const string HeightKey = "NullSpace.Settings.ResolutionHeight";
@@ -64,6 +68,38 @@ namespace NullSpace.Core
 
         public static int FrameCap => SnapFrameCap(PlayerPrefs.GetInt(FrameCapKey, DefaultFrameCap));
 
+        // Renderers may read this every frame. Avoid a native preference lookup and
+        // reflection on that path. Reset the cache when entering a new play session.
+        static DetailMode? s_Detail;
+        public static DetailMode Detail
+        {
+            get
+            {
+                if (!s_Detail.HasValue)
+                    s_Detail = ValidDetail(PlayerPrefs.GetInt(DetailKey, (int)DetailMode.Default));
+                return s_Detail.Value;
+            }
+            set => SetDetail(value);
+        }
+
+        static DetailMode ValidDetail(int value) => value >= (int)DetailMode.Performance && value <= (int)DetailMode.High
+            ? (DetailMode)value : DetailMode.Default;
+
+        public static void SetDetail(DetailMode value)
+        {
+            s_Detail = ValidDetail((int)value);
+            PlayerPrefs.SetInt(DetailKey, (int)s_Detail.Value);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+
+        public static DetailMode NextDetail(DetailMode current) => current switch
+        {
+            DetailMode.Default => DetailMode.High,
+            DetailMode.High => DetailMode.Performance,
+            _ => DetailMode.Default
+        };
+
         public static void SetMode(DisplayMode mode)
         {
             PlayerPrefs.SetInt(ModeKey, (int)mode);
@@ -89,7 +125,7 @@ namespace NullSpace.Core
             Save(screen: false);
         }
 
-        /// <summary>Forgets every choice: fullscreen at the display's own resolution, vSync on, no cap.</summary>
+        /// <summary>Fullscreen at native resolution, default detail, vSync on, no cap.</summary>
         public static void ResetToDefaults()
         {
             bool hadScreen = HasMode || HasResolution;
@@ -98,6 +134,8 @@ namespace NullSpace.Core
             PlayerPrefs.DeleteKey(HeightKey);
             PlayerPrefs.DeleteKey(VSyncKey);
             PlayerPrefs.DeleteKey(FrameCapKey);
+            PlayerPrefs.DeleteKey(DetailKey);
+            s_Detail = null;
             PlayerPrefs.Save();
             ApplyTiming();
             if (hadScreen) ApplyScreen(NativeResolution(), DefaultMode);
@@ -189,7 +227,7 @@ namespace NullSpace.Core
 
         public static string Describe() =>
             $"mode={Mode} resolution={(HasResolution ? Resolution(Vector2Int.zero).x + "x" + Resolution(Vector2Int.zero).y : "native")} " +
-            $"vsync={VSync} cap={(FrameCap == 0 ? "off" : FrameCap.ToString())}";
+            $"vsync={VSync} cap={(FrameCap == 0 ? "off" : FrameCap.ToString())} detail={Detail}";
 
         // --- applying -----------------------------------------------------------------------------------------
 
@@ -249,6 +287,7 @@ namespace NullSpace.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
+            s_Detail = null;
             Changed = null;
             s_IdleReasons.Clear();
         }

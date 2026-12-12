@@ -19,6 +19,7 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(DisplaySettings.HasMode);
             Assert.IsFalse(DisplaySettings.HasResolution);
             Assert.AreEqual(DisplayMode.Fullscreen, DisplaySettings.Mode);
+            Assert.AreEqual(DisplaySettings.DetailMode.Default, DisplaySettings.Detail);
             Assert.IsTrue(DisplaySettings.VSync);
             Assert.AreEqual(0, DisplaySettings.FrameCap);
             Assert.AreEqual(R(2880, 1864), DisplaySettings.Resolution(R(2880, 1864)));
@@ -51,6 +52,47 @@ namespace NullSpace.Tests.EditMode
                 Assert.AreEqual(0, DisplaySettings.FrameCap);
             }
             finally { DisplaySettings.Changed -= on; }
+        }
+
+        [Test]
+        public void Detail_ReadsSavedValue_CyclesAndResetsWithoutChangingTiming()
+        {
+            const string key = "NullSpace.Settings.Detail";
+            PlayerPrefs.SetInt(key, (int)DisplaySettings.DetailMode.Performance);
+            Assert.AreEqual(DisplaySettings.DetailMode.Performance, DisplaySettings.Detail);
+            DisplaySettings.SetFrameCap(90);
+            DisplaySettings.SetVSync(false);
+            int changes = 0;
+            System.Action onChanged = () => changes++;
+            DisplaySettings.Changed += onChanged;
+            try
+            {
+                DisplaySettings.Detail = DisplaySettings.NextDetail(DisplaySettings.Detail);
+                Assert.AreEqual(DisplaySettings.DetailMode.Default, DisplaySettings.Detail);
+                DisplaySettings.SetDetail(DisplaySettings.NextDetail(DisplaySettings.Detail));
+                Assert.AreEqual(DisplaySettings.DetailMode.High, DisplaySettings.Detail);
+                Assert.AreEqual(2, PlayerPrefs.GetInt(key));
+                StringAssert.Contains("detail=High", DisplaySettings.Describe());
+                Assert.AreEqual(DisplaySettings.DetailMode.Performance, DisplaySettings.NextDetail(DisplaySettings.Detail));
+                Assert.AreEqual(2, changes);
+                Assert.AreEqual(90, DisplaySettings.FrameCap);
+                Assert.IsFalse(DisplaySettings.VSync);
+                DisplaySettings.ResetToDefaults();
+                Assert.IsFalse(PlayerPrefs.HasKey(key));
+                Assert.AreEqual(3, changes);
+                PlayerPrefs.SetInt(key, 99);
+                Assert.AreEqual(DisplaySettings.DetailMode.Default, DisplaySettings.Detail);
+            }
+            finally { DisplaySettings.Changed -= onChanged; }
+        }
+
+        [TestCase(DisplaySettings.DetailMode.Performance, "PERFORMANCE", "性能")]
+        [TestCase(DisplaySettings.DetailMode.Default, "DEFAULT", "默认")]
+        [TestCase(DisplaySettings.DetailMode.High, "HIGH", "精细")]
+        public void Detail_HasBothLabels(DisplaySettings.DetailMode mode, string en, string zh)
+        {
+            Assert.AreEqual(en, UiText.Get(UiLanguage.English, "settings.detail." + mode));
+            Assert.AreEqual(zh, UiText.Get(UiLanguage.Chinese, "settings.detail." + mode));
         }
 
         [Test]

@@ -55,6 +55,21 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void ReenteringLevel_DoesNotReuseLampStateOrWrittenFlags()
+        {
+            string json = Sandbox;
+            LevelLayout first = LevelLayout.FromJson(json);
+            var authored = first.FindLamp("Lamp_1").lamp;
+            authored.yaw = 90;
+            LevelLayout slotted = LevelLayout.FromJson(With(LampLine, @"{ ""id"": ""Lamp_1"", ""socket"": ""LS_R_1"" }"));
+            Assert.IsFalse(slotted.FindLamp("Lamp_1").lamp.HasPosition);
+            var restored = LevelLayout.FromJson(json).FindLamp("Lamp_1").lamp;
+            Assert.AreNotSame(authored, restored);
+            Assert.IsTrue(restored.HasPosition);
+            Assert.AreEqual(0f, restored.yaw);
+        }
+
+        [Test]
         public void DefaultsWhenNotWritten()
         {
             LevelLayout level = LevelLayout.FromJson(With(ShojiE,

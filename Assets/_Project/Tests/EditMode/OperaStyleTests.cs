@@ -12,6 +12,82 @@ namespace NullSpace.Tests.EditMode
     /// fallback. The compiled rooms themselves are checked by the generated scene (collision fingerprint, verify).</summary>
     public class OperaStyleTests
     {
+        [TestCase("M_PS_LimestonePale")]
+        [TestCase("M_PS_StreetBrickA")]
+        [TestCase("CourtHoned_M_PS_WetPaving")]
+        public void CampaignStone_KeepsPackedMapsAndDepthPasses(string finish)
+        {
+            const string folder = "Assets/_Project/Art/ParadoxSanctuary/V10_3/Lookdev/Materials/";
+            var source = AssetDatabase.LoadAssetAtPath<Material>(folder + finish + ".mat");
+            var shader = Resources.Load<Shader>("SHD_OperaMasonry");
+            Assert.IsNotNull(source);
+            Assert.IsNotNull(shader);
+            Assert.IsFalse(ShaderUtil.ShaderHasError(shader));
+            var copy = new Material(source) { shader = shader };
+            try
+            {
+                foreach (string map in new[] { "_BaseMap", "_BumpMap", "_MetallicGlossMap", "_OcclusionMap" })
+                {
+                    Assert.IsNotNull(source.GetTexture(map), map);
+                    Assert.AreEqual(source.GetTexture(map), copy.GetTexture(map), map);
+                }
+                // A batch EditMode run may not have rendered a camera yet. Check the
+                // imported first subshader directly, before any runtime fallback choice.
+                var stone = ShaderUtil.GetShaderData(shader).GetSerializedSubshader(0);
+                Assert.IsNotNull(stone);
+                var names = Enumerable.Range(0, stone.PassCount).Select(i => stone.GetPass(i).Name).ToArray();
+                CollectionAssert.IsSubsetOf(new[] { "CourtForward", "ShadowCaster", "DepthOnly", "DepthNormals" }, names);
+                Assert.AreEqual("Universal Render Pipeline/Lit", source.shader.name);
+            }
+            finally { Object.DestroyImmediate(copy); }
+        }
+
+        [Test]
+        public void ChandelierPool_DefaultsToOffOutsideFoyer()
+        {
+            var shader = Shader.Find(OperaLevelStyle.ShellShader);
+            Assert.IsNotNull(shader);
+            var material = new Material(shader);
+            try
+            {
+                Assert.IsTrue(material.HasProperty("_FoyerOrigin"));
+                Assert.AreEqual(0f, material.GetVector("_FoyerOrigin").w);
+            }
+            finally { Object.DestroyImmediate(material); }
+        }
+
+        [Test]
+        public void OperaMasks_KeepMetalAndOcclusionExceptionsAndRouteSmoothnessToBc4()
+        {
+            const string root = "Assets/_Project/Art/Chapter7/OperaKit";
+            int packed = 0, exceptions = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { root }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.EndsWith("_Mask.png", System.StringComparison.Ordinal)) continue;
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                var desktop = importer.GetPlatformTextureSettings("Standalone");
+                string file = System.IO.Path.GetFileName(path);
+                if (file == "T_C7_m2b_FollowSpot_Mask.png" || file == "T_m2aud_Limestone_Mask.png")
+                {
+                    Assert.AreEqual(TextureImporterSwizzle.R, importer.swizzleR, path);
+                    Assert.IsFalse(desktop.overridden && desktop.format == TextureImporterFormat.BC4, path);
+                    ++exceptions;
+                    continue;
+                }
+
+                Assert.AreEqual(TextureImporterSwizzle.A, importer.swizzleR, path);
+                Assert.IsTrue(desktop.overridden, path);
+                Assert.AreEqual(TextureImporterFormat.BC4, desktop.format, path);
+                Assert.AreEqual(2048, desktop.maxTextureSize, path);
+                Assert.IsTrue(importer.mipmapEnabled, path);
+                Assert.IsFalse(importer.sRGBTexture, path);
+                ++packed;
+            }
+            Assert.AreEqual(22, packed);
+            Assert.AreEqual(2, exceptions);
+        }
+
         [Test]
         public void WetStreet_CapsOnlyTheReflectedImageAndTracksWindowSize()
         {

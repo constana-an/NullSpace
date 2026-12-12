@@ -283,6 +283,7 @@ namespace NullSpace.Tests.PlayMode
             yield return GameSeconds(.1f);
             Assert.IsTrue(Hud.CutLineInView(), "facing the cut panel: in view");
             StringAssert.Contains(UiText.Get("hint.cut", Input.InteractLabel), Hud.TutorialText);
+            Assert.IsEmpty(Hud.PromptText, "The first cut lesson already names the key and the hold time.");
             yield return Tap(m_Keyboard.tabKey);
             StringAssert.Contains("CUT", Scanner.Text);
             ComfortSettings.Rotation = RotationComfort.ReducedMotion;

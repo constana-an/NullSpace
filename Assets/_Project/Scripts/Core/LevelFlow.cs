@@ -33,6 +33,7 @@ namespace NullSpace.Core
         // the door. A held asynchronous operation would otherwise block later loads.
         internal static AsyncOperation PrepareHandoff(string levelId)
         {
+            Rendering.FrameTimeProbe.Handoff(levelId, false);
             var loading = SceneManager.LoadSceneAsync(levelId);
             if (loading != null) loading.allowSceneActivation = false;
             return loading;
@@ -40,11 +41,20 @@ namespace NullSpace.Core
 
         internal static void ActivateHandoff(string levelId, AsyncOperation loading)
         {
+            Rendering.FrameTimeProbe.Handoff(levelId, true);
             if (loading == null) { LoadLevel(levelId); return; }
             GamePause.Resume();
             PendingFadeIn = true;
             Debug.Log($"[LevelFlow] Loading {levelId}");
             loading.allowSceneActivation = true;
+            // Only after the player commits. Keep audio generation inside the
+            // measured handoff, with no extra frame or activation gate.
+            if (levelId == "Level_C6_SnowInn" && !loading.isDone)
+            {
+                Audio.AmbientDirector.PrepareDrone(levelId, loading);
+                Rooms.FallFeedback.PrepareWind(loading);
+                Rendering.SnowInnFootprintPresenter.PrepareSounds(loading);
+            }
         }
 
         public static void LoadMainMenu()

@@ -66,14 +66,15 @@ namespace NullSpace.Rooms
                 throw new ArgumentException("Level JSON is empty.");
 
             var layout = JsonUtility.FromJson<LevelLayout>(json);
-            LevelJsonKeys.Check(json); // Ch5: unknown / duplicate keys in chapter 5 data (no-op for older levels)
+            var keys = new LevelJsonKeys(json);
+            keys.Check(); // Ch5: unknown / duplicate keys in chapter 5 data (no-op for older levels)
             // Ch6 §3.3: standing doors forbid a sun in P1 (only parsed again for levels that have standing doors)
-            layout.m_WritesSun = json.IndexOf("\"standingDoors\"", StringComparison.Ordinal) >= 0 && LevelJsonKeys.WritesRootKey(json, "sun");
+            layout.m_WritesSun = json.IndexOf("\"standingDoors\"", StringComparison.Ordinal) >= 0 && keys.WritesRootKey("sun");
             // Ch5 night §10 rule C: JsonUtility cannot tell an unwritten timeSwitch.requires from an empty one.
-            if (layout.timeSwitch != null && LevelJsonKeys.TimeSwitchWritesRequires(json))
+            if (layout.timeSwitch != null && keys.TimeSwitchWritesRequires())
                 (layout.timeSwitch.requires ??= new TimeSwitchRequiresLayout()).written = true;
-            LevelJsonKeys.MarkLampPositions(json, layout); // Ch6 P2 §7.3: a lamp's position written or not
-            LevelJsonKeys.ReadActSocketFlags(json, layout); // Ch6 phase 2 §1.1: unwritten door overrides stay null
+            keys.MarkLampPositions(layout); // Ch6 P2 §7.3: a lamp's position written or not
+            keys.ReadActSocketFlags(layout); // Ch6 phase 2 §1.1: unwritten door overrides stay null
             layout.Validate();
             return layout;
         }

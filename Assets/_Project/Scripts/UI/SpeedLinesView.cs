@@ -45,7 +45,10 @@ namespace NullSpace.UI
             m_Lines.style.right = 0f;
             m_Lines.style.bottom = 0f;
             m_Lines.style.backgroundImage = new StyleBackground(m_Texture);
-            m_Lines.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+            m_Lines.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+            m_Lines.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+            m_Lines.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
+            m_Lines.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
             m_Lines.style.unityBackgroundImageTintColor = new Color(0.91f, 0.63f, 0.56f); // Peach (GDD 5.2)
             m_Lines.style.opacity = 0f;
             m_Lines.style.display = DisplayStyle.None;

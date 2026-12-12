@@ -119,7 +119,11 @@ namespace NullSpace.Puzzles
             LevelInfo info = LevelInfo.Find();
             m_LevelId = info != null && !string.IsNullOrEmpty(info.LevelId) ? info.LevelId : gameObject.scene.name;
 
-            LevelLayout layout = LevelLayout.FromJson(m_Graph.LevelJson.text);
+            // The shadow worker needs a private copy. Other levels only read the
+            // layout here and can reuse the scene's validated data.
+            LevelLayout layout = m_Graph.Layout;
+            if (layout == null || layout.shadowSurfaces?.Count > 0)
+                layout = LevelLayout.FromJson(m_Graph.LevelJson.text);
             m_Goal = layout.HasGoal ? layout.goal.roomId : null;
             m_HasNight = layout.HasNight;
             if (m_HasNight)

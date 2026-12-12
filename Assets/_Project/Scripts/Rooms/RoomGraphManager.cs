@@ -211,10 +211,24 @@ namespace NullSpace.Rooms
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
 
             m_Rooms.AddRange(FindObjectsByType<RoomShell>(FindObjectsSortMode.None));
+            // Materialize each Unity object name once per room. Door matching
+            // still follows the authored child order and includes inactive parts.
+            var doorParts = new List<(Transform child, string name)>();
             foreach (RoomShell room in m_Rooms)
             {
+                room.GraphOwner = this;
+                if (room.Doors.Count == 0) continue;
                 Transform geometry = room.transform.Find(GreyboxRoomBuilder.GeometryName);
                 Transform collision = room.transform.Find(GreyboxRoomBuilder.CollisionName);
+                doorParts.Clear();
+                foreach (Transform child in geometry)
+                {
+                    string part = child.name;
+                    if (part.StartsWith("DoorFrame_", StringComparison.Ordinal)
+                        || part.StartsWith("Cut", StringComparison.Ordinal)
+                        || part.StartsWith("Fold", StringComparison.Ordinal))
+                        doorParts.Add((child, part));
+                }
                 foreach (DoorOpening door in room.Doors)
                 {
                     string membraneName = GreyboxRoomBuilder.MembranePrefix + door.socketId;
@@ -223,29 +237,34 @@ namespace NullSpace.Rooms
                     var foldFrames = new List<Renderer>();
                     var cutPanels = new List<Renderer>();
                     var cutEdges = new List<Renderer>();
-                    foreach (Transform child in geometry)
+                    string cutPanel = "CutPanel_" + door.socketId, cutPrefix = cutPanel + "_";
+                    string cutEdge = "CutEdge_" + door.socketId + "_", frame = "DoorFrame_" + door.socketId + "_";
+                    string foldPanel = "FoldPanel_" + door.socketId, foldPrefix = foldPanel + "_";
+                    string foldFrame = "FoldFrame_" + door.socketId, foldFramePrefix = foldFrame + "_";
+                    foreach (var (child, part) in doorParts)
                     {
-                        if (child.name == $"CutPanel_{door.socketId}" || child.name.StartsWith($"CutPanel_{door.socketId}_", StringComparison.Ordinal))
+                        if (part == cutPanel || part.StartsWith(cutPrefix, StringComparison.Ordinal))
                             cutPanels.AddRange(child.GetComponentsInChildren<Renderer>(true));
-                        if (child.name.StartsWith($"CutEdge_{door.socketId}_", StringComparison.Ordinal))
+                        if (part.StartsWith(cutEdge, StringComparison.Ordinal))
                             cutEdges.AddRange(child.GetComponentsInChildren<Renderer>(true));
-                        if (child.name.StartsWith($"DoorFrame_{door.socketId}_")) frames.Add(child.GetComponent<Renderer>());
-                        if (child.name == $"FoldPanel_{door.socketId}" || child.name.StartsWith($"FoldPanel_{door.socketId}_", StringComparison.Ordinal))
+                        if (part.StartsWith(frame, StringComparison.Ordinal)) frames.Add(child.GetComponent<Renderer>());
+                        if (part == foldPanel || part.StartsWith(foldPrefix, StringComparison.Ordinal))
                             panels.Add(child.GetComponent<Renderer>());
-                        if (child.name == $"FoldFrame_{door.socketId}" || child.name.StartsWith($"FoldFrame_{door.socketId}_", StringComparison.Ordinal))
+                        if (part == foldFrame || part.StartsWith(foldFramePrefix, StringComparison.Ordinal))
                             foldFrames.Add(child.GetComponent<Renderer>());
                     }
+                    Transform membraneCollider = collision.Find(membraneName);
                     m_Sockets[door.socketId] = new SocketView
                     {
                         Room = room,
                         Membrane = geometry.Find(membraneName)?.GetComponent<Renderer>(),
-                        MembraneCollider = collision.Find(membraneName)?.gameObject,
+                        MembraneCollider = membraneCollider?.gameObject,
                         Frame = frames.ToArray(),
                         FoldPanel = panels.ToArray(),
                         FoldFrame = foldFrames.ToArray(),
                         CutPanel = cutPanels.ToArray(),
                         CutEdge = cutEdges.ToArray(),
-                        CutCollider = collision.Find($"CutPanel_{door.socketId}")?.gameObject,
+                        CutCollider = collision.Find(cutPanel)?.gameObject,
                         CoverCollider = collision.Find(GreyboxRoomSolver.CutCoverName(door.socketId))?.gameObject,
                         Cover = geometry.Find(GreyboxRoomSolver.CutCoverName(door.socketId)),
                     };
@@ -255,7 +274,6 @@ namespace NullSpace.Rooms
                         added.CoverPosition = added.Cover.localPosition;
                         added.CoverRotation = added.Cover.localRotation;
                     }
-                    Transform membraneCollider = collision.Find(membraneName);
                     if (membraneCollider != null && membraneCollider.TryGetComponent(out Collider c))
                         m_MembraneColliders[c] = door.socketId;
                 }
@@ -300,6 +318,8 @@ namespace NullSpace.Rooms
         void OnDestroy()
         {
             s_DisplayNames.Clear();
+            foreach (RoomShell room in m_Rooms)
+                if (room != null && room.GraphOwner == this) room.GraphOwner = null;
             RestoreCutMaterials();
             foreach (IPowerSource source in m_PowerSources)
             {
