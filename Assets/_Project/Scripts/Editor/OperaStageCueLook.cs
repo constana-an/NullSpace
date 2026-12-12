@@ -20,8 +20,8 @@ namespace NullSpace.EditorTools
         {
             var stage = ctx.Rooms["Room_STAGE"];
             var wing = ctx.Rooms["Room_WINGR"];
-            var timber = Finish("WorkOak");
-            var brass = Finish("Brass");
+            var timber = OperaStageFinish.Finish(Finish("WorkOak"),false);
+            var brass = OperaStageFinish.Finish(Finish("Brass"),true);
             var velvet = Finish("Curtain");
             var dark = Finish("Black");
             var blue = Finish("CupolaBlue");
@@ -55,8 +55,10 @@ namespace NullSpace.EditorTools
             }
             Block(winch, "Head", 0, 2.36f, -.11f, .82f, .125f, .17f, timber);
             Block(winch, "Foot", 0, .78f, -.11f, .82f, .10f, .17f, timber);
+            OperaStageFinish.Winch(winch, brass);
+            OperaStageFinish.Lever(wing.GetComponentInChildren<CueGo>().transform, timber, brass);
             Weight(winch, -.17f, moon, blue, brass, dark);
-            Weight(winch, .17f, curtain, velvet, brass, dark);
+            var carriage = Weight(winch, .17f, curtain, velvet, brass, dark);
             var workDoor = wg.Find("DoorFrame_Socket_WR_W_Head");
             workDoor.GetComponent<MeshRenderer>().sharedMaterial = timber;
             foreach (var suffix in new[] { "_JambL", "_JambR" })
@@ -92,12 +94,8 @@ namespace NullSpace.EditorTools
             foreach (var part in curtain.GetComponentsInChildren<MeshRenderer>())
                 if (part.name.Contains("_Hill_") || part.name.Contains("_Star_") || part.name.EndsWith("_Sky"))
                     part.enabled = false;
-            for (int i = 0; i < 19; i++)
-                Block(curtain.transform, "Velvet fold", (i - 9) * .35f, .055f, -.075f,
-                    .33f, 1.85f, .13f, velvet, PrimitiveType.Cylinder);
-            // The same double brass edge identifies the moving curtain and the cue carriage.
-            foreach (float y in new[] { -1.87f, -1.73f })
-                Block(curtain.transform, "Curtain hem", 0, y, -.101f, 6.76f, .048f, .044f, brass);
+            carriage.SetFabric(OperaStageFinish.Drape(curtain.transform, velvet, brass));
+            OperaStageFinish.Lighting(ctx, stage, rake);
             foreach (var flat in platforms.Where(p => p.Id.StartsWith("Fly_Moon")))
             {
                 foreach (var part in flat.GetComponentsInChildren<MeshRenderer>())
@@ -201,7 +199,7 @@ namespace NullSpace.EditorTools
                     .localRotation = Quaternion.Euler(0, 0, r.tilt);
         }
 
-        static void Weight(Transform rack, float x, MovingPlatform batten, Material enamel, Material brass, Material dark)
+        static OperaCueCounterweight Weight(Transform rack, float x, MovingPlatform batten, Material enamel, Material brass, Material dark)
         {
             Block(rack, "Fly line", x, 1.57f, -.125f, .036f, 1.43f, .037f, brass);
             foreach (float dx in new[] { -.109f, .109f })
@@ -211,7 +209,9 @@ namespace NullSpace.EditorTools
             Block(weight, "Batten finish", 0, 0, -.069f, .161f, .305f, .042f, enamel);
             foreach (float y in new[] { -.103f, .103f })
                 Block(weight, "Beaded edge", 0, y, -.099f, .167f, .034f, .033f, brass);
-            weight.gameObject.AddComponent<OperaCueCounterweight>().Configure(batten, 1.07f, 1.68f);
+            var carriage = weight.gameObject.AddComponent<OperaCueCounterweight>();
+            carriage.Configure(batten, 1.07f, 1.68f);
+            return carriage;
         }
 
         static Transform Mount(Transform parent, string name, Vector3 point)

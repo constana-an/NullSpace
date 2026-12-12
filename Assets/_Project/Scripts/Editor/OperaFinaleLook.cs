@@ -28,7 +28,7 @@ namespace NullSpace.EditorTools
             }
             OperaStageCueLook.Build(ctx);
             OperaFoyerFirstLook.Build(ctx);
-            // Project one photograph over the set walls and floor. Its joints line up from the painted sill.
+            // Project the five release-player views in Tools/BuildTour/c7_backing_round2.json from one sill.
             var room = ctx.Rooms["Room_STREET"];
             const string path = Sanctuary + "/OperaStreetBacking.mat";
             var shader = Load<Shader>(Sanctuary + "/OperaStreetBacking.shader");
@@ -41,7 +41,10 @@ namespace NullSpace.EditorTools
             material.shader = shader;
             material.SetTexture("_BaseMap", Load<Texture2D>(Sanctuary + "/OperaStreetBacking.jpg"));
             material.SetTexture("_PavingMap", Load<Texture2D>(Sanctuary + "/OperaStreetPaving.jpg"));
-            material.SetVector("_Eye", room.TransformPoint(new Vector3(0f, 1.6f, -4.53f)));
+            material.SetTexture("_LeftMap", Load<Texture2D>(Sanctuary + "/OperaStreetLeft.jpg"));
+            material.SetTexture("_RightMap", Load<Texture2D>(Sanctuary + "/OperaStreetRight.jpg"));
+            material.SetTexture("_SkyMap", Load<Texture2D>(Sanctuary + "/OperaStreetSky.jpg"));
+            material.SetVector("_Eye", room.TransformPoint(new Vector3(0f, 1.65f, -3f)));
             EditorUtility.SetDirty(material);
             Panel(room, material, "Street", new Vector3(0, 2.5f, 2.95f), Vector3.zero, new Vector2(8, 5));
             Panel(room, material, "Paving", new Vector3(0, 0.008f, -0.09f), Vector3.right * 90, new Vector2(8, 6.12f));

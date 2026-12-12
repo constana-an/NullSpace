@@ -73,6 +73,7 @@ namespace NullSpace.Puzzles
         public static float WingSeconds => s_WingSeconds;
 
         ChapterInfo m_Chapter;
+        AsyncOperation m_StreetLoad;
 
         void Start()
         {
@@ -99,6 +100,7 @@ namespace NullSpace.Puzzles
 
         void OnDestroy()
         {
+            if (m_StreetLoad != null) m_StreetLoad.allowSceneActivation = true;
             if (puzzle != null)
             {
                 puzzle.StateChanged -= OnStateChanged;
@@ -146,12 +148,17 @@ namespace NullSpace.Puzzles
             if (level.LevelId == OperaSanctuaryProgress.Opera && GoalScene == OperaSanctuaryProgress.Street)
             {
                 Advancing = state == PuzzleState.Completing || state == PuzzleState.Complete;
+                if (state == PuzzleState.Completing && m_StreetLoad == null)
+                    m_StreetLoad = LevelFlow.PrepareHandoff(GoalScene);
                 if (state == PuzzleState.Complete)
                 {
 #if !NULLSPACE_OPERA_REVIEW
                     OperaSanctuaryProgress.Begin(puzzle.CompletionSeconds, puzzle.Moves);
 #endif
-                    LevelFlow.LoadLevel(GoalScene);
+                    NullSpace.Playtests.ParadoxStreetArrival.CarryView(puzzle.Player);
+                    puzzle.Graph.GetComponent<Audio.OperaChangeoverAudio>()?.CarryStreetLoop();
+                    LevelFlow.ActivateHandoff(GoalScene, m_StreetLoad);
+                    m_StreetLoad = null;
                 }
                 return;
             }

@@ -1,0 +1,9 @@
+{
+  "steps": [
+    "settle", "look 180 0", "frames arrival 3",
+    "walkto 3.3 0 15.04", "walkto 3.3 1.5 11.96", "walkto 3.23 1.5 8.24",
+    "lookat -12 2 3.5", "frames watercourt 3",
+    "walkto -2.04 1.5 8.24", "walkto -13.36 -4.5 8.24",
+    "lookat -15 3 -9", "frames basin 3"
+  ]
+}

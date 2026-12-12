@@ -48,7 +48,8 @@ namespace NullSpace.Puzzles
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, Argument);
             if (Application.isEditor || i < 0 || i + 1 >= args.Length) return;
-            GameProgress.FilePathOverride = Path.Combine(Application.persistentDataPath, ProgressFileName);
+            string profile = Arg(args, "-operaCandidateProfile") ?? Application.persistentDataPath;
+            GameProgress.FilePathOverride = Path.Combine(profile, ProgressFileName);
             GameProgress.Reload();
             var go = new GameObject(nameof(BuildTour));
             DontDestroyOnLoad(go);
@@ -59,7 +60,7 @@ namespace NullSpace.Puzzles
             int.TryParse(Arg(args, "-tourChapter") ?? "1", out tour.m_Chapter);
             tour.m_Reduced = Array.IndexOf(args, "-tourReduced") >= 0;
             tour.m_ShotsPath = Arg(args, "-tourShots");
-            if (tour.m_Mode == "shots") CheckpointStore.Clear();   // the tour's own checkpoint file: start at the spawn
+            if (tour.m_Mode == "shots" || tour.m_Mode == "opera") CheckpointStore.Clear();   // the tour's own checkpoint file: start at the spawn
             Directory.CreateDirectory(tour.m_Out);
 
             GameProgress progress = GameProgress.Current;
@@ -83,6 +84,7 @@ namespace NullSpace.Puzzles
         {
             m_ComfortBefore = ComfortSettings.Rotation;
             if (m_Reduced) ComfortSettings.Rotation = RotationComfort.ReducedMotion;
+            else if (m_Mode == "opera") ComfortSettings.Rotation = RotationComfort.Smooth;
             Debug.Log($"[Tour] start {Screen.width}x{Screen.height} vSync={QualitySettings.vSyncCount} " +
                       $"target={Application.targetFrameRate} scene={SceneManager.GetActiveScene().name}");
             IEnumerator run = m_Mode switch
@@ -91,11 +93,12 @@ namespace NullSpace.Puzzles
                 "outro" => Outro(),
                 "ending" => Ending(),
                 "shots" => Shots(),
+                "opera" => OperaTakes(),
                 _ => Fail("unknown mode " + m_Mode),
             };
             yield return run;
             Report();
-            if (m_Reduced) ComfortSettings.Rotation = m_ComfortBefore;
+            if (m_Reduced || m_Mode == "opera") ComfortSettings.Rotation = m_ComfortBefore;
             PlayerPrefs.Save();
             Debug.Log(m_Failed ? "[Tour] FAIL" : "[Tour] PASS");
             Application.Quit(m_Failed ? 1 : 0);
@@ -103,6 +106,7 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            if (m_Mode == "opera" && Time.frameCount % 12 == 0) SampleMemory();
             if (m_Phase == null) return;
             if (!m_Frames.TryGetValue(m_Phase, out List<float> list)) m_Frames[m_Phase] = list = new List<float>();
             list.Add(Time.unscaledDeltaTime);
@@ -254,8 +258,11 @@ namespace NullSpace.Puzzles
                 List<float> s = pair.Value.OrderBy(v => v).ToList();
                 if (s.Count == 0) continue;
                 float avg = s.Average();
+                int last = Math.Min(s.Count-1,(int)(s.Count*.99f));
+                int slow = s.Count(frame => frame > 1f/30f);
                 Debug.Log($"[Tour] frames phase={pair.Key} n={s.Count} avgMs={avg * 1000f:F2} medMs={s[s.Count / 2] * 1000f:F2} " +
-                          $"p95Ms={s[(int)(s.Count * 0.95f)] * 1000f:F2} maxMs={s[s.Count - 1] * 1000f:F1}");
+                          $"p95Ms={s[(int)(s.Count * 0.95f)] * 1000f:F2} maxMs={s[s.Count - 1] * 1000f:F2} " +
+                          $"p99Ms={s[last]*1000f:F2} over33={slow}");
             }
         }
     }

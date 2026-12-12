@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
+using NullSpace.Rendering;
 using NullSpace.Puzzles;
 using NullSpace.Playtests;
 using NUnit.Framework;
@@ -47,6 +48,12 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator FoyerFirst_ThenWalkIntoSanctuary()
         {
             yield return LoadAndSettle();
+            var cueLight = Object.FindAnyObjectByType<OperaDoorLight>();
+            Assert.IsNotNull(cueLight);
+            var spill = cueLight.transform.Find("Light at 113").GetComponent<MeshRenderer>();
+            var dust = cueLight.transform.Find("Dust in the rake").GetComponent<MeshRenderer>();
+            Assert.IsFalse(spill.enabled);
+            Assert.IsFalse(dust.enabled);
             var streetSound = Graph.transform.Find("Street cart").GetComponent<AudioSource>();
             Assert.IsNotNull(streetSound.clip);
             var acts = ActDirector.Active;
@@ -74,6 +81,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(Foyer,G.PartnerOf(Paint));
             Assert.IsTrue(Graph.IsTraversable(Paint), "the foyer passage is open");
             yield return Approach(Paint);
+            Assert.AreEqual(OperaDoorLight.Landing.Foyer, cueLight.Destination);
+            Assert.IsTrue(spill.enabled);
             Assert.IsFalse(streetSound.isPlaying, "the foyer cannot sound like the night street");
             Assert.AreEqual(0f,streetSound.volume);
             Press(m_Keyboard.wKey);
@@ -95,6 +104,8 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual("Page_Moon",Carry.ItemIn("CueSlot_1"));
             Assert.AreEqual("Page_Door",Carry.ItemIn("CueSlot_2"));
             Assert.AreEqual(Foyer,G.PartnerOf(Paint));
+            cueLight = Object.FindAnyObjectByType<OperaDoorLight>();
+            Assert.AreEqual(OperaDoorLight.Landing.Foyer, cueLight.Destination, "resume with the warm threshold");
             var front = Graph.FrameOf(Foyer);
             yield return WalkThrough(front.Center + front.Normal * 2f, Traversal.TraversalCount + 1);
             Assert.AreEqual("Room_STAGE", RoomName);
@@ -110,6 +121,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(G.IsTraversable(Paint), "no curtain, no street");
             Put("Gel_Amber","GelPort_Wing");
             FollowSpot.All.Single(s => s.Id == "Spot_Wing").SetAim(1);
+            Assert.AreEqual(OperaDoorLight.Landing.Closed,cueLight.Destination,"a connected but blocked street must stay dark");
             var cover = PlatformSystem.Find().Platform("WinchCover");
             yield return WaitUntil(() => cover.Motion.Target == 1 && !cover.IsMoving, 6f);
             Assert.AreEqual(1, cover.Motion.Target, "the amber beam releases the winch cover");
@@ -138,6 +150,21 @@ namespace NullSpace.Tests.PlayMode
             FaceToward(door.Center);
             Assert.AreEqual(SceneName,ActiveScene, "approaching the sill is still inside the opera");
             Assert.IsTrue(streetSound.isPlaying && streetSound.volume > 0f,"street audible on the stage side");
+            Assert.AreEqual(OperaDoorLight.Landing.Street,cueLight.Destination);
+
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.ResetPending && Puzzle.FadeAlpha <= 0f, 6f);
+            yield return WaitSeconds(.85f);
+            Assert.AreNotEqual(OperaDoorLight.Landing.Street, cueLight.Destination);
+            Assert.IsFalse(streetSound.isPlaying, "reset silences the street");
+            Assert.IsTrue(Puzzle.CanUndo);
+            Puzzle.RequestUndo();
+            yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.ResetPending && Puzzle.FadeAlpha <= 0f, 6f);
+            yield return WaitSeconds(.85f);
+            Assert.AreEqual(OperaDoorLight.Landing.Street, cueLight.Destination, "undo returns the cold light");
+            Assert.IsTrue(Graph.IsTraversable(Paint));
+            Assert.IsTrue(streetSound.isPlaying && streetSound.volume > 0f, "undo returns the cart");
+            Camera.SetPitch(12);
             Press(m_Keyboard.wKey);
             // The crossing is a short fade straight into the street, not the chapter outro's overview of the opera's
             // greybox shell (c7 playtest 2026-12-10): the camera never leaves the eye and the black lasts < 1 s.
@@ -169,10 +196,13 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(OperaSanctuaryProgress.Load(), "the painted door saves the street entrance");
             Assert.IsFalse(GameProgress.Current.IsCompleted(OperaSanctuaryProgress.Opera));
             var soundOrigin = Object.FindAnyObjectByType<ParadoxStreetArrival>().transform;
-            Assert.IsTrue(soundOrigin.Find("Street cart").GetComponent<AudioSource>().isPlaying);
+            Assert.AreSame(streetSound, soundOrigin.Find("Street cart").GetComponent<AudioSource>(),
+                "keep the same passing cart through scene activation");
+            Assert.IsTrue(streetSound.isPlaying);
             Assert.IsTrue(soundOrigin.Find("Cistern inlet").GetComponent<AudioSource>().isPlaying);
             Assert.IsNull(ActDirector.Active);
             Assert.IsFalse(Object.FindAnyObjectByType<ParadoxWalkTest>().enabled);
+            Assert.That(Camera.Pitch,Is.EqualTo(12f).Within(.2f),"no pitch snap at the street cut");
             var arrival = Motor.FeetPosition;
             Assert.Less(Vector2.Distance(new Vector2(3.3f,26.15f), new Vector2(arrival.x,arrival.z)), 1f);
             Assert.Less(Motor.transform.forward.z, -0.9f, "looking toward the watercourt");

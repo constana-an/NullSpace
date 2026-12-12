@@ -38,6 +38,25 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator StageFinish_PleatsAndSpillNeverBlockTheAperture()
+        {
+            yield return LoadAndSettle();
+            var lights = Object.FindAnyObjectByType<OperaDoorLight>();
+            Assert.NotNull(lights);
+            Assert.AreEqual(OperaDoorLight.Landing.Closed, lights.Destination);
+            foreach (string name in new[] {"Light at 113", "Dust in the rake", "Velvet and woven borders"})
+            {
+                var part = lights.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name==name);
+                Assert.IsNull(part.GetComponent<Collider>());
+                Assert.IsNotNull(part.GetComponent<MeshFilter>().sharedMesh);
+                Assert.IsFalse(part.sharedMaterial.shader.name.Contains("InternalError"));
+                if (name.StartsWith("Velvet"))
+                    Assert.AreEqual(2,part.GetComponent<MeshFilter>().sharedMesh.subMeshCount);
+                else Assert.IsFalse(part.enabled, "no destination hint before GO");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Visibility_AllActsKeepDoorDestinationsAndBoxViews()
         {
             yield return LoadAndSettle();

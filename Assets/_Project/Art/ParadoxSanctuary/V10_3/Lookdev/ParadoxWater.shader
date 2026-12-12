@@ -196,11 +196,22 @@ Shader "NullSpace/Paradox Walk/Water"
                 {
                     float2 q = (world - _Bounds.xy) / _Bounds.zw;
                     float border = 1 - smoothstep(.72, 1, max(abs(q.x), abs(q.y)));
-                    float patches = smoothstep(.25, .74, Noise(world * float2(1.8, .8)) * .65 + Noise(world*4)*.35);
-                    float2 elongated = float2(reflectedUV.x + ripples.x * .44, reflectedUV.y - ripples.y * .13);
-                    mirror = (mirror + SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, saturate(elongated)).rgb) * .5;
-                    half3 wet = MixFog(_Deep.rgb*.21 + mirror*.82, i.fog);
-                    return half4(wet, border * patches * (.22 + .70*fresnel) * _Opacity * _ReflectionOn);
+                    // Wet stone stays put. Broad puddles follow the street, and the
+                    // glints break up at the scale of the rough finish instead of
+                    // oscillating with the water in the cistern.
+                    float coverageNoise = Noise(world * float2(1.6,.78))*.64 + Noise(world*4.1)*.36;
+                    float grit = Noise(world*26.0);
+                    float patches = smoothstep(.22,.69,coverageNoise + (grit-.5)*.12);
+                    float rough = 1-patches*.78;
+                    float2 slope = float2(Noise(world*float2(9,21)),grit)-.5;
+                    float2 center = float2(1-uv.x,uv.y) + slope * float2(.007,.017)*rough;
+                    float2 smear = float2(.001,.006)*rough;
+                    half3 image = SAMPLE_TEXTURE2D(_ReflectionTex,sampler_ReflectionTex,saturate(center)).rgb*.5;
+                    image += SAMPLE_TEXTURE2D(_ReflectionTex,sampler_ReflectionTex,saturate(center+smear)).rgb*.25;
+                    image += SAMPLE_TEXTURE2D(_ReflectionTex,sampler_ReflectionTex,saturate(center-smear)).rgb*.25;
+                    image /= 1+max(image.r,max(image.g,image.b))*.38;
+                    half3 wet = MixFog(_Deep.rgb*.19 + image*half3(.82,.91,1),i.fog);
+                    return half4(wet,border * (.12+.88*patches) * (.24+.67*fresnel) * _Opacity * _ReflectionOn);
                 }
 
                 float thickness = separation * max(view.y,.18);
