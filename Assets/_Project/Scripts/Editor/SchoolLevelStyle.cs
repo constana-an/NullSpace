@@ -108,6 +108,7 @@ namespace NullSpace.EditorTools
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: {SchoolDressing.Apply(ctx)}");
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: {SchoolExterior.Dress(ctx, exterior)}");
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: {SchoolSets.Apply(ctx)}");
+            if (ctx.Level.levelId == "Level_C4_School") SchoolStudy.Dress(ctx, compiled);
             Debug.Log($"[SchoolLevelStyle] {ctx.Level.levelId}: compiled rooms [{string.Join(", ", compiled)}] ({compiled.Count}/{ctx.Level.rooms.Count}), exterior {exterior}");
         }
 

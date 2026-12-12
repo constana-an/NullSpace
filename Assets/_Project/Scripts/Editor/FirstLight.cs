@@ -1,9 +1,5 @@
-using System.Collections.Generic;
-using NullSpace.Rendering;
 using NullSpace.Rooms;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace NullSpace.EditorTools
 {
@@ -17,120 +13,9 @@ namespace NullSpace.EditorTools
         static Color C(int hex) => new Color32((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex, 255);
         static Color Fade(Color c, float a) => new Color(c.r, c.g, c.b, a);
 
-        // A sheet of painted shapes, lit in two or three flat tones like the room kit.
-        sealed class Sheet
-        {
-            readonly List<Vector3> vertices = new List<Vector3>();
-            readonly List<Color32> colors = new List<Color32>();
-            readonly List<int> indices = new List<int>();
-            readonly List<Vector2> uv = new List<Vector2>(), seed = new List<Vector2>();
-            Vector3 origin, across, up, outwards;
-
-            public void Face(Vector3 at, Vector3 right, Vector3 vertical)
-            {
-                origin = at; across = right; up = vertical;
-                outwards = Vector3.Cross(up, across).normalized;
-            }
-
-            public Vector3 P(float x, float y, float z = 0) => origin + across * x + up * y + outwards * z;
-
-            public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color low, Color high, Vector2 data = default)
-            {
-                int n = vertices.Count;
-                vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
-                Color32 l = low.linear, h = high.linear;
-                colors.Add(l); colors.Add(l); colors.Add(h); colors.Add(h);
-                uv.Add(Vector2.zero); uv.Add(Vector2.right); uv.Add(Vector2.one); uv.Add(Vector2.up);
-                for (int i = 0; i < 4; ++i) seed.Add(data);
-                indices.Add(n); indices.Add(n + 2); indices.Add(n + 1);
-                indices.Add(n); indices.Add(n + 3); indices.Add(n + 2);
-            }
-
-            public void Panel(float x, float y, float w, float h, float z, Color c)
-            {
-                float l = x - w * .5f, r = x + w * .5f, t = y + h * .5f, b = y - h * .5f;
-                Quad(P(l, b, z), P(r, b, z), P(r, t, z), P(l, t, z), c, c);
-            }
-
-            // Extruded moulding. Only the front, edges and top are exposed.
-            public void Rail(float x, float y, float w, float h, float z, float depth, Color c)
-            {
-                float l = x - w * .5f, r = x + w * .5f, t = y + h * .5f, b = y - h * .5f, k = z - depth;
-                Panel(x, y, w, h, z, c);
-                Color shade = Color.Lerp(c, Ink, .56f), light = Color.Lerp(c, Sun, .32f);
-                Quad(P(l, b, k), P(r, b, k), P(r, b, z), P(l, b, z), shade, shade);
-                Quad(P(l, t, k), P(r, t, k), P(r, t, z), P(l, t, z), light, light);
-                foreach (float end in new[] { l, r })
-                    Quad(P(end, b, k), P(end, b, z), P(end, t, z), P(end, t, k), shade, shade);
-            }
-
-            public void Line(float x, float y, float u, float v, float width, float z, Color c)
-            {
-                Vector2 n = new Vector2(y - v, u - x).normalized * (.5f * width);
-                Quad(P(x - n.x, y - n.y, z), P(x + n.x, y + n.y, z), P(u + n.x, v + n.y, z), P(u - n.x, v - n.y, z), c, c);
-            }
-
-            public void Arc(float x, float y, float r, float inner, float from, float to, float z, Color c)
-            {
-                Vector3 At(float a, float radius) => P(x + Mathf.Cos(a) * radius, y + Mathf.Sin(a) * radius, z);
-                int steps = Mathf.Max(1, Mathf.CeilToInt((to - from) / 7.5f));
-                for (int i = 0; i < steps; ++i)
-                {
-                    float a = Mathf.Lerp(from, to, (float)i / steps) * Mathf.Deg2Rad;
-                    float b = Mathf.Lerp(from, to, (float)(i + 1) / steps) * Mathf.Deg2Rad;
-                    Quad(At(a, inner), At(a, r), At(b, r), At(b, inner), c, c);
-                }
-            }
-
-            public void Save(Transform parent, string id, bool air = false)
-            {
-                if (vertices.Count == 0) return;
-                string path = GreyboxLevelStyle.MaterialsFolder + "/MAT_Art_Opening_";
-                string surface = air ? "Air" : "Enamel";
-                string matPath = path + surface + ".mat";
-                var material = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-                if (!material)
-                {
-                    var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/Shaders/SHD_FirstLight"+(air?"Air":"")+".shader");
-                    material = new Material(shader) { name = "Opening "+surface };
-                    AssetDatabase.CreateAsset(material, matPath);
-                }
-                string asset = path + id + "_" + surface + ".asset";
-                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(asset);
-                if (!mesh)
-                {
-                    mesh = new Mesh { name = id + " " + surface };
-                    AssetDatabase.CreateAsset(mesh, asset);
-                }
-                mesh.Clear();
-                mesh.SetVertices(vertices);
-                mesh.SetColors(colors);
-                if (air) { mesh.SetUVs(0, uv); mesh.SetUVs(1, seed); }
-                mesh.SetTriangles(indices, 0);
-                if (!air) mesh.RecalculateNormals();
-                if (air)
-                {
-                    Bounds box = mesh.bounds;
-                    box.Expand(.4f);
-                    mesh.bounds = box;
-                }
-                EditorUtility.SetDirty(mesh);
-                var go = new GameObject("Opening " + surface);
-                go.transform.SetParent(parent, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = material;
-                renderer.shadowCastingMode = ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
-                renderer.lightProbeUsage = LightProbeUsage.Off;
-                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                if (air) go.AddComponent<FirstLightAir>();
-            }
-        }
-
         // A seven-pane sunrise transom. The small panes, the hub and the stepped
         // brass sill repeat at different scales on the shed, the clerestory and the turntable.
-        static void Fan(Sheet s, float x, float y, float r, float z)
+        static void Fan(PaintedSheet s, float x, float y, float r, float z)
         {
             s.Arc(x, y, r, 0, 0, 180, z, Ink);
             s.Arc(x, y, r * .95f, r * .91f, 0, 180, z + .004f, Brass);
@@ -147,7 +32,7 @@ namespace NullSpace.EditorTools
         }
 
         // The vine always grows from one end of the sash, never across its centre.
-        static void Sprig(Sheet s, float x, float y, float side, float length, float z, int count)
+        static void Sprig(PaintedSheet s, float x, float y, float side, float length, float z, int count)
         {
             float X(float t) => x + side * (.18f * t + .07f * Mathf.Sin(t * 7));
             for (int i = 0; i < count; ++i)
@@ -165,7 +50,7 @@ namespace NullSpace.EditorTools
             }
         }
 
-        static void Dust(Sheet air, Vector3 center, Vector3 size, int count, float radius = .014f)
+        static void Dust(PaintedSheet air, Vector3 center, Vector3 size, int count, float radius = .014f)
         {
             var random = new System.Random(113 + count);
             float U() => (float)random.NextDouble();
@@ -184,8 +69,8 @@ namespace NullSpace.EditorTools
             foreach (bool east in new[] { true, false })
             {
                 Transform room = ctx.Rooms[east ? "Room_A" : "Room_B"];
-                var s = new Sheet();
-                var air = new Sheet();
+                var s = new PaintedSheet();
+                var air = new PaintedSheet();
                 float sign = east ? 1 : -1;
                 foreach (float at in new[] { -8f, -3f, 2f, 7f })
                 {
@@ -244,7 +129,7 @@ namespace NullSpace.EditorTools
             }
         }
 
-        static void Sash(Sheet s, float x, float y, float k, float z)
+        static void Sash(PaintedSheet s, float x, float y, float k, float z)
         {
             s.Rail(x, y, 2.13f * k, 1.37f * k, z, .095f, Ink);
             s.Panel(x, y, 1.99f * k, 1.25f * k, z + .007f, Brass);
@@ -265,7 +150,7 @@ namespace NullSpace.EditorTools
 
         static void Yard(LevelBuildContext ctx)
         {
-            var s = new Sheet();
+            var s = new PaintedSheet();
             Transform room = ctx.Rooms["Room_Y"];
             foreach (int sign in new[] { -1, 1 })
             {
@@ -305,8 +190,8 @@ namespace NullSpace.EditorTools
 
         static void Hall(LevelBuildContext ctx)
         {
-            var s = new Sheet();
-            var air = new Sheet();
+            var s = new PaintedSheet();
+            var air = new PaintedSheet();
             var room = ctx.Rooms["Room_HALL"];
             // Repeat the shed's three panes at hall scale high above the gallery.
             foreach (int sign in new[] { -1, 1 })
@@ -382,7 +267,7 @@ namespace NullSpace.EditorTools
         // becomes the floor so this must be flush, with no projecting sill.
         static void Rotation(Transform room)
         {
-            var s = new Sheet();
+            var s = new PaintedSheet();
             s.Face(new Vector3(0, 0, 3.987f), Vector3.right, Vector3.up);
             s.Arc(0, 2.65f, 2.72f, 2.49f, 0, 180, 0, Ink);
             s.Arc(0, 2.65f, 2.665f, 2.54f, 0, 180, .004f, Verdigris);
@@ -419,7 +304,7 @@ namespace NullSpace.EditorTools
             s.Save(room, "Dial");
         }
 
-        static void Window(Sheet s, Vector3 wall, Vector3 right, Color trim, int bars)
+        static void Window(PaintedSheet s, Vector3 wall, Vector3 right, Color trim, int bars)
         {
             s.Face(wall, right, Vector3.up);
             // All panes remain clear. Vary the number of notches as well as hue
@@ -443,18 +328,18 @@ namespace NullSpace.EditorTools
 
         static void Connection(LevelBuildContext ctx)
         {
-            var start = new Sheet();
+            var start = new PaintedSheet();
             Window(start, Vector3.right * 3.96f, Vector3.back, Mint, 1);
             Window(start, Vector3.left * 3.96f, Vector3.forward, Brass, 2);
             start.Save(ctx.Rooms["Room_H"], "Hub");
-            var link = new Sheet();
+            var link = new PaintedSheet();
             Window(link, Vector3.left * 2.96f, Vector3.forward, Mint, 1);
             Window(link, Vector3.forward * 2.96f, Vector3.right, Glass, 3);
             link.Save(ctx.Rooms["Room_L"], "Link");
-            var other = new Sheet();
+            var other = new PaintedSheet();
             Window(other, Vector3.right * 2.96f, Vector3.back, Brass, 2);
             other.Save(ctx.Rooms["Room_D"], "Return");
-            var exit = new Sheet();
+            var exit = new PaintedSheet();
             Window(exit, Vector3.back * 3.96f, Vector3.left, Glass, 3);
             exit.Save(ctx.Rooms["Room_X"], "Exit");
         }

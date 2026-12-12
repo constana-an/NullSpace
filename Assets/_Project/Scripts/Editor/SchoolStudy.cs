@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using NullSpace.Rooms;
+using UnityEngine;
+
+namespace NullSpace.EditorTools
+{
+    // One painted mesh per furnished classroom. Coordinates follow sfurniture.desk
+    // and lt_rework/build_lt_final. Parenting under the shell keeps both LT axes free.
+    static class SchoolStudy
+    {
+        static readonly Color Ink = new Color32(52, 62, 65, 255), Page = new Color32(240, 223, 185, 255);
+        static readonly Color Red = new Color32(154, 65, 45, 255), Blue = new Color32(65, 101, 116, 255);
+        static readonly Color Chalk = new Color32(213, 220, 188, 255), Gold = new Color32(228, 171, 87, 255);
+
+        public static void Dress(LevelBuildContext ctx, List<string> compiled)
+        {
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (room.fixtures == null || !compiled.Contains(room.roomId)) continue;
+                var s = new PaintedSheet();
+                int row = 0;
+                foreach (FixtureLayout f in room.fixtures)
+                {
+                    if (!f.id.StartsWith("SchoolDesk_", System.StringComparison.Ordinal)) continue;
+                    ++row;
+                    if (row % 3 == 0) continue;
+                    Vector3 face = SchoolDressing.Facing(f.id);
+                    Vector3 right = Vector3.Cross(Vector3.up, face);
+                    float depth = Mathf.Abs(Vector3.Dot(f.size, face));
+                    Vector3 p = f.center + face * (depth * .5f - .22f) + Vector3.up * (.5f * f.size.y);
+                    Book(s, p + right * (row % 2 == 0 ? -.27f : .27f), face, row);
+                }
+                if (room.roomId == "Room_LT") Lecture(s);
+                s.Save(ctx.Rooms[room.roomId], room.roomId, group: "SchoolStudy");
+            }
+        }
+
+        static void Book(PaintedSheet s, Vector3 p, Vector3 along, int n)
+        {
+            var f = Quaternion.AngleAxis((n * 13 % 19) - 9, Vector3.up) * along;
+            s.Face(p, Vector3.Cross(Vector3.up, f), f);
+            bool open = n % 4 == 1;
+            float w = open ? .388f : .21f;
+            Color cover = n % 2 == 1 ? Red : Blue;
+            s.Panel(.008f, -.006f, w + .013f, .289f, .002f, new Color32(151, 121, 81, 255));
+            s.Rail(0, 0, w, .276f, .005f, .004f, cover);
+            s.Rail(0, 0, w - .009f, .268f, .024f, .019f, Page);
+            if (open)
+            {
+                s.Panel(0, 0, .008f, .269f, .026f, new Color32(183, 154, 122, 255));
+                for (int i = 0; i < 19; i++)
+                    s.Panel(i < 11 ? -.093f : .093f, .106f - i % 11 * .019f, .133f - i % 4 * .01f, .003f, .026f, i % 11 == 0 ? Red : Blue);
+                s.Line(.093f, -.042f, .081f, -.055f, .005f, .028f, Red);
+                s.Line(.081f, -.055f, .127f, -.014f, .005f, .028f, Red);
+            }
+            else
+            {
+                s.Rail(0, 0, w, .276f, .027f, .003f, cover);
+                s.Panel(-.084f, 0, .005f, .272f, .028f, Gold);
+                s.Panel(.009f, .057f, .117f, .055f, .028f, Page);
+                for (int i = 0; i < 2; i++) s.Panel(.009f, .066f - i * .017f, .088f, .003f, .029f, Ink);
+            }
+            s.Rail(w * .5f + .036f, -.021f, .012f, .164f, .012f, .011f, Ink);
+            s.Panel(w * .5f + .036f, .031f, .013f, .012f, .013f, Gold);
+        }
+
+        static void Lecture(PaintedSheet s)
+        {
+            // A chalk construction of a sphere and its parallel projections.
+            s.Face(new Vector3(3.814f, 1.52f, .1f), Vector3.back, Vector3.up);
+            Color faint = new Color32(110, 138, 119, 255);
+            const float r = .398f;
+            foreach (int k in new[] { -1, 1 })
+            {
+                s.Line(-1.91f, k * r, 1.85f, k * r, .009f, 0, faint);
+                s.Line(k * .66f, -.53f, k * .66f, .53f, .007f, 0, faint);
+            }
+            for (int j = -1; j <= 1; ++j)
+            {
+                float x = j * 1.36f;
+                s.Arc(x, 0, r, r - .015f, 0, 360, .004f, Chalk);
+                s.Line(x - .51f, 0, x + .51f, 0, .009f, .002f, faint);
+                s.Line(x, -.46f, x, .46f, .009f, .002f, faint);
+                for (int i = 0; i < 48; i++)
+                {
+                    if (i < 24 && i % 2 == 0) continue;
+                    float a = i * Mathf.PI / 24, b = a + Mathf.PI / 24;
+                    float Y(float t) => r * (.32f * Mathf.Sin(t) + j * .5f * Mathf.Cos(t));
+                    float X(float t) => x + r * Mathf.Cos(t) * (j == 0 ? 1f : .84f);
+                    s.Line(X(a), Y(a), X(b), Y(b), .015f, .007f, Gold);
+                }
+                s.Line(x + j * .21f, -.44f, x - j * .21f, .44f, .013f, .009f, Chalk);
+                s.Arc(x, 0, .025f, 0, 0, 360, .011f, Gold);
+            }
+            // A brass reading rail, a small school seal and the three stepped desks.
+            s.Rail(0, .73f, 4.84f, .068f, .104f, .14f, Ink);
+            s.Panel(0, .715f, 4.67f, .021f, .107f, Page);
+            Book(s, new Vector3(3.025f, 1.05f, -.88f), Vector3.left, 1);
+            s.Face(new Vector3(2.76f, .55f, -.85f), Vector3.back, Vector3.up);
+            s.Arc(0, 0, .172f, 0, 0, 360, .004f, Ink);
+            s.Arc(0, 0, .155f, .145f, 0, 360, .007f, Gold);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                s.Line(0, -.052f, .096f*k, -.009f, .015f, .008f, Page);
+                s.Line(0, -.012f, .096f*k, .031f, .015f, .008f, Gold);
+            }
+            for (int j = 0; j < 3; ++j)
+            {
+                float x = .37f - j * .85f, h = (j + 1) * .45f;
+                Book(s, new Vector3(x - .29f, h + .775f, 2.65f), Vector3.right, j + 1);
+                s.Face(new Vector3(x - .425f, h + .047f, 2.101f), Vector3.right, Vector3.up);
+                s.Panel(0, -.037f, .83f, .066f, 0, Ink);
+                s.Panel(0, -.025f, .75f, .016f, .003f, Gold);
+                float length = h - .093f;
+                for (int k = -2; k <= 2; k++)
+                    s.Rail(k * .15f, -.08f - .5f * length, .021f, length, .009f, .012f, Ink);
+                s.Rail(.27f, -.185f, .18f, .08f, .018f, .015f, Gold);
+                for (int i = 0; i <= j; i++) s.Panel(.27f + .027f * (i - j * .5f), -.185f, .011f, .047f, .021f, Ink);
+            }
+        }
+    }
+}

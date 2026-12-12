@@ -39,6 +39,8 @@ namespace NullSpace.Rooms
         public SpatialFeedbackAudio FeedbackAudio { get => feedbackAudio; set => feedbackAudio = value; }
         public IFoldAnimator Animator { get; set; } = new InstantFoldAnimator();
         public FoldMode Mode { get; private set; }
+        // Presentation samples the existing hold, including pauses and early cancellation.
+        public float FoldProgress => Mode == FoldMode.Folding ? Mathf.Clamp01(1f - m_FoldLeft / FoldSeconds) : 0f;
         public string AimedPanel { get; private set; }
         public string Source { get; private set; }
         public IReadOnlyList<string> Targets => m_Targets;
@@ -264,9 +266,15 @@ namespace NullSpace.Rooms
             m_Lit.Clear(); m_Lit.UnionWith(m_WantLit);
         }
 
+        // A closed illustrated panel carries its own order marks. Keep rejection
+        // flashes, ordinary greybox panels and already open frames unchanged.
+        internal readonly HashSet<string> MarkedPanels = new HashSet<string>();
+
         void AddPanel(string id)
         {
-            if (graph != null) foreach (Renderer r in graph.FoldRenderers(id)) if (r != null) m_WantLit.Add(r);
+            if (graph == null || id == null) return;
+            if (Time.time >= m_FlashUntil && MarkedPanels.Contains(id) && graph.Graph.IsSealed(id)) return;
+            foreach (Renderer r in graph.FoldRenderers(id)) if (r != null) m_WantLit.Add(r);
         }
 
         void SetMode(FoldMode mode)

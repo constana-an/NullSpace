@@ -208,9 +208,9 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                     emit *= lerp(1, 1 + dot(_SnowInnActCool.rgb, half3(0.2126, 0.7152, 0.0722)), glassW);
                 }
                 half3 c = albedo * (light * _Exposure * _Tint.rgb + _SnowInnActLift.rgb);
-                // Recolour baked snow's diffuse light at the same luminance, fading out in warm lamp pools.
+                // Recolour baked snow's diffuse light at the same luminance, retaining most of the amber in lamp pools.
                 if ((int)round(input.cls) == 4)
-                    c = lerp(c, Luminance(c) * _SnowInnActSnowTint.rgb, _SnowInnActSnowTint.a * (1 - lampShare));
+                    c = lerp(c, Luminance(c) * _SnowInnActSnowTint.rgb, _SnowInnActSnowTint.a * (1 - .72h * lampShare));
                 c += emit;
                 c = MixFog(c, input.fog);
                 return half4(c, 1);

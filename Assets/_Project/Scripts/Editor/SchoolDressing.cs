@@ -91,7 +91,7 @@ namespace NullSpace.EditorTools
             ctx.Level.rooms.FirstOrDefault(r => r.roomId == roomId)?.fixtures.FirstOrDefault(f => f.id == id);
 
         /// <summary>Facing of a furniture block from its id (&lt;Look&gt;_&lt;room&gt;_&lt;E|W|N|S&gt;&lt;nn&gt;).</summary>
-        static Vector3 Facing(string id)
+        internal static Vector3 Facing(string id)
         {
             string tail = id.Substring(id.LastIndexOf('_') + 1);
             switch (tail.Length > 0 ? tail[0] : 'W')

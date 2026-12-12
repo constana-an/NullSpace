@@ -108,6 +108,7 @@ namespace NullSpace.EditorTools
             int posts = StandingPosts(ctx);
             Atmosphere(ctx);
             int vents = Weather(ctx, exterior);
+            if (ctx.Level.levelId == "Level_C6_SnowInn") InnAir.Dress(ctx, TexturesFolder);
             bool steam = InstallSteam();
             int p2 = InstallFootprints(ctx, compiled) + InstallShoji();
             int water = InstallWater(ctx, compiled);

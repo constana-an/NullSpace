@@ -151,7 +151,7 @@ namespace NullSpace.Rendering
                         roomLight: new Color(0.90f, 0.98f, 1.14f, 1.15f), accent: 0f);
                 default:
                     return new Look(Color.white, Color.white, Color.white, Color.black, Color.white, Color.black, Color.white,
-                        Color.clear, Color.clear, 1f, G(1.13f, 0.975f, 0.87f));
+                        Color.clear, Color.clear, 1f, G(.835f, 1.024f, 1.247f));
             }
         }
 

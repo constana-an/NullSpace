@@ -476,29 +476,60 @@ namespace NullSpace.EditorTools
         static void Crates(LevelBuildContext ctx)
         {
             Material body = Lit("Crate", "#C89A5E", 0.15f), batten = Lit("CrateBatten", "#A8773F", 0.15f);
-            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            const float bw = 0.07f, proud = 0.006f;
+            var finishes = new[] { body, batten, Lit("CrateIron", "#465051", .58f), Lit("CrateRivet", "#C0AA78", .65f) };
+            var models = new Dictionary<float, Mesh>();
             foreach (var (layout, go) in ctx.Objects)
             {
                 if (layout.id == "Box_B401") { LabParcel(go, body); continue; }
-                go.GetComponent<Renderer>().sharedMaterial = body;
-                Vector3 s = go.transform.lossyScale;
-                for (int axis = 0; axis < 3; axis++)
-                {
-                    int a = (axis + 1) % 3, c = (axis + 2) % 3;
-                    foreach (int sa in new[] { -1, 1 })
-                        foreach (int sc in new[] { -1, 1 })
-                        {
-                            Vector3 scale = Vector3.zero, pos = Vector3.zero;
-                            scale[axis] = 1f + 2f * proud / s[axis];
-                            scale[a] = bw / s[a];
-                            scale[c] = bw / s[c];
-                            pos[a] = sa * (0.5f - 0.5f * bw / s[a] + proud / s[a]);
-                            pos[c] = sc * (0.5f - 0.5f * bw / s[c] + proud / s[c]);
-                            Part(go.transform, $"Batten_{axis}_{(sa + 1) / 2}{(sc + 1) / 2}", pos, scale, cube, batten);
-                        }
-                }
+                float size = go.transform.lossyScale.x;
+                if (!models.TryGetValue(size, out Mesh model)) models.Add(size, model = ShippingBox(size));
+                go.GetComponent<MeshFilter>().sharedMesh = model;
+                go.GetComponent<Renderer>().sharedMaterials = finishes;
             }
+        }
+
+        // Four draws per case, shared by size. Inset slats and edge hardware stay inside
+        // the old battens' envelope. Nothing is attached to the moving physics body.
+        static Mesh ShippingBox(float size)
+        {
+            var b = new Boxes(4);
+            float trim = .072f / size, edge = .5f - trim;
+            b.Add(1, Vector3.one * -.48f, Vector3.one * .48f);
+            for (int axis = 0; axis < 3; ++axis)
+            foreach (int sign in new[] { -1, 1 })
+            {
+                int u = (axis + 1) % 3, v = (axis + 2) % 3;
+                void Slab(int sub, float x, float y, float depth, float w, float h, float thick)
+                {
+                    Vector3 p = Vector3.zero, d = Vector3.zero;
+                    p[u] = x; p[v] = y; p[axis] = sign * depth;
+                    d[u] = w; d[v] = h; d[axis] = thick;
+                    b.Add(sub, p - d * .5f, p + d * .5f);
+                }
+                for (int i = -2; i <= 2; i++)
+                    Slab(0, i * edge * .4f, 0, .483f, edge * .4f - .005f, 2 * edge, .021f);
+                foreach (int k in new[] { -1, 1 })
+                {
+                    Slab(1, k * (.5f - trim / 2), 0, .49f, trim, .999f, .02f);
+                    Slab(1, 0, k * (.5f - trim / 2), .49f, edge * 2, trim, .02f);
+                    foreach (int j in new[] { -1, 1 })
+                    {
+                        float x = k * (.5f - trim / 2), y = j * (.5f - trim / 2);
+                        Slab(2, k * .42f, y, .5f, .16f, trim, .005f);
+                        Slab(2, x, j * (edge - .05f), .5f, trim, .1f, .005f);
+                        Slab(3, k * .371f, y, .503f, .012f, .012f, .004f);
+                        Slab(3, x, j * (edge - .07f), .503f, .012f, .012f, .004f);
+                    }
+                }
+                if (axis == 1) continue;
+                // Recessed pulls, upright on both pairs of sides.
+                void Pull(int m, float x, float y, float z, float w, float h) =>
+                    Slab(m, axis == 0 ? y : x, axis == 0 ? x : y, z, axis == 0 ? h : w, axis == 0 ? w : h, .004f);
+                Pull(2, 0, .223f, .495f, .25f, .079f);
+                Pull(3, 0, .24f, .499f, .19f, .016f);
+                foreach (int k in new[] { -1, 1 }) Pull(3, k * .09f, .222f, .499f, .01f, .022f);
+            }
+            return b.Build("School_ShippingBox", false);
         }
 
         static void Beam(LevelBuildContext ctx)

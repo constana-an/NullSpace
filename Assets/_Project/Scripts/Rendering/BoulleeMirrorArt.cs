@@ -1,3 +1,4 @@
+using NullSpace.Core;
 using NullSpace.Puzzles;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace NullSpace.Rendering
     /// Chapter5_Props_A2.md §4). Presentation only: reads <see cref="MirrorController"/> (its greybox plate pivot, step,
     /// turn, refusal flash) and <see cref="MirrorCrank.ShowingRed"/>, and moves nothing but its own renderers' transforms:
     /// the mirror's <c>Mirror_Yaw</c> head follows the pivot's yaw (the tilt is a level constant, set at generation);
-    /// each crank's Signal-Red wheel (A4: a low horizontal hand-wheel) turns −90° per step with the 0.45 s turn, shakes ±8° on a refusal and flashes red.
+    /// each hand-wheel is geared to the continuous yaw. Only the handle coasts after input stops.
     /// </summary>
     [DefaultExecutionOrder(60)] // after MirrorController (30)
     public sealed class BoulleeMirrorArt : MonoBehaviour
@@ -26,7 +27,53 @@ namespace NullSpace.Rendering
         [SerializeField] Quaternion[] wheelBase = new Quaternion[0];
         [SerializeField] Renderer beam;          // A10: the reflected shaft (SHD_Boullee_Beam), told the light's direction
 
-        int m_Turns;
+        float m_LastYaw, m_Velocity, m_SettleAge, m_Impulse;
+        bool m_Sampled, m_WasCranking;
+        public float CoastDegrees { get; private set; }
+        const float Gear = WheelStepDegrees / MirrorController.DefaultTurnSpeed;
+        public const float SettleSeconds = .52f;
+
+        public static float Coast(float velocity, float seconds)
+        {
+            if (seconds <= 0 || seconds >= SettleSeconds) return 0;
+            float t = seconds / SettleSeconds;
+            return Mathf.Clamp(velocity, -145, 145) * .092f * Mathf.Sin(3 * Mathf.PI * t) * (1 - t) * (1 - t);
+        }
+
+        void OnDisable()
+        {
+            m_Sampled = false;
+            m_Velocity = m_Impulse = CoastDegrees = 0;
+        }
+
+        void DriveWheel()
+        {
+            float dt = Time.deltaTime;
+            if (GamePause.IsPaused || dt <= 0f) return;
+            float delta = mirror.Yaw - m_LastYaw;
+            bool drive = mirror.IsCranking && m_Sampled && Mathf.Abs(delta) > .0001f;
+            bool restored = !mirror.IsCranking && Mathf.Abs(delta) > .0001f;
+            if (restored || !m_Sampled || mirror.FlashUntil > Time.time ||
+                ComfortSettings.Rotation == RotationComfort.ReducedMotion)
+            {
+                m_Impulse = m_Velocity = 0;
+            }
+            else if (drive)
+            {
+                m_Velocity = Gear * delta / dt;
+                m_Impulse = 0;
+            }
+            else if (m_WasCranking && m_Velocity != 0)
+            {
+                m_Impulse = m_Velocity;
+                m_Velocity = m_SettleAge = 0;
+            }
+            m_SettleAge += dt;
+            CoastDegrees = Coast(m_Impulse, m_SettleAge);
+            m_WasCranking = mirror.IsCranking;
+            m_LastYaw = mirror.Yaw;
+            m_Sampled = true;
+        }
         float m_LastFlash = float.NegativeInfinity;
         MaterialPropertyBlock m_Block, m_BeamBlock;
         static readonly int BeamDirId = Shader.PropertyToID("_BeamDir");
@@ -74,15 +121,14 @@ namespace NullSpace.Rendering
                 yawHead.localRotation = Quaternion.Euler(0f, YawDegrees, 0f);
             }
 
-            // wheel: whole turns done (TurnCount)
-            m_Turns = mirror.TurnCount;
+            DriveWheel();
             float shake = 0f;
             if (mirror.FlashUntil > Time.time)
             {
                 float t = MirrorController.FlashSeconds - (mirror.FlashUntil - Time.time);
                 shake = 8f * Mathf.Sin(t / MirrorController.FlashSeconds * Mathf.PI * 4f) * (1f - t / MirrorController.FlashSeconds);
             }
-            WheelDegrees = m_Turns * WheelStepDegrees + shake;
+            WheelDegrees = (mirror.Yaw - mirror.InitialYaw) * Gear + CoastDegrees + shake;
             for (int i = 0; i < wheels.Length; i++)
             {
                 if (wheels[i] == null) continue;
