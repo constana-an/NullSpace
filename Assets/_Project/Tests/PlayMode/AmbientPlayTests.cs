@@ -152,9 +152,17 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Greater(ending.WindVolume, 0f);
                 AudioSource wind = ending.GetComponents<AudioSource>().Single(s => s.clip != null && s.clip.name == "EndingWind");
                 Assert.Greater(wind.volume, 0f, "actual ending wind source survives bus ducks");
-                // Ending wind is ambient: governed by Master × the Music setting, but not by the Music/Ambient duck.
-                Assert.AreEqual(ending.WindVolume * GameSettings.MasterVolume * GameSettings.MusicVolume,
+                // The independent ending wind follows the ambience slider even while the bus is ducked.
+                Assert.AreEqual(ending.WindVolume * GameSettings.MasterVolume * GameSettings.AmbientVolume,
                     wind.volume, 1e-5f);
+                GameSettings.SetAmbientVolume(0f);
+                yield return null;
+                Assert.AreEqual(0f, wind.volume, 1e-6f);
+                GameSettings.SetAmbientVolume(0.4f);
+                GameSettings.SetMusicVolume(0f);
+                yield return null;
+                Assert.AreEqual(ending.WindVolume * GameSettings.MasterVolume * 0.4f, wind.volume, 1e-5f);
+                GameSettings.SetAmbientLinked(true);
                 GameSettings.SetMasterVolume(0f);
                 yield return null;
                 Assert.Greater(ending.WindVolume, 0f, "ending wind fade remains active while master is muted");

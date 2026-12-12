@@ -100,6 +100,7 @@ namespace NullSpace.Puzzles
                 "menu" => Menu(),
                 "frontend" => Frontend(),
                 "outro" => Outro(),
+                "transition" => Transition(),
                 "ending" => Ending(),
                 "shots" => Shots(),
                 "opera" => OperaTakes(),
@@ -165,6 +166,18 @@ namespace NullSpace.Puzzles
                 yield return Wait(.5f);
             }
             yield return Shot("main");
+            if (menu.ContinueAvailable)
+            {
+                menu.ChooseNewGame();
+                yield return Wait(.25f);
+                if (!menu.ConfirmingNewGame || root.focusController?.focusedElement != root.Q<Button>("menu-cancel-new"))
+                    yield return Fail("cancel did not receive focus");
+                yield return Shot("new-confirm");
+                menu.CancelNewGame();
+                yield return Wait(.2f);
+                if (!menu.ContinueAvailable || root.focusController?.focusedElement != root.Q<Button>("menu-new"))
+                    yield return Fail("cancel lost the saved entry or focus");
+            }
             menu.ShowChapters(true);
             yield return Wait(.55f);
             yield return Shot("chapters");
@@ -202,6 +215,47 @@ namespace NullSpace.Puzzles
         }
 
         // --- chapter outro --------------------------------------------------------------------------------------
+
+        // Time the normal completion and chapter button separately, with no screenshot encoding in either sample.
+        IEnumerator Transition()
+        {
+            yield return WaitForLevel();
+            var player = FindAnyObjectByType<PlayerMotor>();
+            var goal = FindObjectsByType<GoalZone>(FindObjectsSortMode.None).FirstOrDefault(g => g.GoalId != NightDirector.NightGoalId);
+            var view = FindAnyObjectByType<GameMenuView>();
+            var level = SceneManager.GetActiveScene().name;
+            var chapter = Chapters.Of(level);
+            var next = chapter == null ? null : Chapters.NextChapter(chapter);
+            if (player == null || goal == null || view == null || next == null || next.Levels.Count == 0)
+            {
+                yield return Fail("need a day goal and a following chapter");
+                yield break;
+            }
+            player.Teleport(goal.transform.position, player.transform.rotation);
+            m_Phase = "goal";
+            float start = Time.realtimeSinceStartup;
+            while (!view.ChapterCompleteVisible && Time.realtimeSinceStartup - start < 15f) yield return null;
+            yield return null;
+            m_Phase = null;
+            if (!view.ChapterCompleteVisible || view.ChapterCompleteTitle != UiText.Get("chapter.complete", Chapters.NumberOf(chapter)))
+            {
+                yield return Fail("chapter title after day goal: " + view.ChapterCompleteTitle);
+                yield break;
+            }
+            yield return Wait(.3f);
+            m_Phase = "advance";
+            start = Time.realtimeSinceStartup;
+            view.ChooseChapterContinue();
+            string target = next.Levels[0];
+            while (SceneManager.GetActiveScene().name != target && Time.realtimeSinceStartup - start < 30f) yield return null;
+            yield return new WaitForEndOfFrame();
+            float elapsed = Time.realtimeSinceStartup - start;
+            yield return null;
+            m_Phase = null;
+            if (SceneManager.GetActiveScene().name != target) yield return Fail("did not load " + target);
+            Debug.Log($"[Tour] transition from={level} to={target} firstFrameMs={elapsed * 1000:F1}");
+            yield return Wait(1f);
+        }
 
         IEnumerator Outro()
         {

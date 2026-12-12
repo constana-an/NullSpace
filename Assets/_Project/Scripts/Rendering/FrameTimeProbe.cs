@@ -107,7 +107,7 @@ namespace NullSpace.Rendering
             m_SecSum += dt;
             m_SecMax = Mathf.Max(m_SecMax, dt);
             m_SecFrames++;
-            if (dt > 0.025f && m_Spikes++ < 20)
+            if (dt > 0.025f && (m_Spikes++ < 20 || dt >= 0.05f))
                 Debug.Log($"[FrameTimes] spike {dt * 1000f:F1}ms segment={segment} t={Time.realtimeSinceStartup - m_Started:F2}s frame={Time.frameCount}");
         }
 

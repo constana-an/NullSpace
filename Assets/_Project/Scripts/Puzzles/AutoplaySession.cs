@@ -386,6 +386,16 @@ namespace NullSpace.Puzzles
                         Fail($"{level}: chapter-complete screen not shown at the chapter end");
                         yield break;
                     }
+                    // ChapterCompleteVisible is a state predicate. GameMenuView.Update paints the title next.
+                    yield return null;
+                    string expectedTitle = NightLine ? UiText.Get("ending.night.title")
+                        : UiText.Get("chapter.complete", Chapters.NumberOf(Chapters.Of(level)));
+                    if (chapterView == null || !chapterView.ChapterCompleteVisible ||
+                        chapterView.ChapterCompleteTitle != expectedTitle)
+                    {
+                        Fail($"{level}: wrong chapter completion title after UI update");
+                        yield break;
+                    }
                     Debug.Log($"[Autoplay]    ok: chapter complete \"{chapterView.ChapterCompleteTitle}\"");
                     ChapterInfo nextChapter = Chapters.NextChapter(Chapters.Of(level));
                     if (nextChapter != null)

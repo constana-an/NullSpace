@@ -730,6 +730,9 @@ namespace NullSpace.Tests.PlayMode
             MainMenuView menu = Object.FindAnyObjectByType<MainMenuView>();
             Assert.IsNotNull(menu);
             menu.ChooseNewGame();
+            Assert.IsTrue(menu.ConfirmingNewGame);
+            Assert.IsTrue(File.Exists(CheckpointStore.FilePath));
+            menu.ConfirmNewGame();
             Assert.IsFalse(File.Exists(CheckpointStore.FilePath), "New Game clears the checkpoint");
             yield return WaitUntil(() => ActiveScene == LevelSequence.First, 6f);
             Assert.AreEqual(LevelSequence.First, ActiveScene);

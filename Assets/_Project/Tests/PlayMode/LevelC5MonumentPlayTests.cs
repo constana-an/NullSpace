@@ -51,6 +51,25 @@ namespace NullSpace.Tests.PlayMode
             }
         }
 
+        [UnityTest, Timeout(600000), AllowStuck("repeated same doorway on purpose")]
+        public IEnumerator WellLanding_ThirtySixtyAndOneTwenty_StraightOffsetAndStop()
+        {
+            yield return LoadAndSettle();
+            var go = new GameObject("Well entrance regression");
+            try
+            {
+                var robot = go.AddComponent<WellEntranceRobot>();
+                yield return WaitUntil(() => robot.Passed.HasValue, 460f);
+                Assert.AreEqual(true, robot.Passed, robot.FailReason);
+                Assert.AreEqual(90, robot.Successes);
+            }
+            finally
+            {
+                TestRunClock.Restore();
+                Object.Destroy(go);
+            }
+        }
+
         static MirrorSystem Mirrors => MirrorSystem.Find();
         static AnamorphSystem Figures => AnamorphSystem.Find();
         static RoomShell Shell(string id) => Graph.Rooms.First(r => r.RoomId == id);
@@ -301,6 +320,46 @@ namespace NullSpace.Tests.PlayMode
             void Start() => Hold();
             void FixedUpdate() => Hold();
             void Update() => Hold();
+        }
+    }
+
+    // Start each approach in the hall. Never teleport through the threshold or onto either target slab.
+    public sealed class WellEntranceRobot : LevelC5MonumentAutoplay
+    {
+        public int Successes { get; private set; }
+
+        protected override IEnumerator Run()
+        {
+            foreach (int fps in new[] { 30, 60, 120 })
+            {
+                Time.captureFramerate = fps;
+                for (int mode = 0; mode < 3; mode++)
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    float side = mode == 1 ? (attempt % 2 == 0 ? 0.37f : -0.37f) : 0f;
+                    m_Motor.Teleport(new Vector3(11f + side, 0f, -13.5f - 0.023f * attempt), Quaternion.Euler(0, 180, 0));
+                    yield return Wait(0.3f);
+                    if (!Check(m_Motor.IsGrounded && InRoom("Room_H1"), $"approach {fps}/{mode}/{attempt}")) yield break;
+                    if (mode == 2)
+                    {
+                        int before = m_Traversal.TraversalCount;
+                        m_Motor.MoveInput = Vector2.up;
+                        yield return Until(() => m_Traversal.TraversalCount > before, 2f);
+                        m_Motor.MoveInput = Vector2.zero;
+                        yield return Wait(.4f);
+                        if (!Check(InRoom("Room_D1") && m_Motor.IsGrounded && Mathf.Abs(m_Motor.FeetPosition.y) < .1f,
+                            $"stopped on landing at {m_Motor.FeetPosition}")) yield break;
+                        yield return WalkTo(Slab(20), .14f, 3f);
+                    }
+                    else yield return Through("Socket_H1_D", "Room_D1");
+                    if (Passed == false) yield break;
+                    yield return DropTo(Slab(19));
+                    if (Passed == false) yield break;
+                    Successes++;
+                }
+                Debug.Log($"[Well] step=1/{fps} cumulative={Successes}");
+            }
+            Pass();
         }
     }
 }

@@ -83,7 +83,34 @@ namespace NullSpace.Tests.PlayMode
         }
     }
 
-    public class HudCinematicCh1PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_01_Entry"; }
+    public class HudCinematicCh1PlayTests : HudCinematicPlayTests
+    {
+        protected override string SceneName => "Level_01_Entry";
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator Completion_ShowsFailureAboveCinematic_WhenOldSaveIsReadable()
+        {
+            yield return LoadAndSettle();
+            var root = Hud.GetComponent<UIDocument>().rootVisualElement;
+            string temp = NullSpace.Core.GameProgress.FilePath + ".tmp";
+            System.IO.Directory.CreateDirectory(temp);
+            try
+            {
+                GoalZone goal = Object.FindObjectsByType<GoalZone>(FindObjectsSortMode.None).OrderBy(g => g.GoalId).First();
+                Motor.Teleport(goal.transform.position + goal.transform.up * 0.05f, Quaternion.identity);
+                yield return WaitUntil(() => Puzzle.State != PuzzleState.Playing, 4f);
+                yield return WaitSeconds(.15f);
+                Assert.IsTrue(NullSpace.Core.GameProgress.Current.WriteFailed);
+                AssertHidden(Hud, true, "failed completion");
+                Button error = root.Q<Button>("save-failure");
+                Assert.AreEqual(DisplayStyle.Flex, error.resolvedStyle.display);
+                Assert.Greater(error.worldBound.width, 0f);
+                Assert.Greater(error.worldBound.height, 0f);
+                StringAssert.Contains(NullSpace.Core.UiText.Get("save.progressError"), error.text);
+            }
+            finally { System.IO.Directory.Delete(temp); }
+        }
+    }
     public class HudCinematicCh1EndingPlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_06_Outside"; }
     public class HudCinematicCh2PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C1M_05_Parcel"; } // old ch2 merged into ch1 (2026-12-02)
     public class HudCinematicCh3PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C3_T1_FirstCrease"; }

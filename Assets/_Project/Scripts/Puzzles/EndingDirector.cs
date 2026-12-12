@@ -521,9 +521,8 @@ namespace NullSpace.Puzzles
             float windTarget = State == EndingState.Done ? 0f : WindLevel;
             float windRate = State == EndingState.Done ? WindLevel / ExitFadeSeconds : WindLevel / WindFadeSeconds;
             WindVolume = Mathf.MoveTowards(WindVolume, windTarget, windRate * dt);
-            // Off the ducked Music/Ambient buses, but still under the player's volume settings: master × the Music
-            // setting (which governs ambience). WindVolume stays the 0..WindLevel fade level.
-            if (m_Wind != null) m_Wind.volume = WindVolume * GameSettings.MasterVolume * GameSettings.MusicVolume;
+            // Bypass the scripted duck but respect the player's ambience slider and the master gain.
+            if (m_Wind != null) m_Wind.volume = WindVolume * GameSettings.MasterVolume * GameSettings.AmbientVolume;
         }
 
         /// <summary>Placeholder wind: looped brown noise with slow gusts (same style as the other synth audio).</summary>

@@ -45,7 +45,11 @@ namespace NullSpace.Puzzles
         protected IEnumerator Nav(Vector3 feet, float tolerance = 0.12f)
         {
             m_Camera.SetPitch(0f);
+            double started = Time.realtimeSinceStartupAsDouble;
             List<Vector3> path = PlanPath(feet, out string problem);
+            double elapsedMs = (Time.realtimeSinceStartupAsDouble - started) * 1000;
+            if (elapsedMs >= 5 || PlayerRoomId == "Room_E3")
+                Debug.Log($"[AutoplayTiming] path room={PlayerRoomId} ms={elapsedMs:F2} frame={Time.frameCount}");
             if (!Check(path != null, $"path from {m_Motor.FeetPosition} ({PlayerRoomId}) to {feet}: {problem}")) yield break;
             for (int i = 0; i < path.Count; i++)
             {
@@ -67,13 +71,14 @@ namespace NullSpace.Puzzles
             float r = capsule.radius, h = capsule.height;
             var free = new Dictionary<(int, int), bool>();
             Vector3 P((int i, int j) c) => origin + a * (c.Item1 * Cell) + b * (c.Item2 * Cell);
+            Vector3[] offsets = { a, -a, b, -b };
             bool Free((int, int) c)
             {
                 if (free.TryGetValue(c, out bool f)) return f;
                 Vector3 p = P(c);
                 f = Physics.Raycast(p + up * 0.45f, -up, 1.0f, ~0, QueryTriggerInteraction.Ignore);
                 if (f && NavFloorMargin > 0f)
-                    foreach (Vector3 o in new[] { a, -a, b, -b })
+                    foreach (Vector3 o in offsets)
                         if (f) f = Physics.Raycast(p + o * NavFloorMargin + up * 0.45f, -up, 1.0f, ~0, QueryTriggerInteraction.Ignore);
                 if (f)
                 {

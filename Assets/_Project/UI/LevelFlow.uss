@@ -661,3 +661,35 @@
     font-size: 12px;
     -unity-font-style: bold;
 }
+
+
+.menu-confirm-copy {
+    background-color: rgba(22, 26, 47, 0.97);
+    color: rgb(255, 234, 208);
+    font-size: 22px;
+    white-space: normal;
+    padding: 20px 24px;
+    margin: 0 0 12px;
+    border-left-width: 4px;
+    border-left-color: rgb(240, 155, 115);
+}
+
+.unity-ui-document__root .unity-button.save-failure {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    max-width: 88%;
+    white-space: normal;
+    padding: 12px 20px;
+    font-size: 19px;
+    color: rgb(255, 246, 219);
+    background-color: rgb(80, 27, 38);
+    border-width: 2px;
+    border-color: rgb(255, 178, 148);
+}
+
+.unity-ui-document__root .unity-button.save-failure:focus,
+.unity-ui-document__root .unity-button.save-failure:hover {
+    color: rgb(42, 22, 38);
+    background-color: rgb(255, 213, 177);
+}

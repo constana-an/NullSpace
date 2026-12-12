@@ -82,7 +82,21 @@ namespace NullSpace.Core
         /// Atomically replaces the checkpoint file (<see cref="SafeFile"/>). Failures are logged, never thrown; returns
         /// false then (the previous file is untouched), so the caller does not count the checkpoint as saved.
         /// </summary>
-        static string s_FailedPath;
+        static string s_FailedPath, s_PendingJson;
+        static bool s_DeletePending;
+
+        public static bool Retry()
+        {
+            if (!WriteFailed) return true;
+            return s_DeletePending ? TryClear() : Save(s_PendingJson);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ForgetFailure()
+        {
+            s_FailedPath = s_PendingJson = null;
+            s_DeletePending = false;
+        }
         public static bool WriteFailed => s_FailedPath != null && s_FailedPath == FilePath;
 
         public static bool Save(string json)
@@ -91,33 +105,42 @@ namespace NullSpace.Core
             try
             {
                 SafeFile.WriteAtomic(path, json);
-                s_FailedPath = null;
+                ForgetFailure();
                 s_Warned.Remove(path);
                 return true;
             }
             catch (Exception e)
             {
                 s_FailedPath = path;
+                s_PendingJson = json;
+                s_DeletePending = false;
                 Debug.LogWarning($"[Checkpoint] Could not save {path}: {e.Message}");
                 return false;
             }
         }
 
         /// <summary>Removes the checkpoint (level completed, New Game, restart level). Failures are logged.</summary>
-        public static void Clear()
+        public static void Clear() => TryClear();
+
+        public static bool TryClear()
         {
             string path = FilePath;
             try
             {
                 if (File.Exists(path)) File.Delete(path);
                 if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp");
-                if (s_FailedPath == path) s_FailedPath = null;
+                if (s_FailedPath == path) ForgetFailure();
             }
             catch (Exception e)
             {
+                s_FailedPath = path;
+                s_PendingJson = null;
+                s_DeletePending = true;
                 Debug.LogWarning($"[Checkpoint] Could not delete {path}: {e.Message}");
+                return false;
             }
             s_Warned.Remove(path);
+            return true;
         }
 
         /// <summary>One warning per file and reason; the caller starts the level from the beginning.</summary>

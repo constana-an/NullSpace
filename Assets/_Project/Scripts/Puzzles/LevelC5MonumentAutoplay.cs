@@ -399,7 +399,9 @@ namespace NullSpace.Puzzles
             yield return ScaleTo(ScaleLevel.Double);
             if (Passed == false) yield break;
             Check(Mathf.Abs(box.transform.position.x - 56f) < 0.15f, $"the box rode the floor to the door's axis (at {box.transform.position})");
+            Debug.Log($"[MonumentTiming] E3 connect start frame={Time.frameCount}");
             yield return ConnectFromAim("Socket_E3_R", "Socket_E4_R");
+            Debug.Log($"[MonumentTiming] E3 connect end frame={Time.frameCount}");
             if (Passed == false) yield break;
             if (!Check(m_Graph.IsTraversable("Socket_E3_R"), "×2: the small door is 2.2 m, like pavilion 3's red door")) yield break;
             yield return Nav(new Vector3(56f, 0f, box.transform.position.z - 0.75f));
@@ -976,10 +978,22 @@ namespace NullSpace.Puzzles
                 m_Motor.MoveInput = Mathf.Abs(angle) > 30f ? Vector2.zero : Vector2.up;
                 yield return null;
             }
-            float settle = Time.time + 0.5f;
-            while (Time.time < settle) { m_Motor.MoveInput = Vector2.up; yield return null; }
-            m_Motor.MoveInput = Vector2.zero;
-            yield return Until(() => m_Motor.IsGrounded, 3f);
+            // At 4 m/s another half-second takes us exactly to the far edge of D1's 2 m landing.
+            // Walk to its centre using the motor; only start the descent after we have solid footing.
+            if (source == "Socket_H1_D" && InRoom("Room_D1"))
+            {
+                yield return WalkTo(Slab(20), 0.14f, 3f);
+                yield return Until(() => m_Motor.IsGrounded, 1f);
+                if (!Check(m_Motor.IsGrounded && Vector3.Distance(m_Motor.FeetPosition, Slab(20)) < 0.45f,
+                    $"settled on D1 top slab (feet {m_Motor.FeetPosition})")) yield break;
+            }
+            else
+            {
+                float settle = Time.time + 0.5f;
+                while (Time.time < settle) { m_Motor.MoveInput = Vector2.up; yield return null; }
+                m_Motor.MoveInput = Vector2.zero;
+                yield return Until(() => m_Motor.IsGrounded, 3f);
+            }
             Check(m_Traversal.TraversalCount == before + 1 && InRoom(room), $"{source} into {room} (room {PlayerRoomId}, feet {m_Motor.FeetPosition})");
         }
     }

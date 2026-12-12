@@ -51,7 +51,7 @@ namespace NullSpace.Audio
         // Synthesised fallbacks: the scrape always (no bank clip, built up front — 4 s of samples is too much for a
         // mid-push frame); the short knocks lazily, only if the bank ever lacks them.
         AudioClip m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip;
-        AudioClip m_NightBellClip, m_DayReturnClip;
+        readonly AsyncClipPool<bool> m_TimeChimes = new AsyncClipPool<bool>();
         readonly AudioClip[] m_StarChimeClips = new AudioClip[5];
         AudioSource m_NightCueSource;
         bool m_IsMonument;
@@ -88,8 +88,7 @@ namespace NullSpace.Audio
         {
             Cleanup();
             if (m_NightCueSource != null) AudioBus.Unregister(m_NightCueSource);
-            if (m_NightBellClip != null) Destroy(m_NightBellClip);
-            if (m_DayReturnClip != null) Destroy(m_DayReturnClip);
+            m_TimeChimes.DisposeAll();
             for (int i = 0; i < m_StarChimeClips.Length; i++)
                 if (m_StarChimeClips[i] != null) Destroy(m_StarChimeClips[i]);
             foreach (AudioClip clip in new[] { m_ScrapeClip, m_ContactClip, m_LandClip, m_PressClip, m_ReleaseClip })
@@ -123,6 +122,11 @@ namespace NullSpace.Audio
         {
             Cleanup();
             LevelInfo info = LevelInfo.Find();
+            if (info != null && info.LevelId == "Level_C5_Monument")
+            {
+                m_TimeChimes.Enqueue(true, "NightBell", 1, 44100, () => ChimeData(110f, 2.4f, .82f, true));
+                m_TimeChimes.Enqueue(false, "DayReturnChime", 1, 44100, () => ChimeData(293.66f, 1.4f, .42f, false));
+            }
             m_IsMonument = info != null && (info.LevelId == "Level_C5_Monument" || info.LevelId == "Level_C4_School");
 
             foreach (MovableBody body in MovableBody.All)
@@ -200,6 +204,7 @@ namespace NullSpace.Audio
 
         void Update()
         {
+            m_TimeChimes.PumpOne();
             // Debounce bookkeeping: a box that is being pushed or still moving (sliding, falling) is "active".
             foreach (MovableBody b in m_Bodies)
             {
@@ -318,9 +323,8 @@ namespace NullSpace.Audio
         {
             AudioSource src = EnsureNightCueSource();
             if (src == null) return;
-            if (m_NightBellClip == null)
-                m_NightBellClip = SynthesizeChime("NightBell", 110.0f, 2.4f, 0.82f, warmBell: true);
-            src.PlayOneShot(m_NightBellClip, 0.45f);
+            var bell = m_TimeChimes.GetOrBuild(true, "NightBell", 1, 44100, () => ChimeData(110f, 2.4f, .82f, true));
+            src.PlayOneShot(bell, 0.45f);
             SoundPlayer.Play2D(SoundId.MonumentBell, 0.34f, 0.74f, AudioBusId.Sfx);
         }
 
@@ -328,9 +332,8 @@ namespace NullSpace.Audio
         {
             AudioSource src = EnsureNightCueSource();
             if (src == null) return;
-            if (m_DayReturnClip == null)
-                m_DayReturnClip = SynthesizeChime("DayReturnChime", 293.66f, 1.4f, 0.42f, warmBell: false);
-            src.PlayOneShot(m_DayReturnClip, 0.36f);
+            var chime = m_TimeChimes.GetOrBuild(false, "DayReturnChime", 1, 44100, () => ChimeData(293.66f, 1.4f, .42f, false));
+            src.PlayOneShot(chime, 0.36f);
             SoundPlayer.LogPlay(SoundId.MonumentStar, "day_return_synth", AudioBusId.Sfx);
         }
 
@@ -365,6 +368,15 @@ namespace NullSpace.Audio
         static AudioClip SynthesizeChime(string name, float fundamentalHz, float seconds, float decay, bool warmBell)
         {
             const int rate = 44100;
+            var data = ChimeData(fundamentalHz, seconds, decay, warmBell);
+            var clip = AudioClip.Create(name, data.Length, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        static float[] ChimeData(float fundamentalHz, float seconds, float decay, bool warmBell)
+        {
+            const int rate = 44100;
             int count = Mathf.CeilToInt(seconds * rate);
             var data = new float[count];
             var rng = new System.Random(warmBell ? 9101 : 9102);
@@ -387,9 +399,7 @@ namespace NullSpace.Audio
             }
             float norm = peak > 0f ? 0.78f / peak : 1f;
             for (int i = 0; i < count; i++) data[i] *= norm;
-            var clip = AudioClip.Create(name, count, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

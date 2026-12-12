@@ -29,6 +29,9 @@ namespace NullSpace.UI
         VisualElement m_Main, m_ChaptersPanel, m_ChapterList, m_Levels, m_LevelList;
         Label m_LevelsTitle;
         Button m_Continue;
+        VisualElement m_ConfirmNew;
+        SaveFailureBanner m_Failure;
+        public bool ConfirmingNewGame { get; private set; }
         Button m_Update;
         string m_UpdateVersion;
         string m_UpdateUrl;
@@ -63,7 +66,7 @@ namespace NullSpace.UI
 
         void OnEnable()
         {
-            GameProgress.Reload(); // the menu always shows what is on disk
+            GameProgress.RefreshForMenu();
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Main = root.Q("menu-main");
             m_ChaptersPanel = root.Q("menu-chapters-panel");
@@ -72,7 +75,11 @@ namespace NullSpace.UI
             m_LevelList = root.Q("menu-level-list");
             m_LevelsTitle = root.Q<Label>("menu-levels-title");
             m_Continue = root.Q<Button>("menu-continue");
+            m_ConfirmNew = root.Q("menu-confirm-new");
+            m_Failure = new SaveFailureBanner(root, Refresh);
             ApplyTexts(root);
+            Bind(root, "menu-cancel-new", CancelNewGame);
+            Bind(root, "menu-start-new", ConfirmNewGame);
             Bind(root, "menu-continue", ChooseContinue);
             Bind(root, "menu-new", ChooseNewGame);
 #if NULLSPACE_OPERA_REVIEW
@@ -152,6 +159,9 @@ namespace NullSpace.UI
             SetText(root, "menu-title", "menu.title");
             SetText(root, "menu-subtitle", "menu.subtitle");
             SetText(root, "menu-new", "menu.newGame");
+            SetText(root, "menu-new-warning", "menu.newWarning");
+            SetText(root, "menu-cancel-new", "menu.cancelNew");
+            SetText(root, "menu-start-new", "menu.startNew");
             SetText(root, "menu-chapters", "menu.chapters");
             SetText(root, "menu-quit", "menu.quit");
             SetText(root, "menu-settings", "menu.settings");
@@ -190,6 +200,7 @@ namespace NullSpace.UI
                 else m_Main?.Q<Button>("menu-new")?.Focus();
                 RefreshSummary();
             }
+            if (ConfirmingNewGame) m_ConfirmNew.Q<Button>("menu-cancel-new").Focus();
             if (ChaptersOpen) BuildChapterList();
             if (LevelSelectOpen && m_ShownChapter != null) BuildLevelList(m_ShownChapter);
         }
@@ -446,12 +457,14 @@ namespace NullSpace.UI
 
         void Update()
         {
+            m_Failure?.Refresh(true);
             if (m_Mark != null && m_Mark.Reveal < 1f) m_Mark.Reveal += Time.unscaledDeltaTime / MarkRevealSeconds;
             // Esc / gamepad B leaves the settings screen (the main menu has no gameplay input reader).
             if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))
             {
-                if (SettingsOpen) m_Settings.Back();
+                if (ConfirmingNewGame) CancelNewGame();
+                else if (SettingsOpen) m_Settings.Back();
                 else if (LevelSelectOpen) BackFromLevels();
                 else if (ChaptersOpen) ShowChapters(false);
             }
@@ -526,6 +539,37 @@ namespace NullSpace.UI
         }
 
         public void ChooseNewGame()
+        {
+            if (ConfirmingNewGame) return;
+            if (ContinueAvailable || CheckpointStore.Exists || CheckpointStore.WriteFailed || GameProgress.Current.WriteFailed)
+            {
+                ConfirmingNewGame = true;
+                m_Main.AddToClassList(HiddenClass);
+                m_ConfirmNew.RemoveFromClassList(HiddenClass);
+                m_ConfirmNew.Q<Button>("menu-cancel-new").Focus();
+                return;
+            }
+            StartNewGame();
+        }
+
+        public void CancelNewGame()
+        {
+            if (!ConfirmingNewGame) return;
+            ConfirmingNewGame = false;
+            m_ConfirmNew.AddToClassList(HiddenClass);
+            m_Main.RemoveFromClassList(HiddenClass);
+            m_Main.Q<Button>("menu-new").Focus();
+        }
+
+        public void ConfirmNewGame()
+        {
+            if (!ConfirmingNewGame) return;
+            CancelNewGame();
+            if (GameProgress.Current.WriteFailed && !GameProgress.Current.RetrySave()) return;
+            StartNewGame();
+        }
+
+        static void StartNewGame()
         {
             Debug.Log("[MainMenu] New game");
             LevelFlow.NewGame();

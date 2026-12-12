@@ -43,6 +43,25 @@ namespace NullSpace.Puzzles
         RoomVisibility m_Culling;
         bool m_CullingWasEnabled;
         AudioSource m_OutroSource;
+        AsyncClipPool<bool> m_MonumentPads;
+        bool m_PadPending;
+
+        internal void PrepareMonumentPads()
+        {
+            if (m_MonumentPads != null) return;
+            m_MonumentPads = new AsyncClipPool<bool>();
+            m_MonumentPads.Enqueue(false, "MonumentOutro_Day", 2, 44100, () => MonumentPadData(false));
+            m_MonumentPads.Enqueue(true, "MonumentOutro_Night", 2, 44100, () => MonumentPadData(true));
+        }
+
+        void TryStartMonumentPad()
+        {
+            if (!m_MonumentPads.TryGetReadyOrCompleted(m_OutroNight, out var clip, GameClock.FixedStep)) return;
+            m_PadPending = false;
+            m_OutroSource.clip = clip;
+            m_OutroSource.time = Seconds % clip.length;
+            m_OutroSource.Play();
+        }
         AudioClip m_OutroClip, m_OutroChimeClip;
         AudioSource[] m_OutroVoices;
         float[] m_OutroVoiceGains;
@@ -191,6 +210,7 @@ namespace NullSpace.Puzzles
         void OnDestroy()
         {
             StopOutroAudio();
+            m_MonumentPads?.DisposeAll();
             if (m_OutroClip != null) Destroy(m_OutroClip);
             if (m_OutroChimeClip != null) Destroy(m_OutroChimeClip);
             if (m_OutroVoices != null)
@@ -200,7 +220,9 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            m_MonumentPads?.PumpOne();
             if (!IsPlaying) return;
+            if (m_PadPending && !GamePause.IsPaused) TryStartMonumentPad();
             Seconds += Time.deltaTime;
             UpdateOutroAudio();
         }
@@ -349,11 +371,10 @@ namespace NullSpace.Puzzles
             m_OutroHasChamber = SoundBank.HasClips(SoundId.MonumentPianoA3) && SoundBank.HasClips(SoundId.MonumentCelloD2);
             EnsureOutroPadSource();
             EnsureOutroVoices();
-            if (m_OutroClip != null) Destroy(m_OutroClip);
-            m_OutroClip = SynthesizeMonumentOutroPad(night);
-            m_OutroSource.clip = m_OutroClip;
+            PrepareMonumentPads();
             m_OutroSource.volume = 0f;
-            m_OutroSource.Play();
+            m_PadPending = true;
+            TryStartMonumentPad();
             SoundPlayer.LogPlay(SoundId.AmbientDrone, night ? "monument_outro_night" : "monument_outro_day", AudioBusId.Music);
         }
 
@@ -614,6 +635,7 @@ namespace NullSpace.Puzzles
 
         void StopOutroAudio()
         {
+            m_PadPending = false;
             m_OutroSchool = false;
             m_OutroComic = false;
             if (m_OutroSource != null) m_OutroSource.Stop();
@@ -726,7 +748,7 @@ namespace NullSpace.Puzzles
         /// Non-melodic seamless 8 s stereo harmonic pad for Ch5 staged outro: aligned with <see cref="MonumentMusicDirector"/>'s
         /// D-day / A-night tonal centres so completion chimes flow directly into the monument outro.
         /// </summary>
-        static AudioClip SynthesizeMonumentOutroPad(bool night)
+        static float[] MonumentPadData(bool night)
         {
             const int rate = 44100;
             const int channels = 2;
@@ -771,9 +793,7 @@ namespace NullSpace.Puzzles
             for (int i = 0; i < data.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
             float norm = peak > 0f ? 0.78f / peak : 1f;
             for (int i = 0; i < data.Length; i++) data[i] *= norm;
-            var clip = AudioClip.Create(night ? "MonumentOutro_Night" : "MonumentOutro_Day", data.Length / channels, channels, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
         static float OutroEnsemble(float f, float detune, float t, float phase) =>

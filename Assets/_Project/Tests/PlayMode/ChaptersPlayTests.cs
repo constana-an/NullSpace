@@ -48,6 +48,65 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.1f);
         }
 
+        [UnityTest]
+        public IEnumerator NewGame_DefaultsToCancel_PreservesStreetUntilConfirmed()
+        {
+            var progress = GameProgress.Current;
+            progress.MarkCompleted(LevelSequence.First, 8f, 3);
+            progress.MarkReached(OperaSanctuaryProgress.Opera);
+            OperaSanctuaryProgress.Begin(13f, 4);
+            yield return LoadMenu();
+            var root = Root(MainMenu);
+            var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+            foreach (var cancel in new UnityEngine.InputSystem.Controls.ButtonControl[] { m_Keyboard.escapeKey, pad.buttonEast })
+            {
+                MainMenu.ChooseNewGame();
+                yield return WaitSeconds(.1f);
+                Assert.IsTrue(MainMenu.ConfirmingNewGame);
+                Assert.AreSame(root.Q<Button>("menu-cancel-new"), root.focusController.focusedElement);
+                yield return Tap(cancel);
+                Assert.IsFalse(MainMenu.ConfirmingNewGame);
+                Assert.AreSame(root.Q<Button>("menu-new"), root.focusController.focusedElement);
+                Assert.AreEqual(OperaSanctuaryProgress.Street, MainMenu.ContinueLevel);
+                Assert.AreEqual(4, OperaSanctuaryProgress.Load().moves);
+            }
+            MainMenu.ChooseNewGame();
+            MainMenu.ConfirmNewGame();
+            yield return WaitUntil(() => SceneManager.GetActiveScene().name == LevelSequence.First, 8f);
+            Assert.AreEqual(LevelSequence.First, SceneManager.GetActiveScene().name);
+            Assert.IsFalse(CheckpointStore.Exists);
+            Assert.IsTrue(GameProgress.Current.IsCompleted(LevelSequence.First));
+        }
+
+        [UnityTest]
+        public IEnumerator CompletionFailure_ReturnToMenu_RetryRestoresContinue()
+        {
+            GameProgress.Current.MarkReached(LevelSequence.First);
+            string temp = GameProgress.FilePath + ".tmp";
+            System.IO.Directory.CreateDirectory(temp);
+            try
+            {
+                GameProgress.Current.MarkCompleted(LevelSequence.First, 15f, 3);
+                yield return LoadMenu();
+                var root = Root(MainMenu);
+                var retry = root.Q<Button>("save-failure");
+                Assert.AreEqual(DisplayStyle.Flex, retry.resolvedStyle.display);
+                StringAssert.Contains(UiText.Get("save.progressError"), retry.text);
+                System.IO.Directory.Delete(temp);
+                using (var submit = NavigationSubmitEvent.GetPooled())
+                {
+                    submit.target = retry;
+                    retry.SendEvent(submit);
+                }
+                yield return WaitSeconds(.25f);
+                Assert.AreEqual(DisplayStyle.None, retry.resolvedStyle.display);
+                GameProgress.Reload();
+                Assert.AreEqual(1, GameProgress.Current.Record(LevelSequence.First).completions);
+                Assert.AreEqual(LevelSequence.Next(LevelSequence.First), MainMenu.ContinueLevel);
+            }
+            finally { if (System.IO.Directory.Exists(temp)) System.IO.Directory.Delete(temp); }
+        }
+
         static VisualElement Root(Component view) => view.GetComponent<UIDocument>().rootVisualElement;
 
         [UnityTest]

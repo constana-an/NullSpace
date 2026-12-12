@@ -377,6 +377,20 @@ namespace NullSpace.Puzzles
         /// <summary>Checkpoint writes that failed (tests).</summary>
         public int SaveFailCount { get; private set; }
 
+        // Only update the pause location after the exact pending snapshot has made it to disk.
+        internal bool RetryCheckpoint()
+        {
+            if (!CheckpointStore.Retry()) return false;
+            if (CheckpointStore.TryLoad(LevelId, LayoutHash, out string json, quietOtherLevel: true))
+            {
+                LastSaved = WorldSnapshot.FromJson(json);
+                LastCheckpoint = LastSaved.checkpointId;
+                SaveCount++;
+                Saved?.Invoke(LastCheckpoint);
+            }
+            return true;
+        }
+
         void Save(Volume volume)
         {
             WorldSnapshot snapshot = WorldSnapshot.Capture(m_Graph, MovableBody.All, Layout, LevelId, LayoutHash,

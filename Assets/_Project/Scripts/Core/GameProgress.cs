@@ -71,6 +71,20 @@ namespace NullSpace.Core
         /// <summary>Drops the cached copy: the next <see cref="Current"/> reads the file again (as after a restart).</summary>
         public static void Reload() => s_Current = null;
 
+        // Returning to the menu must not discard a failed completion. Explicit Reload still simulates a restart.
+        readonly string m_Profile = FilePath;
+        public static void RefreshForMenu()
+        {
+            if (s_Current == null || s_Current.m_Profile != FilePath || !s_Current.WriteFailed) Reload();
+        }
+
+        public bool RetrySave()
+        {
+            if (m_Profile != FilePath) return false;
+            if (WriteFailed) Save();
+            return !WriteFailed;
+        }
+
         Data m_Data = new Data();
 
         /// <summary>The file on disk parsed when loaded (or was written by us since): safe to keep as the backup.</summary>

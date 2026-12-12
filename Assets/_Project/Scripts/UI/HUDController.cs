@@ -86,7 +86,7 @@ namespace NullSpace.UI
         WorldSnapshot m_DisplayedSave;
         float m_SaveUntil;
         bool m_ShowingSave;
-        string m_SaveError;
+        SaveFailureBanner m_Failure;
         CheckpointDirector m_Checkpoints;
         LevelNames m_ZoneNames;
         string m_BannerZone;
@@ -120,6 +120,7 @@ namespace NullSpace.UI
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Root = root;
+            m_Failure = new SaveFailureBanner(root, RefreshSaveText, () => m_Checkpoints);
             root.EnableInClassList("record-clean", NullSpace.Puzzles.FrameRecorder.CleanView);
             m_Prompt = root.Q<Label>("prompt");
             m_Hint = root.Q<Label>("rotate-hint");
@@ -340,22 +341,15 @@ namespace NullSpace.UI
             }
             else if (checkpoint != null) location += " · " + m_ZoneNames.RoomName(checkpoint.roomId);
             m_PauseSave.text = UiText.Get("pause.lastSaved", location);
-            if (m_SaveError == null) m_SaveNotice.text = UiText.Get("hud.saved");
+            m_SaveNotice.text = UiText.Get("hud.saved");
         }
 
         void UpdateSaveNotice()
         {
             if (m_SaveNotice == null) return;
-            string error = GameProgress.Current.WriteFailed ? "save.progressError"
-                : CheckpointStore.WriteFailed ? "save.checkpointError" : null;
-            if (error != m_SaveError)
-            {
-                m_SaveError = error;
-                m_SaveNotice.EnableInClassList("save-notice--error", error != null);
-                m_SaveNotice.text = UiText.Get(error ?? "hud.saved");
-            }
+            bool failed = m_Failure.Refresh(GamePause.IsPaused || GameplayHidden);
             if (m_Checkpoints != null && m_DisplayedSave != m_Checkpoints.LastSaved) RefreshSaveText();
-            bool show = error != null || (m_DisplayedSave != null && !GamePause.IsPaused && GameClock.UnscaledTime < m_SaveUntil);
+            bool show = !failed && (m_DisplayedSave != null && !GamePause.IsPaused && GameClock.UnscaledTime < m_SaveUntil);
             if (show == m_ShowingSave) return;
             m_ShowingSave = show;
             m_SaveNotice.EnableInClassList("save-notice--shown", show);
@@ -1041,7 +1035,6 @@ namespace NullSpace.UI
         void OnLanguageChanged()
         {
             RefreshSaveText();
-            if (m_SaveError != null && m_SaveNotice != null) m_SaveNotice.text = UiText.Get(m_SaveError);
             // The toast outlives most copy: re-render the live one so a mid-toast language switch retranslates it.
             if (Time.time < m_ToastUntil && m_ToastRender != null && m_ToastText != null)
                 m_ToastText.text = m_ToastRender();
