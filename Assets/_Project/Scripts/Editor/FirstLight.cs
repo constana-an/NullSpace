@@ -193,6 +193,21 @@ namespace NullSpace.EditorTools
             var s = new PaintedSheet();
             var air = new PaintedSheet();
             var room = ctx.Rooms["Room_HALL"];
+            // Three panes of the shed fanlight, over the dais lip and onto the gallery floor.
+            for (int j = -1; j <= 1; j++)
+            {
+                Vector3 a = new Vector3(.47f*j - .77f, .512f, -15.93f);
+                Vector3 b = a + Vector3.right * .395f;
+                Vector3 sill = new Vector3(.82f, 0, 1.915f);
+                var start = Fade(Honey, .21f);
+                var bright = Fade(Cloud, .49f);
+                air.Quad(a, b, b + sill, a + sill, start, bright);
+                var step = new Vector3(.19f, -.494f, .032f);
+                a += sill + step;
+                b += sill + step;
+                var end = new Vector3(1.32f, 0, 2.81f);
+                air.Quad(a, b, b + end, a + end, bright, Fade(Honey, .035f));
+            }
             // Repeat the shed's three panes at hall scale high above the gallery.
             foreach (int sign in new[] { -1, 1 })
             {

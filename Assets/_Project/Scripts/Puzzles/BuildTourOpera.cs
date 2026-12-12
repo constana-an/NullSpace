@@ -13,7 +13,7 @@ namespace NullSpace.Puzzles
 {
     public sealed partial class BuildTour
     {
-        // -tour opera -level Level_C7_Opera -tourInput straight|angle|stop [-tourReduced]
+        // -tour opera -level Level_C7_Opera -tourInput straight|angle|stop|trailer [-tourReduced]
         // Skip the scavenger hunt, not the puzzle. Both GO calls and both crossings are real.
         // -tourPhotos writes stills. Leave it off (and omit -record) for timing.
         long peakAllocated;
@@ -52,6 +52,7 @@ namespace NullSpace.Puzzles
         IEnumerator OperaPassage()
         {
             bool photos = Array.IndexOf(Environment.GetCommandLineArgs(),"-tourPhotos") >= 0;
+            bool trailer = m_Input == "trailer" && FrameRecorder.CleanView;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             if (Mouse.current != null) InputSystem.DisableDevice(Mouse.current);
             yield return WaitForLevel();
@@ -123,19 +124,35 @@ namespace NullSpace.Puzzles
                 }
                 m_Motor.Teleport(new Vector3(14.92f,.88f,46.15f),Quaternion.identity);
                 yield return LookAt(new Vector3(12.64f,1.76f,46.3f));
-                yield return Wait(.75f);
+                if (trailer) yield return new WaitForSeconds(1.2f);
+                else yield return Wait(.75f);
                 m_Phase="go"+pass;
                 if (desk.Go("Go_Desk") != CueGoRejection.None) { yield return Fail("GO"); yield break; }
                 yield return Until(()=>!desk.Busy,"cue did not settle");
                 if (m_Failed) yield break;
-                yield return Wait(.8f);
+                if (trailer) yield return new WaitForSeconds(2f);
+                else yield return Wait(.8f);
                 m_Phase=null;
                 if (light.Destination!=(pass==1 ? OperaDoorLight.Landing.Foyer : OperaDoorLight.Landing.Street))
                 { yield return Fail("wrong spill at 113"); yield break; }
                 if (photos) yield return Shot("desk"+pass);
                 m_Motor.Teleport(new Vector3(0,.87f,50.72f),Quaternion.identity);
-                yield return LookAt(graph.FrameOf(door).Center);
-                yield return Wait(.85f);
+                var target = graph.FrameOf(door).Center;
+                if (trailer)
+                {
+                    // Approach the same mark twice, with the 113 plate and the sill inside the crop.
+                    yield return LookAt(target + Vector3.up * .39f);
+                    yield return new WaitForSeconds(2.4f);
+                    m_Held.Add(Key.W); QueueKeys();
+                    yield return new WaitForSeconds(.4f);
+                    m_Held.Clear(); QueueKeys();
+                    yield return new WaitForSeconds(1.25f);
+                }
+                else
+                {
+                    yield return LookAt(target);
+                    yield return Wait(.85f);
+                }
                 if (photos) yield return Shot("stage"+pass);
                 if (pass==1)
                 {

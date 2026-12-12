@@ -78,7 +78,8 @@ namespace NullSpace.Core
             Save();
         }
 
-        public static bool HighContrast => PlayerPrefs.GetInt(ContrastKey, 0) == 1;
+        internal static bool TourHighContrast { get; set; }
+        public static bool HighContrast => TourHighContrast || PlayerPrefs.GetInt(ContrastKey, 0) == 1;
         public static bool LongHints => PlayerPrefs.GetInt(LongHintsKey, 0) == 1;
         public static float MessageDuration(float seconds) => LongHints ? seconds * 2f : seconds;
         public static bool AdaptiveReflections => PlayerPrefs.GetInt(MirrorKey, 0) == 1;

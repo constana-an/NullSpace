@@ -129,6 +129,7 @@ namespace NullSpace.EditorTools
                 }
             NameplateDecor.Build();
             if (style is ArtLevelStyle) FirstLight.Dress(ctx);
+            ChapterDetails.Dress(ctx, style);
             // S10B SYS-35: lamps and signs at the same places in every style; S7A: a style may give them its own look.
             PowerIndicatorDecor.Build(ctx, (style as IPowerIndicatorStyle)?.PowerIndicatorLook);
             DoorLabelLayout.Arrange(ctx); // last: sees every label the style and the level placed

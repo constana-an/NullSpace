@@ -59,6 +59,7 @@ namespace NullSpace.Puzzles
             tour.m_Input = Arg(args, "-tourInput") ?? "mouse";
             int.TryParse(Arg(args, "-tourChapter") ?? "1", out tour.m_Chapter);
             tour.m_Reduced = Array.IndexOf(args, "-tourReduced") >= 0;
+            GameSettings.TourHighContrast = Array.IndexOf(args, "-tourContrast") >= 0;
             tour.m_ShotsPath = Arg(args, "-tourShots");
             if (tour.m_Mode == "shots" || tour.m_Mode == "opera") CheckpointStore.Clear();   // the tour's own checkpoint file: start at the spawn
             Directory.CreateDirectory(tour.m_Out);
@@ -94,7 +95,7 @@ namespace NullSpace.Puzzles
             if (m_Reduced) ComfortSettings.Rotation = RotationComfort.ReducedMotion;
             else if (m_Mode == "opera") ComfortSettings.Rotation = RotationComfort.Smooth;
             Debug.Log($"[Tour] start {Screen.width}x{Screen.height} vSync={QualitySettings.vSyncCount} " +
-                      $"target={Application.targetFrameRate} scene={SceneManager.GetActiveScene().name}");
+                      $"target={Application.targetFrameRate} scene={SceneManager.GetActiveScene().name} contrast={GameSettings.HighContrast} rotation={ComfortSettings.Rotation}");
             IEnumerator run = m_Mode switch
             {
                 "menu" => Menu(),
@@ -111,6 +112,7 @@ namespace NullSpace.Puzzles
             foreach (var mirror in FindObjectsByType<Rendering.BoulleeMirrorReflection>(FindObjectsSortMode.None))
                 Debug.Log($"[Tour] mirror renders={mirror.RenderCount} reused={mirror.ReuseCount}");
             if (m_Mode == "frontend") UiText.ReleaseInMemoryLanguage();
+            GameSettings.TourHighContrast = false;
             if (m_Reduced || m_Mode == "opera") ComfortSettings.Rotation = m_ComfortBefore;
             PlayerPrefs.Save();
             Debug.Log(m_Failed ? "[Tour] FAIL" : "[Tour] PASS");

@@ -25,6 +25,7 @@ namespace NullSpace.Rooms
     public class FoldController : MonoBehaviour
     {
         public const float FoldSeconds = 0.5f;
+        public const float TargetStart = .19f; // share the 95 ms offset with the paper edge and audio
         const float AimRange = 20f;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -181,6 +182,7 @@ namespace NullSpace.Rooms
             {
                 if (LastResult.Unfolded.Count > 0) feedbackAudio.PlayUnfold();
                 feedbackAudio.PlayFold();
+                if (seconds == 0f) SoundTarget();
             }
             Folded?.Invoke(LastResult);
             if (seconds == 0f) FinishFold();
@@ -204,7 +206,9 @@ namespace NullSpace.Rooms
         {
             if (Mode == FoldMode.Folding)
             {
+                float previous = FoldProgress;
                 m_FoldLeft -= Time.deltaTime;
+                if (previous < TargetStart && FoldProgress >= TargetStart) SoundTarget();
                 if (m_FoldLeft <= 0f) FinishFold();
             }
             else UpdateAim();
@@ -219,6 +223,14 @@ namespace NullSpace.Rooms
                     id => graph.Graph.Socket(id).Kind == SocketKind.Fold, AimRange) : null;
             // A stationary gaze must not override wheel/keyboard cycling.
             if (Mode == FoldMode.SelectTarget && AimedPanel != previous && AimedPanel != Source) SelectTarget(AimedPanel);
+        }
+
+        void SoundTarget()
+        {
+            if (feedbackAudio == null || graph == null || playerCamera == null) return;
+            var eye = playerCamera.transform;
+            Vector3 direction = graph.FrameOf(m_HeldB).Center - eye.position;
+            feedbackAudio.PlayFoldTarget(Vector3.Dot(eye.right, direction.normalized));
         }
 
         void FinishFold()

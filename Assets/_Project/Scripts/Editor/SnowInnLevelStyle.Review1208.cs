@@ -91,6 +91,7 @@ namespace NullSpace.EditorTools
             // pool rim: a wet band all round its top (rim 0.26 wide)
             Vector3 pc = pool.center, ps = pool.size;
             float top = pc.y + ps.y * 0.5f + 0.03f;
+            RimGlints(g, pc, ps, top + .007f);
             n += Patch(g, "Wet_PoolRim", wetRim, RectRing(pc.x, pc.z, ps.x * 0.5f, ps.z * 0.5f, 0.26f, 0f, null), top);
             // floor margins round the pool and the tub, uneven outer edge
             n += Patch(g, "Wet_PoolMargin", wet, RectRing(pc.x, pc.z, ps.x * 0.5f, ps.z * 0.5f, 0f, 0.62f, R, hx, hz), 0.003f);
@@ -118,6 +119,36 @@ namespace NullSpace.EditorTools
             }
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: bath wear, {n} wet patches");
             return n;
+        }
+
+        // Broken reflections of the shoji. Keep the inner lip distinct from the water when viewed edge-on.
+        static void RimGlints(Transform parent, Vector3 center, Vector3 size, float height)
+        {
+            var s = new PaintedSheet();
+            var rng = new System.Random(812);
+            float R() => (float)rng.NextDouble();
+            var warm = new Color32(255, 201, 127, 153);
+            var sky = new Color32(145, 179, 194, 103);
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 inward = Quaternion.AngleAxis(k * 90, Vector3.up) * Vector3.forward;
+                float half = .5f * (k % 2 == 0 ? size.x : size.z);
+                float depth = .5f * (k % 2 == 0 ? size.z : size.x);
+                s.Face(new Vector3(center.x, height, center.z) - inward*depth,
+                    Vector3.Cross(Vector3.up, inward), inward);
+                for (float x = -half + .24f; x < half - .36f;)
+                {
+                    float w = Mathf.Min(half - .22f - x, .11f + .42f * R());
+                    float y = .072f + .066f * R();
+                    Color tint = R() < .46f ? sky : warm;
+                    s.Quad(s.P(x,y), s.P(x+w,y-.012f), s.P(x+w-.04f,.215f), s.P(x+.04f,.23f),
+                        new Color(tint.r,tint.g,tint.b,0), tint);
+                    s.Line(x, .241f, x+w, .235f, .016f, .002f, tint);
+                    s.Panel(x+.43f*w, .054f, w*.33f, .014f, .001f, sky);
+                    x += w + .04f + R()*.09f;
+                }
+            }
+            s.Save(parent, "SouthBath", true, group: "Inlay");
         }
 
         static Material WetMaterial(string name, Color colour, float smoothness)

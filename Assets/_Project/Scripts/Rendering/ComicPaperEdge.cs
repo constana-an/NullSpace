@@ -48,7 +48,7 @@ namespace NullSpace.Rendering
                 step = fold.Source == socketId ? 1 : fold.Target == socketId ? 2 : 0;
             float phase = 0;
             if (step != 0 && fold.Mode == FoldMode.Folding && ComfortSettings.Rotation != RotationComfort.ReducedMotion)
-                phase = Mathf.SmoothStep(0, 1, Mathf.Clamp01((fold.FoldProgress - (step - 1) * .19f) / .81f));
+                phase = Mathf.SmoothStep(0, 1, Mathf.Clamp01((fold.FoldProgress - (step - 1) * FoldController.TargetStart) / (1f - FoldController.TargetStart)));
             if (lastStep == step && lastPhase == phase) return;
             lastStep = step;
             lastPhase = phase;

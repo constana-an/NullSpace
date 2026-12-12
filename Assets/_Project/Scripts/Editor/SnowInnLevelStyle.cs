@@ -1103,7 +1103,7 @@ namespace NullSpace.EditorTools
             if (exterior?.Manifest.steam == null) return 0;
             Material steamMat = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Steam", ParticleShader);
             steamMat.SetTexture("_BaseMap", puff);
-            steamMat.SetColor("_BaseColor", new Color(1f, 0.96f, 1f, 0.22f));
+            steamMat.SetColor("_BaseColor", new Color(1f, 0.96f, 1f, 0.16f));
             EditorUtility.SetDirty(steamMat);
             float[] s = exterior.Manifest.steam;
             int vents = 0;
@@ -1124,7 +1124,7 @@ namespace NullSpace.EditorTools
                 m.simulationSpace = ParticleSystemSimulationSpace.World;
                 m.maxParticles = 60;
                 var e = st.emission;
-                e.rateOverTime = 7f;
+                e.rateOverTime = 4.5f; // scenery only, steam doors use SnowInnSteamPresenter
                 var sh = st.shape;
                 sh.shapeType = ParticleSystemShapeType.Circle;
                 sh.radius = s[i + 3];

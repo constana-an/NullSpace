@@ -30,7 +30,11 @@ namespace NullSpace.EditorTools
                     Vector3 p = f.center + face * (depth * .5f - .22f) + Vector3.up * (.5f * f.size.y);
                     Book(s, p + right * (row % 2 == 0 ? -.27f : .27f), face, row);
                 }
-                if (room.roomId == "Room_LT") Lecture(s);
+                if (room.roomId == "Room_LT")
+                {
+                    Lecture(s);
+                    WindowLight(ctx.Rooms[room.roomId]);
+                }
                 s.Save(ctx.Rooms[room.roomId], room.roomId, group: "SchoolStudy");
             }
         }
@@ -62,6 +66,32 @@ namespace NullSpace.EditorTools
             }
             s.Rail(w * .5f + .036f, -.021f, .012f, .164f, .012f, .011f, Ink);
             s.Panel(w * .5f + .036f, .031f, .013f, .012f, .013f, Gold);
+        }
+
+        // Keep the chalk construction readable. The same three panes rake the board and the lectern.
+        static void WindowLight(Transform room)
+        {
+            var light = new PaintedSheet();
+            var gold = new Color32(255, 204, 107, 114);
+            var pale = new Color32(255, 233, 168, 28);
+            var shade = new Color32(42, 43, 63, 106);
+            for (int j = 0; j < 3; j++)
+            {
+                var a = new Vector3(1.1f, .016f, -2.42f + .64f*j);
+                var b = a + Vector3.forward * .56f;
+                var skew = new Vector3(2.72f, 0, .91f);
+                light.Quad(a, b, b + skew, a + skew, pale, gold);
+                a = new Vector3(3.791f, .82f, -1.26f + .64f*j);
+                b = a + Vector3.forward * .56f;
+                skew = new Vector3(0, 1.36f, .64f);
+                light.Quad(a, b, b + skew, a + skew, new Color32(255, 214, 140, 9), new Color32(255, 225, 157, 54));
+            }
+            light.Face(new Vector3(2.739f, 0, -.85f), Vector3.back, Vector3.up);
+            light.Quad(light.P(-.59f,.45f),light.P(.59f,.78f),light.P(.59f,1.045f),light.P(-.59f,1.045f),pale,gold);
+            light.Panel(0, 1.034f, 1.19f, .026f, .003f, new Color32(255, 231, 157, 211));
+            light.Face(new Vector3(2.75f, .021f, -.85f), Vector3.right, Vector3.forward);
+            light.Quad(light.P(-.69f,-.91f),light.P(.02f,-.59f),light.P(.02f,.59f),light.P(-.69f,.27f), shade, shade);
+            light.Save(room, "Lectern", true, group: "SchoolStudy");
         }
 
         static void Lecture(PaintedSheet s)

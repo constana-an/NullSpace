@@ -25,6 +25,10 @@ namespace NullSpace.Tests.PlayMode
             yield return AimAt(Graph.FrameOf(a).Center);
             var edge = Graph.FoldRenderers(a).Single(r => r.GetComponent<ComicPaperEdge>());
             int rest = edge.GetComponent<MeshFilter>().sharedMesh.vertexCount;
+            var audio = Fold.FeedbackAudio;
+            var original = audio.GetComponents<AudioSource>();
+            var eye = Fold.PlayerCamera.transform;
+            float pan = Vector3.Dot(eye.right, (Graph.FrameOf(b).Center - eye.position).normalized);
             Assert.IsTrue(Fold.Enter());
             Fold.Confirm();
             Assert.IsTrue(Fold.SelectTarget(b));
@@ -45,6 +49,9 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             Assert.IsFalse(edge.enabled);
             Assert.IsTrue(Graph.IsTraversable(a));
+            var response = audio.GetComponents<AudioSource>().Except(original).Single();
+            Assert.AreEqual(pan * .78f, response.panStereo, .01f, "the answering leaf lies in the target direction");
+            Assert.That(original.All(s => Mathf.Approximately(s.panStereo, 0)), "other cues remain centred");
             Assert.AreEqual(rest, edge.GetComponent<MeshFilter>().sharedMesh.vertexCount);
         }
     }

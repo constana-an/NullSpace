@@ -231,7 +231,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsTrue(hallSelector.hall.activeSelf, level ?? "no save");
             }
             foreach ((string level, int chapter, bool night) in new[] { ("Level_C3_T1_FirstCrease", 3, true), ("Level_C4_School", 4, false),
-                         ("Level_C5_Monument", 5, false), ("Level_C5_Monument", 5, true) })
+                         ("Level_C5_Monument", 5, false), ("Level_C5_Monument", 5, true),
+                         ("Level_C6_SnowInn", 6, false), ("Level_C7_Opera", 7, false) })
             {
                 GameProgress.Current.Clear();
                 if (night) GameProgress.Current.MarkC5NightEnding();
