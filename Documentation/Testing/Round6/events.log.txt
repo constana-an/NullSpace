@@ -1,0 +1,98 @@
+[FrameTimes] start 2880x1864 vSync=1 target=-1 gpu=Apple M3
+[Playtest] level_start level=Level_C5_Monument comfort=Smooth
+[Autoplay] == segment S  (t=0.5s)
+[FrameTimes] spike 33.3ms segment=Room_S1 t=3.91s frame=201
+[FrameTimes] spike 33.3ms segment=Room_S3 t=14.13s frame=813
+[FrameTimes] spike 83.2ms segment=Room_S3 t=14.68s frame=842
+[FrameTimes] spike 83.3ms segment=Room_S4 t=19.70s frame=1139
+[Autoplay] == segment S done at 21.7s (falls 0, moves 0)  (t=21.7s)
+[Autoplay] == segment HW  (t=21.7s)
+[FrameTimes] spike 83.4ms segment=Room_H1 t=23.70s frame=1375
+[Playtest] dome_reveal level=Level_C5_Monument look=day reduced=false rings=10
+[AutoplayTiming] path room=Room_H1 ms=8.52 frame=1460
+[FrameTimes] spike 33.3ms segment=Room_H1 t=27.05s frame=1575
+[AutoplayTiming] path room=Room_H1 ms=8.15 frame=1900
+[Autoplay] == segment HW done at 40.0s (falls 0, moves 1)  (t=40.0s)
+[Autoplay] == segment W  (t=40.0s)
+[FrameTimes] spike 33.2ms segment=Rotating t=86.60s frame=5147
+[FrameTimes] spike 33.3ms segment=Room_W3 t=90.25s frame=5365
+[FrameTimes] spike 33.2ms segment=Room_W3 t=93.11s frame=5536
+[AutoplayTiming] path room=Room_H1 ms=6.70 frame=6090
+[Autoplay] == segment W done at 105.6s (falls 0, moves 2)  (t=105.6s)
+[Autoplay] == segment HE  (t=105.6s)
+[AutoplayTiming] path room=Room_H1 ms=6.29 frame=7105
+[Autoplay] == segment HE done at 127.4s (falls 0, moves 3)  (t=127.4s)
+[Autoplay] == segment E  (t=127.4s)
+[FrameTimes] spike 33.3ms segment=Room_E2 t=137.55s frame=8201
+[FrameTimes] spike 33.3ms segment=Room_E2 t=140.88s frame=8400
+[AutoplayTiming] path room=Room_E3 ms=1.40 frame=8735
+[AutoplayTiming] path room=Room_E3 ms=0.32 frame=8928
+[MonumentTiming] E3 connect start frame=9067
+[Playtest] connect level=Level_C5_Monument source=E3_R target=E4_R result=ok sealed=-
+[MonumentTiming] E3 connect end frame=9092
+[AutoplayTiming] path room=Room_E3 ms=0.53 frame=9092
+[FrameTimes] spike 83.7ms segment=Room_E3 t=152.49s frame=9093
+[FrameTimes] spike 33.1ms segment=Room_E3 t=157.68s frame=9403
+[AutoplayTiming] path room=Room_H1 ms=7.42 frame=10701
+[Autoplay] == segment E done at 182.8s (falls 0, moves 9)  (t=182.8s)
+[Autoplay] == segment HD  (t=182.8s)
+[FrameTimes] spike 33.4ms segment=Room_H1 t=189.49s frame=11311
+[Autoplay]    ok: settled on D1 top slab (feet (10.00, 0.01, -20.87))
+[Autoplay]    ok: Socket_H1_D into Room_D1 (room Room_D1, feet (10.00, 0.01, -20.87))
+[Autoplay] == segment HD done at 191.4s (falls 0, moves 9)  (t=191.4s)
+[Autoplay] == segment D  (t=191.4s)
+[Autoplay]    ok: dropped to (12.00, -1.00, -21.00) (at (12.18, -0.99, -20.99), room Room_D1)
+[FrameTimes] spike 34.1ms segment=Room_D2 t=229.76s frame=13726
+[FrameTimes] spike 33.3ms segment=Room_D2 t=229.79s frame=13727
+[FrameTimes] spike 33.4ms segment=Room_D2 t=229.83s frame=13728
+[FrameTimes] spike 33.3ms segment=Room_D2 t=229.86s frame=13729
+[FrameTimes] spike 33.3ms segment=Room_D2 t=229.89s frame=13730
+[FrameTimes] spike 33.3ms segment=Room_D2 t=230.04s frame=13738
+[Playtest] time level=Level_C5_Monument to=night via=Socket_H1_D
+[FrameTimes] spike 100.1ms segment=Room_H1 t=268.36s frame=15996
+[Autoplay] == segment D done at 268.3s (falls 0, moves 10)  (t=268.3s)
+[Autoplay] == segment HS  (t=268.3s)
+[Playtest] time level=Level_C5_Monument to=day via=Socket_H1_S
+[FrameTimes] spike 50.0ms segment=Room_H1 t=275.30s frame=16410
+[Autoplay] == segment HS done at 274.7s (falls 0, moves 10)  (t=274.7s)
+[Autoplay] == segment HN  (t=274.7s)
+[AutoplayTiming] path room=Room_H1 ms=6.50 frame=17033
+[Autoplay] == segment HN done at 292.3s (falls 0, moves 11)  (t=292.3s)
+[Autoplay] == segment N  (t=292.3s)
+[AutoplayTiming] path room=Room_N5 ms=6.51 frame=19586
+[Playtest] level_complete level=Level_C5_Monument time=338.92 total=338.90 rotations=1 connects=1 folds=0 cuts=0 scales=7 mirrors=5 moves=14 traversals=34 resets=0 ending=day stars=0
+[ChapterOutro] Begin shot=monument-day
+[FrameTimes] spike 66.5ms segment=Room_N6 t=339.51s frame=20256
+[Autoplay] == segment N done at 339.0s (falls 0, moves 14)  (t=339.0s)
+[Autoplay] PASS Level_C5_Monument in 339.0s
+[Autoplay]    ok: chapter complete "第 4 章完成"
+[LevelFlow] Loading Level_C6_SnowInn
+[Autoplay] PASS all 1 level run(s) (Level_C5_Monument) in 344.0s
+[Playtest] level_start level=Level_C6_SnowInn comfort=Smooth
+[FrameTimes] spike 400.0ms segment=Room_GATE t=344.85s frame=20552
+[FrameTimes] segment=Room_D1 frames=2287 avgMs=16.67 avgFps=60.0 p50Ms=16.66 p95Ms=17.15 low1%Fps=56.8 maxMs=17.76 p99Ms=17.55 over33=0
+[FrameTimes] segment=Room_D2 frames=1915 avgMs=16.95 avgFps=59.0 p50Ms=16.67 p95Ms=17.26 low1%Fps=30.0 maxMs=34.09 p99Ms=33.33 over33=10
+[FrameTimes] segment=Room_D3 frames=358 avgMs=17.09 avgFps=58.5 p50Ms=16.67 p95Ms=17.40 low1%Fps=30.0 maxMs=33.41 p99Ms=33.35 over33=5
+[FrameTimes] segment=Room_E1 frames=652 avgMs=16.67 avgFps=60.0 p50Ms=16.66 p95Ms=17.06 low1%Fps=56.8 maxMs=17.67 p99Ms=17.53 over33=0
+[FrameTimes] segment=Room_E2 frames=691 avgMs=16.71 avgFps=59.8 p50Ms=16.67 p95Ms=17.06 low1%Fps=43.7 maxMs=33.33 p99Ms=17.60 over33=1
+[FrameTimes] segment=Room_E3 frames=956 avgMs=16.75 avgFps=59.7 p50Ms=16.66 p95Ms=17.35 low1%Fps=37.4 maxMs=83.67 p99Ms=17.62 over33=1
+[FrameTimes] segment=Room_E4 frames=800 avgMs=16.67 avgFps=60.0 p50Ms=16.66 p95Ms=17.21 low1%Fps=56.6 maxMs=17.82 p99Ms=17.57 over33=0
+[FrameTimes] segment=Room_GATE frames=10 avgMs=55.00 avgFps=18.2 p50Ms=16.67 p95Ms=400.00 low1%Fps=2.5 maxMs=400.00 p99Ms=400.00 over33=1
+[FrameTimes] segment=Room_H1 frames=5096 avgMs=16.72 avgFps=59.8 p50Ms=16.67 p95Ms=16.97 low1%Fps=44.5 maxMs=100.12 p99Ms=17.55 over33=5
+[FrameTimes] segment=Room_N1 frames=143 avgMs=16.66 avgFps=60.0 p50Ms=16.67 p95Ms=16.99 low1%Fps=56.6 maxMs=17.65 p99Ms=17.65 over33=0
+[FrameTimes] segment=Room_N2 frames=149 avgMs=16.67 avgFps=60.0 p50Ms=16.67 p95Ms=17.18 low1%Fps=56.4 maxMs=17.72 p99Ms=17.61 over33=0
+[FrameTimes] segment=Room_N3 frames=149 avgMs=16.67 avgFps=60.0 p50Ms=16.66 p95Ms=17.22 low1%Fps=56.6 maxMs=17.66 p99Ms=17.64 over33=0
+[FrameTimes] segment=Room_N4 frames=448 avgMs=16.67 avgFps=60.0 p50Ms=16.67 p95Ms=17.30 low1%Fps=56.5 maxMs=17.77 p99Ms=17.64 over33=0
+[FrameTimes] segment=Room_N5 frames=1900 avgMs=16.69 avgFps=59.9 p50Ms=16.67 p95Ms=17.11 low1%Fps=49.7 maxMs=33.32 p99Ms=17.61 over33=0
+[FrameTimes] segment=Room_N6 frames=70 avgMs=17.38 avgFps=57.5 p50Ms=16.67 p95Ms=17.60 low1%Fps=15.0 maxMs=66.50 p99Ms=66.50 over33=1
+[FrameTimes] segment=Room_S1 frames=480 avgMs=16.70 avgFps=59.9 p50Ms=16.66 p95Ms=17.23 low1%Fps=46.3 maxMs=33.30 p99Ms=17.62 over33=0
+[FrameTimes] segment=Room_S2 frames=203 avgMs=16.67 avgFps=60.0 p50Ms=16.66 p95Ms=17.08 low1%Fps=56.7 maxMs=17.66 p99Ms=17.57 over33=0
+[FrameTimes] segment=Room_S3 frames=384 avgMs=16.88 avgFps=59.2 p50Ms=16.66 p95Ms=17.31 low1%Fps=22.3 maxMs=83.23 p99Ms=17.59 over33=2
+[FrameTimes] segment=Room_S4 frames=291 avgMs=16.89 avgFps=59.2 p50Ms=16.67 p95Ms=17.31 low1%Fps=19.8 maxMs=83.32 p99Ms=17.56 over33=1
+[FrameTimes] segment=Room_W1 frames=527 avgMs=16.67 avgFps=60.0 p50Ms=16.67 p95Ms=17.29 low1%Fps=56.7 maxMs=17.74 p99Ms=17.58 over33=0
+[FrameTimes] segment=Room_W2 frames=2395 avgMs=16.67 avgFps=60.0 p50Ms=16.66 p95Ms=17.37 low1%Fps=56.7 maxMs=17.77 p99Ms=17.60 over33=0
+[FrameTimes] segment=Room_W3 frames=395 avgMs=16.75 avgFps=59.7 p50Ms=16.67 p95Ms=17.40 low1%Fps=35.7 maxMs=33.34 p99Ms=17.60 over33=1
+[FrameTimes] segment=Room_W4 frames=133 avgMs=16.67 avgFps=60.0 p50Ms=16.67 p95Ms=17.19 low1%Fps=56.9 maxMs=17.59 p99Ms=17.43 over33=0
+[FrameTimes] segment=Rotating frames=71 avgMs=16.90 avgFps=59.2 p50Ms=16.67 p95Ms=17.43 low1%Fps=30.1 maxMs=33.20 p99Ms=33.20 over33=0
+[FrameTimes] segment=ALL frames=20503 avgMs=16.75 avgFps=59.7 p50Ms=16.67 p95Ms=17.21 low1%Fps=38.5 maxMs=400.00 p99Ms=17.61 over33=28
+[FrameTimes] gpu unavailable (FrameTimingManager reported no GPU time)
