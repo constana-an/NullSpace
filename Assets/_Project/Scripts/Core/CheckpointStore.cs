@@ -82,17 +82,22 @@ namespace NullSpace.Core
         /// Atomically replaces the checkpoint file (<see cref="SafeFile"/>). Failures are logged, never thrown; returns
         /// false then (the previous file is untouched), so the caller does not count the checkpoint as saved.
         /// </summary>
+        static string s_FailedPath;
+        public static bool WriteFailed => s_FailedPath != null && s_FailedPath == FilePath;
+
         public static bool Save(string json)
         {
             string path = FilePath;
             try
             {
                 SafeFile.WriteAtomic(path, json);
+                s_FailedPath = null;
                 s_Warned.Remove(path);
                 return true;
             }
             catch (Exception e)
             {
+                s_FailedPath = path;
                 Debug.LogWarning($"[Checkpoint] Could not save {path}: {e.Message}");
                 return false;
             }
@@ -106,6 +111,7 @@ namespace NullSpace.Core
             {
                 if (File.Exists(path)) File.Delete(path);
                 if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp");
+                if (s_FailedPath == path) s_FailedPath = null;
             }
             catch (Exception e)
             {
@@ -124,6 +130,6 @@ namespace NullSpace.Core
 
         // Domain reload may be off in the Editor.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => s_Warned.Clear();
+        static void ResetStatics() { s_Warned.Clear(); s_FailedPath = null; }
     }
 }

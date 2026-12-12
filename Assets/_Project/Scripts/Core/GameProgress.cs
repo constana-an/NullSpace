@@ -122,6 +122,10 @@ namespace NullSpace.Core
         /// <summary>An unreadable main file is copied here (once per load) before anything can overwrite it.</summary>
         public const string CorruptSuffix = ".corrupt";
 
+        public enum ReadResult { New, Loaded, Backup, Unreadable }
+        public ReadResult Source { get; private set; }
+        public bool WriteFailed { get; private set; }
+
         public static GameProgress Load()
         {
             var progress = new GameProgress();
@@ -133,6 +137,7 @@ namespace NullSpace.Core
 
             if (TryRead(readable, out Data data, out string error))
             {
+                progress.Source = ReadResult.Loaded;
                 progress.m_Data = data;
                 progress.m_MainReadable = true;
                 return progress;
@@ -144,11 +149,13 @@ namespace NullSpace.Core
             catch (Exception) { /* best effort */ }
             if (TryRead(path + BackupSuffix, out Data backup, out _))
             {
+                progress.Source = ReadResult.Backup;
                 progress.m_Data = backup;
                 Debug.LogWarning($"[Progress] Could not read {path}: {error}. Restored progress from {path + BackupSuffix}.");
             }
             else
             {
+                progress.Source = ReadResult.Unreadable;
                 Debug.LogWarning($"[Progress] Could not read {path}: {error}. Starting with no progress.");
             }
             return progress;
@@ -652,10 +659,12 @@ namespace NullSpace.Core
                     catch (Exception e) { Debug.LogWarning($"[Progress] Could not back up {path}: {e.Message}"); }
                 }
                 SafeFile.WriteAtomic(path, JsonUtility.ToJson(m_Data, prettyPrint: true));
+                WriteFailed = false;
                 m_MainReadable = true;
             }
             catch (Exception e)
             {
+                WriteFailed = true;
                 Debug.LogWarning($"[Progress] Could not save {path}: {e.Message}");
             }
         }

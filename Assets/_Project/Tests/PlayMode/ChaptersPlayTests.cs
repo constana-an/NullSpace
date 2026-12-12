@@ -51,6 +51,29 @@ namespace NullSpace.Tests.PlayMode
         static VisualElement Root(Component view) => view.GetComponent<UIDocument>().rootVisualElement;
 
         [UnityTest]
+        public IEnumerator SavedChapter_FocusAndReturnFollowThePlayer()
+        {
+            var chapter = Chapters.ById("ch3");
+            GameProgress.Current.MarkReached(chapter.Levels[0]);
+            yield return LoadMenu();
+            var root = Root(MainMenu);
+            StringAssert.Contains(UiText.Get(chapter.TitleKey), root.Q<Label>("menu-current").text);
+            MainMenu.ShowChapters(true);
+            yield return null;
+            Assert.AreSame(root.Q<Button>("menu-chapter-ch3"), root.focusController.focusedElement);
+            MainMenu.ChooseChapter("ch1");
+            yield return WaitSeconds(.1f);
+            yield return Tap(m_Keyboard.escapeKey);
+            Assert.IsFalse(MainMenu.LevelSelectOpen);
+            Assert.IsTrue(MainMenu.ChaptersOpen);
+            Assert.AreSame(root.Q<Button>("menu-chapter-ch1"), root.focusController.focusedElement);
+            var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+            yield return Tap(pad.buttonEast);
+            Assert.IsFalse(MainMenu.ChaptersOpen);
+            Assert.AreSame(root.Q<Button>("menu-chapters"), root.focusController.focusedElement);
+        }
+
+        [UnityTest]
         public IEnumerator Menu_PublishedChapterOpensLevels_UnpublishedChaptersShowComingSoon_AndCannotOpen()
         {
             yield return LoadMenu();

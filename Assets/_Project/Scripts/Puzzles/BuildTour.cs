@@ -65,7 +65,15 @@ namespace NullSpace.Puzzles
 
             GameProgress progress = GameProgress.Current;
             progress.Clear();
-            if (tour.m_Mode == "menu")
+            string mirrors = Arg(args, "-tourMirrors");
+            if (mirrors == "adaptive" || mirrors == "full")
+                Rendering.BoulleeMirrorReflection.TourAdaptive = mirrors == "adaptive";
+            if (tour.m_Mode == "frontend")
+            {
+                UiText.UseInMemoryLanguage(Arg(args, "-tourLanguage") == "en" ? UiLanguage.English : UiLanguage.Chinese);
+                if (tour.m_Chapter > 0) progress.MarkCompleted(LevelSequence.First, 72f, 3);
+            }
+            if (tour.m_Mode == "menu" || tour.m_Mode == "frontend")
             {
                 ChapterInfo chapter = Chapters.All.Where(c => c.IsPlayable).ElementAtOrDefault(tour.m_Chapter - 1);
                 if (chapter != null) progress.MarkReached(chapter.Levels[0]);
@@ -90,6 +98,7 @@ namespace NullSpace.Puzzles
             IEnumerator run = m_Mode switch
             {
                 "menu" => Menu(),
+                "frontend" => Frontend(),
                 "outro" => Outro(),
                 "ending" => Ending(),
                 "shots" => Shots(),
@@ -98,6 +107,9 @@ namespace NullSpace.Puzzles
             };
             yield return run;
             Report();
+            foreach (var mirror in FindObjectsByType<Rendering.BoulleeMirrorReflection>(FindObjectsSortMode.None))
+                Debug.Log($"[Tour] mirror renders={mirror.RenderCount} reused={mirror.ReuseCount}");
+            if (m_Mode == "frontend") UiText.ReleaseInMemoryLanguage();
             if (m_Reduced || m_Mode == "opera") ComfortSettings.Rotation = m_ComfortBefore;
             PlayerPrefs.Save();
             Debug.Log(m_Failed ? "[Tour] FAIL" : "[Tour] PASS");
@@ -134,6 +146,48 @@ namespace NullSpace.Puzzles
         }
 
         // --- main menu ------------------------------------------------------------------------------------------
+
+        IEnumerator Frontend()
+        {
+            yield return Wait(3f);
+            var menu = FindAnyObjectByType<MainMenuView>();
+            if (menu == null || menu.ContinueAvailable != (m_Chapter > 0))
+            {
+                yield return Fail("menu progress did not survive reload");
+                yield break;
+            }
+            var root = menu.GetComponent<UIDocument>().rootVisualElement;
+            // Exercise the panel at maximum zoom without changing the user's preferences.
+            if (Arg(Environment.GetCommandLineArgs(), "-tourZoom") == "150")
+            {
+                var document = menu.GetComponent<UIDocument>();
+                document.panelSettings.scale *= 1.5f;
+                yield return Wait(.5f);
+            }
+            yield return Shot("main");
+            menu.ShowChapters(true);
+            yield return Wait(.55f);
+            yield return Shot("chapters");
+            var chapter = Chapters.Of(LevelSequence.First);
+            menu.ChooseChapter(chapter.Id);
+            yield return Wait(.55f);
+            yield return Shot("levels");
+            menu.BackFromLevels();
+            yield return Wait(.4f);
+            if (root.focusController?.focusedElement != root.Q<Button>("menu-chapter-" + chapter.Id))
+                yield return Fail("chapter focus was lost");
+            menu.ShowChapters(false);
+            menu.OpenSettings();
+            foreach (string page in SettingsView.PageNames)
+            {
+                menu.Settings.ShowPage(page);
+                yield return Wait(.45f);
+                yield return Shot(page);
+            }
+            menu.Settings.Back();
+            yield return Wait(.5f);
+            if (menu.SettingsOpen || menu.LevelSelectOpen || menu.ChaptersOpen) yield return Fail("menu not restored");
+        }
 
         IEnumerator Menu()
         {

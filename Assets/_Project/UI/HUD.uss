@@ -515,3 +515,92 @@
     border-color: rgba(245, 239, 226, 0.7);
     background-color: rgba(18, 28, 48, 0.6);
 }
+
+.unity-ui-document__root .save-notice--error {
+    background-color: rgb(80, 27, 38);
+    color: rgb(255, 246, 219);
+    border-left-color: rgb(255, 178, 148);
+    border-left-width: 4px;
+}
+
+.unity-ui-document__root.ui-contrast .menu,
+.unity-ui-document__root.ui-contrast .menu-summary,
+.unity-ui-document__root.ui-contrast .main-menu-root .menu-button.unity-button,
+.unity-ui-document__root.ui-contrast .toast,
+.unity-ui-document__root.ui-contrast .prompt,
+.unity-ui-document__root.ui-contrast .stuck-hint,
+.unity-ui-document__root.ui-contrast .tutorial-hint,
+.unity-ui-document__root.ui-contrast .save-notice {
+    background-color: rgb(8, 12, 24);
+    color: white;
+}
+
+.unity-ui-document__root.ui-contrast .toast-text,
+.unity-ui-document__root.ui-contrast .stuck-hint__text,
+.unity-ui-document__root.ui-contrast .menu-keys,
+.unity-ui-document__root.ui-contrast .settings-label {
+    color: white;
+    opacity: 1;
+}
+
+.unity-ui-document__root.ui-contrast .main-menu-root .menu-button.unity-button:hover {
+    background-color: white;
+    color: rgb(8, 12, 24);
+}
+
+.unity-ui-document__root.ui-still .main-menu-root .menu-button.unity-button {
+    transition-duration: 0s;
+    translate: 0 0;
+}
+
+.record-clean #prompt-layer, .record-clean #toast-layer, .record-clean #tutorial-hint,
+.record-clean #stuck-layer, .record-clean #crosshair, .record-clean #save-notice,
+.record-clean #zone-banner-layer, .record-clean #verb-row, .record-clean #hint,
+.record-clean #chapter-card, .record-clean #level-card { display: none; }
+
+/* Make the menu and control list use the same in-world ink and focus colour. */
+.menu-level-list .unity-scroller--vertical,
+.settings-controls-scroll .unity-scroller--vertical {
+    background-color: rgba(20, 23, 40, 0.9);
+    margin-left: 5px;
+    width: 15px;
+}
+
+.menu-level-list .unity-scroller--vertical .unity-repeat-button,
+.settings-controls-scroll .unity-scroller--vertical .unity-repeat-button {
+    display: none;
+}
+
+.menu-level-list .unity-scroller--vertical .unity-base-slider__tracker,
+.settings-controls-scroll .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgb(30, 33, 53);
+    background-image: none;
+    border-width: 0;
+}
+
+.menu-level-list .unity-scroller--vertical .unity-base-slider__dragger,
+.settings-controls-scroll .unity-scroller--vertical .unity-base-slider__dragger {
+    background-image: none;
+    background-color: rgb(233, 160, 142);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.unity-ui-document__root.ui-contrast .main-menu-root .menu-button.unity-button:disabled {
+    color: rgb(195, 200, 217);
+    border-left-color: rgb(110, 118, 136);
+}
+
+.unity-ui-document__root.ui-contrast .main-menu-logo {
+    background-color: rgb(8, 12, 24);
+}
+
+.unity-ui-document__root.ui-contrast .settings-tab {
+    opacity: 1;
+}
+
+.unity-ui-document__root.ui-contrast .menu-button.unity-button:focus,
+.unity-ui-document__root.ui-contrast .main-menu-root .menu-button.unity-button:focus {
+    border-color: rgb(255, 221, 117);
+    border-left-width: 5px;
+}

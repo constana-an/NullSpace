@@ -29,11 +29,12 @@ namespace NullSpace.UI
         /// <summary>Page ids in tab order (element names <c>settings-tab-*</c> / <c>settings-page-*</c>).</summary>
         public static readonly string[] PageNames = { "game", "display", "audio", "controls" };
 
-        readonly VisualElement m_Layer;
-        readonly Slider m_Sensitivity, m_Fov, m_Bob, m_UiScale, m_MasterVolume, m_MusicVolume, m_EffectsVolume;
+        readonly VisualElement m_Root, m_Layer;
+        readonly Button m_Contrast, m_LongHints, m_MirrorRate, m_LinkMusic;
+        readonly Slider m_Sensitivity, m_Fov, m_Bob, m_UiScale, m_MasterVolume, m_MusicVolume, m_AmbientVolume, m_EffectsVolume;
         readonly Toggle m_Invert;
         readonly Label m_SensitivityValue, m_FovValue, m_BobValue, m_UiScaleValue, m_InvertValue, m_MasterVolumeValue,
-            m_MusicVolumeValue, m_EffectsVolumeValue, m_Keys;
+            m_MusicVolumeValue, m_AmbientVolumeValue, m_EffectsVolumeValue, m_Keys;
         readonly Button m_Comfort, m_Language, m_Back, m_Defaults;
         readonly Button m_DisplayMode, m_ResolutionPrev, m_ResolutionNext, m_VSync, m_FrameCap;
         readonly Label m_ResolutionValue;
@@ -52,7 +53,7 @@ namespace NullSpace.UI
         readonly Action[] m_TabClicks = new Action[PageNames.Length];
         // Every callback this view installs, kept so Detach removes exactly these (no anonymous leftovers when a
         // new SettingsView is built on the same UI tree).
-        readonly EventCallback<ChangeEvent<float>> m_OnSensitivity, m_OnFov, m_OnBob, m_OnUiScale, m_OnMaster, m_OnMusic, m_OnEffects;
+        readonly EventCallback<ChangeEvent<float>> m_OnSensitivity, m_OnFov, m_OnBob, m_OnUiScale, m_OnMaster, m_OnMusic, m_OnAmbient, m_OnEffects;
         readonly EventCallback<ChangeEvent<bool>> m_OnInvert;
         string m_BackKeyLabel;
         bool m_Refreshing;
@@ -106,6 +107,7 @@ namespace NullSpace.UI
 
         public SettingsView(VisualElement root)
         {
+            m_Root = root;
             m_Layer = root.Q("settings-layer");
             if (m_Layer == null) return;
 
@@ -121,9 +123,11 @@ namespace NullSpace.UI
             m_InvertValue = m_Layer.Q<Label>("settings-invert-value");
             m_MasterVolume = m_Layer.Q<Slider>("settings-master-volume");
             m_MusicVolume = m_Layer.Q<Slider>("settings-music-volume");
+            m_AmbientVolume = m_Layer.Q<Slider>("settings-ambient-volume");
             m_EffectsVolume = m_Layer.Q<Slider>("settings-effects-volume");
             m_MasterVolumeValue = m_Layer.Q<Label>("settings-master-volume-value");
             m_MusicVolumeValue = m_Layer.Q<Label>("settings-music-volume-value");
+            m_AmbientVolumeValue = m_Layer.Q<Label>("settings-ambient-volume-value");
             m_EffectsVolumeValue = m_Layer.Q<Label>("settings-effects-volume-value");
             m_Keys = m_Layer.Q<Label>("settings-keys");
             m_Comfort = m_Layer.Q<Button>("settings-comfort");
@@ -135,6 +139,13 @@ namespace NullSpace.UI
             m_ResolutionValue = m_Layer.Q<Label>("settings-resolution-value");
             m_VSync = m_Layer.Q<Button>("settings-vsync");
             m_FrameCap = m_Layer.Q<Button>("settings-frame-cap");
+            ApplyReadability();
+            GameSettings.Changed += ApplyReadability;
+            ComfortSettings.RotationComfortChanged += OnComfort;
+            m_Contrast = m_Layer.Q<Button>("settings-contrast");
+            m_LongHints = m_Layer.Q<Button>("settings-long-hints");
+            m_MirrorRate = m_Layer.Q<Button>("settings-mirror-rate");
+            m_LinkMusic = m_Layer.Q<Button>("settings-link-music");
             m_ControlsList = m_Layer.Q("settings-controls-list");
             m_ControlsNote = m_Layer.Q<Label>("settings-controls-note");
             BuildControlRows();
@@ -157,6 +168,7 @@ namespace NullSpace.UI
             m_OnInvert = e => { if (!m_Refreshing) SetInvertY(e.newValue); };
             m_OnMaster = VolumeCallback(m_MasterVolume, SetMasterVolume);
             m_OnMusic = VolumeCallback(m_MusicVolume, SetMusicVolume);
+            m_OnAmbient = VolumeCallback(m_AmbientVolume, SetAmbientVolume);
             m_OnEffects = VolumeCallback(m_EffectsVolume, SetEffectsVolume);
 
             if (m_Sensitivity != null)
@@ -185,6 +197,7 @@ namespace NullSpace.UI
             }
             WireVolume(m_MasterVolume, m_OnMaster);
             WireVolume(m_MusicVolume, m_OnMusic);
+            WireVolume(m_AmbientVolume, m_OnAmbient);
             WireVolume(m_EffectsVolume, m_OnEffects);
             m_Invert?.RegisterValueChangedCallback(m_OnInvert);
             if (m_Comfort != null) { m_Comfort.clicked += CycleComfort; UiSounds.Attach(m_Comfort); }
@@ -195,6 +208,10 @@ namespace NullSpace.UI
             Wire(m_ResolutionNext, NextResolution);
             Wire(m_VSync, ToggleVSync);
             Wire(m_FrameCap, CycleFrameCap);
+            Wire(m_Contrast, ToggleContrast);
+            Wire(m_LongHints, ToggleLongHints);
+            Wire(m_MirrorRate, ToggleMirrorRate);
+            Wire(m_LinkMusic, ToggleLinkMusic);
             m_Defaults = m_Layer.Q<Button>("settings-defaults");
             if (m_Defaults != null) { m_Defaults.clicked += ResetToDefaults; UiSounds.Attach(m_Defaults); }
             m_Layer.EnableInClassList(VisibleClass, false);
@@ -234,6 +251,8 @@ namespace NullSpace.UI
         public void Detach()
         {
             UiText.LanguageChanged -= OnLanguageChanged;
+            GameSettings.Changed -= ApplyReadability;
+            ComfortSettings.RotationComfortChanged -= OnComfort;
             if (m_Layer == null) return;
             m_Sensitivity?.UnregisterValueChangedCallback(m_OnSensitivity);
             m_Fov?.UnregisterValueChangedCallback(m_OnFov);
@@ -241,6 +260,7 @@ namespace NullSpace.UI
             m_UiScale?.UnregisterValueChangedCallback(m_OnUiScale);
             m_MasterVolume?.UnregisterValueChangedCallback(m_OnMaster);
             m_MusicVolume?.UnregisterValueChangedCallback(m_OnMusic);
+            m_AmbientVolume?.UnregisterValueChangedCallback(m_OnAmbient);
             m_EffectsVolume?.UnregisterValueChangedCallback(m_OnEffects);
             m_Invert?.UnregisterValueChangedCallback(m_OnInvert);
             if (m_Comfort != null) { m_Comfort.clicked -= CycleComfort; UiSounds.Detach(m_Comfort); }
@@ -252,6 +272,10 @@ namespace NullSpace.UI
             Unwire(m_ResolutionNext, NextResolution);
             Unwire(m_VSync, ToggleVSync);
             Unwire(m_FrameCap, CycleFrameCap);
+            Unwire(m_Contrast, ToggleContrast);
+            Unwire(m_LongHints, ToggleLongHints);
+            Unwire(m_MirrorRate, ToggleMirrorRate);
+            Unwire(m_LinkMusic, ToggleLinkMusic);
             for (int i = 0; i < PageNames.Length; i++) Unwire(m_Tabs[i], m_TabClicks[i]);
             CancelCapture();
             foreach (Button b in m_BindButtons.Values) UiSounds.Detach(b);
@@ -273,8 +297,13 @@ namespace NullSpace.UI
             SetText("settings-bob-label", "settings.viewBob");
             SetText("settings-master-volume-label", "settings.masterVolume");
             SetText("settings-music-volume-label", "settings.musicVolume");
+            SetText("settings-ambient-volume-label", "settings.ambientVolume");
             SetText("settings-effects-volume-label", "settings.effectsVolume");
             SetText("settings-comfort-label", "settings.comfort");
+            SetText("settings-contrast-label", "settings.contrast");
+            SetText("settings-long-hints-label", "settings.longHints");
+            SetText("settings-link-music-label", "settings.linkMusic");
+            SetText("settings-mirror-rate-label", "settings.mirrorRate");
             SetText("settings-tab-game", "settings.tab.game");
             SetText("settings-tab-display", "settings.tab.display");
             SetText("settings-tab-audio", "settings.tab.audio");
@@ -395,6 +424,12 @@ namespace NullSpace.UI
             Refresh();
         }
 
+        public void SetAmbientVolume(float volume)
+        {
+            GameSettings.SetAmbientVolume(volume);
+            Refresh();
+        }
+
         public void SetEffectsVolume(float volume)
         {
             GameSettings.SetEffectsVolume(volume);
@@ -429,6 +464,38 @@ namespace NullSpace.UI
             Vector2Int now = DisplaySettings.Resolution(CurrentResolution());
             Vector2Int next = DisplaySettings.StepResolution(ResolutionOptions(), now, direction);
             if (next != now) DisplaySettings.SetResolution(next);
+            Refresh();
+        }
+
+        void OnComfort(RotationComfort _) => ApplyReadability();
+
+        void ApplyReadability()
+        {
+            m_Root.EnableInClassList("ui-contrast", GameSettings.HighContrast);
+            m_Root.EnableInClassList("ui-still", ComfortSettings.Rotation == RotationComfort.ReducedMotion);
+        }
+
+        public void ToggleContrast()
+        {
+            GameSettings.SetHighContrast(!GameSettings.HighContrast);
+            Refresh();
+        }
+
+        public void ToggleLongHints()
+        {
+            GameSettings.SetLongHints(!GameSettings.LongHints);
+            Refresh();
+        }
+
+        public void ToggleMirrorRate()
+        {
+            GameSettings.SetAdaptiveReflections(!GameSettings.AdaptiveReflections);
+            Refresh();
+        }
+
+        public void ToggleLinkMusic()
+        {
+            GameSettings.SetAmbientLinked(!GameSettings.AmbientLinked);
             Refresh();
         }
 
@@ -606,12 +673,19 @@ namespace NullSpace.UI
                 if (m_MasterVolumeValue != null)
                     m_MasterVolumeValue.text = UiText.Get("settings.volumeValue", GameSettings.MasterVolume * 100f);
                 m_MusicVolume?.SetValueWithoutNotify(GameSettings.MusicVolume);
+                m_AmbientVolume?.SetValueWithoutNotify(GameSettings.AmbientVolume);
                 if (m_MusicVolumeValue != null)
                     m_MusicVolumeValue.text = UiText.Get("settings.volumeValue", GameSettings.MusicVolume * 100f);
+                if (m_AmbientVolumeValue != null)
+                    m_AmbientVolumeValue.text = UiText.Get("settings.volumeValue", GameSettings.AmbientVolume * 100f);
                 m_EffectsVolume?.SetValueWithoutNotify(GameSettings.EffectsVolume);
                 if (m_EffectsVolumeValue != null)
                     m_EffectsVolumeValue.text = UiText.Get("settings.volumeValue", GameSettings.EffectsVolume * 100f);
 
+                if (m_Contrast != null) m_Contrast.text = UiText.Get(GameSettings.HighContrast ? "settings.on" : "settings.off");
+                if (m_LongHints != null) m_LongHints.text = UiText.Get(GameSettings.LongHints ? "settings.on" : "settings.off");
+                if (m_MirrorRate != null) m_MirrorRate.text = UiText.Get(GameSettings.AdaptiveReflections ? "settings.adaptive" : "settings.everyFrame");
+                if (m_LinkMusic != null) m_LinkMusic.text = UiText.Get(GameSettings.AmbientLinked ? "settings.linked" : "settings.independent");
                 if (m_Comfort != null) m_Comfort.text = UiText.Get("settings.comfort." + ComfortSettings.Rotation);
                 if (m_Language != null) m_Language.text = UiText.Get("settings.lang." + UiText.Language);
 

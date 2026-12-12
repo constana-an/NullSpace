@@ -35,6 +35,59 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void Progress_ReadStatusDistinguishesMissingCorruptAndRecovered()
+        {
+            Assert.AreEqual(GameProgress.ReadResult.New, GameProgress.Load().Source);
+            try
+            {
+                File.WriteAllText(m_Path, "{broken");
+                Assert.AreEqual(GameProgress.ReadResult.Unreadable, GameProgress.Load().Source);
+                GameProgress.Current.MarkReached(LevelSequence.First);
+                Assert.AreEqual(GameProgress.ReadResult.Loaded, GameProgress.Load().Source);
+                GameProgress.Current.MarkReached(LevelSequence.Levels[1]);
+                File.WriteAllText(m_Path, "{broken");
+                var recovered = GameProgress.Load();
+                Assert.AreEqual(GameProgress.ReadResult.Backup, recovered.Source);
+                Assert.AreEqual(LevelSequence.First, recovered.CurrentLevel);
+            }
+            finally
+            {
+                File.Delete(m_Path + GameProgress.CorruptSuffix);
+                File.Delete(m_Path + GameProgress.BackupSuffix);
+            }
+        }
+
+        [Test]
+        public void FailedWrites_OnlyClearOnSuccessfulRetryForTheirOwnFile()
+        {
+            var progress = GameProgress.Current;
+            string cp = CheckpointStore.FilePath;
+            Directory.CreateDirectory(m_Path);
+            Directory.CreateDirectory(cp);
+            try
+            {
+                progress.MarkReached(LevelSequence.First);
+                Assert.IsTrue(progress.WriteFailed);
+                Assert.IsFalse(CheckpointStore.Save("{}"));
+                Assert.IsTrue(CheckpointStore.WriteFailed);
+                Directory.Delete(m_Path);
+                progress.MarkReached(LevelSequence.First);
+                Assert.IsFalse(progress.WriteFailed);
+                Assert.IsTrue(CheckpointStore.WriteFailed);
+                Directory.Delete(cp);
+                Assert.IsTrue(CheckpointStore.Save("{}"));
+                Assert.IsFalse(CheckpointStore.WriteFailed);
+            }
+            finally
+            {
+                if (Directory.Exists(m_Path)) Directory.Delete(m_Path);
+                if (Directory.Exists(cp)) Directory.Delete(cp);
+                File.Delete(m_Path + ".tmp");
+                CheckpointStore.Clear();
+            }
+        }
+
+        [Test]
         public void EverySequenceLevel_HasJson_AName_AndAGoal()
         {
             foreach (string id in LevelSequence.Levels)

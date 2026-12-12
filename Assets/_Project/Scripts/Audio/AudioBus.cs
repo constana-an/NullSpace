@@ -21,7 +21,7 @@ namespace NullSpace.Audio
     /// <summary>
     /// S8C runtime replacement for an AudioMixer asset (SYS-06, contract §0: Unity has no API to author .mixer assets
     /// and this project does not hand-edit assets). Four buses; the audible volume of a registered source is
-    /// baseVolume × master × group × duck, where the group is the Music setting for Ambient/Music and the Effects
+    /// baseVolume × master × group × duck, where the group is the linked or independent Ambience / Music settings and the Effects
     /// setting for Sfx/Ui. <see cref="Register"/> takes ownership of the source's volume: nobody else may write it;
     /// owners with per-frame dynamic levels (loops, wind) stay unregistered and multiply
     /// <see cref="Effective(AudioBusId)"/> into their own volume instead.
@@ -47,7 +47,7 @@ namespace NullSpace.Audio
         {
             float group = bus == AudioBusId.Sfx || bus == AudioBusId.Ui
                 ? GameSettings.EffectsVolume
-                : GameSettings.MusicVolume;
+                : bus == AudioBusId.Ambient ? GameSettings.AmbientVolume : GameSettings.MusicVolume;
             return GameSettings.MasterVolume * group * s_Duck[(int)bus];
         }
 

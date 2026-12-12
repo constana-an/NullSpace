@@ -6,6 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace NullSpace.Tests.PlayMode
 {
@@ -24,6 +25,37 @@ namespace NullSpace.Tests.PlayMode
         {
             GameSettings.ResetToDefaults(includeComfort: false);
             base.TearDown();
+        }
+
+        [UnityTest]
+        public IEnumerator PauseSettings_LiveAmbienceAndReadabilitySurviveReopen()
+        {
+            yield return LoadAndSettle();
+            yield return Tap(m_Keyboard.escapeKey);
+            Menu.ChooseSettings();
+            var root = Menu.GetComponent<UIDocument>().rootVisualElement;
+            var view = Menu.Settings;
+            view.ShowPage("audio");
+            var ambient = root.Q<Slider>("settings-ambient-volume");
+            ambient.value = .28f;
+            yield return null;
+            Assert.IsFalse(GameSettings.AmbientLinked);
+            Assert.AreEqual(.28f, GameSettings.AmbientVolume, .001f);
+            view.SetMusicVolume(.1f);
+            Assert.AreEqual(.28f, ambient.value, .001f);
+            view.ToggleLinkMusic();
+            Assert.AreEqual(.1f, ambient.value, .001f);
+            view.ShowPage("game");
+            view.ToggleContrast();
+            view.ToggleLongHints();
+            Assert.IsTrue(root.ClassListContains("ui-contrast"));
+            view.Back();
+            Menu.ChooseSettings();
+            Assert.IsTrue(GameSettings.LongHints);
+            Assert.AreEqual(UiText.Get("settings.on"), root.Q<Button>("settings-long-hints").text);
+            view.ResetToDefaults();
+            Assert.IsFalse(root.ClassListContains("ui-contrast"));
+            Assert.IsFalse(GameSettings.LongHints);
         }
 
         [UnityTest]

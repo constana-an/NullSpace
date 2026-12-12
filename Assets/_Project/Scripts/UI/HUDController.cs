@@ -86,6 +86,7 @@ namespace NullSpace.UI
         WorldSnapshot m_DisplayedSave;
         float m_SaveUntil;
         bool m_ShowingSave;
+        string m_SaveError;
         CheckpointDirector m_Checkpoints;
         LevelNames m_ZoneNames;
         string m_BannerZone;
@@ -119,6 +120,7 @@ namespace NullSpace.UI
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Root = root;
+            root.EnableInClassList("record-clean", NullSpace.Puzzles.FrameRecorder.CleanView);
             m_Prompt = root.Q<Label>("prompt");
             m_Hint = root.Q<Label>("rotate-hint");
             m_Toast = root.Q("toast");
@@ -318,7 +320,7 @@ namespace NullSpace.UI
         }
 
         // Saved fires only after the write succeeds. A loaded file belongs on the pause screen only.
-        void OnSaved(string checkpointId) => m_SaveUntil = GameClock.UnscaledTime + 2f;
+        void OnSaved(string checkpointId) => m_SaveUntil = GameClock.UnscaledTime + GameSettings.MessageDuration(2f);
 
         void RefreshSaveText()
         {
@@ -338,14 +340,22 @@ namespace NullSpace.UI
             }
             else if (checkpoint != null) location += " · " + m_ZoneNames.RoomName(checkpoint.roomId);
             m_PauseSave.text = UiText.Get("pause.lastSaved", location);
-            m_SaveNotice.text = UiText.Get("hud.saved");
+            if (m_SaveError == null) m_SaveNotice.text = UiText.Get("hud.saved");
         }
 
         void UpdateSaveNotice()
         {
-            if (m_Checkpoints == null || m_SaveNotice == null) return;
-            if (m_DisplayedSave != m_Checkpoints.LastSaved) RefreshSaveText();
-            bool show = m_DisplayedSave != null && !GamePause.IsPaused && GameClock.UnscaledTime < m_SaveUntil;
+            if (m_SaveNotice == null) return;
+            string error = GameProgress.Current.WriteFailed ? "save.progressError"
+                : CheckpointStore.WriteFailed ? "save.checkpointError" : null;
+            if (error != m_SaveError)
+            {
+                m_SaveError = error;
+                m_SaveNotice.EnableInClassList("save-notice--error", error != null);
+                m_SaveNotice.text = UiText.Get(error ?? "hud.saved");
+            }
+            if (m_Checkpoints != null && m_DisplayedSave != m_Checkpoints.LastSaved) RefreshSaveText();
+            bool show = error != null || (m_DisplayedSave != null && !GamePause.IsPaused && GameClock.UnscaledTime < m_SaveUntil);
             if (show == m_ShowingSave) return;
             m_ShowingSave = show;
             m_SaveNotice.EnableInClassList("save-notice--shown", show);
@@ -685,7 +695,7 @@ namespace NullSpace.UI
                     : hint.Verb == HintVerb.Night ? "hint.night"
                     : hint.Verb == HintVerb.Scale ? "hint.scale"
                     : "hint.connect";
-                m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
+                m_ActiveUntil = Time.time + GameSettings.MessageDuration(hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
                 m_HintShows[m_ActiveKey] = HintShowCount(m_ActiveKey) + 1;
                 // A "door spotted" hint belongs to the window it was spotted from.
                 m_ActiveClearsOnTraversal = trigger == HintTrigger.DoorSpotted;
@@ -1031,6 +1041,7 @@ namespace NullSpace.UI
         void OnLanguageChanged()
         {
             RefreshSaveText();
+            if (m_SaveError != null && m_SaveNotice != null) m_SaveNotice.text = UiText.Get(m_SaveError);
             // The toast outlives most copy: re-render the live one so a mid-toast language switch retranslates it.
             if (Time.time < m_ToastUntil && m_ToastRender != null && m_ToastText != null)
                 m_ToastText.text = m_ToastRender();
@@ -1095,7 +1106,7 @@ namespace NullSpace.UI
             m_ToastRender = render;
             m_ToastText.text = render();
             m_Toast.EnableInClassList(ToastInfoClass, info);
-            m_ToastUntil = Time.time + seconds;
+            m_ToastUntil = Time.time + GameSettings.MessageDuration(seconds);
         }
 
         public static string RejectionText(RotationRejection rejection)
