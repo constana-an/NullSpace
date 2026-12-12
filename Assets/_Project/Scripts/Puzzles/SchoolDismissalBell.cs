@@ -36,6 +36,8 @@ namespace NullSpace.Puzzles
         float m_HammerLeft;
 
         public bool IsPowered => (m_Sensor != null && m_Sensor.IsActive) || (m_Progress != null && m_Progress.LightReached("L"));
+        // The bell is saved with campus stars, including when the lobby itself is reset.
+        protected override bool ResetWithZone => false;
         public bool HasRung => m_Rung;
         public int RingCount { get; private set; }
 

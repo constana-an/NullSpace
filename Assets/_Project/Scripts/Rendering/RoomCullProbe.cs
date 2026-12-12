@@ -79,6 +79,14 @@ namespace NullSpace.Rendering
                 $"rooms={graph.Rooms.Count} renderers={FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length} " +
                 $"lights={FindObjectsByType<Light>(FindObjectsSortMode.None).Length} table={(cull != null)}");
 
+            var views = Viewpoints(graph).ToList();
+            if (views.Count == 0)
+            {
+                Log("no matching viewpoints");
+                Done = true;
+                if (quit) Application.Quit(1);
+                yield break;
+            }
             var timings = new FrameTiming[1];
             using var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             using var draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
@@ -86,7 +94,7 @@ namespace NullSpace.Rendering
             using var tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
 
             motor.EnterStasis();
-            foreach ((RoomShell room, Vector3 feet, float yaw, float pitch) in Viewpoints(graph))
+            foreach ((RoomShell room, Vector3 feet, float yaw, float pitch) in views)
             {
                 motor.Teleport(feet, Quaternion.Euler(0f, yaw, 0f));
                 if (playerCamera != null) playerCamera.SetPitch(pitch);
@@ -96,9 +104,9 @@ namespace NullSpace.Rendering
                     yield return WaitRealtime(settleSeconds);
                     var dt = new List<float>();
                     double cpu = 0, gpu = 0;
-                    int timed = 0;
+                    int timed = 0, gpuSamples = 0;
                     long sumBatches = 0, sumDraws = 0, sumSetPass = 0, sumTris = 0;
-                    int counted = 0, visible = 0, lights = 0;
+                    int counted = 0;
                     for (int i = 0; i < framesPerSample; i++)
                     {
                         yield return null;
@@ -107,26 +115,26 @@ namespace NullSpace.Rendering
                         if (FrameTimingManager.GetLatestTimings(1, timings) > 0 && timings[0].cpuMainThreadFrameTime > 0)
                         {
                             cpu += timings[0].cpuMainThreadFrameTime;
-                            gpu += timings[0].gpuFrameTime;
+                            if (timings[0].gpuFrameTime > 0) { gpu += timings[0].gpuFrameTime; gpuSamples++; }
                             timed++;
                         }
                         if (batches.Valid) { sumBatches += batches.LastValue; sumDraws += draws.LastValue; sumSetPass += setPass.LastValue; sumTris += tris.LastValue; counted++; }
-                        if (i == framesPerSample / 2)
-                        {
-                            foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
-                                if (r.isVisible && !r.forceRenderingOff && r.enabled) visible++;
-                            foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                                if (l.isActiveAndEnabled && l.type != LightType.Directional) lights++;
-                        }
                     }
+                    // Scanning the entire scene allocates. Do it outside the timed window.
+                    int visible = 0, lights = 0;
+                    foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        if (r.isVisible && !r.forceRenderingOff && r.enabled) visible++;
+                    foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                        if (l.isActiveAndEnabled && l.type != LightType.Directional) lights++;
                     dt.Sort();
                     string F(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
                     Log($"vp={room.RoomId} cull={(on ? "on" : "off")} visibleRooms={(cull != null && on ? cull.VisibleIds.Count : graph.Rooms.Count)} " +
                         $"avgMs={F(dt.Average())} p95Ms={F(dt[(int)(dt.Count * 0.95f)])} maxMs={F(dt[dt.Count - 1])} " +
-                        $"cpuMainMs={(timed > 0 ? F(cpu / timed) : "-")} gpuMs={(timed > 0 ? F(gpu / timed) : "-")} " +
+                        $"cpuMainMs={(timed > 0 ? F(cpu / timed) : "-")} gpuMs={(gpuSamples > 0 ? F(gpu / gpuSamples) : "-")} " +
                         $"batches={(counted > 0 ? sumBatches / counted : -1)} draws={(counted > 0 ? sumDraws / counted : -1)} " +
                         $"setpass={(counted > 0 ? sumSetPass / counted : -1)} tris={(counted > 0 ? sumTris / counted : -1)} " +
-                        $"visibleRenderers={visible} lights={lights}");
+                        $"visibleRenderers={visible} lights={lights} frames={dt.Count} " +
+                        $"p99Ms={F(dt[(int)(dt.Count * 0.99f)])} over33={dt.Count(ms => ms > 1000f / 30f)}");
                 }
             }
             if (cull != null) cull.Enabled = Array.IndexOf(Environment.GetCommandLineArgs(), RoomVisibility.DisableArgument) < 0;
@@ -159,18 +167,19 @@ namespace NullSpace.Rendering
         /// </summary>
         static IEnumerable<(RoomShell room, Vector3 feet, float yaw, float pitch)> Viewpoints(RoomGraphManager graph)
         {
-            List<RoomShell> rooms = graph.Rooms.Where(r => r != null && !r.IsExterior)
-                .OrderBy(r => r.RoomId, StringComparer.Ordinal).ToList();
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-cullprobeRooms");
             List<RoomShell> chosen;
             if (index >= 0 && index + 1 < args.Length)
             {
                 var ids = new HashSet<string>(args[index + 1].Split(','));
-                chosen = rooms.Where(r => ids.Contains(r.RoomId)).ToList();
+                chosen = graph.Rooms.Where(r => r != null && ids.Contains(r.RoomId))
+                    .OrderBy(r => r.RoomId, StringComparer.Ordinal).ToList();
             }
             else
             {
+                var rooms = graph.Rooms.Where(r => r != null && !r.IsExterior)
+                    .OrderBy(r => r.RoomId, StringComparer.Ordinal).ToList();
                 chosen = new List<RoomShell>();
                 int step = Mathf.Max(1, rooms.Count / DefaultViewpoints);
                 for (int i = 0; i < rooms.Count && chosen.Count < DefaultViewpoints; i += step) chosen.Add(rooms[i]);

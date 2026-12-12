@@ -82,7 +82,10 @@ namespace NullSpace.UI
         const float ZoneBannerSeconds = 2f;
         const float ZoneBannerFade = 0.4f;
         const string ZoneBannerVisibleClass = "zone-banner--visible";
-        Label m_ZoneBanner;
+        Label m_ZoneBanner, m_SaveNotice, m_PauseSave;
+        WorldSnapshot m_DisplayedSave;
+        float m_SaveUntil;
+        bool m_ShowingSave;
         CheckpointDirector m_Checkpoints;
         LevelNames m_ZoneNames;
         string m_BannerZone;
@@ -126,6 +129,8 @@ namespace NullSpace.UI
             m_Stuck = root.Q("stuck-hint");
             m_StuckText = root.Q<Label>("stuck-hint-text");
             m_ZoneBanner = root.Q<Label>("zone-banner");
+            m_SaveNotice = root.Q<Label>("save-notice");
+            m_PauseSave = root.Q<Label>("pause-save");
             if (m_CutRing == null)
             {
                 m_CutRing = new VisualElement { name = "cut-progress", pickingMode = PickingMode.Ignore };
@@ -196,7 +201,11 @@ namespace NullSpace.UI
                 m_Mirrors.TurnCommitted -= OnMirrorTurned;
                 m_Mirrors.NoMoonHint -= OnNoMoonHint;
             }
-            if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
+            if (m_Checkpoints != null)
+            {
+                m_Checkpoints.ZoneEntered -= OnZoneEntered;
+                m_Checkpoints.Saved -= OnSaved;
+            }
             if (input != null)
             {
                 input.ScanToggled -= OnScan;
@@ -303,8 +312,43 @@ namespace NullSpace.UI
             {
                 m_ZoneNames = new LevelNames(LevelLayout.FromJson(m_Graph.LevelJson.text));
                 m_Checkpoints.ZoneEntered += OnZoneEntered;
+                m_Checkpoints.Saved += OnSaved;
             }
             else m_Checkpoints = null;
+        }
+
+        // Saved fires only after the write succeeds. A loaded file belongs on the pause screen only.
+        void OnSaved(string checkpointId) => m_SaveUntil = GameClock.UnscaledTime + 2f;
+
+        void RefreshSaveText()
+        {
+            m_DisplayedSave = m_Checkpoints != null ? m_Checkpoints.LastSaved : null;
+            if (m_PauseSave == null || m_SaveNotice == null) return;
+            m_PauseSave.style.display = m_DisplayedSave == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (m_DisplayedSave == null) { m_SaveUntil = 0f; return; }
+            var layout = m_Checkpoints.Layout;
+            var zone = layout.Zone(m_DisplayedSave.zoneId);
+            var checkpoint = zone?.checkpoints.Find(c => c.id == m_DisplayedSave.checkpointId);
+            string location = m_ZoneNames.ZoneName(m_DisplayedSave.zoneId);
+            // In the opera some room codes give the puzzle away. Use the act from the file, not the live act.
+            if (layout.levelId == OperaSanctuaryProgress.Opera)
+            {
+                var act = layout.acts.Find(a => a.id == m_DisplayedSave.act);
+                if (!string.IsNullOrEmpty(act?.nameKey)) location += " · " + UiText.Get(act.nameKey);
+            }
+            else if (checkpoint != null) location += " · " + m_ZoneNames.RoomName(checkpoint.roomId);
+            m_PauseSave.text = UiText.Get("pause.lastSaved", location);
+            m_SaveNotice.text = UiText.Get("hud.saved");
+        }
+
+        void UpdateSaveNotice()
+        {
+            if (m_Checkpoints == null || m_SaveNotice == null) return;
+            if (m_DisplayedSave != m_Checkpoints.LastSaved) RefreshSaveText();
+            bool show = m_DisplayedSave != null && !GamePause.IsPaused && GameClock.UnscaledTime < m_SaveUntil;
+            if (show == m_ShowingSave) return;
+            m_ShowingSave = show;
+            m_SaveNotice.EnableInClassList("save-notice--shown", show);
         }
 
         void OnZoneEntered(string zone)
@@ -441,6 +485,7 @@ namespace NullSpace.UI
             if (m_Lock != null) m_Lock.EnableInClassList(LockVisibleClass, LockIconVisible);
             UpdateStuck();
             UpdateZoneBanner();
+            UpdateSaveNotice();
             if (m_Fade != null)
                 m_Fade.style.opacity = Mathf.Max(Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f, m_Scale != null ? m_Scale.FadeAlpha : 0f),
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
@@ -959,6 +1004,7 @@ namespace NullSpace.UI
 
         void OnLanguageChanged()
         {
+            RefreshSaveText();
             // The toast outlives most copy: re-render the live one so a mid-toast language switch retranslates it.
             if (Time.time < m_ToastUntil && m_ToastRender != null && m_ToastText != null)
                 m_ToastText.text = m_ToastRender();

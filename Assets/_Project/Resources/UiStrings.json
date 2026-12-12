@@ -99,6 +99,8 @@
     { "key": "menu.parReached", "en": "par reached", "zh": "已达标准" },
     { "key": "menu.parNotReached", "en": "par not reached", "zh": "未达标准" },
     { "key": "menu.parProgress", "en": "par reached {0} / {1}", "zh": "达到标准 {0} / {1}" },
+    { "key": "hud.saved", "en": "SAVED", "zh": "已存档" },
+    { "key": "pause.lastSaved", "en": "Last save · {0}", "zh": "上次存档 · {0}" },
     { "key": "pause.title", "en": "PAUSED", "zh": "已暂停" },
     { "key": "sanctuary.summit", "en": "Tower summit", "zh": "已到达塔顶" },
     { "key": "sanctuary.explore", "en": "Keep exploring", "zh": "继续探索" },

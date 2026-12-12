@@ -8,8 +8,8 @@ namespace NullSpace.Props
     /// <summary>
     /// A chapter 4 interactive prop (chalk, specimen cabinet, corridor window, tape recorder, wash-room tap): flavour
     /// only, never part of a puzzle. Built by the generator (Editor/SchoolProps.cs) with a small collider that sits
-    /// on furniture or a wall, so it never blocks a path. Every reset (whole level or zone) puts it back to its
-    /// initial state.
+    /// on furniture or a wall, so it never blocks a path. Ordinary props reset with their own zone. Chapter progress resets only
+    /// when the whole chapter restarts.
     /// </summary>
     public abstract class SchoolProp : MonoBehaviour, IInteractable
     {
@@ -50,7 +50,13 @@ namespace NullSpace.Props
             m_Puzzle.ZoneReset -= OnZoneReset;
         }
 
-        void OnZoneReset(string zone) => OnReset();
+        protected virtual bool ResetWithZone => true;
+
+        void OnZoneReset(string zone)
+        {
+            if (ResetWithZone && zone != null && m_Puzzle.Graph != null && m_Puzzle.Graph.ZoneOfRoom(roomId) == zone)
+                OnReset();
+        }
 
         void OnReset()
         {

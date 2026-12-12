@@ -1,5 +1,9 @@
 using System.Collections;
 using NullSpace.Props;
+using NullSpace.Core;
+using NullSpace.Puzzles;
+using NullSpace.UI;
+using UnityEngine.UIElements;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -14,6 +18,63 @@ namespace NullSpace.Tests.PlayMode
     public class SchoolPropsPlayTests : LevelRobotFixture
     {
         protected override string SceneName => "Level_C4_School";
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator ResetScope_OnlyHere_BellAndStarsSurviveSaveAndUndo()
+        {
+            yield return LoadAndSettle();
+            var cp = Object.FindAnyObjectByType<CheckpointDirector>();
+            var bell = SchoolProp.Find<SchoolDismissalBell>("Room_LOBBY");
+            var stars = Object.FindAnyObjectByType<SchoolCampusStarsDirector>();
+            var here = SchoolProp.Find<SchoolChalkboard>("Room_501");
+            var elsewhere = SchoolProp.Find<SchoolCabinetDoor>("Room_N302");
+            Assert.AreEqual("A", cp.CurrentZone);
+            bell.ApplySaved(true);
+            stars.ApplySaved(new[] { "star_501" });
+            int remote = elsewhere.ResetCount, local = here.ResetCount;
+            int saves = cp.SaveCount;
+            Puzzle.RequestPlayerReset();
+            yield return WaitUntil(() => cp.SaveCount > saves && Puzzle.State == PuzzleState.Playing, 6f);
+            yield return null;
+            Assert.AreEqual(local + 1, here.ResetCount);
+            Assert.AreEqual(remote, elsewhere.ResetCount);
+            Assert.IsTrue(bell.HasRung && cp.LastSaved.schoolBellRung);
+            CollectionAssert.Contains(cp.LastSaved.schoolStars, "star_501");
+
+            var root = Hud.GetComponent<UIDocument>().rootVisualElement;
+            var saved = root.Q<Label>("save-notice");
+            var pause = root.Q<Label>("pause-save");
+            Assert.AreEqual(UiText.Get("hud.saved"), saved.text);
+            Assert.IsTrue(saved.ClassListContains("save-notice--shown"));
+            StringAssert.Contains("501", pause.text);
+            Assert.IsTrue(GameMenuView.LowerThird(4));
+            yield return WaitSeconds(2.2f);
+            Assert.IsFalse(saved.ClassListContains("save-notice--shown"));
+            Assert.AreEqual(DisplayStyle.Flex, pause.style.display.value);
+
+            int resets = Puzzle.ResetCount;
+            Puzzle.RequestReset();
+            yield return WaitUntil(() => Puzzle.ResetCount > resets && Puzzle.State == PuzzleState.Playing, 6f);
+            yield return null;
+            Assert.IsFalse(bell.HasRung || stars.IsEarned("star_501"));
+            Assert.AreEqual(DisplayStyle.None, pause.style.display.value);
+            Assert.AreEqual(remote + 1, elsewhere.ResetCount);
+            int undos = Puzzle.UndoCount;
+            Puzzle.RequestUndo();
+            yield return WaitUntil(() => Puzzle.UndoCount > undos && Puzzle.State == PuzzleState.Playing, 6f);
+            Assert.IsTrue(bell.HasRung && stars.IsEarned("star_501"));
+            yield return WaitUntil(() => cp.LastSaved != null, 5f);
+            Assert.IsTrue(cp.LastSaved.schoolBellRung);
+
+            yield return LoadAndSettle();
+            var restored = Object.FindAnyObjectByType<CheckpointDirector>();
+            Assert.AreEqual("cp_a", restored.LoadedCheckpoint);
+            Assert.IsTrue(SchoolProp.Find<SchoolDismissalBell>("Room_LOBBY").HasRung);
+            Assert.IsTrue(Object.FindAnyObjectByType<SchoolCampusStarsDirector>().IsEarned("star_501"));
+            var loaded = Hud.GetComponent<UIDocument>().rootVisualElement;
+            Assert.AreEqual(DisplayStyle.None, loaded.Q<Label>("save-notice").resolvedStyle.display);
+            StringAssert.Contains("501", loaded.Q<Label>("pause-save").text);
+        }
 
         IEnumerator StandAt(Vector3 feet, float timeout = 3f)
         {

@@ -1,0 +1,13 @@
+{
+  "steps": [
+    "feet 14.25 12.05 -1.6 0", "settle", "wait 0.25", "expect room Room_403", "shot save",
+    "feet 1.6 12.05 0.35 0", "settle", "lookat -1.5 13.05 -1.5",
+    "wait 2.3", "expect room Room_401", "shot cabinets",
+    "feet 0.15 12.05 -1.5 270", "settle", "lookat -1.5 12.8 -1.5",
+    "wait 0.5", "shot parcel",
+    "feet -0.2 12.05 0.6 90", "settle", "lookat 4 13.6 0.4",
+    "wait 0.5", "shot east",
+    "tap Tab", "wait 0.5", "shot scanner", "tap Tab", "wait 0.3",
+    "tap Escape", "wait 0.5", "shot pause", "tap Escape"
+  ]
+}

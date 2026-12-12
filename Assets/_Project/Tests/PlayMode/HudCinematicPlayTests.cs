@@ -19,12 +19,14 @@ namespace NullSpace.Tests.PlayMode
     public abstract class HudCinematicPlayTests : LevelRobotFixture
     {
         static readonly string[] Layers =
-            { "crosshair-layer", "prompt-layer", "lock-layer", "toast-layer", "zone-banner-layer", "stuck-layer", "rotate-layer", "scanner-layer" };
+            { "crosshair-layer", "prompt-layer", "lock-layer", "toast-layer", "verb-layer", "zone-banner-layer", "stuck-layer", "rotate-layer", "scanner-layer" };
 
         public static void AssertHidden(HUDController hud, bool hidden, string when)
         {
             Assert.AreEqual(hidden, hud.GameplayHidden, when);
             VisualElement root = hud.GetComponent<UIDocument>().rootVisualElement;
+            if (hidden && root.Q("save-notice") is VisualElement notice)
+                Assert.AreEqual(DisplayStyle.None, notice.resolvedStyle.display, $"save-notice {when}");
             foreach (string name in Layers)
             {
                 VisualElement layer = root.Q(name);

@@ -1023,6 +1023,7 @@ namespace NullSpace.Puzzles
         {
             if (m_Night != null && point.Night != null) m_Night.Apply(point.Night);
             else if (m_Night == null && point.Latched != null) graph.RestoreLatches(point.Latched); // Ch7 §8
+            if (point.SchoolBellRung.HasValue) FindAnyObjectByType<SchoolDismissalBell>()?.ApplySaved(point.SchoolBellRung.Value);
             if (point.SchoolStars != null) FindAnyObjectByType<SchoolCampusStarsDirector>()?.ApplySaved(point.SchoolStars);
             if (point.VisitedRooms != null) FindAnyObjectByType<RoomVisitLog>()?.Restore(point.VisitedRooms);
         }

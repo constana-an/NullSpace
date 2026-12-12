@@ -247,6 +247,8 @@
 .hud--cinematic #prompt-layer,
 .hud--cinematic #lock-layer,
 .hud--cinematic #toast-layer,
+.hud--cinematic #verb-layer,
+.hud--cinematic #save-notice,
 .hud--cinematic #zone-banner-layer,
 .hud--cinematic #stuck-layer,
 .hud--cinematic #rotate-layer,
@@ -435,6 +437,30 @@
     font-size: 24px;
     -unity-font-style: bold;
     letter-spacing: 1px;
+}
+
+.save-notice {
+    display: none;
+    position: absolute;
+    top: 26px;
+    right: 28px;
+    padding: 5px 12px;
+    border-radius: 3px;
+    background-color: rgba(32, 36, 58, 0.75);
+    color: rgb(245, 240, 231);
+    font-size: 18px;
+}
+
+.save-notice--shown {
+    display: flex;
+}
+
+.pause-save {
+    display: none;
+    margin-bottom: 14px;
+    font-size: 18px;
+    color: rgb(245, 240, 231);
+    -unity-text-align: middle-center;
 }
 
 /* Ch4 §5.2 zone banner: the zone's name fades in at the top for 2 s when the player enters it. */

@@ -421,7 +421,7 @@ namespace NullSpace.UI
             if (ChapterCompleteVisible) UpdateChapterCompleteTexts();
         }
 
-        /// <summary>Chapter 5 (lead 2026-11-30): the result as a lower third, so the hall reads above it.</summary>
+        /// <summary>Keep the school and monument halls visible above the result.</summary>
         public const string LowerThirdClass = "chapter-complete-layer--lower";
 
         /// <summary>
@@ -433,7 +433,7 @@ namespace NullSpace.UI
             + (cuts > 0 ? "    " + UiText.Get("complete.cuts", cuts) : "");
 
         /// <summary>Chapters whose result screen is a lower third (the rest keep the band through the middle).</summary>
-        public static bool LowerThird(int chapterNumber) => chapterNumber == 5;
+        public static bool LowerThird(int chapterNumber) => chapterNumber is 4 or 5;
 
         /// <summary>The chapter-complete screen is shown as a lower third (tests).</summary>
         public bool ChapterCompleteLowerThird => m_ChapterComplete != null && m_ChapterComplete.ClassListContains(LowerThirdClass);
