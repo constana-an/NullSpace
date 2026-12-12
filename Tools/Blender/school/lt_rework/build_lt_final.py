@@ -99,7 +99,7 @@ TEX = {"Wood": "T_LTF_Wood", "Terrazzo": "T_LTF_Terrazzo", "Painted": "T_LTF_Pai
 # material: (colour sRGB, smoothness, texture)
 MATS = {
     "DeskWood": ("#C38C55", .42, "Wood"), "BenchWood": ("#9A6538", .34, "Wood"), "PanelWood": ("#7E5232", .3, "Wood"),
-    "Tread": ("#C9C2B4", .3, "Terrazzo"), "Riser": ("#A9A396", .12, "Painted"), "Nosing": ("#5D6266", .5, "Painted"),
+    "Tread": ("#C9C2B4", .3, "Terrazzo"), "Riser": ("#A9A396", .12, "Painted"), "Nosing": ("#43514D", .5, "Painted"),
     "Frame": ("#4A5A55", .38, "Painted"), "Board": ("#2F4A3B", .18, "Board"), "BoardFrame": ("#7A5A3A", .3, "Wood"),
     "Chalk": ("#E6E2D6", .1, "Painted"), "Handrail": ("#A8723F", .45, "Wood"),
 }

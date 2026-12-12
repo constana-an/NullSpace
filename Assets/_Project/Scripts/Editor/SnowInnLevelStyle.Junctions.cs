@@ -169,9 +169,18 @@ namespace NullSpace.EditorTools
                     for (int k = 0; k < 13; k++)
                     {
                         Vector2 p = new Vector2(0.9f + Mathf.Sin(k * 0.25f) * 0.33f, -8.5f + 0.42f * k);
+                        float angle = 0.04f;
+                        if (ctx.Level.levelId == "Level_C6_SnowInn" && k >= 10)
+                        {
+                            // The gate is edge-on from the south. Curve only the last three marks
+                            // into the east approach to the player-only face; keep the ice and both curbs clean.
+                            float turn = (k - 9) / 3f;
+                            p.x += 1.22f * Mathf.Pow(turn, 1.4f);
+                            angle = -Mathf.Atan2(0.42f, 0.22f + 0.36f * turn);
+                        }
                         if (OnIce(p)) continue;
                         string id = $"SnowYardTravel{k}";
-                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.34f + 0.09f * R(), R, 1.45f, 0.04f),
+                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.34f + 0.09f * R(), R, 1.45f, angle),
                             0.004f + k * 0.0002f);
                         drape.Add(Group().Find(id));
                     }

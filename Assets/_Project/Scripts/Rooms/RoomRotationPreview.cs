@@ -28,6 +28,12 @@ namespace NullSpace.Rooms
         /// whose rotatable room paints its axes apart (chapter 4's lecture theatre). Empty = Signal Red for every axis.</summary>
         [SerializeField] Color[] axisColours = System.Array.Empty<Color>();
 
+        // Room-specific art direction; default preview and fixture counts are unchanged elsewhere.
+        [SerializeField] string landingPreviewRoom;
+
+        public void UseLandingPreviewFor(string roomId) => landingPreviewRoom = roomId;
+        public bool UsesLandingPreview(RoomShell room) => room != null && room.RoomId == landingPreviewRoom;
+
         public Material LineMaterial { get => lineMaterial; set => lineMaterial = value; }
         public bool IsShowing => m_Used > 0;
 
@@ -35,6 +41,7 @@ namespace NullSpace.Rooms
 
         readonly List<LineRenderer> m_Pool = new List<LineRenderer>();
         readonly List<BoxCollider> m_FixtureBoxes = new List<BoxCollider>();
+        readonly List<Bounds> m_TargetFixtureBounds = new List<Bounds>();
         int m_Used;
         IReadOnlyList<RotationAxis> m_Axes;
         RotationAxis m_SelectedAxis;
@@ -68,19 +75,26 @@ namespace NullSpace.Rooms
 
         /// <summary>Fixture outlines drawn by the last <see cref="Show"/> (one per collision box per direction).</summary>
         public int FixtureOutlineCount { get; private set; }
+        public int LandingCueCount { get; private set; }
 
         static Color Selected => NullSpacePalette.SignalRed;
         static Color Other => new Color(NullSpacePalette.Ivory.r, NullSpacePalette.Ivory.g, NullSpacePalette.Ivory.b, 0.5f);
         static Color AxisColor => new Color(NullSpacePalette.SignalRed.r, NullSpacePalette.SignalRed.g, NullSpacePalette.SignalRed.b, 0.7f);
 
         /// <param name="allowedPlus">Draw the +90° preview (false when that target pose is blocked).</param>
-        public void Show(RoomShell room, int selectedDirection, bool allowedPlus, bool allowedMinus)
+        public void Show(RoomShell room, int selectedDirection, bool allowedPlus, bool allowedMinus, RotationOccupant? occupant = null, Vector3 viewForward = default)
         {
             Hide();
             CollectFixtureBoxes(room, m_FixtureBoxes);
             Vector3 pivot = room.PivotWorld;
             IReadOnlyList<RotationAxis> axes = m_Axes ?? room.Axes;
             RotationAxis selectedAxis = m_Axes == null ? room.Axis : m_SelectedAxis;
+            if (UsesLandingPreview(room) && occupant.HasValue)
+            {
+                if (selectedDirection > 0 ? allowedPlus : allowedMinus)
+                    ShowLanding(room, selectedAxis, selectedDirection, occupant.Value, viewForward);
+                return;
+            }
             Vector3 axis = RoomRotationMath.AxisVector(selectedAxis);
             float half = room.Edge * 0.5f;
             foreach (RotationAxis candidate in axes)
@@ -141,11 +155,114 @@ namespace NullSpace.Rooms
             }
         }
 
+        // LT's cube, fixture collision blocks and target pose are unchanged. The two short floor brackets mark
+        // the first surface below the player's position, not a waypoint or the puzzle's correct orientation.
+        // Only the chosen direction is drawn: HUD direction/axis selection still handles the other possibilities.
+        void ShowLanding(RoomShell room, RotationAxis axis, int direction, RotationOccupant occupant, Vector3 viewForward)
+        {
+            Vector3 pivot = room.PivotWorld;
+            Quaternion delta = RoomRotationMath.QuarterTurn(axis, direction);
+            Vector3 Turn(Vector3 p) => pivot + delta * (p - pivot);
+            Vector3 floor = pivot + room.CellGravity * (room.Edge * 0.5f);
+            Color hue = TryGetAxisColour(axis, out Color own) ? own : Selected;
+            Color mark = Color.Lerp(hue, NullSpacePalette.Ivory, .24f);
+            const float lift = .025f;
+            const float border = .075f;
+
+            // Use DoorFrame's lowest real edge, not the authored "bottom" (it can be a jamb after a roll).
+            // A high wall or a ceiling opening does not read as a walk-out. No link/clearance rules are changed.
+            foreach (DoorOpening door in room.Doors)
+            {
+                if (door.socket == null || IsConcealed(door.socketId)) continue;
+                var frame = new DoorFrame(Turn(door.Center), delta * door.socket.rotation, door.width,
+                    door.height, room.WallThickness, room.CellGravity, floor);
+                if (frame.Class != DoorClass.LowWall && frame.Class != DoorClass.FloorHatch) continue;
+                Vector3 along = frame.Class == DoorClass.FloorHatch ||
+                    Mathf.Abs(Vector3.Dot(frame.Right, frame.Gravity)) < .5f
+                        ? frame.Right * (frame.Width * .4f) : frame.Up * (frame.Height * .4f);
+                Vector3 sill = frame.LowestPoint - frame.Normal * (frame.Thickness * .5f + lift);
+                if (frame.Class == DoorClass.LowWall) sill -= frame.Gravity * lift;
+                Vector3 tip = frame.Class == DoorClass.FloorHatch ? frame.Up * .12f : -frame.Gravity * .12f;
+                Line(new[] { sill - along + tip, sill - along, sill + along, sill + along + tip }, mark, .045f);
+            }
+
+            // LT has world-Y gravity and an axis-aligned target, so each rotated fixture is a world AABB.
+            // Consider a shallow fall onto the cube or an intervening fixture. Never mark a valid floor
+            // hatch as a landing surface; a player directly over it should instead see the hatch rim.
+            if (Vector3.Dot(occupant.Up, Vector3.up) < .999f) return;
+            foreach (DoorOpening door in room.Doors)
+            {
+                if (door.socket == null || IsConcealed(door.socketId)) continue;
+                Vector3 normal = delta * door.socket.forward;
+                if (Vector3.Dot(normal, room.CellGravity) < .99f) continue;
+                Vector3 offset = occupant.Center - Turn(door.Center);
+                if (Mathf.Abs(Vector3.Dot(offset, delta * door.socket.right)) < door.width * .5f &&
+                    Mathf.Abs(Vector3.Dot(offset, delta * door.socket.up)) < door.height * .5f)
+                    return;
+            }
+
+            var support = new Bounds(floor, new Vector3(room.Edge, 0f, room.Edge));
+            float landing = floor.y, foot = occupant.Center.y - occupant.Height * .5f;
+            m_TargetFixtureBounds.Clear();
+            foreach (BoxCollider box in m_FixtureBoxes)
+            {
+                Bounds source = box.bounds;
+                Vector3 h = source.extents;
+                // A quarter turn about a world axis maps one source extent to each target axis.
+                Vector3 t = delta * h;
+                var next = new Bounds(Turn(source.center), new Vector3(Mathf.Abs(t.x), Mathf.Abs(t.y), Mathf.Abs(t.z)) * 2f);
+                m_TargetFixtureBounds.Add(next);
+                if (next.max.y > foot + lift || next.max.y <= landing ||
+                    occupant.Center.x < next.min.x || occupant.Center.x > next.max.x ||
+                    occupant.Center.z < next.min.z || occupant.Center.z > next.max.z) continue;
+                support = next;
+                landing = next.max.y;
+            }
+            // Continue the same landing surface a short distance into the player's field of view, never
+            // across furniture or a hatch. A patch centred directly under the camera is off-screen at eye level.
+            Vector3 anchor = occupant.Center;
+            viewForward = Vector3.ProjectOnPlane(viewForward, Vector3.up).normalized;
+            for (int step = 1; viewForward.sqrMagnitude > .5f && step <= 9; step++)
+            {
+                Vector3 p = occupant.Center + viewForward * (.30f * step);
+                if (p.x < support.min.x + .34f || p.x > support.max.x - .34f ||
+                    p.z < support.min.z + .34f || p.z > support.max.z - .34f) break;
+                bool clear = true;
+                foreach (Bounds next in m_TargetFixtureBounds)
+                    if (next.max.y > landing + lift && next.min.y < landing + occupant.Height &&
+                        p.x + .50f > next.min.x && p.x - .50f < next.max.x &&
+                        p.z + .50f > next.min.z && p.z - .50f < next.max.z) { clear = false; break; }
+                if (!clear) break;
+                foreach (DoorOpening door in room.Doors)
+                {
+                    if (door.socket == null || IsConcealed(door.socketId)) continue;
+                    if (Vector3.Dot(delta * door.socket.forward, room.CellGravity) < .99f) continue;
+                    Vector3 offset = p - Turn(door.Center);
+                    if (Mathf.Abs(Vector3.Dot(offset, delta * door.socket.right)) < door.width * .5f + .50f &&
+                        Mathf.Abs(Vector3.Dot(offset, delta * door.socket.up)) < door.height * .5f + .50f)
+                    { clear = false; break; }
+                }
+                if (!clear) break;
+                anchor = p;
+            }
+            float x0 = Mathf.Max(support.min.x + border, anchor.x - .49f);
+            float x1 = Mathf.Min(support.max.x - border, anchor.x + .49f);
+            float z0 = Mathf.Max(support.min.z + border, anchor.z - .49f);
+            float z1 = Mathf.Min(support.max.z - border, anchor.z + .49f);
+            if (x1 - x0 < .26f || z1 - z0 < .26f) return;
+            float y = landing + lift;
+            float corner = Mathf.Min(.23f, (x1 - x0) * .35f, (z1 - z0) * .35f);
+            Line(new[] { new Vector3(x0, y, z0 + corner), new Vector3(x0, y, z0), new Vector3(x0 + corner, y, z0) }, mark, .04f);
+            Line(new[] { new Vector3(x1, y, z1 - corner), new Vector3(x1, y, z1), new Vector3(x1 - corner, y, z1) }, mark, .04f);
+            LandingCueCount = 1;
+        }
+
         public void Hide()
         {
             for (int i = 0; i < m_Used; i++) m_Pool[i].gameObject.SetActive(false);
             m_Used = 0;
             FixtureOutlineCount = 0;
+            LandingCueCount = 0;
         }
 
         /// <summary>The collision boxes of every fixture on the shell (a block's box; a tray's four bars).</summary>

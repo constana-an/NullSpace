@@ -918,7 +918,7 @@ namespace NullSpace.UI
         void OnPassRefused(string socketId, PassBlock why) =>
             ShowToast(info: false, () => UiText.Get("toast.boxOnly", RoomGraphManager.ShortName(socketId)));
 
-        // Playtest 2026-12-07: a red door of another room seen through glass cannot be picked from here.
+        // A red door revealed through glass is a remote target, not a local CONNECT source.
         void OnThroughGlass(string socketId) =>
             ShowToast(info: true, () => UiText.Get("toast.throughGlass", RoomGraphManager.ShortName(socketId)));
 

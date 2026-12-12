@@ -25,6 +25,12 @@
       "shades": [
         { "roomId": "Room_E", "pitch": 1, "bar": 0.78 }
       ]
+    },
+    {
+      "levelId": "Level_C1M_02_ShedHall",
+      "spills": [
+        { "socketId": "Socket_HALL_01", "open": 9, "closed": 0, "range": 4.8, "depth": 0.55, "softPoint": true }
+      ]
     }
   ]
 }

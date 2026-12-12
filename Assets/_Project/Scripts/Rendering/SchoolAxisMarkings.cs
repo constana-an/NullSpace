@@ -7,7 +7,7 @@ namespace NullSpace.Rendering
     /// Chapter 4's dual-axis lecture theatre (Room_LT, School_v1): tells its two rotation axes apart. The axes are world
     /// axes (RoomRotationMath), the paint rides on the shell, so after every quarter turn the strips that now run along
     /// world X take the X colour, those along world Z the Z colour, and those along world Y (never an axis: it is the
-    /// gravity) fade to neutral. Each of the six faces has an axis disc in both variants (colour + a big X or Z letter);
+    /// gravity) fade to neutral. Each of the six faces has an axis disc in both variants (colour + a small X or Z letter);
     /// the one whose face normal now lies on world X / Z shows that axis's variant, turned so its letter stands upright;
     /// discs on the floor and ceiling hide. Updated only in a snapped pose, so nothing swaps colour half way through a
     /// turn. Presentation only (renderers and materials; the band flash still works through its property block).
@@ -77,10 +77,11 @@ namespace NullSpace.Rendering
         void OnEnable() => m_Applied = new Quaternion(0f, 0f, 0f, 0f);
 
         /// <summary>Review 2026-12-08: the axis discs were the room's main visual; the blackboard wall, the seating and the
-        /// lamps should tell the player which way is which first. At rest the discs are this size; while the ROTATE preview
-        /// (or a turn) of this very room is on, they grow back to full size.</summary>
+        /// lamps should tell the player which way is which first. At rest these are small waymarks; in preview or motion they step back further so the
+        /// landing cue and the architecture stay readable. The HUD still names the selected world axis.</summary>
         public const float RestDiscScale = 0.45f;
-        const float DiscGrowPerSecond = 4f;
+        const float PreviewDiscScale = 0.30f;
+        const float DiscScalePerSecond = 4f;
 
         NullSpace.Rooms.RoomRotationController m_Controller;
         NullSpace.Rooms.RoomShell m_Shell;
@@ -95,10 +96,10 @@ namespace NullSpace.Rendering
             if (m_Shell == null) m_Shell = GetComponent<NullSpace.Rooms.RoomShell>();
             if (m_Controller == null) m_Controller = FindAnyObjectByType<NullSpace.Rooms.RoomRotationController>();
             bool active = m_Controller != null && m_Controller.Mode != NullSpace.Rooms.RotateMode.Idle && m_Controller.Room == m_Shell;
-            float goal = active ? 1f : RestDiscScale;
+            float goal = active ? PreviewDiscScale : RestDiscScale;
             if (Mathf.Approximately(m_DiscScale, goal) && discs != null && discs.Length > 0 && discs[0] != null
                 && Mathf.Approximately(discs[0].localScale.x, goal)) return;
-            m_DiscScale = Application.isPlaying ? Mathf.MoveTowards(m_DiscScale, goal, DiscGrowPerSecond * Time.unscaledDeltaTime) : goal;
+            m_DiscScale = Application.isPlaying ? Mathf.MoveTowards(m_DiscScale, goal, DiscScalePerSecond * Time.unscaledDeltaTime) : goal;
             ApplyDiscScale();
         }
 

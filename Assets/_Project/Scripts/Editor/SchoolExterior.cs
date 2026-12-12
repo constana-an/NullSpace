@@ -527,9 +527,59 @@ namespace NullSpace.EditorTools
             Place(go.transform, "Tread", Box(new Vector3(0.62f, 0.012f, room.size.y - 0.3f)), OnFloor((y0 + y1) * 0.5f, 0f, 0.006f), flat, tread);
             foreach (int k in new[] { -1, 1 })
                 Place(go.transform, $"Tread_Edge{k}", Box(new Vector3(0.03f, 0.016f, room.size.y - 0.3f)), OnFloor((y0 + y1) * 0.5f, 0.325f * k, 0.008f), flat, worn);
-            int ribs = 0;
-            for (float y = y0 + 0.4f; y < y1 - 0.3f; y += 0.3f, ribs++)
-                Place(go.transform, $"Tread_Rib{ribs}", Box(new Vector3(0.56f, 0.016f, 0.025f)), OnFloor(y, 0f, 0.01f), flat, worn);
+            // Panel joints rather than a second ladder: this strip belongs to the current walking surface.
+            int panels = 0;
+            Mesh treadJoint = Box(new Vector3(0.56f, 0.016f, 0.013f));
+            Mesh treadFixing = Box(new Vector3(0.021f, 0.016f, 0.021f));
+            for (float y = y0 + 0.83f; y < y1 - 0.3f; y += 1.25f, panels++)
+            {
+                Place(go.transform, $"Tread_Joint{panels}", treadJoint, OnFloor(y, 0f, 0.009f), flat, steel);
+                foreach (int k in new[] { -1, 1 })
+                    Place(go.transform, $"Tread_Fixing{panels}_{k}", treadFixing, OnFloor(y + 0.045f, k * 0.245f, 0.009f), flat, worn);
+            }
+
+            // From the Q4 landing, look straight across the passage: a real service ladder climbing in world +Y.
+            // Its contrast with the inspection plates underfoot explains both gravity frames before the player turns.
+            Transform q4 = sockets != null ? sockets.Find("Socket_SHAFT_q4") : null;
+            if (q4 != null)
+            {
+                float wall = midAcross - halfAcross;
+                float ladderX = Vector3.Dot(room.position, up) + 0.08f;
+                float centreY = q4.position.y + 0.38f;
+                float low = centreY - 2.34f, high = centreY + 2.34f;
+                var service = new GameObject("BuildingUp_ServiceLadder_Q4").transform;
+                service.SetParent(go.transform, false);
+                Vector3 Back(float x, float y, float standOff) => up * x + along * y + across * (wall + standOff);
+                Quaternion face = Quaternion.LookRotation(across, along);
+                Mesh ladderRail = Box(new Vector3(.047f, high - low, .082f));
+                Mesh ladderRung = Box(new Vector3(.54f, .029f, .037f));
+                Mesh ladderMount = Box(new Vector3(.087f, .076f, .12f));
+                foreach (int k in new[] { -1, 1 })
+                {
+                    float x = ladderX + k * .265f;
+                    Place(service, $"Stile_{k}", ladderRail, Back(x, centreY, .155f), face, steel);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float y = Mathf.Lerp(low + .16f, high - .16f, i / 3f);
+                        Place(service, $"WallBracket_{k}_{i}", ladderMount, Back(x, y, .071f), face, steel);
+                    }
+                }
+                for (int i = 0; i < 14; i++)
+                    Place(service, $"Rung_{i}", ladderRung, Back(ladderX, low + .19f + i * .33f, .167f), face, worn);
+                Mesh levelStencil = Glyphs(set, "4F", .34f, out _);
+                Place(service, "BuildingUp_4F_Stencil", levelStencil, Back(ladderX + .68f, q4.position.y + .92f, .011f),
+                    Quaternion.LookRotation(-across, along), paint);
+
+                // Two low floor-edge markers continue toward the lower storeys, not onto the structural ladder.
+                Material guide = GreyboxLevelStyle.GetOrCreateUnlitMaterial($"{MaterialPrefix}ShaftFootGuide", new Color(.57f, .75f, .68f));
+                for (int i = 0; i < 2; i++)
+                {
+                    float y = q4.position.y - .53f - i * 1.09f;
+                    float a = halfAcross - .41f;
+                    Place(service, $"FootGuideBase_{i}", Box(new Vector3(.091f, .028f, .34f)), OnFloor(y, a, .014f), flat, steel);
+                    Place(service, $"FootGuideLens_{i}", Box(new Vector3(.047f, .012f, .26f)), OnFloor(y, a, .032f), flat, guide);
+                }
+            }
 
             // two guide rails in the corners of the walking face, full height, clamps + a heavier storey bracket
             int clamps = 0;
@@ -599,7 +649,7 @@ namespace NullSpace.EditorTools
                     movedPlates++;
                 }
             }
-            return $"shaft: {numbered} storey numbers, {movedPlates} plates beside, {clamps} rail clamps, {lamps} low lamps, {ribs} tread ribs";
+            return $"shaft: {numbered} storey numbers, {movedPlates} plates beside, {clamps} rail clamps, {lamps} low lamps, {panels} tread panel joints";
         }
 
         static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));

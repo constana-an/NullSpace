@@ -322,7 +322,7 @@ namespace NullSpace.Rooms
             if (preview != null)
             {
                 preview.SetAxes(Room.Axes, SelectedAxis);
-                preview.Show(Room, Direction, m_AllowPlus, m_AllowMinus);
+                preview.Show(Room, Direction, m_AllowPlus, m_AllowMinus, PlayerOccupant(), player.transform.forward);
             }
         }
 

@@ -267,7 +267,7 @@
     { "key": "toast.exitBlocked", "en": "EXIT BLOCKED AT {0}", "zh": "出口被堵 {0}" },
     { "key": "toast.boxOnly", "en": "BOX ONLY AT {0}", "zh": "仅限箱子通过 {0}" },
     { "key": "toast.lightOnly", "en": "{0} · GLASS: LIGHT ONLY, NO WAY THROUGH", "zh": "{0} · 玻璃舱口：只透光，人过不去" },
-    { "key": "toast.throughGlass", "en": "{0} · BEHIND GLASS: SIGHT ONLY, GO INTO THAT ROOM TO USE IT", "zh": "{0} · 隔着玻璃：只能看，走进那间房才能操作" },
+    { "key": "toast.throughGlass", "en": "{0} · BEHIND GLASS: LINK TARGET ONLY. PICK A SOURCE IN THIS ROOM.", "zh": "{0} · 隔着玻璃：可作连接目标，起点请选本房间的门。" },
     { "key": "toast.rotation", "en": "ROTATION: {0}", "zh": "旋转：{0}" },
     { "key": "rotate.reject.safetyBand", "en": "MOVE CLOSER TO THE AXIS", "zh": "靠近旋转轴" },
     { "key": "rotate.reject.doorway", "en": "STEP OUT OF THE DOORWAY", "zh": "先离开门口" },
