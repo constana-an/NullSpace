@@ -1,0 +1,15 @@
+{
+  "steps": [
+    "settle",
+    "feet 0 .1 -13 0",
+    "settle",
+    "look 0 0",
+    "wait 3.2",
+    "press W",
+    "wait 2.1",
+    "release W",
+    "frames dome 10.2",
+    "expect nofall",
+    "shot done"
+  ]
+}
