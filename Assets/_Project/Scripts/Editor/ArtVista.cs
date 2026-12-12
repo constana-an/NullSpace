@@ -20,6 +20,40 @@ namespace NullSpace.EditorTools
     {
         public const string RootName = "Vista";
         public const float Clearance = 28f;
+
+        /// <summary>
+        /// V12-05 roof-line candidates for the shed's street (Level_C1M_02_ShedHall only). Every scheme keeps the
+        /// tower behind the transom sun flat and calm, and marks one tower due west of the yard (straight ahead when
+        /// the player comes back through the garden gate) as the landmark.
+        /// </summary>
+        public enum ShedSkyline
+        {
+            /// <summary>Calm roofs with one off-centre plant room; a slender tower with a half-sun crown on the landmark.</summary>
+            Spire,
+            /// <summary>Staggered, corner-pushed cornices on every roof; the landmark climbs as a four-step ziggurat.</summary>
+            Cornices,
+            /// <summary>V11 terraced roofs; a high gallery with a lantern joins the landmark to its neighbour.</summary>
+            Bridge,
+        }
+
+        /// <summary>
+        /// Which <see cref="ShedSkyline"/> the generator paints: Spire, unless <c>NULLSPACE_SHED_SKYLINE</c> names another
+        /// scheme (Cornices / Bridge), so the three can be generated and shot without editing code. GenerateCache
+        /// fingerprints NULLSPACE_* variables, so switching it regenerates.
+        /// </summary>
+        public static readonly ShedSkyline ShedSkylineScheme =
+            Enum.TryParse(Environment.GetEnvironmentVariable("NULLSPACE_SHED_SKYLINE"), true, out ShedSkyline scheme)
+            && Enum.IsDefined(typeof(ShedSkyline), scheme) ? scheme : ShedSkyline.Spire;
+
+        /// <summary>The shed level, the only one whose near ring is painted by <see cref="FirstLight"/>.</summary>
+        public const string ShedLevelId = "Level_C1M_02_ShedHall";
+        /// <summary>The transom half sun over the shed's south door (the spawn's focal point), room-local in Room_Y.</summary>
+        public static readonly Vector3 ShedTransomSun = new Vector3(0f, 3.025f, -1.89f);
+        /// <summary>
+        /// World bearing (degrees from +X towards +Z) from Room_Y's centre to the landmark: due west, straight ahead
+        /// when the player comes back through the garden gate (GATE faces West) and centred in the yard's west view.
+        /// </summary>
+        public const float ShedLandmarkBearing = 180f;
         const float GroundY = -14f;
 
         /// <summary>
@@ -44,7 +78,7 @@ namespace NullSpace.EditorTools
             var root = new GameObject(RootName);
             // The shed's street uses a single vertex-painted mesh in the near
             // slot. Keep the same placement, bridge and setback random stream.
-            bool courtyard = level.levelId == "Level_C1M_02_ShedHall";
+            bool courtyard = level.levelId == ShedLevelId;
             var street = courtyard ? new PaintedSheet() : null;
             var near = courtyard ? null : new PartMeshBuilder();
             var mid = new PartMeshBuilder();
@@ -78,7 +112,6 @@ namespace NullSpace.EditorTools
                 if (!Place(angle, r + Clearance + F(6f, 26f), w, d, out Vector2 p)) continue;
                 nearBlocks.Add((p, w, d, h));
                 Tower(near, p, w, d, h, rng, bands: true, groundY);
-                if (courtyard) FirstLight.StreetTower(street, nearBlocks.Count-1, p, w, d, h, groundY);
                 placed?.Add((new Rect(p.x - w * 0.5f, p.y - d * 0.5f, w, d), h));
             }
             for (int i = 0; i + 1 < nearBlocks.Count; i += 3)
@@ -100,6 +133,14 @@ namespace NullSpace.EditorTools
                 }
                 near.Box(mid3, size, 0);
                 near.Box(mid3 + Vector3.up * 1.4f, size + new Vector3(alongX ? 0f : 0.6f, -1.6f, alongX ? 0.6f : 0f), 1);
+            }
+            // V12-05: the shed's towers are painted once the whole ring is known (the landmark is chosen among them).
+            // Painting draws no random numbers, so the mid and far rings below are placed exactly as before.
+            if (courtyard)
+            {
+                var keepRect = new Rect(bounds.min.x - Clearance, bounds.min.z - Clearance,
+                    bounds.size.x + 2f * Clearance, bounds.size.z + 2f * Clearance);
+                FirstLight.StreetSkyline(street, level, nearBlocks, groundY, keepRect, ShedSkylineScheme);
             }
 
             int midCount = Count(22);

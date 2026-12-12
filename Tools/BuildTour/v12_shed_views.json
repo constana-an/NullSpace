@@ -1,0 +1,18 @@
+{
+  "steps": [
+    "settle",
+    "look 0 8",
+    "wait .6",
+    "shot front",
+    "look 29 12",
+    "wait .6",
+    "shot sky",
+    "look -80 6",
+    "wait .6",
+    "shot west",
+    "feet 6.6 .01 3.4 -104 6",
+    "settle",
+    "wait .6",
+    "shot home"
+  ]
+}

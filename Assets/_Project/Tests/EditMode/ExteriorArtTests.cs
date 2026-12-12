@@ -131,6 +131,32 @@ namespace NullSpace.Tests.EditMode
             });
         }
 
+        // V12-05: the shed street's landmark (the highest point of the near ring) stands due west of the yard, where
+        // the yard's west view and the garden-gate return look, and well outside the spawn's view of the transom sun.
+        [Test]
+        public void ShedStreet_LandmarkStandsWest_AwayFromTheTransomSun()
+        {
+            if (ArtVista.ShedSkylineScheme == ArtVista.ShedSkyline.Bridge)
+                Assert.Ignore("The Bridge scheme marks the landmark with a mid-height gallery, not the highest roof.");
+            string levelId = ArtVista.ShedLevelId;
+            LevelLayout level = LevelLayout.FromJson(File.ReadAllText($"{LevelSceneGenerator.LevelsFolder}/{levelId}.json"));
+            RoomLayout yard = level.rooms.Single(r => r.roomId == "Room_Y");
+            Vector3 sun = yard.position + ArtVista.ShedTransomSun;
+            Vector3 eye = level.playerSpawn.position;
+            float Bearing(Vector3 from, Vector3 to) => Mathf.Atan2(to.z - from.z, to.x - from.x) * Mathf.Rad2Deg;
+            InScene(levelId, scene =>
+            {
+                Transform street = scene.GetRootGameObjects().Single(o => o.name == ArtVista.RootName).transform.Find("Vista_Near");
+                Assert.IsNotNull(street);
+                Vector3 top = street.GetComponent<MeshFilter>().sharedMesh.vertices
+                    .Select(v => street.TransformPoint(v)).OrderByDescending(p => p.y).First();
+                float west = Mathf.Abs(Mathf.DeltaAngle(Bearing(yard.position, top), ArtVista.ShedLandmarkBearing));
+                Assert.Less(west, 20f, $"Landmark top {top} is {west:F1} degrees off due west of the yard");
+                float apart = Mathf.Abs(Mathf.DeltaAngle(Bearing(eye, top), Bearing(eye, sun)));
+                Assert.Greater(apart, 60f, $"From the spawn the landmark is only {apart:F1} degrees from the transom sun");
+            });
+        }
+
         static IEnumerable<string> OtherLevels() => Directory.GetFiles(LevelSceneGenerator.LevelsFolder, "*.json")
             .Select(Path.GetFileNameWithoutExtension).Where(id => id != Outside).OrderBy(id => id);
 
