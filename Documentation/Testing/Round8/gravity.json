@@ -1,0 +1,21 @@
+{
+  "steps": [
+    "settle",
+    "wait .5",
+    "shot entry",
+    "feet .5 .03 11.4 0",
+    "settle",
+    "lookat -1.5 1.5 16",
+    "wait .6",
+    "shot down",
+    "lookat 0 7.1 14",
+    "wait .6",
+    "shot up",
+    "feet 2 .02 15 245",
+    "settle",
+    "lookat -2 1 13",
+    "wait .6",
+    "shot side",
+    "frames play 2.5"
+  ]
+}
