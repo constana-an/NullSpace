@@ -31,6 +31,7 @@ namespace NullSpace.UI
         Label m_ChapterTitle, m_ChapterSubtitle, m_ChapterStats;
         Label m_NewBest;
         Button m_ChapterContinue;
+        bool m_LoadingChapter;
         // Post-game (user 2026-11-29): "return to the hall" and "replay from the start" on a chapter-complete screen
         // whose level has a return point (chapter 5's day ending). Created at runtime before MAIN MENU.
         Button m_ChapterReturn, m_ChapterReplay;
@@ -298,8 +299,13 @@ namespace NullSpace.UI
             if (level == null || !level.InSequence) return;
             ChapterInfo next = Chapters.NextChapter(Chapters.Of(level.LevelId));
             if (next == null || next.Levels.Count == 0) return;
+            if (m_LoadingChapter) return;
             Debug.Log($"[GameMenu] Continue to chapter {next.Id}");
-            LevelFlow.LoadLevel(next.Levels[0]);
+            m_LoadingChapter = true;
+            m_ChapterComplete?.SetEnabled(false);
+            if (m_ChapterContinue != null) m_ChapterContinue.text = UiText.Get("chapter.loading");
+            var target = next.Levels[0];
+            LevelFlow.ActivateHandoff(target, LevelFlow.PrepareHandoff(target));
         }
 
         /// <summary>
@@ -418,10 +424,10 @@ namespace NullSpace.UI
                 if (m_CompleteKeys != null)
                     m_CompleteKeys.text = UiText.Get("complete.keys", Key("ResetPuzzle"), Key("Jump"));
             }
-            if (ChapterCompleteVisible) UpdateChapterCompleteTexts();
+            if (ChapterCompleteVisible && !m_LoadingChapter) UpdateChapterCompleteTexts();
         }
 
-        /// <summary>Chapter 5 (lead 2026-11-30): the result as a lower third, so the hall reads above it.</summary>
+        /// <summary>Keep the school and monument halls visible above the result.</summary>
         public const string LowerThirdClass = "chapter-complete-layer--lower";
 
         /// <summary>
@@ -433,7 +439,7 @@ namespace NullSpace.UI
             + (cuts > 0 ? "    " + UiText.Get("complete.cuts", cuts) : "");
 
         /// <summary>Chapters whose result screen is a lower third (the rest keep the band through the middle).</summary>
-        public static bool LowerThird(int chapterNumber) => chapterNumber == 5;
+        public static bool LowerThird(int chapterNumber) => chapterNumber is 4 or 5;
 
         /// <summary>The chapter-complete screen is shown as a lower third (tests).</summary>
         public bool ChapterCompleteLowerThird => m_ChapterComplete != null && m_ChapterComplete.ClassListContains(LowerThirdClass);

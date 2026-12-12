@@ -118,6 +118,8 @@ namespace NullSpace.Rendering
         /// <summary>Optional: a room's grade (x = exposure EV, y = saturation factor; sent to the films that show it as
         /// <c>_ViewGrade</c>).</summary>
         public System.Func<RoomShell, Vector4> ViewGradeOf { get; set; }
+        // Applied to a fresh per-renderer block when the door pair is resolved.
+        public event System.Action<string, string, MaterialPropertyBlock> PairAppearance;
         /// <summary>Optional: a room's box for the box projection (default: its gameplay size around its pivot).</summary>
         public System.Func<RoomShell, Bounds> ViewBoxOf { get; set; }
 
@@ -916,6 +918,7 @@ namespace NullSpace.Rendering
                               s.T.worldToLocalMatrix;
             Bounds box = ViewBoxOf != null ? ViewBoxOf(other.Room) : RoomBox(other.Room);
             if (ViewGradeOf != null) m_Block.SetVector(ViewGrade, ViewGradeOf(other.Room));
+            PairAppearance?.Invoke(s.Socket, other.Socket, m_Block);
             m_Block.SetMatrix(Remap, remap);
             m_Block.SetVector(BoxMin, box.min);
             m_Block.SetVector(BoxMax, box.max);

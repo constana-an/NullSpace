@@ -23,6 +23,8 @@ namespace NullSpace.Puzzles
     public class AutoplaySession : MonoBehaviour
     {
         public const string Argument = "-autoplay";
+        // -autoplay -openingTour [ -tourReduced ]: a fresh menu-to-first-connection run.
+        internal static bool OpeningTour { get; private set; }
         public const string AllWingsArgument = "-allwings";
         /// <summary>
         /// Ch5 night §6: with <c>-autoplay</c>, play only the chapter 5 night line (<see cref="LevelC5NightAutoplay"/>:
@@ -55,8 +57,10 @@ namespace NullSpace.Puzzles
         {
             string[] args = Environment.GetCommandLineArgs();
             if (Application.isEditor || Array.IndexOf(args, Argument) < 0) return;
+            OpeningTour = Array.IndexOf(args, "-openingTour") >= 0 && LevelCommandLine.Find(args) == null
+                && Array.IndexOf(args, NightArgument) < 0;
             string directory = Application.persistentDataPath;
-            if (Array.IndexOf(args, "-operaChapterRoute") >= 0 || LevelCommandLine.Find(args) == OperaSanctuaryProgress.Opera)
+            if (OpeningTour || Array.IndexOf(args, "-operaChapterRoute") >= 0 || LevelCommandLine.Find(args) == OperaSanctuaryProgress.Opera)
             {
                 // A concurrent rehearsal must not advance this run's sanctuary landings.
                 int record = Array.IndexOf(args, FrameRecorder.Argument);
@@ -76,6 +80,7 @@ namespace NullSpace.Puzzles
             }
             List<string> plan = requested != null
                 ? new List<string> { requested }
+                : OpeningTour ? Chapters.All.First(c => c.Id == "ch1").Teaching.Take(4).ToList()
                 : BuildPlan(Array.IndexOf(args, AllWingsArgument) >= 0);
             Begin(plan, startFromMenu: requested == null, freshProgress: true).QuitWhenDone = true;
         }
@@ -144,7 +149,15 @@ namespace NullSpace.Puzzles
         {
             m_Started = Time.realtimeSinceStartup;
             yield return null;
-            yield return RunPlan();
+            var previous = ComfortSettings.Rotation;
+            if (OpeningTour)
+            {
+                ComfortSettings.Rotation = Array.IndexOf(Environment.GetCommandLineArgs(), "-tourReduced") >= 0
+                    ? RotationComfort.ReducedMotion : RotationComfort.Smooth;
+                Debug.Log($"[Autoplay] Opening tour: {ComfortSettings.Rotation}");
+            }
+            try { yield return RunPlan(); }
+            finally { if (OpeningTour) ComfortSettings.Rotation = previous; }
             if (!Passed.HasValue) Passed = true;
             if (Passed == true)
                 Debug.Log($"[Autoplay] PASS all {m_PassedLevels.Count} level run(s) " +
@@ -373,6 +386,16 @@ namespace NullSpace.Puzzles
                         Fail($"{level}: chapter-complete screen not shown at the chapter end");
                         yield break;
                     }
+                    // ChapterCompleteVisible is a state predicate. GameMenuView.Update paints the title next.
+                    yield return null;
+                    string expectedTitle = NightLine ? UiText.Get("ending.night.title")
+                        : UiText.Get("chapter.complete", Chapters.NumberOf(Chapters.Of(level)));
+                    if (chapterView == null || !chapterView.ChapterCompleteVisible ||
+                        chapterView.ChapterCompleteTitle != expectedTitle)
+                    {
+                        Fail($"{level}: wrong chapter completion title after UI update");
+                        yield break;
+                    }
                     Debug.Log($"[Autoplay]    ok: chapter complete \"{chapterView.ChapterCompleteTitle}\"");
                     ChapterInfo nextChapter = Chapters.NextChapter(Chapters.Of(level));
                     if (nextChapter != null)
@@ -405,6 +428,18 @@ namespace NullSpace.Puzzles
                 }
             }
 
+            if (OpeningTour)
+            {
+                // A partial chapter must advance naturally and offer Continue
+                // on the fifth lesson without marking the chapter complete.
+                string next = Chapters.NextLevelInChapter(m_Plan.Last());
+                yield return UntilRealtime(() => ActiveScene == next && GameProgress.Current.CurrentLevel == next, LoadTimeout);
+                if (ActiveScene != next)
+                {
+                    Fail($"expected transition to {next}, got {ActiveScene}");
+                    yield break;
+                }
+            }
             if (m_StartFromMenu && !CheckProgress()) yield break;
         }
 
@@ -417,6 +452,14 @@ namespace NullSpace.Puzzles
             foreach (string level in m_Plan.Where(LevelSequence.Contains))
                 if (!progress.IsCompleted(level)) return Fail($"progress file does not record {level} as completed");
             string last = m_Plan.Last(LevelSequence.Contains);
+            if (OpeningTour)
+            {
+                string next = Chapters.NextLevelInChapter(last);
+                if (progress.CurrentLevel != next || progress.IsChapterCompleted("ch1"))
+                    return Fail($"expected unfinished ch1 at {next}, got {progress.CurrentLevel}");
+                Debug.Log($"[Autoplay]    ok: opening saved, Continue -> {next}");
+                return true;
+            }
             if (progress.CurrentLevel != last) return Fail($"Continue would open {progress.CurrentLevel}, expected {last}");
             ChapterInfo lastChapter = Chapters.Of(last);
             if (lastChapter != null && !progress.IsChapterCompleted(lastChapter.Id))

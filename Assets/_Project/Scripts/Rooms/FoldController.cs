@@ -25,6 +25,7 @@ namespace NullSpace.Rooms
     public class FoldController : MonoBehaviour
     {
         public const float FoldSeconds = 0.5f;
+        public const float TargetStart = .19f; // share the 95 ms offset with the paper edge and audio
         const float AimRange = 20f;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -39,6 +40,8 @@ namespace NullSpace.Rooms
         public SpatialFeedbackAudio FeedbackAudio { get => feedbackAudio; set => feedbackAudio = value; }
         public IFoldAnimator Animator { get; set; } = new InstantFoldAnimator();
         public FoldMode Mode { get; private set; }
+        // Presentation samples the existing hold, including pauses and early cancellation.
+        public float FoldProgress => Mode == FoldMode.Folding ? Mathf.Clamp01(1f - m_FoldLeft / FoldSeconds) : 0f;
         public string AimedPanel { get; private set; }
         public string Source { get; private set; }
         public IReadOnlyList<string> Targets => m_Targets;
@@ -179,6 +182,7 @@ namespace NullSpace.Rooms
             {
                 if (LastResult.Unfolded.Count > 0) feedbackAudio.PlayUnfold();
                 feedbackAudio.PlayFold();
+                if (seconds == 0f) SoundTarget();
             }
             Folded?.Invoke(LastResult);
             if (seconds == 0f) FinishFold();
@@ -202,7 +206,9 @@ namespace NullSpace.Rooms
         {
             if (Mode == FoldMode.Folding)
             {
+                float previous = FoldProgress;
                 m_FoldLeft -= Time.deltaTime;
+                if (previous < TargetStart && FoldProgress >= TargetStart) SoundTarget();
                 if (m_FoldLeft <= 0f) FinishFold();
             }
             else UpdateAim();
@@ -217,6 +223,14 @@ namespace NullSpace.Rooms
                     id => graph.Graph.Socket(id).Kind == SocketKind.Fold, AimRange) : null;
             // A stationary gaze must not override wheel/keyboard cycling.
             if (Mode == FoldMode.SelectTarget && AimedPanel != previous && AimedPanel != Source) SelectTarget(AimedPanel);
+        }
+
+        void SoundTarget()
+        {
+            if (feedbackAudio == null || graph == null || playerCamera == null) return;
+            var eye = playerCamera.transform;
+            Vector3 direction = graph.FrameOf(m_HeldB).Center - eye.position;
+            feedbackAudio.PlayFoldTarget(Vector3.Dot(eye.right, direction.normalized));
         }
 
         void FinishFold()
@@ -264,9 +278,15 @@ namespace NullSpace.Rooms
             m_Lit.Clear(); m_Lit.UnionWith(m_WantLit);
         }
 
+        // A closed illustrated panel carries its own order marks. Keep rejection
+        // flashes, ordinary greybox panels and already open frames unchanged.
+        internal readonly HashSet<string> MarkedPanels = new HashSet<string>();
+
         void AddPanel(string id)
         {
-            if (graph != null) foreach (Renderer r in graph.FoldRenderers(id)) if (r != null) m_WantLit.Add(r);
+            if (graph == null || id == null) return;
+            if (Time.time >= m_FlashUntil && MarkedPanels.Contains(id) && graph.Graph.IsSealed(id)) return;
+            foreach (Renderer r in graph.FoldRenderers(id)) if (r != null) m_WantLit.Add(r);
         }
 
         void SetMode(FoldMode mode)

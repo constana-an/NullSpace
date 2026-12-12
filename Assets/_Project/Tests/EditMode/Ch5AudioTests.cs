@@ -78,12 +78,14 @@ namespace NullSpace.Tests.EditMode
         [TestCase(true)]
         public void MonumentOutroPad_IsSeamlessEightSecondStereoLoop(bool night)
         {
-            MethodInfo pad = typeof(ChapterOutroDirector).GetMethod("SynthesizeMonumentOutroPad", StaticPrivate);
+            MethodInfo pad = typeof(ChapterOutroDirector).GetMethod("MonumentPadData", StaticPrivate);
             Assert.IsNotNull(pad);
             AudioClip clip = null;
             try
             {
-                clip = (AudioClip)pad.Invoke(null, new object[] { night });
+                var pcm = (float[])pad.Invoke(null, new object[] { night });
+                clip = AudioClip.Create("test-pad", pcm.Length / 2, 2, 44100, false);
+                Assert.IsTrue(clip.SetData(pcm, 0));
                 AssertSeamlessLoop(clip, expectedChannels: 2);
                 Assert.GreaterOrEqual(clip.length, 8f);
             }

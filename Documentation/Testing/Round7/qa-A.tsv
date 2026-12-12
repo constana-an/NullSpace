@@ -1,0 +1,24 @@
+NS7/1	QA	A	A-rehearse	f148a337
+0	1-01	level_start	-	-	-	Smooth
+7	1-01	traverse	A_01	B_01	ok	-
+9	1-01	first_stop	Room_B	251	7.52	2.50,0.01,-6.27
+13	1-01	level_complete	-	-	ok	12.70
+15	1-02	level_start	-	-	-	Smooth
+18	1-02	first_stop	Room_Y	319	2.07	3.17,0.01,-3.63
+23	1-02	traverse	Y_03	HALL_02	ok	-
+28	1-02	traverse	HALL_03	Y_05	ok	-
+29	1-02	level_complete	-	-	ok	14.10
+31	1-03	level_start	-	-	-	Smooth
+33	1-03	traverse	A_01	R_01	ok	-
+36	1-03	first_stop	Room_R	0	3.69	0.00,0.01,15.73
+41	1-03	rotate	Room_R	X	ok	1
+42	1-03	traverse	R_02	X_01	ok	-
+43	1-03	level_complete	-	-	ok	12.49
+45	1-04	level_start	-	-	-	Smooth
+47	1-04	first_stop	Room_H	89	1.22	1.30,0.01,-0.19
+52	1-04	connect	H_01	L_01	ok	-
+53	1-04	traverse	H_01	L_01	ok	-
+58	1-04	connect	L_01	X_01	ok	-
+59	1-04	traverse	L_01	X_01	ok	-
+61	1-04	level_complete	-	-	ok	15.60
+END	22

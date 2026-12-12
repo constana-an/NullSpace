@@ -1,0 +1,213 @@
+using System;
+using NullSpace.Rendering;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
+
+namespace NullSpace.EditorTools
+{
+    // Everything here is generated together with C7. No collider, independent shadow caster
+    // or per-frame mesh rebuild. Keep generated materials outside the source art directory.
+    static class OperaStageFinish
+    {
+        const string Root = GreyboxLevelStyle.MaterialsFolder + "/MAT_Art_C7Opera_Detail_";
+
+        static T Asset<T>(string key, T source) where T : Object
+        {
+            string path = Root + key + (source is Material ? ".mat" : ".asset");
+            T existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (!existing)
+            {
+                AssetDatabase.CreateAsset(source, path);
+                return source;
+            }
+            EditorUtility.CopySerialized(source, existing);
+            EditorUtility.SetDirty(existing);
+            Object.DestroyImmediate(source);
+            return existing;
+        }
+
+        // Keep the original theatre albedo. R/A carry independent metal and polish masks.
+        // The edges pick up the light, tarnish gathers in the recesses and oil follows the grain.
+        public static Material Finish(Material original, bool metal)
+        {
+            const int n = 256;
+            string key = metal ? "HandledBrass" : "OiledOak";
+            var map = new Texture2D(n,n,TextureFormat.RGBA32,true,true) { name = key + " Mask", anisoLevel = 4 };
+            var pixels = new Color32[n*n];
+            for (int y=0; y<n; ++y)
+            for (int x=0; x<n; ++x)
+            {
+                float u = (x+.5f)/n, v = (y+.5f)/n;
+                float edge = Mathf.Min(Mathf.Min(u,1-u),Mathf.Min(v,1-v));
+                float wear = 1f-Mathf.SmoothStep(0,1,Mathf.Clamp01(edge*18f));
+                float cloud = Mathf.PerlinNoise(u*5.5f,v*4.7f);
+                float grain = Mathf.PerlinNoise(u*111f + cloud*2f,v*3f);
+                float nick = Mathf.PerlinNoise(u*3.3f,v*146f+u*14f) > .74f ? .16f : 0;
+                float polish = metal ? .31f+.36f*cloud+.19f*wear-nick : .27f+.23f*grain+.10f*cloud+.09f*wear;
+                pixels[y*n+x] = new Color(metal ? .42f+.43f*cloud+.09f*wear : 0, 0, 0, polish);
+            }
+            map.SetPixels32(pixels);
+            map.Apply(true);
+            var surface = new Material(original) { name = key };
+            surface.SetTexture("_MetallicGlossMap", Asset(key+"Mask", map));
+            surface.SetFloat("_Smoothness",1);
+            surface.EnableKeyword("_METALLICSPECGLOSSMAP");
+            return Asset(key,surface);
+        }
+
+        static MeshRenderer Render(Transform parent, string name, Mesh mesh, Material m)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return r;
+        }
+
+        // A single continuous pleated surface. The two gold bindings follow the folds;
+        // separate strips would float above the valleys as the curtain lifts.
+        public static Transform Drape(Transform platform, Material velvet, Material brass)
+        {
+            const int cols = 19*12+1;
+            float[] rows = { 0, .046f, .098f, .175f, .224f, 1.13f, 2.6f, 3.76f };
+            var vertices = new Vector3[cols * rows.Length];
+            var uv = new Vector2[vertices.Length];
+            var red = new System.Collections.Generic.List<int>();
+            var gold = new System.Collections.Generic.List<int>();
+            for (int j=0; j<rows.Length; ++j)
+            for (int i=0; i<cols; ++i)
+            {
+                float u = i/(float)(cols-1), v = rows[j]/3.76f;
+                float wave = Mathf.PI*38f*u + .21f*(1-v)*Mathf.Sin(31*u);
+                float ridge = .5f-.5f*Mathf.Cos(wave);
+                float hem = (1-v)*(.024f*ridge + .012f*Mathf.Sin(u*29));
+                int a = i+j*cols;
+                vertices[a] = new Vector3((u-.5f)*6.76f, rows[j]-3.76f+hem,
+                    -.069f-(.093f+.026f*(1-v))*ridge);
+                uv[a] = new Vector2(u*3f,v);
+                if (j==0 || i==0) continue;
+                var indices = j==2 || j==4 ? gold : red;
+                indices.Add(a-cols-1); indices.Add(a-1); indices.Add(a);
+                indices.Add(a-cols-1); indices.Add(a); indices.Add(a-cols);
+            }
+            var mesh = new Mesh { name = "Pleated velvet", vertices = vertices, uv = uv, subMeshCount = 2 };
+            mesh.SetTriangles(red,0);
+            mesh.SetTriangles(gold,1);
+            mesh.RecalculateNormals();
+            mesh.RecalculateTangents();
+            var r = Render(platform,"Velvet and woven borders",Asset("Drape",mesh),velvet);
+            r.sharedMaterials = new[] { velvet, brass };
+            r.transform.localPosition = new Vector3(0,1.86f,0);
+            return r.transform;
+        }
+
+        // A pair of grooved sheaves, retaining studs and a graduation scale. Bake the
+        // small fittings into a single draw. Negative Z faces the operator at the desk.
+        public static void Winch(Transform rack, Material brass)
+        {
+            var pieces = new System.Collections.Generic.List<CombineInstance>();
+            var round = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
+            var bar = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            void Pin(float x,float y,float z,float diameter,float depth)
+            {
+                pieces.Add(new CombineInstance { mesh=round,
+                    transform=Matrix4x4.TRS(new Vector3(x,y,z),Quaternion.Euler(90,0,0),
+                        new Vector3(diameter,depth*.5f,diameter)) });
+            }
+            void Line(float x,float y,float z,float w,float h,float angle=0)
+            {
+                pieces.Add(new CombineInstance { mesh=bar,
+                    transform=Matrix4x4.TRS(new Vector3(x,y,z),Quaternion.Euler(0,0,angle),
+                        new Vector3(w,h,.009f)) });
+            }
+            foreach (int sign in new[] {-1,1})
+            {
+                float x = sign*.17f;
+                Pin(x,2.097f,-.159f,.147f,.036f);
+                Pin(x,2.097f,-.198f,.047f,.048f);
+                for (int i=0;i<4;i++) Line(x,2.097f,-.182f,.17f,.009f,45*i);
+                foreach (float y in new[] {.90f,1.43f,2.24f}) Pin(sign*.365f,y,-.166f,.032f,.032f);
+                Line(sign*.306f,1.55f,-.115f,.007f,1.232f);
+                Line(x,1.946f,-.125f,.209f,.015f);
+            }
+            Line(0,1.465f,-.111f,.009f,1.072f);
+            for (int i=0; i<=16; ++i) Line(0,1.07f+i*.038125f,-.122f,i%4==0 ? .064f : .032f,.005f);
+            var mesh = new Mesh { name="Winch fittings" };
+            mesh.CombineMeshes(pieces.ToArray(),true,true);
+            Render(rack, "Twin sheaves and travel scale", Asset("FlyBrass",mesh), brass);
+        }
+
+        public static void Lever(Transform lever, Material oak, Material brass)
+        {
+            lever.Find("CueGo_Go_Desk_Post").GetComponent<MeshRenderer>().sharedMaterial = oak;
+            lever.Find("CueGo_Go_Desk_Pivot/CueGo_Go_Desk_Handle").GetComponent<MeshRenderer>().sharedMaterial = brass;
+            var bar = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var hardware = new System.Collections.Generic.List<CombineInstance>();
+            void Band(Vector3 at, Vector3 size) => hardware.Add(new CombineInstance {
+                mesh = bar, transform = Matrix4x4.TRS(at,Quaternion.identity,size) });
+            // Sink the brass shoe 2 mm into the stage: the timber post ends at y=0.
+            Band(Vector3.up*.025f,new Vector3(.254f,.054f,.254f));
+            Band(Vector3.up*.83f,new Vector3(.228f,.047f,.228f));
+            foreach (float y in new[] {.098f,.147f,.74f,.78f})
+                Band(Vector3.up*y,new Vector3(.194f,.012f,.194f));
+            for (int i=-1;i<=1;i++)
+                Band(new Vector3(i*.041f,.445f,.091f),new Vector3(.006f,.502f,.004f));
+            hardware.Add(new CombineInstance {
+                mesh = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx"),
+                transform = Matrix4x4.TRS(new Vector3(0,.9f,.045f),Quaternion.Euler(0,0,90),
+                    new Vector3(.118f,.119f,.118f)) });
+            var mesh = new Mesh { name = "Go lever hardware" };
+            mesh.CombineMeshes(hardware.ToArray(),true,true);
+            Render(lever,"Brass pivot and foot",Asset("LeverBrass",mesh),brass);
+        }
+
+        static Mesh Dust()
+        {
+            const int count = 124;
+            var v = new Vector3[4*count];
+            var seed = new Vector2[v.Length];
+            var uv = new Vector2[v.Length];
+            var triangles = new int[count*6];
+            var rng = new System.Random(113);
+            float Sample() => (float)rng.NextDouble();
+            for (int i=0; i<count; ++i)
+            {
+                var center = new Vector3((Sample()-.5f)*2.66f,.28f+Sample()*2.87f,1.88f+Sample()*2.64f);
+                var phase = new Vector2(Sample(),Sample());
+                for (int j=0;j<4;++j)
+                {
+                    v[4*i+j] = center;
+                    seed[4*i+j] = phase;
+                    uv[4*i+j] = new Vector2(j%2,j/2);
+                }
+                int a = 4*i;
+                triangles[6*i] = a; triangles[6*i+1] = a+1; triangles[6*i+2] = a+2;
+                triangles[6*i+3] = a+2; triangles[6*i+4] = a+1; triangles[6*i+5] = a+3;
+            }
+            return Asset("Motes",new Mesh { name = "Suspended dust", vertices = v, uv = uv, uv2 = seed,
+                triangles = triangles, bounds = new Bounds(new Vector3(0,1.7f,3.1f), new Vector3(3.4f,3.7f,3.4f)) });
+        }
+
+        public static void Lighting(LevelBuildContext ctx, Transform stage, Light rake)
+        {
+            Material Look(string name)
+            {
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/Shaders/SHD_Opera"+name+".shader");
+                if (!shader) throw new InvalidOperationException("Missing opera shader: " + name);
+                return Asset(name,new Material(shader) { name = "Opera " + name });
+            }
+            var floor = Render(stage,"Light at 113",Resources.GetBuiltinResource<Mesh>("Quad.fbx"),Look("Threshold"));
+            floor.transform.localPosition = new Vector3(0,.005f,3.08f);
+            floor.transform.localRotation = Quaternion.Euler(90,0,0);
+            floor.transform.localScale = new Vector3(4.9f,3.8f,1);
+            var air = Render(stage,"Dust in the rake",Dust(),Look("Motes"));
+            air.enabled = floor.enabled = false;
+            stage.gameObject.AddComponent<OperaDoorLight>().Configure(ctx.Graph,rake,floor,air);
+        }
+    }
+}

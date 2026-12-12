@@ -1,0 +1,21 @@
+{
+  "steps": [
+    "settle",
+    "wait .6",
+    "shot entry",
+    "face Socket_H_store 2.6",
+    "wait .5",
+    "shot store",
+    "feet 8.5 0 -7.5 270",
+    "wait .6",
+    "shot cargo",
+    "feet -12 .02 -2.2 0",
+    "settle",
+    "wait .5",
+    "shot k",
+    "face Socket_H_r 3.3",
+    "wait .5",
+    "shot h",
+    "frames play 2.5"
+  ]
+}

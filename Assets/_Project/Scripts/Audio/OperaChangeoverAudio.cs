@@ -3,6 +3,7 @@ using NullSpace.Core;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace NullSpace.Audio
 {
@@ -46,7 +47,8 @@ namespace NullSpace.Audio
             bool open = graph.Graph.PartnerOf(PaintedDoor) == "Socket_STREET_S"
                 && graph.IsTraversable(PaintedDoor) && !desk.Busy;
             var room = graph.PlayerRoom;
-            bool audible = open && room != null && (room.RoomId == "Room_STAGE" || room.RoomId == "Room_WINGR");
+            bool audible = open && room != null && (room.RoomId == "Room_STAGE"
+                || room.RoomId == "Room_WINGR" || room.RoomId == "Room_STREET");
             streetGain = Mathf.MoveTowards(streetGain, audible ? .86f : 0f, Time.deltaTime * 1.2f);
             street.volume = streetGain * AudioBus.Effective(AudioBusId.Ambient);
             if (streetGain > 0f && !street.isPlaying) PlayStreet(street);
@@ -58,7 +60,30 @@ namespace NullSpace.Audio
             if (desk) desk.Went -= OnGo;
         }
 
-        // Keep the same passing cart in phase on either side of the scene transition.
+        // Only called immediately before the single-scene load from the painted door.
+        // Keep the mixer voice alive through the blackout. Return it to the next scene
+        // even if that scene is not the street, so nothing can outlive the visit.
+        internal void CarryStreetLoop()
+        {
+            if (!street || !street.isPlaying) return;
+            var loop = street;
+            street = null;
+            loop.transform.SetParent(null, true);
+            DontDestroyOnLoad(loop.gameObject);
+            SceneManager.sceneLoaded += Adopt;
+            void Adopt(Scene scene, LoadSceneMode mode)
+            {
+                if (mode != LoadSceneMode.Single) return;
+                SceneManager.sceneLoaded -= Adopt;
+                if (!loop) return;
+                SceneManager.MoveGameObjectToScene(loop.gameObject, scene);
+                var arrival = scene.name == OperaSanctuaryProgress.Street
+                    ? FindAnyObjectByType<Playtests.ParadoxStreetArrival>() : null;
+                if (arrival) arrival.ReceiveCart(loop);
+                else Destroy(loop.gameObject);
+            }
+        }
+
         internal static void PlayStreet(AudioSource source)
         {
             source.timeSamples = (int)((AudioSettings.dspTime * source.clip.frequency) % source.clip.samples);

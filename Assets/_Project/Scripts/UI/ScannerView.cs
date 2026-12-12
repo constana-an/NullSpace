@@ -95,6 +95,7 @@ namespace NullSpace.UI
         VisualElement m_Body;
         float m_NextRefresh;
         readonly List<Row> m_Rows = new List<Row>();
+        readonly List<Row> m_RenderedRows = new List<Row>();
 
         // Ch4: zoned levels only.
         LevelNames m_Names;
@@ -115,6 +116,7 @@ namespace NullSpace.UI
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Panel = root.Q("scanner");
             m_Body = root.Q("scanner-body");
+            m_RenderedRows.Clear();
             VisualElement mapHost = root.Q("scanner-map");
             if (mapHost != null && m_Map == null) m_Map = new FloorPlanView(mapHost);
             UiText.LanguageChanged += OnLanguageChanged;
@@ -194,8 +196,12 @@ namespace NullSpace.UI
             if (Zoned) BuildZonedRows(map);
             else BuildRows();
             RowCount = m_Rows.Count;
+            // Keep the map and data live, but avoid rebuilding the UI hierarchy every 150 ms at rest.
+            if (SameTable()) return;
             Text = RenderText();
             if (m_Body != null) RenderTable();
+            m_RenderedRows.Clear();
+            m_RenderedRows.AddRange(m_Rows);
         }
 
         void BuildRows()
@@ -663,8 +669,15 @@ namespace NullSpace.UI
             string offline = info.IsPowered ? null : UiText.Get("scanner.offline");
             // Playtest 2026-12-07: a door any of several plates can power names them all (403 ← plate 401 or 404).
             IReadOnlyList<string> sources = graph.PowerSources(socketId);
-            string source = sources.Count == 0 ? null : string.Join(" / ", sources.Select(id => UiText.Get(
-                graph.Rooms.Any(r => r.Sensors.Any(s => s.Id == id)) ? "scanner.sensorSource" : "scanner.plate", id)));
+            string SourceName(string id)
+            {
+                bool sensor = graph.Rooms.Any(r => r.Sensors.Any(s => s.Id == id));
+                string prefix = sensor ? "Sensor_" : "Plate_";
+                if (m_Layout != null && SchoolSectionPlan.IsFor(m_Layout.levelId) && id.StartsWith(prefix, System.StringComparison.Ordinal))
+                    id = id.Substring(prefix.Length);
+                return UiText.Get(sensor ? "scanner.sensorSource" : "scanner.plate", id);
+            }
+            string source = sources.Count == 0 ? null : string.Join(" / ", sources.Select(SourceName));
             if (offline != null) plain += $"  {offline}";
             if (source != null) plain += $"  ({source})";
             // Ch2 §3: the door's own pass rule (BOX ONLY / PLAYER ONLY / MAX 0.5 m).
@@ -699,6 +712,23 @@ namespace NullSpace.UI
             var sb = new StringBuilder();
             foreach (Row row in m_Rows) sb.AppendLine(row.Plain);
             return sb.ToString().TrimEnd();
+        }
+
+        bool SameTable()
+        {
+            if (m_RenderedRows.Count != m_Rows.Count) return false;
+            for (int i = 0; i < m_Rows.Count; i++)
+            {
+                Row old = m_RenderedRows[i], next = m_Rows[i];
+                if (old.Plain != next.Plain || old.Style != next.Style || old.Cells.Length != next.Cells.Length)
+                    return false;
+                for (int j = 0; j < old.Cells.Length; j++)
+                {
+                    Cell a = old.Cells[j], b = next.Cells[j];
+                    if (a.Text != b.Text || a.Column != b.Column || a.Style != b.Style) return false;
+                }
+            }
+            return true;
         }
 
         void RenderTable()

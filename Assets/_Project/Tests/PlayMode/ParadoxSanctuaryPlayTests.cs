@@ -3,6 +3,7 @@ using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Playtests;
 using NullSpace.Puzzles;
+using NullSpace.Rendering;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -27,6 +28,11 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator PauseAtStreet_SummitRingsOnce_ThenReturnToMenu()
         {
             yield return LoadAndSettle();
+            var street = GameObject.Find("Night street damp reflections").GetComponent<PlanarMirror>();
+            Assert.IsNotNull(street);
+            Assert.AreEqual(486, street.MaxTextureHeight);
+            foreach (var mirror in Object.FindObjectsByType<PlanarMirror>(FindObjectsSortMode.None))
+                if (mirror != street) Assert.AreEqual(0, mirror.MaxTextureHeight);
             var ending = Object.FindAnyObjectByType<ParadoxStreetArrival>();
             var root = Menu.GetComponent<UIDocument>().rootVisualElement;
             yield return Tap(m_Keyboard.escapeKey);

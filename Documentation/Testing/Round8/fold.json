@@ -1,0 +1,22 @@
+{
+  "steps": [
+    "settle",
+    "wait .6",
+    "shot entry",
+    "face Socket_H_f1 3.6",
+    "wait .5",
+    "shot h",
+    "face Socket_R_f1 3.6",
+    "wait .5",
+    "shot r",
+    "fold Socket_H_f1 Socket_R_f1",
+    "wait .23",
+    "shot crease",
+    "wait .85",
+    "shot r_open",
+    "face Socket_V_f1 3.6",
+    "wait .6",
+    "shot v",
+    "frames play 2.5"
+  ]
+}

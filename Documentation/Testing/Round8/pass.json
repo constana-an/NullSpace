@@ -1,0 +1,17 @@
+{
+  "steps": [
+    "face Socket_Y_01 2.5",
+    "wait .5",
+    "shot shed",
+    "walkdoor 0 0 0 5",
+    "wait .9",
+    "expect room Room_HALL",
+    "shot first",
+    "feet 1 -29.93 -8 180",
+    "settle",
+    "lookat 0 -29 -15.5",
+    "wait .6",
+    "shot return",
+    "frames play 2.5"
+  ]
+}

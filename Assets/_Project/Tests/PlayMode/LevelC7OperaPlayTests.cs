@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Linq;
 using NullSpace.Player;
+using NullSpace.Rendering;
 using NullSpace.Puzzles;
 using NUnit.Framework;
 using UnityEngine;
@@ -33,6 +35,57 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(run.Passed == true, run.FailReason);
             Assert.AreEqual("act2", ActDirector.Active.CurrentId, "the robot ends by climbing the fly stair into act 2");
             Debug.Log($"[LevelC7OperaPlayTests] overture + act 1 + intermission robot {run.RunSeconds:0.0} s");
+        }
+
+        [UnityTest]
+        public IEnumerator StageFinish_PleatsAndSpillNeverBlockTheAperture()
+        {
+            yield return LoadAndSettle();
+            var lights = Object.FindAnyObjectByType<OperaDoorLight>();
+            Assert.NotNull(lights);
+            Assert.AreEqual(OperaDoorLight.Landing.Closed, lights.Destination);
+            foreach (string name in new[] {"Light at 113", "Dust in the rake", "Velvet and woven borders"})
+            {
+                var part = lights.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name==name);
+                Assert.IsNull(part.GetComponent<Collider>());
+                Assert.IsNotNull(part.GetComponent<MeshFilter>().sharedMesh);
+                Assert.IsFalse(part.sharedMaterial.shader.name.Contains("InternalError"));
+                if (name.StartsWith("Velvet"))
+                    Assert.AreEqual(2,part.GetComponent<MeshFilter>().sharedMesh.subMeshCount);
+                else Assert.IsFalse(part.enabled, "no destination hint before GO");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Visibility_AllActsKeepDoorDestinationsAndBoxViews()
+        {
+            yield return LoadAndSettle();
+            var cull = Object.FindAnyObjectByType<RoomVisibility>();
+            Assert.IsNotNull(cull);
+            Assert.IsTrue(cull.Enabled);
+            Assert.AreEqual(Graph.Rooms.Count, cull.Entries.Count);
+            yield return WaitUntil(() => cull.HiddenRoomCount > 0, 3f);
+            Assert.Greater(cull.HiddenRoomCount, 0, "the foyer must save real work");
+            var layout = ActDirector.Active.Layout;
+            var rooms = layout.rooms.SelectMany(r => r.doors.Select(d => (d.socketId, r.roomId)))
+                .ToDictionary(p => p.socketId, p => p.roomId);
+            foreach (var edge in layout.connections.Concat(layout.acts.SelectMany(a => a.connections)))
+            {
+                string a = rooms[edge.a], b = rooms[edge.b];
+                CollectionAssert.Contains(cull.SetOf(a), b, edge.a);
+                CollectionAssert.Contains(cull.SetOf(b), a, edge.b);
+            }
+            CollectionAssert.Contains(cull.SetOf("Room_STAGE"), "Room_STREET", "street cue");
+            CollectionAssert.Contains(cull.SetOf("Room_STREET"), "Room_STAGE", "return sightline");
+            for (int i = 1; i <= 13; i++)
+                CollectionAssert.Contains(cull.SetOf($"Room_LOGE{i:00}"), i == 13 ? "Room_STAGE" : "Room_STALLS");
+            yield return SwitchTo(A.Act1);
+            Assert.IsTrue(cull.VisibleIds.Contains(RoomName));
+            yield return SwitchTo(A.Intermission);
+            Assert.IsTrue(cull.VisibleIds.Contains(RoomName));
+            cull.Enabled = false;
+            cull.Refresh();
+            Assert.AreEqual(0, cull.HiddenRoomCount);
         }
 
         IEnumerator SwitchTo(string act)

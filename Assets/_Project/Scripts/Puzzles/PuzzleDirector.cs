@@ -272,6 +272,7 @@ namespace NullSpace.Puzzles
             // Chapter outro (2026-11-18): the camera move at a chapter's last goal, runtime only.
             m_Outro = GetComponent<ChapterOutroDirector>();
             if (m_Outro == null) m_Outro = gameObject.AddComponent<ChapterOutroDirector>();
+            if (graph.Layout?.levelId == "Level_C5_Monument") m_Outro.PrepareMonumentPads();
             // Remote glimpse (ch6 review v1 §2-2): opt-in per level.
             if (graph.Layout != null && graph.Layout.remoteGlimpse && GetComponent<RemoteGlimpse>() == null)
                 gameObject.AddComponent<RemoteGlimpse>();
@@ -1023,6 +1024,7 @@ namespace NullSpace.Puzzles
         {
             if (m_Night != null && point.Night != null) m_Night.Apply(point.Night);
             else if (m_Night == null && point.Latched != null) graph.RestoreLatches(point.Latched); // Ch7 §8
+            if (point.SchoolBellRung.HasValue) FindAnyObjectByType<SchoolDismissalBell>()?.ApplySaved(point.SchoolBellRung.Value);
             if (point.SchoolStars != null) FindAnyObjectByType<SchoolCampusStarsDirector>()?.ApplySaved(point.SchoolStars);
             if (point.VisitedRooms != null) FindAnyObjectByType<RoomVisitLog>()?.Restore(point.VisitedRooms);
         }

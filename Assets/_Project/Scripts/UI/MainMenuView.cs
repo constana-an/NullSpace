@@ -29,6 +29,9 @@ namespace NullSpace.UI
         VisualElement m_Main, m_ChaptersPanel, m_ChapterList, m_Levels, m_LevelList;
         Label m_LevelsTitle;
         Button m_Continue;
+        VisualElement m_ConfirmNew;
+        SaveFailureBanner m_Failure;
+        public bool ConfirmingNewGame { get; private set; }
         Button m_Update;
         string m_UpdateVersion;
         string m_UpdateUrl;
@@ -63,7 +66,7 @@ namespace NullSpace.UI
 
         void OnEnable()
         {
-            GameProgress.Reload(); // the menu always shows what is on disk
+            GameProgress.RefreshForMenu();
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Main = root.Q("menu-main");
             m_ChaptersPanel = root.Q("menu-chapters-panel");
@@ -72,7 +75,11 @@ namespace NullSpace.UI
             m_LevelList = root.Q("menu-level-list");
             m_LevelsTitle = root.Q<Label>("menu-levels-title");
             m_Continue = root.Q<Button>("menu-continue");
+            m_ConfirmNew = root.Q("menu-confirm-new");
+            m_Failure = new SaveFailureBanner(root, Refresh);
             ApplyTexts(root);
+            Bind(root, "menu-cancel-new", CancelNewGame);
+            Bind(root, "menu-start-new", ConfirmNewGame);
             Bind(root, "menu-continue", ChooseContinue);
             Bind(root, "menu-new", ChooseNewGame);
 #if NULLSPACE_OPERA_REVIEW
@@ -152,6 +159,9 @@ namespace NullSpace.UI
             SetText(root, "menu-title", "menu.title");
             SetText(root, "menu-subtitle", "menu.subtitle");
             SetText(root, "menu-new", "menu.newGame");
+            SetText(root, "menu-new-warning", "menu.newWarning");
+            SetText(root, "menu-cancel-new", "menu.cancelNew");
+            SetText(root, "menu-start-new", "menu.startNew");
             SetText(root, "menu-chapters", "menu.chapters");
             SetText(root, "menu-quit", "menu.quit");
             SetText(root, "menu-settings", "menu.settings");
@@ -186,8 +196,11 @@ namespace NullSpace.UI
                     ? UiText.Get("menu.continueLevel", LevelLabel(ContinueLevel))
                     : UiText.Get("menu.continue");
 #endif
-                m_Continue.Focus();
+                if (available) m_Continue.Focus();
+                else m_Main?.Q<Button>("menu-new")?.Focus();
+                RefreshSummary();
             }
+            if (ConfirmingNewGame) m_ConfirmNew.Q<Button>("menu-cancel-new").Focus();
             if (ChaptersOpen) BuildChapterList();
             if (LevelSelectOpen && m_ShownChapter != null) BuildLevelList(m_ShownChapter);
         }
@@ -195,12 +208,60 @@ namespace NullSpace.UI
         static string LevelLabel(string levelId) =>
             $"{LevelSequence.DisplayNumber(levelId == OperaSanctuaryProgress.Street ? OperaSanctuaryProgress.Opera : levelId)}  {LevelSequence.DisplayName(levelId)}";
 
+        static ChapterInfo SavedChapter => Chapters.Of(GameProgress.Current.CurrentLevel);
+
+        void RefreshSummary()
+        {
+            VisualElement summary = m_Main?.Q("menu-summary");
+            if (summary == null) return;
+#if NULLSPACE_OPERA_REVIEW
+            summary.style.display = DisplayStyle.None;
+#else
+            var progress = GameProgress.Current;
+            var current = SavedChapter;
+            int done = 0;
+            foreach (string level in LevelSequence.Levels)
+                if (progress.IsCompleted(level)) done++;
+            summary.Q<Label>("menu-current").text = current != null
+                ? UiText.Get("menu.savedChapter", Chapters.NumberOf(current), UiText.Get(current.TitleKey))
+                : UiText.Get("menu.chapters");
+            summary.Q<Label>("menu-progress").text = UiText.Get("menu.overview", done, LevelSequence.Levels.Count);
+            var track = summary.Q("menu-track");
+            track.Clear();
+            foreach (var chapter in Chapters.All)
+            {
+                if (!chapter.IsPlayable) continue;
+                var segment = new VisualElement { pickingMode = PickingMode.Ignore };
+                segment.AddToClassList("menu-segment");
+                if (chapter == current || progress.IsChapterCompleted(chapter.Id))
+                {
+                    segment.style.backgroundColor = ChapterView.Accent(Chapters.LookNumberOf(chapter));
+                    if (chapter == current) segment.style.height = 6f;
+                }
+                track.Add(segment);
+            }
+            Label warning = summary.Q<Label>("menu-recovery");
+            string key = progress.Source == GameProgress.ReadResult.Backup ? "menu.backup"
+                : progress.Source == GameProgress.ReadResult.Unreadable ? "menu.damaged" : null;
+            warning.style.display = key == null ? DisplayStyle.None : DisplayStyle.Flex;
+            warning.text = key == null ? "" : UiText.Get(key);
+#endif
+        }
+
+        static void FocusRow(VisualElement list, Button row)
+        {
+            if (row == null) return;
+            row.Focus();
+            if (list is ScrollView scroll)
+                row.schedule.Execute(() => { if (row.panel != null && row == row.focusController?.focusedElement) scroll.ScrollTo(row); });
+        }
+
         void BuildChapterList()
         {
             if (m_ChapterList == null) return;
             m_ChapterList.Clear();
             m_ChapterButtons.Clear();
-            Button nextButton = null;
+            Button nextButton = null, resume = null, previous = null;
             foreach (ChapterInfo chapter in Chapters.All)
             {
                 ChapterInfo captured = chapter;
@@ -210,12 +271,27 @@ namespace NullSpace.UI
                 };
                 button.AddToClassList("menu-button");
                 button.AddToClassList("menu-chapter");
+                var number = new Label(Chapters.NumberOf(chapter).ToString("00"));
+                number.AddToClassList("menu-index");
+                number.style.borderLeftColor = ChapterView.Accent(Chapters.LookNumberOf(chapter));
+                button.Add(number);
+                var copy = new VisualElement();
+                copy.AddToClassList("menu-chapter-copy");
                 var title = new Label(UiText.Get(chapter.TitleKey));
                 title.AddToClassList("menu-chapter-name");
-                button.Add(title);
-                var sub = new Label(ChapterSubtitle(chapter));
+                copy.Add(title);
+                var sub = new Label(UiText.Get(chapter.IsPlayable ? chapter.SubtitleKey : "chapter.comingSoon"));
                 sub.AddToClassList("menu-chapter-sub");
-                button.Add(sub);
+                copy.Add(sub);
+                button.Add(copy);
+                if (chapter.IsPlayable)
+                {
+                    var status = new Label(ChapterStatus(chapter));
+                    status.AddToClassList("menu-chapter-status");
+                    button.Add(status);
+                    if (chapter == SavedChapter) resume = button;
+                    if (chapter == m_ShownChapter) previous = button;
+                }
                 if (!chapter.IsPlayable)
                 {
                     button.SetEnabled(false);
@@ -230,16 +306,16 @@ namespace NullSpace.UI
                 m_ChapterList.Add(button);
                 m_ChapterButtons.Add(button);
             }
-            (nextButton ?? (m_ChapterButtons.Count > 0 ? m_ChapterButtons[0] : null))?.Focus();
+            FocusRow(m_ChapterList, previous ?? resume ?? nextButton ?? m_ChapterButtons.Find(b => b.enabledSelf));
         }
 
-        static string ChapterSubtitle(ChapterInfo chapter)
+        static string ChapterStatus(ChapterInfo chapter)
         {
-            if (!chapter.IsPlayable) return UiText.Get("chapter.comingSoon");
+            string marker = chapter == SavedChapter ? UiText.Get("menu.current") + "   " : "";
             int done = 0;
             foreach (string levelId in chapter.Levels)
                 if (GameProgress.Current.IsCompleted(levelId)) done++;
-            return $"{UiText.Get(chapter.SubtitleKey)}    {UiText.Get("chapter.progress", done, chapter.Levels.Count)}\n{ParProgress(chapter)}";
+            return $"{marker}{UiText.Get("chapter.progress", done, chapter.Levels.Count)}\n{ParProgress(chapter)}";
         }
 
         static string ParProgress(ChapterInfo chapter)
@@ -278,7 +354,9 @@ namespace NullSpace.UI
             {
                 foreach (string levelId in chapter.Levels) AddLevelButton(levelId);
             }
-            if (m_LevelButtons.Count > 0) m_LevelButtons[0].Focus();
+            string saved = "menu-level-" + GameProgress.Current.CurrentLevel;
+            FocusRow(m_LevelList, m_LevelButtons.Find(b => b.enabledSelf && b.name == saved)
+                ?? m_LevelButtons.Find(b => b.enabledSelf));
         }
 
         void AddGroupHeader(string text, string name = "menu-level-group")
@@ -379,12 +457,17 @@ namespace NullSpace.UI
 
         void Update()
         {
+            m_Failure?.Refresh(true);
             if (m_Mark != null && m_Mark.Reveal < 1f) m_Mark.Reveal += Time.unscaledDeltaTime / MarkRevealSeconds;
             // Esc / gamepad B leaves the settings screen (the main menu has no gameplay input reader).
-            if (!SettingsOpen) return;
             if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))
-                m_Settings.Back(); // ends a key capture first (step 5), else closes
+            {
+                if (ConfirmingNewGame) CancelNewGame();
+                else if (SettingsOpen) m_Settings.Back();
+                else if (LevelSelectOpen) BackFromLevels();
+                else if (ChaptersOpen) ShowChapters(false);
+            }
         }
 
         /// <summary>All unlock rules go through <see cref="GameProgress.IsLevelUnlocked"/> (Chapters_V2_Design §2).</summary>
@@ -393,10 +476,15 @@ namespace NullSpace.UI
         /// <summary>Opens the chapter list (or closes it back to the main panel).</summary>
         public void ShowChapters(bool open)
         {
+            bool returning = ChaptersOpen && !open;
             ChaptersOpen = open;
             m_ChaptersPanel?.EnableInClassList(HiddenClass, !open);
             m_Main?.EnableInClassList(HiddenClass, open);
-            if (!open) ShowLevelSelect(false);
+            if (!open)
+            {
+                ShowLevelSelect(false);
+                if (returning) m_Main?.Q<Button>("menu-chapters")?.Focus();
+            }
             else
             {
                 BuildChapterList();
@@ -451,6 +539,37 @@ namespace NullSpace.UI
         }
 
         public void ChooseNewGame()
+        {
+            if (ConfirmingNewGame) return;
+            if (ContinueAvailable || CheckpointStore.Exists || CheckpointStore.WriteFailed || GameProgress.Current.WriteFailed)
+            {
+                ConfirmingNewGame = true;
+                m_Main.AddToClassList(HiddenClass);
+                m_ConfirmNew.RemoveFromClassList(HiddenClass);
+                m_ConfirmNew.Q<Button>("menu-cancel-new").Focus();
+                return;
+            }
+            StartNewGame();
+        }
+
+        public void CancelNewGame()
+        {
+            if (!ConfirmingNewGame) return;
+            ConfirmingNewGame = false;
+            m_ConfirmNew.AddToClassList(HiddenClass);
+            m_Main.RemoveFromClassList(HiddenClass);
+            m_Main.Q<Button>("menu-new").Focus();
+        }
+
+        public void ConfirmNewGame()
+        {
+            if (!ConfirmingNewGame) return;
+            CancelNewGame();
+            if (GameProgress.Current.WriteFailed && !GameProgress.Current.RetrySave()) return;
+            StartNewGame();
+        }
+
+        static void StartNewGame()
         {
             Debug.Log("[MainMenu] New game");
             LevelFlow.NewGame();

@@ -30,8 +30,116 @@ namespace NullSpace.Tests.EditMode
         public void TearDown()
         {
             if (File.Exists(m_Path)) File.Delete(m_Path);
+            File.Delete(m_Path + GameProgress.BackupSuffix);
+            CheckpointStore.Clear();
             GameProgress.FilePathOverride = null;
             GameProgress.Reload();
+        }
+
+        [Test]
+        public void Progress_ReadStatusDistinguishesMissingCorruptAndRecovered()
+        {
+            Assert.AreEqual(GameProgress.ReadResult.New, GameProgress.Load().Source);
+            try
+            {
+                File.WriteAllText(m_Path, "{broken");
+                Assert.AreEqual(GameProgress.ReadResult.Unreadable, GameProgress.Load().Source);
+                GameProgress.Current.MarkReached(LevelSequence.First);
+                Assert.AreEqual(GameProgress.ReadResult.Loaded, GameProgress.Load().Source);
+                GameProgress.Current.MarkReached(LevelSequence.Levels[1]);
+                File.WriteAllText(m_Path, "{broken");
+                var recovered = GameProgress.Load();
+                Assert.AreEqual(GameProgress.ReadResult.Backup, recovered.Source);
+                Assert.AreEqual(LevelSequence.First, recovered.CurrentLevel);
+            }
+            finally
+            {
+                File.Delete(m_Path + GameProgress.CorruptSuffix);
+                File.Delete(m_Path + GameProgress.BackupSuffix);
+            }
+        }
+
+        [Test]
+        public void Retry_PreservesOldSaveAndCommitsCompletionOnce_WithoutCrossingProfiles()
+        {
+            GameProgress.Current.MarkReached(LevelSequence.First);
+            var original = File.ReadAllText(m_Path);
+            var next = LevelSequence.Next(LevelSequence.First);
+            var progress = GameProgress.Current;
+            Directory.CreateDirectory(m_Path + ".tmp");
+            try
+            {
+                progress.MarkCompleted(LevelSequence.First, 12.3f, 2);
+                Assert.IsTrue(progress.WriteFailed);
+                Assert.AreEqual(original, File.ReadAllText(m_Path));
+                GameProgress.RefreshForMenu();
+                Assert.AreSame(progress, GameProgress.Current);
+                GameProgress.FilePathOverride = m_Path + ".other";
+                Assert.IsFalse(progress.RetrySave());
+                Assert.IsFalse(File.Exists(GameProgress.FilePath));
+            }
+            finally
+            {
+                GameProgress.FilePathOverride = m_Path;
+                Directory.Delete(m_Path + ".tmp");
+            }
+            Assert.IsTrue(progress.RetrySave());
+            Assert.IsTrue(progress.RetrySave());
+            GameProgress.Reload();
+            Assert.AreEqual(1, GameProgress.Current.Record(LevelSequence.First).completions);
+            Assert.AreEqual(next, GameProgress.Current.CurrentLevel);
+            Assert.AreEqual(original, File.ReadAllText(m_Path + GameProgress.BackupSuffix));
+        }
+
+        [Test]
+        public void CheckpointRetry_RetainsLatestFailedSnapshotUntilSuccessOrClear()
+        {
+            string temp = CheckpointStore.FilePath + ".tmp";
+            Assert.IsTrue(CheckpointStore.Save("old"));
+            Directory.CreateDirectory(temp);
+            try
+            {
+                Assert.IsFalse(CheckpointStore.Save("first"));
+                Assert.IsFalse(CheckpointStore.Save("second"));
+                Assert.IsFalse(CheckpointStore.Retry());
+                Assert.AreEqual("old", File.ReadAllText(CheckpointStore.FilePath));
+            }
+            finally { Directory.Delete(temp); }
+            Assert.IsTrue(CheckpointStore.Retry());
+            Assert.AreEqual("second", File.ReadAllText(CheckpointStore.FilePath));
+            CheckpointStore.Clear();
+            Assert.IsTrue(CheckpointStore.Retry());
+            Assert.IsFalse(CheckpointStore.Exists);
+        }
+
+        [Test]
+        public void FailedWrites_OnlyClearOnSuccessfulRetryForTheirOwnFile()
+        {
+            var progress = GameProgress.Current;
+            string cp = CheckpointStore.FilePath;
+            Directory.CreateDirectory(m_Path);
+            Directory.CreateDirectory(cp);
+            try
+            {
+                progress.MarkReached(LevelSequence.First);
+                Assert.IsTrue(progress.WriteFailed);
+                Assert.IsFalse(CheckpointStore.Save("{}"));
+                Assert.IsTrue(CheckpointStore.WriteFailed);
+                Directory.Delete(m_Path);
+                progress.MarkReached(LevelSequence.First);
+                Assert.IsFalse(progress.WriteFailed);
+                Assert.IsTrue(CheckpointStore.WriteFailed);
+                Directory.Delete(cp);
+                Assert.IsTrue(CheckpointStore.Save("{}"));
+                Assert.IsFalse(CheckpointStore.WriteFailed);
+            }
+            finally
+            {
+                if (Directory.Exists(m_Path)) Directory.Delete(m_Path);
+                if (Directory.Exists(cp)) Directory.Delete(cp);
+                File.Delete(m_Path + ".tmp");
+                CheckpointStore.Clear();
+            }
         }
 
         [Test]

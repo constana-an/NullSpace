@@ -1,0 +1,19 @@
+{
+  "steps": [
+    "settle",
+    "wait .6",
+    "shot entry",
+    "face Socket_H_c 2.65",
+    "settle",
+    "face Socket_H_c 2.65",
+    "wait .7",
+    "shot rest",
+    "press E",
+    "wait .4",
+    "shot hold",
+    "release E",
+    "wait .4",
+    "shot released",
+    "frames play 2.5"
+  ]
+}

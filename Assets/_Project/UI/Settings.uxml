@@ -40,6 +40,14 @@
                     <ui:Label name="settings-language-label" class="settings-label" text="LANGUAGE" />
                     <ui:Button name="settings-language" class="menu-button settings-cycle" text="ENGLISH" />
                 </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-contrast-label" class="settings-label" text="HIGH CONTRAST UI" />
+                    <ui:Button name="settings-contrast" class="menu-button settings-cycle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-long-hints-label" class="settings-label" text="LONGER MESSAGES" />
+                    <ui:Button name="settings-long-hints" class="menu-button settings-cycle" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="settings-page-display" class="settings-page">
             <ui:VisualElement class="settings-row">
@@ -65,6 +73,10 @@
                     <ui:Slider name="settings-ui-scale" class="settings-slider" low-value="0.8" high-value="1.5" value="1" />
                     <ui:Label name="settings-ui-scale-value" class="settings-value" text="100%" />
                 </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-mirror-rate-label" class="settings-label" text="HALL REFLECTIONS" />
+                    <ui:Button name="settings-mirror-rate" class="menu-button settings-cycle" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="settings-page-audio" class="settings-page">
             <ui:VisualElement class="settings-row">
@@ -78,9 +90,18 @@
                     <ui:Label name="settings-music-volume-value" class="settings-value" text="60%" />
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-ambient-volume-label" class="settings-label" text="AMBIENCE" />
+                    <ui:Slider name="settings-ambient-volume" class="settings-slider" low-value="0" high-value="1" value="0.6" />
+                    <ui:Label name="settings-ambient-volume-value" class="settings-value" text="60%" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
                     <ui:Label name="settings-effects-volume-label" class="settings-label" text="EFFECTS" />
                     <ui:Slider name="settings-effects-volume" class="settings-slider" low-value="0" high-value="1" value="1" />
                     <ui:Label name="settings-effects-volume-value" class="settings-value" text="100%" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label name="settings-link-music-label" class="settings-label" text="LINK AMBIENCE TO MUSIC" />
+                    <ui:Button name="settings-link-music" class="menu-button settings-cycle" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="settings-page-controls" class="settings-page">

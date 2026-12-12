@@ -1,0 +1,25 @@
+{
+  "steps": [
+    "settle",
+    "walkdoor 0 0 0",
+    "expect room Room_HALL",
+    "look 0 0",
+    "press W",
+    "wait 6.6",
+    "release W",
+    "expect room Room_HALL",
+    "wait 1.35",
+    "shot barrier",
+    "look 180 0",
+    "walkto 0 -30 -12.5",
+    "look 180 0",
+    "press W",
+    "wait .65",
+    "shot dais",
+    "tap Space",
+    "wait .42",
+    "release W",
+    "walkdoor 0 -30 -19",
+    "expect room Room_Y"
+  ]
+}

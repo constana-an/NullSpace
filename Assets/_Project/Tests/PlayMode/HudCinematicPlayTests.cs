@@ -19,12 +19,14 @@ namespace NullSpace.Tests.PlayMode
     public abstract class HudCinematicPlayTests : LevelRobotFixture
     {
         static readonly string[] Layers =
-            { "crosshair-layer", "prompt-layer", "lock-layer", "toast-layer", "zone-banner-layer", "stuck-layer", "rotate-layer", "scanner-layer" };
+            { "crosshair-layer", "prompt-layer", "lock-layer", "toast-layer", "verb-layer", "zone-banner-layer", "stuck-layer", "rotate-layer", "scanner-layer" };
 
         public static void AssertHidden(HUDController hud, bool hidden, string when)
         {
             Assert.AreEqual(hidden, hud.GameplayHidden, when);
             VisualElement root = hud.GetComponent<UIDocument>().rootVisualElement;
+            if (hidden && root.Q("save-notice") is VisualElement notice)
+                Assert.AreEqual(DisplayStyle.None, notice.resolvedStyle.display, $"save-notice {when}");
             foreach (string name in Layers)
             {
                 VisualElement layer = root.Q(name);
@@ -81,7 +83,34 @@ namespace NullSpace.Tests.PlayMode
         }
     }
 
-    public class HudCinematicCh1PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_01_Entry"; }
+    public class HudCinematicCh1PlayTests : HudCinematicPlayTests
+    {
+        protected override string SceneName => "Level_01_Entry";
+
+        [UnityTest, AllowStuck("teleported to the goal")]
+        public IEnumerator Completion_ShowsFailureAboveCinematic_WhenOldSaveIsReadable()
+        {
+            yield return LoadAndSettle();
+            var root = Hud.GetComponent<UIDocument>().rootVisualElement;
+            string temp = NullSpace.Core.GameProgress.FilePath + ".tmp";
+            System.IO.Directory.CreateDirectory(temp);
+            try
+            {
+                GoalZone goal = Object.FindObjectsByType<GoalZone>(FindObjectsSortMode.None).OrderBy(g => g.GoalId).First();
+                Motor.Teleport(goal.transform.position + goal.transform.up * 0.05f, Quaternion.identity);
+                yield return WaitUntil(() => Puzzle.State != PuzzleState.Playing, 4f);
+                yield return WaitSeconds(.15f);
+                Assert.IsTrue(NullSpace.Core.GameProgress.Current.WriteFailed);
+                AssertHidden(Hud, true, "failed completion");
+                Button error = root.Q<Button>("save-failure");
+                Assert.AreEqual(DisplayStyle.Flex, error.resolvedStyle.display);
+                Assert.Greater(error.worldBound.width, 0f);
+                Assert.Greater(error.worldBound.height, 0f);
+                StringAssert.Contains(NullSpace.Core.UiText.Get("save.progressError"), error.text);
+            }
+            finally { System.IO.Directory.Delete(temp); }
+        }
+    }
     public class HudCinematicCh1EndingPlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_06_Outside"; }
     public class HudCinematicCh2PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C1M_05_Parcel"; } // old ch2 merged into ch1 (2026-12-02)
     public class HudCinematicCh3PlayTests : HudCinematicPlayTests { protected override string SceneName => "Level_C3_T1_FirstCrease"; }

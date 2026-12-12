@@ -26,7 +26,9 @@ namespace NullSpace.Core
         {
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-operaCandidateProfile");
-            if (i < 0 || i + 1 >= args.Length || Array.IndexOf(args, "-autoplay") >= 0) return;
+            // BuildTour and autoplay both select their own files within the candidate profile.
+            if (i < 0 || i + 1 >= args.Length || Array.IndexOf(args, "-autoplay") >= 0
+                || Array.IndexOf(args, "-tour") >= 0) return;
             GameProgress.FilePathOverride = System.IO.Path.Combine(args[i + 1], GameProgress.FileName);
             GameProgress.Reload();
         }

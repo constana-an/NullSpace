@@ -48,7 +48,89 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.1f);
         }
 
+        [UnityTest]
+        public IEnumerator NewGame_DefaultsToCancel_PreservesStreetUntilConfirmed()
+        {
+            var progress = GameProgress.Current;
+            progress.MarkCompleted(LevelSequence.First, 8f, 3);
+            progress.MarkReached(OperaSanctuaryProgress.Opera);
+            OperaSanctuaryProgress.Begin(13f, 4);
+            yield return LoadMenu();
+            var root = Root(MainMenu);
+            var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+            foreach (var cancel in new UnityEngine.InputSystem.Controls.ButtonControl[] { m_Keyboard.escapeKey, pad.buttonEast })
+            {
+                MainMenu.ChooseNewGame();
+                yield return WaitSeconds(.1f);
+                Assert.IsTrue(MainMenu.ConfirmingNewGame);
+                Assert.AreSame(root.Q<Button>("menu-cancel-new"), root.focusController.focusedElement);
+                yield return Tap(cancel);
+                Assert.IsFalse(MainMenu.ConfirmingNewGame);
+                Assert.AreSame(root.Q<Button>("menu-new"), root.focusController.focusedElement);
+                Assert.AreEqual(OperaSanctuaryProgress.Street, MainMenu.ContinueLevel);
+                Assert.AreEqual(4, OperaSanctuaryProgress.Load().moves);
+            }
+            MainMenu.ChooseNewGame();
+            MainMenu.ConfirmNewGame();
+            yield return WaitUntil(() => SceneManager.GetActiveScene().name == LevelSequence.First, 8f);
+            Assert.AreEqual(LevelSequence.First, SceneManager.GetActiveScene().name);
+            Assert.IsFalse(CheckpointStore.Exists);
+            Assert.IsTrue(GameProgress.Current.IsCompleted(LevelSequence.First));
+        }
+
+        [UnityTest]
+        public IEnumerator CompletionFailure_ReturnToMenu_RetryRestoresContinue()
+        {
+            GameProgress.Current.MarkReached(LevelSequence.First);
+            string temp = GameProgress.FilePath + ".tmp";
+            System.IO.Directory.CreateDirectory(temp);
+            try
+            {
+                GameProgress.Current.MarkCompleted(LevelSequence.First, 15f, 3);
+                yield return LoadMenu();
+                var root = Root(MainMenu);
+                var retry = root.Q<Button>("save-failure");
+                Assert.AreEqual(DisplayStyle.Flex, retry.resolvedStyle.display);
+                StringAssert.Contains(UiText.Get("save.progressError"), retry.text);
+                System.IO.Directory.Delete(temp);
+                using (var submit = NavigationSubmitEvent.GetPooled())
+                {
+                    submit.target = retry;
+                    retry.SendEvent(submit);
+                }
+                yield return WaitSeconds(.25f);
+                Assert.AreEqual(DisplayStyle.None, retry.resolvedStyle.display);
+                GameProgress.Reload();
+                Assert.AreEqual(1, GameProgress.Current.Record(LevelSequence.First).completions);
+                Assert.AreEqual(LevelSequence.Next(LevelSequence.First), MainMenu.ContinueLevel);
+            }
+            finally { if (System.IO.Directory.Exists(temp)) System.IO.Directory.Delete(temp); }
+        }
+
         static VisualElement Root(Component view) => view.GetComponent<UIDocument>().rootVisualElement;
+
+        [UnityTest]
+        public IEnumerator SavedChapter_FocusAndReturnFollowThePlayer()
+        {
+            var chapter = Chapters.ById("ch3");
+            GameProgress.Current.MarkReached(chapter.Levels[0]);
+            yield return LoadMenu();
+            var root = Root(MainMenu);
+            StringAssert.Contains(UiText.Get(chapter.TitleKey), root.Q<Label>("menu-current").text);
+            MainMenu.ShowChapters(true);
+            yield return null;
+            Assert.AreSame(root.Q<Button>("menu-chapter-ch3"), root.focusController.focusedElement);
+            MainMenu.ChooseChapter("ch1");
+            yield return WaitSeconds(.1f);
+            yield return Tap(m_Keyboard.escapeKey);
+            Assert.IsFalse(MainMenu.LevelSelectOpen);
+            Assert.IsTrue(MainMenu.ChaptersOpen);
+            Assert.AreSame(root.Q<Button>("menu-chapter-ch1"), root.focusController.focusedElement);
+            var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+            yield return Tap(pad.buttonEast);
+            Assert.IsFalse(MainMenu.ChaptersOpen);
+            Assert.AreSame(root.Q<Button>("menu-chapters"), root.focusController.focusedElement);
+        }
 
         [UnityTest]
         public IEnumerator Menu_PublishedChapterOpensLevels_UnpublishedChaptersShowComingSoon_AndCannotOpen()
@@ -149,7 +231,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsTrue(hallSelector.hall.activeSelf, level ?? "no save");
             }
             foreach ((string level, int chapter, bool night) in new[] { ("Level_C3_T1_FirstCrease", 3, true), ("Level_C4_School", 4, false),
-                         ("Level_C5_Monument", 5, false), ("Level_C5_Monument", 5, true) })
+                         ("Level_C5_Monument", 5, false), ("Level_C5_Monument", 5, true),
+                         ("Level_C6_SnowInn", 6, false), ("Level_C7_Opera", 7, false) })
             {
                 GameProgress.Current.Clear();
                 if (night) GameProgress.Current.MarkC5NightEnding();

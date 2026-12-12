@@ -170,17 +170,15 @@ namespace NullSpace.EditorTools
             AddReflection(basin, new Vector3(basin.bounds.center.x, basin.bounds.max.y, basin.bounds.center.z), .34f);
         }
 
-        static UniversalRenderPipelineAsset CreatePipeline()
+        static UniversalRendererData BuildRenderer(string file, bool downsample)
         {
-            var basePath = "Assets/Settings/PC_RPAsset.asset";
             var baseRenderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
-            var basePipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(basePath);
-            var rendererPath = Folder + "/SanctuaryRenderer.asset";
+            var rendererPath = Folder + "/" + file + ".asset";
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
             if (!renderer)
             {
                 renderer = Object.Instantiate(baseRenderer);
-                renderer.name = "Sanctuary Renderer";
+                renderer.name = file;
                 renderer.rendererFeatures.Clear();
                 AssetDatabase.CreateAsset(renderer, rendererPath);
             }
@@ -195,6 +193,7 @@ namespace NullSpace.EditorTools
             ao.SetActive(true);
             var settings = new SerializedObject(ao);
             var values = settings.FindProperty("m_Settings");
+            values.FindPropertyRelative("Downsample").boolValue = downsample;
             values.FindPropertyRelative("Intensity").floatValue = .58f;
             values.FindPropertyRelative("DirectLightingStrength").floatValue = .26f;
             values.FindPropertyRelative("Radius").floatValue = .42f;
@@ -208,6 +207,12 @@ namespace NullSpace.EditorTools
             data.ApplyModifiedPropertiesWithoutUndo();
             renderer.SetDirty();
             EditorUtility.SetDirty(renderer);
+            return renderer;
+        }
+
+        static UniversalRenderPipelineAsset CreatePipeline()
+        {
+            var basePipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
 
             var path = Folder + "/SanctuaryPipeline.asset";
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
@@ -219,8 +224,9 @@ namespace NullSpace.EditorTools
             }
             var serialized = new SerializedObject(pipeline);
             var renderers = serialized.FindProperty("m_RendererDataList");
-            renderers.arraySize = 1;
-            renderers.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
+            renderers.arraySize = 2;
+            renderers.GetArrayElementAtIndex(0).objectReferenceValue = BuildRenderer("SanctuaryRenderer", false);
+            renderers.GetArrayElementAtIndex(1).objectReferenceValue = BuildRenderer("SanctuaryHighDpi", true);
             serialized.FindProperty("m_DefaultRendererIndex").intValue = 0;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipeline);

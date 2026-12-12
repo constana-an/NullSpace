@@ -34,6 +34,7 @@ namespace NullSpace.EditorTools
             public float Veil = 0.16f;
             /// <summary>Shown instead of the chapter's day scene once the save has its night ending.</summary>
             public bool Night;
+            public string FeaturedRoom;
         }
 
         /// <summary>Chapter 3: the first level's second room (Room_P: a window into the next room, two fold panels; no wall numeral). Chapter 4: the school seen
@@ -49,6 +50,12 @@ namespace NullSpace.EditorTools
             // user 2026-11-29: the same camera at night, once the save has "The Midnight Sun"
             new Variant { Chapter = 5, LevelId = "Level_C5_Monument", Eye = new Vector3(9.5f, 2.0f, -12.5f),
                 Yaw = -34f, Pitch = -6f, Dolly = new Vector3(-0.8f, 0f, 0.5f), Scrim = 0.44f, Veil = 0f, Night = true },
+            new Variant { Chapter = 6, LevelId = "Level_C6_SnowInn", FeaturedRoom = "Room_GATE",
+                Eye = new Vector3(-2.3f, 1.48f, -43.25f), Yaw = 23f, Pitch = 5f,
+                Dolly = new Vector3(.40f, 0, .33f), Scrim = .49f, Veil = .035f },
+            new Variant { Chapter = 7, LevelId = "Level_C7_Opera", FeaturedRoom = "Room_STAGE",
+                Eye = new Vector3(-6.8f, 2.55f, 51.55f), Yaw = 108f, Pitch = 5f,
+                Dolly = new Vector3(.35f, .03f, -.18f), Scrim = .43f, Veil = .012f },
         };
 
         public static string ScenePath(Variant v) =>
@@ -85,6 +92,21 @@ namespace NullSpace.EditorTools
             {
                 LevelBuildContext ctx = LevelGameplayBuilder.Build(level, AssetDatabase.LoadAssetAtPath<TextAsset>(jsonPath), shared, style.PartRenderer);
                 LevelPresentationBuilder.Decorate(style, ctx);
+                if (v.FeaturedRoom != null)
+                {
+                    // Keep the inn exterior (separate root) and stage lighting, omit all other room shells.
+                    Transform set = ctx.Rooms[v.FeaturedRoom];
+                    foreach (Transform room in ctx.Rooms.Values)
+                        if (room != set) UnityEngine.Object.DestroyImmediate(room.gameObject);
+                    if (v.LevelId == "Level_C7_Opera") StageWing(set, v);
+                    if (v.LevelId == "Level_C6_SnowInn")
+                    {
+                        GateScreen(set);
+                        foreach (var root in scene.GetRootGameObjects())
+                            if (root.name.StartsWith(SnowInnLevelStyle.SteamPrefix, StringComparison.Ordinal))
+                                UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
                 if (v.Night) MenuBackdropNightLook.Apply(scene, v.Eye); // before Strip: the components know the look
                 MenuBackdropAnchor anchor = Strip(scene);
                 anchor.night = v.Night;
@@ -106,6 +128,83 @@ namespace NullSpace.EditorTools
                 }
             }
             return scenePath;
+        }
+
+        // The through-door view is a runtime renderer. In the quiet menu the shoji is closed.
+        static void GateScreen(Transform room)
+        {
+            var s = new PaintedSheet();
+            s.Face(new Vector3(0, 0, 5.94f), Vector3.right, Vector3.up);
+            Color cedar = new Color32(62, 41, 47, 255);
+            s.Quad(s.P(-1.1f, 0), s.P(1.1f, 0), s.P(1.1f, 2.2f), s.P(-1.1f, 2.2f),
+                new Color32(183, 107, 54, 255), new Color32(255, 212, 128, 255));
+            for (int j = -3; j <= 3; j++)
+                s.Panel(j*.275f, 1.1f, j == 0 ? .076f : .028f, 2.2f, .016f, cedar);
+            for (int j = 1; j <= 6; j++)
+                s.Panel(0, .18f + .31f*j, 2.2f, .034f, .018f, cedar);
+            s.Panel(0, .105f, 2.2f, .21f, .02f, cedar);
+            s.Save(room, "Gate", group: "Inlay");
+        }
+
+        // A gathered velvet leg in front of the stage. Only the menu camera sees this side of the curtain.
+        static void StageWing(Transform stage, Variant v)
+        {
+            var s = new PaintedSheet();
+            var yaw = Quaternion.Euler(0, v.Yaw, 0);
+            s.Face(stage.InverseTransformPoint(v.Eye + yaw * Vector3.forward * 2.45f),
+                stage.InverseTransformDirection(yaw * Vector3.right), Vector3.up);
+            var hem = new Color32(212, 151, 74, 255);
+            var velvet = new Color32[] { new(62, 16, 32, 255), new(130, 28, 41, 255),
+                new(163, 44, 50, 255), new(89, 21, 40, 255) };
+            for (int i = 0; i < 28; i++)
+            {
+                float u = (i + .5f) / 28f;
+                Vector3 Pleat(int k, float y)
+                {
+                    float gather = Mathf.Clamp01(Mathf.Abs(y + .78f) / 3.6f);
+                    float edge = -1.92f + gather * gather * (y > -.78f ? 2.64f : .98f);
+                    return s.P(Mathf.Lerp(-3.85f, edge, k / 28f), y,
+                        Mathf.Sin(k * Mathf.PI * .5f) * (.055f + .063f * gather));
+                }
+                for (int j = 0; j < 22; j++)
+                {
+                    float y = -1.78f + j * .25f;
+                    var c = (Color)velvet[i % 4];
+                    var a = Pleat(i, y);
+                    var b = Pleat(i+1, y);
+                    var d = Pleat(i, y+.25f);
+                    var e = Pleat(i+1, y+.25f);
+                    s.Quad(a, b, e, d, c * (.72f + .23f*u), c * (.72f + .23f*u));
+                    if (i == 27 || i == 25)
+                        s.Quad(Vector3.Lerp(b,a,.15f), b, e, Vector3.Lerp(e,d,.15f), hem, hem);
+                }
+            }
+            for (int k = 0; k < 3; k++)
+                s.Line(-3.85f, -.46f+.034f*k, -1.89f, -.83f+.034f*k, .027f, .145f, hem);
+            // A single ghost light and its pool on the boards, only on the empty menu stage.
+            var mark = stage.InverseTransformPoint(v.Eye + yaw * new Vector3(-.53f, 0, 5.6f));
+            mark.y = .025f;
+            Vector3 along = stage.InverseTransformDirection(yaw * Vector3.right);
+            Vector3 depth = stage.InverseTransformDirection(yaw * Vector3.forward);
+            Color iron = new Color32(37, 25, 38, 255), bulb = new Color32(255, 244, 191, 255);
+            var spill = new PaintedSheet();
+            spill.Face(mark, along, depth);
+            for (int i = 0; i < 5; i++)
+                spill.Arc(0, 0, 1.55f - i*.29f, 0, 0, 360, i*.001f, new Color32(255, 185, 73, 38));
+            s.Face(mark, along, depth);
+            s.Arc(0, 0, .27f, 0, 0, 360, .013f, iron);
+            s.Arc(0, 0, .24f, .214f, 0, 360, .019f, hem);
+            s.Face(mark, along, Vector3.up);
+            s.Rail(0, .79f, .047f, 1.56f, .022f, .044f, iron);
+            s.Panel(.013f, .78f, .008f, 1.49f, .029f, hem);
+            s.Panel(0, 1.52f, .145f, .2f, .031f, iron);
+            s.Arc(0, 1.74f, .145f, 0, 0, 360, .038f, bulb);
+            s.Arc(0, 1.74f, .195f, .181f, -68, 248, .046f, hem);
+            s.Save(stage, "OperaWing", group: "Inlay");
+            spill.Face(mark, along, Vector3.up);
+            for (int i = 1; i < 7; i++)
+                spill.Arc(0, 1.74f, .13f + i*.079f, 0, 0, 360, .05f, new Color32(255, 177, 59, (byte)(29 - 4*i)));
+            spill.Save(stage, "OperaWing", true, group: "Inlay");
         }
 
         /// <summary>

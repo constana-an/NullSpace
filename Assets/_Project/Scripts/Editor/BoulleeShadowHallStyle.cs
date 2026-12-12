@@ -68,6 +68,8 @@ namespace NullSpace.EditorTools
             int planks = StyleBridgePlanks(ctx);
             if (planks > 0) Debug.Log($"[BoulleeShadowHallStyle] {level.levelId}: {planks} figure bridge plank(s) restyled");
             if (!ShadowBridgeGameplayBuilder.Uses(level)) return;
+            if (level.levelId == "Level_C5_Monument" && compiled.ContainsKey("Room_H1"))
+                Meridian.Dress(ctx.Rooms["Room_H1"], level.mirrors.First(m => m.id == "M_H"));
             Material prop = PropMaterial();
             int swapped = 0;
 

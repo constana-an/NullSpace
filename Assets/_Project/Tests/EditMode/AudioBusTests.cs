@@ -40,6 +40,45 @@ namespace NullSpace.Tests.EditMode
             return source;
         }
 
+        [Test]
+        public void Ambience_SeparatesAtCurrentGainAndCanRejoinWithoutAffectingEffects()
+        {
+            var wind = Source(AudioBusId.Ambient, .5f);
+            var music = Source(AudioBusId.Music, 1f);
+            var cue = Source(AudioBusId.Sfx, 1f);
+            GameSettings.SetMasterVolume(.8f);
+            GameSettings.SetMusicVolume(.4f);
+            Assert.IsTrue(GameSettings.AmbientLinked);
+            GameSettings.SetAmbientLinked(false);
+            GameSettings.SetMusicVolume(0f);
+            Assert.AreEqual(.16f, wind.volume, .0001f);
+            Assert.AreEqual(0f, music.volume);
+            GameSettings.SetAmbientVolume(1.2f);
+            AudioBus.SetDuck(AudioBusId.Ambient, .5f);
+            Assert.AreEqual(.2f, wind.volume, .0001f);
+            Assert.AreEqual(.8f, cue.volume, .0001f);
+            GameSettings.SetAmbientLinked(true);
+            Assert.AreEqual(0f, wind.volume);
+            GameSettings.SetAmbientVolume(-1f);
+            Assert.IsFalse(GameSettings.AmbientLinked);
+            Assert.AreEqual(0f, GameSettings.AmbientVolume);
+            GameSettings.ResetToDefaults(includeComfort: false);
+            Assert.IsTrue(GameSettings.AmbientLinked);
+        }
+
+        [Test]
+        public void ReadabilityAndReflectionOverrides_ResetWithSettings()
+        {
+            GameSettings.SetHighContrast(true);
+            GameSettings.SetLongHints(true);
+            GameSettings.SetAdaptiveReflections(true);
+            Assert.AreEqual(4.4f, GameSettings.MessageDuration(2.2f));
+            Assert.IsTrue(GameSettings.HighContrast && GameSettings.AdaptiveReflections);
+            GameSettings.ResetToDefaults(includeComfort: false);
+            Assert.IsFalse(GameSettings.HighContrast || GameSettings.LongHints || GameSettings.AdaptiveReflections);
+            Assert.AreEqual(2.2f, GameSettings.MessageDuration(2.2f));
+        }
+
         [TestCase(AudioBusId.Ambient, 0.3f)]
         [TestCase(AudioBusId.Music, 0.3f)]
         [TestCase(AudioBusId.Sfx, 0.8f)]

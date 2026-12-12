@@ -120,6 +120,7 @@ namespace NullSpace.EditorTools
             // open films show the partner room (chapter 1's through-view) under the warm-white film; default renderer
             ThroughViewSetup.Install(ctx, ThroughViewSetup.Material(Prefix + "MembraneView", ThroughViewSetup.School), -1);
 
+            LabCabinets(ctx);
             Crates(ctx);
             Nameplates();
             Signs();
@@ -347,6 +348,13 @@ namespace NullSpace.EditorTools
                 link.GetComponent<TextMesh>().color = ink;
                 float centre = (name.localPosition.y + link.localPosition.y) * 0.5f + 0.02f;
                 float w = GreyboxRoomBuilder.NameplateWidth, h = GreyboxRoomBuilder.NameplateHeight;
+                // The display case covers half of the 401 east plate at eye height. Keep the live link over the lintel.
+                if (plate.transform.parent.name == "Socket_401_e")
+                {
+                    var t = plate.transform;
+                    t.localScale = Vector3.one * 0.84f;
+                    t.localPosition = new Vector3(0f, 2.93f - centre * t.localScale.y, t.localPosition.z);
+                }
                 bool on = name.GetComponent<Renderer>().enabled;
                 var backing = Part(plate.transform, NameplateDecor.StylePlateName, new Vector3(0f, centre, 0.012f), new Vector3(w, h, 0.01f), cube, board);
                 backing.enabled=on;
@@ -391,31 +399,137 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ objects
 
+        // Unit-space meshes replace only the renderers. The two physics blocks and the push lane keep their bounds.
+        static void LabCabinets(LevelBuildContext ctx)
+        {
+            if (!ctx.Rooms.TryGetValue("Room_401", out Transform room)) return;
+            var b = new Boxes(4);
+            void Panel(int m, float x, float y, float z, float w, float h, float d)
+            {
+                Vector3 c = new Vector3(x, y, z), half = new Vector3(w, h, d) * 0.5f;
+                b.Add(m, c - half, c + half);
+            }
+            Panel(0, 0, 0, 0, .99f, 1f, .92f);
+            // Six enamel doors on each long face. Recessed plinth, inset vents, card holders and paired pulls.
+            foreach (int side in new[] { -1, 1 })
+            {
+                Panel(1, 0, .487f, side * .478f, 1f, .026f, .038f);
+                for (int i = 0; i < 6; i++)
+                {
+                    float x = (i - 2.5f) * .165f;
+                    Panel(1, x, .01f, side * .472f, .161f, .915f, .024f);
+                    for (int j = 0; j < 4; j++)
+                        Panel(0, x, .375f - j * .014f, side * .486f, .089f, .006f, .004f);
+                    Panel(2, x, .23f, side * .488f, .062f, .041f, .008f);
+                    Panel(3, x, .23f, side * .494f, .054f, .03f, .004f);
+                    Panel(2, x + (i % 2 == 0 ? .064f : -.064f), -.02f, side * .492f, .008f, .086f, .016f);
+                }
+                // Ribbed end panels are visible straight down the lane.
+                Panel(1, side * .497f, .01f, 0, .004f, .95f, .93f);
+                foreach (float z in new[] { -.33f, .33f })
+                    Panel(0, side * .4995f, .01f, z, .001f, .88f, .014f);
+            }
+            Mesh mesh = b.Build("School_LabCabinet", false);
+            Material[] finishes = { Lit("LockerFrame", "#374F4B", .28f), Lit("LockerEnamel", "#83A69A", .45f),
+                Lit("LockerPull", "#C4A270", .6f), Lit("LockerCard", "#E4DFC7", .09f) };
+            foreach (string id in new[] { "Fixture_Cabinet_401_N", "Fixture_Cabinet_401_S" })
+            {
+                Transform block = room.Find($"{GreyboxRoomBuilder.GeometryName}/{id}");
+                if (block == null || !block.TryGetComponent(out MeshFilter filter)) continue;
+                filter.sharedMesh = mesh;
+                block.GetComponent<Renderer>().sharedMaterials = finishes;
+            }
+        }
+
+        static void LabParcel(GameObject go, Material kraft)
+        {
+            // One renderer instead of a body and twelve separate wooden battens.
+            var b = new Boxes(4);
+            b.Add(0, Vector3.one * -.495f, Vector3.one * .495f);
+            b.Add(1, new Vector3(-.497f, -.497f, -.055f), new Vector3(.497f, .497f, .055f));
+            b.Add(3, new Vector3(-.498f, .497f, -.002f), new Vector3(.498f, .498f, .002f));
+            foreach (int side in new[] { -1, 1 })
+            {
+                void Mark(int m, float x, float y, float w, float h, float depth)
+                {
+                    Vector3 c = new Vector3(side * depth, y, side * x);
+                    Vector3 half = new Vector3(.0008f, h, w) * .5f;
+                    b.Add(m, c - half, c + half);
+                }
+                Mark(2, .273f, .235f, .29f, .192f, .496f);
+                Mark(3, .273f, .285f, .234f, .023f, .497f);
+                Mark(3, .242f, .24f, .172f, .009f, .497f);
+                for (int i = 0; i < 14; i++)
+                    Mark(3, .164f + .016f * i, .187f, i % 3 == 0 ? .009f : .004f, .04f, .497f);
+                Mark(3, -.276f, -.318f, .21f, .015f, .496f);
+                foreach (float x in new[] { -.32f, -.232f })
+                {
+                    Mark(3, x, -.25f, .016f, .094f, .496f);
+                    for (int j = 0; j < 5; j++) Mark(3, x, -.198f + j * .008f, .064f - .012f * j, .008f, .496f);
+                }
+            }
+            go.GetComponent<MeshFilter>().sharedMesh = b.Build("School_LabParcel", false);
+            go.GetComponent<Renderer>().sharedMaterials = new[] { kraft, Lit("ParcelTape", "#E8BE7C", .55f),
+                Lit("ParcelLabel", "#F0E9D3", .1f), Lit("ParcelInk", "#44372D", .08f) };
+        }
+
         static void Crates(LevelBuildContext ctx)
         {
             Material body = Lit("Crate", "#C89A5E", 0.15f), batten = Lit("CrateBatten", "#A8773F", 0.15f);
-            Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            const float bw = 0.07f, proud = 0.006f;
-            foreach (var (_, go) in ctx.Objects)
+            var finishes = new[] { body, batten, Lit("CrateIron", "#465051", .58f), Lit("CrateRivet", "#C0AA78", .65f) };
+            var models = new Dictionary<float, Mesh>();
+            foreach (var (layout, go) in ctx.Objects)
             {
-                go.GetComponent<Renderer>().sharedMaterial = body;
-                Vector3 s = go.transform.lossyScale;
-                for (int axis = 0; axis < 3; axis++)
-                {
-                    int a = (axis + 1) % 3, c = (axis + 2) % 3;
-                    foreach (int sa in new[] { -1, 1 })
-                        foreach (int sc in new[] { -1, 1 })
-                        {
-                            Vector3 scale = Vector3.zero, pos = Vector3.zero;
-                            scale[axis] = 1f + 2f * proud / s[axis];
-                            scale[a] = bw / s[a];
-                            scale[c] = bw / s[c];
-                            pos[a] = sa * (0.5f - 0.5f * bw / s[a] + proud / s[a]);
-                            pos[c] = sc * (0.5f - 0.5f * bw / s[c] + proud / s[c]);
-                            Part(go.transform, $"Batten_{axis}_{(sa + 1) / 2}{(sc + 1) / 2}", pos, scale, cube, batten);
-                        }
-                }
+                if (layout.id == "Box_B401") { LabParcel(go, body); continue; }
+                float size = go.transform.lossyScale.x;
+                if (!models.TryGetValue(size, out Mesh model)) models.Add(size, model = ShippingBox(size));
+                go.GetComponent<MeshFilter>().sharedMesh = model;
+                go.GetComponent<Renderer>().sharedMaterials = finishes;
             }
+        }
+
+        // Four draws per case, shared by size. Inset slats and edge hardware stay inside
+        // the old battens' envelope. Nothing is attached to the moving physics body.
+        static Mesh ShippingBox(float size)
+        {
+            var b = new Boxes(4);
+            float trim = .072f / size, edge = .5f - trim;
+            b.Add(1, Vector3.one * -.48f, Vector3.one * .48f);
+            for (int axis = 0; axis < 3; ++axis)
+            foreach (int sign in new[] { -1, 1 })
+            {
+                int u = (axis + 1) % 3, v = (axis + 2) % 3;
+                void Slab(int sub, float x, float y, float depth, float w, float h, float thick)
+                {
+                    Vector3 p = Vector3.zero, d = Vector3.zero;
+                    p[u] = x; p[v] = y; p[axis] = sign * depth;
+                    d[u] = w; d[v] = h; d[axis] = thick;
+                    b.Add(sub, p - d * .5f, p + d * .5f);
+                }
+                for (int i = -2; i <= 2; i++)
+                    Slab(0, i * edge * .4f, 0, .483f, edge * .4f - .005f, 2 * edge, .021f);
+                foreach (int k in new[] { -1, 1 })
+                {
+                    Slab(1, k * (.5f - trim / 2), 0, .49f, trim, .999f, .02f);
+                    Slab(1, 0, k * (.5f - trim / 2), .49f, edge * 2, trim, .02f);
+                    foreach (int j in new[] { -1, 1 })
+                    {
+                        float x = k * (.5f - trim / 2), y = j * (.5f - trim / 2);
+                        Slab(2, k * .42f, y, .5f, .16f, trim, .005f);
+                        Slab(2, x, j * (edge - .05f), .5f, trim, .1f, .005f);
+                        Slab(3, k * .371f, y, .503f, .012f, .012f, .004f);
+                        Slab(3, x, j * (edge - .07f), .503f, .012f, .012f, .004f);
+                    }
+                }
+                if (axis == 1) continue;
+                // Recessed pulls, upright on both pairs of sides.
+                void Pull(int m, float x, float y, float z, float w, float h) =>
+                    Slab(m, axis == 0 ? y : x, axis == 0 ? x : y, z, axis == 0 ? h : w, axis == 0 ? w : h, .004f);
+                Pull(2, 0, .223f, .495f, .25f, .079f);
+                Pull(3, 0, .24f, .499f, .19f, .016f);
+                foreach (int k in new[] { -1, 1 }) Pull(3, k * .09f, .222f, .499f, .01f, .022f);
+            }
+            return b.Build("School_ShippingBox", false);
         }
 
         static void Beam(LevelBuildContext ctx)

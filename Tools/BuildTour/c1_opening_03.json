@@ -1,0 +1,26 @@
+{
+  "steps": [
+    "settle",
+    "shot corridor",
+    "walkdoor 0 0 8",
+    "expect room Room_R",
+    "walkto 0 0 16",
+    "look 0 5",
+    "wait .6",
+    "shot chamber",
+    "look 0 60",
+    "wait .5",
+    "shot overhead",
+    "look 0 10",
+    "tap Q",
+    "wait .55",
+    "shot preview",
+    "tap R",
+    "wait 1.65",
+    "shot ready",
+    "walkdoor 0 0 23",
+    "expect room Room_X",
+    "wait .35",
+    "shot exit"
+  ]
+}

@@ -55,6 +55,7 @@ namespace NullSpace.Rooms
         AudioClip[] m_Clips;
         AudioClip m_SealClip, m_PassClip, m_ArriveClip; // fallbacks built on first need
         AudioClip m_FoldClip, m_UnfoldClip, m_CutClip;
+        AudioSource m_PaperReturn;
         AudioClip m_MonumentPassClip, m_MonumentConnectClip, m_MonumentCompleteDayClip, m_MonumentCompleteNightClip;
         ConnectController m_Connect;
         DoorTraversalController m_Traversal;
@@ -109,6 +110,11 @@ namespace NullSpace.Rooms
                 m_Puzzle.ReturnedToExplore -= OnZoneReset; // post-game return: the player jumped
             }
             AudioBus.Unregister(m_Source);
+            if (m_PaperReturn != null)
+            {
+                AudioBus.Unregister(m_PaperReturn);
+                Destroy(m_PaperReturn);
+            }
             if (m_Clips != null)
                 foreach (AudioClip clip in m_Clips) if (clip != null) Destroy(clip);
             foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip, m_FoldClip, m_UnfoldClip, m_CutClip,
@@ -217,6 +223,21 @@ namespace NullSpace.Rooms
         {
             if (m_FoldClip == null) m_FoldClip = PaperSwish("Cue_Fold", false);
             m_Source.PlayOneShot(m_FoldClip, 0.35f);
+        }
+
+        // Pan only the distant leaf. The common source may already be playing the near fold or a door cue.
+        public void PlayFoldTarget(float direction)
+        {
+            if (!m_PaperReturn)
+            {
+                m_PaperReturn = gameObject.AddComponent<AudioSource>();
+                m_PaperReturn.playOnAwake = false;
+                m_PaperReturn.pitch = 1.24f;
+                AudioBus.Register(m_PaperReturn, AudioBusId.Sfx, volume);
+            }
+            m_PaperReturn.panStereo = Mathf.Clamp(direction, -1f, 1f) * .78f;
+            if (m_FoldClip == null) m_FoldClip = PaperSwish("Cue_Fold", false);
+            m_PaperReturn.PlayOneShot(m_FoldClip, .19f);
         }
 
         public void PlayUnfold()

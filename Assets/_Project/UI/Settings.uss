@@ -26,11 +26,11 @@
 .settings-row {
     flex-direction: row;
     align-items: center;
-    margin: 6px 0;
+    margin: 3px 0;
 }
 
 .settings-label {
-    width: 230px;
+    width: 275px;
     color: rgb(245, 240, 231);
     font-size: 16px;
     letter-spacing: 2px;
@@ -47,7 +47,7 @@
 }
 
 .settings-value {
-    width: 190px;
+    width: 148px;
     color: rgb(233, 160, 142);
     font-size: 15px;
     -unity-text-align: middle-right;
@@ -88,7 +88,7 @@
 
 .settings-page {
     display: none;
-    min-height: 276px;
+    min-height: 294px;
 }
 
 .settings-page--visible {
@@ -133,3 +133,19 @@
     font-size: 14px;
     -unity-text-align: middle-center;
 }
+
+.settings-panel .settings-cycle {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.settings-panel .settings-row { min-height: 32px; }
+
+.settings-panel .settings-label {
+    letter-spacing: 1px;
+    white-space: normal;
+}
+
+.settings-panel .settings-value { letter-spacing: 0; }

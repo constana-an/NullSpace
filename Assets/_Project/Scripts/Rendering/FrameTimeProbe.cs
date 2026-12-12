@@ -107,7 +107,7 @@ namespace NullSpace.Rendering
             m_SecSum += dt;
             m_SecMax = Mathf.Max(m_SecMax, dt);
             m_SecFrames++;
-            if (dt > 0.025f && m_Spikes++ < 20)
+            if (dt > 0.025f && (m_Spikes++ < 20 || dt >= 0.05f))
                 Debug.Log($"[FrameTimes] spike {dt * 1000f:F1}ms segment={segment} t={Time.realtimeSinceStartup - m_Started:F2}s frame={Time.frameCount}");
         }
 
@@ -166,7 +166,8 @@ namespace NullSpace.Rendering
             float p95 = sorted[Mathf.Min(sorted.Count - 1, sorted.Count / 20)];
             float p50 = sorted[sorted.Count / 2];
             return $"[FrameTimes] segment={segment} frames={samples.Count} avgMs={avg * 1000f:F2} avgFps={1f / avg:F1} " +
-                   $"p50Ms={p50 * 1000f:F2} p95Ms={p95 * 1000f:F2} low1%Fps={1f / low:F1} maxMs={sorted[0] * 1000f:F2}";
+                   $"p50Ms={p50 * 1000f:F2} p95Ms={p95 * 1000f:F2} low1%Fps={1f / low:F1} maxMs={sorted[0] * 1000f:F2} " +
+                   $"p99Ms={sorted[sorted.Count / 100] * 1000f:F2} over33={sorted.Count(s => s > 1f / 30f)}";
         }
     }
 }

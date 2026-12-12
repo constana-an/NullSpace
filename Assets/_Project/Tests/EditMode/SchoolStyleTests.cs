@@ -147,6 +147,33 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void Lab401_ClearDoorPlateAndSingleMeshParcel()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var objects = scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<Transform>(true)).ToList();
+                Transform socket = objects.Single(t => t.name == "Socket_401_e");
+                var plate = socket.Find("Nameplate");
+                var cabinet = objects.Single(t => t.name == "Fixture_SchoolCabinet_401_W01" && t.GetComponent<BoxCollider>() != null);
+                float top = cabinet.GetComponent<BoxCollider>().bounds.max.y;
+                foreach (Renderer r in plate.GetComponentsInChildren<Renderer>().Where(r => r.enabled))
+                    Assert.Greater(r.bounds.min.y, top, r.name);
+                var box = objects.Single(t => t.name == "Box_B401" && t.GetComponent<BoxCollider>() != null);
+                Assert.AreEqual(1, box.GetComponentsInChildren<MeshRenderer>().Length);
+                Assert.AreEqual("School_LabParcel", box.GetComponent<MeshFilter>().sharedMesh.name);
+                foreach (string suffix in new[] { "N", "S" })
+                {
+                    var filter = objects.Single(t => t.name == "Fixture_Cabinet_401_" + suffix && t.GetComponent<MeshFilter>() != null)
+                        .GetComponent<MeshFilter>();
+                    Assert.AreEqual("School_LabCabinet", filter.sharedMesh.name);
+                    Assert.AreEqual(Vector3.one, filter.sharedMesh.bounds.size);
+                }
+            }
+            finally { EditorSceneManager.CloseScene(scene, true); }
+        }
+
+        [Test]
         public void ReplacedRenderers_NeverIncludeGameplayParts()
         {
             foreach (string n in new[] { "Membrane_Socket_502_n", "FoldPanel_Socket_502_fH", "FoldFrame_Socket_502_fH_Left",

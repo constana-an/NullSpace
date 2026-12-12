@@ -29,6 +29,24 @@ namespace NullSpace.Core
             SceneManager.LoadScene(levelId);
         }
 
+        // Begin only once the goal has committed, never when the desk merely opens
+        // the door. A held asynchronous operation would otherwise block later loads.
+        internal static AsyncOperation PrepareHandoff(string levelId)
+        {
+            var loading = SceneManager.LoadSceneAsync(levelId);
+            if (loading != null) loading.allowSceneActivation = false;
+            return loading;
+        }
+
+        internal static void ActivateHandoff(string levelId, AsyncOperation loading)
+        {
+            if (loading == null) { LoadLevel(levelId); return; }
+            GamePause.Resume();
+            PendingFadeIn = true;
+            Debug.Log($"[LevelFlow] Loading {levelId}");
+            loading.allowSceneActivation = true;
+        }
+
         public static void LoadMainMenu()
         {
             GamePause.Resume();
@@ -40,7 +58,7 @@ namespace NullSpace.Core
         /// <summary>New game: the first level (records of finished levels are kept for level select).</summary>
         public static void NewGame()
         {
-            CheckpointStore.Clear(); // Ch4 §1: a new game never resumes an in-level checkpoint
+            if (!CheckpointStore.TryClear()) return; // Never resume a stale checkpoint on a new run.
             GameProgress.Current.ClearSeen(); // ch5 A8: one-shot moments (the dome closing) play again
 #if NULLSPACE_OPERA_REVIEW
             LoadLevel(OperaReviewProgress.Opera);

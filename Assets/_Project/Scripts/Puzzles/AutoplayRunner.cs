@@ -220,6 +220,15 @@ namespace NullSpace.Puzzles
             Vector3 d = point - m_Camera.transform.position;
             float horizontal = Vector3.ProjectOnPlane(d, m_Motor.Up).magnitude;
             float elevation = Mathf.Atan2(Vector3.Dot(d, m_Motor.Up), horizontal) * Mathf.Rad2Deg;
+            if (AutoplaySession.OpeningTour && Mathf.Abs(elevation + m_Camera.Pitch) > 10f)
+            {
+                float from = m_Camera.Pitch;
+                for (float t = 0; t < 1f; t += Time.deltaTime / .6f)
+                {
+                    m_Camera.SetPitch(Mathf.SmoothStep(from, -elevation, t));
+                    yield return null;
+                }
+            }
             m_Camera.SetPitch(-elevation);
             yield return null;
         }
@@ -238,11 +247,14 @@ namespace NullSpace.Puzzles
             yield return Aim(m_Graph.FrameOf(source).Center);
             if (!Check(m_Connect.Enter(), "entered CONNECT")) yield break;
             yield return null;
+            if (AutoplaySession.OpeningTour) yield return Wait(.75f);
             if (!Check(m_Connect.AimedSocket == source, $"aiming at {source} (got {m_Connect.AimedSocket})")) yield break;
             m_Connect.Confirm();
             if (!Check(m_Connect.SelectTarget(target), $"{target} offered as a target")) yield break;
+            if (AutoplaySession.OpeningTour) yield return Wait(1.1f);
             m_Connect.Confirm();
             Check(m_Graph.Graph.PartnerOf(source) == target, $"{source} linked to {target}");
+            if (AutoplaySession.OpeningTour) yield return Wait(.85f);
             m_Camera.SetPitch(0f);
         }
 
@@ -250,7 +262,14 @@ namespace NullSpace.Puzzles
         protected IEnumerator Rotate(int direction)
         {
             m_Camera.SetPitch(0f);
-            if (!Check(m_Rotation.RotateNow(direction), $"rotation {(direction > 0 ? "+90" : "-90")} accepted ({m_Rotation.LastRejection})")) yield break;
+            if (AutoplaySession.OpeningTour)
+            {
+                if (!Check(m_Rotation.TryEnterPreview(), "preview opened")) yield break;
+                m_Rotation.SelectDirection(direction);
+                yield return Wait(1.6f);
+                if (!Check(m_Rotation.Direction == direction && m_Rotation.Confirm(), "preview confirmed")) yield break;
+            }
+            else if (!Check(m_Rotation.RotateNow(direction), $"rotation {(direction > 0 ? "+90" : "-90")} accepted ({m_Rotation.LastRejection})")) yield break;
             yield return Until(() => m_Rotation.Mode == RotateMode.Idle, 5f);
             yield return Wait(0.3f);
         }

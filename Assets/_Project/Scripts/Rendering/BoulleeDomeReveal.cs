@@ -433,8 +433,9 @@ namespace NullSpace.Rendering
             if (m_Audio != null)
             {
                 AudioBus.Unregister(m_Audio);
-                if (m_Audio.clip != null) Destroy(m_Audio.clip);
+                m_Audio.clip = null;
             }
+            m_Cues.DisposeAll();
             ClosedGlobals();
             if (m_DarkVolume != null && m_DarkVolume.profile != null) Destroy(m_DarkVolume.profile);
         }
@@ -474,6 +475,8 @@ namespace NullSpace.Rendering
         {
             m_Preview = false;
             State = Phase.Waiting;
+            m_PendingCue = null;
+            if (Application.isPlaying) PrepareCue(ComfortSettings.Rotation == RotationComfort.ReducedMotion);
             m_T = 0f;
             m_Timeline.Reduced = false;
             Apply(-1f);
@@ -503,6 +506,7 @@ namespace NullSpace.Rendering
                 else if (m_Preview) Apply(m_T);
             }
             UpdateSky();
+            m_Cues.PumpOne();
             if (State == Phase.Waiting)
             {
                 if (m_Player == null) m_Player = FindAnyObjectByType<PlayerMotor>();
@@ -516,6 +520,7 @@ namespace NullSpace.Rendering
                 if (paused && !m_AudioPaused && m_Audio.isPlaying) { m_Audio.Pause(); PauseChamberAccents(true); m_AudioPaused = true; }
                 else if (!paused && m_AudioPaused) { m_Audio.UnPause(); PauseChamberAccents(false); m_AudioPaused = false; }
             }
+            if (m_PendingCue.HasValue && !paused) TryPlayCue();
             m_T += Time.deltaTime * TimeScaleForTests;
             if (!m_Timeline.Reduced && !paused) UpdateChamberAccents();
             float hold = m_Timeline.HoldSeconds;
@@ -527,7 +532,7 @@ namespace NullSpace.Rendering
                 if (m_Timeline.Reduced)
                 {
                     if (m_Director != null) m_Director.FadeThrough(m_Timeline.FadeOutSeconds, m_Timeline.FadeSeconds);   // the dome closes while black
-                    PlayReducedMomentAudio();
+                    RequestCue(true);
                 }
                 Debug.Log($"[Playtest] dome_close level={levelId} after={m_T:F1}");
             }
@@ -577,7 +582,7 @@ namespace NullSpace.Rendering
             if (!m_Timeline.Reduced)
             {
                 TakeView();   // A12: reduced motion never turns the camera
-                PlayGrind();
+                RequestCue(false);
             }
             m_ChamberCueMask = 0;
             Debug.Log($"[Playtest] dome_reveal level={levelId} look={(NightLook ? (ShortNight ? "night_short" : "night") : "day")} reduced={m_Timeline.Reduced.ToString().ToLowerInvariant()} rings={rings.Length}");
@@ -611,6 +616,7 @@ namespace NullSpace.Rendering
 
         void Finish(bool notify)
         {
+            m_PendingCue = null;
             bool wasPlaying = State == Phase.Playing;
             State = Phase.Done;
             m_Preview = false;
@@ -883,8 +889,12 @@ namespace NullSpace.Rendering
             }
         }
 
-        float m_GrindClose, m_GrindHold;
-        bool m_GrindChime, m_GrindReduced, m_AudioPaused;
+        const int CueRate = 44100;
+        enum DomeCue { Day, Night, Reduced }
+        readonly AsyncClipPool<DomeCue> m_Cues = new AsyncClipPool<DomeCue>();
+        DomeCue? m_PendingCue;
+        float m_CueStart;
+        bool m_AudioPaused;
         int m_ChamberCueMask;
         AudioSource[] m_ChamberAccents;
         // Static so the per-frame accent update never allocates (2026-11-30 audio review).
@@ -1001,40 +1011,55 @@ namespace NullSpace.Rendering
             AudioBus.Register(m_Audio, AudioBusId.Sfx, baseVolume);
         }
 
-        void PlayGrind()
+        // Day PCM takes hundreds of milliseconds to synthesize on the first visit.
+        // Give the worker its own timeline. Only PumpOne / TryGet upload a Unity clip.
+        DomeCue PrepareCue(bool reduced)
         {
-            bool chime = ShortNight;
-            float baseVolume = chime ? 0.50f : 0.58f;
-            EnsureAudioSource(baseVolume);
-            if (m_Audio.clip == null || m_GrindReduced || chime != m_GrindChime
-                || !Mathf.Approximately(m_GrindClose, m_Timeline.CloseSeconds)
-                || !Mathf.Approximately(m_GrindHold, m_Timeline.HoldSeconds))
+            DomeCue cue = reduced ? DomeCue.Reduced : NightLook ? DomeCue.Night : DomeCue.Day;
+            if (m_Cues.HasReady(cue)) return cue;
+            if (reduced)
+                m_Cues.Enqueue(cue, "BoulleeDomeReduced", 1, CueRate, () => ReducedSamples(CueRate));
+            else
             {
-                if (m_Audio.clip != null) Destroy(m_Audio.clip);
-                m_GrindClose = m_Timeline.CloseSeconds;
-                m_GrindHold = m_Timeline.HoldSeconds;
-                m_GrindChime = chime;
-                m_GrindReduced = false;
-                m_Audio.clip = chime ? NightChimeClip(m_Timeline, 44100) : GrindClip(m_Timeline, 44100);
+                var timing = TimingFor(HasBothLooks, NightLook, rings.Length);
+                timing.ReturnSeconds = NightLook ? 0f : DayReturnSeconds;
+                if (ShortNight)
+                    m_Cues.Enqueue(cue, "BoulleeDomeNightChime", 1, CueRate, () => NightChimeSamples(timing, CueRate));
+                else
+                    m_Cues.Enqueue(cue, "BoulleeDomeGrind", 1, CueRate, () => GrindSamples(timing, CueRate));
             }
-            m_Audio.Play();
-            SoundPlayer.LogPlay(SoundId.MonumentStone, "dome_reveal_synth", AudioBusId.Sfx);
+            return cue;
         }
 
-        void PlayReducedMomentAudio()
+        void RequestCue(bool reduced)
         {
-            EnsureAudioSource(0.45f);
-            if (m_Audio.clip == null || !m_GrindReduced)
-            {
-                if (m_Audio.clip != null) Destroy(m_Audio.clip);
-                m_GrindReduced = true;
-                m_Audio.clip = ReducedCueClip(44100);
-            }
-            m_Audio.Play();
-            SoundPlayer.LogPlay(SoundId.MonumentStone, "dome_reduced_synth", AudioBusId.Sfx);
+            // A comfort change after arrival may require a different clip.
+            m_PendingCue = PrepareCue(reduced);
+            m_CueStart = m_T;
+            TryPlayCue();
         }
 
-        static AudioClip ReducedCueClip(int rate)
+        void TryPlayCue()
+        {
+            // A direct arrival in the trigger must not wait for the worker. Join
+            // the audio at the current position so each knock still matches its ring.
+            DomeCue cue = m_PendingCue.Value;
+            if (!m_Cues.TryGetReadyOrCompleted(cue, out AudioClip clip, GameClock.FixedStep)) return;
+            m_PendingCue = null;
+            float offset = Mathf.Max(0, m_T - m_CueStart);
+            if (offset >= clip.length) return;
+            bool reduced = cue == DomeCue.Reduced;
+            EnsureAudioSource(reduced ? .45f : ShortNight ? .50f : .58f);
+            m_Audio.clip = clip;
+            m_Audio.time = offset;
+            m_Audio.Play();
+            SoundPlayer.LogPlay(SoundId.MonumentStone, reduced ? "dome_reduced_synth" : "dome_reveal_synth", AudioBusId.Sfx);
+        }
+
+        static AudioClip ReducedCueClip(int rate) =>
+            AsyncClipPool<DomeCue>.BuildClip("BoulleeDomeReduced", 1, rate, ReducedSamples(rate));
+
+        static float[] ReducedSamples(int rate)
         {
             const float len = 2.4f;
             int n = Mathf.CeilToInt(len * rate);
@@ -1062,13 +1087,14 @@ namespace NullSpace.Rendering
                 }
                 data[i] = Mathf.Clamp(s, -1f, 1f) * 0.78f;
             }
-            AudioClip clip = AudioClip.Create("BoulleeDomeReduced", n, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
         /// <summary>Ch5 review: full timeline sound for the short night moment (sky breath -> stone slide -> seal -> anchor &amp; coffer star chimes).</summary>
-        static AudioClip NightChimeClip(BoulleeDomeTimeline tl, int rate)
+        static AudioClip NightChimeClip(BoulleeDomeTimeline tl, int rate) =>
+            AsyncClipPool<DomeCue>.BuildClip("BoulleeDomeNightChime", 1, rate, NightChimeSamples(tl, rate));
+
+        static float[] NightChimeSamples(BoulleeDomeTimeline tl, int rate)
         {
             float hold = tl.HoldSeconds;
             float closeEnd = tl.CloseEnd;
@@ -1112,13 +1138,14 @@ namespace NullSpace.Rendering
                 }
                 data[i] = Mathf.Clamp(s, -1f, 1f) * 0.8f;
             }
-            AudioClip clip = AudioClip.Create("BoulleeDomeNightChime", n, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
 
         /// <summary>Full-timeline day dome reveal sound: sky breath -> stone ring grind &amp; knocks -> dark oculus resonance -> starlight harmonics -> daylight release.</summary>
-        static AudioClip GrindClip(BoulleeDomeTimeline tl, int rate)
+        static AudioClip GrindClip(BoulleeDomeTimeline tl, int rate) =>
+            AsyncClipPool<DomeCue>.BuildClip("BoulleeDomeGrind", 1, rate, GrindSamples(tl, rate));
+
+        static float[] GrindSamples(BoulleeDomeTimeline tl, int rate)
         {
             float hold = tl.HoldSeconds;
             float closeEnd = tl.CloseEnd;
@@ -1185,9 +1212,7 @@ namespace NullSpace.Rendering
 
                 data[i] = Mathf.Clamp(s, -1f, 1f) * 0.8f;
             }
-            AudioClip clip = AudioClip.Create("BoulleeDomeGrind", n, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            return data;
         }
     }
 }

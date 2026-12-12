@@ -48,7 +48,8 @@ namespace NullSpace.Puzzles
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, Argument);
             if (Application.isEditor || i < 0 || i + 1 >= args.Length) return;
-            GameProgress.FilePathOverride = Path.Combine(Application.persistentDataPath, ProgressFileName);
+            string profile = Arg(args, "-operaCandidateProfile") ?? Application.persistentDataPath;
+            GameProgress.FilePathOverride = Path.Combine(profile, ProgressFileName);
             GameProgress.Reload();
             var go = new GameObject(nameof(BuildTour));
             DontDestroyOnLoad(go);
@@ -58,13 +59,22 @@ namespace NullSpace.Puzzles
             tour.m_Input = Arg(args, "-tourInput") ?? "mouse";
             int.TryParse(Arg(args, "-tourChapter") ?? "1", out tour.m_Chapter);
             tour.m_Reduced = Array.IndexOf(args, "-tourReduced") >= 0;
+            GameSettings.TourHighContrast = Array.IndexOf(args, "-tourContrast") >= 0;
             tour.m_ShotsPath = Arg(args, "-tourShots");
-            if (tour.m_Mode == "shots") CheckpointStore.Clear();   // the tour's own checkpoint file: start at the spawn
+            if (tour.m_Mode == "shots" || tour.m_Mode == "opera") CheckpointStore.Clear();   // the tour's own checkpoint file: start at the spawn
             Directory.CreateDirectory(tour.m_Out);
 
             GameProgress progress = GameProgress.Current;
             progress.Clear();
-            if (tour.m_Mode == "menu")
+            string mirrors = Arg(args, "-tourMirrors");
+            if (mirrors == "adaptive" || mirrors == "full")
+                Rendering.BoulleeMirrorReflection.TourAdaptive = mirrors == "adaptive";
+            if (tour.m_Mode == "frontend")
+            {
+                UiText.UseInMemoryLanguage(Arg(args, "-tourLanguage") == "en" ? UiLanguage.English : UiLanguage.Chinese);
+                if (tour.m_Chapter > 0) progress.MarkCompleted(LevelSequence.First, 72f, 3);
+            }
+            if (tour.m_Mode == "menu" || tour.m_Mode == "frontend")
             {
                 ChapterInfo chapter = Chapters.All.Where(c => c.IsPlayable).ElementAtOrDefault(tour.m_Chapter - 1);
                 if (chapter != null) progress.MarkReached(chapter.Levels[0]);
@@ -83,19 +93,27 @@ namespace NullSpace.Puzzles
         {
             m_ComfortBefore = ComfortSettings.Rotation;
             if (m_Reduced) ComfortSettings.Rotation = RotationComfort.ReducedMotion;
+            else if (m_Mode == "opera") ComfortSettings.Rotation = RotationComfort.Smooth;
             Debug.Log($"[Tour] start {Screen.width}x{Screen.height} vSync={QualitySettings.vSyncCount} " +
-                      $"target={Application.targetFrameRate} scene={SceneManager.GetActiveScene().name}");
+                      $"target={Application.targetFrameRate} scene={SceneManager.GetActiveScene().name} contrast={GameSettings.HighContrast} rotation={ComfortSettings.Rotation}");
             IEnumerator run = m_Mode switch
             {
                 "menu" => Menu(),
+                "frontend" => Frontend(),
                 "outro" => Outro(),
+                "transition" => Transition(),
                 "ending" => Ending(),
                 "shots" => Shots(),
+                "opera" => OperaTakes(),
                 _ => Fail("unknown mode " + m_Mode),
             };
             yield return run;
             Report();
-            if (m_Reduced) ComfortSettings.Rotation = m_ComfortBefore;
+            foreach (var mirror in FindObjectsByType<Rendering.BoulleeMirrorReflection>(FindObjectsSortMode.None))
+                Debug.Log($"[Tour] mirror renders={mirror.RenderCount} reused={mirror.ReuseCount}");
+            if (m_Mode == "frontend") UiText.ReleaseInMemoryLanguage();
+            GameSettings.TourHighContrast = false;
+            if (m_Reduced || m_Mode == "opera") ComfortSettings.Rotation = m_ComfortBefore;
             PlayerPrefs.Save();
             Debug.Log(m_Failed ? "[Tour] FAIL" : "[Tour] PASS");
             Application.Quit(m_Failed ? 1 : 0);
@@ -103,6 +121,7 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
+            if (m_Mode == "opera" && Time.frameCount % 12 == 0) SampleMemory();
             if (m_Phase == null) return;
             if (!m_Frames.TryGetValue(m_Phase, out List<float> list)) m_Frames[m_Phase] = list = new List<float>();
             list.Add(Time.unscaledDeltaTime);
@@ -131,6 +150,60 @@ namespace NullSpace.Puzzles
 
         // --- main menu ------------------------------------------------------------------------------------------
 
+        IEnumerator Frontend()
+        {
+            yield return Wait(3f);
+            var menu = FindAnyObjectByType<MainMenuView>();
+            if (menu == null || menu.ContinueAvailable != (m_Chapter > 0))
+            {
+                yield return Fail("menu progress did not survive reload");
+                yield break;
+            }
+            var root = menu.GetComponent<UIDocument>().rootVisualElement;
+            // Exercise the panel at maximum zoom without changing the user's preferences.
+            if (Arg(Environment.GetCommandLineArgs(), "-tourZoom") == "150")
+            {
+                var document = menu.GetComponent<UIDocument>();
+                document.panelSettings.scale *= 1.5f;
+                yield return Wait(.5f);
+            }
+            yield return Shot("main");
+            if (menu.ContinueAvailable)
+            {
+                menu.ChooseNewGame();
+                yield return Wait(.25f);
+                if (!menu.ConfirmingNewGame || root.focusController?.focusedElement != root.Q<Button>("menu-cancel-new"))
+                    yield return Fail("cancel did not receive focus");
+                yield return Shot("new-confirm");
+                menu.CancelNewGame();
+                yield return Wait(.2f);
+                if (!menu.ContinueAvailable || root.focusController?.focusedElement != root.Q<Button>("menu-new"))
+                    yield return Fail("cancel lost the saved entry or focus");
+            }
+            menu.ShowChapters(true);
+            yield return Wait(.55f);
+            yield return Shot("chapters");
+            var chapter = Chapters.Of(LevelSequence.First);
+            menu.ChooseChapter(chapter.Id);
+            yield return Wait(.55f);
+            yield return Shot("levels");
+            menu.BackFromLevels();
+            yield return Wait(.4f);
+            if (root.focusController?.focusedElement != root.Q<Button>("menu-chapter-" + chapter.Id))
+                yield return Fail("chapter focus was lost");
+            menu.ShowChapters(false);
+            menu.OpenSettings();
+            foreach (string page in SettingsView.PageNames)
+            {
+                menu.Settings.ShowPage(page);
+                yield return Wait(.45f);
+                yield return Shot(page);
+            }
+            menu.Settings.Back();
+            yield return Wait(.5f);
+            if (menu.SettingsOpen || menu.LevelSelectOpen || menu.ChaptersOpen) yield return Fail("menu not restored");
+        }
+
         IEnumerator Menu()
         {
             yield return Wait(4f);
@@ -144,6 +217,47 @@ namespace NullSpace.Puzzles
         }
 
         // --- chapter outro --------------------------------------------------------------------------------------
+
+        // Time the normal completion and chapter button separately, with no screenshot encoding in either sample.
+        IEnumerator Transition()
+        {
+            yield return WaitForLevel();
+            var player = FindAnyObjectByType<PlayerMotor>();
+            var goal = FindObjectsByType<GoalZone>(FindObjectsSortMode.None).FirstOrDefault(g => g.GoalId != NightDirector.NightGoalId);
+            var view = FindAnyObjectByType<GameMenuView>();
+            var level = SceneManager.GetActiveScene().name;
+            var chapter = Chapters.Of(level);
+            var next = chapter == null ? null : Chapters.NextChapter(chapter);
+            if (player == null || goal == null || view == null || next == null || next.Levels.Count == 0)
+            {
+                yield return Fail("need a day goal and a following chapter");
+                yield break;
+            }
+            player.Teleport(goal.transform.position, player.transform.rotation);
+            m_Phase = "goal";
+            float start = Time.realtimeSinceStartup;
+            while (!view.ChapterCompleteVisible && Time.realtimeSinceStartup - start < 15f) yield return null;
+            yield return null;
+            m_Phase = null;
+            if (!view.ChapterCompleteVisible || view.ChapterCompleteTitle != UiText.Get("chapter.complete", Chapters.NumberOf(chapter)))
+            {
+                yield return Fail("chapter title after day goal: " + view.ChapterCompleteTitle);
+                yield break;
+            }
+            yield return Wait(.3f);
+            m_Phase = "advance";
+            start = Time.realtimeSinceStartup;
+            view.ChooseChapterContinue();
+            string target = next.Levels[0];
+            while (SceneManager.GetActiveScene().name != target && Time.realtimeSinceStartup - start < 30f) yield return null;
+            yield return new WaitForEndOfFrame();
+            float elapsed = Time.realtimeSinceStartup - start;
+            yield return null;
+            m_Phase = null;
+            if (SceneManager.GetActiveScene().name != target) yield return Fail("did not load " + target);
+            Debug.Log($"[Tour] transition from={level} to={target} firstFrameMs={elapsed * 1000:F1}");
+            yield return Wait(1f);
+        }
 
         IEnumerator Outro()
         {
@@ -254,8 +368,11 @@ namespace NullSpace.Puzzles
                 List<float> s = pair.Value.OrderBy(v => v).ToList();
                 if (s.Count == 0) continue;
                 float avg = s.Average();
+                int last = Math.Min(s.Count-1,(int)(s.Count*.99f));
+                int slow = s.Count(frame => frame > 1f/30f);
                 Debug.Log($"[Tour] frames phase={pair.Key} n={s.Count} avgMs={avg * 1000f:F2} medMs={s[s.Count / 2] * 1000f:F2} " +
-                          $"p95Ms={s[(int)(s.Count * 0.95f)] * 1000f:F2} maxMs={s[s.Count - 1] * 1000f:F1}");
+                          $"p95Ms={s[(int)(s.Count * 0.95f)] * 1000f:F2} maxMs={s[s.Count - 1] * 1000f:F2} " +
+                          $"p99Ms={s[last]*1000f:F2} over33={slow}");
             }
         }
     }

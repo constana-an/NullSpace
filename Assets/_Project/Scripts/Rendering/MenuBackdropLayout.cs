@@ -66,13 +66,31 @@ namespace NullSpace.Rendering
         {
             root.style.alignItems = Align.FlexStart;
             root.style.justifyContent = Justify.Center;
-            root.style.paddingLeft = Length.Percent(columnStart);
+            root.UnregisterCallback<GeometryChangedEvent>(OnResize);
+            root.RegisterCallback<GeometryChangedEvent>(OnResize);
             m_Title = root.Q(TitleName);
             if (m_Title != null) m_Title.style.unityTextAlign = TextAnchor.MiddleLeft;
             VisualElement top = root;
             while (top.parent != null) top = top.parent;
             m_Settings = top.Q(className: SettingsLayerClass);
             BuildScrim(root);
+            FitColumn(root, root.layout.width, root.layout.height);
+        }
+
+        void OnResize(GeometryChangedEvent evt) =>
+            FitColumn((VisualElement)evt.currentTarget, evt.newRect.width, evt.newRect.height);
+
+        void FitColumn(VisualElement root, float width, float height)
+        {
+            // Keep the right margin even at 150% UI scale. The left side stays clear for the door.
+            if (!(width > 0f) || !(height > 0f)) return;
+            float inset = Mathf.Clamp(width - 706f, 12f, width * columnStart * .01f);
+            root.style.paddingLeft = inset;
+            float left = Mathf.Max(0f, inset - width * (4f + ScrimFeather) * .01f);
+            m_Scrim.style.left = left;
+            for (int i = 0; i < ScrimSteps; i++)
+                m_Scrim[i].style.width = width * ScrimFeather * .01f / ScrimSteps;
+            root.EnableInClassList("main-menu-compact", height < 850f || width < 1150f);
         }
 
         /// <summary>An absolute band from just left of the column to the right edge: <see cref="ScrimSteps"/> strips
@@ -85,13 +103,11 @@ namespace NullSpace.Rendering
             m_Scrim.style.top = 0;
             m_Scrim.style.bottom = 0;
             m_Scrim.style.right = 0;
-            m_Scrim.style.left = Length.Percent(Mathf.Max(0f, columnStart - 4f - ScrimFeather));
             m_Scrim.style.flexDirection = FlexDirection.Row;
             for (int i = 0; i <= ScrimSteps; i++)
             {
                 var strip = new VisualElement { pickingMode = PickingMode.Ignore };
-                if (i < ScrimSteps) strip.style.width = Length.Percent(ScrimFeather / ScrimSteps * 100f / (100f - Mathf.Max(0f, columnStart - 4f - ScrimFeather)));
-                else strip.style.flexGrow = 1f;
+                if (i == ScrimSteps) strip.style.flexGrow = 1f;
                 m_Scrim.Add(strip);
             }
             root.Insert(0, m_Scrim);

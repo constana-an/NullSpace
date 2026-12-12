@@ -1,0 +1,28 @@
+{
+  "steps": [
+    "settle",
+    "wait .65",
+    "feet -3.64 .06 -1.64 90",
+    "settle",
+    "lookat 16 2.75 0",
+    "wait .85",
+    "feet -1.38 .05 0 -90",
+    "settle",
+    "lookat -4 1.25 0",
+    "wait .65",
+    "frames sheet 2.5",
+    "tap F",
+    "wait .5",
+    "tap R",
+    "wait .6",
+    "frames pair 2.5",
+    "tap R",
+    "wait .14",
+    "wait .13",
+    "wait .8",
+    "frames open 2.5",
+    "walkdoor -6 0 0",
+    "expect room Room_P",
+    "wait .8"
+  ]
+}

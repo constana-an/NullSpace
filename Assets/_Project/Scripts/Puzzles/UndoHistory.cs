@@ -88,6 +88,7 @@ namespace NullSpace.Puzzles
             public List<string> Latched;
             /// <summary>Ch4: campus stars earned and rooms visited (a whole reset clears both).</summary>
             public List<string> SchoolStars, VisitedRooms;
+            public bool? SchoolBellRung;
 
             public static RestorePoint Capture(string kind, RoomGraphManager graph, PlayerMotor player,
                 PlayerCamera camera, ActionCounters counters)
@@ -136,6 +137,7 @@ namespace NullSpace.Puzzles
                     point.Latched = graph.Latch.Sorted(); // Ch7 §8: latches without a night
                 if (fullReset)
                 {
+                    point.SchoolBellRung = Object.FindAnyObjectByType<SchoolDismissalBell>()?.HasRung;
                     point.SchoolStars = Object.FindAnyObjectByType<SchoolCampusStarsDirector>()?.CaptureEarned();
                     point.VisitedRooms = Object.FindAnyObjectByType<RoomVisitLog>()?.Export();
                 }

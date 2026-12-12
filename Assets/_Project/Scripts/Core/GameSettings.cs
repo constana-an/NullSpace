@@ -22,6 +22,10 @@ namespace NullSpace.Core
         const string LanguageKey = "NullSpace.Settings.Language";
         const string MasterVolumeKey = "NullSpace.Settings.MasterVolume";
         const string MusicVolumeKey = "NullSpace.Settings.MusicVolume";
+        const string AmbientVolumeKey = "NullSpace.Settings.AmbientVolume";
+        const string ContrastKey = "NullSpace.Settings.HighContrast";
+        const string LongHintsKey = "NullSpace.Settings.LongHints";
+        const string MirrorKey = "NullSpace.Settings.AdaptiveReflections";
         const string EffectsVolumeKey = "NullSpace.Settings.EffectsVolume";
 
         /// <summary>Degrees of turn per mouse count (S6C default, see Issues.md "mouse sensitivity").</summary>
@@ -57,10 +61,37 @@ namespace NullSpace.Core
 
         /// <summary>Everything multiplied together first: 0..1.</summary>
         public static float MasterVolume => Volume(MasterVolumeKey, DefaultMasterVolume);
-        /// <summary>The Music setting governs the Ambient + Music buses (ambient layers, no melodic music).</summary>
+        /// <summary>Existing profiles keep the original linked mix until the player separates ambience.</summary>
         public static float MusicVolume => Volume(MusicVolumeKey, DefaultMusicVolume);
         /// <summary>The Effects setting governs the Sfx + Ui buses.</summary>
         public static float EffectsVolume => Volume(EffectsVolumeKey, DefaultEffectsVolume);
+
+        public static bool AmbientLinked => !PlayerPrefs.HasKey(AmbientVolumeKey);
+        public static float AmbientVolume => Volume(AmbientVolumeKey, MusicVolume);
+        public static void SetAmbientVolume(float volume) => SetVolume(AmbientVolumeKey, volume);
+
+        public static void SetAmbientLinked(bool linked)
+        {
+            if (linked == AmbientLinked) return;
+            if (linked) PlayerPrefs.DeleteKey(AmbientVolumeKey);
+            else PlayerPrefs.SetFloat(AmbientVolumeKey, MusicVolume);
+            Save();
+        }
+
+        internal static bool TourHighContrast { get; set; }
+        public static bool HighContrast => TourHighContrast || PlayerPrefs.GetInt(ContrastKey, 0) == 1;
+        public static bool LongHints => PlayerPrefs.GetInt(LongHintsKey, 0) == 1;
+        public static float MessageDuration(float seconds) => LongHints ? seconds * 2f : seconds;
+        public static bool AdaptiveReflections => PlayerPrefs.GetInt(MirrorKey, 0) == 1;
+        public static void SetHighContrast(bool on) => SetFlag(ContrastKey, on);
+        public static void SetLongHints(bool on) => SetFlag(LongHintsKey, on);
+        public static void SetAdaptiveReflections(bool on) => SetFlag(MirrorKey, on);
+
+        static void SetFlag(string key, bool on)
+        {
+            PlayerPrefs.SetInt(key, on ? 1 : 0);
+            Save();
+        }
 
         public static bool HasMasterVolume => PlayerPrefs.HasKey(MasterVolumeKey);
         public static bool HasMusicVolume => PlayerPrefs.HasKey(MusicVolumeKey);
@@ -168,6 +199,10 @@ namespace NullSpace.Core
             PlayerPrefs.DeleteKey(UiScaleKey);
             PlayerPrefs.DeleteKey(MasterVolumeKey);
             PlayerPrefs.DeleteKey(MusicVolumeKey);
+            PlayerPrefs.DeleteKey(AmbientVolumeKey);
+            PlayerPrefs.DeleteKey(ContrastKey);
+            PlayerPrefs.DeleteKey(LongHintsKey);
+            PlayerPrefs.DeleteKey(MirrorKey);
             PlayerPrefs.DeleteKey(EffectsVolumeKey);
             if (includeComfort) ComfortSettings.Rotation = RotationComfort.Smooth;
             Save();

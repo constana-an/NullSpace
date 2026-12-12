@@ -97,7 +97,7 @@ namespace NullSpace.Rooms
             public Renderer Membrane;
             public GameObject MembraneCollider;
             public Renderer[] Frame;
-            public Renderer[] FoldPanel, FoldFrame, CutPanel, CutEdge;
+            public Renderer[] FoldPanel, FoldFrame, FoldParts, CutPanel, CutEdge;
             public GameObject CutCollider;
             /// <summary>Impossible spaces #11 (<see cref="DoorLayout.cutCover"/>): the cover board's collider and
             /// renderer transform (with its start pose), or null.</summary>
@@ -463,9 +463,14 @@ namespace NullSpace.Rooms
         public Renderer[] FoldRenderers(string socketId)
         {
             if (socketId == null || !m_Sockets.TryGetValue(socketId, out SocketView view)) return Array.Empty<Renderer>();
-            var renderers = new List<Renderer>(view.FoldPanel);
-            renderers.AddRange(view.FoldFrame);
-            return renderers.ToArray();
+            // Stable for the lifetime of a socket view. Selection can poll this every frame.
+            if (view.FoldParts == null)
+            {
+                view.FoldParts = new Renderer[view.FoldPanel.Length + view.FoldFrame.Length];
+                view.FoldPanel.CopyTo(view.FoldParts, 0);
+                view.FoldFrame.CopyTo(view.FoldParts, view.FoldPanel.Length);
+            }
+            return view.FoldParts;
         }
 
         public void SetHeldClosed(string socketId, bool held)

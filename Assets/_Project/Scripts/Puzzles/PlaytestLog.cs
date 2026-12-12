@@ -28,6 +28,7 @@ namespace NullSpace.Puzzles
 
         public PuzzleDirector Puzzle { get => puzzle; set => puzzle = value; }
 
+        OpeningTrace m_Opening;
         string m_Level;
         float m_SceneStart;
         float m_ElapsedBeforeReset;
@@ -52,6 +53,7 @@ namespace NullSpace.Puzzles
             LevelInfo info = LevelInfo.Find();
             m_Level = info != null && !string.IsNullOrEmpty(info.LevelId) ? info.LevelId : gameObject.scene.name;
             m_SceneStart = Time.time;
+            m_Opening = OpeningTrace.Create(graph, m_Level);
 
             m_Scale = RoomScaleController.Find();
             if (m_Scale != null)
@@ -134,7 +136,10 @@ namespace NullSpace.Puzzles
 
         void Update()
         {
-            if (puzzle != null && puzzle.State == PuzzleState.Playing) m_ElapsedBeforeReset = puzzle.ElapsedSeconds;
+            bool playing = puzzle != null && puzzle.State == PuzzleState.Playing;
+            if (playing) m_ElapsedBeforeReset = puzzle.ElapsedSeconds;
+            m_Opening?.Tick(playing && (!rotation || rotation.Mode == RotateMode.Idle) &&
+                            (!connect || connect.Mode == ConnectMode.Idle));
         }
 
         static string Dir(int direction) => direction > 0 ? "+90" : "-90";
@@ -164,6 +169,7 @@ namespace NullSpace.Puzzles
 
         void OnRotationRejected(RotationRejection rejection)
         {
+            m_Opening?.Rejected(rejection.ToString());
             RoomShell shell = rotation.Room != null ? rotation.Room : rotation.FindPlayerRoom();
             string room = shell != null ? shell.RoomId : "-";
             string dir = rotation.Mode == RotateMode.Preview ? Dir(rotation.Direction) : "-";
@@ -190,6 +196,7 @@ namespace NullSpace.Puzzles
 
         void OnConnectRejected(string key)
         {
+            m_Opening?.Rejected(key);
             bool choosingTarget = connect.Mode == ConnectMode.SelectTarget;
             string source = choosingTarget ? connect.Source : connect.AimedSocket;
             string target = choosingTarget ? connect.Target : null;
@@ -207,7 +214,11 @@ namespace NullSpace.Puzzles
                               $"exitSpeed={F(result.Velocity.magnitude)} result=ok");
         }
 
-        void OnBlocked(string socketId) => Write("traverse", $"target={Short(socketId)} result=blocked");
+        void OnBlocked(string socketId)
+        {
+            m_Opening?.Rejected("blocked_" + Short(socketId));
+            Write("traverse", $"target={Short(socketId)} result=blocked");
+        }
 
         // Ch2 §2: object_traverse id=<box> from=<sock> to=<sock> result=ok | result=rejected reason=blocked|toolarge|type
         void OnObjectTraversed(MovableBody body, string source, string target) =>

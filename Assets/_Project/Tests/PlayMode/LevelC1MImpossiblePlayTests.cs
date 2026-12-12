@@ -97,7 +97,11 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(PuzzleState.Playing, Puzzle.State);
             // Back out the way we came (up onto the dais, out of the shed's front, facing south).
             yield return Drive(new Vector3(0f, HallY, -12.5f));
+            yield return AimAt(new Vector3(0f, HallY + 1.6f, -16f));
+            yield return WaitSeconds(.1f);
+            StringAssert.Contains("JUMP", Hud.TutorialText);
             yield return CrossDoor(Vector3.back, jump: true);
+            StringAssert.DoesNotContain("JUMP", Hud.TutorialText);
             Assert.AreEqual("Room_Y", RoomName);
             Assert.Less(Motor.FeetPosition.z, -1.8f, "came out on the shed's south side");
         }

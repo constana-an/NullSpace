@@ -82,7 +82,11 @@ namespace NullSpace.UI
         const float ZoneBannerSeconds = 2f;
         const float ZoneBannerFade = 0.4f;
         const string ZoneBannerVisibleClass = "zone-banner--visible";
-        Label m_ZoneBanner;
+        Label m_ZoneBanner, m_SaveNotice, m_PauseSave;
+        WorldSnapshot m_DisplayedSave;
+        float m_SaveUntil;
+        bool m_ShowingSave;
+        SaveFailureBanner m_Failure;
         CheckpointDirector m_Checkpoints;
         LevelNames m_ZoneNames;
         string m_BannerZone;
@@ -116,6 +120,8 @@ namespace NullSpace.UI
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             m_Root = root;
+            m_Failure = new SaveFailureBanner(root, RefreshSaveText, () => m_Checkpoints);
+            root.EnableInClassList("record-clean", NullSpace.Puzzles.FrameRecorder.CleanView);
             m_Prompt = root.Q<Label>("prompt");
             m_Hint = root.Q<Label>("rotate-hint");
             m_Toast = root.Q("toast");
@@ -126,6 +132,8 @@ namespace NullSpace.UI
             m_Stuck = root.Q("stuck-hint");
             m_StuckText = root.Q<Label>("stuck-hint-text");
             m_ZoneBanner = root.Q<Label>("zone-banner");
+            m_SaveNotice = root.Q<Label>("save-notice");
+            m_PauseSave = root.Q<Label>("pause-save");
             if (m_CutRing == null)
             {
                 m_CutRing = new VisualElement { name = "cut-progress", pickingMode = PickingMode.Ignore };
@@ -196,7 +204,11 @@ namespace NullSpace.UI
                 m_Mirrors.TurnCommitted -= OnMirrorTurned;
                 m_Mirrors.NoMoonHint -= OnNoMoonHint;
             }
-            if (m_Checkpoints != null) m_Checkpoints.ZoneEntered -= OnZoneEntered;
+            if (m_Checkpoints != null)
+            {
+                m_Checkpoints.ZoneEntered -= OnZoneEntered;
+                m_Checkpoints.Saved -= OnSaved;
+            }
             if (input != null)
             {
                 input.ScanToggled -= OnScan;
@@ -303,8 +315,44 @@ namespace NullSpace.UI
             {
                 m_ZoneNames = new LevelNames(LevelLayout.FromJson(m_Graph.LevelJson.text));
                 m_Checkpoints.ZoneEntered += OnZoneEntered;
+                m_Checkpoints.Saved += OnSaved;
             }
             else m_Checkpoints = null;
+        }
+
+        // Saved fires only after the write succeeds. A loaded file belongs on the pause screen only.
+        void OnSaved(string checkpointId) => m_SaveUntil = GameClock.UnscaledTime + GameSettings.MessageDuration(2f);
+
+        void RefreshSaveText()
+        {
+            m_DisplayedSave = m_Checkpoints != null ? m_Checkpoints.LastSaved : null;
+            if (m_PauseSave == null || m_SaveNotice == null) return;
+            m_PauseSave.style.display = m_DisplayedSave == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (m_DisplayedSave == null) { m_SaveUntil = 0f; return; }
+            var layout = m_Checkpoints.Layout;
+            var zone = layout.Zone(m_DisplayedSave.zoneId);
+            var checkpoint = zone?.checkpoints.Find(c => c.id == m_DisplayedSave.checkpointId);
+            string location = m_ZoneNames.ZoneName(m_DisplayedSave.zoneId);
+            // In the opera some room codes give the puzzle away. Use the act from the file, not the live act.
+            if (layout.levelId == OperaSanctuaryProgress.Opera)
+            {
+                var act = layout.acts.Find(a => a.id == m_DisplayedSave.act);
+                if (!string.IsNullOrEmpty(act?.nameKey)) location += " · " + UiText.Get(act.nameKey);
+            }
+            else if (checkpoint != null) location += " · " + m_ZoneNames.RoomName(checkpoint.roomId);
+            m_PauseSave.text = UiText.Get("pause.lastSaved", location);
+            m_SaveNotice.text = UiText.Get("hud.saved");
+        }
+
+        void UpdateSaveNotice()
+        {
+            if (m_SaveNotice == null) return;
+            bool failed = m_Failure.Refresh(GamePause.IsPaused || GameplayHidden);
+            if (m_Checkpoints != null && m_DisplayedSave != m_Checkpoints.LastSaved) RefreshSaveText();
+            bool show = !failed && (m_DisplayedSave != null && !GamePause.IsPaused && GameClock.UnscaledTime < m_SaveUntil);
+            if (show == m_ShowingSave) return;
+            m_ShowingSave = show;
+            m_SaveNotice.EnableInClassList("save-notice--shown", show);
         }
 
         void OnZoneEntered(string zone)
@@ -430,7 +478,8 @@ namespace NullSpace.UI
                     string cycle = Key("RotateCycle") + (strafe.Length > 0 ? $" / {strafe}" : "");
                     string direction = rotation.Direction > 0 ? "+90" : "-90";
                     string comfort = UiText.Get("settings.comfort." + ComfortSettings.Rotation);
-                    m_Hint.text = UiText.Get("rotate.hint", direction, cycle, Key("RotateExecute"), Key("Cancel"),
+                    string hintKey = level != null && level.LevelId == "Level_02_Rotation" ? "opening.preview" : "rotate.hint";
+                    m_Hint.text = UiText.Get(hintKey, direction, cycle, Key("RotateExecute"), Key("Cancel"),
                         comfort, Key("CycleComfort"));
                     if (rotation.Room.Axes.Count > 1)
                         m_Hint.text = UiText.Get("rotate.axis", AxisLabel(rotation), Key("RotateAxis")) + "\n" + m_Hint.text;
@@ -441,6 +490,7 @@ namespace NullSpace.UI
             if (m_Lock != null) m_Lock.EnableInClassList(LockVisibleClass, LockIconVisible);
             UpdateStuck();
             UpdateZoneBanner();
+            UpdateSaveNotice();
             if (m_Fade != null)
                 m_Fade.style.opacity = Mathf.Max(Mathf.Max(rotation != null ? rotation.FadeAlpha : 0f, m_Scale != null ? m_Scale.FadeAlpha : 0f),
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
@@ -504,12 +554,28 @@ namespace NullSpace.UI
             busy |= m_ActiveHint == HintVerb.Mirror && interaction != null && interaction.CurrentTarget is MirrorCrank;
             if (!busy && m_ActiveHint.HasValue)
                 text = HintText(m_ActiveHint.Value, m_ActiveKey);
+            else if (!busy && ApproachingHallStep())
+                text = UiText.Get("opening.step", Key("Jump"));
             else if (!busy && m_MoveHintEnabled && !m_MoveHintDone)
                 text = HintText(HintVerb.Move, "hint.move");
             TutorialText = text;
             if (m_Tutorial == null) return;
             m_Tutorial.EnableInClassList(TutorialVisibleClass, text.Length > 0);
             if (text.Length > 0) m_Tutorial.text = text;
+        }
+
+        // The front door of the shed can be reached again by jumping onto
+        // Dais_S. On arrival the player faces away, so keep the view clear.
+        bool ApproachingHallStep()
+        {
+            if (level == null || level.LevelId != LevelC1M02Autoplay.Id || !m_Graph ||
+                !m_Graph.PlayerRoom || m_Graph.PlayerRoom.RoomId != "Room_HALL") return false;
+            PlayerMotor player = m_Graph.Player;
+            if (!player || !player.IsGrounded) return false;
+            Transform hall = m_Graph.PlayerRoom.transform;
+            Vector3 feet = hall.InverseTransformPoint(player.FeetPosition);
+            return feet.y < .2f && Mathf.Abs(feet.x) < 2.1f && feet.z < -11.8f &&
+                   Vector3.Dot(player.transform.forward, hall.forward) < -.65f;
         }
 
         Camera m_HintCamera;
@@ -584,9 +650,12 @@ namespace NullSpace.UI
                 case HintVerb.Move:
                     string look = input.ActiveScheme == PlayerInputController.GamepadScheme ? Key("Look") : UiText.Get("hint.mouse");
                     return UiText.Get("hint.move", Key("Move"), look);
-                case HintVerb.Scan: return UiText.Get(key, Key("Scan"));
-                case HintVerb.Rotate: return UiText.Get(key, Key("RotateMode"));
-                case HintVerb.Connect: return UiText.Get(key, Key("ConnectMode"));
+                case HintVerb.Scan:
+                    return UiText.Get(level != null && level.LevelId == "Level_01_Entry" ? "opening.scan" : key, Key("Scan"));
+                case HintVerb.Rotate:
+                    return UiText.Get(level != null && level.LevelId == "Level_02_Rotation" ? "opening.rotate" : key, Key("RotateMode"));
+                case HintVerb.Connect:
+                    return UiText.Get(level != null && level.LevelId == "Level_03_Connection" ? "opening.connect" : key, Key("ConnectMode"));
                 case HintVerb.Fold: return UiText.Get(key, Key("FoldMode"));
                 case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Mirror: return UiText.Get(key, Key("Interact"));
@@ -620,7 +689,7 @@ namespace NullSpace.UI
                     : hint.Verb == HintVerb.Night ? "hint.night"
                     : hint.Verb == HintVerb.Scale ? "hint.scale"
                     : "hint.connect";
-                m_ActiveUntil = Time.time + (hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
+                m_ActiveUntil = Time.time + GameSettings.MessageDuration(hint.Verb == HintVerb.Scan ? ScanHintSeconds : VerbHintSeconds);
                 m_HintShows[m_ActiveKey] = HintShowCount(m_ActiveKey) + 1;
                 // A "door spotted" hint belongs to the window it was spotted from.
                 m_ActiveClearsOnTraversal = trigger == HintTrigger.DoorSpotted;
@@ -801,6 +870,12 @@ namespace NullSpace.UI
 
         void OnConnectRejected(string key)
         {
+            if (key == "connect.reject.noTargets" && level != null && level.LevelId == "Level_03_Connection")
+            {
+                ShowRejection(key, () => UiText.Get("opening.noTargets", Key("ConnectMode")),
+                    () => UiText.Get("opening.noTargets.more", Key("ConnectMode")));
+                return;
+            }
             Func<string> more = null;
             if (key == ConnectController.FoldPanelKey || key == ConnectController.CutPanelKey)
             {
@@ -959,6 +1034,7 @@ namespace NullSpace.UI
 
         void OnLanguageChanged()
         {
+            RefreshSaveText();
             // The toast outlives most copy: re-render the live one so a mid-toast language switch retranslates it.
             if (Time.time < m_ToastUntil && m_ToastRender != null && m_ToastText != null)
                 m_ToastText.text = m_ToastRender();
@@ -1023,7 +1099,7 @@ namespace NullSpace.UI
             m_ToastRender = render;
             m_ToastText.text = render();
             m_Toast.EnableInClassList(ToastInfoClass, info);
-            m_ToastUntil = Time.time + seconds;
+            m_ToastUntil = Time.time + GameSettings.MessageDuration(seconds);
         }
 
         public static string RejectionText(RotationRejection rejection)

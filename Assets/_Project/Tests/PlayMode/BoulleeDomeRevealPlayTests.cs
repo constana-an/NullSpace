@@ -82,6 +82,10 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(1f);
             Assert.AreEqual(BoulleeDomeReveal.Phase.Playing, reveal.State);
             Assert.IsTrue(InputCtl.IsHeld, "A12: still looking up");
+            var cue = System.Array.Find(reveal.GetComponents<AudioSource>(), a => a.clip != null && a.clip.name == "BoulleeDomeGrind");
+            Assert.IsNotNull(cue, "the prepared PCM is bound to the real dome source during the reveal");
+            Assert.AreEqual(44100, cue.clip.frequency);
+            Assert.Greater(cue.clip.length, reveal.Timeline.Duration);
             Puzzle.RequestReset();
             yield return WaitUntil(() => reveal.State == BoulleeDomeReveal.Phase.Done, 3f);
             Assert.AreEqual(BoulleeDomeReveal.Phase.Done, reveal.State);

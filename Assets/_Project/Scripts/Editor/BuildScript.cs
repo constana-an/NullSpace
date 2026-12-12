@@ -77,29 +77,22 @@ namespace NullSpace.EditorTools
                     : StampVersion(DateTime.UtcNow, GitCommit(), GitDirty());
                 PlayerSettings.bundleVersion = version;
 
-                Debug.Log($"[BuildScript] {target} {(development ? "Development" : "Release")}: {options.scenes.Length} scenes" +
-                          (development ? "" : " (sandboxes left out)"));
-                BuildReport report = BuildPipeline.BuildPlayer(options);
-                BuildSummary summary = report.summary;
-                Debug.Log($"[BuildScript] {summary.result}: {summary.outputPath} " +
-                          $"({summary.totalSize / (1024f * 1024f):F1} MB, {summary.totalTime.TotalSeconds:F0}s, " +
-                          $"{summary.totalErrors} errors, {summary.totalWarnings} warnings)");
-                // A "Succeeded" build with errors in the report is not usable: a dirty Library once produced
-                // thousands of TypeDB errors and a corrupt level0 that crashed on launch (CLAUDE.md, known pitfalls).
-                exitCode = summary.result == BuildResult.Succeeded && summary.totalErrors == 0 ? 0 : 1;
-                if (exitCode == 0)
+                // For paired release checks, both players must use the very same guarded scenes and version.
+                int second = Array.IndexOf(args, "-alsoBuildWindows");
+                if (second >= 0 && (windows || second + 1 >= args.Length ||
+                    !args[second + 1].EndsWith(".exe", StringComparison.OrdinalIgnoreCase)))
+                    throw new ArgumentException("BuildMacOS -alsoBuildWindows requires a separate .exe path.");
+                exitCode = WritePlayer(options, development, version);
+                if (exitCode == 0 && second >= 0)
                 {
-                    // Next to the player (not inside what gets pushed): Tools/publish_itch.sh hands it to butler.
-                    string versionFile = VersionFilePath(output, windows);
-                    File.WriteAllText(versionFile, version + "\n");
-                    Debug.Log($"[BuildScript] version {version} -> {versionFile}");
+                    options.target = BuildTarget.StandaloneWindows64;
+                    options.locationPathName = args[second + 1];
+                    exitCode = WritePlayer(options, development, version);
                 }
-                if (summary.result == BuildResult.Succeeded && summary.totalErrors > 0)
-                    Debug.LogError($"[BuildScript] Build reported {summary.totalErrors} errors; treating it as failed. " +
-                                   "If they are 'TypeDB ... already registered', reimport the Library.");
             }
             catch (Exception e)
             {
+                exitCode = 1;
                 Debug.LogException(e);
             }
             finally
@@ -109,6 +102,31 @@ namespace NullSpace.EditorTools
 
             if (exitOnFinish)
                 EditorApplication.Exit(exitCode);
+        }
+
+        static int WritePlayer(BuildPlayerOptions options, bool development, string version)
+        {
+            Debug.Log($"[BuildScript] {options.target} {(development ? "Development" : "Release")}: {options.scenes.Length} scenes" +
+                      (development ? "" : " (sandboxes left out)"));
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildSummary summary = report.summary;
+            Debug.Log($"[BuildScript] {summary.result}: {summary.outputPath} " +
+                      $"({summary.totalSize / (1024f * 1024f):F1} MB, {summary.totalTime.TotalSeconds:F0}s, " +
+                      $"{summary.totalErrors} errors, {summary.totalWarnings} warnings)");
+            // A "Succeeded" build with errors in the report is not usable: a dirty Library once produced
+            // thousands of TypeDB errors and a corrupt level0 that crashed on launch (CLAUDE.md, known pitfalls).
+            int exitCode = summary.result == BuildResult.Succeeded && summary.totalErrors == 0 ? 0 : 1;
+            if (exitCode == 0)
+            {
+                // Next to the player (not inside what gets pushed): Tools/publish_itch.sh hands it to butler.
+                string versionFile = VersionFilePath(options.locationPathName, options.target == BuildTarget.StandaloneWindows64);
+                File.WriteAllText(versionFile, version + "\n");
+                Debug.Log($"[BuildScript] version {version} -> {versionFile}");
+            }
+            if (summary.result == BuildResult.Succeeded && summary.totalErrors > 0)
+                Debug.LogError($"[BuildScript] Build reported {summary.totalErrors} errors; treating it as failed. " +
+                               "If they are 'TypeDB ... already registered', reimport the Library.");
+            return exitCode;
         }
 
         /// <summary>

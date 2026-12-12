@@ -1,0 +1,24 @@
+{
+  "steps": [
+    "feet 1.6 12.05 0.35 0",
+    "settle",
+    "expect room Room_401",
+    "walkto 0.1 12 -1.5 5",
+    "lookat -1.6 12.85 -1.5",
+    "wait 0.6",
+    "look 270 0",
+    "press W",
+    "wait 2.8",
+    "release W",
+    "wait 0.4",
+    "walkto 0.2 12 -1.5 5",
+    "walkto 0.2 12 1.5 5",
+    "walkdoor 4.3 12 1.5 5",
+    "expect room Room_402",
+    "walkdoor 4.2 12 1.5 5",
+    "expect room Room_401",
+    "walkto 0.3 12 1.5 4",
+    "lookat 4 13.6 1.5",
+    "wait 0.3"
+  ]
+}

@@ -4,6 +4,7 @@ using NullSpace.Player;
 using NullSpace.Puzzles;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Rendering.Universal;
 
 namespace NullSpace.Playtests
 {
@@ -38,7 +39,38 @@ namespace NullSpace.Playtests
             routeAsset = walkRoute;
         }
 
-        void Awake() => remainingFade = LevelFlow.TakePendingFadeIn() ? LevelFlow.FadeInSeconds : 0f;
+        // Transient direction on the far side of 113, in the street set's coordinates.
+        // Do not put it in the checkpoint: Continue / Respawn use the authored heading.
+        static Vector3? incoming;
+        Vector3? fromStage;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ClearView() => incoming = null;
+
+        internal static void CarryView(PlayerMotor motor)
+        {
+            var camera = motor.GetComponentInChildren<PlayerCamera>();
+            incoming = new Vector3(Mathf.Clamp(motor.FeetPosition.x,-.75f,.75f),
+                Vector3.SignedAngle(Vector3.forward,motor.transform.forward,Vector3.up),camera.Pitch);
+        }
+
+        void Awake()
+        {
+            bool crossing = LevelFlow.TakePendingFadeIn();
+            remainingFade = crossing ? LevelFlow.FadeInSeconds : 0f;
+            if (crossing) fromStage = incoming;
+            incoming = null;
+        }
+
+        internal void ReceiveCart(AudioSource loop)
+        {
+            street = loop;
+            loop.transform.SetParent(transform, true);
+            loop.transform.position = CartPosition;
+            loop.maxDistance = 19f;
+        }
+
+        static readonly Vector3 CartPosition = new Vector3(3.3f,1.3f,27.6f);
 
         void Start()
         {
@@ -63,14 +95,24 @@ namespace NullSpace.Playtests
             }
 #endif
 #if !NULLSPACE_OPERA_REVIEW || NULLSPACE_OPERA_BACKSTAGE
-            street = OperaChangeoverAudio.NightStreet(transform, new Vector3(3.3f,1.3f,27.6f), 19f);
+            if (!street) street = OperaChangeoverAudio.NightStreet(transform, CartPosition, 19f);
             AudioBus.Register(street, AudioBusId.Ambient, .86f);
-            OperaChangeoverAudio.PlayStreet(street);
+            if (!street.isPlaying) OperaChangeoverAudio.PlayStreet(street);
             cistern = OperaChangeoverAudio.Emitter(transform, "Cistern inlet", SoundBank.Pick(SoundId.OnsenWater),
                 new Vector3(-30.1f,-4.4f,5.3f), 24f);
             AudioBus.Register(cistern, AudioBusId.Ambient, .70f);
             cistern.Play();
 #endif
+            if (fromStage is Vector3 view && (progress == null || string.IsNullOrEmpty(progress.landing)))
+            {
+                Vector3 feet = player.FeetPosition - Vector3.right * view.x;
+                player.Teleport(feet, Quaternion.Euler(0,180f + view.y,0));
+                player.GetComponentInChildren<PlayerCamera>().SetPitch(view.z);
+            }
+            OperaStreetLight.Apply(gameObject.scene);
+            eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
+            cameraData = eye.GetUniversalAdditionalCameraData();
+            MatchOcclusionResolution();
             var root = menu.rootVisualElement;
             pauseLayer = root.Q("pause-layer");
             summitLayer = root.Q("summit");
@@ -92,9 +134,26 @@ namespace NullSpace.Playtests
             mainMenu.text = UiText.Get("pause.mainMenu");
         }
 
+        Camera eye;
+        UniversalAdditionalCameraData cameraData;
+        bool downsample;
+
+        // Renderer 1 in SanctuaryPipeline changes only SSAO sampling. Keep native
+        // color, text and silhouette resolution, including after a window resize.
+        void MatchOcclusionResolution()
+        {
+            bool large = eye.pixelWidth * eye.pixelHeight > 2560 * 1440;
+            if (large == downsample) return;
+            downsample = large;
+            cameraData.SetRenderer(large ? 1 : -1);
+        }
+
         void Update()
         {
-            remainingFade = Mathf.Max(0f, remainingFade - Time.unscaledDeltaTime);
+            MatchOcclusionResolution();
+            // Scene activation can take longer than the entire fade. That time was
+            // spent behind black, not displaying the street. Never skip its reveal.
+            remainingFade = Mathf.Max(0f, remainingFade - Mathf.Min(GameClock.UnscaledDeltaTime, .05f));
             if (progress != null && !ReachedSummit && !GamePause.IsPaused)
             {
                 progress.seconds += Time.deltaTime;

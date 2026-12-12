@@ -1,0 +1,15 @@
+route,level,version,resolution,samples,mean_ms,median_ms,p95_ms,p99_ms,max_ms,over_33,shots,thread_warning
+fold,Level_C3_T3_TwoTickets,R6,1920x1080,150,16.78,16.67,17.33,17.57,33.18,0,entry h r crease r_open v,True
+fold,Level_C3_T3_TwoTickets,R8,1920x1080,150,16.78,16.67,17.44,17.57,33.34,1,entry h r crease r_open v,True
+cut,Level_C3_F2_LightCut,R6,1920x1080,150,16.78,16.67,17.41,17.70,33.12,0,entry rest hold released,True
+cut,Level_C3_F2_LightCut,R8,1920x1080,151,16.67,16.67,17.26,17.56,17.59,0,entry rest hold released,True
+parcel,Level_C1M_05_Parcel,R6,1920x1080,150,16.78,16.67,17.45,17.66,33.13,0,entry store cargo k h,True
+parcel,Level_C1M_05_Parcel,R8,1920x1080,150,16.78,16.67,16.97,17.64,33.37,1,entry store cargo k h,True
+gravity,Level_04_Gravity,R6,1920x1080,150,16.77,16.67,17.34,17.60,33.21,0,entry down up side,True
+gravity,Level_04_Gravity,R8,1920x1080,150,16.78,16.67,17.23,17.45,33.35,1,entry down up side,True
+school,Level_C4_School,R6,1920x1080,149,16.89,16.67,16.86,33.32,33.39,1,desk seats hall,True
+school,Level_C4_School,R8,1920x1080,150,16.77,16.67,16.97,17.27,32.42,0,desk seats hall,True
+pass,Level_C1M_02_ShedHall,R6,1920x1080,149,16.89,16.67,17.36,17.68,49.83,1,shed first return,True
+pass,Level_C1M_02_ShedHall,R8,1920x1080,151,16.67,16.66,17.27,17.57,17.58,0,shed first return,True
+rim,Level_C6_SnowInn,R6,1920x1080,148,17.00,16.67,17.35,33.19,33.27,0,detail front,True
+rim,Level_C6_SnowInn,R8,1920x1080,150,16.77,16.67,17.15,17.59,32.82,0,detail front,True

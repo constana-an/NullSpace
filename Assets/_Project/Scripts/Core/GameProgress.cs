@@ -71,6 +71,20 @@ namespace NullSpace.Core
         /// <summary>Drops the cached copy: the next <see cref="Current"/> reads the file again (as after a restart).</summary>
         public static void Reload() => s_Current = null;
 
+        // Returning to the menu must not discard a failed completion. Explicit Reload still simulates a restart.
+        readonly string m_Profile = FilePath;
+        public static void RefreshForMenu()
+        {
+            if (s_Current == null || s_Current.m_Profile != FilePath || !s_Current.WriteFailed) Reload();
+        }
+
+        public bool RetrySave()
+        {
+            if (m_Profile != FilePath) return false;
+            if (WriteFailed) Save();
+            return !WriteFailed;
+        }
+
         Data m_Data = new Data();
 
         /// <summary>The file on disk parsed when loaded (or was written by us since): safe to keep as the backup.</summary>
@@ -122,6 +136,10 @@ namespace NullSpace.Core
         /// <summary>An unreadable main file is copied here (once per load) before anything can overwrite it.</summary>
         public const string CorruptSuffix = ".corrupt";
 
+        public enum ReadResult { New, Loaded, Backup, Unreadable }
+        public ReadResult Source { get; private set; }
+        public bool WriteFailed { get; private set; }
+
         public static GameProgress Load()
         {
             var progress = new GameProgress();
@@ -133,6 +151,7 @@ namespace NullSpace.Core
 
             if (TryRead(readable, out Data data, out string error))
             {
+                progress.Source = ReadResult.Loaded;
                 progress.m_Data = data;
                 progress.m_MainReadable = true;
                 return progress;
@@ -144,11 +163,13 @@ namespace NullSpace.Core
             catch (Exception) { /* best effort */ }
             if (TryRead(path + BackupSuffix, out Data backup, out _))
             {
+                progress.Source = ReadResult.Backup;
                 progress.m_Data = backup;
                 Debug.LogWarning($"[Progress] Could not read {path}: {error}. Restored progress from {path + BackupSuffix}.");
             }
             else
             {
+                progress.Source = ReadResult.Unreadable;
                 Debug.LogWarning($"[Progress] Could not read {path}: {error}. Starting with no progress.");
             }
             return progress;
@@ -652,10 +673,12 @@ namespace NullSpace.Core
                     catch (Exception e) { Debug.LogWarning($"[Progress] Could not back up {path}: {e.Message}"); }
                 }
                 SafeFile.WriteAtomic(path, JsonUtility.ToJson(m_Data, prettyPrint: true));
+                WriteFailed = false;
                 m_MainReadable = true;
             }
             catch (Exception e)
             {
+                WriteFailed = true;
                 Debug.LogWarning($"[Progress] Could not save {path}: {e.Message}");
             }
         }

@@ -41,6 +41,30 @@ namespace NullSpace.Tests.PlayMode
         }
 
         /// <summary>§3.5 step 1: L_01 and D_01 through two panes each, from the middle of H.</summary>
+        [UnityTest]
+        public IEnumerator NoTarget_ExplainsExitThenSpotThroughGlassAndRetry()
+        {
+            yield return LoadAndSettle();
+            yield return WalkTo(new Vector3(0f, 0f, 1.6f));
+            yield return AimAt(Graph.FrameOf("Socket_H_01").Center);
+            yield return Tap(m_Keyboard.cKey);
+            yield return Tap(m_Keyboard.rKey);
+            yield return WaitSeconds(.15f);
+            Assert.AreEqual(ConnectMode.SelectSource, Connect.Mode);
+            StringAssert.Contains("EXIT SELECTION", Hud.ToastText);
+            StringAssert.Contains("WINDOW", Hud.ToastText);
+            yield return Tap(m_Keyboard.cKey);
+            Assert.AreEqual(ConnectMode.Idle, Connect.Mode);
+            yield return WalkTo(new Vector3(1f, 0f, 0f));
+            yield return Discover("Socket_L_01");
+            yield return WalkTo(new Vector3(0f, 0f, 1.6f));
+            yield return AimAt(Graph.FrameOf("Socket_H_01").Center);
+            yield return Tap(m_Keyboard.cKey);
+            yield return Tap(m_Keyboard.rKey);
+            Assert.AreEqual(ConnectMode.SelectTarget, Connect.Mode);
+            Assert.AreEqual("Socket_L_01", Connect.Target);
+        }
+
         IEnumerator DiscoverSideDoors()
         {
             yield return WalkTo(new Vector3(1.5f, 0f, 0f));

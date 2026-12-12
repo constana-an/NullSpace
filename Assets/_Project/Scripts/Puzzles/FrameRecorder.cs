@@ -22,6 +22,12 @@ namespace NullSpace.Puzzles
         int m_Frame;
         FrameAudioCapture m_Audio;
 
+        // Capture-only. Leave prompts, input, puzzle state and scene transitions running.
+        internal static bool CleanView { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCapture() => CleanView = false;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
@@ -34,6 +40,7 @@ namespace NullSpace.Puzzles
             var go = new GameObject(nameof(FrameRecorder));
             DontDestroyOnLoad(go);
             var rec = go.AddComponent<FrameRecorder>();
+            CleanView = Array.IndexOf(args, "-recordClean") >= 0;
             rec.m_Dir = args[i + 1];
             q = Array.IndexOf(args, "-recordQuality");
             if (q >= 0 && q + 1 < args.Length) int.TryParse(args[q + 1], out rec.m_Quality);

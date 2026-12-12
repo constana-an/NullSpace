@@ -7,6 +7,7 @@ using NullSpace.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace NullSpace.Tests.PlayMode
 {
@@ -21,6 +22,26 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => "Level_C4_School";
 
         static ScannerView Scanner => Object.FindAnyObjectByType<ScannerView>();
+
+        [UnityTest]
+        public IEnumerator List_ReusesUnchangedRows_UpdatesAt401()
+        {
+            yield return LoadAndSettle();
+            var scanner = Scanner;
+            scanner.Page = ScannerPage.List;
+            scanner.Open = true;
+            yield return WaitSeconds(0.5f);
+            var body = scanner.GetComponent<UIDocument>().rootVisualElement.Q("scanner-body");
+            Assert.Greater(body.childCount, 0);
+            var row = body[0];
+            yield return WaitSeconds(0.5f);
+            Assert.AreSame(row, body[0], "stationary scan kept its UI elements");
+            Motor.Teleport(new Vector3(1f, 12.05f, 0.4f), Quaternion.identity);
+            yield return WaitSeconds(0.6f);
+            Assert.AreNotSame(row, body[0]);
+            StringAssert.Contains(NullSpace.Core.UiText.Get("scanner.plate", "401"), scanner.Text);
+            StringAssert.DoesNotContain("Plate_401", scanner.Text);
+        }
 
         IEnumerator OpenMap()
         {

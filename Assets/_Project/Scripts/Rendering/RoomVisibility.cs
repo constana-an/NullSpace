@@ -8,8 +8,7 @@ using UnityEngine;
 namespace NullSpace.Rendering
 {
     /// <summary>
-    /// Ch4 §4 room culling, runtime side. Generated (scene object <c>RoomVisibility</c>) only for levels whose JSON has
-    /// <c>"culling": true</c>; the per-room visible sets are baked by <c>RoomVisibilityBake</c> from
+    /// Ch4 §4 room culling, runtime side. The per-room visible sets are baked by <c>RoomVisibilityBake</c> from
     /// <see cref="NullSpace.Spatial.RoomVisibilitySolver"/> and do not depend on the puzzle state.
     ///
     ///  - Visible = the baked set of the room the player's body is in ∪ the set of the room the camera is in (they
@@ -43,6 +42,7 @@ namespace NullSpace.Rendering
         }
 
         [SerializeField] List<Entry> entries = new List<Entry>();
+        [SerializeField] int probeWarmupFrames;
 
         sealed class RoomParts
         {
@@ -113,8 +113,9 @@ namespace NullSpace.Rendering
             $"visible={m_Visible.Count}/{m_Rooms.Count}";
 
         /// <summary>Editor bake: replace the table.</summary>
-        public void SetEntries(IEnumerable<Entry> table)
+        public void SetEntries(IEnumerable<Entry> table, int warmupFrames = 0)
         {
+            probeWarmupFrames = warmupFrames;
             entries = new List<Entry>(table);
         }
 
@@ -190,6 +191,8 @@ namespace NullSpace.Rendering
 
         void LateUpdate()
         {
+            // OnAwake probes capture all rooms before any distant geometry or lights are suppressed.
+            if (probeWarmupFrames > 0 && --probeWarmupFrames == 0) m_Dirty = true;
             if (m_Initialised) Refresh();
         }
 
@@ -224,7 +227,7 @@ namespace NullSpace.Rendering
         void ComputeVisible()
         {
             m_Visible.Clear();
-            m_Visible.UnionWith(VisibleFor(m_Sets, m_Rooms.Keys, m_Enabled, m_BodyRoom, m_CameraRoom));
+            m_Visible.UnionWith(VisibleFor(m_Sets, m_Rooms.Keys, m_Enabled && probeWarmupFrames == 0, m_BodyRoom, m_CameraRoom));
             m_VisibleShells.Clear();
             foreach (RoomParts parts in m_Rooms.Values)
                 if (m_Visible.Contains(parts.Shell.RoomId)) m_VisibleShells.Add(parts.Shell);

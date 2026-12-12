@@ -7,9 +7,8 @@ using UnityEngine;
 namespace NullSpace.EditorTools
 {
     /// <summary>
-    /// Ch4 §4 room culling, generation side: for levels whose JSON has <c>"culling": true</c>, solve the per-room
-    /// visible sets (<see cref="RoomVisibilitySolver"/>) and store them on a scene object <c>RoomVisibility</c>
-    /// (<see cref="RoomVisibility"/>). Levels without the flag get nothing, so their scenes stay byte-identical.
+    /// Bake the per-room visible sets for opted-in levels and the opera into a scene object.
+    /// The opera opts in at build time to keep existing checkpoint hashes (the full JSON) intact.
     /// </summary>
     public static class RoomVisibilityBake
     {
@@ -18,7 +17,9 @@ namespace NullSpace.EditorTools
         /// <summary>Adds the baked <see cref="RoomVisibility"/> to the active scene; null when culling is off.</summary>
         public static RoomVisibility Bake(LevelLayout level)
         {
-            if (level == null || !level.culling) return null;
+            if (level == null) return null;
+            bool opera = level.levelId == NullSpace.Core.OperaSanctuaryProgress.Opera;
+            if (!level.culling && !opera) return null;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             SortedDictionary<string, List<string>> sets = RoomVisibilitySolver.Solve(level);
             var entries = new List<RoomVisibility.Entry>();
@@ -29,7 +30,8 @@ namespace NullSpace.EditorTools
                 total += pair.Value.Count;
             }
             var component = new GameObject(ObjectName).AddComponent<RoomVisibility>();
-            component.SetEntries(entries);
+            // OperaLevelStyle uses time-sliced OnAwake reflections. Allow a full capture before hiding rooms.
+            component.SetEntries(entries, warmupFrames: opera ? 16 : 0);
             Debug.Log($"[RoomVisibilityBake] {level.levelId}: {sets.Count} rooms, mean visible set " +
                       $"{(sets.Count > 0 ? (float)total / sets.Count : 0f):0.0} rooms, solved in {watch.ElapsedMilliseconds} ms");
             return component;

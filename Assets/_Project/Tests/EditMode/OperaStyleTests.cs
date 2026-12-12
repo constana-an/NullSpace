@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using NullSpace.EditorTools;
+using NullSpace.Rendering;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace NullSpace.Tests.EditMode
@@ -10,6 +12,41 @@ namespace NullSpace.Tests.EditMode
     /// fallback. The compiled rooms themselves are checked by the generated scene (collision fingerprint, verify).</summary>
     public class OperaStyleTests
     {
+        [Test]
+        public void WetStreet_CapsOnlyTheReflectedImageAndTracksWindowSize()
+        {
+            var pane = new GameObject("Wet street");
+            try
+            {
+                var mirror = pane.AddComponent<PlanarMirror>();
+                mirror.ResolutionScale = .45f;
+                Assert.AreEqual(new Vector2Int(1296, 839), mirror.TextureSize(2880, 1864));
+                mirror.MaxTextureHeight = 486;
+                Assert.AreEqual(new Vector2Int(864, 486), mirror.TextureSize(1920, 1080));
+                Assert.AreEqual(new Vector2Int(751, 486), mirror.TextureSize(2880, 1864));
+                Assert.AreEqual(new Vector2Int(576, 324), mirror.TextureSize(1280, 720));
+            }
+            finally { Object.DestroyImmediate(pane); }
+        }
+
+        [Test]
+        public void Sanctuary_KeepsBothOcclusionResolutionsInTheExpectedSlots()
+        {
+            const string path = "Assets/_Project/Art/ParadoxSanctuary/V10_3/Lookdev/SanctuaryPipeline.asset";
+            var pipeline = AssetDatabase.LoadMainAssetAtPath(path);
+            var renderers = new SerializedObject(pipeline).FindProperty("m_RendererDataList");
+            for (int i = 0; i < 2; ++i)
+            {
+                var data = renderers.GetArrayElementAtIndex(i).objectReferenceValue;
+                var features = new SerializedObject(data).FindProperty("m_RendererFeatures");
+                var ao = new SerializedObject(features.GetArrayElementAtIndex(0).objectReferenceValue);
+                Assert.AreEqual("ScreenSpaceAmbientOcclusion", ao.targetObject.name);
+                Assert.IsTrue(ao.FindProperty("m_Active").boolValue);
+                var settings = ao.FindProperty("m_Settings");
+                Assert.AreEqual(i == 1, settings.FindPropertyRelative("Downsample").boolValue);
+            }
+        }
+
         [Test]
         public void ChapterSevenUsesOperaStyle()
         {

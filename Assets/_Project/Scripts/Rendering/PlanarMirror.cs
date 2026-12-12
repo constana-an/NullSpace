@@ -43,6 +43,18 @@ namespace NullSpace.Rendering
         public float ResolutionScale { get => resolutionScale; set => resolutionScale = Mathf.Clamp(value, 0.25f, 1f); }
         /// <summary>Half-float target, so lamps keep their HDR value in the reflection (chapter 6 water / ice). Default off.</summary>
         public bool Hdr { get => hdr; set => hdr = value; }
+        /// <summary>Optional height limit for soft reflections. Zero keeps the authored resolution.</summary>
+        public int MaxTextureHeight { get; set; }
+
+        public Vector2Int TextureSize(int width, int height)
+        {
+            float scale = resolutionScale;
+            if (MaxTextureHeight > 0 && height * scale > MaxTextureHeight)
+                scale = (float)MaxTextureHeight / height;
+            return new Vector2Int(Mathf.Max(16, Mathf.RoundToInt(width * scale)),
+                Mathf.Max(16, Mathf.RoundToInt(height * scale)));
+        }
+
         /// <summary>Optional extra condition (chapter 6 ice: only within a few metres); null = always.</summary>
         public System.Func<Camera, bool> Gate { get; set; }
         /// <summary>Build arg <c>-noplanarmirror</c>: no planar reflection renders anywhere (frame-time A/B in one build).</summary>
@@ -71,8 +83,8 @@ namespace NullSpace.Rendering
                 m_Viewer = player != null ? player.GetComponent<Camera>() : null;
             }
             if (m_Viewer == null || !ShouldRender(m_Viewer)) return;
-            RenderFor(m_Viewer, Mathf.Max(16, Mathf.RoundToInt(m_Viewer.pixelWidth * resolutionScale)),
-                Mathf.Max(16, Mathf.RoundToInt(m_Viewer.pixelHeight * resolutionScale)));
+            Vector2Int size = TextureSize(m_Viewer.pixelWidth, m_Viewer.pixelHeight);
+            RenderFor(m_Viewer, size.x, size.y);
         }
 
         /// <summary>Whether <paramref name="viewer"/> can see the pane this frame.</summary>

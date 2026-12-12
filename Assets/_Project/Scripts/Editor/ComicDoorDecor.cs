@@ -336,6 +336,15 @@ namespace NullSpace.EditorTools
             cr.sharedMaterial = mat("FrameRed");
             cr.shadowCastingMode = ShadowCastingMode.Off;
 
+            var edge = new GameObject($"FoldPanel_{id}_Relief");
+            edge.transform.SetParent(geometry, false);
+            edge.transform.localPosition = centre;
+            edge.transform.localRotation = r;
+            var relief = edge.AddComponent<ComicPaperEdge>();
+            edge.GetComponent<MeshRenderer>().sharedMaterial =
+                GreyboxLevelStyle.GetOrCreateShaderMaterial(ComicLevelStyle.MaterialPrefix + "Crease", "NullSpace/Opening/Enamel");
+            edge.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            relief.Configure(id, w, h, zf);
             FoldOpenLook(geometry, id, centre, r, t, w, h, mat);
             FoldGlow(geometry, id, centre, r, t, w, h, corner.transform);
         }

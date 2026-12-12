@@ -243,7 +243,7 @@ namespace NullSpace.Spatial
         static Vector2 RoundV(Vector2 v) => new Vector2(Round(v.x), Round(v.y));
 
         /// <summary>
-        /// Room → rooms one door link away under any reachable puzzle state: authored connections and cut pairs, red
+        /// Room → rooms one door link away under any reachable puzzle state: base, act and cue links, cut pairs, red
         /// doors to every red door of the same type and zone, fold panels to every fold panel of the zone. Symmetric.
         /// </summary>
         public static Dictionary<string, HashSet<string>> DoorPartners(LevelLayout level)
@@ -267,6 +267,18 @@ namespace NullSpace.Spatial
             string RoomOfSocket(string id) => id != null && roomOf.TryGetValue(id, out string r) ? r : null;
             if (level.connections != null)
                 foreach (ConnectionLayout c in level.connections) Link(RoomOfSocket(c?.a), RoomOfSocket(c?.b));
+            // Cue-driven levels share one table for every stage-door pairing. Do not retain other
+            // acts' rooms in the snow inn: its ordinary door films lift culling during capture.
+            if (level.HasCues && level.acts != null)
+                foreach (ActLayout act in level.acts)
+                    if (act?.connections != null)
+                        foreach (ConnectionLayout c in act.connections) Link(RoomOfSocket(c?.a), RoomOfSocket(c?.b));
+            // The cue desk can also re-route a stage door without an act change (the finale street).
+            if (level.cues != null)
+                foreach (CueLayout cue in level.cues)
+                    if (cue?.effects != null)
+                        foreach (CueEffectLayout effect in cue.effects)
+                            if (effect?.connect?.Count == 2) Link(RoomOfSocket(effect.connect[0]), RoomOfSocket(effect.connect[1]));
             if (level.cuts != null)
                 foreach (ConnectionLayout c in level.cuts) Link(RoomOfSocket(c?.a), RoomOfSocket(c?.b));
             for (int i = 0; i < doors.Count; i++)

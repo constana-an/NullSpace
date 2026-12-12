@@ -34,6 +34,27 @@ namespace NullSpace.Tests.EditMode
 
         static List<string> SetOf(LevelLayout level, string room) => RoomVisibilitySolver.Solve(level)[room];
 
+        [Test]
+        public void LaterAct_FixedDoorKeepsNewDestinationAndItsWindow()
+        {
+            var a = Box("A", 0f);
+            var b = Box("B", 10f);
+            var c = Box("C", 20f);
+            a.doors.Add(Door("entry", "North", "Fixed"));
+            b.doors.Add(Door("exit", "North", "Fixed"));
+            b.windows.Add(Window("East"));
+            var level = Level(a, b, c);
+            level.acts.Add(new ActLayout { id = "later", connections = { new ConnectionLayout { a = "entry", b = "exit" } } });
+            CollectionAssert.AreEquivalent(new[] { "A" }, SetOf(level, "A"), "ordinary act links rely on film capture");
+            level.cues.Add(new CueLayout { code = "curtain" });
+            var sets = RoomVisibilitySolver.Solve(level);
+            CollectionAssert.AreEquivalent(new[] { "A", "B", "C" }, sets["A"]);
+            CollectionAssert.Contains(sets["B"], "A");
+            level.acts.Clear();
+            level.cues.Add(new CueLayout { effects = { new CueEffectLayout { connect = { "entry", "exit" } } } });
+            CollectionAssert.AreEquivalent(sets["A"], SetOf(level, "A"), "cue desk link");
+        }
+
         // ------------------------------------------------------------ hand-checked layouts
 
         [Test]

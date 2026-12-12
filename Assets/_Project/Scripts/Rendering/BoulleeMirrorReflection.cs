@@ -51,6 +51,37 @@ namespace NullSpace.Rendering
         public Renderer Face => face;
         /// <summary>Frames a reflection was rendered (tests, frame-time notes).</summary>
         public int RenderCount { get; private set; }
+        public int ReuseCount { get; private set; }
+        internal static bool? TourAdaptive;
+        Matrix4x4 m_Eye, m_Lens, m_FacePose;
+        Vector2Int m_Pixels;
+        double m_RefreshAt;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetTour() => TourAdaptive = null;
+
+        // Only the reflection texture is reused. The primary view, beam and interaction
+        // continue at full rate. Even with a fixed eye the room may be animating.
+        bool CanReuse(Camera viewer)
+        {
+            if (!(TourAdaptive ?? Core.GameSettings.AdaptiveReflections))
+            {
+                m_RefreshAt = 0;
+                return false;
+            }
+            double now = Time.realtimeSinceStartupAsDouble;
+            var pixels = new Vector2Int(viewer.pixelWidth, viewer.pixelHeight);
+            if (now < m_RefreshAt && m_Texture != null && m_Texture.IsCreated() && pixels == m_Pixels
+                && viewer.worldToCameraMatrix.Equals(m_Eye) && viewer.projectionMatrix.Equals(m_Lens)
+                && face.localToWorldMatrix.Equals(m_FacePose)) return true;
+
+            m_Eye = viewer.worldToCameraMatrix;
+            m_Lens = viewer.projectionMatrix;
+            m_FacePose = face.localToWorldMatrix;
+            m_Pixels = pixels;
+            m_RefreshAt = now + 1.0 / 30.0 - 0.001;
+            return false;
+        }
         /// <summary>CPU time of the last reflection render call (submission), ms.</summary>
         public double LastRenderMs { get; private set; }
 
@@ -76,6 +107,11 @@ namespace NullSpace.Rendering
             // A15 (Ch5_A15_Plan, frame time at native resolution): the reflection was rendered over the whole screen at
             // half resolution while the face covers a small part of it; now only over the face's screen rectangle, at
             // the same texel density (same look, a fraction of the pixels)
+            if (CanReuse(m_Viewer))
+            {
+                ReuseCount++;
+                return;
+            }
             Rect r = FaceRect(m_Viewer);
             RenderFor(m_Viewer, Mathf.Max(16, Mathf.RoundToInt(m_Viewer.pixelWidth * resolutionScale * r.width)),
                 Mathf.Max(16, Mathf.RoundToInt(m_Viewer.pixelHeight * resolutionScale * r.height)), r);
@@ -166,6 +202,7 @@ namespace NullSpace.Rendering
 
         void SetOn(bool on)
         {
+            if (!on) m_RefreshAt = 0;
             if (face == null) return;
             m_Block ??= new MaterialPropertyBlock();
             face.GetPropertyBlock(m_Block);

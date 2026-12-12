@@ -12,14 +12,27 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="menu-main" class="main-menu-panel">
+            <ui:VisualElement name="menu-summary" class="menu-summary" picking-mode="Ignore">
+                <ui:VisualElement class="menu-summary-line">
+                    <ui:Label name="menu-current" class="menu-current" />
+                    <ui:Label name="menu-progress" class="menu-progress" />
+                </ui:VisualElement>
+                <ui:VisualElement name="menu-track" class="menu-track" />
+                <ui:Label name="menu-recovery" class="menu-recovery" />
+            </ui:VisualElement>
             <ui:Button name="menu-continue" class="menu-button" text="CONTINUE" />
             <ui:Button name="menu-new" class="menu-button" text="NEW GAME" />
             <ui:Button name="menu-chapters" class="menu-button" text="CHAPTERS" />
             <ui:Button name="menu-settings" class="menu-button" text="SETTINGS" />
             <ui:Button name="menu-quit" class="menu-button" text="QUIT" />
         </ui:VisualElement>
+        <ui:VisualElement name="menu-confirm-new" class="main-menu-panel main-menu-panel--hidden">
+            <ui:Label name="menu-new-warning" class="menu-confirm-copy" />
+            <ui:Button name="menu-cancel-new" class="menu-button" />
+            <ui:Button name="menu-start-new" class="menu-button" />
+        </ui:VisualElement>
         <ui:VisualElement name="menu-chapters-panel" class="main-menu-panel main-menu-panel--hidden">
-            <ui:VisualElement name="menu-chapter-list" />
+            <ui:ScrollView name="menu-chapter-list" class="menu-level-list" mode="Vertical" />
             <ui:Button name="menu-back" class="menu-button" text="BACK" />
         </ui:VisualElement>
         <ui:VisualElement name="menu-levels" class="main-menu-panel main-menu-panel--hidden menu-levels-panel">
