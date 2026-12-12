@@ -46,7 +46,7 @@ namespace NullSpace.Playtests
         Vector3? fromStage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ClearView() => incoming = null;
+        static void ClearView() { incoming = null; s_Timing = s_NoMasonry = null; }
 
         internal static void CarryView(PlayerMotor motor)
         {
@@ -55,12 +55,30 @@ namespace NullSpace.Playtests
                 Vector3.SignedAngle(Vector3.forward,motor.transform.forward,Vector3.up),camera.Pitch);
         }
 
+        // V12 step 02: sectioned timings of the night-street arrival, only with -frametimes.
+        // One [V12Opera] line per section; nothing per object or per frame.
+        static bool? s_Timing, s_NoMasonry;
+        static bool Timing => s_Timing ??= System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-frametimes") >= 0;
+        static bool NoMasonry => s_NoMasonry ??= System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v12operaNoMasonry") >= 0;
+        System.Diagnostics.Stopwatch timer;
+        double startEnd;
+        int startFrame;
+        readonly System.Text.StringBuilder cameraLog = new();
+        double cameraBegin;
+        int cameraCount, framePhase; // 0 off, 1 waiting for the main camera, 2 main camera done, 3 reported
+        double mainEnd, frameEnd;
+
+        static double Now => System.Diagnostics.Stopwatch.GetTimestamp() * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+
         void Awake()
         {
+            var watch = Timing ? System.Diagnostics.Stopwatch.StartNew() : null;
             bool crossing = LevelFlow.TakePendingFadeIn();
             remainingFade = crossing ? LevelFlow.FadeInSeconds : 0f;
             if (crossing) fromStage = incoming;
             incoming = null;
+            if (watch != null)
+                Debug.Log($"[V12Opera] awake frame={Time.frameCount} crossing={crossing} ms={watch.Elapsed.TotalMilliseconds:F2}");
         }
 
         internal void ReceiveCart(AudioSource loop)
@@ -75,6 +93,8 @@ namespace NullSpace.Playtests
 
         void Start()
         {
+            timer = Timing ? System.Diagnostics.Stopwatch.StartNew() : null;
+            double progressMs = 0, audioMs = 0, teleportMs = 0, lightMs = 0;
 #if NULLSPACE_OPERA_REVIEW
             if (OperaReviewProgress.Tracking) gameObject.AddComponent<OperaReviewLandings>().Begin(player);
 #else
@@ -95,6 +115,7 @@ namespace NullSpace.Playtests
                 if (ReachedSummit) progress.Complete();
             }
 #endif
+            if (timer != null) progressMs = timer.Elapsed.TotalMilliseconds;
 #if !NULLSPACE_OPERA_REVIEW || NULLSPACE_OPERA_BACKSTAGE
             if (!street) street = OperaChangeoverAudio.NightStreet(transform, CartPosition, 19f);
             AudioBus.Register(street, AudioBusId.Ambient, .86f);
@@ -104,13 +125,18 @@ namespace NullSpace.Playtests
             AudioBus.Register(cistern, AudioBusId.Ambient, .70f);
             cistern.Play();
 #endif
+            if (timer != null) audioMs = timer.Elapsed.TotalMilliseconds - progressMs;
             if (fromStage is Vector3 view && (progress == null || string.IsNullOrEmpty(progress.landing)))
             {
                 Vector3 feet = player.FeetPosition - Vector3.right * view.x;
                 player.Teleport(feet, Quaternion.Euler(0,180f + view.y,0));
                 player.GetComponentInChildren<PlayerCamera>().SetPitch(view.z);
             }
-            OperaStreetLight.Apply(gameObject.scene, streetMaterials);
+            if (timer != null) teleportMs = timer.Elapsed.TotalMilliseconds - progressMs - audioMs;
+            var lightStats = timer != null ? new OperaStreetLight.Stats() : null;
+            if (NoMasonry) Debug.LogWarning("[V12Opera] -v12operaNoMasonry: diagnostic run, stone keeps URP/Lit (picture differs)");
+            OperaStreetLight.Apply(gameObject.scene, streetMaterials, lightStats, !NoMasonry);
+            if (timer != null) lightMs = timer.Elapsed.TotalMilliseconds - progressMs - audioMs - teleportMs;
             eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
             cameraData = eye.GetUniversalAdditionalCameraData();
             MatchOcclusionResolution();
@@ -126,6 +152,67 @@ namespace NullSpace.Playtests
             ApplyTexts();
             UiText.LanguageChanged += ApplyTexts;
             GamePause.Changed += OnPauseChanged;
+            if (timer != null)
+            {
+                double total = timer.Elapsed.TotalMilliseconds;
+                Debug.Log($"[V12Opera] start frame={Time.frameCount} ms={total:F2} progressMs={progressMs:F2} audioMs={audioMs:F2} " +
+                          $"teleportMs={teleportMs:F2} applyMs={lightMs:F2} uiMs={total - progressMs - audioMs - teleportMs - lightMs:F2} " +
+                          $"materials={streetMaterials.Count}");
+                Debug.Log($"[V12Opera] apply frame={Time.frameCount} {lightStats}");
+                startEnd = Now;
+                startFrame = Time.frameCount;
+                framePhase = 1;
+                UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += OnEndCamera;
+                StartCoroutine(MarkFrameEnd());
+            }
+        }
+
+        // Every camera that renders between the end of Start and the end of the first
+        // frame of the player camera: planar-mirror captures, then the eye.
+        void OnBeginCamera(UnityEngine.Rendering.ScriptableRenderContext _, Camera camera)
+        {
+            if (framePhase != 1) return;
+            cameraBegin = Now;
+            if (cameraCount == 0)
+                cameraLog.Append($" startToFirstCameraMs={cameraBegin - startEnd:F1} firstCameraFrame={Time.frameCount}");
+        }
+
+        void OnEndCamera(UnityEngine.Rendering.ScriptableRenderContext _, Camera camera)
+        {
+            if (framePhase != 1 || camera == null) return;
+            double now = Now;
+            bool main = camera.targetTexture == null && camera.cameraType == CameraType.Game && camera.CompareTag("MainCamera");
+            if (cameraCount++ < 12)
+                cameraLog.Append($" cam{cameraCount}={camera.name.Replace(' ', '_')}:{now - cameraBegin:F1}ms@f{Time.frameCount}");
+            if (!main) return;
+            mainEnd = now;
+            framePhase = 2;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= OnEndCamera;
+        }
+
+        System.Collections.IEnumerator MarkFrameEnd()
+        {
+            var end = new WaitForEndOfFrame();
+            while (framePhase == 1) yield return end;
+            // Resumed after all rendering of the frame in which the eye camera rendered.
+            if (framePhase == 2) frameEnd = Now;
+        }
+
+        // Reported on the next Update, so the gap after rendering (present, GPU wait,
+        // driver pipeline compilation) is part of the same line.
+        void ReportFirstFrame()
+        {
+            framePhase = 3;
+            double now = Now;
+            string mirrors = "";
+            foreach (var mirror in FindObjectsByType<NullSpace.Rendering.PlanarMirror>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (mirror.gameObject.scene == gameObject.scene)
+                    mirrors += $" mirror={mirror.name.Replace(' ', '_')}:n{mirror.RenderCount}:{mirror.LastRenderMs:F1}ms";
+            Debug.Log($"[V12Opera] firstFrame startFrame={startFrame} frame={Time.frameCount} cameras={cameraCount}{cameraLog} " +
+                      $"startToMainEndMs={mainEnd - startEnd:F1} mainEndToFrameEndMs={frameEnd - mainEnd:F1} " +
+                      $"frameEndToNextUpdateMs={now - frameEnd:F1} unscaledDtMs={Time.unscaledDeltaTime * 1000f:F1}{mirrors}");
         }
 
         void ApplyTexts()
@@ -151,6 +238,7 @@ namespace NullSpace.Playtests
 
         void Update()
         {
+            if (framePhase == 2 && frameEnd > 0) ReportFirstFrame();
             MatchOcclusionResolution();
             // Scene activation can take longer than the entire fade. That time was
             // spent behind black, not displaying the street. Never skip its reveal.
@@ -202,6 +290,11 @@ namespace NullSpace.Playtests
 
         void OnDestroy()
         {
+            if (framePhase == 1)
+            {
+                UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= OnEndCamera;
+            }
             foreach (Material material in streetMaterials)
                 if (material) Destroy(material);
             streetMaterials.Clear();

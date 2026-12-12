@@ -12,9 +12,9 @@
 
 | 步骤 | 当前状态 | 下一项可复查的交付物 |
 | --- | --- | --- |
-| 00 接管 | 待开始 | 工作区差异、包版本、分辨率、样本顺序、旧版首轮日志 |
-| 01 雪宿切章 | 待定位 | 默认与禁用门内景的配对结果、分段耗时、已有预热队列的实际行为 |
-| 02 夜街过门 | 待定位 | 直行过门、斜进、停步三种路径，材质准备与实际落地时间 |
+| 00 接管 | **完成**（2026-12-12） | 见下方「00 记录」；证据 `Builds/Visual12/Evidence/00-takeover`、`00-baseline` |
+| 01 雪宿切章 | **V12.0 交付**（r3）：首帧 712→655 ms；最长帧未降到目标（剩脚本初始化） | 默认与禁用门内景的配对结果、分段耗时、已有预热队列的实际行为 |
+| 02 夜街过门 | **V12.0 交付**（r3）：过门最长帧 100→67 ms，inputMs 646→626 | 直行过门、斜进、停步三种路径，材质准备与实际落地时间 |
 | 03 移动闪烁 | 待定位 | 冰面峰值位置与分区证据，镜面、墙缝和步行回归 |
 | 04 夜街水庭 | 待制作 | 五个玩家视点、两版轮廓草案、正式包连续穿门录像 |
 | 05 小屋开场 | 待制作 | 四个同机位、净空和网格预算、低档和高分辨率复测 |
@@ -47,3 +47,63 @@ A/B 设置、样本数、首次与复跑成绩、失效样本原因
 ```
 
 填写时区分“实现完成”“实机已验收”“未复现”“未通过”“已撤回”。外部临时目录可能被清理，关键结果要随项目或本轮 Review 保存。不要把带有访问令牌的控制台输出、个人存档或无关的本机信息写进交接包。
+
+## 交接记录
+
+### 2026-12-12 · 00 接管 · 主 agent（Claude）· 完成
+
+- 工程 `~/Dev/NullSpace`，`main` @ `632911a2`（含 `2087afa9`），Unity 6000.3.28f1，Apple M3 / macOS 26.7.2，24 GB，磁盘余 15 GiB。`V11.3.sha256` 全部 OK。`Builds/Visual11/version.txt` = `2026.12.12.v11.3`。
+- 工作区原有 89 个 `.fbx.meta` 的空白差异（Unity 重导入噪声）+ 1 个 `.mat`，未动；完整差异存 `Builds/Visual12/Evidence/00-takeover/worktree.diff`。
+- 新工具（仓库内）：`Tools/Visual12/ns12_tour.sh`（RUNBOOK C 节的 `ns12_tour`，自动 caffeinate、900 s 超时、失效判定写 `meta.txt`）、`baseline_reruns.sh`（transition / opera straight 交替）、`summarize.py`（逐轮 CSV + 复跑中位数）。
+- V11.3 基线（不录屏，1920×1080，vSync=1，每路线首跑 1 + 复跑 5，全部有效，无失焦/暂停）：`Builds/Visual12/Evidence/00-baseline/summary.csv`
+
+| 路线 | 首跑 | 复跑中位数 |
+| --- | --- | --- |
+| C5→C6 点继续到首帧 | 892.3 ms | 676.1 ms |
+| C5→C6 advance 段最长帧 | 416.7 ms | 233.4 ms |
+| 门内景 `through=initial` | 210.1 ms | 19.0 ms |
+| loadedToCamera | 303.8 ms | 115.1 ms |
+| 113→夜街 crossing 最长帧 | 333.3 ms | 100.0 ms |
+| sceneMs / inputMs | 827.2 / 889.5 | 581.8 / 650.2 |
+| 夜街 / 水庭 P95 | 17.34 / 17.51 | 17.2 / 17.2 |
+
+- **事实**：复跑时门内景只要 19 ms，长帧（183–233 ms）仍在 C6 第一帧（frame 404→405 的间隔）；过门长帧同样落在夜街第一帧。首跑时门内景捕获本身变慢（210 ms，V11 记录 662.79 ms），且后一帧仍有长帧。**假设**：新场景首次绘制时 Metal 创建着色器变体 × 渲染状态（PSO）；首跑还要从 MSL 源码编译（系统 Metal 缓存未命中）。项目里原本没有任何着色器 / PSO 预热。
+- 下一步：Development 包 + Profiler 拆首帧；`PsoWarmup`（`GraphicsStateCollection` 追踪 `-psotrace <dir>`、按关预热、`-nopsowarm` 关闭）做 A/B。
+
+### 2026-12-12 · 01/02 定位 · 主 agent · 原因已确认，修复候选构建中
+
+- 包：`Builds/Visual12/v12.0-r1`（Release，含诊断，行为同 V11.3）、`v12.0-r1dev`（Development，录 PSO 追踪用）。
+- **r1 首跑夜街（新包 = 系统 Metal 缓存未命中）**：`[V12Opera] firstFrame` 中湿路面反射镜 `Night_street_damp_reflections` 的相机首渲染 **930.5 ms**，主相机 95.6 ms；`OperaStreetLight.Apply` 合计 12.1 ms（克隆 27 个材质 0.41 ms，`Resources.Load` shader 9.6 ms）。材质准备不是瓶颈（性能代理结论，计时在 `ParadoxStreetArrival.cs` / `OperaStreetLight.cs`，仅 `-frametimes` 时生效）。
+- **dev 包 `-logshadercompile`**（`GraphicsSettings.logWhenShaderIsCompiled`）：C6 载入到首帧之间着色器首次上传 42 次、合计 **337.7 ms**（单个 0.1–17 ms：ShojiPaper、Inn/Air、Particles/Unlit、SnowInn_Water 等），首帧长帧 700 ms。证据 `Builds/Visual12/Evidence/01-pso-trace/dev-transition/run.log`。
+- **`GraphicsStateCollection` 追踪只在 Development 包里有效**（Release：`BeginTrace` 返回 true 但记录 0 项，`-force-gfx-jobs native/split` 也一样；dev：`parallelPSO=True`，C6 40 变体 / 60 状态，夜街 38 / 75）。做法：dev 包录追踪 → `Assets/_Project/Resources/PSO/<level>_Metal.graphicsstate` → Release 包预热。
+- 修复候选 `PsoWarmup`（`Scripts/Rendering/PsoWarmup.cs`）：`LevelFlowDirector` 在 Completing 时（结算 / 章末镜头 / 113 换景期间）`Resources.LoadAsync` 下一关集合并 `WarmUp()` 放到工作线程，不占主线程；持有集合引用防止 `UnloadUnusedAssets` 卸掉着色器。`-nopsowarm` 关闭（A/B、回退）。编辑器内不预热。
+- 重录追踪：`ns12_tour.sh <dev包> <dir> Level_C5_Monument transition -psotrace <psodir>`，opera 用 `-tourInput straight|angle|stop`；同目录多次运行自动取并集。
+
+### 2026-12-12 · 01/02 配对计时（r3）· 主 agent
+
+- 包：`v12.0-r3` = r1 诊断 + `Resources/PSO/{Level_C6_SnowInn,Level_ParadoxSanctuary}_Metal.graphicsstate`（dev 包追踪）+ 夜街预热排在场景加载之前 + `SpatialFeedbackAudio` 六个合成提示音进程内只算一次。
+- 配对：`Tools/Visual12/paired.sh`，A = V11.3、C = r3、N = r3 `-nopsowarm`，5 轮交替顺序（偶数轮反序）。29/30 有效；A-opera-03 无效（V11.3 巡检 `did not cross Socket_FS_N`，与改动无关）。数据 `Builds/Visual12/Evidence/01-paired-r3/{summary.csv,medians.txt}`。**全部是 Metal 缓存已热的复跑**（r1/r1dev/r2/r3 着色器相同），不是首次观察。
+
+| 中位数 | V11.3 | r3 | r3 -nopsowarm |
+| --- | --- | --- | --- |
+| 过门 crossing 最长帧 | 100.1 | 66.8 | 100.1 |
+| sceneMs / inputMs | 583.1 / 645.5 | 547.4 / 625.8 | 574.6 / 636.7 |
+| 切章首帧 firstFrameMs | 712.3 | 655.1 | 661.5 |
+| 切章 advance 最长帧 | 183.3 | 199.0 | 183.2 |
+| through=initial | 19.4 | 9.5 | 18.2 |
+
+- 结论：预热让过门长帧降约 33 ms（C 对 N，同一包）。缓存热时切章长帧不在 PSO，而在脚本初始化（dev Profiler：场景激活 107 ms、各系统 Start 63 ms、Mono.JIT 约 37 ms、门内景 27 ms，`Builds/Visual12/Evidence/01-profile/transition-spikes.txt`）；vSync 把长帧量化为 16.7 ms 的倍数，差异要用 `-novsync` 诊断看。
+- 冷启动（新包首次运行）的编译成本 338 ms 由预热覆盖，但本机已无法再造冷缓存（不删系统缓存），**冷启动收益未实测**。
+- 下一步：r4 加 `Core/JitWarmup.cs`（后台线程 `RuntimeHelpers.PrepareMethod` 预编译 NullSpace.Runtime + URP 方法，`-nojitwarm` 关闭），`-novsync` 诊断比较 A / r3 / r4。
+
+### 2026-12-12 · JitWarmup · **已撤回**
+
+- 想法：后台线程预编译 Mono 方法，省掉首帧约 37 ms `Mono.JIT`。r4 用 `RuntimeHelpers.PrepareMethod`：Mono 下基本是空操作（18,786 个方法 29 ms）。r5 改用 `MethodHandle.GetFunctionPointer()`：会触发类型的静态构造函数，URP `ShaderDebugPrintManager..cctor` 在后台线程创建 GraphicsBuffer，崩溃（SIGTRAP，`Evidence/01-novsync/smoke-r5/run.log`）。r6 跳过有静态构造函数的类型：编译 12,030 个方法 445 ms，但游戏随后卡死（主线程与后台 JIT 疑似死锁，`smoke-r6-transition/run.log`）。
+- 处理：源码移出工程（存 `Builds/Visual12/Evidence/01-withdrawn/JitWarmup.cs.txt`），r4/r5/r6 包已删。Mono 下首用 JIT 的成本留给 IL2CPP 评估（CLAUDE.md 暂定 Mono，需用户决定）。
+
+### 2026-12-12 · V12.0 交付 · 主 agent
+
+- 试玩包 `Builds/Visual12/v12.0-r3`（8 个启动器，`Tools/Visual12/package.py` 生成，存档 `~/Library/Application Support/NullSpace-Visual12`）。结果与回退写在 `Documentation/Testing/Visual12.md`。
+- 测试：EditMode 4682/4682；PlayMode 快档 868/997 通过 + 1 项按新行为更新后通过（`AudioFixesPlayTests`），128 跳过为慢档；RUNBOOK F 节相关慢档 63/65 通过、2 跳过。
+- 外部代理：GPT（codex）已按用户要求停用到 2026-12-16（memory `feedback-no-gpt-until-1215`）；接手的 Claude 子代理交付了 G1 夜街街角（分支 `v12/04-street` @ ab0f088b，worktree `~/Dev/NullSpace-gpt04`）、G2 工具（`Tools/Visual12/{package,review_page,collect_timing}.py`）、G3 小屋天际线（分支 `v12/05-shed` @ 8f0c5f9e，worktree `~/Dev/NullSpace-gpt05`）。Kimi K1：`PsoWarmupTests.cs`、`Tools/Visual12/pso_check.py`。Gemini A1：`orders/A1_art_notes.md`。工单在 `Documentation/Handoff/Visual12/orders/`。
+- 下一步：V12.1 冰面录像（r3 `-iceDiag 0/32/512/64` 各 3 轮 + 隔离位各 1 轮，`Tools/Visual12/ice_ab.sh`），再合 05/04 分支、生成、指纹对比、截图。

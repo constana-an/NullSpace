@@ -69,6 +69,16 @@ Shader "NullSpace/SHD_SnowInn_Ice"
             CBUFFER_END
             TEXTURE2D(_ReflectionTex);
             SAMPLER(sampler_ReflectionTex);
+            // V12 step 03 diagnostics (IceDiagnostics.cs, build arg -iceDiag <mask>). A plain global outside
+            // UnityPerMaterial (SRP Batcher stays compatible) read as a bit mask: no keywords, no new variants.
+            // 0 (never set) = the shipped look. Bits: 1 floor long-crack colour off, 2 long-crack bend of the
+            // reflection UV off, 4 lamp glare streak / specular / sheen off, 8 frost and fine-crack colour off,
+            // 16 planar reflection off in the shader (mirror still renders; compare with -noplanarmirror),
+            // 32 candidate A (screen-derivative band limit: frost grain, long cracks, no crack UV bend),
+            // 64 candidate B (soft knee on reflected hot spots), 128 frost grain off, 256 reflected hot spots off,
+            // 512 candidate C (floor sheet: alpha falls off over the outermost pixel of each face = edge coverage).
+            float _NS_IceDiag;
+            #define ICE_DIAG(bit) ((((uint)_NS_IceDiag) & (bit)) != 0u)
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings
@@ -155,7 +165,12 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 float frost = 1 - smoothstep(0.0, _FrostWidth * (floorSheet > 0.5 ? 2.6 : 1.0), edge);
                 float3 granule = input.positionWS * 37.0;
                 float3 pixels = fwidth(granule);
-                float detail = 1 - smoothstep(.28, 1.0, max(pixels.x, max(pixels.y, pixels.z)));
+                float cellsPerPixel = max(pixels.x, max(pixels.y, pixels.z));
+                float detail = 1 - smoothstep(.28, 1.0, cellsPerPixel);
+                // candidate A: the grain cells have hard edges, so they crawl while they are only 1-4 px wide; keep
+                // their full contrast only from ~16 px cells and fade it out by ~3 px (old: from 3.6 px, out by 1 px)
+                detail = ICE_DIAG(32) ? 1 - smoothstep(.06, .3, cellsPerPixel) : detail;
+                detail = ICE_DIAG(128) ? 0 : detail;
                 float grain = Hash(floor(granule.xz) + floor(granule.y));
                 frost *= lerp(.875, .75 + .25 * grain, detail);
                 float wet = saturate((_Smoothness - 0.3) / 0.7);       // 0 = dry frosted ice, 1 = wet, glassy
@@ -198,6 +213,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     sheen += c * pow(saturate(dot(n, hl)), 32) * 2;
                 LIGHT_LOOP_END
                 #endif
+                if (ICE_DIAG(4)) { spec = 0; sheen = 0; }
 
                 // inner cracks (blocks) / long skate-like scratches (floor), in world space so tiles don't repeat
                 float2 cp = floorSheet > 0.5 ? input.positionWS.xz * float2(0.9, 2.6)
@@ -256,8 +272,13 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     float fork = dot(rel, d1) + (Hash(c0.xz + 9.1) - 0.5);
                     float forkWidth = max(.004, fwidth(fork) * .5);
                     float branch = smoothstep(-forkWidth, forkWidth, fork);
-                    float longCrack = saturate(IceLine(l1, .008, .024, fwidth(signed1))
-                        + IceLine(l2, .006, .02, fwidth(signed2)) * branch * .8);
+                    float span1 = fwidth(signed1), span2 = fwidth(signed2);
+                    // candidate A: filter the long cracks over ~2 px instead of ~1 (IceLine keeps their energy, so a
+                    // far crack gets wider and fainter rather than dropping out); near cracks are unchanged
+                    span1 = ICE_DIAG(32) ? span1 * 2 : span1;
+                    span2 = ICE_DIAG(32) ? span2 * 2 : span2;
+                    float longCrack = saturate(IceLine(l1, .008, .024, span1)
+                        + IceLine(l2, .006, .02, span2) * branch * .8);
                     float halo = (1 - smoothstep(0.0, 0.18, l1)) * 0.6 + (1 - smoothstep(0.0, 0.13, l2)) * branch * 0.45;
 
                     float3 t1 = normalize(cross(n, v) + float3(1e-4, 0, 0));
@@ -269,6 +290,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                         glare += l2l.color * l2l.distanceAttenuation * Streak(n, v, l2l.direction, t1, t2);
                     LIGHT_LOOP_END
                     #endif
+                    glare = ICE_DIAG(4) ? 0 : glare;
 
                     float3 r = reflect(-v, n);
                     half3 env = lerp(half3(0.14, 0.13, 0.22), half3(0.78, 0.8, 1.0), saturate(r.y * 1.4 + 0.15));
@@ -277,14 +299,17 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     // glare and the frost rim; the fake environment only fills in where no reflection is rendered
                     half3 ice = lerp(half3(0.05, 0.10, 0.19), half3(0.19, 0.28, 0.42), big);
                     half lum = dot(lit, 0.33);
-                    half reflOn = saturate(_ReflectionOn);
+                    half reflOn = ICE_DIAG(16) ? 0 : saturate(_ReflectionOn);
                     col = ice * (lum * 0.27 + 0.08) + env * (0.012 + fres * 0.18) * (0.6 + 0.8 * big) * (1 - 0.8 * reflOn) + glare * 1.6;
                     // glazed, not a mirror: a soft five-tap blur pushed about by the same drift that shades the sheet,
                     // and bent along the long cracks; bright things (lamps, films, lit lacquer) come through strongest
+                    // the reflection bends along the wide halo and the thin crack; candidate A keeps only the halo (the
+                    // thin crack's 1 px ramp moved the sampled lamp by up to 2 reflection texels across 1-3 px)
+                    float crackBend = ICE_DIAG(2) || ICE_DIAG(32) ? 0 : longCrack;
                     float2 suv = GetNormalizedScreenSpaceUV(input.positionCS);
                     float2 ruv = float2(1.0 - suv.x, suv.y)
                                + (float2(VNoise(q * 1.7), VNoise(q * 1.7 + 3.3)) - 0.5) * 0.014
-                               + float2(0.0, 0.006) * (halo + longCrack);
+                               + float2(0.0, 0.006) * (halo + crackBend);
                     float blur = 0.004 + 0.004 * (1 - big);
                     half3 rs = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv).rgb * 0.36;
                     rs += SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, ruv + float2(blur, 0)).rgb * 0.16;
@@ -295,11 +320,21 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     // their colour, and the hot spots burn toward white rather than toward a deeper amber
                     half rl = dot(rs, half3(0.3, 0.59, 0.11));
                     rs = lerp(rs, rl.xxx, 0.4h);
-                    half3 hi = max(rl - 0.55h, 0) * half3(1.0, 0.97, 0.92);
+                    half hot = max(rl - 0.55h, 0);
+                    // candidate B: a soft knee on the hot spot - the 1/3-resolution, un-antialiased reflection pops thin
+                    // bright edges on and off as they cross its texels and this term passes the pop on at full HDR
+                    hot = ICE_DIAG(64) ? hot / (1 + 0.6h * hot) : hot;
+                    hot = ICE_DIAG(256) ? 0 : hot;
+                    half3 hi = hot * half3(1.0, 0.97, 0.92);
                     col += reflOn * _ReflectStrength * (rs * (0.04 + 0.22 * fres) * half3(0.82, 0.9, 1.0) + hi * 0.9);
                     col += _PondSheet * lerp(half3(0.070, 0.116, 0.18), half3(0.145, 0.23, 0.32), big);
-                    col = lerp(col, half3(0.93, 0.96, 1.0) * (lum + 0.3), saturate(halo * .2 + longCrack * .85));
+                    float crackTint = ICE_DIAG(1) ? 0 : longCrack;
+                    col = lerp(col, half3(0.93, 0.96, 1.0) * (lum + 0.3), saturate(halo * .2 + crackTint * .85));
                     float thickLine = smoothstep(0.1, 0.15, edge) * (1 - smoothstep(0.15, 0.24, edge));
+                    // candidate A: at grazing angles the far rim's 5-9 cm ramps are under a pixel; widen them by one
+                    float edgeSpan = fwidth(edge);
+                    thickLine = ICE_DIAG(32) ? smoothstep(0.1 - edgeSpan, 0.15 + edgeSpan, edge)
+                        * (1 - smoothstep(0.15 - edgeSpan, 0.24 + edgeSpan, edge)) : thickLine;
                     col *= 1 - thickLine * 0.25;
                     crack = 0;
                 }
@@ -322,10 +357,19 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                     col = lerp(col, col * 0.9 + (spec + sheen) * 1.5, heat * 0.5);
                     col += drop * heat * (0.18 + 0.5 * hiLight);
                 }
-                col = lerp(col, _Frost.rgb * (lit + 0.15), saturate(frost));
-                col += crack * (floorSheet > 0.5 ? 0.06 : 0.22) * lit;
+                // bit 8 drops only the colour; frost and cracks still raise the alpha below
+                float frostTint = ICE_DIAG(8) ? 0 : frost;
+                float crackTintAll = ICE_DIAG(8) ? 0 : crack;
+                col = lerp(col, _Frost.rgb * (lit + 0.15), saturate(frostTint));
+                col += crackTintAll * (floorSheet > 0.5 ? 0.06 : 0.22) * lit;
                 half a = floorSheet > 0.5 ? 1.0 : lerp(_Opacity * 0.55, 1.0, saturate(absorb + fres * 0.4));
                 a = saturate(max(a, frost * 0.95) + crack * 0.15 + dot(spec, 0.33) + dot(sheen, 0.1) * floorSheet + frameBand * 0.2 + cloud * 0.2);
+                // candidate C: the sheet's long rims are near-horizontal polygon edges with frost-white against dark
+                // wood; their stair steps crawl along the rim while the view turns. Fade the outermost pixel of each face
+                // of the sheet (the 2 cm side faces end up roughly as opaque as the pixels they cover) so the blend does
+                // the edge coverage the rasteriser does not
+                float edgeCover = saturate(edge / max(fwidth(edge), 1e-5) + 0.5); // derivative outside the branch
+                a = ICE_DIAG(512) && floorSheet > 0.5 ? a * edgeCover : a;
                 col = MixFog(col, input.fog);
                 // IceBlock's solid alpha is 0.82: treat that as fully present so solid ice reads solid; its melt fade still scales it
                 return half4(col, a * saturate(_BaseColor.a / 0.82));

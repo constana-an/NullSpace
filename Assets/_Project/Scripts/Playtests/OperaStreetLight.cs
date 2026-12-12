@@ -30,17 +30,44 @@ namespace NullSpace.Playtests
               || name.StartsWith("TowerMatt_M_PS_Limestone", System.StringComparison.Ordinal)
         };
 
-        public static void Apply(Scene scene, List<Material> owned)
+        // V12 step 02 diagnostics. Filled only when the caller passes one (-frametimes);
+        // a null Stats keeps Apply free of any timing or counting work.
+        internal sealed class Stats
         {
+            public double ShaderMs, LightsMs, VolumesMs, RenderersMs, CopyMs, TotalMs;
+            public int Roots, Lights, LightsChanged, Volumes, Renderers, RenderersSwapped, Slots, Copies, Tinted;
+            public bool Ready, Swap;
+
+            public override string ToString() =>
+                $"totalMs={TotalMs:F2} shaderMs={ShaderMs:F2} ready={Ready} swap={Swap} roots={Roots} " +
+                $"lights={Lights}/{LightsChanged} lightsMs={LightsMs:F2} volumes={Volumes} volumesMs={VolumesMs:F2} " +
+                $"renderers={Renderers} swapped={RenderersSwapped} slots={Slots} copies={Copies} copyMs={CopyMs:F2} " +
+                $"tinted={Tinted} renderersMs={RenderersMs:F2}";
+        }
+
+        public static void Apply(Scene scene, List<Material> owned) => Apply(scene, owned, null, true);
+
+        // swapMasonry=false is the V12 diagnostic (-v12operaNoMasonry): lights, grade and
+        // tints stay identical, only the stone keeps its URP/Lit source material. It changes
+        // the picture and exists only to separate the masonry shader's first-draw cost.
+        internal static void Apply(Scene scene, List<Material> owned, Stats stats, bool swapMasonry)
+        {
+            var watch = stats != null ? System.Diagnostics.Stopwatch.StartNew() : null;
+            double mark = 0;
+            double Lap() { double now = watch.Elapsed.TotalMilliseconds, d = now - mark; mark = now; return d; }
             var finish = Resources.Load<Shader>("SHD_OperaMasonry");
-            bool ready = finish && finish.isSupported;
+            bool ready = swapMasonry && finish && finish.isSupported;
+            if (stats != null) { stats.ShaderMs = Lap(); stats.Ready = finish && finish.isSupported; stats.Swap = swapMasonry; }
             var copies = new Dictionary<Material,Material>();
             var properties = new MaterialPropertyBlock();
             foreach (var root in scene.GetRootGameObjects())
             {
+                if (stats != null) stats.Roots++;
                 foreach (Light light in root.GetComponentsInChildren<Light>(true))
                 {
                     string id = light.name;
+                    float intensityBefore = light.intensity;
+                    Color colorBefore = light.color;
                     if (id.StartsWith("Street_Lamp_") || id.StartsWith("Street_East_Lamp_"))
                     {
                         light.color = new Color(1f,.717f,.47f);
@@ -83,10 +110,17 @@ namespace NullSpace.Playtests
                         light.intensity *= 1.25f;
                     }
                     else if (id == "V9_Return_Amber") light.intensity *= .72f;
+                    if (stats != null)
+                    {
+                        stats.Lights++;
+                        if (light.intensity != intensityBefore || light.color != colorBefore) stats.LightsChanged++;
+                    }
                 }
+                if (stats != null) stats.LightsMs += Lap();
 
                 foreach (var volume in root.GetComponentsInChildren<Volume>(true))
                 {
+                    if (stats != null) stats.Volumes++;
                     if (volume.name != "Sanctuary color and bloom" || !volume.sharedProfile) continue;
                     if (volume.profile.TryGet<Bloom>(out var bloom))
                     {
@@ -100,6 +134,7 @@ namespace NullSpace.Playtests
                         grade.contrast.Override(6f);
                     }
                 }
+                if (stats != null) stats.VolumesMs += Lap();
 
                 foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
                 {
@@ -116,6 +151,7 @@ namespace NullSpace.Playtests
                         r.name == "SM_PS_V2_Rock_Passage_Barrel_Vault");
                     bool changed = false;
                     var materials = r.sharedMaterials;
+                    if (stats != null) { stats.Renderers++; stats.Slots += materials.Length; }
                     for (int i=0; i<materials.Length; ++i)
                     {
                         var m = materials[i];
@@ -125,9 +161,11 @@ namespace NullSpace.Playtests
                         {
                             if (!copies.TryGetValue(m, out Material copy))
                             {
+                                double before = stats != null ? watch.Elapsed.TotalMilliseconds : 0;
                                 copy = new Material(m) { name = m.name, shader = finish };
                                 copies.Add(m,copy);
                                 owned.Add(copy);
+                                if (stats != null) { stats.Copies++; stats.CopyMs += watch.Elapsed.TotalMilliseconds - before; }
                             }
                             materials[i] = copy;
                             changed = true;
@@ -156,9 +194,12 @@ namespace NullSpace.Playtests
                         r.GetPropertyBlock(properties,i);
                         properties.SetColor(tint,value);
                         r.SetPropertyBlock(properties,i);
+                        if (stats != null) stats.Tinted++;
                     }
                     if (changed) r.sharedMaterials = materials;
+                    if (changed && stats != null) stats.RenderersSwapped++;
                 }
+                if (stats != null) stats.RenderersMs += Lap();
             }
 
             // A cold rim at the far end of the warm street. Short, shadowless and confined
@@ -172,6 +213,7 @@ namespace NullSpace.Playtests
             rim.range = 5.9f;
             rim.intensity = 3.6f;
             rim.shadows = LightShadows.None;
+            if (stats != null) stats.TotalMs = watch.Elapsed.TotalMilliseconds;
         }
     }
 }

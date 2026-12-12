@@ -149,7 +149,12 @@ namespace NullSpace.Puzzles
             {
                 Advancing = state == PuzzleState.Completing || state == PuzzleState.Complete;
                 if (state == PuzzleState.Completing && m_StreetLoad == null)
+                {
+                    // V12: warm the street's pipeline states during the changeover. Request it before the scene: async
+                    // loads run in request order, and behind the scene it only arrived after the crossing.
+                    Rendering.PsoWarmup.Prewarm(GoalScene);
                     m_StreetLoad = LevelFlow.PrepareHandoff(GoalScene);
+                }
                 if (state == PuzzleState.Complete)
                 {
 #if !NULLSPACE_OPERA_REVIEW
@@ -190,6 +195,11 @@ namespace NullSpace.Puzzles
                 WingInfo completedWing = m_Chapter != null ? Chapters.WingOf(level.LevelId) : null;
                 if (completedWing != null) s_WingSeconds += puzzle.CompletionSeconds;
                 bool chapterEnd = NextLevelInChapter == null;
+                // V12 (01): warm the next scene's recorded pipeline states on a worker job while this level's
+                // completion / results screen is still up, so its first rendered frame does not create them.
+                Rendering.PsoWarmup.Prewarm(!string.IsNullOrEmpty(GoalScene) ? GoalScene
+                    : !chapterEnd ? AdvanceTarget
+                    : Chapters.NextChapter(m_Chapter)?.Levels.FirstOrDefault());
                 // A wing-select point stops here: no auto-advance, the wing select screen takes over
                 // (Chapters_V2_Design §3). Everything else with a v2 next level advances as before.
                 Advancing = !string.IsNullOrEmpty(GoalScene) || (!chapterEnd && !WingSelectPoint && AdvanceTarget != null);

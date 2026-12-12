@@ -69,7 +69,21 @@ namespace NullSpace.Rooms
             m_Source.playOnAwake = false;
             m_Source.spatialBlend = 0f;
             AudioBus.Register(m_Source, AudioBusId.Sfx, volume);
-            m_Clips = new[]
+            m_Clips = SharedCues();
+        }
+
+        // V12 (01): the six cues are deterministic syntheses (fixed tones, fixed whoosh seed), so they are made once
+        // per process and shared by every level instead of being rebuilt on each scene activation (~25 ms of the
+        // snow inn's first frame). They survive scene switches (no Destroy, DontUnloadUnusedAsset).
+        static AudioClip[] s_SharedCues;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetSharedCues() => s_SharedCues = null;
+
+        static AudioClip[] SharedCues()
+        {
+            if (s_SharedCues != null && System.Array.TrueForAll(s_SharedCues, c => c != null)) return s_SharedCues;
+            s_SharedCues = new[]
             {
                 Tones("Cue_Select", 0.09f, new[] { 1320f }, 0.02f, 0f),
                 Tones("Cue_Connect", 0.75f, new[] { 523f, 784f }, 0.28f, 0.35f),
@@ -78,6 +92,8 @@ namespace NullSpace.Rooms
                 Tones("Cue_Complete", 2.6f, new[] { 392f, 523f, 659f, 784f }, 0.9f, 0.22f),
                 Tones("Cue_Reset", 0.45f, new[] { 659f, 440f }, 0.12f, 0.12f),
             };
+            foreach (AudioClip clip in s_SharedCues) clip.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+            return s_SharedCues;
         }
 
         void Start()
@@ -115,8 +131,7 @@ namespace NullSpace.Rooms
                 AudioBus.Unregister(m_PaperReturn);
                 Destroy(m_PaperReturn);
             }
-            if (m_Clips != null)
-                foreach (AudioClip clip in m_Clips) if (clip != null) Destroy(clip);
+            // m_Clips are the shared cues (SharedCues): kept for the next level.
             foreach (AudioClip clip in new[] { m_SealClip, m_PassClip, m_ArriveClip, m_FoldClip, m_UnfoldClip, m_CutClip,
                          m_MonumentPassClip, m_MonumentConnectClip, m_MonumentCompleteDayClip, m_MonumentCompleteNightClip })
                 if (clip != null) Destroy(clip);

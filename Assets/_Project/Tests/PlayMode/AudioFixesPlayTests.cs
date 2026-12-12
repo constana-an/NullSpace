@@ -563,7 +563,9 @@ namespace NullSpace.Tests.PlayMode
                 Field<AudioClip>(footstep, "m_Land"), Field<AudioSource>(fall, "m_Source").clip,
                 Field<AudioSource>(ending, "m_Wind").clip,
             };
-            clips.AddRange(Field<AudioClip[]>(spatial, "m_Clips"));
+            // V12 (01): the six spatial cues are shared for the whole process (SpatialFeedbackAudio.SharedCues), so they
+            // must survive their owner instead; checked below. Everything else is still released with its owner.
+            AudioClip[] sharedCues = Field<AudioClip[]>(spatial, "m_Clips");
             clips.AddRange(Field<AudioClip[]>(footstep, "m_Steps"));
             Assert.IsTrue(clips.All(c => c != null), "exercise the lazy fallback creation paths before destruction");
             string[] names = clips.Select(c => c.name).ToArray();
@@ -575,6 +577,11 @@ namespace NullSpace.Tests.PlayMode
             yield return null;
             yield return null;
             for (int i = 0; i < clips.Count; i++) Assert.IsTrue(clips[i] == null, "owned native clip released: " + names[i]);
+            Assert.IsTrue(sharedCues.Length == 6 && sharedCues.All(c => c != null), "shared spatial cues outlive their owner");
+            var next = new GameObject("AudioFixes_SharedCueOwner", typeof(AudioSource));
+            m_Owned.Add(next);
+            var again = next.AddComponent<SpatialFeedbackAudio>();
+            CollectionAssert.AreEqual(sharedCues, Field<AudioClip[]>(again, "m_Clips"), "a later level reuses the same clips");
         }
 
         [UnityTest]
