@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>NULL SPACE · 第七轮现场观察</title>
+<style>
+:root{--ink:#182136;--line:#d6d6cf;--muted:#55616c;--green:#086660;--paper:#f7f6f1;--gold:#ffd5ab;--red:#9e382c;--mono:ui-monospace,SFMono-Regular,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.68 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+header{background:#172238;color:#fff}main,.shell{margin:0 auto;width:min(1170px,92%)}main{padding:26px 0 68px}.row,nav,.actions,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row,nav{justify-content:space-between}nav{min-height:70px;padding:14px 0;border-bottom:1px solid #ffffff29}.brand,.eyebrow,small,.badge,output{font-family:var(--mono);font-variant-numeric:tabular-nums}.brand{display:flex;align-items:center;gap:15px;letter-spacing:2px;font-size:17px}.icon{display:inline-block;width:20px;height:20px;border:2px solid white;position:relative;margin:0 6px 5px 1px}.icon:after{content:"";position:absolute;left:6px;top:5px;width:16px;height:16px;border:2px solid #ff746a}.badge,.eyebrow{letter-spacing:.06em;font-size:12px;font-weight:600}.badge{color:var(--gold);padding-left:11px;border-left:1px solid #ffffff60}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.32;letter-spacing:-.024em}h1{font-size:clamp(28px,4vw,43px);margin:10px 0}h2{font-size:23px;margin:6px 0 12px}h3{font-size:17px;margin-bottom:5px}.hero{display:grid;grid-template-columns:1fr auto;align-items:center;padding:33px 0;gap:20px}.hero p{max-width:720px;color:#d3dce7}.hero .eyebrow{color:#97d3cb}.count{min-width:150px;text-align:right}.count b{font:500 43px/1.3 var(--mono);color:var(--gold)}.count span{display:block;color:#c4d3e3;font-size:13px}.tabs{gap:5px}.tabs button{min-width:92px;padding:12px 21px;border-radius:5px 5px 0 0;border:0;background:#ffffff0b;color:#dbe4f2;font-family:var(--mono)}.tabs button[aria-pressed=true]{color:var(--ink);background:var(--paper);font-weight:700}.tabs .summary{margin-left:auto;font-family:inherit}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:5px;min-width:0}button,summary{cursor:pointer}button{padding:8px 13px;font-size:14px;line-height:1.48;background:white;border:1px solid #b9bfc4}button:hover{filter:brightness(.95)}nav button{color:white;background:transparent;border:1px solid #ffffff63}nav button:first-child{color:var(--ink);background:#a8ddd5;border-color:#a8ddd5}button:focus-visible,summary:focus-visible,input:focus,textarea:focus,select:focus{outline:3px solid #d98656;outline-offset:2px}
+input,textarea,select{border:1px solid #bdc5c8;width:100%;background:#fff;padding:8px 10px}textarea{min-height:76px;display:block;resize:vertical;line-height:1.55}label,small,.fine{font-size:13px;color:var(--muted)}label>select,label>input,label>textarea{display:block;font-size:14px;color:var(--ink);margin-top:4px}input[type=checkbox]{width:17px;height:17px;accent-color:var(--green);margin:0 6px 0 0;vertical-align:middle;display:inline;flex-shrink:0}label.check{display:flex;align-items:center;gap:2px;min-height:35px}b{font-weight:650}.eyebrow{color:var(--green)}.storage{margin-bottom:16px;font-size:13px;color:var(--muted)}#msg{color:var(--green);font-weight:550;overflow-wrap:anywhere}#msg.bad,.bad{color:var(--red)}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,30%);gap:28px;align-items:start}
+section,aside>div,details{margin-bottom:20px}section,aside>div,.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px 24px}.guide{background:#edece4;margin-bottom:22px;padding:14px 20px}summary{font-weight:600}.guide p{margin:10px 0}.guide li{margin-bottom:6px}.field{display:grid;grid-template-columns:106px minmax(0,1fr) 162px;gap:14px;align-items:start;padding-top:17px;border-top:1px solid var(--line);margin-top:18px}.sub{grid-column:2/-1}.field .tag{font:600 13px var(--mono);color:var(--green);margin-bottom:7px}.field select{padding-left:6px}.field textarea{min-height:86px}.meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin:8px 0}.meta select{width:auto}.list{border-top:3px solid var(--green);font-size:14px;padding:19px}.list h2{font-size:20px}.list details{margin:14px 0 0;padding-top:13px;border-top:1px solid var(--line)}.list button{font-size:13px}.timeline{max-height:420px;overflow-y:auto;padding:0;list-style:none;font-size:13px}.timeline li{display:grid;grid-template-columns:51px 1fr;gap:6px;border-bottom:1px solid #eee;padding:7px 0;overflow-wrap:anywhere}.timeline time{font:12px/1.9 var(--mono);color:var(--muted)}.timeline .key{font-weight:600;color:var(--green)}.timeline .reject{color:var(--red)}.notice{background:#fff1df;color:#713913;padding:10px 13px;font-size:13px;margin-top:10px;border-radius:4px}.hint{color:var(--muted);font-size:14px;margin:8px 0}.go{border-left:3px solid #a87440;padding:0 0 0 14px;margin-top:18px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{gap:7px}.pick{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.cards div{padding:17px;background:#edf1ef;border-top:3px solid var(--green)}.cards strong{font-size:25px;display:block}.cards p{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:11px 12px;text-align:left}th{font-weight:500;color:var(--muted)}.ok{color:var(--green);font-weight:600}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:16px 0 0}.no{color:#7b8390}#participant{scroll-margin-top:20px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.list{margin-top:0}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{grid-template-columns:100px minmax(0,1fr) 154px}.tabs button{min-width:65px}.hero{padding:25px 0}}
+@media(max-width:650px){nav{row-gap:15px}.brand{font-size:15px}.actions button{font-size:13px;padding:7px 9px}.hero{display:block;padding:21px 0 14px}.hero p{font-size:14px}.count{display:flex;gap:12px;align-items:center;text-align:left;margin-top:12px}.count b{font-size:24px}.tabs{flex-wrap:nowrap;gap:2px}.tabs button{min-width:0;padding:12px 5px;font-size:13px;flex:1}.tabs .summary{flex:1.8}section,aside>div{padding:17px 14px}.field,.pair,.cards,.pick,aside{grid-template-columns:1fr}.field{gap:8px}.sub{grid-column:1}.field .tag{display:inline;margin-right:8px}.field h3{display:inline}.field .fine{margin-top:5px}.cards{gap:8px}.cards div{padding:12px}.cards strong{font-size:19px}.grid,aside{gap:0}.guide{padding:13px}.guide ol{padding-left:20px}.meta select{max-width:100%}.badge{font-size:11px}h2{font-size:21px}label.check{min-height:30px}main{padding-top:15px}}
+@media print{nav button,.tabs,.guide,.storage,button{display:none}header{background:#fff;color:#162137}aside{display:block}.grid{display:block}.hero p,.count b,.count span{color:#192438}.field,table{break-inside:avoid}.scroll{overflow:visible}td,th{padding:5px}section{padding:10px}table{font-size:12px}}
+.clockbar{background:#ebefeb;margin:0 0 15px;padding:11px 14px;border-radius:6px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.clockbar output{font-size:20px;color:var(--green);margin-right:auto}.clockbar span{font-size:13px;color:var(--muted)}.clockbar button,.stamp{font-size:13px;padding:6px 10px}.stamp{margin-top:6px;padding:3px 9px}.clockbar button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}.clockbar .fine{flex-basis:100%}@media(max-width:650px){.clockbar{gap:6px}.clockbar span{width:100%}.clockbar button{font-size:12px;padding:5px 8px}.clockbar output{font-size:17px}}@media print{.clockbar,.stamp{display:none}}.timeline.only li:not(.key):not(.reject){display:none}.list .check{margin-top:7px}.timeline{margin-top:0}.timeline .key{overflow-wrap:anywhere}.list>p + details{margin-top:13px}</style></head><body>
+<header><div class="shell"><nav><div class="brand"><i class="icon"></i>NULL SPACE <span class="badge">主持人专用</span></div>
+<div class="actions"><button id="importer">导入记录</button><button id="backup">备份 JSON</button><button id="export">导出 CSV</button><input type="file" id="files" multiple accept=".json,.tsv" hidden></div></nav>
+<div class="hero"><div><div class="eyebrow">07　/　首次试玩　·　MAC</div><h1>他们在哪里停下，又是怎么走下去的？</h1><p>先连玩开场四关，再单独玩《歌剧院》。记下两次过门前的判断。别让玩家看到本页。</p></div>
+<div class="count"><b id="total">0 / 4</b><span>已收齐的现场记录</span></div></div>
+<div class="tabs" id="tabs"></div></div></header>
+<main><div class="row storage"><span id="save"></span><span id="msg" role="status" aria-live="polite"></span></div>
+<details class="guide"><summary>主持流程与判定规则</summary>
+<ol><li>只给玩家独立的试玩包和编号。先确认没玩过两段、没看过相关演示，征得同意后记录。需要录像时另征同意，只录游戏窗口。不要展示预告、观察表或其他人的记录。</li>
+<li>用同一台机器时，先检查语言、按键、音量和运动模式。让玩家自行选择舒适设置并记下。每个入口都新建进度。第一段过完第四关就退出，第二段从序曲开始。可随时停玩。</li>
+<li>先说“按你平常的方式玩，想停就停。”观察转身、停步和误连后的下一步。玩家明确求助时，先记原话和时间，再给最小提示。游戏内自带引导不算主持人提示。</li>
+<li>两次换景都记下玩家先看哪里，返场后选了哪条路。玩家在 113 门前自然停下时，可问“你觉得进去会到哪？看到了什么？”径直通过就别拦。过门后的回答只能作补充。</li>
+<li>每次判定都分开填。门前准确说出去向并解释依据，才计独立辨认。只看向门、没有回答或过门后才说，选“到达未完成”并记下情况。没到的节点选“未到”。未观察到的细节不要猜。</li>
+<li>收场后补记最早阻碍与提示。结束或中途停止的场次才进入统计。两人卡在同一步，优先检查这一步，只改一个因素，再换新玩家复测。</li></ol>
+<p class="fine">本页离线运行，浏览器只在本机保存。换设备前请备份 JSON。事件文件只帮你定位，不能证明是否独立解题、是否看懂。无需记录姓名。</p></details>
+<div id="participant"></div><footer>NULL SPACE　/　07　·　固定游戏版本 f148a337　·　现场记录只保存在本机。导出前请检查备注是否含个人信息。</footer></main><script id="rules">
+"use strict";
+const ids=['P01','P02','P03','P04'], rev="R7-f148a337-v1";
+const marks=["待判定","独立完成","提示后完成","到达未完成","未到"];
+const phases=["待试玩","观察中","已结束","中途停止"];
+const methods=["待记录","门前主动说出","门前中性提问","门前给过提示","过门后才答","没有回答","未到"];
+const steps=[
+ ["1-01","入口","第一次停步或转身后，往哪里走？"],
+ ["1-02","小屋","先选哪扇门？进大厅后有没有折返？"],
+ ["1-03","旋转","第一次尝试后，怎样找到出口？"],
+ ["1-04","连接","首次误连或被拒后做了什么？没发生就记“无”。"],
+ ["GO 01","前厅","先看哪里？返场后先去哪？过门前怎么说？"],
+ ["GO 02","夜街","先看哪里？返场后先去哪？过门前怎么说？"]
+];
+const snags=["1-01 转身","1-02 认路","1-03 旋转","1-04 选门","1-04 误连后恢复","第一次换景","第一次返场","第一次门前辨认","第二次换景","第二次返场","第二次门前辨认"];
+const stageNames={A:"开场四关",B:"歌剧院"};
+function blank(){
+ const p={phase:0,fresh:false,agreed:false,setup:"",block:"",hint:"",other:"",A:"",B:""};
+ steps.forEach((_,i)=>{p["s"+i]=0;p["t"+i]="";p["n"+i]="";if(i>=4){p["m"+i]=0;p["q"+i]=""}});
+ snags.forEach((_,i)=>p["k"+i]=false);
+ return p;
+}
+const newBook=()=>Object.fromEntries(ids.map(id=>[id,blank()]));
+function check(p){
+ const missing=[];
+ if(!p.fresh || !p.agreed)missing.push("确认新玩家和记录许可");
+ if(p.phase<2)missing.push("标记结束或中途停止");
+ for(let i=0;i<6;i++){
+  const s=p["s"+i], m=p["m"+i], label=steps[i][0];
+  if(!s){missing.push(label+" 待判定");continue}
+  if(s===4)continue;
+  if(!p["t"+i].trim()||!p["n"+i].trim())missing.push(label+" 补时间和观察");
+  if(i>=4){
+   if(!m || m===6)missing.push(label+" 补回答时机");
+   if(s===1 && m!==1 && m!==2)missing.push(label+" 过门前无提示答对才能计独立");
+   if(s===2 && m!==3)missing.push(label+" 提示后完成需在门前回答");
+   if(m>0&&m<4&&!p["q"+i].trim())missing.push(label+" 补原话和依据");
+  }
+ }
+ if(steps.some((_,i)=>p["s"+i]===2||(p["s"+i]!==4&&p["m"+i]===3))&&!p.hint.trim())missing.push("补提示时间与原话");
+ if(!p.block.trim()&&(p.phase===3||snags.some((_,i)=>p["k"+i])))missing.push("补首个阻碍或停止原因");
+ if(steps.every((_,i)=>p["s"+i]===4))missing.push("未到任何节点，不纳入统计");
+ return missing;
+}
+function summary(book){
+ const done=ids.filter(id=>!check(book[id]).length);
+ const count=fn=>done.filter(id=>fn(book[id])).length;
+ const independent=(p,at)=>at.every(i=>p["s"+i]===1);
+ const totals=[[0,1,2,3],[4,5],[0,1,2,3,4,5]].map(at=>count(p=>independent(p,at)));
+ const nodes=steps.map((_,i)=>[1,2,3,4].map(s=>count(p=>p["s"+i]===s)));
+ const repeated=snags.map((key,i)=>[key,done.filter(id=>book[id]["k"+i])]).filter(r=>r[1].length>=2);
+ return {done,totals,nodes,repeated,pass:done.length===4?totals[2]>=3:null};
+}
+const eventTypes=["level_start","level_complete","rotate","connect","traverse","go","act","undo","reset","zone_reset","first_stop","first_contact","first_rejection"];
+function parseLog(text){
+ if(typeof text!=="string"||text.length>1500000)throw Error("事件文件太大或格式不对");
+ const lines=text.trimEnd().split(/\r?\n/);
+ const [version,id,part,ticket,build,...extra]=lines.shift().split("\t");
+ if(!ids.includes(id)||version!=="NS7/1"||!["A","B"].includes(part)||build!=="f148a337"||extra.length||!new RegExp("^"+part+"-[A-Za-z0-9]{8}$").test(ticket))
+  throw Error("只接收本轮玩家的 TSV。自动演练和原始日志不可导入");
+ if(lines.pop()!=="END\t"+lines.length||lines.length<1)throw Error("事件文件不完整");
+ let last=0;
+ const events=lines.map(line=>{
+  const a=line.split("\t"),[time,level,event]=a;
+  if(a.length!==7||!/^\d{1,7}$/.test(time)||Number(time)<last||!eventTypes.includes(event)||
+    !(part==="A"?/^1-0[1-4]$/:/^6-01b?$/).test(level)||!a.slice(3).every(w=>/^[A-Za-z0-9.,_-]{1,64}$/.test(w)))
+   throw Error("事件格式或段落不一致");
+  last=Number(time);return a
+ });
+ const first=events.find(e=>e[2]==="level_start");
+ if(!first||first[1]!== (part==="A"?"1-01":"6-01"))throw Error("缺少本段起点");
+ return {id,part,ticket,events};
+}
+function restore(raw){
+ const obj=JSON.parse(raw);
+ if(!obj||obj.rev!==rev||!obj.book)throw Error("备份版本不匹配");
+ const clean=newBook();
+ for(const id of ids){
+  const p=obj.book[id];
+  if(!p||typeof p!=="object")throw Error("缺少玩家记录");
+  for(const [k,v] of Object.entries(clean[id])){
+   const x=p[k];
+   if(typeof x!==typeof v || (typeof x==="number" && (!Number.isInteger(x)||x<0||x>=(k==="phase"?phases:k.startsWith("m")?methods:marks).length)))throw Error("备份字段无效");
+   if(k==="A"||k==="B"){if(x){const d=parseLog(x);if(d.id!==id||d.part!==k)throw Error("玩家或段落不符")}}
+   else if(typeof x==="string"&&x.length>4000)throw Error("备注过长");
+   clean[id][k]=x
+  }
+ }
+ return clean;
+}
+function cell(v){
+ let s=String(v??"");
+ if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"'
+}
+function sheet(book){
+ const sums=summary(book);
+ const rows=[["编号","状态","纳入统计","新玩家","同意记录","关卡","判定","时间","观察","回答时机","过门前原话和依据","阻碍","首次受阻","给过的提示","设置","补充","第一段编号","第二段编号"]];
+ for(const id of ids){
+  const p=book[id];
+  steps.forEach(([key,name],i)=>rows.push([id,phases[p.phase],sums.done.includes(id)?"是":"否",p.fresh?"是":"否",p.agreed?"是":"否",key+" "+name,marks[p["s"+i]],p["t"+i],p["n"+i],i<4?"":methods[p["m"+i]],p["q"+i],snags.filter((_,j)=>p["k"+j]).join("、"),p.block,p.hint,p.setup,p.other,...["A","B"].map(k=>p[k]?parseLog(p[k]).ticket:"")]))
+ }
+ return "\uFEFF"+rows.map(a=>a.map(cell).join(",")).join("\r\n")+"\r\n";
+}
+</script><script>
+const el=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clocks=Object.create(null);
+function stampSeconds(t){return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
+function shown(){
+ const c=clocks[tab]; if(!c)return "--:--";
+ return stampSeconds(Math.floor(((c.end||Date.now())-c.start)/1000));
+}
+function tickClock(){if(el("clock"))el("clock").textContent=shown()}
+setInterval(tickClock,500);
+function clockPanel(){
+ const c=clocks[tab];
+ return '<div class="clockbar"><span>'+tab+'　现场计时</span><output id="clock">'+shown()+'</output>'+
+ ["A","B"].map(k=>'<button data-clock="'+k+'" aria-pressed="'+!!(c&&c.phase===k&&!c.end)+'">'+k+' 段开始</button>').join("")+
+ '<button data-clock="end">停止</button><div class="fine">启动游戏时按对应的开始键。“记下时间”只填写当前观察点。刷新页面会停止计时，已填时间会保存。</div></div>'
+}
+let book=newBook(),tab="P01",safeStore=true;
+const key="nullspace/"+rev;
+const msg=(s,bad=false)=>{el("msg").textContent=s;el("msg").className=bad?"bad":""};
+try{
+ const old=localStorage.getItem(key);
+ if(old)book=restore(old);
+ el("save").textContent=old?"已恢复本机记录":"本机自动保存 · 离开前请备份";
+}catch{safeStore=false;el("save").textContent="本机存储不可用或版本不符，请用 JSON 备份。"}
+function persist(){
+ if(safeStore)try{localStorage.setItem(key,JSON.stringify({rev,book}));el("save").textContent="已保存到本机 · "+new Date().toLocaleTimeString("zh-CN")}
+ catch{el("save").textContent="自动保存失败，请立即备份 JSON。";el("save").className="bad"}
+}
+function select(k,label,options){return '<label>'+label+'<select data-k="'+k+'">'+options.map((t,i)=>'<option value="'+i+'" '+(book[tab][k]===i?'selected':'')+'>'+t+'</option>').join("")+'</select></label>'}
+function input(k,label,ph,area=false){
+ const value=esc(book[tab][k]),attr=' data-k="'+k+'" placeholder="'+esc(ph)+'" maxlength="'+(area?3000:240)+'"';
+ return '<label>'+label+(area?'<textarea'+attr+'>'+value+'</textarea>':'<input type="text"'+attr+' value="'+value+'">')+'</label>';
+}
+function tick(k,label){return '<label class="check"><input data-k="'+k+'" type="checkbox" '+(book[tab][k]?'checked':'')+'>'+label+'</label>'}
+function field(i){
+ const [code,name,hint]=steps[i];
+ return '<div class="field"><div><div class="tag">'+code+'</div><h3>'+name+'</h3><div class="fine">'+hint+'</div></div>'+
+ input('n'+i,i<4?'动作与原话':'第一眼与返场路线',i<4?'按发生顺序记下观察到的动作':'拉杆后先看哪，返场后先找哪扇门',true)+
+ '<div>'+select('s'+i,'判定',marks)+input('t'+i,'本段时间','分:秒 或现场顺序')+'<button class="stamp" data-stamp="'+i+'">记下时间</button></div>'+
+ (i<4?'':'<div class="sub pair">'+select('m'+i,'何时回答',methods)+input('q'+i,'玩家原话和判断依据','保留过门前的回答，回看另记')+'</div>')+'</div>';
+}
+const msgMap={level_start:"开始",level_complete:"抵达终点",rotate:"旋转",connect:"连接",traverse:"过门",go:"拉杆",act:"换幕",undo:"撤销",reset:"重置",zone_reset:"区域重置",first_stop:"首次停步",first_contact:"首次持续受阻",first_rejection:"首次操作被拒"};
+function timeline(part){
+ const data=book[tab][part];
+ if(!data)return '<details><summary>'+stageNames[part]+' · 未导入</summary><p class="hint">可直接填写观察。收到 '+tab+'-'+part+' 的 TSV 后，点顶部“导入记录”。</p></details>';
+ const d=parseLog(data);
+ let show=0,pass=0;
+ const content=d.events.map(([t,l,k,a,b,r,e])=>{
+  let text=l+'　'+msgMap[k];
+  const no=r==="blocked"||r==="rejected";
+  if(k==="traverse"&&a==="STAGE_Paint"&&r==="ok")text+=' 113（第 '+(++pass)+' 次）'+(b==="FOY_Main"?"前厅":b==="STREET_S"?"夜街":"");
+  if(k==="go"&&r==="ok")text+=' · 成功 '+(++show);
+  if(k==="level_complete"&&l==="6-01")text="6-01　剧场段结束";else if(k==="level_complete")text+=' · '+e+' 秒';
+  if(k.startsWith("first_"))text+=' · '+a+'，朝向 '+b+'°，关内 '+r+' 秒，位置 '+e;
+  else if(a!=="STAGE_Paint"&&(a!=="-"||b!=="-"))text+=' · '+a+' → '+b;
+  if(no)text+=r==="blocked"?" · 受阻":" · 被拒";
+  const cls=no?"reject":k==="level_start"||k==="go"||k==="level_complete"||a==="STAGE_Paint"||(part==="A"&&(k.startsWith("first_")||k==="connect"||k==="rotate"))?"key":"";
+  return '<li class="'+cls+'"><time>'+Math.floor(+t/60)+':'+String(+t%60).padStart(2,"0")+'</time><span>'+esc(text)+'</span></li>'
+ }).join("");
+ return '<details open><summary>'+stageNames[part]+' · '+d.events.length+' 条事件</summary><small>'+esc(d.ticket)+'</small><label class="check"><input type="checkbox" data-filter="'+part+'" checked>只看关键事件</label><ol id="events'+part+'" class="timeline only">'+content+'</ol><button data-remove="'+part+'">移除此段事件</button></details>'
+}
+function participant(){
+ return clockPanel()+'<div class="grid"><div><section><div class="row"><div class="eyebrow">'+tab+'　/　场次</div>'+select("phase","场次状态",phases)+'</div>'+
+ '<div class="meta">'+tick("fresh","确认首次接触两段，没看过演示")+tick("agreed","已同意本次观察记录")+'</div>'+
+ input("setup","语言、设备与舒适设置","例如 中文，键鼠，减少运动")+
+ '<p class="hint">完成一段后再填判定。中途停玩也收表，没走到的节点选“未到”。</p></section>'+
+ '<section><div class="eyebrow">A　/　连续游玩</div><h2>开场四关</h2><p class="hint">观察第一次转身、第一次走错后的处理。只记看得见的动作。游戏内的房间旋转和玩家转身要分开记。</p>'+
+ [0,1,2,3].map(field).join("")+'</section>'+
+ '<section><div class="eyebrow">B　/　独立新进度</div><h2>113 号门，两次去向</h2><div class="go">玩家自然停下时可以问“你觉得进去会到哪？看到了什么？”不提前点出门号和目标，过门后补问不计独立辨认。</div>'+
+ [4,5].map(field).join("")+'</section>'+
+ '<section><div class="eyebrow">C　/　复盘</div><h2>哪些地方真的卡住了？</h2><p class="hint">只勾有现场证据的步骤。同一个人反复尝试只算一次。</p>'+
+ '<div class="pick">'+snags.map((s,i)=>tick("k"+i,s)).join("")+'</div>'+
+ input("block","首次受阻或停止原因","本段时间、动作和影响。没有就留空。",true)+
+ input("hint","主持人给过的提示","写明哪一段、何时、说了什么。不要记玩家姓名。",true)+
+ input("other","玩家感受与回看补充","标明是现场回答还是事后回看。",true)+
+ '<div class="notice" id="missing"></div></section></div>'+
+ '<aside><div class="list"><div class="eyebrow">现场复核</div><h2>事件时间线</h2><p class="hint">导入本人的两份 TSV，按启动后的约略分秒定位。事件只供核对，不自动打分。两段各自从零计时。</p>'+
+ timeline("A")+timeline("B")+'</div><div class="list"><h3>收场前核对</h3><p class="fine" id="pending"></p><p class="hint">停步、碰到障碍或连接被拒，都不代表玩家已经迷路。按键成功也不能证明玩家理解了变化。</p>'+
+ '<button id="report">查看四人汇总</button></div></aside></div>'
+}
+function report(){
+ const s=summary(book),N=s.done.length;
+ const verdict=s.pass===null?"还不能下结论":s.pass?"达到本轮观察目标":"未达到本轮观察目标";
+ const cards=["独立完成开场","两次门前均独立答对","同时做到两项"].map((title,i)=>'<div>'+title+'<strong>'+(N?s.totals[i]+" / 4":"待观察")+'</strong><p>'+(N<4?'还有 '+(4-N)+' 场待收齐':'四名首次玩家')+'</p></div>').join("");
+ const counts=s.nodes.map(([ok,h,f,no],i)=>'<tr><td>'+steps[i].join("　")+'</td><td>'+(N-no)+'</td><td class="ok">'+ok+'</td><td>'+h+'</td><td>'+f+'</td><td>'+no+'</td><td>'+(N>no?ok+' / '+(N-no):'—')+'</td></tr>').join("");
+ const rows=ids.map(id=>'<tr><td><button data-tab="'+id+'">'+id+'</button></td><td>'+phases[book[id].phase]+'</td><td>'+(s.done.includes(id)?'已收齐':'待核对')+'</td>'+steps.map((_,i)=>'<td>'+marks[book[id]["s"+i]]+'</td>').join("")+'</tr>').join("");
+ const flags=s.repeated.map(([name,who])=>'<p class="notice">'+name+'　·　'+who.join("、")+'。先核对下面的时间和原话。</p>').join("");
+ return '<section><div class="eyebrow">07　/　四人汇总</div><h2>'+verdict+'</h2><p class="hint">四人都收齐后，检查是否至少三名玩家各自独立完成开场，并在两次跨门之前认出目的地。中途停止但记录完整的场次计入分母。</p><div class="cards">'+cards+'</div><div class="scroll"><table><thead><tr><th>观察点</th><th>到达</th><th>独立</th><th>提示后</th><th>到达未完成</th><th>未到</th><th>独立 / 到达</th></tr></thead><tbody>'+counts+'</tbody></table></div><p class="hint">当前纳入 '+(N?s.done.join("、"):'零场')+'。未到与到达后未完成分开计算。四人样本只用于定位问题。</p></section>'+
+ '<section><h2>逐人核对</h2><div class="scroll"><table><thead><tr><th>场次</th><th>状态</th><th>统计</th>'+steps.map(([k])=>'<th>'+k+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>'+
+ '<section><h2>两人以上卡住的步骤</h2>'+(flags||'<p class="hint">'+(N<2?'可统计场次不足两场。':'暂时没有两人标记同一步。')+'</p>')+
+ s.done.map(id=>'<p class="hint"><b>'+id+'</b>　'+esc(book[id].block||'没有补充记录')+'</p>').join("")+'</section>';
+}
+function update(){
+ const result=summary(book);
+ el("total").textContent=result.done.length+" / 4";
+ if(tab==="summary")return;
+ const needs=check(book[tab]),line=needs.length?needs.join(" · "):"这场已收齐，计入四人汇总。";
+ el("pending").textContent=line;el("missing").textContent=line;
+ el("missing").className=needs.length?"notice":"ok";
+}
+function render(){
+ el("tabs").innerHTML=ids.concat("summary").map(id=>'<button data-tab="'+id+'" class="'+(id==='summary'?'summary':'')+'" aria-pressed="'+(tab===id)+'">'+(id==='summary'?"四人汇总":id)+'</button>').join("");
+ el("participant").innerHTML=tab==="summary"?report():participant();
+ update()
+}
+document.addEventListener("input",e=>{
+ const w=e.target,k=w.dataset.k;
+ if(w.dataset.filter){el("events"+w.dataset.filter).classList.toggle("only",w.checked);return}
+ if(!k||tab==="summary")return;
+ book[tab][k]=w.type==="checkbox"?w.checked:w.tagName==="SELECT"?Number(w.value):w.value;msg("");persist();update()
+});
+document.addEventListener("click",e=>{
+ const b=e.target,d=b.dataset;
+ if(d.clock){
+  const c=clocks[tab];
+  if(d.clock==="end"){if(c&&!c.end)c.end=Date.now()}
+  else {
+   if(c&&!c.end&&!confirm("开始新计时？已填的时间不会改变。"))return;
+   clocks[tab]={phase:d.clock,start:Date.now()};
+   if(!book[tab].phase){book[tab].phase=1;persist()}
+  }
+  render()
+ }
+ if(d.stamp!==undefined){
+  const c=clocks[tab],k="t"+d.stamp,phase=+d.stamp<4?"A":"B";
+  if(!c||c.phase!==phase){b.textContent="先开始 "+phase+" 段计时";return}
+  if(book[tab][k]&&!confirm("替换这个时间？"))return;
+  const inp=document.querySelector('[data-k="'+k+'"]');
+  inp.value=shown();inp.dispatchEvent(new Event("input",{bubbles:true}));b.textContent="已记下"
+ }
+ if(d.tab||b.id==="report"){tab=d.tab||"summary";msg("");render();window.scrollTo(0,0)}
+ if(d.remove&&confirm("移除这一段的本地时间线？观察笔记和原文件会保留。")){book[tab][d.remove]="";persist();render()}
+});
+function download(text,ext,mime){
+ const u=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement("a");
+ a.href=u;a.download="NullSpace-R7-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+}
+el("backup").onclick=()=>download(JSON.stringify({rev,book},null,2),"json","application/json");
+el("export").onclick=()=>download(sheet(book),"csv","text/csv;charset=utf-8");
+el("importer").onclick=()=>el("files").click();
+el("files").onchange=async e=>{
+ const list=[...e.target.files];e.target.value="";
+ if(!list.length)return;
+ try{
+  if(list.some(f=>/\.json$/i.test(f.name))){
+   if(list.length!==1||list[0].size>14000000)throw Error("请单独选择一份 JSON 备份");
+   const next=restore(await list[0].text());
+   if(JSON.stringify(book)!==JSON.stringify(newBook())&&!confirm("恢复备份会替换本机四场记录。已备份当前内容并继续？"))return;
+   ids.forEach(id=>delete clocks[id]);book=next;tab="summary";msg("已恢复四场记录");
+  }else{
+   if(list.length>8||list.some(f=>f.size>1500000||!/\.tsv$/i.test(f.name)))throw Error("请选本轮 TSV，最多八份");
+   const entries=[],seen=new Set();
+   for(const f of list){
+    const text=await f.text(),d=parseLog(text),id=d.id+d.part;
+    if(seen.has(id))throw Error("同一编号和段落只能选一个文件");
+    seen.add(id);entries.push({...d,text})
+   }
+   const old=entries.filter(d=>book[d.id][d.part]&&book[d.id][d.part]!==d.text);
+   if(old.length&&!confirm("替换 "+old.map(d=>d.id+"-"+d.part).join("、")+" 的时间线？已有观察笔记会保留。"))return;
+   for(const d of entries)book[d.id][d.part]=d.text;
+   tab=entries[0].id;msg("已按编号导入 "+entries.length+" 段事件，判定由主持人填写。")
+  }
+  persist();render();
+ }catch(err){msg("未导入。"+(err instanceof SyntaxError?"备份格式不正确":err.message),true)}
+};
+render();
+</script></body></html>
