@@ -179,6 +179,7 @@
     { "key": "level.Level_C5_Monument", "en": "THE MONUMENT", "zh": "纪念碑" },
     { "key": "level.Level_C6_SnowInn", "en": "THE SNOW INN", "zh": "雪宿" },
     { "key": "hint.move", "en": "[{0}] MOVE   [{1}] LOOK", "zh": "[{0}] 移动   [{1}] 视角" },
+    { "key": "opening.step", "en": "[{0}] JUMP UP ONTO THE STEP", "zh": "[{0}] 跳上门前的台阶" },
     { "key": "opening.scan", "en": "LOOK BACK THROUGH THE WINDOW   [{0}] SCAN", "zh": "隔窗回望来路   [{0}] 扫描" },
     { "key": "opening.rotate", "en": "LOOK UP AT THE DOOR   [{0}] ROTATE PREVIEW", "zh": "抬头看门   [{0}] 预览旋转" },
     { "key": "opening.preview", "en": "RED OUTLINE = DOOR AFTER ROTATION   {0}   [{1}] switch   [{2}] rotate   [{3}] cancel   ({4}, [{5}])", "zh": "红框是门的新位置   {0}   [{1}] 切换   [{2}] 旋转   [{3}] 取消   （{4}，[{5}]）" },

@@ -550,12 +550,28 @@ namespace NullSpace.UI
             busy |= m_ActiveHint == HintVerb.Mirror && interaction != null && interaction.CurrentTarget is MirrorCrank;
             if (!busy && m_ActiveHint.HasValue)
                 text = HintText(m_ActiveHint.Value, m_ActiveKey);
+            else if (!busy && ApproachingHallStep())
+                text = UiText.Get("opening.step", Key("Jump"));
             else if (!busy && m_MoveHintEnabled && !m_MoveHintDone)
                 text = HintText(HintVerb.Move, "hint.move");
             TutorialText = text;
             if (m_Tutorial == null) return;
             m_Tutorial.EnableInClassList(TutorialVisibleClass, text.Length > 0);
             if (text.Length > 0) m_Tutorial.text = text;
+        }
+
+        // The front door of the shed can be reached again by jumping onto
+        // Dais_S. On arrival the player faces away, so keep the view clear.
+        bool ApproachingHallStep()
+        {
+            if (level == null || level.LevelId != LevelC1M02Autoplay.Id || !m_Graph ||
+                !m_Graph.PlayerRoom || m_Graph.PlayerRoom.RoomId != "Room_HALL") return false;
+            PlayerMotor player = m_Graph.Player;
+            if (!player || !player.IsGrounded) return false;
+            Transform hall = m_Graph.PlayerRoom.transform;
+            Vector3 feet = hall.InverseTransformPoint(player.FeetPosition);
+            return feet.y < .2f && Mathf.Abs(feet.x) < 2.1f && feet.z < -11.8f &&
+                   Vector3.Dot(player.transform.forward, hall.forward) < -.65f;
         }
 
         Camera m_HintCamera;

@@ -11,7 +11,7 @@ namespace NullSpace.Rendering
         static readonly int Breeze = Shader.PropertyToID("_Breeze");
         MaterialPropertyBlock properties;
         MeshRenderer air;
-        public float Elapsed { get; private set; }
+        float elapsed;
 
         void Awake()
         {
@@ -21,9 +21,10 @@ namespace NullSpace.Rendering
 
         void LateUpdate()
         {
-            if (GamePause.IsPaused || ComfortSettings.Rotation == RotationComfort.ReducedMotion || !air.isVisible) return;
-            Elapsed += Time.deltaTime;
-            properties.SetFloat(Breeze, Elapsed);
+            if (GamePause.IsPaused || ComfortSettings.Rotation == RotationComfort.ReducedMotion) return;
+            // Keep both galleries in phase even when a camera culls one of them.
+            elapsed += Time.deltaTime;
+            properties.SetFloat(Breeze, elapsed);
             air.SetPropertyBlock(properties);
         }
     }

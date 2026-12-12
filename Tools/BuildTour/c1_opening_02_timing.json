@@ -1,0 +1,30 @@
+{
+  "steps": [
+    "settle",
+    "frames shed 2.5",
+    "feet 4.4 .01 -4.8 0",
+    "settle",
+    "lookat 0 1.7 0",
+    "wait .45",
+    "feet 0 .01 -6.7 0",
+    "settle",
+    "walkdoor 0 0 0",
+    "expect room Room_HALL",
+    "walkto 0 -30 -11",
+    "look 0 9",
+    "wait .6",
+    "frames hall 2.5",
+    "look 180 7",
+    "wait .45",
+    "feet 0 -29.99 13 180 8",
+    "settle",
+    "lookat 6 -28 13",
+    "wait .5",
+    "frames pillar 2.5",
+    "walkdoor 8 -30 13",
+    "expect room Room_Y",
+    "lookat 0 2 0",
+    "wait .6",
+    "frames garden 2.5"
+  ]
+}

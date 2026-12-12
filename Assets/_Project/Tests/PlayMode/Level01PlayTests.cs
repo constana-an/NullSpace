@@ -25,22 +25,29 @@ namespace NullSpace.Tests.PlayMode
             var layer = Graph.PlayerRoom.GetComponentInChildren<NullSpace.Rendering.FirstLightAir>();
             Assert.IsNotNull(layer);
             Assert.IsNull(layer.GetComponent<Collider>());
+            var mesh = layer.GetComponent<MeshRenderer>();
+            var properties = new MaterialPropertyBlock();
+            float Breeze()
+            {
+                mesh.GetPropertyBlock(properties);
+                return properties.GetFloat("_Breeze");
+            }
             var initial = ComfortSettings.Rotation;
             try
             {
                 ComfortSettings.Rotation = RotationComfort.Smooth;
-                float t = layer.Elapsed;
+                float t = Breeze();
                 yield return WaitSeconds(.3f);
-                Assert.Greater(layer.Elapsed, t);
+                Assert.Greater(Breeze(), t);
                 ComfortSettings.Rotation = RotationComfort.ReducedMotion;
-                t = layer.Elapsed;
+                t = Breeze();
                 yield return WaitSeconds(.25f);
-                Assert.AreEqual(t, layer.Elapsed);
+                Assert.AreEqual(t, Breeze());
                 GamePause.Pause();
                 ComfortSettings.Rotation = RotationComfort.Smooth;
                 yield return null;
                 yield return null;
-                Assert.AreEqual(t, layer.Elapsed);
+                Assert.AreEqual(t, Breeze());
             }
             finally
             {

@@ -1,0 +1,23 @@
+{
+  "steps": [
+    "settle",
+    "walkdoor 0 0 8",
+    "expect room Room_R",
+    "walkto 0 0 16",
+    "look 0 5",
+    "wait .6",
+    "frames chamber 2.5",
+    "look 0 60",
+    "wait .5",
+    "look 0 10",
+    "tap Q",
+    "wait .55",
+    "frames preview 2.5",
+    "tap R",
+    "wait 1.65",
+    "frames ready 2.5",
+    "walkdoor 0 0 23",
+    "expect room Room_X",
+    "wait .35"
+  ]
+}

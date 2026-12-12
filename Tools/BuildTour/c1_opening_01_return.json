@@ -1,0 +1,19 @@
+{
+  "steps": [
+    "settle",
+    "look 90 0",
+    "press W",
+    "wait 2.1",
+    "release W",
+    "expect room Room_A",
+    "wait 1.35",
+    "shot glass",
+    "look -90 0",
+    "press W",
+    "wait .3",
+    "release W",
+    "look 0 0",
+    "walkdoor -2.5 0 12",
+    "expect room Room_B"
+  ]
+}
