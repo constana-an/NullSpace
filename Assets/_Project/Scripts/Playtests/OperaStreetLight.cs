@@ -1,3 +1,4 @@
+using NullSpace.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -54,6 +55,11 @@ namespace NullSpace.Playtests
 
                 foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
                 {
+                    // The pavement filters its reflections into broad streaks. Keep the
+                    // 1080p reflection detail on larger displays, without scaling the eye
+                    // camera, slowing updates or changing the water in the court.
+                    if (r.name == "Night street damp reflections" && r.TryGetComponent<PlanarMirror>(out var mirror))
+                        mirror.MaxTextureHeight = 486; // 1080 x the authored 0.45 scale
                     Bounds b = r.bounds;
                     bool nearStreet = b.max.z >= 13f && b.min.z <= 29f && b.min.x <= 10 && b.max.x >= -4;
                     var materials = r.sharedMaterials;

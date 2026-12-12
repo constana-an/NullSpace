@@ -4,6 +4,7 @@ using NullSpace.Player;
 using NullSpace.Puzzles;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Rendering.Universal;
 
 namespace NullSpace.Playtests
 {
@@ -109,6 +110,9 @@ namespace NullSpace.Playtests
                 player.GetComponentInChildren<PlayerCamera>().SetPitch(view.z);
             }
             OperaStreetLight.Apply(gameObject.scene);
+            eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
+            cameraData = eye.GetUniversalAdditionalCameraData();
+            MatchOcclusionResolution();
             var root = menu.rootVisualElement;
             pauseLayer = root.Q("pause-layer");
             summitLayer = root.Q("summit");
@@ -130,8 +134,23 @@ namespace NullSpace.Playtests
             mainMenu.text = UiText.Get("pause.mainMenu");
         }
 
+        Camera eye;
+        UniversalAdditionalCameraData cameraData;
+        bool downsample;
+
+        // Renderer 1 in SanctuaryPipeline changes only SSAO sampling. Keep native
+        // color, text and silhouette resolution, including after a window resize.
+        void MatchOcclusionResolution()
+        {
+            bool large = eye.pixelWidth * eye.pixelHeight > 2560 * 1440;
+            if (large == downsample) return;
+            downsample = large;
+            cameraData.SetRenderer(large ? 1 : -1);
+        }
+
         void Update()
         {
+            MatchOcclusionResolution();
             // Scene activation can take longer than the entire fade. That time was
             // spent behind black, not displaying the street. Never skip its reveal.
             remainingFade = Mathf.Max(0f, remainingFade - Mathf.Min(GameClock.UnscaledDeltaTime, .05f));
