@@ -283,6 +283,24 @@ namespace NullSpace.EditorTools
             clear.renderQueue = (int)RenderQueue.Transparent;
             EditorUtility.SetDirty(clear);
             int n = 0;
+            // M4 (CoplanarFaceCheck): the band, the axis discs and the door frames were drawn in the planes of the
+            // greybox walls, which the compiled shell's skins now occupy: draw them 0.05 % towards the pivot (≤2 mm in
+            // an 8 m cube; 4 mm put the band in the hatch nameplate's board plane). Renderers only (none of them has a collider); rotation snaps the root, not these.
+            if (root.GetComponent<RoomShell>() is RoomShell shell)
+            {
+                Vector3 pivot = shell.PivotWorld;
+                const float k = 0.9995f;
+                var parts = band.GetComponentsInChildren<Renderer>(true).Select(r => r.transform).ToList();
+                foreach (Transform t in root.Find(GreyboxRoomBuilder.GeometryName))
+                    if (t.name.StartsWith("AxisDisc_", StringComparison.Ordinal) || t.name.StartsWith("DoorFrame_", StringComparison.Ordinal))
+                        parts.Add(t);
+                foreach (Transform t in parts)
+                {
+                    if (t.GetComponent<Collider>() != null) continue;
+                    t.position = pivot + (t.position - pivot) * k;
+                    t.localScale *= k;
+                }
+            }
             foreach (Renderer r in band.GetComponentsInChildren<Renderer>(true))
             {
                 if (r.name.Contains("BandLine_")) r.sharedMaterial = brass;
@@ -305,7 +323,8 @@ namespace NullSpace.EditorTools
             foreach (Transform line in new[] { name, link })
                 if (line.TryGetComponent(out TextMesh text)) text.color = PlaqueText;
             float centre = (name.localPosition.y + link.localPosition.y) * 0.5f + 0.02f;
-            float w = GreyboxRoomBuilder.NameplateWidth, h = GreyboxRoomBuilder.NameplateHeight;
+            // 3 mm narrower each side than the greybox plate: its edge sat in the side plane of the green room's door casing
+            float w = GreyboxRoomBuilder.NameplateWidth - 0.006f, h = GreyboxRoomBuilder.NameplateHeight;
             var root = new GameObject(PlaqueName).transform;
             root.SetParent(plate, false);
             root.localPosition = new Vector3(0f, centre, 0.014f);
@@ -323,12 +342,12 @@ namespace NullSpace.EditorTools
             const float e = 0.035f;   // brass edge
             // Z-fighting (CoplanarFaceCheck): the board's sides stay 2 mm inside the brass frame, and no face of either lies
             // in a plane of the compiled walls behind (wall face root +0.006, panel and moulding faces at +0.004 and
-            // -0.008, +0.0025): board -0.0105..0, frame -0.015..+0.001.
+            // -0.008, +0.0025; the green room's door trim at -0.015): board -0.0105..0, frame -0.0165..+0.001.
             Box("Board", new Vector3(0f, 0f, -0.00525f), new Vector3(w - 0.004f, h - 0.004f, 0.0105f), board);
-            Box("EdgeTop", new Vector3(0f, (h - e) * 0.5f, -0.007f), new Vector3(w, e, 0.016f), edge);
-            Box("EdgeBottom", new Vector3(0f, -(h - e) * 0.5f, -0.007f), new Vector3(w, e, 0.016f), edge);
-            Box("EdgeLeft", new Vector3(-(w - e) * 0.5f, 0f, -0.007f), new Vector3(e, h, 0.016f), edge);
-            Box("EdgeRight", new Vector3((w - e) * 0.5f, 0f, -0.007f), new Vector3(e, h, 0.016f), edge);
+            Box("EdgeTop", new Vector3(0f, (h - e) * 0.5f, -0.00775f), new Vector3(w, e, 0.0175f), edge);
+            Box("EdgeBottom", new Vector3(0f, -(h - e) * 0.5f, -0.00775f), new Vector3(w, e, 0.0175f), edge);
+            Box("EdgeLeft", new Vector3(-(w - e) * 0.5f, 0f, -0.00775f), new Vector3(e, h, 0.0175f), edge);
+            Box("EdgeRight", new Vector3((w - e) * 0.5f, 0f, -0.00775f), new Vector3(e, h, 0.0175f), edge);
             return true;
         }
 
