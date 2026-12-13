@@ -85,6 +85,56 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(night, Puzzle.NightEnding);
         }
 
+        [UnityTest, AllowStuck("teleported to the day goal")]
+        [Exhaustive] // Loads both full chapters and plays the day ending.
+        public IEnumerator ContinueFromDay_UsesTheInnAssetAndBindsItsSystems()
+        {
+            yield return Finish(false);
+            yield return WaitUntil(() => Menu.ChapterCompleteVisible, 12f);
+            var menu = Menu;
+            Assert.IsTrue(menu.ChapterCompleteVisible);
+            Assert.IsNotNull(menu.SnowInnLayout);
+            string json = menu.SnowInnLayout.text;
+            var priority = Application.backgroundLoadingPriority;
+            menu.ChooseChapterContinue();
+            menu.ChooseChapterContinue();
+            yield return WaitUntil(() => ActiveScene == "Level_C6_SnowInn" && Puzzle != null, 15f);
+            Assert.AreEqual("Level_C6_SnowInn", ActiveScene);
+            yield return null;
+            Assert.AreEqual(priority, Application.backgroundLoadingPriority);
+            var owner = Graph;
+            Assert.IsTrue(json == owner.LevelJson.text, "the chapter menu must carry the same JSON as the inn");
+            var expected = RoomGraph.FromLayout(LevelLayout.FromJson(json));
+            CollectionAssert.AreEquivalent(expected.Sockets.Select(s => s.SocketId), owner.Graph.Sockets.Select(s => s.SocketId));
+            foreach (var socket in expected.Sockets)
+                Assert.AreEqual(expected.PartnerOf(socket.SocketId), owner.Graph.PartnerOf(socket.SocketId), socket.SocketId);
+            Assert.AreSame(owner, SteamSystem.Find().Graph);
+            Assert.IsNotNull(SteamSystem.Find().Presenter);
+            Assert.IsNotNull(NullSpace.Audio.SnowInnMusicDirector.Active);
+            var blocks = SteamSystem.Find().Blocks.ToArray();
+            Assert.IsNotEmpty(blocks);
+            Assert.IsTrue(blocks.All(b => b.IsSolid));
+            // Force an early melt before the staggered creation gets to the last block.
+            var early = blocks.Last();
+            early.SetProgress(.4f);
+            Assert.IsNotNull(early.transform.Find("Drips"));
+            early.Refreeze();
+            yield return WaitUntil(() => blocks.All(b => b.transform.Find("Drips") != null), 3f);
+            Texture2D atlas = null;
+            foreach (var block in blocks)
+            {
+                Assert.IsTrue(block.IsSolid);
+                Assert.AreEqual(1, block.GetComponentsInChildren<ParticleSystem>(true).Count(p => p.name == "Drips"));
+                Assert.IsTrue(block.GetComponentsInChildren<LineRenderer>(true).Any());
+                var material = block.transform.Find("Vapour").GetComponent<ParticleSystemRenderer>().sharedMaterial;
+                var texture = material.GetTexture("_BaseMap") as Texture2D;
+                Assert.IsNotNull(texture);
+                if (atlas == null) atlas = texture;
+                Assert.AreSame(atlas, texture);
+            }
+            Assert.IsTrue(atlas.GetPixels32().SequenceEqual(SteamLook.AtlasPixels()), "baked puffs must match the runtime generator");
+        }
+
         IEnumerator PlaysItsShot(bool night, StagedOutroShot shot)
         {
             yield return Finish(night);

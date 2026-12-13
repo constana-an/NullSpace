@@ -6,7 +6,7 @@ namespace NullSpace.Puzzles
     /// Ch6 §1.4 greybox steam look shared by <see cref="GreyboxSteamPresenter"/> and <see cref="IceBlock"/>: a generated
     /// 2×2 atlas of soft, billowy, self-shaded cloud puffs (no texture asset) and the particle material made from the
     /// level's steam material. Steam is grey-white and translucent with a darker underside, so it reads as vapour (a
-    /// thing in the room) rather than as a shaft of light. Runtime only; the art line replaces the presenter.
+    /// thing in the room) rather than as a shaft of light. The inn bakes the same pixels for its melt effects.
     /// </summary>
     public static class SteamLook
     {
@@ -15,14 +15,16 @@ namespace NullSpace.Puzzles
         /// <summary>Lit side / shadow side of a puff (multiplied by the per-puff start colour).</summary>
         public static readonly Color PuffTint = new Color(0.95f, 0.955f, 0.96f, 1f);
 
+        const int TileSize = 96;
+        public const int AtlasSize = TileSize * Tiles;
         static Texture2D s_Atlas;
 
         /// <summary>A per-use copy of the steam material with the puff atlas and the grey-white tint.</summary>
-        public static Material PuffMaterial(Material template)
+        public static Material PuffMaterial(Material template, Texture2D atlas = null)
         {
             if (template == null) return null;
             var material = new Material(template) { name = template.name + "_Puffs" };
-            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", Atlas());
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", atlas != null ? atlas : Atlas());
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", PuffTint);
             return material;
         }
@@ -45,13 +47,20 @@ namespace NullSpace.Puzzles
         public static Texture2D Atlas()
         {
             if (s_Atlas != null) return s_Atlas;
-            const int tile = 96, n = tile * Tiles;
-            s_Atlas = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            s_Atlas = new Texture2D(AtlasSize, AtlasSize, TextureFormat.RGBA32, false)
             {
                 wrapMode = TextureWrapMode.Clamp,
                 name = "SteamPuffAtlas",
                 hideFlags = HideFlags.DontSave
             };
+            s_Atlas.SetPixels32(AtlasPixels());
+            s_Atlas.Apply(false, true);
+            return s_Atlas;
+        }
+
+        public static Color32[] AtlasPixels()
+        {
+            const int tile = TileSize, n = AtlasSize;
             var pixels = new Color32[n * n];
             for (int ty = 0; ty < Tiles; ty++)
                 for (int tx = 0; tx < Tiles; tx++)
@@ -88,9 +97,7 @@ namespace NullSpace.Puzzles
                             pixels[(ty * tile + y) * n + tx * tile + x] = new Color32(c, c, (byte)Mathf.Min(255, c + 4), (byte)(alpha * 255f));
                         }
                 }
-            s_Atlas.SetPixels32(pixels);
-            s_Atlas.Apply(false, true);
-            return s_Atlas;
+            return pixels;
         }
 
         /// <summary>GLSL smoothstep (Mathf.SmoothStep is an interpolation between its first two arguments).</summary>

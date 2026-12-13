@@ -259,7 +259,53 @@ namespace NullSpace.Puzzles
             m_Phase = null;
             if (SceneManager.GetActiveScene().name != target) yield return Fail("did not load " + target);
             Debug.Log($"[Tour] transition from={level} to={target} firstFrameMs={elapsed * 1000:F1}");
+            if (target == "Level_C6_SnowInn" && Environment.GetCommandLineArgs().Contains("-tourCheckInn"))
+                yield return CheckInnArrival();
+            else yield return Wait(1f);
+        }
+
+        // Separate from timed runs. Observe the actual deck and steam objects rather
+        // than inferring their readiness from sceneLoaded or the last loading frame.
+        IEnumerator CheckInnArrival()
+        {
+            var steam = SteamSystem.Find();
+            var music = NullSpace.Audio.SnowInnMusicDirector.Active;
+            if (steam == null || steam.Presenter == null || music == null)
+            {
+                yield return Fail("missing steam presenter or inn music at arrival");
+                yield break;
+            }
+            var blocks = steam.Blocks.ToArray();
+            var beds = music.GetComponentsInChildren<AudioSource>(true)
+                .Where(s => s.name.StartsWith("SnowInnMusic_", StringComparison.Ordinal) && s.loop).ToArray();
+            float start = Time.realtimeSinceStartup;
+            int first = Time.frameCount;
+            bool sound = false, effects = false;
+            while (Time.realtimeSinceStartup - start < 4f && !(sound && effects))
+            {
+                if (!sound && beds.Any(s => s.isPlaying && s.volume > .002f))
+                {
+                    sound = true;
+                    Debug.Log($"[Tour] inn bed frame={Time.frameCount - first} ms={(Time.realtimeSinceStartup - start) * 1000:F1}");
+                }
+                if (!effects && blocks.Length > 0 && blocks.All(b => b.IsSolid && b.transform.Find("Drips") != null))
+                {
+                    effects = true;
+                    Debug.Log($"[Tour] inn ice count={blocks.Length} frame={Time.frameCount - first} ms={(Time.realtimeSinceStartup - start) * 1000:F1}");
+                }
+                yield return null;
+            }
+            if (!sound || !effects)
+            {
+                yield return Fail($"inn bed={sound} effects={effects}");
+                yield break;
+            }
             yield return Wait(1f);
+            var texture = blocks.First().transform.Find("Vapour").GetComponent<ParticleSystemRenderer>()
+                .sharedMaterial.GetTexture("_BaseMap");
+            Debug.Log($"[Tour] inn vapour texture={texture.name} size={texture.width}x{texture.height}");
+            yield return Shot("arrival");
+            yield return Wait(.35f);
         }
 
         IEnumerator Outro()

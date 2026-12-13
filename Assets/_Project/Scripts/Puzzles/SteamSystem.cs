@@ -92,12 +92,18 @@ namespace NullSpace.Puzzles
                 }
             }
             m_Rules = new SteamMeltRules(steam, ice, layout.meltSeconds);
+            // The four store blocks are solid and out of sight at the inn gate. Their
+            // rules, colliders and the steam presenter must still be ready immediately.
+            bool spread = m_LevelId == SnowInnGraphHandoff.Target && isActiveAndEnabled
+                          && Array.IndexOf(Environment.GetCommandLineArgs(), "-eagerinnfx") < 0;
             foreach (IceBlock block in FindObjectsByType<IceBlock>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (block != null && !string.IsNullOrEmpty(block.Id))
                 {
                     m_Blocks[block.Id] = block;
-                    block.SetEffectsMaterial(SteamMaterial);
+                    if (spread) block.DeferEffects(SteamMaterial);
+                    else block.SetEffectsMaterial(SteamMaterial);
                 }
+            if (spread) StartCoroutine(PrepareIceEffects());
             foreach (string id in m_Rules.IceIds)
                 if (!m_Blocks.ContainsKey(id)) Debug.LogWarning($"[Steam] ice '{id}' has no IceBlock in the scene.");
 
@@ -112,6 +118,17 @@ namespace NullSpace.Puzzles
             Graph.Graph.PoweredChanged += OnPowered;
             Graph.Graph.CutsChanged += OnCuts;
             Refresh();
+        }
+
+        System.Collections.IEnumerator PrepareIceEffects()
+        {
+            // Leave the first part of the fade for the secondary doorway captures.
+            yield return new WaitForSeconds(0.15f);
+            foreach (IceBlock block in m_Blocks.Values)
+            {
+                if (block != null) block.SetEffectsMaterial(SteamMaterial);
+                yield return null;
+            }
         }
 
         void OnDestroy()

@@ -194,7 +194,9 @@ namespace NullSpace.Rooms
 
         void Awake()
         {
-            LevelLayout layout = LevelLayout.FromJson(levelJson.text);
+            string json = levelJson.text;
+            var prepared = scenePlatforms.Count == 0 ? SnowInnGraphHandoff.Take(json) : null;
+            LevelLayout layout = prepared?.Layout ?? LevelLayout.FromJson(json);
             if (scenePlatforms.Count > 0)
             {
                 foreach (var entry in scenePlatforms)
@@ -202,8 +204,8 @@ namespace NullSpace.Rooms
                 layout.Validate();
             }
             Layout = layout;
-            Graph = RoomGraph.FromLayout(layout);
-            s_DisplayNames = DoorLabels.DisplayNames(layout);
+            Graph = prepared?.Graph ?? RoomGraph.FromLayout(layout);
+            s_DisplayNames = prepared?.Names ?? DoorLabels.DisplayNames(layout);
             m_HasCuts = layout.cuts.Count > 0;
             ObjectTraversalEnabled = layout.objectTraversal;
             if (layout.HasZones)

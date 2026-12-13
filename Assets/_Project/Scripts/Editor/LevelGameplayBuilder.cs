@@ -141,7 +141,10 @@ namespace NullSpace.EditorTools
             document.visualTreeAsset = shared.HudUxml;
             hud.AddComponent<HUDController>();
             hud.AddComponent<ScannerView>();
-            hud.AddComponent<GameMenuView>();
+            var menu = hud.AddComponent<GameMenuView>();
+            if (level.levelId == "Level_C5_Monument")
+                menu.SnowInnLayout = AssetDatabase.LoadAssetAtPath<TextAsset>(
+                    $"{LevelSceneGenerator.LevelsFolder}/Level_C6_SnowInn.json");
             hud.AddComponent<DebugOverlayView>();
             hud.AddComponent<VerbRowView>();
             var endingView = hud.AddComponent<EndingView>();

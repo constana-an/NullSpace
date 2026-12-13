@@ -24,13 +24,14 @@ namespace NullSpace.EditorTools
         {
             if (!level.rooms.Any(r => r.ice != null && r.ice.Count > 0)) return;
             Material ice = IceMaterial();
+            Texture2D atlas = level.levelId == "Level_C6_SnowInn" ? MeltPuffAtlas() : null;
             var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Mesh cube = temp.GetComponent<MeshFilter>().sharedMesh;
             Object.DestroyImmediate(temp);
             foreach (RoomLayout room in level.rooms)
                 if (room.ice != null && room.ice.Count > 0 && ctx.Rooms.TryGetValue(room.roomId, out Transform roomRoot))
                     foreach (IceLayout block in room.ice)
-                        BuildIceBlock(room, block, roomRoot, ice, cube);
+                        BuildIceBlock(room, block, roomRoot, ice, cube, atlas);
 
             var steam = new GameObject(SteamSystem.ObjectName).AddComponent<SteamSystem>();
             steam.Graph = ctx.Graph;
@@ -61,7 +62,25 @@ namespace NullSpace.EditorTools
             size[thin] = room.wallThickness;
         }
 
-        static void BuildIceBlock(RoomLayout room, IceLayout block, Transform roomRoot, Material material, Mesh cube)
+        // Keep the atlas in the generated materials folder and share it across the four
+        // blocks. Refill the same asset on regeneration so references remain stable.
+        static Texture2D MeltPuffAtlas()
+        {
+            const string path = GreyboxLevelStyle.MaterialsFolder + "/MAT_Greybox_Ch6_MeltPuffs.asset";
+            var atlas = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (atlas == null)
+            {
+                atlas = new Texture2D(SteamLook.AtlasSize, SteamLook.AtlasSize, TextureFormat.RGBA32, false);
+                AssetDatabase.CreateAsset(atlas, path);
+            }
+            atlas.wrapMode = TextureWrapMode.Clamp;
+            atlas.SetPixels32(SteamLook.AtlasPixels());
+            atlas.Apply(false);
+            EditorUtility.SetDirty(atlas);
+            return atlas;
+        }
+
+        static void BuildIceBlock(RoomLayout room, IceLayout block, Transform roomRoot, Material material, Mesh cube, Texture2D atlas)
         {
             IceBlockBounds(room, block, roomRoot, out Vector3 center, out Vector3 size);
             Transform geometry = roomRoot.Find(GreyboxRoomBuilder.GeometryName);
@@ -86,7 +105,7 @@ namespace NullSpace.EditorTools
             var point = new GameObject(IceBlock.ObjectPrefix + block.id);
             point.transform.SetParent(points != null ? points : roomRoot, false);
             point.transform.localPosition = center;
-            point.AddComponent<IceBlock>().Configure(block.id, room.roomId, block.seal, box, renderer);
+            point.AddComponent<IceBlock>().Configure(block.id, room.roomId, block.seal, box, renderer, atlas);
         }
 
         static Material IceMaterial()

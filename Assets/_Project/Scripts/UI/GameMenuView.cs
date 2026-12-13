@@ -25,6 +25,8 @@ namespace NullSpace.UI
         [SerializeField] PlayerInputController input;
         [SerializeField] LevelFlowDirector flow;
         [SerializeField] LevelInfo level;
+        [SerializeField] TextAsset snowInnLayout;
+        public TextAsset SnowInnLayout { get => snowInnLayout; set => snowInnLayout = value; }
 
         VisualElement m_Pause, m_Complete, m_ChapterComplete;
         Label m_PauseKeys, m_CompleteKeys, m_Stats, m_CompleteTitle;
@@ -318,6 +320,8 @@ namespace NullSpace.UI
                 }
                 var loading = LevelFlow.PrepareHandoff(target);
                 LevelFlow.ActivateHandoff(target, loading);
+                if (target == Rooms.SnowInnGraphHandoff.Target)
+                    Rooms.SnowInnGraphHandoff.Begin(loading, snowInnLayout);
                 if (loading == null) RestoreLoadingPriority();
                 else loading.completed += OnChapterLoaded;
             }

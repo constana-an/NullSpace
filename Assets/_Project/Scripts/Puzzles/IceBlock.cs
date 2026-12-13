@@ -70,6 +70,8 @@ namespace NullSpace.Puzzles
 
         float m_MeltLeft, m_MeltTotal, m_Frost;
         Material m_Material, m_ShardMaterial, m_LineMaterial, m_PuffMaterial;
+        Material m_DeferredSteam;
+        [SerializeField] Texture2D m_PuffAtlas;
         Vector3 m_BaseScale, m_BasePosition;
         int m_ThinAxis = -1;
         RoomShell m_Shell;
@@ -80,13 +82,14 @@ namespace NullSpace.Puzzles
         float m_CreakTimer = 1f, m_DripTimer = 0.5f;
         System.Random m_Random;
 
-        public void Configure(string id, string roomId, string seal, BoxCollider collider, Renderer renderer)
+        public void Configure(string id, string roomId, string seal, BoxCollider collider, Renderer renderer, Texture2D puffAtlas = null)
         {
             m_Id = id;
             m_RoomId = roomId;
             m_Seal = seal ?? "";
             m_Collider = collider;
             m_Renderer = renderer;
+            m_PuffAtlas = puffAtlas;
         }
 
         static bool ReducedMotion => ComfortSettings.Rotation == RotationComfort.ReducedMotion;
@@ -108,11 +111,15 @@ namespace NullSpace.Puzzles
             ApplyLook(0f, 0f);
         }
 
+        // A restored melt can reach this block before the entrance warm-up does.
+        internal void DeferEffects(Material steam) => m_DeferredSteam = steam;
+
         /// <summary>Particle material for the drips, vapour, steam puff and crack lines (the level's steam material).</summary>
         public void SetEffectsMaterial(Material steam)
         {
             if (steam == null || m_PuffMaterial != null || m_Renderer == null) return;
-            m_PuffMaterial = SteamLook.PuffMaterial(steam);
+            m_DeferredSteam = null;
+            m_PuffMaterial = SteamLook.PuffMaterial(steam, m_PuffAtlas);
             m_LineMaterial = new Material(steam) { name = "IceCracks" };
             if (m_LineMaterial.HasProperty("_BaseMap")) m_LineMaterial.SetTexture("_BaseMap", Texture2D.whiteTexture);
             SetColor(m_LineMaterial, Color.white);
@@ -144,6 +151,7 @@ namespace NullSpace.Puzzles
         {
             if (IsMelted) return;
             float p = Mathf.Clamp01(progress01);
+            if (p > 0f && m_DeferredSteam != null) SetEffectsMaterial(m_DeferredSteam);
             if (p <= 0f && ShownProgress > 0.08f) // steam cut off mid-melt: show the ice freezing back
             {
                 m_Frost = 1f;
@@ -162,6 +170,7 @@ namespace NullSpace.Puzzles
             IsMelted = true;
             ShownProgress = DisplayProgress = 1f;
             if (instant) { Finish(); return; }
+            if (m_DeferredSteam != null) SetEffectsMaterial(m_DeferredSteam);
             EmitMeltBurst();
             PlayOneShot(SteamMeltAudio.Crash, 0.9f, 0.95f + 0.1f * (float)m_Random.NextDouble());
             m_MeltTotal = m_MeltLeft = ReducedMotion ? ReducedMeltSeconds : MeltAnimationSeconds;
