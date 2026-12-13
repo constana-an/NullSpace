@@ -1,0 +1,64 @@
+"""Offline comparison. Images are unaltered player output."""
+from pathlib import Path
+from html import escape
+import json, sys
+o=Path(sys.argv[1])
+config=json.loads((o/'selection.json').read_text())
+def url(s):
+    assert (o/s).stat().st_size>0,s
+    return escape(s)
+html="""<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>悖论圣殿 · V20 外景试拍</title>
+<style>
+*{box-sizing:border-box}body{background:#0a131f;color:#f6f2eb;font:16px/1.68 -apple-system,BlinkMacSystemFont,system-ui;margin:0 auto;padding:30px 4vw 96px;max-width:clamp(900px,calc((100vh - 244px) * 16 / 9 + 8vw),1590px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,52px);font-weight:580;letter-spacing:.025em}
+header{color:#d6b589;letter-spacing:.18em;font-size:13px}
+p{color:#becbd9;margin:.4em 0 1em;max-width:100%}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:1.5em;white-space:nowrap;overflow:auto;padding:13px 0;border-bottom:1px solid #394550;background:#0a131ff7}
+a{color:#ebc697;text-underline-offset:5px}nav a{text-decoration:none}
+section{margin-top:48px;scroll-margin:68px}
+h2{font-size:clamp(20px,2vw,28px);font-weight:520}
+.view{aspect-ratio:16/9;position:relative;isolation:isolate;--x:19%;background:#132131;overflow:hidden}
+img{position:absolute;width:100%;height:100%;inset:0}
+.before{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+label:before,label:after{position:absolute;top:3%;background:#091521cf;color:white;letter-spacing:.08em;font-size:13px;padding:4px 12px}
+label:before{content:'原景';left:2%}label:after{content:'试拍';right:2%}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.view:focus-within{outline:2px solid #deb884}
+i{display:block;height:100%;left:var(--x);position:absolute;border-left:2px solid #ffeed1;pointer-events:none}
+i:after{content:'‹  ›';position:absolute;top:48%;left:-20px;text-align:center;font:22px/36px system-ui;background:#111b29df;border:1px solid #ffeed1;border-radius:50%;width:36px;height:36px;color:#fff}
+.links{margin:10px 0;display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+button{background:#142134;color:#e1eafa;font:inherit;border:1px solid #415163;border-radius:4px;cursor:pointer;padding:3px 12px}
+button:hover{border-color:#d6b589}video{background:#000;width:100%;max-height:77vh}
+@media(max-width:640px){body{font-size:14px;padding:18px 3vw 60px}nav,.links{gap:12px}section{margin-top:30px}label:before,label:after{padding:2px 7px;font-size:12px}i:after{top:40%}}
+</style>
+<header>NULL SPACE　/　V20　 ·　美术试拍</header>
+<h1>悖论圣殿 · 峡谷水城</h1>
+<p>同一台 Mac、同一个测试包、同一机位。左侧为原景，右侧为试拍。拖动竖线或用方向键对照。大图为 1080p 实机原图。</p><nav>"""
+for id,title,desc in config['views']:html+=f'<a href="#{id}">{title}</a>'
+html+='<a href="#walk">走动录像</a><a href="#cost">计时</a></nav>'
+for n,(id,title,desc) in enumerate(config['views'],1):
+    old=url(config['base']+'/'+id+'.png')
+    new=url(config['study']+'/'+id+'.png')
+    html+=f'''<section id="{id}"><h2>{n:02d}　{title}</h2><p>{desc}</p>
+<div class="view"><img src="{new}" alt="{title}试拍"><img class="before" src="{old}" alt="{title}原景">
+<label><input type="range" aria-label="{title}对照位置" min="0" max="100" value="19"></label><i></i></div>
+<div class="links"><button data-pos="100">看原景</button><button data-pos="50">对半</button><button data-pos="0">看试拍</button><a href="{new}">试拍大图</a><a href="{old}">原景大图</a></div></section>'''
+html+='<section id="walk"><h2>沿途看外景</h2><p>每秒 30 帧，固定步长，无声。脚本控制行走和转身。每段从玩家能站立的位置开始，段内连续录像。实际帧时间见下方独立计时。</p>'
+for clip,title in config['clips']:
+    original=url(clip.replace('/', 'Off/', 1))
+    html+=f'<h3>{title}</h3><video controls playsinline preload="metadata" src="{url(clip)}"></video><div class="links"><button class="speed">半速回放</button><a href="{url(clip)}">打开录像</a><a href="{original}">原景录像</a></div>'
+html+='</section><section id="cost"><h2>实测开销</h2><p>'+escape(config['perf'])+'</p><a href="'+url('timing.csv')+'">走动计时</a>　<a href="'+url('door.csv')+'">过门计时</a>　<a href="time/">逐帧记录</a></section>'
+html+="""<script>
+for(const input of document.querySelectorAll('input')){
+ const view=input.closest('.view');
+ input.oninput=()=>{view.style.setProperty('--x',input.value+'%');view.querySelector('i').hidden=false;
+ view.querySelector('i').style.visibility=(input.value==0||input.value==100)?'hidden':'visible';
+ view.querySelector('label').style.visibility=(input.value==0||input.value==100)?'hidden':'visible';
+ input.style.visibility='visible'};
+ for(const b of view.parentElement.querySelectorAll('button'))b.onclick=()=>{input.value=b.dataset.pos;input.oninput()}
+}
+for(const b of document.querySelectorAll('.speed'))b.onclick=()=>{const v=b.parentElement.previousElementSibling;v.playbackRate=v.playbackRate === 1 ? 0.5 : 1;b.textContent=v.playbackRate==1?'半速回放':'恢复原速'}
+</script></html>"""
+with (o/'index.html').open('x') as f:
+    f.write(html)
