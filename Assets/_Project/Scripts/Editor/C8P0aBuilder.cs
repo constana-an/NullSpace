@@ -248,21 +248,23 @@ namespace NullSpace.EditorTools
 
         C8Window FlowerWindow(string id, float x, float z, Vector3 anchor, PlayerInputController input, Camera camera)
         {
-            var panel = Box(yard,"Window_" + id,new(x,1.4f,z),new(2.6f,2.8f,.12f),null);
+            // B looks obliquely across the garden. Keep the stair foot clear of its jamb.
+            float halfWidth = id == "B" ? 1.95f : 1.3f;
+            var panel = Box(yard,"Window_" + id,new(x,1.4f,z),new(2*halfWidth,2.8f,.12f),null);
             var frame = Group("Lattice_" + id,yard);
             frame.position = panel.transform.position;
-            if (id == "A") Box(yard,"Reveal",new(x,3,-2.2f),new(2.6f,10,1.56f),null);
-            Box(yard,"UpperGlass",new(x,5.4f,z),new(2.6f,5.2f,.12f),null);
-            Box(frame,"Sill",new(0,-1.25f,0),new(2.6f,.3f,.13f),ink,false);
-            Box(frame,"Crown",new(0,1.32f,0),new(2.6f,.16f,.13f),ink,false);
+            if (id == "A") Box(yard,"Reveal",new(x,3,-2.2f),new(2*halfWidth,10,1.56f),null);
+            Box(yard,"UpperGlass",new(x,5.4f,z),new(2*halfWidth,5.2f,.12f),null);
+            Box(frame,"Sill",new(0,-1.25f,0),new(2*halfWidth,.3f,.13f),ink,false);
+            Box(frame,"Crown",new(0,1.32f,0),new(2*halfWidth,.16f,.13f),ink,false);
             foreach (int sign in new[]{-1,1})
             {
-                Box(frame,"Jamb",new(sign*1.23f,0,0),new(.14f,2.8f,.14f),ink,false);
-                Notches(frame, id, sign*1.23f, .25f, 0);
+                Box(frame,"Jamb",new(sign*(halfWidth-.07f),0,0),new(.14f,2.8f,.14f),ink,false);
+                Notches(frame, id, sign*(halfWidth-.07f), .25f, 0);
                 foreach (int row in new[]{-1,1})
                 {
-                    Box(frame,"Key",new(sign*1.05f,row*.94f,0),new(.34f,.05f,.06f),wood,false);
-                    Box(frame,"Key",new(sign*.9f,row*1.09f,0),new(.05f,.34f,.06f),wood,false);
+                    Box(frame,"Key",new(sign*(halfWidth-.25f),row*.94f,0),new(.34f,.05f,.06f),wood,false);
+                    Box(frame,"Key",new(sign*(halfWidth-.4f),row*1.09f,0),new(.05f,.34f,.06f),wood,false);
                 }
             }
             var window = panel.gameObject.AddComponent<C8Window>();

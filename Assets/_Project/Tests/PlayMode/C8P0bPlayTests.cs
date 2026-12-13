@@ -259,6 +259,101 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator FarWindowFrameClearsStairFootAndSourceMarks()
+        {
+            yield return Cross();
+            yield return Walk(-1.72f,true);
+            yield return Face(212);
+            Assert.AreSame(B,Target);
+            var eye = B.input.PlayerCamera.ViewCamera;
+            var frame = court.transform.Find("Lattice_B").GetComponentsInChildren<Renderer>();
+            var stairs = B.stairs.source.transform.Find("Geometry");
+            var marks = B.bridge.source.GetComponentsInChildren<Renderer>().Where(r => r.name == "Notch").ToArray();
+            Assert.AreEqual(2,marks.Length);
+            foreach (var detail in new[]{stairs.Find("Tread_1"),stairs.Find("Chip"),marks[0].transform,marks[1].transform})
+            {
+                var point = eye.WorldToViewportPoint(detail.position);
+                Assert.Greater(point.z,0);
+                Assert.That(point.x,Is.InRange(0f,1f));
+                Assert.That(point.y,Is.InRange(0f,1f));
+                var sight = new Ray(eye.transform.position,detail.position-eye.transform.position);
+                foreach (var bar in frame)
+                    Assert.IsFalse(bar.bounds.IntersectRay(sight),$"{bar.name} hides {detail.name}");
+            }
+            Shot("window-b-marks");
+        }
+
+        [UnityTest]
+        public IEnumerator UpperPanelRefusesStairSupportUntilPlayerStepsOntoStone()
+        {
+            yield return Cross();
+            yield return BorrowB();
+            var bridge = A.Active;
+            var stairs = B.Active;
+            // The upper B panel is already within reach from the final tread.
+            yield return Walk(19.65f);
+            yield return Face(80,10);
+            Assert.AreSame(topB,Target);
+            Assert.IsTrue(M.GroundCollider.transform.IsChildOf(stairs.transform));
+            yield return Tap(keys.eKey);
+            Assert.AreEqual("c8.support",B.ErrorKey);
+            Assert.AreSame(stairs,B.Active);
+            Assert.AreEqual(Piece.Stairs,B.LastBorrowed);
+            Assert.IsTrue(M.IsGrounded && M.GroundCollider.transform.IsChildOf(stairs.transform));
+            Assert.AreSame(bridge,A.Active);
+
+            yield return Walk(20.7f);
+            yield return Face(72,14);
+            Assert.AreEqual("Platform",M.GroundCollider.name);
+            Assert.AreSame(topB,Target);
+            yield return Tap(keys.eKey);
+            Assert.IsNull(B.ErrorKey);
+            Assert.AreEqual(Piece.None,B.Current);
+            Assert.IsFalse(stairs.activeInHierarchy);
+            yield return Tap(keys.eKey);
+            Assert.AreSame(stairs,B.Active);
+            Assert.AreEqual(Piece.Stairs,B.LastBorrowed);
+            Assert.AreSame(bridge,A.Active);
+            Assert.AreEqual(Piece.Bridge,A.LastBorrowed);
+            yield return Walk(14);
+            Assert.AreSame(court.farBank,M.GroundCollider);
+        }
+
+        [UnityTest]
+        public IEnumerator BothStairsAfterWalkingBackThenRestoreBridgeAndFinish()
+        {
+            yield return Cross();
+            yield return BorrowB();
+            var farStairs = B.Active;
+            yield return Walk(-1);
+            yield return Face(180);
+            Assert.AreSame(A,Target);
+            yield return Tap(keys.eKey);
+            yield return Tap(mouse.leftButton);
+            Assert.AreEqual(Piece.Stairs,A.Current);
+            Assert.AreNotSame(A.Active,farStairs);
+            Assert.AreSame(farStairs,B.Active);
+            yield return Walk(4.65f);
+            Assert.IsTrue(M.GroundCollider.transform.IsChildOf(A.Active.transform));
+            yield return Walk(-1);
+            yield return Face(180);
+            yield return Tap(keys.eKey);
+            Assert.AreEqual(Piece.Bridge,A.Selection);
+            yield return Tap(mouse.rightButton);
+            Assert.AreEqual(Piece.Stairs,A.Current);
+            Assert.AreEqual(Piece.Stairs,A.LastBorrowed);
+            Assert.IsTrue(farStairs.activeInHierarchy);
+            yield return Tap(keys.eKey);
+            yield return Tap(mouse.leftButton);
+            Assert.AreEqual(Piece.Bridge,A.Current);
+            Assert.AreSame(farStairs,B.Active);
+            Assert.AreEqual(Piece.Stairs,B.LastBorrowed);
+            yield return Climb();
+            yield return Tap(keys.eKey);
+            yield return Finish();
+        }
+
+        [UnityTest]
         public IEnumerator OccupancyAndEmptyHistoryMatrix()
         {
             // Direct calls include states that cannot be set up from the far bank (e.g. two stairs).
