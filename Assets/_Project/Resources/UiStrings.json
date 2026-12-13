@@ -1,5 +1,10 @@
 {
   "entries": [
+    {"key": "c8.language", "en": "Language   /   中文", "zh": "语言   /   English"},
+    {"key": "c8.goal", "en": "Reach the exit upstairs", "zh": "到达楼上的出口"},
+    {"key": "c8.restored", "en": "Progress restored", "zh": "已恢复上次进度"},
+    {"key": "c8.restart", "en": "Back at the start", "zh": "已回到起点"},
+    {"key": "c8.invalid", "en": "Could not load the save. Back at the start.", "zh": "无法读取存档，已回到起点"},
     {"key": "c8.frame", "en": "Frame", "zh": "取景"},
     {"key": "c8.stairs", "en": "Stairs", "zh": "楼梯"},
     {"key": "c8.bridge", "en": "Bridge", "zh": "桥"},

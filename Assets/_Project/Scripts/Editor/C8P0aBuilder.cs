@@ -16,6 +16,7 @@ namespace NullSpace.EditorTools
     public sealed class C8P0aBuilder
     {
         const string DataRoot = "Assets/_Project/Data/Prototypes/C8/";
+        public const string TrialScenePath = "Assets/_Project/Scenes/C8_P0c.unity";
         public const string DoubleScenePath = "Assets/_Project/Scenes/C8_P0b.unity";
         public const string ScenePath = "Assets/_Project/Scenes/C8_P0a.unity";
 
@@ -30,7 +31,7 @@ namespace NullSpace.EditorTools
         }
 
         Layout data;
-        bool Dual => data.levelId == "C8_P0b";
+        bool Dual => data.levelId == "C8_P0b" || data.levelId == "C8_P0c";
         Material stone, ink, floor, wood, accent, water, ghost;
         Transform yard;
 
@@ -39,6 +40,11 @@ namespace NullSpace.EditorTools
 
         [MenuItem("NULL SPACE/Levels/C8 P0b/Generate and Open")]
         public static void OpenDouble() => OpenScene(DoubleScenePath);
+
+        [MenuItem("NULL SPACE/Levels/C8 P0c/Generate and Open")]
+        public static void OpenTrial() => OpenScene(TrialScenePath);
+
+        public static void GenerateTrial() => GenerateScene(TrialScenePath);
 
         static void OpenScene(string path)
         {
@@ -131,7 +137,7 @@ namespace NullSpace.EditorTools
 
         void Build(Scene scene, string path)
         {
-            string file = DataRoot + (path == DoubleScenePath ? "P0b.json" : "P0a.json");
+            string file = DataRoot + Path.GetFileNameWithoutExtension(path).Substring("C8_".Length) + ".json";
             data = JsonUtility.FromJson<Layout>(File.ReadAllText(file));
             if (data.levelId != Path.GetFileNameWithoutExtension(path) || data.abilities == null || data.steps < 2)
                 throw new InvalidDataException(file);
@@ -182,6 +188,12 @@ namespace NullSpace.EditorTools
             var b = court.secondWindow = FlowerWindow("B", 13.35f, -2.92f, data.secondLanding, input, camera);
             b.stairs = CopyOption(b, a.stairs);
             b.bridge = CopyOption(b, a.bridge);
+            if (path == TrialScenePath)
+            {
+                court.trial = yard.gameObject.AddComponent<C8Trial>();
+                court.trial.layout = "P0c.1-" + Hash128.Compute(JsonUtility.ToJson(data));
+                court.trial.platform = yard.Find("Collision/Platform").GetComponent<Collider>();
+            }
             var bank = Group("BankPanel", yard);
             bank.position = new(14,1.3f,1.32f);
             ReturnPanel(bank, a, 0);

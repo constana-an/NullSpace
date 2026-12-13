@@ -1,0 +1,135 @@
+#if C8_TRIAL_CAPTURE
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using Piece = NullSpace.Playtests.C8Window.Piece;
+
+namespace NullSpace.Playtests
+{
+    // Compiled only in the QA player. Use the live input map for walking and committing.
+    public sealed partial class C8Trial
+    {
+        Keyboard keyboard;
+        string output;
+        int frames;
+        bool recording;
+
+        void StartCapture()
+        {
+            output = System.Environment.GetEnvironmentVariable("C8_RECORD_DIR");
+            if (string.IsNullOrEmpty(output)) { Application.Quit(2); return; }
+            Directory.CreateDirectory(output);
+            SavePath = Path.Combine(output,"trial.json");
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            Time.captureFramerate = 30;
+            QualitySettings.vSyncCount = 0;
+            Application.runInBackground = true;
+            StartCoroutine(Record());
+            StartCoroutine(Route(System.Environment.GetEnvironmentVariable("C8_WRONG") == "1"));
+        }
+
+        IEnumerator Record()
+        {
+            yield return null;
+            var image = new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+            var end = new WaitForEndOfFrame();
+            recording = true;
+            while (recording)
+            {
+                yield return end;
+                image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
+                File.WriteAllBytes(Path.Combine(output,$"{frames++:D5}.jpg"),image.EncodeToJPG(93));
+            }
+            Debug.Log($"[C8 capture] complete frames={frames} exit={yard.Reached}");
+            Application.Quit(yard.Reached && frames > 0 ? 0 : 1);
+        }
+
+        void KeyDown(params Key[] keys) => InputSystem.QueueStateEvent(keyboard,new KeyboardState(keys));
+
+        IEnumerator Tap(Key key)
+        {
+            KeyDown(key);
+            yield return null;
+            KeyDown();
+            yield return new WaitForSeconds(.28f);
+        }
+
+        IEnumerator Look(float yaw,float pitch=0)
+        {
+            var cam = input.PlayerCamera;
+            float angle = Mathf.DeltaAngle(input.Motor.transform.eulerAngles.y,yaw);
+            float initial = cam.Pitch;
+            int n = Mathf.Max(10,Mathf.CeilToInt(Mathf.Abs(angle)/4));
+            float prev = 0;
+            for (int i=1;i<=n;i++)
+            {
+                float t = Mathf.SmoothStep(0,1,(float)i/n);
+                cam.AddLookDegrees(new Vector2((t-prev)*angle,0));
+                cam.SetPitch(Mathf.Lerp(initial,pitch,t));
+                prev = t;
+                yield return null;
+            }
+        }
+
+        IEnumerator Walk(float goal,bool z=false)
+        {
+            float Axis() => z ? input.Motor.FeetPosition.z : input.Motor.FeetPosition.x;
+            float sign = Mathf.Sign(goal-Axis());
+            yield return Look(z ? (sign > 0 ? 0 : 180) : 90*sign);
+            KeyDown(Key.W);
+            float end = Time.time+7;
+            while ((goal-Axis())*sign > .19f && Time.time < end) yield return null;
+            KeyDown();
+            yield return new WaitForSeconds(.32f);
+            Debug.Log($"[C8 capture] walk to {goal} feet={input.Motor.FeetPosition:F3}");
+            if (Mathf.Abs(goal-Axis()) > .22f) Application.Quit(3);
+        }
+
+        IEnumerator Route(bool wrong)
+        {
+            yield return new WaitForSeconds(1.8f);
+            yield return Look(80,-14);
+            yield return new WaitForSeconds(1);
+            yield return Look(180);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(.9f);
+            if (wrong)
+            {
+                yield return Tap(Key.R);
+                yield return Walk(4.63f);
+                yield return Look(75,18);
+                yield return new WaitForSeconds(1.4f);
+                yield return Walk(-1.38f);
+                yield return Look(180);
+                yield return Tap(Key.E);
+            }
+            else yield return Tap(Key.D);
+            yield return new WaitForSeconds(1.15f);
+            yield return Tap(Key.R);
+            if (yard.window.Current != Piece.Bridge) { Application.Quit(4); yield break; }
+            yield return Walk(14);
+            yield return Walk(-1.86f,true);
+            yield return Look(212);
+            yield return new WaitForSeconds(.85f);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(1.4f);
+            yield return Tap(Key.R);
+            if (yard.secondWindow.Current != Piece.Stairs) { Application.Quit(5); yield break; }
+            yield return Walk(0,true);
+            yield return Walk(20.7f);
+            yield return Walk(1.8f,true);
+            yield return Look(-90);
+            yield return new WaitForSeconds(1.2f);
+            yield return Look(90,14);
+            yield return new WaitForSeconds(.8f);
+            yield return Tap(Key.E);
+            yield return Walk(2.4f,true);
+            yield return Walk(11.2f);
+            yield return new WaitForSeconds(2);
+            recording = false;
+        }
+    }
+}
+#endif

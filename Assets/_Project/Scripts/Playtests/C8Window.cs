@@ -153,6 +153,18 @@ namespace NullSpace.Playtests
             return true;
         }
 
+        // Only used while resetting both windows, before placing the player on a fixed safe point.
+        internal void RestoreSnapshot(Piece current, Piece last)
+        {
+            Cancel();
+            stairs.solid.SetActive(current == Piece.Stairs);
+            bridge.solid.SetActive(current == Piece.Bridge);
+            Current = current;
+            LastBorrowed = last;
+            ErrorKey = null;
+            ErrorUntil = 0;
+        }
+
         static bool Penetrates(Collider a, Vector3 p, Quaternion q, Collider b) =>
             Physics.ComputePenetration(a, p, q, b, b.transform.position, b.transform.rotation,
                 out _, out float depth) && depth > .0001f;

@@ -8,6 +8,7 @@ namespace NullSpace.Playtests
     public sealed class C8Courtyard : MonoBehaviour
     {
         public C8Window window, secondWindow;
+        public C8Trial trial;
         public Collider gallery;
         public Collider nearBank, farBank;
         public UIDocument hud;
@@ -40,6 +41,13 @@ namespace NullSpace.Playtests
             marker = Caption(28);
             marker.style.backgroundColor = NullSpacePalette.SignalRed;
             marker.text = "!";
+            if (trial) trial.Initialize(this);
+        }
+
+        internal void RestoreArrival(bool reached)
+        {
+            Reached = reached;
+            arrivalUntil = 0;
         }
 
         Label Caption(int size)
@@ -86,6 +94,7 @@ namespace NullSpace.Playtests
                      feet.x <= gallery.bounds.min.x + .8f)
                 Arrive();
 
+            if (trial) trial.Observe();
             var frame = window.Framing ? window : secondWindow;
             bool framing = frame && frame.Framing;
             dot.visible = !framing && !GamePause.IsPaused;
@@ -122,6 +131,7 @@ namespace NullSpace.Playtests
             }
             else if (Time.time < arrivalUntil) heading = UiText.Get(gallery ? "c8.exit" : "c8.arrived");
 
+            if (trial && !framing) trial.Hints(ref heading,ref prompt);
             title.visible = heading.Length > 0;
             title.text = heading;
             hint.visible = prompt.Length > 0;
