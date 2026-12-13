@@ -116,14 +116,26 @@ namespace NullSpace.EditorTools
                     Vector3 up = socket.localRotation * Vector3.up;
                     Vector3 normal = socket.localRotation * Vector3.forward;
                     // The socket is at the sill in the middle of the wall. Stay clear of the animated paper and label.
-                    s.Face(socket.localPosition + up * (.5f * d.height) - normal * (layout.wallThickness * .5f + .026f),
-                        socket.localRotation * Vector3.right, up);
+                    Vector3 origin = socket.localPosition + up * (.5f * d.height) - normal * (layout.wallThickness * .5f + .026f);
+                    Vector3 right = socket.localRotation * Vector3.right;
+                    s.Face(origin, right, up);
                     float x = .5f * d.width, y = .5f * d.height;
                     if (tickets) Ticket(s, x, y, d.socketId switch
                     {
                         "Socket_H_f1" => 1, "Socket_R_f1" => 2, "Socket_K_f1" => 3, _ => 4
                     });
-                    else Trim(s, x, y);
+                    else
+                    {
+                        Trim(s, x, y);
+                        if (d.IsHatch) continue;
+                        // RoomGraphManager switches the exposed stock together with the cut on both sides and on reset.
+                        var lip = new PaintedSheet();
+                        lip.Face(origin, right, up);
+                        CutReturn(lip, x, y);
+                        var edge = lip.Save(room.Find(GreyboxRoomBuilder.GeometryName), "Return_" + d.socketId, group: "Inlay");
+                        edge.name = $"CutEdge_{d.socketId}_Return";
+                        edge.enabled = false;
+                    }
                 }
                 s.Save(room, (tickets ? "Ticket" : "Cut") + layout.roomId, group: "Inlay");
             }
@@ -139,16 +151,66 @@ namespace NullSpace.EditorTools
                 s.Panel(edge, .015f, .036f, y*2 + .03f, .003f, Page);
                 // A folded voucher with one to four punched holes, also legible without colour.
                 float u = side * (x + .345f), v = side < 0 ? y - .43f : .43f - y;
-                s.Panel(u, v, .49f, .72f, 0, Ink);
-                s.Panel(u, v, .432f, .657f, .003f, face);
+                s.Panel(u + .027f, v - .034f, .51f, .73f, -.014f, new Color32(100, 84, 87, 255));
+                s.Rail(u, v, .49f, .72f, .009f, .031f, Ink);
+                s.Panel(u, v, .432f, .657f, .012f, face);
                 for (int i = 0; i < count; i++)
-                    s.Arc(u, v + (i - (count - 1) * .5f) * .125f, .049f, 0, 0, 360, .007f, Ink);
-                float a = u + side*.214f, b = v - side*.327f;
-                s.Quad(s.P(a,b,.008f), s.P(a-side*.205f,b,.008f), s.P(a,b+side*.205f,.008f), s.P(a,b,.008f), Sea, Sea);
-                s.Line(a-side*.205f,b,a,b+side*.205f,.025f,.012f,Ink);
-                for (int i = 0; i < 6; i++)
-                    s.Panel(u-side*.135f, v-.27f+i*.1f, .018f, .06f, .006f, Ink);
+                {
+                    float cy = v + (i - (count - 1) * .5f) * .125f;
+                    s.Arc(u, cy, .05f, 0, 0, 360, .016f, Ink);
+                    s.Arc(u, cy, .058f, .05f, 210, 330, .016f, Color.white);
+                }
+                FoldCorner(s, u + side*.216f, v - side*.328f, side);
+                for (int i = 0; i < 4; i++)
+                    Perforation(s, u-side*.135f, v-.222f+i*.148f, face);
             }
+        }
+
+        static void Perforation(PaintedSheet s, float x, float y, Color face)
+        {
+            // At the far wall the ink is only a couple of pixels wide. Fade the four margins into
+            // the stock using vertex colour in the same opaque mesh, with a solid centre up close.
+            const float w = .007f, h = .039f, bleed = .013f, z = .016f;
+            s.Panel(x, y, 2*w, 2*h, z, Ink);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float l = x + side*w, r = x + side*(w+bleed);
+                float a = y + side*h, b = y + side*(h+bleed);
+                s.Quad(s.P(l,y-h,z), s.P(l,y+h,z), s.P(r,y+h+bleed,z), s.P(r,y-h-bleed,z), Ink, face);
+                s.Quad(s.P(x-w,a,z), s.P(x+w,a,z), s.P(x+w+bleed,b,z), s.P(x-w-bleed,b,z), Ink, face);
+            }
+        }
+
+        static void FoldCorner(PaintedSheet s, float x, float y, int side)
+        {
+            // The two ends sit on the ink. The free point turns back towards the face, clear of the punches.
+            Vector3 a = s.P(x-side*.21f, y, .017f), b = s.P(x, y+side*.21f, .017f);
+            Vector3 tip = s.P(x-side*.041f, y+side*.041f, .098f);
+            Vector3 underside = s.P(x, y, .017f);
+            s.Quad(a, b, underside, a, Ink, Ink);
+            s.Quad(a, underside, tip, a, Brass, Page);
+            s.Quad(underside, b, tip, underside, Brass, Page);
+            s.Quad(a, b, tip, a, Sea, new Color32(113, 194, 179, 255));
+            s.Line(x-side*.21f, y, x, y+side*.21f, .022f, .023f, Ink);
+        }
+
+        static void CutReturn(PaintedSheet s, float x, float y)
+        {
+            // Three mitred edges outside the opening. Leave the sill and the cut path clear.
+            void Strip(float inset, float z, float outer, float back, Color colour)
+            {
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    float a = k*(x+inset), b = k*(x+outer);
+                    s.Quad(s.P(a,-y,z), s.P(b,-y,back), s.P(b,y+outer,back), s.P(a,y+inset,z), colour, colour);
+                }
+                s.Quad(s.P(-x-inset,y+inset,z), s.P(x+inset,y+inset,z),
+                    s.P(x+outer,y+outer,back), s.P(-x-outer,y+outer,back), colour, colour);
+            }
+            Strip(0, -.022f, .012f, .025f, Brass);
+            Strip(.012f, .025f, .041f, .025f, Page);
+            Strip(.041f, .025f, .053f, .013f, Ink);
+            Strip(.053f, .013f, .076f, -.012f, new Color32(111, 78, 79, 255));
         }
 
         static void Trim(PaintedSheet s, float x, float y)

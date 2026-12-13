@@ -46,8 +46,30 @@ namespace NullSpace.Tests.EditMode
                                 Assert.GreaterOrEqual(Mathf.Abs(v.x), 1.1f, "portal clearance");
                     }
                 }
+                if (level == "Level_C3_T3_TwoTickets")
+                {
+                    foreach (var sheet in sheets)
+                    {
+                        Mesh mesh = sheet.GetComponent<MeshFilter>().sharedMesh;
+                        Assert.AreEqual(1, mesh.subMeshCount);
+                        Vector3 size = mesh.bounds.size;
+                        Assert.That(Mathf.Min(size.x, size.z), Is.InRange(.10f, .13f), "raised ticket corners");
+                    }
+                }
                 if (level == "Level_C3_F2_LightCut")
                 {
+                    var returns = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true))
+                        .Where(f => f.name.StartsWith("CutEdge_") && f.name.EndsWith("_Return")).ToArray();
+                    Assert.AreEqual(4, returns.Length, "two upright cuts, both sides");
+                    foreach (var lip in returns)
+                    {
+                        Assert.IsFalse(lip.GetComponent<MeshRenderer>().enabled);
+                        Assert.IsNull(lip.GetComponent<Collider>());
+                        string id = lip.name.Substring("CutEdge_".Length, lip.name.Length - "CutEdge__Return".Length);
+                        Transform socket = lip.transform.parent.parent.Find("DoorSockets/" + id);
+                        Assert.IsTrue(lip.sharedMesh.vertices.All(v => Mathf.Abs(v.z - socket.localPosition.z) >= 1.099f || v.y >= 2.199f),
+                            "stock must stay outside the East/West doorway");
+                    }
                     var cut = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true))
                         .Where(f => f.name.StartsWith("CutPanel_") && f.name.EndsWith("_Sheet")).ToArray();
                     Assert.IsNotEmpty(cut);

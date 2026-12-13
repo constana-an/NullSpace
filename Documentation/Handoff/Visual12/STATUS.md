@@ -6,7 +6,9 @@
 
 **V14 候选**　2026 年 12 月 13 日。[小屋与大厅](../../../Builds/Visual14/v14.0-r1/01-小屋与大厅.command) · [阶梯教室](../../../Builds/Visual14/v14.0-r1/02-阶梯教室.command) · [实机对照](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/Review/index.html) · [复测报告](../../Testing/Visual14.md)。r1 调整东墙两根柱子的受光、后排桌面和 LT-1 门牌，保留 V13 与 V12 的试玩入口。
 
-**下一步**　按整作计划，V15 做《折痕》的纸角厚度、裁口、重叠投影和剪切提示。学校另查首次按 Q 的预览耗时，先拆分方向检查、预览绘制与首帧提交。歌剧院待新玩家复查来路和票窗。雪宿保留木框霜条、裂纹位移和切章脚本初始化三项。
+**V15 候选**　2026 年 12 月 13 日。[双票](../../../Builds/Visual15/v15.0-r2/04-双票.command) · [光路剪切](../../../Builds/Visual15/v15.0-r2/05-光路剪切.command) · [实机对照](../../../Builds/Visual15/Evidence/paper-75775e1c/Review/index.html) · [复测报告](../../Testing/Visual15.md)。r2 保留纸背与连续裁口，改善远处票面虚线的闪动。剪开和穿门仍有长帧。
+
+**下一步**　V16 先用 r2 复拍《致牛顿》穹顶，检查入夜后能否从脚下石缝、入口内缘和黄铜刻线认出来路。分开记录日夜切换、连接和镜面更新的长帧。《折痕》另查折开、剪开和穿门时的停顿。学校另查首次按 Q 的预览耗时，先拆分方向检查、预览绘制与首帧提交。歌剧院待新玩家复查来路和票窗。雪宿保留木框霜条、裂纹位移和切章脚本初始化三项。
 
 - [完整计划](README.md) · [直接复制的提示词](PROMPTS.md) · [关键文件散列](V11.3.sha256)
 - [V11.3 试玩入口](../../../Builds/Visual11/00-从主菜单继续试玩.command) · [实机画面对照页](../../../Builds/Visual11/Review/NullSpace-V11.html) · [上轮报告](../../Testing/Visual11.md)
@@ -230,3 +232,10 @@ Builds/Visual12/v12.1-r10b/07-雪宿.command -iceDiag 65536
 - [大厅步行](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/Review/r1-film.mp4)与[两轴旋转](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/Review/r1-lesson.mp4)均来自正式包。两版东墙慢转 49 次相邻帧比较均无超过 60 级的变化。柱脚近景左边仍有细亮线。学校从栏杆下能读清 LT-1，实际两次旋转依次到达姿态 11 和 0。另测英文、高对比度和减少运动。新玩家和 Windows 尚未验证。
 - [24 次交替计时](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/timing.csv)每版每场景各六次。五次复跑的 P95 中位数，大厅从 17.61 增至 17.65 ms，教室保持 16.72 ms，旋转从 16.71 增至 16.72 ms。第一次按 Q 后，12 次中有 11 次记录到约 50 ms 的长帧。第二次均未记录到，见[预览日志行](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/preview.csv)。没有有效 GPU 计时。
 - 构建、签名和两个章节的实际启动通过。自动回归中 EditMode 4,695 项、PlayMode 117 项通过，4 项其他章节和菜单的慢速测试按配置跳过。另跑大厅和学校的 PlayMode 测试 14 项，全部通过。录像、图片和测试报告保留在本机 `Builds/Visual14/Evidence/hall-school-fcc78c11`。
+
+## V15 · 《折痕》的票角与裁口（2026-12-13）
+
+- 从 `75775e1c` 开始。[《双票》](../../../Builds/Visual15/Evidence/paper-75775e1c/Review/r2-film.mp4)加厚票边，抬起折角，补纸背和窄投影。三版六个机位均能数清两侧的票孔。远处慢转 88 组三帧中，两条虚线区域孤立亮暗变化的像素占比，V14 为 4.78%，r1 为 4.21%，r2 为 1.04%。r1 的平均亮度误差上升，最终采用边缘渐变的 r2。
+- [《光路剪切》](../../../Builds/Visual15/Evidence/paper-75775e1c/Review/r2-motion.mp4)在两道墙面开口的正反面加连续裁口。首次剪切时中心显示按键、时长和进度，底部提醒不可撤销。提醒到期后，中心保留警告。低头剪地板时文字会短暂遮住一小段虚线。四关 476 行碰撞记录与 V14 一致。
+- [24 次交替计时](../../../Builds/Visual15/Evidence/paper-75775e1c/timing.csv)中，五次复跑的 P95 中位数，《双票》保持 6.15 ms，《光路剪切》从 5.67 增至 5.71 ms。两版每次折开、剪开和穿门都出现超过 1/30 秒的帧。r2 剪开后最长 66.72 ms。下次查动画结束、门内画面更新和穿门各占多少时间。
+- 自动回归通过 EditMode 4,695 项、PlayMode 149 项，4 项按配置跳过。折门和剪切专项 34 项全部通过。试玩包已验证签名和两个分章入口。保留 [17 组实机截图和两段同步录像](../../../Builds/Visual15/Evidence/paper-75775e1c/Review/index.html)。全部证据在本机 `Builds/Visual15/Evidence/paper-75775e1c`。

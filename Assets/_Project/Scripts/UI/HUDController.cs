@@ -395,6 +395,7 @@ namespace NullSpace.UI
             if (scaleMode != RoomScaleMode.Idle && mode == RotateMode.Idle) mode = RotateMode.Rotating; // modal like ROTATE
             bool mirrorCrank = m_Mirrors != null && m_Mirrors.IsCranking;     // continuous-mirror amendment §1.1
 
+            bool showCutPrompt = false;
             if (m_Prompt != null)
             {
                 bool connecting = connect != null && connect.Mode != ConnectMode.Idle;
@@ -410,7 +411,7 @@ namespace NullSpace.UI
                 if (ResetHoldVisible)
                     m_Prompt.text = UiText.Get(puzzle != null && puzzle.HasZones ? "hud.reset.holdZone" : "hud.reset.hold",
                         Key("ResetPuzzle"));
-                else if (cutting) m_Prompt.text = UiText.Get("cut.hold", Key("Interact"));
+                else if (cutting) showCutPrompt = visible;
                 else if (target != null) m_Prompt.text = UiText.Get("prompt.interact", Key("Interact"), target.Verb);
             }
 
@@ -496,12 +497,19 @@ namespace NullSpace.UI
                     Mathf.Max(traversal != null ? traversal.FadeAlpha : 0f, puzzle != null ? puzzle.FadeAlpha : 0f));
             m_CutRing?.MarkDirtyRepaint();
             UpdateTutorial(mode);
-            // The first cut lesson already names the key, hold duration and permanence.
-            // Keep the centre clear until the player starts holding or the lesson expires.
-            if (m_Prompt != null && m_Tutorial != null && !ResetHoldVisible && m_ActiveHint == HintVerb.Cut
-                && TutorialText.Length > 0 && m_Cut != null && m_Cut.AimedCut != null && !m_Cut.IsHolding)
-                m_Prompt.EnableInClassList(VisibleClass, false);
+            if (showCutPrompt)
+            {
+                // Decide after UpdateTutorial so the warning stays visible even on the frame the lesson expires.
+                bool lesson = m_Tutorial != null && m_ActiveHint == HintVerb.Cut && TutorialText.Length > 0;
+                if (lesson && !PaperLesson)
+                    m_Prompt.EnableInClassList(VisibleClass, false);
+                else
+                    m_Prompt.text = UiText.Get(lesson ? "cut.paper" : "cut.hold", Key("Interact"));
+            }
         }
+
+        bool PaperLesson => m_ActiveHint == HintVerb.Cut && level != null &&
+                            level.LevelId?.StartsWith("Level_C3_", StringComparison.Ordinal) == true;
 
         /// <summary>The selected axis's letter, in its preview colour when the level paints its axes apart (chapter 4).</summary>
         static string AxisLabel(RoomRotationController rotation)
@@ -552,7 +560,7 @@ namespace NullSpace.UI
             if (m_ActiveHint.HasValue && Time.time >= m_ActiveUntil) m_ActiveHint = null;
 
             bool busy = mode != RotateMode.Idle || (connect != null && connect.Mode != ConnectMode.Idle)
-                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput) || (m_Cut != null && m_Cut.IsHolding)
+                        || (m_Fold != null && m_Fold.Mode != FoldMode.Idle) || (puzzle != null && puzzle.BlocksInput) || (m_Cut != null && m_Cut.IsHolding && !PaperLesson)
                         || (m_Mirrors != null && m_Mirrors.IsCranking);
             string text = "";
             // At the crank the prompt already says "[E] grip the mirror": one line, not two.
@@ -662,7 +670,7 @@ namespace NullSpace.UI
                 case HintVerb.Connect:
                     return UiText.Get(level != null && level.LevelId == "Level_03_Connection" ? "opening.connect" : key, Key("ConnectMode"));
                 case HintVerb.Fold: return UiText.Get(key, Key("FoldMode"));
-                case HintVerb.Cut: return UiText.Get(key, Key("Interact"));
+                case HintVerb.Cut: return PaperLesson ? UiText.Get("hint.paper") : UiText.Get(key, Key("Interact"));
                 case HintVerb.Mirror: return UiText.Get(key, Key("Interact"));
                 case HintVerb.Figure: return UiText.Get(key);
                 case HintVerb.Night: return UiText.Get(key);

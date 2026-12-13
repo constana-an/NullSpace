@@ -73,9 +73,9 @@ namespace NullSpace.EditorTools
             }
         }
 
-        public void Save(Transform parent, string id, bool air = false, string group = "Opening", Material custom = null, float padding = .4f)
+        public MeshRenderer Save(Transform parent, string id, bool air = false, string group = "Opening", Material custom = null, float padding = .4f)
         {
-            if (vertices.Count == 0) return;
+            if (vertices.Count == 0) return null;
             string path = GreyboxLevelStyle.MaterialsFolder + "/MAT_Art_" + group + "_";
             string surface = air ? "Air" : "Enamel";
             string matPath = path + surface + ".mat";
@@ -116,6 +116,7 @@ namespace NullSpace.EditorTools
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             if (air) go.AddComponent<FirstLightAir>();
+            return renderer;
         }
     }
 }

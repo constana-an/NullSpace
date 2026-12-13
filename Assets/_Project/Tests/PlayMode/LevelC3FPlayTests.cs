@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using NullSpace.Core;
+using NullSpace.Player;
 using NullSpace.Puzzles;
 using NullSpace.Rooms;
 using NUnit.Framework;
@@ -180,6 +182,41 @@ namespace NullSpace.Tests.PlayMode
         protected override Vector3 Spawn => new Vector3(-9.5f, 0f, 0f);
         protected override Vector3 SpawnForward => Vector3.right;
         protected override C3FAutoplay AddRunner(GameObject go) => go.AddComponent<LevelC3F2Autoplay>();
+
+        [UnityTest]
+        public IEnumerator FirstPaperCut_KeepsWarningAndShowsBothEdgesUntilReset()
+        {
+            yield return StartLevel();
+            const string id = "Socket_H_c";
+            Renderer Lip(string socket) => Graph.RoomOf(socket).transform
+                .Find($"Geometry/CutEdge_{socket}_Return").GetComponent<Renderer>();
+            Renderer entry = Lip(id), exit = Lip("Socket_G_c");
+            Assert.IsFalse(entry.enabled || exit.enabled);
+            var frame = Graph.FrameOf(id);
+            Motor.Teleport(frame.LowestPoint - frame.Normal * 2.25f, Quaternion.LookRotation(frame.Normal));
+            yield return AimAt(frame.Center);
+            yield return WaitSeconds(.15f);
+            string key = Motor.GetComponent<PlayerInputController>().InteractLabel;
+            Assert.AreEqual(UiText.Get("cut.paper", key), Hud.PromptText);
+            Assert.AreEqual(UiText.Get("hint.paper"), Hud.TutorialText);
+            Press(m_Keyboard.eKey);
+            yield return WaitSeconds(.2f);
+            Assert.IsTrue(Motor.GetComponent<CutInteraction>().IsHolding);
+            Assert.AreEqual(UiText.Get("hint.paper"), Hud.TutorialText);
+            Release(m_Keyboard.eKey);
+            yield return null;
+            Assert.IsFalse(entry.enabled || exit.enabled);
+            Assert.AreEqual(1, Hud.HintShowCount("hint.cut"));
+            Press(m_Keyboard.eKey);
+            yield return WaitUntil(() => G.IsCut(id), 1.5f);
+            Release(m_Keyboard.eKey);
+            Assert.IsTrue(G.IsCut(id) && G.IsCut("Socket_G_c"));
+            yield return WaitUntil(() => entry.enabled && exit.enabled, RoomGraphManager.CutAnimationSeconds + .25f);
+            Assert.IsTrue(entry.enabled && exit.enabled, "both returns must appear when the cut animation finishes");
+            Assert.AreNotEqual(UiText.Get("hint.paper"), Hud.TutorialText);
+            yield return ResetAndAssertInitial();
+            Assert.IsFalse(entry.enabled || exit.enabled);
+        }
 
         [UnityTest, Timeout(900000)]
         public IEnumerator Main_CutPushConnectCutFoldCutDrop_Completes()

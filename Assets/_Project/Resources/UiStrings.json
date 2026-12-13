@@ -21,6 +21,8 @@
     {"key": "settings.mirrorRate", "en": "HALL REFLECTIONS", "zh": "主厅镜面更新"},
     {"key": "settings.adaptive", "en": "ADAPTIVE", "zh": "自适应"},
     {"key": "settings.everyFrame", "en": "EVERY FRAME", "zh": "每帧更新"},
+    {"key": "cut.paper", "en": "Hold [{0}] for 0.8 s to cut", "zh": "按住 [{0}] 0.8 秒剪开"},
+    {"key": "hint.paper", "en": "Cutting along the dashed line is permanent.", "zh": "沿虚线剪开后无法撤销。"},
     {"key": "cut.hold", "en": "HOLD [{0}] — CUT (permanent)", "zh": "按住 [{0}] — 剪开（不可撤销）"},
     {"key": "hint.cut", "en": "Aim at a dashed panel. Hold [{0}] for 0.8 s to CUT (permanent).", "zh": "对准虚线纸板，按住 [{0}] 0.8 秒剪开（不可撤销）。"},
     {"key": "scanner.cut", "en": "CUT", "zh": "剪口"},
