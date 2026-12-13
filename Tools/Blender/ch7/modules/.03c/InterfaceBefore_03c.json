@@ -1,0 +1,1104 @@
+{
+  "SM_C7_StallSeat_LOD0": [
+    "ROOT_SM_C7_StallSeat_LOD0",
+    {
+      "Seat_1_Pivot": {
+        "父节点": "ROOT_SM_C7_StallSeat_LOD0",
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.408
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.2
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      },
+      "ROOT_SM_C7_StallSeat_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "M_C7M_CastIron",
+      "M_C7M_OxbloodVelvet",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_StallSeat_Double_LOD0": [
+    "ROOT_SM_C7_StallSeat_Double_LOD0",
+    {
+      "Seat_1_Pivot_V001": {
+        "父节点": "ROOT_SM_C7_StallSeat_Double_LOD0",
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -0.405
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.408
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.2
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      },
+      "Seat_2_Pivot": {
+        "父节点": "ROOT_SM_C7_StallSeat_Double_LOD0",
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.405
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.408
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.2
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      },
+      "ROOT_SM_C7_StallSeat_Double_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "M_C7M_CastIron",
+      "M_C7M_OxbloodVelvet",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut"
+    ]
+  ],
+  "SM_C7_HangingCoat_Overcoat_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Overcoat_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Overcoat_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_HangingCoat_Overcoat_A_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_HangingCoat_Overcoat_B_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_HangingCoat_Cloak_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Cloak_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Cloak_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Black",
+      "M_C7M_MidnightEnamel",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Cloak_A_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Cloak_A_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Cloak_A_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Black",
+      "M_C7M_MidnightEnamel",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Cloak_B_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Cloak_B_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Cloak_B_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Black",
+      "M_C7M_MidnightEnamel",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Dress_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Dress_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Dress_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Boxwood",
+      "M_C7M_Gilt",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Dress_A_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Dress_A_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Dress_A_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Boxwood",
+      "M_C7M_Gilt",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Dress_B_LOD0": [
+    "ROOT_SM_C7_HangingCoat_Dress_B_LOD0",
+    {
+      "ROOT_SM_C7_HangingCoat_Dress_B_LOD0": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Boxwood",
+      "M_C7M_Gilt",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_StallSeat_LOD1": [
+    "ROOT_SM_C7_StallSeat_LOD1",
+    {
+      "Seat_1_Pivot_L1": {
+        "父节点": "ROOT_SM_C7_StallSeat_LOD1",
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.408
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.2
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      },
+      "ROOT_SM_C7_StallSeat_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "M_C7M_CastIron",
+      "M_C7M_OxbloodVelvet",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_StallSeat_Double_LOD1": [
+    "ROOT_SM_C7_StallSeat_Double_LOD1",
+    {
+      "Seat_1_Pivot_V001_L1": {
+        "父节点": "ROOT_SM_C7_StallSeat_Double_LOD1",
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -0.405
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.408
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.2
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      },
+      "Seat_2_Pivot_L1": {
+        "父节点": "ROOT_SM_C7_StallSeat_Double_LOD1",
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.405
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.408
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.2
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      },
+      "ROOT_SM_C7_StallSeat_Double_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "M_C7M_CastIron",
+      "M_C7M_OxbloodVelvet",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut"
+    ]
+  ],
+  "SM_C7_HangingCoat_Overcoat_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Overcoat_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Overcoat_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_HangingCoat_Overcoat_A_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Overcoat_A_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_HangingCoat_Overcoat_B_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Overcoat_B_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass",
+      "M_C7M_Walnut",
+      "M_C7M_Wool"
+    ]
+  ],
+  "SM_C7_HangingCoat_Cloak_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Cloak_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Cloak_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Black",
+      "M_C7M_MidnightEnamel",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Cloak_A_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Cloak_A_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Cloak_A_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Black",
+      "M_C7M_MidnightEnamel",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Cloak_B_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Cloak_B_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Cloak_B_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Black",
+      "M_C7M_MidnightEnamel",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Dress_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Dress_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Dress_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Boxwood",
+      "M_C7M_Gilt",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Dress_A_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Dress_A_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Dress_A_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Boxwood",
+      "M_C7M_Gilt",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ],
+  "SM_C7_HangingCoat_Dress_B_LOD1": [
+    "ROOT_SM_C7_HangingCoat_Dress_B_LOD1",
+    {
+      "ROOT_SM_C7_HangingCoat_Dress_B_LOD1": {
+        "父节点": null,
+        "局部矩阵": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "text_area_m": []
+      }
+    },
+    [
+      "Fabric",
+      "M_C7M_Boxwood",
+      "M_C7M_Gilt",
+      "M_C7M_Oak",
+      "M_C7M_PatinatedBrass"
+    ]
+  ]
+}
