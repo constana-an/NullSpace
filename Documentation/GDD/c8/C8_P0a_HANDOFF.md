@@ -2,10 +2,12 @@
 
 2026-12-13 · 单窗灰盒已完成 · 本地实现提交 `aa9befe2`
 
-**下一步做 P0b 双窗。** 请读 [P0b 开发交接](C8_P0b_HANDOFF.md)，使用 [P0b 启动词](C8_P0b_START.txt)。[原启动文件](C8_P0a_START.txt)也会引导新会话从 P0b 接手。
+**P0b 双窗已提交到本地 `main`（`b431613c`）。** 试玩见[双窗验证记录](C8_P0b_RESULTS.md)。复核开发要求请读 [P0b 完成交接](C8_P0b_HANDOFF.md)，使用 [P0b 启动词](C8_P0b_START.txt)。[原启动文件](C8_P0a_START.txt)也会引导新会话从 P0b 接手。
+
+从含有最新启动词的仓库根目录启动。接手模型可自行选择工作树和分支。
 
 ```sh
-cd /Users/shijiean/Dev/NullSpace-c8-m0 && codex "$(cat Documentation/GDD/c8/C8_P0b_START.txt)"
+codex "$(cat Documentation/GDD/c8/C8_P0b_START.txt)"
 ```
 
 ## 已验证的单窗路线
@@ -14,6 +16,6 @@ cd /Users/shijiean/Dev/NullSpace-c8-m0 && codex "$(cat Documentation/GDD/c8/C8_P
 
 [试玩与验证记录](C8_P0a_RESULTS.md)包含操作、代码入口、复现命令和日志路径。专项测试 8/8 通过。项目自动回归中 EditMode 通过 4,707 项，PlayMode 通过 878 项、跳过 130 项，均无失败。30、60、120 Hz 模拟步长下共做 675 次尝试，未发现空窗或错梯跳关。未测实体手柄、真实渲染帧率和盲玩。
 
-## 留给 P0b 的工作
+## P0b 双窗
 
-已有固定石台、横廊和桥檐碰撞。当前场景只有 A 窗，上层还桥通过测试调用验证。P0b 要加对岸 B 窗和三枚回扣，实走上层还桥、对岸提前还桥两条路线。详见[玩法计划 v0.2](C8_Gameplay_Plan_v0.2.md)和[P0 灰盒图](C8_P0_Sequence.svg)。
+已有固定石台、横廊和桥檐碰撞。P0a 场景只有 A 窗，上层还桥通过测试调用验证。P0b 已加入对岸 B 窗和三枚回扣，并走通上层还桥、对岸提前还桥两条路线。详见[玩法计划 v0.2](C8_Gameplay_Plan_v0.2.md)和[P0 灰盒图](C8_P0_Sequence.svg)。

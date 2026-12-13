@@ -1,1 +1,1 @@
-P0a 单窗灰盒已完成，下一步是 P0b 双窗。请继续使用 /Users/shijiean/Dev/NullSpace-c8-m0 工作树和 art/c8-v5-m0 分支，先核对当前路径、分支和工作区改动，保留现场。读取并执行 Documentation/GDD/c8/C8_P0b_START.txt 中的完整启动任务，按 Documentation/GDD/c8/C8_P0b_HANDOFF.md 接手。不要重新开发 P0a，完成 P0b 后停在 P0c 前。
+P0a 单窗和 P0b 双窗灰盒均已完成。请读取并执行 Documentation/GDD/c8/C8_P0b_START.txt，按同目录的 C8_P0b_HANDOFF.md 复核。由你自行选择工作树和分支，可以继续用 main，也可以新建分支。确认当前版本包含 P0b 实现提交 b431613c 和最新交接文档。保留本地改动，停在 P0c 前。

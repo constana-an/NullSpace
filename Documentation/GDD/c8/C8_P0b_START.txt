@@ -1,11 +1,13 @@
-请接手 NULL SPACE 第八章《借景》。P0a 单窗灰盒已完成，本轮只做 P0b 双窗、三枚回扣和上层通关。直接实施、测试并交付。
+请接手 NULL SPACE 第八章《借景》。P0a 单窗和 P0b 双窗灰盒均已完成。P0b 已提交到本地 main，提交号为 b431613c。原美术分支已通过 95dcc026 合入，交接时尚未推送。本轮只复核 P0b 双窗、三枚回扣和上层通关，发现缺项再补齐、测试并交付。
 
-继续使用 /Users/shijiean/Dev/NullSpace-c8-m0，分支 art/c8-v5-m0。先核对 pwd、git branch --show-current、git log -1 --oneline、git status --short 和 ProjectSettings/ProjectVersion.txt。保留本地改动，不清理、不切分支、不另建工作树、不批量暂存、不推送。aa9befe2 是 P0a 实现提交，供核对，不回退。
+由你根据本地改动和并行开发情况自行选择工作树和分支。可以在 main 上继续，使用已有分支，或新建分支、工作树。无需回到原美术分支。
 
-先读 Documentation/GDD/c8/C8_P0b_HANDOFF.md 和 C8_P0a_RESULTS.md，再核对玩法计划 v0.2 第 02、04 节、灰盒图和工程约定。用 Unity 6000.3.28f1 复现 P0a。若已有 P0b 进度，先复核再续做。
+先用 git worktree list 查看各工作树。选择包含 b431613c 和本次交接文档的版本。新建分支或工作树时可从包含这两次提交的本地 main 创建。核对 pwd、git branch --show-current、git log -1 --oneline、git status --short 和 ProjectSettings/ProjectVersion.txt。用 git merge-base --is-ancestor b431613c HEAD 确认当前版本包含 P0b。保留已有改动和未跟踪文件，不批量暂存、不推送。
 
-保留 A 窗，增加对岸 B 窗、对岸 A 回扣、上层固定石台的 A 和 B 回扣。两窗能各自借同一件原物。回扣只能还景或按上次确认的记录重借，无记录时不提供操作。拒绝侵入玩家、抽走脚下支撑或穿入另一窗借景的操作。取消、拒绝和归还都不能破坏另一窗。
+先读 Documentation/GDD/c8/C8_P0b_HANDOFF.md、同目录下的 C8_P0a_RESULTS.md 和 C8_P0b_RESULTS.md，再核对玩法计划 v0.2 第 02、04 节、灰盒图和工程约定。用 Unity 6000.3.28f1 复现 P0a 和 P0b。在 NULL SPACE → Levels → C8 P0b → Generate and Open 打开双窗原型。
+
+核对近岸 A 窗、对岸 B 窗、对岸 A 回扣和上层固定石台的 A、B 回扣。两窗能各自借同一件原物。回扣只能还景或按上次确认的记录重借，无记录时不提供操作。拒绝侵入玩家、抽走脚下支撑或穿入另一窗借景的操作。取消、拒绝和归还都不能破坏另一窗。
 
 用真实 PF_Player 走通两条路线。第一条在 A 借桥过沟、B 借梯上石台、还 A 桥、沿横廊走到出口。第二条过沟后先在对岸还 A 桥，再借梯登台通关。验证重借能安全折返，保留桥檐时无法绕行。沿用现有交互链、倍率 1、朝向 +x 和六项旧能力全关。保持独立生成，不改 M9、战役、旧存档或全局手感。
 
-按交接跑实际 Unity 测试和 Tools/verify.sh auto，复测 P0a，覆盖九种占用组合、空窗历史、同源双借、支撑与碰撞、连续输入、跳跃和重复生成。检查结果中确有本轮用例。交付时写明如何打开、两条走法、测试结果、日志路径和未测项。完成 P0b 后停在 P0c 前，不做存读档、独立试玩包或盲测。
+按交接跑实际 Unity 测试和 Tools/verify.sh auto，复测 P0a，覆盖九种占用组合、空窗历史、同源双借、支撑与碰撞、连续输入、跳跃和重复生成。核对 XML 中两个测试类的实际用例和结果。上次专项 P0a 8/8、P0b 12/12 通过。交付时写明如何打开、两条走法、测试结果、日志路径和未测项。复核后停在 P0c 前，不做存读档、独立试玩包或盲测。
