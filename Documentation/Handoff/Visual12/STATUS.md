@@ -120,3 +120,11 @@ A/B 设置、样本数、首次与复跑成绩、失效样本原因
 
 - 05：`v12/05-shed`（8f0c5f9e）的 ArtVista / FirstLight / ExteriorArtTests 以补丁三方合并进 main 工作区。缺省方案 Spire，`NULLSPACE_SHED_SKYLINE=Spire|Cornices|Bridge` 切换。生成后 `MAT_Art_Opening_ShedStreet_Enamel` 顶点 4344 → 3560（与子代理离线重放一致）。98 个场景指纹（`Builds/Visual12/Evidence/fp/before` vs `after`，工具 `Editor/V12SceneTools.FingerprintBatch`）**逐行相同**：只有网格内容变，碰撞和对象都没动。
 - 04 街角灰盒：**已撤回**。`V12StreetCorner` 按碰撞量墙找位置：右侧路缘在台阶旁被 31 cm 的台座挡住；左墙沿整条街都有 13–21 cm 的盲框、壁柱和门楣浮雕，扫描 61 个位置（20 cm 步长）全部碰到。灰盒按平墙设计，放进现有墙面需要按浮雕重做（Blender），超出本轮。代码和日志存 `Evidence/04-street/withdrawn/`，场景未改。保留的只有运行时试验 `-v12StreetIndirect`（反射 ×1.35、石材光泽 ×0.78，缺省关）。
+
+### 2026-12-12 · V12 收尾 · 主 agent
+
+- 最终包 `Builds/Visual12/v12.0-r8`（8 个启动器）。对比页 `Builds/Visual12/Review/index.html`。报告 `Documentation/Testing/Visual12.md`（含「仍未解决」）。
+- 03：MSAA 4× / 2× 反而 +26% / +31%，几何走样假设不成立；A+C 最好 −10%，未采用。`ice_ab.sh` 在 zsh 下要用 `${=ICE_EXTRA}` 才会按空格拆参数（此前 `-monitor 2` 实际没生效）。
+- 06：r8 调了水雾（淡出 38 m、alpha 0.15），截图可见；夜街 +0.23 ms、水庭 +0.26 ms（无垂直同步均值）。
+- 测试：EditMode 4693/4693；PlayMode 选中 371 项 0 失败。r8 构建内两条路线 PASS。
+- 接手要点：GPT 停用到 2026-12-16；04 街角要重做先看 `Evidence/04-street/withdrawn/` 的量墙日志。

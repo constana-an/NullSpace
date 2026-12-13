@@ -181,10 +181,12 @@ namespace NullSpace.Playtests
             material.name = "V12_FallMist";
             material.hideFlags = HideFlags.DontSave;
             m_Owned.Add(material);
-            material.SetColor(BaseColorId, new Color(.60f, .78f, .84f, .11f));
+            // r7 check: at .11 alpha and a 24 m far fade the mist did not show from the bridge or the pool edge
+            // (both ~20-30 m from the fall foot); start the fade past the court and lift the alpha a little.
+            material.SetColor(BaseColorId, new Color(.60f, .78f, .84f, .15f));
             material.SetFloat(SoftFadeId, .7f);   // no hard line where a sprite meets the pool or the wall
-            material.SetFloat(FarStartId, 24f);
-            material.SetFloat(FarFadeId, 12f);
+            material.SetFloat(FarStartId, 38f);
+            material.SetFloat(FarFadeId, 14f);
             // After the water (Transparent-12), before the spray (3000): the spray stays on top.
             material.renderQueue = 2999;
 
