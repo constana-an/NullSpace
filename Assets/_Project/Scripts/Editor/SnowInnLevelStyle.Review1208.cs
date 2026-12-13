@@ -127,8 +127,8 @@ namespace NullSpace.EditorTools
             var s = new PaintedSheet();
             var rng = new System.Random(812);
             float R() => (float)rng.NextDouble();
-            var warm = new Color32(246, 190, 115, 115);
-            var sky = new Color32(128, 181, 192, 76);
+            var warm = new Color32(232, 174, 114, 65);
+            var sky = new Color32(128, 181, 192, 48);
             for (int k = 0; k < 4; k++)
             {
                 Vector3 inward = Quaternion.AngleAxis(k * 90, Vector3.up) * Vector3.forward;
@@ -143,7 +143,6 @@ namespace NullSpace.EditorTools
                     Color tint = k == 2 || (k != 0 && R() < .45f) ? warm : sky;
                     s.Quad(s.P(x,y), s.P(x+w,y-.012f), s.P(x+w-.04f,.215f), s.P(x+.04f,.23f),
                         new Color(tint.r,tint.g,tint.b,0), tint);
-                    s.Line(x, .241f, x+w, .235f, .025f, .002f, tint);
                     x += w + .07f + R()*.13f;
                 }
             }

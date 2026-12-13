@@ -61,6 +61,41 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void YardWear_StopsAtIce_AndSouthWindowOnlyReflectsInTheDecorativeBath()
+        {
+            var level = Layout();
+            var strip = level.Room("Room_YARD").iceFloors.Single();
+            string path = $"{LevelSceneGenerator.ScenesFolder}/{Level}.unity";
+            Scene scene = SceneManager.GetSceneByPath(path);
+            bool opened = !scene.IsValid() || !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshRenderer>(true)).ToArray();
+                var sheets = all.Where(r => r.sharedMaterial && r.sharedMaterial.shader.name == "NullSpace/Inn/YardSnow").ToArray();
+                Assert.AreEqual(2, sheets.Length);
+                Assert.Less(sheets.Single(r => r.name == "YardSnowSouth").bounds.max.z, strip.center.z - strip.size.z * .5f);
+                Assert.Greater(sheets.Single(r => r.name == "YardSnowNorth").bounds.min.z, strip.center.z + strip.size.z * .5f);
+                Assert.IsFalse(all.Any(r => r.name.StartsWith("SnowYardTravel")));
+                var bath = all.Single(r => r.sharedMaterial && r.sharedMaterial.HasProperty("_BathOrigin")
+                    && r.sharedMaterial.GetVector("_BathOrigin").w > .5f);
+                Assert.AreEqual("Room_BATH", bath.transform.parent.parent.name);
+                var origin = bath.sharedMaterial.GetVector("_BathOrigin");
+                var panel = bath.sharedMaterial.GetVector("_BathHalfSize");
+                var room = level.Room("Room_BATH");
+                Assert.AreEqual(room.position.x, origin.x + panel.z, .001f);
+                Assert.AreEqual(room.position.z - room.size.z * .5f + .09f, origin.z + panel.w, .001f);
+                var air = all.Single(r => r.name == "Inn Air" && r.transform.parent.name == "Room_BATH");
+                var glints = air.sharedMaterial.GetVector("_BathScreens");
+                Assert.AreEqual(origin.x + panel.z, glints.x, .001f);
+                Assert.AreEqual(room.position.y + 1.74f, glints.y, .001f);
+                Assert.AreEqual(origin.z + panel.w, glints.z, .001f);
+                Assert.AreEqual(1.5f, glints.w);
+            }
+            finally { if (opened) EditorSceneManager.CloseScene(scene, removeScene: true); }
+        }
+
+        [Test]
         public void GeneratedScene_WallsNamePlaces_RulesArePictograms_NoDoorCodeOnTheWalls()
         {
             LevelLayout level = Layout();

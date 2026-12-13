@@ -249,24 +249,33 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                     float border = min(inset.x, inset.y);
                     float3 eye = GetCameraPositionWS() - _BathOrigin.xyz;
                     float3 ray = b - eye;
-                    float travel = max(0, b.z + 1.43) / max(.18, -ray.z);
-                    float2 pane = float2(b.x, b.y) + float2(ray.x, -ray.y) * travel;
+                    float travel = max(0, b.z - _BathHalfSize.w) / max(.18, -ray.z);
+                    float2 pane = b.xy + float2(ray.x, -ray.y) * travel;
+                    pane.x -= _BathHalfSize.z;
                     float2 footprint = fwidth(pane);
-                    float fade = 1-smoothstep(.05,.23,max(footprint.x, footprint.y));
+                    float fade = 1-smoothstep(.04,.21,max(footprint.x, footprint.y));
                     if (border > .21 && b.y > -.28 && b.y < .07)
                     {
-                        float phase = b.z * 12.0 + 1.7 * sin(b.x * 2.2 + b.z * 3.3);
-                        pane += float2(.042,.084) * sin(phase) * fade;
-                        float frame = abs(frac(pane.x / 1.17 + .5) - .5);
-                        float band = (1-smoothstep(.36,.49,frame))*fade + .81*(1-fade);
-                        float window = smoothstep(.12,.56,pane.y) * (1-smoothstep(1.48,1.95,pane.y))
-                                     * (1-smoothstep(2.10,2.43,abs(pane.x))) * smoothstep(.08,.60,-ray.z);
-                        float broad = .75 + .19*sin(phase) + .06*sin(phase*1.9);
-                        float reflected = window * band * lerp(.75,broad,fade);
-                        half3 water = half3(.009,.053,.066) + half3(.009,.034,.033)*saturate(.55+b.z*.34);
-                        // Soften the original thin gold inlays without crushing the dark teal.
-                        water += min(c,half3(.42,.26,.12))*.32;
-                        water += half3(.46,.246,.087)*reflected*(1+_SnowInnLampEmit);
+                        // Reflect the five 1.5 m bays and their transoms. Filter the small wooden
+                        // divisions into the paper colour in the distance, before they become subpixel.
+                        float wave = sin(10*b.z + 1.4*sin(2.2*b.x + 3.3*b.z));
+                        float chop = sin(19*b.z - 3.7*b.x + .9*wave);
+                        pane += float2(.052*wave+.022*chop,.079*wave+.044*chop) * fade;
+                        float x = abs(frac(pane.x / 1.5 + .5) - .5)*1.5;
+                        float y = pane.y - 1.10;
+                        float bay = (1-smoothstep(.53,.695,x))*fade + .81*(1-fade);
+                        float window = (1-smoothstep(.49,.73,abs(y))) * (1-smoothstep(3.48,3.78,abs(pane.x)))
+                                     * smoothstep(.08,.60,-ray.z);
+                        float2 bars = abs(frac(float2(x/.203,y/.211)+.5)-.5);
+                        float2 grid = 1-smoothstep(.035,.23,bars);
+                        float lattice = .28*grid.y + .14*grid.x + .18*(1-smoothstep(.01,.056,x));
+                        float broad = .81 + .125*wave + .065*chop;
+                        float reflected = window * bay * lerp(.74,broad,fade) * (1 - lerp(.06,lattice,fade));
+                        half3 water = half3(.009,.046,.059) + half3(.010,.036,.038)*saturate(.55+b.z*.34+.09*wave);
+                        half3 paper = lerp(half3(.49,.207,.06),half3(.57,.391,.187),smoothstep(-.6,.6,y));
+                        water += paper*reflected*(1+_SnowInnLampEmit);
+                        // Preserve the baked teal variation but suppress the fixed gold flecks.
+                        water += min(c,half3(.022,.072,.065))*.23;
                         c = lerp(c,water,smoothstep(.21,.285,border));
                     }
                     // Warm light rakes the near lip; the stone gets cooler towards the floor.
@@ -274,7 +283,7 @@ Shader "NullSpace/SHD_SnowInn_Compiled"
                     float contact = 1-smoothstep(.02,.52,abs(border));
                     c *= 1 - .37 * under * contact;
                     float poolside = smoothstep(.02,.19,-border) * (1-smoothstep(.21,1.42,-border));
-                    float windowBand = 1-smoothstep(.31,.48,abs(frac((b.x+.28*b.z)/1.17+.5)-.5));
+                    float windowBand = 1-smoothstep(.31,.48,abs(frac((b.x-_BathHalfSize.z+.28*b.z)/1.5+.5)-.5));
                     c += half3(.066,.034,.014) * poolside * windowBand * (1-smoothstep(1.79,2.25,abs(b.x)))
                        * smoothstep(1.21,1.40,b.z) * (1-smoothstep(-.635,-.58,b.y));
                 }

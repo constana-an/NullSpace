@@ -162,25 +162,23 @@ namespace NullSpace.EditorTools
                         n++;
                     }
                 }
-                if (room.roomId == "Room_YARD")
+                if (room.roomId == "Room_YARD" && ctx.Level.levelId == "Level_C6_SnowInn")
+                {
+                    n += YardSnow(Group(), room, ice.Single());
+                    // Preserve the RNG sequence for all subsequent thresholds and rooms.
+                    // The replaced 13 blobs each drew one radius and 14 outline samples.
+                    for (int i = 0; i < 13 * 15; ++i) R();
+                }
+                else if (room.roomId == "Room_YARD")
                 {
                     // (the SE stone lantern's pool: SnowInnActLook, night only - see COURT above)
                     // A worn walking line from the entry toward the covered gate, not a second ice line.
                     for (int k = 0; k < 13; k++)
                     {
                         Vector2 p = new Vector2(0.9f + Mathf.Sin(k * 0.25f) * 0.33f, -8.5f + 0.42f * k);
-                        float angle = 0.04f;
-                        if (ctx.Level.levelId == "Level_C6_SnowInn" && k >= 10)
-                        {
-                            // The gate is edge-on from the south. Curve only the last three marks
-                            // into the east approach to the player-only face; keep the ice and both curbs clean.
-                            float turn = (k - 9) / 3f;
-                            p.x += 1.22f * Mathf.Pow(turn, 1.4f);
-                            angle = -Mathf.Atan2(0.42f, 0.22f + 0.36f * turn);
-                        }
                         if (OnIce(p)) continue;
                         string id = $"SnowYardTravel{k}";
-                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.34f + 0.09f * R(), R, 1.45f, angle),
+                        n += Patch(Group(), id, packed, Blob(p.x, p.y, 0.34f + 0.09f * R(), R, 1.45f, .04f),
                             0.004f + k * 0.0002f);
                         drape.Add(Group().Find(id));
                     }
@@ -252,6 +250,27 @@ namespace NullSpace.EditorTools
             }
             Debug.Log($"[SnowInnLevelStyle] {ctx.Level.levelId}: junction wear, {n} parts");
             return n;
+        }
+
+        // Two flat patches follow the cut in SM_YD_YardGround. No transparent pass over the ice.
+        static int YardSnow(Transform parent, RoomLayout room, Rect ice)
+        {
+            float hx = room.size.x * .5f, hz = room.size.z * .5f;
+            var corner = room.fixtures.First(f => f.id == "Dressing_E1_YardSoutheast").center;
+            int Slab(string side, float lo, float hi, Vector4 lanterns)
+            {
+                Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "YardSnow" + side, "NullSpace/Inn/YardSnow");
+                m.SetVector("_HalfSize", new Vector4(hx, hz, 0, 0));
+                m.SetVector("_Lanterns", lanterns);
+                m.SetVector("_Corner", new Vector4(corner.x, corner.z, 0, 0));
+                m.SetTexture("_Detail", UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(TexturesFolder + "/TEX_SnowInn_Detail.png"));
+                UnityEditor.EditorUtility.SetDirty(m);
+                var edge = new List<Vector2> { new(-hx, lo), new(hx, lo), new(hx, hi), new(-hx, hi) };
+                return Patch(parent, "YardSnow" + side, m, (edge, null), .002f);
+            }
+            // Lantern positions in SnowInnOpening/build_yard.py, in room metres.
+            return Slab("South", -hz, ice.yMin - .01f, new Vector4(-4.72f, -1.5f, 4.10f, -1.91f))
+                 + Slab("North", ice.yMax + .01f, hz, new Vector4(-5.54f, 6.76f, 6.38f, 6.87f));
         }
 
         /// <summary>Lays flat patches onto the snow the player actually sees (the exterior's snow meshes stand above the

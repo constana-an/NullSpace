@@ -3,6 +3,7 @@ Shader "NullSpace/Inn/Air"
     Properties
     {
         _Puff ("Steam", 2D) = "white" {}
+        [HideInInspector] _BathScreens ("Window centre and spacing", Vector) = (0,0,0,1.5)
         _Breeze ("Local clock", Float) = 0
     }
     SubShader
@@ -19,6 +20,7 @@ Shader "NullSpace/Inn/Air"
             TEXTURE2D(_Puff);
             SAMPLER(sampler_Puff);
             CBUFFER_START(UnityPerMaterial)
+                float4 _BathScreens;
                 float _Breeze;
             CBUFFER_END
             half4 _SnowInnActSnowTint, _SnowInnActWarm;
@@ -65,10 +67,17 @@ Shader "NullSpace/Inn/Air"
                 }
                 else
                 {
-                    // Broken reflections of the lattice, parallel to the water plane.
-                    p.xz += float2(q.x * (.065 + .12 * n), .027 * q.y + .024 * sin(angle * 2));
+                    // Confine the moving glints to rays reflected into the five south windows.
+                    float3 ray = p - GetCameraPositionWS();
+                    float travel = max(0, p.z - _BathScreens.z) / max(.18, -ray.z);
+                    float2 pane = p.xy - _BathScreens.xy + float2(ray.x, -ray.y) * travel;
+                    float pitch = max(.1, _BathScreens.w);
+                    float bay = abs(frac(pane.x / pitch + .5) - .5) * pitch;
+                    float window = (1 - smoothstep(.36,.67,bay)) * (1 - smoothstep(.32,.71,abs(pane.y)))
+                                 * (1 - smoothstep(3.32,3.72,abs(pane.x))) * smoothstep(.1,.55,-ray.z);
+                    p.xz += float2(q.x * (.13 + .12 * n), .064 * q.y + .024 * sin(angle * 2));
                     p.y += .012;
-                    o.tint = half4(1,.67,.31,.21 + .115 * sin(angle * 2));
+                    o.tint = half4(1,.67,.31,window * (.045 + .03 * sin(angle * 2)));
                 }
                 float distanceToEye = distance(p, GetCameraPositionWS());
                 o.tint.a *= smoothstep(.52, 1.65, distanceToEye) * (1 - smoothstep(17, 27, distanceToEye));

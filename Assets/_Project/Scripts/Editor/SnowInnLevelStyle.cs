@@ -141,7 +141,10 @@ namespace NullSpace.EditorTools
             {
                 Vector3 p = root.TransformPoint(bath.center + Vector3.up * (bath.size.y * .5f));
                 origin = new Vector4(p.x, p.y, p.z, 1f);
-                shellMaterial.SetVector("_BathHalfSize", new Vector4(bath.size.x*.5f, bath.size.z*.5f, 0, 0));
+                // zw locates the centre of the five south bays built by InnAir.Screens relative to the bath.
+                Vector3 screen = InnAir.ScreenCenter(room) - bath.center;
+                shellMaterial.SetVector("_BathHalfSize", new Vector4(bath.size.x * .5f, bath.size.z * .5f,
+                    screen.x, screen.z));
             }
             shellMaterial.SetVector("_BathOrigin", origin);
             EditorUtility.SetDirty(shellMaterial);

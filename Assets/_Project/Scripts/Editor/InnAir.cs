@@ -9,6 +9,9 @@ namespace NullSpace.EditorTools
     // The old world-space particle system covers the mountains at the gate.
     static class InnAir
     {
+        const float BayPitch = 1.5f;
+        internal static Vector3 ScreenCenter(RoomLayout room) => new Vector3(0, 1.74f, -room.size.z * .5f + .09f);
+
         public static void Dress(LevelBuildContext ctx, string textures)
         {
             var material = GreyboxLevelStyle.GetOrCreateShaderMaterial("MAT_Art_InnAir", "NullSpace/Inn/Air");
@@ -48,9 +51,13 @@ namespace NullSpace.EditorTools
                             Vector3 top = pool.center + Vector3.up * (pool.size.y * .5f);
                             bool small = pool.size.x < 2;
                             Motes(2, top, pool.size.x - .69f, pool.size.z - .58f, small ? 19 : 78);
-                            Motes(3, top, pool.size.x - .84f, pool.size.z - .57f, small ? 8 : 44);
+                            Motes(3, top, pool.size.x - 1.1f, pool.size.z - .74f, small ? 8 : 44);
                         }
-                        Screens(parent, room.size.z * .5f);
+                        Vector3 center = ScreenCenter(room);
+                        Vector3 window = parent.TransformPoint(center);
+                        material.SetVector("_BathScreens", new Vector4(window.x, window.y, window.z, BayPitch));
+                        EditorUtility.SetDirty(material);
+                        Screens(parent, center);
                         break;
                     default: continue;
                 }
@@ -59,13 +66,13 @@ namespace NullSpace.EditorTools
         }
 
         // Backlit cypress lattice on the blank south wall, above the wet stone skirt.
-        static void Screens(Transform parent, float halfDepth)
+        static void Screens(Transform parent, Vector3 center)
         {
             var s = new PaintedSheet();
             Color wood = new Color32(68, 43, 32, 255), bar = new Color32(118, 72, 47, 255);
             for (int bay = -2; bay <= 2; bay++)
             {
-                s.Face(new Vector3(1.5f * bay, 1.74f, -halfDepth + .09f), Vector3.left, Vector3.up);
+                s.Face(center + Vector3.right * (BayPitch * bay), Vector3.left, Vector3.up);
                 s.Rail(0, 0, 1.334f, 1.315f, .019f, .118f, wood);
                 Color low = new Color32(222, 148, 87, 255), high = new Color32(255, 228, 174, 255);
                 s.Quad(s.P(-.61f, -.59f, .022f), s.P(.61f, -.59f, .022f),
