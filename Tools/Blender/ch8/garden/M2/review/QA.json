@@ -1,0 +1,157 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M2/Garden_V5_M2.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M2/art/Broken.fbx",
+      "pass": true,
+      "triangles": 1804,
+      "size_m": [
+        3.695,
+        8.632,
+        2.148
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "M2_bronze",
+        "M2_masonry",
+        "M2_paver",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "signal"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C8_D02_Far_Detail_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D02_Far_Detail_masonry: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D02_Far_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D02_Far_Detail_tile: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D02_Far_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D02_Far_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D02_Far_clay: duplicate verts=2 loose verts=0",
+        "qa_check: SM_C8_M2_D02_Far_signal: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D02_Far_signal: duplicate verts=52 loose verts=0",
+        "qa_check: SM_C8_Proxy_C05_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_D02_Far_clay<->SM_C8_Proxy_C05_timber (10 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_D02_Far_clay (8 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M2/art/Garden.fbx",
+      "pass": true,
+      "triangles": 201736,
+      "size_m": [
+        219.807,
+        131.588,
+        59.4
+      ],
+      "lowest_z": -29.8,
+      "materials": [
+        "Limestone",
+        "M2_bronze",
+        "M2_leaf",
+        "M2_masonry",
+        "M2_moss",
+        "M2_paver",
+        "M2_pool",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "M2_wall",
+        "jade",
+        "signal"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C8_B04_Bamboo_Detail_moss: ~98.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_C03_StoneArch_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D01_Near_Detail_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D01_Near_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_I04_SouthRange_Detail_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A02_CourtWall_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A02_CourtWall_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A02_CourtWall_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A03_Paving_clay: duplicate verts=8 loose verts=0",
+        "qa_check: SM_C8_M2_C01_TimberBay_clay: duplicate verts=7 loose verts=0",
+        "qa_check: SM_C8_M2_C01_TimberBay_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_C03_StoneArch_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_C03_StoneArch_clay: duplicate verts=176 loose verts=0",
+        "qa_check: SM_C8_M2_D01_Near_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D01_Near_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D01_Near_signal: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D04_Shore_jade: 36 n-gons",
+        "qa_check: SM_C8_Proxy_B04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_B04_jade: ~98.13% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C04_clay: duplicate verts=204 loose verts=0",
+        "qa_check: SM_C8_Proxy_C04_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C05_timber.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C06_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D05_water: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D06_tile: duplicate verts=6 loose verts=0",
+        "qa_check: SM_C8_Proxy_D06_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D07_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D07_clay: duplicate verts=15 loose verts=0",
+        "qa_check: SM_C8_Proxy_D07_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_F01_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C01_TimberBay_timber (700 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C04_timber (398 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay (390 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C03_StoneArch_clay (232 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D05_water<->SM_C8_Proxy_D08_jade (217 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C03_StoneArch_clay (215 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_Proxy_C05_timber.001 (202 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_Proxy_C04_clay (200 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_timber<->SM_C8_M2_C02_TileRoof_tile (186 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D09_tile<->SM_C8_Proxy_D09_wall (176 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay (166 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_Proxy_B04_jade (108 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_A05_NotchedLeaf_Detail_bronze (87 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_M2_C01_TimberBay_wall (54 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C06_clay<->SM_C8_Proxy_C06_timber (48 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C01_TimberBay_wall (44 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A02_CourtWall_wall<->SM_C8_M2_A03_Paving_clay (43 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C03_StoneArch_bronze<->SM_C8_M2_C03_StoneArch_clay (32 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D07_clay (28 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C06_timber (25 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-29.8 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M2/art/Joined.fbx",
+      "pass": true,
+      "triangles": 2164,
+      "size_m": [
+        2.87,
+        8.621,
+        1.41
+      ],
+      "lowest_z": -0.36,
+      "materials": [
+        "M2_bronze",
+        "M2_masonry",
+        "M2_paver",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "signal"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C8_D03_Join_Detail_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D03_Join_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D01_Near_clay.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D01_Near_signal.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C05_timber.002: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_D03_Join_clay<->SM_C8_Proxy_C05_timber.002 (30 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.36 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

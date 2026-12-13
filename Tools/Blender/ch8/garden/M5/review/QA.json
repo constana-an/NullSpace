@@ -1,0 +1,225 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M5/Garden_V5_M5.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M5/art/Far.fbx",
+      "pass": true,
+      "triangles": 6344,
+      "size_m": [
+        24.423,
+        24.423,
+        65.482
+      ],
+      "lowest_z": 3.396,
+      "materials": [
+        "M2_bronze",
+        "M2_masonry",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "M2_wall",
+        "M4_amber",
+        "M5_lacquer",
+        "M5_silk"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=3.396 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M5/art/Garden.fbx",
+      "pass": true,
+      "triangles": 191056,
+      "size_m": [
+        219.807,
+        131.588,
+        59.4
+      ],
+      "lowest_z": -29.8,
+      "materials": [
+        "Limestone",
+        "M2_bronze",
+        "M2_leaf",
+        "M2_masonry",
+        "M2_moss",
+        "M2_paver",
+        "M2_pool",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "M2_wall",
+        "jade",
+        "signal"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C8_B04_Bamboo_Detail_moss: ~98.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_C03_StoneArch_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D01_Near_Detail_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_D01_Near_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_I04_SouthRange_Detail_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A02_CourtWall_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A02_CourtWall_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A02_CourtWall_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_A03_Paving_clay: duplicate verts=8 loose verts=0",
+        "qa_check: SM_C8_M2_C01_TimberBay_clay: duplicate verts=7 loose verts=0",
+        "qa_check: SM_C8_M2_C01_TimberBay_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_C03_StoneArch_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_C03_StoneArch_clay: duplicate verts=176 loose verts=0",
+        "qa_check: SM_C8_M2_D01_Near_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D01_Near_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_M2_D01_Near_signal: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_B04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C04_clay: duplicate verts=204 loose verts=0",
+        "qa_check: SM_C8_Proxy_C04_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C05_timber.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C06_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D05_water: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D07_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D07_clay: duplicate verts=15 loose verts=0",
+        "qa_check: SM_C8_Proxy_D07_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_F01_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C01_TimberBay_timber (700 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C04_timber (398 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay (390 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C03_StoneArch_clay (232 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C03_StoneArch_clay (215 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_Proxy_C05_timber.001 (202 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_Proxy_C04_clay (200 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_timber<->SM_C8_M2_C02_TileRoof_tile (186 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay (166 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_A05_NotchedLeaf_Detail_bronze (87 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_M2_C01_TimberBay_wall (54 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C06_clay<->SM_C8_Proxy_C06_timber (48 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C01_TimberBay_wall (44 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A02_CourtWall_wall<->SM_C8_M2_A03_Paving_clay (41 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_C03_StoneArch_bronze<->SM_C8_M2_C03_StoneArch_clay (32 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D07_clay (28 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C06_timber (25 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_M2_A03_Paving_wall (24 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C06_clay (20 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C05_timber.001<->SM_C8_Proxy_D07_clay (20 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-29.8 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M5/art/Mist.fbx",
+      "pass": true,
+      "triangles": 51084,
+      "size_m": [
+        472.0,
+        212.0,
+        70.615
+      ],
+      "lowest_z": -27.699,
+      "materials": [
+        "M5_cloud",
+        "M5_inkstone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_M5_I04_CloudSea_inkstone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-27.699 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M5/art/Peak.fbx",
+      "pass": true,
+      "triangles": 37288,
+      "size_m": [
+        9.216,
+        9.216,
+        24.71
+      ],
+      "lowest_z": 7.29,
+      "materials": [
+        "M2_bronze",
+        "M2_masonry",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "M2_wall",
+        "M4_amber",
+        "M4_paper",
+        "M5_lacquer",
+        "M5_silk"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C8_M5_I03_NearTower_tile: duplicate verts=224 loose verts=0",
+        "qa_check: asset lowest point z=7.29 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M5/art/Study.fbx",
+      "pass": true,
+      "triangles": 16062,
+      "size_m": [
+        8.276,
+        8.283,
+        4.555
+      ],
+      "lowest_z": 7.347,
+      "materials": [
+        "M2_bronze",
+        "M2_leaf",
+        "M2_masonry",
+        "M2_moss",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "M2_wall",
+        "M4_blue",
+        "M4_paper",
+        "M5_lacquer",
+        "M5_lakelet",
+        "M5_silk"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: SM_C8_M5_H03_Desk_silk<->SM_C8_M5_H03_Desk_tile (46 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M5_H03_Desk_timber (4 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M5_H04_MiniGarden_stone (3 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M5_H03_Desk_silk<->SM_C8_M5_H03_Desk_timber (3 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=7.347 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M5/art/Summit.fbx",
+      "pass": true,
+      "triangles": 58820,
+      "size_m": [
+        20.509,
+        55.282,
+        27.239
+      ],
+      "lowest_z": -12.489,
+      "materials": [
+        "M2_bronze",
+        "M2_leaf",
+        "M2_masonry",
+        "M2_moss",
+        "M2_paver",
+        "M2_stone",
+        "M2_tile",
+        "M2_timber",
+        "M4_paper",
+        "M5_inkstone"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: SM_C8_M5_I02_PeakTerrace_bronze<->SM_C8_M5_I02_PeakTerrace_paver (2 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-12.489 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "SM_C8_M7_D08_Blossom",
+    "triangles": 56112,
+    "distinctColors": 1611,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_D08_Brook",
+    "triangles": 62868,
+    "distinctColors": 563,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_G04_Crags",
+    "triangles": 70912,
+    "distinctColors": 1614,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_D09_Eaves",
+    "triangles": 820,
+    "distinctColors": 10,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_C01_Eaves",
+    "triangles": 5580,
+    "distinctColors": 10,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_D06_Eaves",
+    "triangles": 2544,
+    "distinctColors": 4,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_H02_Eaves",
+    "triangles": 2184,
+    "distinctColors": 119,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_E03_Lanterns",
+    "triangles": 31440,
+    "distinctColors": 1265,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_I02_PineGarden",
+    "triangles": 4056,
+    "distinctColors": 132,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_A04_Rain",
+    "triangles": 5276,
+    "distinctColors": 152,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_A01_Rain",
+    "triangles": 1172,
+    "distinctColors": 10,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M7_B04_Rain",
+    "triangles": 24360,
+    "distinctColors": 48,
+    "attribute": "Wash"
+  }
+]

@@ -1,0 +1,131 @@
+{
+  "sha256": "6db70a752f95a89ae3c13a554668043bb9b97d6cba35a8027fdee19b9c71265c",
+  "samples": [
+    {
+      "id": "near lip",
+      "group": "Garden",
+      "x": 0,
+      "z": -11.12,
+      "proxy": -0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "far lip",
+      "group": "Broken",
+      "x": 0.8,
+      "z": -4.47,
+      "proxy": 0.4,
+      "collision": 0.4,
+      "mm": 0.0
+    },
+    {
+      "id": "joined",
+      "group": "Joined",
+      "x": 0,
+      "z": -7,
+      "proxy": -0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "under",
+      "group": "Garden",
+      "x": -6,
+      "z": 10,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "upper",
+      "group": "Garden",
+      "x": -6,
+      "z": 10,
+      "proxy": 4.0,
+      "collision": 4.0,
+      "mm": 0.0
+    },
+    {
+      "id": "stair 01",
+      "group": "Garden",
+      "x": -21,
+      "z": -0.72,
+      "proxy": 0.16667,
+      "collision": 0.166665,
+      "mm": 0.0
+    },
+    {
+      "id": "stair 12",
+      "group": "Garden",
+      "x": -21,
+      "z": 2.8,
+      "proxy": 2.0,
+      "collision": 2.0,
+      "mm": 0.0
+    },
+    {
+      "id": "stair 24",
+      "group": "Garden",
+      "x": -21,
+      "z": 8.24,
+      "proxy": 4.0,
+      "collision": 4.0,
+      "mm": 0.0
+    },
+    {
+      "id": "moon",
+      "group": "Garden",
+      "x": 21.2,
+      "z": 12,
+      "proxy": 4.0,
+      "collision": 4.0,
+      "mm": 0.0
+    },
+    {
+      "id": "sill",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 22.36,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "cross",
+      "group": "Summit",
+      "x": 23.4,
+      "z": 22.44,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "peak",
+      "group": "Summit",
+      "x": 23.4,
+      "z": 31,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "night",
+      "group": "Night",
+      "x": 0,
+      "z": 1,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0,
+      "z": 0,
+      "proxy": 0.008,
+      "collision": 0.0,
+      "mm": 8.0
+    }
+  ]
+}

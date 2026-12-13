@@ -1,0 +1,155 @@
+﻿来源,原始警告,处理说明
+Bamboo.fbx,qa_check: SM_C8_M3_B03_Fretwork_timber: duplicate verts=7 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Bamboo.fbx,qa_check: SM_C8_M3_B04_Bamboo_leaf: ~42.95% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Bamboo.fbx,qa_check: SM_C8_M3_B04_Bamboo_leaf: duplicate verts=245 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Bamboo.fbx,qa_check: SM_C8_M3_B04_Bamboo_moss: ~69.11% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Bamboo.fbx,qa_check: SM_C8_M3_B04_Bamboo_moss: duplicate verts=924 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Bamboo.fbx,qa_check: SM_C8_M3_B05_WindowVista_tile: duplicate verts=18 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Bamboo.fbx,qa_check: hidden back-to-back faces: SM_C8_M3_B03_Fretwork_bronze<->SM_C8_M3_B03_Fretwork_timber (772 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Bamboo.fbx,qa_check: hidden back-to-back faces: SM_C8_M3_B03_Fretwork_timber<->SM_C8_M3_B03_Fretwork_wall (768 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Bamboo.fbx,qa_check: asset lowest point z=-0.33 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Banks.fbx,qa_check: SM_C8_M3_D06_LakePavilion_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D06_LakePavilion_masonry: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D06_LakePavilion_stone: ~94.28% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D06_LakePavilion_tile: duplicate verts=18 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Banks.fbx,qa_check: SM_C8_M3_D06_LakePavilion_timber: ~96.11% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D07_Boardwalk_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D07_Boardwalk_tile: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D07_Boardwalk_timber: ~99.91% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D08_WillowLotus_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Banks.fbx,qa_check: SM_C8_M3_D08_WillowLotus_wall: duplicate verts=42 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Banks.fbx,qa_check: hidden back-to-back faces: SM_C8_M3_D06_LakePavilion_stone (18 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Banks.fbx,qa_check: asset lowest point z=-1.046 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Broken.fbx,qa_check: SM_C8_D02_Far_Detail_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: SM_C8_D02_Far_Detail_masonry: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: SM_C8_D02_Far_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: SM_C8_D02_Far_Detail_tile: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: SM_C8_M2_D02_Far_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: SM_C8_M2_D02_Far_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: SM_C8_M2_D02_Far_clay: duplicate verts=2 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Broken.fbx,qa_check: SM_C8_M2_D02_Far_signal: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: SM_C8_M2_D02_Far_signal: duplicate verts=52 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Broken.fbx,qa_check: SM_C8_Proxy_C05_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Broken.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_D02_Far_clay<->SM_C8_Proxy_C05_timber (10 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Broken.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_D02_Far_clay (8 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Far.fbx,qa_check: asset lowest point z=3.396 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Garden.fbx,qa_check: SM_C8_B04_Bamboo_Detail_moss: ~98.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_C03_StoneArch_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_D01_Near_Detail_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_D01_Near_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_I04_SouthRange_Detail_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_A02_CourtWall_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_A02_CourtWall_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_A02_CourtWall_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_A03_Paving_clay: duplicate verts=8 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Garden.fbx,qa_check: SM_C8_M2_C01_TimberBay_clay: duplicate verts=3 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Garden.fbx,qa_check: SM_C8_M2_C01_TimberBay_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_C03_StoneArch_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_C03_StoneArch_clay: duplicate verts=32 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Garden.fbx,qa_check: SM_C8_M2_D01_Near_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_D01_Near_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_M2_D01_Near_signal: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_B04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_C04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_C04_clay: duplicate verts=184 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Garden.fbx,qa_check: SM_C8_Proxy_C04_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_C05_timber.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_C06_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_D05_water: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_D07_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_D07_clay: duplicate verts=4 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Garden.fbx,qa_check: SM_C8_Proxy_D07_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: SM_C8_Proxy_F01_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C01_TimberBay_timber (700 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C04_timber (398 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay (370 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C03_StoneArch_clay (215 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_Proxy_C05_timber.001 (202 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_Proxy_C04_clay (200 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_timber<->SM_C8_M2_C02_TileRoof_tile (186 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay (162 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C03_StoneArch_clay (88 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_A05_NotchedLeaf_Detail_bronze (87 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_M2_C01_TimberBay_wall (54 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_C06_clay<->SM_C8_Proxy_C06_timber (48 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C01_TimberBay_clay<->SM_C8_M2_C01_TimberBay_wall (44 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_A02_CourtWall_wall<->SM_C8_M2_A03_Paving_clay (41 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_C03_StoneArch_bronze<->SM_C8_M2_C03_StoneArch_clay (32 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C06_timber (25 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_A03_Paving_clay<->SM_C8_M2_A03_Paving_wall (24 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_C05_timber.001<->SM_C8_Proxy_D07_clay (20 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C05_timber.001 (20 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_C06_clay (20 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Garden.fbx,qa_check: asset lowest point z=-29.8 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Glow.fbx,qa_check: SM_C8_M4_E01_NightFacade_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Glow.fbx,qa_check: SM_C8_M4_E01_NightFacade_tile: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Glow.fbx,qa_check: SM_C8_M4_E01_NightFacade_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Glow.fbx,qa_check: SM_C8_M4_E03_LanternRow_paper: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Glow.fbx,qa_check: SM_C8_M4_E03_LanternRow_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Glow.fbx,qa_check: asset lowest point z=-0.01 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Joined.fbx,qa_check: SM_C8_D03_Join_Detail_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Joined.fbx,qa_check: SM_C8_D03_Join_Detail_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Joined.fbx,qa_check: SM_C8_M2_D01_Near_clay.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Joined.fbx,qa_check: SM_C8_M2_D01_Near_signal.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Joined.fbx,qa_check: SM_C8_Proxy_C05_timber.002: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Joined.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_D03_Join_clay<->SM_C8_Proxy_C05_timber.002 (30 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Joined.fbx,qa_check: asset lowest point z=-0.36 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Mist.fbx,"flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 不负责 Unity 着色，见材质和同机位截图。
+Mist.fbx,qa_check: SM_C8_M5_I04_CloudSea_inkstone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Mist.fbx,qa_check: asset lowest point z=-27.699 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Moon.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 不负责 Unity 着色，见材质和同机位截图。
+Moon.fbx,qa_check: asset lowest point z=13.52 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_blue: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_karst: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_masonry: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_paver: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_stone: ~92.16% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_tile: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E02_NightLanding_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E03_LanternRow_amber.001: ~97.22% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E03_LanternRow_bronze.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: SM_C8_M4_E03_LanternRow_paper.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Night.fbx,qa_check: asset lowest point z=-4.266 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Outer.fbx,qa_check: SM_C8_M3_J01_Perimeter_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: SM_C8_M3_J01_Perimeter_masonry: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: SM_C8_M3_J01_Perimeter_paver: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: SM_C8_M3_J01_Perimeter_stone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: SM_C8_M3_J01_Perimeter_tile: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: SM_C8_M3_J01_Perimeter_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: SM_C8_M3_J02_OuterGate_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: SM_C8_M3_J02_OuterGate_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Outer.fbx,qa_check: hidden back-to-back faces: SM_C8_M2_J02_GateBay_timber<->SM_C8_M3_J01_Perimeter_paver (4 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Outer.fbx,qa_check: hidden back-to-back faces: SM_C8_M3_J01_Perimeter_paver<->SM_C8_M3_J02_OuterGate_wall (2 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Outer.fbx,qa_check: asset lowest point z=-16.83 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Peak.fbx,qa_check: SM_C8_M5_I03_NearTower_tile: duplicate verts=224 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Peak.fbx,qa_check: asset lowest point z=7.29 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Ring.fbx,"flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 不负责 Unity 着色，见材质和同机位截图。
+Ring.fbx,qa_check: asset lowest point z=3.17 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Shore.fbx,qa_check: SM_C8_M4_D09_HalfGate_stone: ~79.19% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Shore.fbx,qa_check: asset lowest point z=-2.933 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Slider.fbx,"flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 不负责 Unity 着色，见材质和同机位截图。
+Slider.fbx,qa_check: hidden back-to-back faces: SM_C8_Proxy_B02_bronze<->SM_C8_Proxy_B02_timber (32 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Slider.fbx,qa_check: asset lowest point z=0.05 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Stone.fbx,qa_check: SM_C8_M4_G01_Karst_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Stone.fbx,qa_check: SM_C8_M4_G01_Karst_karst: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Stone.fbx,qa_check: SM_C8_M4_G02_Fall_haze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Stone.fbx,qa_check: SM_C8_M4_G03_LeafBridge_jadeleaf: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Stone.fbx,qa_check: SM_C8_M4_G03_LeafBridge_rib: ~97.77% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Stone.fbx,qa_check: SM_C8_M4_G03_LeafBridge_rib: duplicate verts=140 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Stone.fbx,qa_check: SM_C8_M4_G04_RidgePath_timber: ~81.9% UV overlap (ok only if mirrored/stacked on purpose; bakes break),平铺、重复使用的 UV0。静态光照另查 UV1。
+Stone.fbx,qa_check: hidden back-to-back faces: SM_C8_M4_G03_LeafBridge_rib (1888 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Stone.fbx,qa_check: hidden back-to-back faces: SM_C8_M4_G03_LeafBridge_jadeleaf<->SM_C8_M4_G03_LeafBridge_rib (3 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Stone.fbx,qa_check: asset lowest point z=-20.118 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Study.fbx,qa_check: hidden back-to-back faces: SM_C8_M5_H03_Desk_silk<->SM_C8_M5_H03_Desk_tile (46 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Study.fbx,qa_check: hidden back-to-back faces: SM_C8_M5_H03_Desk_timber (4 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Study.fbx,qa_check: hidden back-to-back faces: SM_C8_M5_H04_MiniGarden_stone (3 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Study.fbx,qa_check: hidden back-to-back faces: SM_C8_M5_H03_Desk_silk<->SM_C8_M5_H03_Desk_timber (3 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Study.fbx,qa_check: asset lowest point z=7.347 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Summit.fbx,qa_check: hidden back-to-back faces: SM_C8_M5_I02_PeakTerrace_bronze<->SM_C8_M5_I02_PeakTerrace_paver (2 pairs) - delete to save tris,部分贴合的封闭构件。只剔除轮廓完全相同且焊接安全的内面。
+Summit.fbx,qa_check: asset lowest point z=-12.489 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Turns.fbx,qa_check: SM_C8_M3_C05_Rail_timber: duplicate verts=260 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Turns.fbx,qa_check: asset lowest point z=-0.051 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Window.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 不负责 Unity 着色，见材质和同机位截图。
+Window.fbx,qa_check: asset lowest point z=7.17 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。

@@ -1,0 +1,76 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M9/Garden_V5_M9.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M9/art/Foregate.fbx",
+      "pass": true,
+      "triangles": 66732,
+      "size_m": [
+        29.606,
+        10.111,
+        4.663
+      ],
+      "lowest_z": -0.112,
+      "materials": [
+        "M9 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_M9_J02_Foregate: duplicate verts=420 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C8_M9_J02_Foregate (1961 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M9_J01_Foregate (1822 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.112 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M9/art/Fronds.fbx",
+      "pass": true,
+      "triangles": 52448,
+      "size_m": [
+        43.632,
+        24.485,
+        3.654
+      ],
+      "lowest_z": -0.5634,
+      "materials": [
+        "M9 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_M9_A04_Fronds: duplicate verts=303 loose verts=0",
+        "qa_check: SM_C8_M9_B04_Fronds: duplicate verts=516 loose verts=0",
+        "qa_check: SM_C8_M9_D08_Fronds: duplicate verts=84 loose verts=0",
+        "qa_check: asset lowest point z=-0.5634 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M9/art/Kiln.fbx",
+      "pass": true,
+      "triangles": 75288,
+      "size_m": [
+        50.796,
+        37.276,
+        9.214
+      ],
+      "lowest_z": 3.0416,
+      "materials": [
+        "M9 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_M9_A02_Kiln (5511 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M9_A01_Kiln (852 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=3.0416 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

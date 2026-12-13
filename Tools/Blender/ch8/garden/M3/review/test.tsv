@@ -1,0 +1,91 @@
+low	PASS	point=6/6 feet=(-6.004, 0.010, 13.083) time=12.78s
+high	PASS	point=22/22 feet=(23.379, 8.010, 21.569) time=30.28s
+moon	PASS	point=9/9 feet=(27.800, 0.010, 2.691) time=16.65s
+lake	PASS	point=12/12 feet=(21.200, 4.010, 10.116) time=14.67s
+portal	PASS	point=2/2 feet=(23.400, 8.010, 29.067) time=2.42s
+return	PASS	point=2/2 feet=(23.400, 8.010, 19.533) time=2.42s
+leaf	PASS	point=2/2 feet=(10.067, 0.010, 0.000) time=5.07s
+landing	PASS	point=2/2 feet=(0.000, 0.010, 3.267) time=1.92s
+exterior	PASS	point=5/5 feet=(-50.102, 0.010, -50.000) time=100.42s
+west_return	PASS	point=5/5 feet=(-12.134, 0.010, 2.011) time=7.70s
+bamboo_windows	PASS	point=3/3 feet=(-15.400, 0.010, -11.660) time=1.45s
+boardwalk_return	PASS	point=7/7 feet=(0.003, 0.010, -17.089) time=12.07s
+outer_reverse	PASS	point=5/5 feet=(-50.000, 0.010, -50.102) time=100.42s
+rock approach	PASS	point=2/2 feet=(-22.664, 0.010, -18.304) time=0.80s
+slide approach	PASS	point=2/2 feet=(-21.000, 0.010, -6.333) time=0.42s
+bank approach	PASS	point=3/3 feet=(-1.729, 0.010, -14.657) time=1.70s
+gap approach	PASS	point=2/2 feet=(0.000, 0.010, -14.933) time=0.57s
+arch approach	PASS	point=2/2 feet=(-6.000, 0.010, 3.667) time=0.47s
+upper approach	PASS	point=2/2 feet=(-10.733, 4.010, 10.000) time=0.87s
+study approach	PASS	point=3/3 feet=(23.864, 8.010, 20.906) time=1.45s
+garden hidden outside	PASS	only Outer should be active
+exterior hidden inside	PASS	Outer off, Garden on
+underpass lane 12.30	PASS	point=2/2 feet=(-15.533, 0.010, 12.300) time=2.43s
+underpass lane 13.88	PASS	point=2/2 feet=(-15.533, 0.010, 13.880) time=2.43s
+gate transfer 1	PASS	switches=1 feet=(-21.000, 0.010, -14.100)
+gate transfer -1	PASS	switches=1 feet=(0.000, 0.010, -49.900)
+jump 1 rail 0	PASS	launched=18/18 bypass=0
+jump 1 rail -1	PASS	launched=18/18 bypass=0
+jump 1 rail 1	PASS	launched=18/18 bypass=0
+jump -1 rail 0	PASS	launched=18/18 bypass=0
+jump -1 rail -1	PASS	launched=18/18 bypass=0
+jump -1 rail 1	PASS	launched=18/18 bypass=0
+C8_entry_sill	PASS	feet=(-21.000, 0.010, -20.800) offset=0.0100m
+C8_rock_leaf	PASS	feet=(-22.600, 0.010, -18.400) offset=0.0100m
+C8_slide	PASS	feet=(-21.000, 0.010, -6.400) offset=0.0100m
+C8_under	PASS	feet=(-6.000, 0.010, 3.600) offset=0.0100m
+C8_over	PASS	feet=(-10.800, 4.010, 10.000) offset=0.0100m
+C8_gap	PASS	feet=(0.000, 0.010, -15.000) offset=0.0100m
+C8_bank	PASS	feet=(-3.200, 0.010, -13.400) offset=0.0100m
+C8_ring	PASS	feet=(21.200, 4.010, 9.600) offset=0.0100m
+C8_frame	PASS	feet=(23.400, 8.010, 18.150) offset=0.0100m
+C8_threshold	PASS	feet=(23.850, 8.010, 20.800) offset=0.0100m
+promenade	PASS	feet=(-7.660, 8.010, 4.540) offset=0.0100m
+porch	PASS	feet=(-21.000, 0.010, -20.800) offset=0.0100m
+screen	PASS	feet=(-19.950, 0.010, -6.340) offset=0.0100m
+inlet	PASS	feet=(-4.940, 0.010, -14.930) offset=0.0100m
+court	PASS	feet=(-22.430, 0.010, -18.870) offset=0.0100m
+arch	PASS	feet=(-5.450, 0.010, 5.980) offset=0.0100m
+loft	PASS	feet=(4.720, 8.010, 4.470) offset=0.0100m
+loftLow	PASS	feet=(4.720, 8.010, 4.470) offset=0.0100m
+arrival	PASS	feet=(0.000, 0.010, -54.000) offset=0.0100m
+outside	PASS	feet=(-29.000, 0.010, -50.600) offset=0.0100m
+corner	PASS	feet=(50.000, 0.010, 50.000) offset=0.0100m
+fret	PASS	feet=(-18.500, 0.010, -12.570) offset=0.0100m
+borrow	PASS	feet=(-18.500, 0.010, -10.280) offset=0.0100m
+grove	PASS	feet=(-24.470, 0.010, -6.840) offset=0.0100m
+turn	PASS	feet=(-8.400, 8.010, 9.510) offset=0.0100m
+passage	PASS	feet=(-6.300, 0.010, 13.050) offset=0.0100m
+pavilion	PASS	feet=(4.050, 0.010, -1.280) offset=0.0100m
+teahouse	PASS	feet=(0.000, 0.010, -4.150) offset=0.0100m
+bench	PASS	feet=(6.400, 0.010, 3.100) offset=0.0100m
+walkway	PASS	feet=(12.700, 0.010, -1.180) offset=0.0100m
+willow	PASS	feet=(-4.200, 0.010, -13.640) offset=0.0100m
+straight	PASS	feet=(-1.460, 4.010, 10.000) offset=0.0100m
+outer_back	PASS	feet=(0.000, 0.010, 50.000) offset=0.0100m
+east	PASS	feet=(50.000, 0.010, 0.000) offset=0.0100m
+west	PASS	feet=(-50.000, 0.010, 0.000) offset=0.0100m
+sight -1	PASS	offset m
+sight -0.12	PASS	offset m
+sight 0	PASS	offset m
+sight 0.12	PASS	offset m
+sight 1	PASS	offset m
+bridge latch	PASS	E
+window	PASS	E
+ring 0	PASS	pivot
+ring 45	PASS	pivot
+ring 90	PASS	pivot
+ring 135	PASS	pivot
+ring 180	PASS	pivot
+ring 225	PASS	pivot
+ring 270	PASS	pivot
+ring 315	PASS	pivot
+pause slide	PASS	midpoint
+resume slide	PASS	end stop
+slider 0	PASS	reach=2.431m
+slider 0.8	PASS	reach=2.431m
+slider 1.6	PASS	reach=2.431m
+gate 0	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 90	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 180	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 270	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s

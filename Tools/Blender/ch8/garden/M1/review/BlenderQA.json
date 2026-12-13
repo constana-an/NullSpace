@@ -1,0 +1,325 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/Garden_V5_M1.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Broken.fbx",
+      "pass": true,
+      "triangles": 1044,
+      "size_m": [
+        3.68,
+        8.632,
+        2.148
+      ],
+      "lowest_z": 0.0,
+      "materials": [
+        "bronze",
+        "clay",
+        "signal",
+        "timber"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_Proxy_D02_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D02_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D02_clay: duplicate verts=2 loose verts=0",
+        "qa_check: SM_C8_Proxy_D02_signal: duplicate verts=52 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C05_timber<->SM_C8_Proxy_D02_clay (10 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D02_clay (8 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Far.fbx",
+      "pass": true,
+      "triangles": 3824,
+      "size_m": [
+        480.0,
+        284.0,
+        85.815
+      ],
+      "lowest_z": -53.42,
+      "materials": [
+        "bronze",
+        "jade",
+        "tile",
+        "timber",
+        "wall"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_Proxy_I01_jade: 42 n-gons",
+        "qa_check: SM_C8_Proxy_I01_tile: 12 n-gons",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_I01_wall<->SM_C8_Proxy_I04_jade (7 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-53.42 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Garden.fbx",
+      "pass": true,
+      "triangles": 31772,
+      "size_m": [
+        64.93,
+        48.5,
+        16.574
+      ],
+      "lowest_z": -2.8437,
+      "materials": [
+        "bronze",
+        "clay",
+        "jade",
+        "signal",
+        "tile",
+        "timber",
+        "wall",
+        "water"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (8 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_Proxy_A02_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_A02_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_A03_clay: duplicate verts=8 loose verts=0",
+        "qa_check: SM_C8_Proxy_B04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_B04_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C01_clay: duplicate verts=11 loose verts=0",
+        "qa_check: SM_C8_Proxy_C03_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C03_clay: duplicate verts=208 loose verts=0",
+        "qa_check: SM_C8_Proxy_C04_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_C04_clay: duplicate verts=204 loose verts=0",
+        "qa_check: SM_C8_Proxy_C04_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D01_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D04_jade: 36 n-gons",
+        "qa_check: SM_C8_Proxy_D05_water: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D06_tile: duplicate verts=6 loose verts=0",
+        "qa_check: SM_C8_Proxy_D06_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D07_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_D07_clay: duplicate verts=15 loose verts=0",
+        "qa_check: SM_C8_Proxy_F01_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C01_clay<->SM_C8_Proxy_C01_timber (700 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C04_timber (398 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay (390 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C03_clay (232 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D05_water<->SM_C8_Proxy_D08_jade (217 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C01_clay<->SM_C8_Proxy_C03_clay (216 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C01_clay<->SM_C8_Proxy_C05_timber.001 (202 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_A03_clay<->SM_C8_Proxy_C04_clay (200 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C01_timber<->SM_C8_Proxy_C02_tile (186 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D09_tile<->SM_C8_Proxy_D09_wall (176 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C01_clay (166 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_A03_clay<->SM_C8_Proxy_B04_jade (108 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_A03_clay<->SM_C8_Proxy_C01_wall (54 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C06_clay<->SM_C8_Proxy_C06_timber (48 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C01_clay<->SM_C8_Proxy_C01_wall (44 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_A02_wall<->SM_C8_Proxy_A03_clay (43 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C03_bronze<->SM_C8_Proxy_C03_clay (32 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_A03_clay<->SM_C8_Proxy_A04_tile (29 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_D07_clay (28 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C04_clay<->SM_C8_Proxy_C06_timber (25 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-2.8437 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Joined.fbx",
+      "pass": true,
+      "triangles": 324,
+      "size_m": [
+        2.87,
+        8.6,
+        1.41
+      ],
+      "lowest_z": -0.36,
+      "materials": [
+        "clay",
+        "signal",
+        "timber"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C05_timber.002<->SM_C8_Proxy_D03_clay (30 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.36 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Night.fbx",
+      "pass": true,
+      "triangles": 1368,
+      "size_m": [
+        9.0,
+        16.5,
+        12.44
+      ],
+      "lowest_z": -1.45,
+      "materials": [
+        "bronze",
+        "clay",
+        "tile",
+        "timber",
+        "wall"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_Proxy_E01_timber: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_E02_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_E02_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_E02_wall: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_E03_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_E02_bronze<->SM_C8_Proxy_E02_wall (240 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_C02_tile.001<->SM_C8_Proxy_E01_timber (12 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-1.45 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Outer.fbx",
+      "pass": true,
+      "triangles": 680,
+      "size_m": [
+        116.0,
+        116.0,
+        6.14
+      ],
+      "lowest_z": -0.44,
+      "materials": [
+        "clay",
+        "jade",
+        "tile",
+        "timber",
+        "wall"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_Proxy_A02_wall.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_J01_clay: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_A02_wall.001<->SM_C8_Proxy_J01_clay (10 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.44 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Ring.fbx",
+      "pass": true,
+      "triangles": 564,
+      "size_m": [
+        3.86,
+        0.51,
+        3.895
+      ],
+      "lowest_z": 3.17,
+      "materials": [
+        "bronze",
+        "signal",
+        "timber"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=3.17 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Slider.fbx",
+      "pass": true,
+      "triangles": 188,
+      "size_m": [
+        2.4,
+        0.32,
+        2.595
+      ],
+      "lowest_z": 0.05,
+      "materials": [
+        "bronze",
+        "signal",
+        "timber"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_B02_bronze<->SM_C8_Proxy_B02_timber (32 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.05 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Stone.fbx",
+      "pass": true,
+      "triangles": 1304,
+      "size_m": [
+        270.0,
+        280.0,
+        42.565
+      ],
+      "lowest_z": -23.565,
+      "materials": [
+        "bronze",
+        "clay",
+        "jade",
+        "water"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_Proxy_G01_bronze: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_G01_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_G03_jade: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_G01_bronze<->SM_C8_Proxy_G03_jade (6 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-23.565 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Summit.fbx",
+      "pass": true,
+      "triangles": 3768,
+      "size_m": [
+        440.0,
+        280.0,
+        67.136
+      ],
+      "lowest_z": -34.8598,
+      "materials": [
+        "bronze",
+        "clay",
+        "jade",
+        "tile",
+        "timber",
+        "wall"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (6 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_Proxy_I01_jade.001: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_C8_Proxy_I01_jade.001: 74 n-gons",
+        "qa_check: SM_C8_Proxy_I01_tile.001: 12 n-gons",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_I01_wall.001<->SM_C8_Proxy_I02_clay (10 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_I02_bronze<->SM_C8_Proxy_I02_clay (8 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_Proxy_I02_clay (6 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-34.8598 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M1/art/Window.fbx",
+      "pass": true,
+      "triangles": 76,
+      "size_m": [
+        3.86,
+        0.538,
+        3.86
+      ],
+      "lowest_z": 7.17,
+      "materials": [
+        "bronze"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=7.17 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

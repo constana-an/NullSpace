@@ -1,0 +1,105 @@
+{
+  "source": "6b4c27e0729d6bf34b82ea582241b65552aabd418a75bcddfaf08020a8744ebc",
+  "script": "15a5ad6ff71b250bbade1c9d669c5cdc80bd16a698477180ca27e266774cc819",
+  "pages": {
+    "Study": {
+      "edge": 2048,
+      "nominal": 32,
+      "charts": 9066,
+      "gutter": 4,
+      "objects": 17,
+      "pixels": 719783,
+      "min": 0.1518000066280365,
+      "max": 0.5649999976158142,
+      "sha256": "b8afae3e6121aff5e3f56b47fe88703564596229302552e3b36794090fa1c403"
+    },
+    "Lakeside": {
+      "edge": 2048,
+      "nominal": 16,
+      "charts": 37096,
+      "gutter": 4,
+      "objects": 36,
+      "pixels": 1379496,
+      "min": 0.1518000066280365,
+      "max": 0.5649999976158142,
+      "sha256": "b16c0ba7cb36d2ae3234fe103ba9db4150dc7f542dd15ef25948ae675a08060f"
+    },
+    "Outer": {
+      "edge": 2048,
+      "nominal": 10,
+      "charts": 15028,
+      "gutter": 4,
+      "objects": 15,
+      "pixels": 1895466,
+      "min": 0.1518000066280365,
+      "max": 0.5649999976158142,
+      "sha256": "e8431f11e5e7c0276c2d7a4fc522202b20e092f394734a3c1bd6e4e766f09873"
+    },
+    "Night": {
+      "edge": 2048,
+      "nominal": 24,
+      "charts": 12956,
+      "gutter": 4,
+      "objects": 8,
+      "pixels": 1979669,
+      "min": 0.013530000112950802,
+      "max": 0.1809999942779541,
+      "sha256": "09355e88d1bd3f1f4f91b27a10518868e28244d4f934dbef0e530abe8cdf7fd8"
+    },
+    "Valley": {
+      "edge": 2048,
+      "nominal": 28,
+      "charts": 11904,
+      "gutter": 4,
+      "objects": 6,
+      "pixels": 2194646,
+      "min": 0.2012999951839447,
+      "max": 0.6899999976158142,
+      "sha256": "7733e90404bd4607a34a0a2e2c9954d9ce844b8d90035616c0907b3ec382bf1d"
+    },
+    "Court": {
+      "edge": 2048,
+      "nominal": 12,
+      "charts": 12746,
+      "gutter": 4,
+      "objects": 29,
+      "pixels": 2071796,
+      "min": 0.1518000066280365,
+      "max": 0.5649999976158142,
+      "sha256": "e0ae1d9342fd37308af4cb3733a57a7aeb1a427737bcbf8dea46e83d42eb814a"
+    },
+    "Gallery": {
+      "edge": 2048,
+      "nominal": 12,
+      "charts": 18624,
+      "gutter": 4,
+      "objects": 15,
+      "pixels": 2119048,
+      "min": 0.1518000066280365,
+      "max": 0.5649999976158142,
+      "sha256": "6b9c4606332f26c347dc793c85bdfd4b9a7144edb32b4af68648d69eaec017ed"
+    },
+    "Bridge": {
+      "edge": 2048,
+      "nominal": 32,
+      "charts": 9802,
+      "gutter": 4,
+      "objects": 18,
+      "pixels": 2462071,
+      "min": 0.1518000066280365,
+      "max": 0.5649999976158142,
+      "sha256": "eaf2b6196e4a7e972d9962b8ab539968bcd3cbf32bcb0e44bcbb8d2c0d670550"
+    },
+    "Peak": {
+      "edge": 2048,
+      "nominal": 12,
+      "charts": 19092,
+      "gutter": 4,
+      "objects": 9,
+      "pixels": 1447335,
+      "min": 0.1518000066280365,
+      "max": 0.5649999976158142,
+      "sha256": "3800481758c65873d00df626d2ac5e6cc3e7909bc5e39524d77b9638c0cda05b"
+    }
+  }
+}

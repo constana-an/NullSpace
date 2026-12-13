@@ -1,0 +1,242 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>借景 · M8 一窗千里</title>
+<style>
+:root{--paper:#f6f4ed;--ink:#203c39;--rule:#c9cec4;--gold:#b78343}*{box-sizing:border-box}body{font:16px/1.7 "PingFang SC",sans-serif;margin:0;background:var(--paper);color:var(--ink)}main{width:min(94vw,1450px);margin:auto;padding-bottom:90px}nav,header,.row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid var(--rule)}a{color:inherit;text-underline-offset:5px}header a{text-decoration:none}a:hover{color:var(--gold)}h1,h2{font-family:"Songti SC","STSong",serif;font-weight:600;line-height:1.2;margin:0}h1{font-size:clamp(40px,6vw,86px)}h2{font-size:34px;margin-top:14px}h3{font-size:19px;margin:0 0 12px}small,b{letter-spacing:.13em;color:#936532;font:14px monospace}p{margin:10px 0 20px;max-width:50em}.intro{padding:42px 0 22px;align-items:flex-end}.intro p{margin:0;max-width:34em}.pair{display:grid;grid-template-columns:1.76fr 1fr;gap:1.4vw;align-items:end}.tri,.two{display:grid;grid-template-columns:repeat(3,1fr);gap:1.35vw}.two{grid-template-columns:repeat(2,1fr)}figure{margin:0}img,video{display:block;width:100%;background:#d6dacf}figcaption{font-size:14px;color:#48605a;padding:8px 0 13px}.pair aside{padding:10px 0}.pair+ .pair,section{margin-top:34px;border-top:1px solid var(--rule);padding-top:35px}.pair aside>figure img{aspect-ratio:16/9;object-fit:contain;background:#1d2d30}button,select{padding:9px 14px;border:1px solid var(--rule);color:inherit;background:transparent;font:inherit;cursor:pointer}button:hover{background:#deded1}.wipe{position:relative;overflow:hidden}.wipe .front{position:absolute;inset:0;clip-path:inset(0 0 0 var(--v,50%))}.wipe:after{position:absolute;top:0;height:100%;width:2px;background:#fff;content:"";left:var(--v,50%)}input{width:100%;accent-color:#9d753d}details{margin:18px 0}pre{background:#e9ebe3;overflow:auto;padding:20px}summary{cursor:pointer}.controls{margin:12px 0}.proof{font-size:15px}footer{border-top:1px solid var(--rule);padding-top:20px;margin-top:36px} @media(max-width:760px){.pair,.tri,.two{grid-template-columns:1fr}.pair aside{padding:0}.intro{padding-top:25px}header,nav{gap:13px}h2{font-size:27px}small{font-size:12px}}
+.pair{align-items:center}.profiles{max-width:740px;margin:22px auto}.night{background:#102333;color:#f1eee1;padding:2vw}.night figcaption{color:#dbe2db}.night small{color:#f9b862}h1{font-size:clamp(31px,5vw,68px)}.pair figure{min-width:0}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero figure:first-child{grid-column:1/-1}.hero figcaption{font-size:15px}.strip video{aspect-ratio:16/9}.strip{display:grid;grid-template-columns:1fr 1fr;gap:18px}.strip figure:first-child{grid-column:1/-1}.intro{padding:26px 0}small{display:inline-block;margin-top:7px}section{margin-top:23px}h2{margin-bottom:15px}@media(max-width:760px){.strip,.hero{grid-template-columns:1fr}}
+ .scroll{overflow-x:auto}table{font:14px/1.6 "PingFang SC",sans-serif;font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap}td,th{border-bottom:1px solid #c9cec4;text-align:right;padding:9px}td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}tr.full{background:#dae8e0;font-weight:600}th{background:#203c39;color:white}.hero{grid-template-columns:1fr 1fr}.hero figure:first-child{grid-column:auto}.hero figure img{aspect-ratio:16/9}video{aspect-ratio:16/9}nav a{padding:3px}.links{display:flex;gap:18px;flex-wrap:wrap}.wide{max-width:75em}.txt{color:#55716c;font-size:14px}@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style><main><header><b>NULL SPACE　/　C8　·　M8</b><nav><a href="#walk">走查</a><a href="#compare">两版对比</a><a href="#speed">帧耗时</a><a href="#proof">验收</a></nav></header>
+<div class="row intro"><h1>借景　一窗千里</h1><p>按 6 到书斋，向窗外走。留意塔下渐渐显出的松树和石坪。<br>按 K 保存位置，重启后按 L 回到原处。</p></div><style>.tour{display:grid;grid-template-columns:1.8fr 1fr;gap:2vw;align-items:center}.plot{position:relative;isolation:isolate}.plot svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);border:1.5px solid #fff8ea;background:#1f4746;color:white;border-radius:100%;padding:0;width:clamp(22px,2.4vw,34px);aspect-ratio:1;line-height:1;font:600 13px Georgia;box-shadow:0 1px 5px #132c31aa}.pin:hover,.pin.sel,.routes .sel{background:#a14628;color:white}.routes{display:flex;flex-wrap:wrap;gap:4px;padding:8px 0 12px}.routes button{border-radius:2px;font-size:14px;padding:5px 10px}.tour h3{font:600 26px "Songti SC",serif;margin:6px 0 8px}.tour p{font-size:15px}.tour aside{min-width:0}.tour aside img{aspect-ratio:16/9}.tour article{min-width:0}@media(max-width:870px){.tour{grid-template-columns:1fr}.tour aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:550px){.tour aside{display:block}.routes button{padding:4px 7px}}</style>
+<section style="margin:0;padding-top:13px"><div class="tour"><article><div class="plot"><img src="garden.png" alt="借景主园轴测图"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g id="track-low" style="display:none"><polyline points="19.022,61.268 23.447,53.696 32.046,57.593 39.085,45.546 45.143,48.291 50.674,38.827" stroke="#48280e" stroke-width="5.5" vector-effect="non-scaling-stroke" fill="none"/><polyline points="19.022,61.268 23.447,53.696 32.046,57.593 39.085,45.546 45.143,48.291 50.674,38.827" stroke="#ffd599" stroke-width="3.5" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="9 3"/></g><g id="track-high" style="display:none"><polyline points="19.022,61.268 23.447,53.696 20.53,51.286 23.546,46.124 25.055,43.542 28.475,45.092 29.038,44.128 30.969,38.155 31.773,36.779 33.704,30.806 34.508,29.429 39.335,21.169 40.898,21.877 44.651,20.908 46.214,21.617 49.966,20.648 51.647,21.41 44.407,33.8 56.914,39.467 64.154,27.077 82.72,35.489 83.675,33.854" stroke="#48280e" stroke-width="5.5" vector-effect="non-scaling-stroke" fill="none"/><polyline points="19.022,61.268 23.447,53.696 20.53,51.286 23.546,46.124 25.055,43.542 28.475,45.092 29.038,44.128 30.969,38.155 31.773,36.779 33.704,30.806 34.508,29.429 39.335,21.169 40.898,21.877 44.651,20.908 46.214,21.617 49.966,20.648 51.647,21.41 44.407,33.8 56.914,39.467 64.154,27.077 82.72,35.489 83.675,33.854" stroke="#ffd599" stroke-width="3.5" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="9 3"/></g><g id="track-moon" style="display:none"><polyline points="34.508,29.429 75.743,48.113 77.754,44.671 84.203,47.593 83.6,48.626 81.669,54.599 80.865,55.976 78.934,61.949 78.572,62.568" stroke="#48280e" stroke-width="5.5" vector-effect="non-scaling-stroke" fill="none"/><polyline points="34.508,29.429 75.743,48.113 77.754,44.671 84.203,47.593 83.6,48.626 81.669,54.599 80.865,55.976 78.934,61.949 78.572,62.568" stroke="#ffd599" stroke-width="3.5" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="9 3"/></g><g id="track-lake" style="display:none"><polyline points="41.453,67.296 49.497,53.529 55.751,56.363 57.762,52.921 63.82,55.666 61.809,59.108 70.212,62.916 70.273,62.812 72.203,56.839 73.008,55.463 74.939,49.49 75.743,48.113" stroke="#48280e" stroke-width="5.5" vector-effect="non-scaling-stroke" fill="none"/><polyline points="41.453,67.296 49.497,53.529 55.751,56.363 57.762,52.921 63.82,55.666 61.809,59.108 70.212,62.916 70.273,62.812 72.203,56.839 73.008,55.463 74.939,49.49 75.743,48.113" stroke="#ffd599" stroke-width="3.5" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="9 3"/></g></svg><button class="pin" style="left:18.595%;top:56.773%" data-key="court" data-title="01　石孔藏叶" data-desc="从门楼走进雨庭。看向太湖石里的小叶按 E，能走进石中山谷。" aria-label="石孔藏叶">1</button><button class="pin" style="left:26.262%;top:46.676%" data-key="C8_slide" data-title="02　竹院滑窗" data-desc="靠近铜把按 E，滑窗开始移动。再按一次，可以让窗格停在半途。" aria-label="竹院滑窗">2</button><button class="pin" style="left:40.93%;top:62.246%" data-key="align" data-title="03　视错断桥" data-desc="站在铜板上，把两处朱砂记号对齐，再按 E 接通断桥。" aria-label="视错断桥">3</button><button class="pin" style="left:47.681%;top:42.909%" data-key="arch" data-title="04　桥下仰望" data-desc="沿低路走进拱下。记住头顶这段廊，登上高处再回望。" aria-label="桥下仰望">4</button><button class="pin" style="left:55.404%;top:54.755%" data-key="glimpse" data-title="05　镜湖夜阁" data-desc="水面借来另一座园子。向下看灯阁，按 E 走到夜园的灯下。" aria-label="镜湖夜阁">5</button><button class="pin" style="left:56.86%;top:38.035%" data-key="loft" data-title="06　叠檐复道" data-desc="向下能看见刚走过的水岸。沿高路继续，尽头是书斋。" aria-label="叠檐复道">6</button><button class="pin" style="left:75.306%;top:46.66%" data-key="index" data-title="07　月门刻度" data-desc="靠近转环，每按一次 E 转动九十度，观察铜刻度的位置。" aria-label="月门刻度">7</button><button class="pin" style="left:82.72%;top:33.287%" data-key="study" data-title="08　一窗千里" data-desc="视线穿过八角窗。直走踏上石坪，再回头看书斋。" aria-label="一窗千里">8</button></div><div class="routes"><button data-route="none">隐藏路线</button><button data-route="low">低路</button><button data-route="high">高路</button><button data-route="moon">月门</button><button data-route="lake">过湖</button></div></article><aside><div><small>01　/　PLAYER VIEW</small><h3 id="place"></h3><p id="description"></p></div><a id="fullView"><img id="player" alt="玩家视角"></a></aside></div>
+<p class="txt wide">点编号切换实机画面。底图是 Blender 主园模型，隐藏了远山和其他空间。金线标出玩家控制器走过的路线，穿过屋顶的线段表示廊下通道。<a href="garden.png">轴测大图</a>　<a href="overview.png">实机俯视</a></p></section>
+<script>
+const el=id=>document.getElementById(id);
+const pins=document.querySelectorAll('.pin');
+pins.forEach(p=>p.onclick=()=>{
+ pins.forEach(q=>q.classList.toggle('sel',q===p));
+ el('place').textContent=p.dataset.title;el('description').textContent=p.dataset.desc;
+ el('player').src=el('fullView').href=p.dataset.key+'.png';
+ el('player').alt=p.dataset.title;
+});
+const routes=document.querySelectorAll('[data-route]');
+routes.forEach(r=>r.onclick=()=>{
+ document.querySelectorAll('.plot g').forEach(g=>g.style.display=g.id==='track-'+r.dataset.route?'':'none');
+ routes.forEach(b=>b.classList.toggle('sel',b===r));
+});
+routes[0].click();pins[4].click();
+</script><details><summary>展开 V5 美术定稿与 M8 主园模型</summary><div class="two"><figure><a href="V5.png"><img src="V5.png" loading="lazy" alt="V5　/　章节定稿，合并了多个空间"></a><figcaption>V5　/　章节定稿，合并了多个空间</figcaption></figure><figure><a href="garden.png"><img src="garden.png" loading="lazy" alt="M8　/　主园实模，隐藏了另外三个空间"></a><figcaption>M8　/　主园实模，隐藏了另外三个空间</figcaption></figure></div></details><section id="walk"><small>02　/　WALKTHROUGH</small><h2>三处借景与月门</h2><div class="two"><figure><video src="Walk7.mp4" poster="glimpse.png" preload="metadata" controls muted playsinline></video><figcaption>一池双园　/　从水下灯阁到夜园</figcaption></figure><figure><video src="Walk8.mp4" poster="ridge.png" preload="metadata" controls muted playsinline></video><figcaption>一石万山　/　从石孔到叶桥</figcaption></figure><figure><video src="Walk9.mp4" poster="index.png" preload="metadata" controls muted playsinline></video><figcaption>月门　/　转过四个刻度再通过</figcaption></figure><figure><video src="Walk10.mp4" poster="study.png" preload="metadata" controls muted playsinline></video><figcaption>一窗千里　/　直走跨窗，再转身折返</figcaption></figure></div></section><section><small>03　/　LIGHT</small><h2>窗前的两重景</h2><p>两张图都拍自窗内同一位置。左图的碰撞还在书斋，右图已接通塔坪。看松树和塔檐的位置，沿原路折返时也会经过这里。</p><div class="two"><figure><a href="switchFar.png"><img src="switchFar.png" loading="lazy" alt="书斋侧　/　远塔"></a><figcaption>书斋侧　/　远塔</figcaption></figure><figure><a href="switchNear.png"><img src="switchNear.png" loading="lazy" alt="塔坪侧　/　近塔"></a><figcaption>塔坪侧　/　近塔</figcaption></figure></div></section><section id="compare"><small>04　/　VIEWPOINTS</small><h2>同一个位置，看两版</h2><div class="row controls"><select id="pick"><option value="glimpse">01　镜湖</option><option value="C8_entry_sill">02　门楼</option><option value="court">03　太湖石</option><option value="grove">04　竹院</option><option value="willow">05　柳岸</option><option value="align">06　断桥</option><option value="teahouse">07　水榭</option><option value="arch">08　桥下</option><option value="loft">09　高廊</option><option value="landing">10　夜园</option><option value="ridge">11　叶桥</option><option value="falls">12　双瀑</option><option value="study">13　书斋</option><option value="terrace">14　塔坪</option><option value="base">15　塔门</option><option value="survey">16　全园</option></select><nav><button id="left">全看 M7</button><button id="mid">各一半</button><button id="right">全看 M8</button></nav></div>
+<div class="wipe" id="wipe"><img id="before" src="before_glimpse.png" alt="M7"><img id="after" class="front" src="glimpse.png" alt="M8"></div>
+<input type="range" value="50" id="pos" aria-label="分割线位置"><div class="row"><span>左侧　M7 雨后初晴</span><span>拖动滑杆</span><span>右侧　M8 一窗千里</span></div>
+<script>
+const byId=id=>document.getElementById(id);
+const move=n=>{byId('pos').value=n;byId('wipe').style.setProperty('--v',n+'%')};
+byId('pos').oninput=e=>move(e.target.value);
+byId('pick').onchange=e=>{byId('before').src='before_'+e.target.value+'.png';byId('after').src=e.target.value+'.png';move(50)};
+['left','mid','right'].forEach((id,i)=>byId(id).onclick=()=>move(100-50*i));
+</script></section>
+<section id="speed"><small>05　/　FRAME TIME</small><h2>同一路径，逐项开关</h2>
+<p class="wide">Apple M3 / Apple M3 / Metal / 6000.3.28f1 / 1600×900 / ARGB32　·　Unity 开发包，离屏渲染，每帧回读 1 像素等待 GPU 完成。每项预热 24 帧，再左右移动采样 120 帧。绿色行是全开。书斋在跨窗位置采样，这里需要同时渲染远近两景。</p><div class="scroll"><table><thead><tr><th>机位</th><th>设置</th><th>P50 ms</th><th>P95 ms</th><th>提交 ms</th><th>CPU 主线程 ms</th><th>GPU ms</th><th>GPU 有效帧</th><th>批次</th><th>三角面</th><th>纹理 MiB</th><th>夜阁采集</th><th>岸景采集</th></tr></thead><tbody><tr><td>镜湖</td><td>关闭水面与门景</td><td>4.44</td><td>5.66</td><td>0.64</td><td>4.45</td><td>12.69</td><td>3</td><td>264</td><td>1,118,279</td><td>175.37</td><td>0</td><td>0</td></tr><tr><td>镜湖</td><td>水面与岸景</td><td>6.12</td><td>8.77</td><td>1.13</td><td>6.14</td><td>16.73</td><td>3</td><td>335</td><td>1,509,502</td><td>183.56</td><td>0</td><td>116</td></tr><tr><td>镜湖</td><td>仅采集门景</td><td>5.25</td><td>7.08</td><td>1.05</td><td>5.22</td><td>12.99</td><td>4</td><td>275</td><td>1,130,374</td><td>247.38</td><td>116</td><td>0</td></tr><tr class="full"><td>镜湖</td><td>全开</td><td>6.93</td><td>9.99</td><td>1.41</td><td>7.01</td><td>19.95</td><td>4</td><td>346</td><td>1,521,597</td><td>255.57</td><td>116</td><td>116</td></tr><tr><td>镜湖</td><td>全开，关闭主光阴影</td><td>5.33</td><td>7.63</td><td>1.05</td><td>5.3</td><td>13.01</td><td>4</td><td>150</td><td>794,417</td><td>247.56</td><td>116</td><td>116</td></tr><tr><td>桥下</td><td>关闭水面与门景</td><td>5.38</td><td>7.03</td><td>0.87</td><td>5.41</td><td>15.05</td><td>4</td><td>340</td><td>1,517,801</td><td>175.37</td><td>0</td><td>0</td></tr><tr><td>桥下</td><td>水面与岸景</td><td>5.91</td><td>8.22</td><td>0.96</td><td>5.83</td><td>19.13</td><td>4</td><td>340</td><td>1,517,801</td><td>175.37</td><td>0</td><td>0</td></tr><tr><td>桥下</td><td>仅采集门景</td><td>5.41</td><td>6.96</td><td>0.72</td><td>5.41</td><td>15.99</td><td>3</td><td>340</td><td>1,517,801</td><td>175.37</td><td>0</td><td>0</td></tr><tr class="full"><td>桥下</td><td>全开</td><td>5.84</td><td>7.74</td><td>0.86</td><td>5.95</td><td>17.4</td><td>3</td><td>340</td><td>1,517,801</td><td>175.37</td><td>0</td><td>0</td></tr><tr><td>桥下</td><td>全开，关闭主光阴影</td><td>2.6</td><td>3.45</td><td>0.36</td><td>2.59</td><td>6.57</td><td>3</td><td>60</td><td>593,167</td><td>167.37</td><td>0</td><td>0</td></tr><tr><td>窗前叠化</td><td>关闭水面与门景</td><td>6.84</td><td>9.43</td><td>1.21</td><td>6.8</td><td>17.98</td><td>3</td><td>181</td><td>1,121,788</td><td>187.73</td><td>0</td><td>0</td></tr><tr><td>窗前叠化</td><td>水面与岸景</td><td>7.0</td><td>11.28</td><td>1.35</td><td>6.99</td><td>18.09</td><td>3</td><td>181</td><td>1,121,788</td><td>187.73</td><td>0</td><td>0</td></tr><tr><td>窗前叠化</td><td>仅采集门景</td><td>6.81</td><td>9.26</td><td>1.27</td><td>6.85</td><td>18.11</td><td>4</td><td>181</td><td>1,121,788</td><td>187.73</td><td>0</td><td>0</td></tr><tr class="full"><td>窗前叠化</td><td>全开</td><td>6.88</td><td>10.1</td><td>1.14</td><td>6.96</td><td>18.19</td><td>4</td><td>181</td><td>1,121,788</td><td>187.73</td><td>0</td><td>0</td></tr><tr><td>窗前叠化</td><td>全开，关闭主光阴影</td><td>5.98</td><td>9.3</td><td>0.94</td><td>5.99</td><td>15.6</td><td>4</td><td>87</td><td>707,116</td><td>179.73</td><td>0</td><td>0</td></tr></tbody></table></div><p class="txt wide">耗时单位为毫秒。帧间隔列给出中位数和第 95 百分位。耗时、批次、面数与纹理列取有效值中位数。GPU 计时样本很少，仅作参考。提交列计至提交渲染命令为止。帧间隔含等待和回读，不等于全屏游戏帧率。门景指夜阁副相机，岸景指水面映出的白天园林。仅采集时隐藏水面，全开时显示水面并采集门景。破折号表示计数器没有返回有效值。</p>
+<div class="links"><a href="performance.csv">耗时表</a><a href="frames.tsv">同步帧记录</a><a href="colors.json">网格回读</a><a href="bakedMatch.json">静态网格核对</a><a href="bothTowers.png">双塔重合测试截图</a></div></section><section id="proof"><small>06　/　CHECKS</small><h2>验收与交接</h2>
+<p class="wide">与 M7 相比，997 个碰撞盒和 21 条路线都没有变化。308 个采样点的最大高差为 25.83 毫米。本次导出的模型经 Blender 检查，有 94 条警告，逐条说明见下表。分区材质仍有超预算项。</p>
+<div class="links"><a href="../M8.csv">48 组资产</a><a href="zones.csv">分区预算</a><a href="sections.svg">俯视与剖面</a><a href="collision.json">碰撞差异</a><a href="heights.json">高差</a><a href="match.json">塔尖与檐口</a><a href="QA.json">Blender 检查</a><a href="warnings.csv">警告明细</a><a href="UV1.json">光照 UV</a><a href="light.json">烘焙记录</a><a href="dependencies.json">依赖哈希</a></div>
+<details><summary>展开 202 条实机记录</summary><pre>low	PASS	point=6/6 feet=(-6.004, 0.010, 13.083) time=12.78s
+high	PASS	point=22/22 feet=(23.379, 8.010, 21.569) time=30.28s
+moon	PASS	point=9/9 feet=(27.800, 0.010, 2.691) time=16.65s
+lake	PASS	point=12/12 feet=(21.200, 4.010, 10.116) time=14.67s
+portal	PASS	point=2/2 feet=(23.400, 8.010, 29.067) time=2.42s
+return	PASS	point=2/2 feet=(23.400, 8.010, 19.533) time=2.42s
+leaf	PASS	point=2/2 feet=(10.067, 0.010, 0.000) time=5.07s
+landing	PASS	point=2/2 feet=(0.000, 0.010, 3.267) time=1.92s
+exterior	PASS	point=5/5 feet=(-50.102, 0.010, -50.000) time=100.42s
+west_return	PASS	point=5/5 feet=(-12.134, 0.010, 2.011) time=7.70s
+bamboo_windows	PASS	point=3/3 feet=(-15.400, 0.010, -11.660) time=1.45s
+boardwalk_return	PASS	point=7/7 feet=(0.003, 0.010, -17.089) time=12.07s
+outer_reverse	PASS	point=5/5 feet=(-50.000, 0.010, -50.102) time=100.42s
+leaf_back	PASS	point=3/3 feet=(-11.600, 0.010, 0.000) time=5.95s
+leaf_edge_-1	PASS	point=2/2 feet=(9.067, 0.010, -0.770) time=4.57s
+leaf_edge_1	PASS	point=2/2 feet=(9.067, 0.010, 0.770) time=4.57s
+lantern_loop	PASS	point=10/10 feet=(0.003, 0.010, -5.471) time=18.42s
+tower_approach	PASS	point=4/4 feet=(23.400, 8.010, 64.866) time=11.37s
+tower_return	PASS	point=4/4 feet=(23.400, 8.010, 18.400) time=11.65s
+pagoda_circuit	PASS	point=6/6 feet=(23.527, 8.010, 64.707) time=10.17s
+sill_lane_-0.62	PASS	point=4/4 feet=(22.780, 8.010, 18.400) time=4.75s
+sill_lane_0.62	PASS	point=4/4 feet=(24.020, 8.010, 18.400) time=4.75s
+rock approach	PASS	point=2/2 feet=(-22.664, 0.010, -18.304) time=0.80s
+slide approach	PASS	point=2/2 feet=(-21.000, 0.010, -6.333) time=0.42s
+bank approach	PASS	point=3/3 feet=(-1.729, 0.010, -14.657) time=1.70s
+gap approach	PASS	point=2/2 feet=(0.000, 0.010, -14.933) time=0.57s
+arch approach	PASS	point=2/2 feet=(-6.000, 0.010, 3.667) time=0.47s
+upper approach	PASS	point=2/2 feet=(-10.733, 4.010, 10.000) time=0.87s
+study approach	PASS	point=3/3 feet=(23.864, 8.010, 20.906) time=1.45s
+garden hidden outside	PASS	only Outer should be active
+exterior hidden inside	PASS	Outer off, Garden on
+underpass lane 12.30	PASS	point=2/2 feet=(-15.533, 0.010, 12.300) time=2.43s
+underpass lane 13.88	PASS	point=2/2 feet=(-15.533, 0.010, 13.880) time=2.43s
+gate transfer 1	PASS	switches=1 feet=(-21.000, 0.010, -14.100)
+gate transfer -1	PASS	switches=1 feet=(0.000, 0.010, -49.900)
+glimpse look away	PASS	day only
+glimpse step in	PASS	eye=(0.000, 1.660, -5.600)
+glimpse step out	PASS	feet=(6.400, 0.010, -1.690)
+inset look away	PASS	day only
+inset step in	PASS	eye=(-10.670, 1.660, 0.000)
+inset step out	PASS	feet=(-23.310, 0.010, -18.250)
+index detent 0	PASS	angle=90
+index detent 1	PASS	angle=180
+index detent 2	PASS	angle=270
+index detent 3	PASS	angle=360
+finial -0.62	PASS	3d offset=0.000008m
+sill -0.62 dir 1	PASS	edges=1 maxStep=0.000000 feet=(22.780, 8.010, 24.607)
+sill -0.62 dir -1	PASS	edges=2 maxStep=0.000000 feet=(22.780, 8.010, 20.164)
+finial 0	PASS	3d offset=0.000008m
+sill 0 dir 1	PASS	edges=1 maxStep=0.000000 feet=(23.400, 8.010, 24.607)
+sill 0 dir -1	PASS	edges=2 maxStep=0.000000 feet=(23.400, 8.010, 20.164)
+finial 0.62	PASS	3d offset=0.000008m
+sill 0.62 dir 1	PASS	edges=1 maxStep=0.000000 feet=(24.020, 8.010, 24.607)
+sill 0.62 dir -1	PASS	edges=2 maxStep=0.000000 feet=(24.020, 8.010, 20.164)
+reload study	PASS	feet=(23.400, 8.010, 19.600)
+reload lock	PASS	feet=(23.400, 8.010, 21.500)
+reload terrace	PASS	feet=(23.400, 8.010, 29.300)
+reload base	PASS	feet=(23.400, 8.010, 63.060)
+jump 1 rail 0	PASS	launched=18/18 bypass=0
+jump 1 rail -1	PASS	launched=18/18 bypass=0
+jump 1 rail 1	PASS	launched=18/18 bypass=0
+jump -1 rail 0	PASS	launched=18/18 bypass=0
+jump -1 rail -1	PASS	launched=18/18 bypass=0
+jump -1 rail 1	PASS	launched=18/18 bypass=0
+C8_entry_sill	PASS	feet=(-21.000, 0.010, -20.800) offset=0.0100m
+C8_rock_leaf	PASS	feet=(-22.600, 0.010, -18.400) offset=0.0100m
+C8_slide	PASS	feet=(-21.000, 0.010, -6.400) offset=0.0100m
+C8_under	PASS	feet=(-6.000, 0.010, 3.600) offset=0.0100m
+C8_over	PASS	feet=(-10.800, 4.010, 10.000) offset=0.0100m
+C8_gap	PASS	feet=(0.000, 0.010, -15.000) offset=0.0100m
+C8_bank	PASS	feet=(-3.200, 0.010, -13.400) offset=0.0100m
+C8_ring	PASS	feet=(21.200, 4.010, 9.600) offset=0.0100m
+C8_frame	PASS	feet=(23.400, 8.010, 18.150) offset=0.0100m
+C8_threshold	PASS	feet=(23.850, 8.010, 20.800) offset=0.0100m
+promenade	PASS	feet=(-7.660, 8.010, 4.540) offset=0.0100m
+porch	PASS	feet=(-21.000, 0.010, -20.800) offset=0.0100m
+screen	PASS	feet=(-19.950, 0.010, -6.340) offset=0.0100m
+inlet	PASS	feet=(-4.940, 0.010, -14.930) offset=0.0100m
+court	PASS	feet=(-22.430, 0.010, -18.870) offset=0.0100m
+arch	PASS	feet=(-5.450, 0.010, 5.980) offset=0.0100m
+loft	PASS	feet=(4.720, 8.010, 4.470) offset=0.0100m
+loftLow	PASS	feet=(4.720, 8.010, 4.470) offset=0.0100m
+arrival	PASS	feet=(0.000, 0.010, -54.000) offset=0.0100m
+outside	PASS	feet=(-29.000, 0.010, -50.600) offset=0.0100m
+corner	PASS	feet=(50.000, 0.010, 50.000) offset=0.0100m
+fret	PASS	feet=(-18.500, 0.010, -12.570) offset=0.0100m
+borrow	PASS	feet=(-18.500, 0.010, -10.280) offset=0.0100m
+grove	PASS	feet=(-24.470, 0.010, -6.840) offset=0.0100m
+turn	PASS	feet=(-8.400, 8.010, 9.510) offset=0.0100m
+passage	PASS	feet=(-6.300, 0.010, 13.050) offset=0.0100m
+pavilion	PASS	feet=(4.050, 0.010, -1.280) offset=0.0100m
+teahouse	PASS	feet=(0.000, 0.010, -4.150) offset=0.0100m
+bench	PASS	feet=(6.400, 0.010, 3.100) offset=0.0100m
+walkway	PASS	feet=(12.700, 0.010, -1.180) offset=0.0100m
+willow	PASS	feet=(-4.200, 0.010, -13.640) offset=0.0100m
+straight	PASS	feet=(-1.460, 4.010, 10.000) offset=0.0100m
+outer_back	PASS	feet=(0.000, 0.010, 50.000) offset=0.0100m
+east	PASS	feet=(50.000, 0.010, 0.000) offset=0.0100m
+west	PASS	feet=(-50.000, 0.010, 0.000) offset=0.0100m
+glimpse	PASS	feet=(6.400, 0.010, -1.690) offset=0.0100m
+water_left	PASS	feet=(7.240, 0.010, -1.690) offset=0.0100m
+water_right	PASS	feet=(5.560, 0.010, -1.690) offset=0.0100m
+landing	PASS	feet=(0.000, 0.010, -5.600) offset=0.0100m
+paper	PASS	feet=(0.000, 0.010, 3.180) offset=0.0100m
+veranda	PASS	feet=(-5.350, 0.010, -0.830) offset=0.0100m
+departure	PASS	feet=(0.000, 0.010, 4.880) offset=0.0100m
+index	PASS	feet=(21.200, 4.010, 9.130) offset=0.0100m
+inset	PASS	feet=(-23.310, 0.010, -18.250) offset=0.0100m
+ridge	PASS	feet=(-10.670, 0.010, 0.000) offset=0.0100m
+notch	PASS	feet=(-6.180, 0.010, 0.330) offset=0.0100m
+karst	PASS	feet=(0.000, 0.010, 0.000) offset=0.0100m
+falls	PASS	feet=(4.600, 0.010, 0.000) offset=0.0100m
+lookback	PASS	feet=(10.220, 0.010, 0.340) offset=0.0100m
+study	PASS	feet=(23.400, 8.010, 19.600) offset=0.0100m
+writing	PASS	feet=(22.522, 8.010, 19.201) offset=0.0100m
+mini	PASS	feet=(22.303, 8.010, 20.934) offset=0.0100m
+shelf	PASS	feet=(24.193, 8.010, 19.130) offset=0.0100m
+lock	PASS	feet=(23.400, 8.010, 21.500) offset=0.0100m
+crossing	PASS	feet=(23.400, 8.010, 22.403) offset=0.0100m
+terrace	PASS	feet=(23.400, 8.010, 29.300) offset=0.0100m
+base	PASS	feet=(23.400, 8.010, 63.060) offset=0.0100m
+behind	PASS	feet=(23.400, 8.010, 34.180) offset=0.0100m
+inside	PASS	feet=(23.400, 8.010, 24.850) offset=0.0100m
+summit_fog	PASS	feet=(24.360, 8.010, 62.090) offset=0.0100m
+approach	PASS	feet=(23.400, 8.010, 52.690) offset=0.0100m
+crown	PASS	feet=(18.770, 8.010, 66.380) offset=0.0100m
+seam	PASS	feet=(23.400, 8.010, 21.610) offset=0.0100m
+left_match	PASS	feet=(22.780, 8.010, 20.850) offset=0.0100m
+right_match	PASS	feet=(24.020, 8.010, 20.850) offset=0.0100m
+left_near	PASS	feet=(22.780, 8.010, 20.850) offset=0.0100m
+right_near	PASS	feet=(24.020, 8.010, 20.850) offset=0.0100m
+pine	PASS	feet=(23.600, 8.010, 21.280) offset=0.0100m
+sight -1	PASS	offset m
+sight -0.12	PASS	offset m
+sight 0	PASS	offset m
+sight 0.12	PASS	offset m
+sight 1	PASS	offset m
+bridge latch	PASS	E
+window	PASS	E
+ring 0	PASS	pivot
+ring 45	PASS	pivot
+ring 90	PASS	pivot
+ring 135	PASS	pivot
+ring 180	PASS	pivot
+ring 225	PASS	pivot
+ring 270	PASS	pivot
+ring 315	PASS	pivot
+pause slide	PASS	midpoint
+resume slide	PASS	end stop
+slider 0	PASS	reach=2.431m
+slider 0.8	PASS	reach=2.431m
+slider 1.6	PASS	reach=2.431m
+write outer	PASS	zone=6
+garden restore outer	PASS	zone=6 bridge=False ring=0/0 slide=0 feet=(0.000, 0.010, -51.000)
+write C8_entry_sill	PASS	zone=1
+garden restore C8_entry_sill	PASS	zone=1 bridge=False ring=0/0 slide=0 feet=(-21.000, 0.010, -20.800)
+write C8_slide	PASS	zone=1
+garden restore C8_slide	PASS	zone=1 bridge=False ring=0/0 slide=0.81 feet=(-21.000, 0.010, -6.400)
+write C8_bank	PASS	zone=1
+garden restore C8_bank	PASS	zone=1 bridge=False ring=0/0 slide=0.81 feet=(-3.200, 0.010, -13.400)
+write joined	PASS	zone=2
+garden restore joined	PASS	zone=2 bridge=True ring=0/0 slide=0.81 feet=(-1.770, 0.010, -14.600)
+write C8_ring	PASS	zone=1
+garden restore C8_ring	PASS	zone=1 bridge=True ring=139/180 slide=0.81 feet=(21.200, 4.010, 9.600)
+write glimpse	PASS	zone=2
+garden restore glimpse	PASS	zone=2 bridge=True ring=139/180 slide=0.81 feet=(6.400, 0.010, -1.690)
+write landing	PASS	zone=5
+garden restore landing	PASS	zone=5 bridge=True ring=139/180 slide=0.81 feet=(0.000, 0.010, -5.600)
+write ridge	PASS	zone=4
+garden restore ridge	PASS	zone=4 bridge=True ring=139/180 slide=0.81 feet=(-10.670, 0.010, 0.000)
+write study	PASS	zone=1
+garden restore study	PASS	zone=1 bridge=True ring=139/180 slide=0.81 feet=(23.400, 8.010, 19.600)
+write terrace	PASS	zone=3
+garden restore terrace	PASS	zone=3 bridge=True ring=139/180 slide=0.81 feet=(23.400, 8.010, 29.300)
+reject corrupt save	PASS	no mutation
+hold reflection	PASS	same eye
+cached shoreline	PASS	one day capture
+lantern trees	PASS	night only
+gorge foliage	PASS	valley only
+peak planting	PASS	after crossing
+refresh reflection	PASS	day/night/day
+lighting	PASS	153 renderers
+sill blend	PASS	far 0.423, near 0.577, no extra colliders
+gate 0	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 90	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 180	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 270	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+restart study	PASS	feet=(23.400, 8.010, 19.600)
+restart lock	PASS	feet=(23.400, 8.010, 21.500)
+restart terrace	PASS	feet=(23.400, 8.010, 29.300)
+restart base	PASS	feet=(23.400, 8.010, 63.060)
+garden restore outer	PASS	zone=6 bridge=False ring=0/0 slide=0 feet=(0.000, 0.010, -51.000)
+garden restore C8_entry_sill	PASS	zone=1 bridge=False ring=0/0 slide=0 feet=(-21.000, 0.010, -20.800)
+garden restore C8_slide	PASS	zone=1 bridge=False ring=0/0 slide=0.81 feet=(-21.000, 0.010, -6.400)
+garden restore C8_bank	PASS	zone=1 bridge=False ring=0/0 slide=0.81 feet=(-3.200, 0.010, -13.400)
+garden restore joined	PASS	zone=2 bridge=True ring=0/0 slide=0.81 feet=(-1.770, 0.010, -14.600)
+garden restore C8_ring	PASS	zone=1 bridge=True ring=139/180 slide=0.81 feet=(21.200, 4.010, 9.600)
+garden restore glimpse	PASS	zone=2 bridge=True ring=139/180 slide=0.81 feet=(6.400, 0.010, -1.690)
+garden restore landing	PASS	zone=5 bridge=True ring=139/180 slide=0.81 feet=(0.000, 0.010, -5.600)
+garden restore ridge	PASS	zone=4 bridge=True ring=139/180 slide=0.81 feet=(-10.670, 0.010, 0.000)
+garden restore study	PASS	zone=1 bridge=True ring=139/180 slide=0.81 feet=(23.400, 8.010, 19.600)
+garden restore terrace	PASS	zone=3 bridge=True ring=139/180 slide=0.81 feet=(23.400, 8.010, 29.300)</pre></details></section><footer><a href="../HANDOFF.md">操作与复现步骤</a>　·　C8 独立试玩</footer></main></html>

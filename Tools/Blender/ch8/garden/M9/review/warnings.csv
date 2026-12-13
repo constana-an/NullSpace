@@ -1,0 +1,15 @@
+﻿来源,原始警告,处理说明
+Foregate.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",Unity 按材质表着色。彩绘件另查顶点色。
+Foregate.fbx,qa_check: SM_C8_M9_J02_Foregate: duplicate verts=420 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Foregate.fbx,qa_check: hidden back-to-back faces: SM_C8_M9_J02_Foregate (1961 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Foregate.fbx,qa_check: hidden back-to-back faces: SM_C8_M9_J01_Foregate (1822 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Foregate.fbx,qa_check: asset lowest point z=-0.112 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Fronds.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",Unity 按材质表着色。彩绘件另查顶点色。
+Fronds.fbx,qa_check: SM_C8_M9_A04_Fronds: duplicate verts=303 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Fronds.fbx,qa_check: SM_C8_M9_B04_Fronds: duplicate verts=516 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Fronds.fbx,qa_check: SM_C8_M9_D08_Fronds: duplicate verts=84 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Fronds.fbx,qa_check: asset lowest point z=-0.5634 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Kiln.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",Unity 按材质表着色。彩绘件另查顶点色。
+Kiln.fbx,qa_check: hidden back-to-back faces: SM_C8_M9_A02_Kiln (5511 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Kiln.fbx,qa_check: hidden back-to-back faces: SM_C8_M9_A01_Kiln (852 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Kiln.fbx,qa_check: asset lowest point z=3.0416 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。

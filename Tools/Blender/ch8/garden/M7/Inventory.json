@@ -1,0 +1,161 @@
+{
+  "base": "6b4c27e0729d6bf34b82ea582241b65552aabd418a75bcddfaf08020a8744ebc",
+  "meshes": [
+    {
+      "name": "SM_C8_M7_A04_Rain",
+      "group": "Rain",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -22.758861541748047,
+        -0.047047317028045654,
+        -17.286059379577637
+      ],
+      "triangles": 5276,
+      "asset": "A04"
+    },
+    {
+      "name": "SM_C8_M7_A01_Rain",
+      "group": "Rain",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -21.0,
+        2.5521200299263,
+        -16.629157066345215
+      ],
+      "triangles": 1172,
+      "asset": "A01"
+    },
+    {
+      "name": "SM_C8_M7_B04_Rain",
+      "group": "Rain",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -20.212623119354248,
+        2.807006035000086,
+        -7.077021241188049
+      ],
+      "triangles": 24360,
+      "asset": "B04"
+    },
+    {
+      "name": "SM_C8_M7_D08_Blossom",
+      "group": "Blossom",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -4.60638427734375,
+        2.4876909255981445,
+        -3.605487108230591
+      ],
+      "triangles": 56112,
+      "asset": "D08"
+    },
+    {
+      "name": "SM_C8_M7_D08_Brook",
+      "group": "Brook",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        3.8431754112243652,
+        1.254086971282959,
+        -2.3658437728881836
+      ],
+      "triangles": 62868,
+      "asset": "D08"
+    },
+    {
+      "name": "SM_C8_M7_D09_Eaves",
+      "group": "Eaves",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        6.400000333786011,
+        1.7715179920196533,
+        -11.696298599243164
+      ],
+      "triangles": 820,
+      "asset": "D09"
+    },
+    {
+      "name": "SM_C8_M7_C01_Eaves",
+      "group": "Eaves",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -0.2200002670288086,
+        8.448766231536865,
+        5.9874842166900635
+      ],
+      "triangles": 5580,
+      "asset": "C01"
+    },
+    {
+      "name": "SM_C8_M7_D06_Eaves",
+      "group": "Eaves",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        6.3999998569488525,
+        2.83095121383667,
+        2.9999998211860657
+      ],
+      "triangles": 2544,
+      "asset": "D06"
+    },
+    {
+      "name": "SM_C8_M7_H02_Eaves",
+      "group": "Eaves",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        23.806029319763184,
+        9.480566263198853,
+        22.55563735961914
+      ],
+      "triangles": 2184,
+      "asset": "H02"
+    },
+    {
+      "name": "SM_C8_M7_G04_Crags",
+      "group": "Crags",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        1.8568916320800781,
+        -3.0084996223449707,
+        4.389003038406372
+      ],
+      "triangles": 70912,
+      "asset": "G04"
+    },
+    {
+      "name": "SM_C8_M7_I02_PineGarden",
+      "group": "PineGarden",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        23.502660751342773,
+        3.022999882698059,
+        52.92238998413086
+      ],
+      "triangles": 4056,
+      "asset": "I02"
+    },
+    {
+      "name": "SM_C8_M7_E03_Lanterns",
+      "group": "Lanterns",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -0.15091419219970703,
+        2.125501364469528,
+        -0.11999988555908203
+      ],
+      "triangles": 31440,
+      "asset": "E03"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+low	PASS	point=6/6 feet=(-6.004, 0.010, 13.083) time=12.78s
+high	PASS	point=22/22 feet=(23.379, 8.010, 21.569) time=30.28s
+moon	PASS	point=9/9 feet=(27.800, 0.010, 2.691) time=16.65s
+lake	PASS	point=12/12 feet=(21.200, 4.010, 10.116) time=14.67s
+portal	PASS	point=2/2 feet=(23.400, 8.010, 29.067) time=2.42s
+return	PASS	point=2/2 feet=(23.400, 8.010, 19.533) time=2.42s
+leaf	PASS	point=2/2 feet=(10.067, 0.010, 0.000) time=5.07s
+landing	PASS	point=2/2 feet=(0.000, 0.010, 3.267) time=1.92s
+exterior	PASS	point=5/5 feet=(-50.102, 0.010, -50.000) time=100.42s
+west_return	PASS	point=5/5 feet=(-12.134, 0.010, 2.011) time=7.70s
+bamboo_windows	PASS	point=3/3 feet=(-15.400, 0.010, -11.660) time=1.45s
+boardwalk_return	PASS	point=7/7 feet=(0.003, 0.010, -17.089) time=12.07s
+outer_reverse	PASS	point=5/5 feet=(-50.000, 0.010, -50.102) time=100.42s
+leaf_back	PASS	point=3/3 feet=(-11.600, 0.010, 0.000) time=5.95s
+leaf_edge_-1	PASS	point=2/2 feet=(9.067, 0.010, -0.770) time=4.57s
+leaf_edge_1	PASS	point=2/2 feet=(9.067, 0.010, 0.770) time=4.57s
+lantern_loop	PASS	point=10/10 feet=(0.003, 0.010, -5.471) time=18.42s
+tower_approach	PASS	point=4/4 feet=(23.400, 8.010, 64.866) time=11.37s
+tower_return	PASS	point=4/4 feet=(23.400, 8.010, 18.400) time=11.65s
+pagoda_circuit	PASS	point=6/6 feet=(23.527, 8.010, 64.707) time=10.17s
+sill_lane_-0.62	PASS	point=4/4 feet=(22.780, 8.010, 18.400) time=4.75s
+sill_lane_0.62	PASS	point=4/4 feet=(24.020, 8.010, 18.400) time=4.75s
+rock approach	PASS	point=2/2 feet=(-22.664, 0.010, -18.304) time=0.80s
+slide approach	PASS	point=2/2 feet=(-21.000, 0.010, -6.333) time=0.42s
+bank approach	PASS	point=3/3 feet=(-1.729, 0.010, -14.657) time=1.70s
+gap approach	PASS	point=2/2 feet=(0.000, 0.010, -14.933) time=0.57s
+arch approach	PASS	point=2/2 feet=(-6.000, 0.010, 3.667) time=0.47s
+upper approach	PASS	point=2/2 feet=(-10.733, 4.010, 10.000) time=0.87s
+study approach	PASS	point=3/3 feet=(23.864, 8.010, 20.906) time=1.45s
+garden hidden outside	PASS	Foregate, Outer
+exterior hidden inside	PASS	Outer off, Garden on
+underpass lane 12.30	PASS	point=2/2 feet=(-15.533, 0.010, 12.300) time=2.43s
+underpass lane 13.88	PASS	point=2/2 feet=(-15.533, 0.010, 13.880) time=2.43s
+gate transfer 1	PASS	switches=1 feet=(-21.000, 0.010, -14.100)
+gate transfer -1	PASS	switches=1 feet=(0.000, 0.010, -49.900)
+glimpse look away	PASS	day only
+glimpse step in	PASS	eye=(0.000, 1.660, -5.600)
+glimpse step out	PASS	feet=(6.400, 0.010, -1.690)
+inset look away	PASS	day only
+inset step in	PASS	eye=(-10.670, 1.660, 0.000)
+inset step out	PASS	feet=(-23.310, 0.010, -18.250)
+index detent 0	PASS	angle=90
+index detent 1	PASS	angle=180
+index detent 2	PASS	angle=270
+index detent 3	PASS	angle=360
+finial -0.62	PASS	3d offset=0.000008m
+sill -0.62 dir 1	PASS	edges=1 maxStep=0.000000 feet=(22.780, 8.010, 24.607)
+sill -0.62 dir -1	PASS	edges=2 maxStep=0.000000 feet=(22.780, 8.010, 20.164)
+finial 0	PASS	3d offset=0.000008m
+sill 0 dir 1	PASS	edges=1 maxStep=0.000000 feet=(23.400, 8.010, 24.607)
+sill 0 dir -1	PASS	edges=2 maxStep=0.000000 feet=(23.400, 8.010, 20.164)
+finial 0.62	PASS	3d offset=0.000008m
+sill 0.62 dir 1	PASS	edges=1 maxStep=0.000000 feet=(24.020, 8.010, 24.607)
+sill 0.62 dir -1	PASS	edges=2 maxStep=0.000000 feet=(24.020, 8.010, 20.164)
+reload study	PASS	feet=(23.400, 8.010, 19.600)
+reload lock	PASS	feet=(23.400, 8.010, 21.500)
+reload terrace	PASS	feet=(23.400, 8.010, 29.300)
+reload base	PASS	feet=(23.400, 8.010, 63.060)
+jump 1 rail 0	PASS	launched=18/18 bypass=0
+jump 1 rail -1	PASS	launched=18/18 bypass=0
+jump 1 rail 1	PASS	launched=18/18 bypass=0
+jump -1 rail 0	PASS	launched=18/18 bypass=0
+jump -1 rail -1	PASS	launched=18/18 bypass=0
+jump -1 rail 1	PASS	launched=18/18 bypass=0
+C8_entry_sill	PASS	feet=(-21.000, 0.010, -20.800) offset=0.0100m
+C8_rock_leaf	PASS	feet=(-22.600, 0.010, -18.400) offset=0.0100m
+C8_slide	PASS	feet=(-21.000, 0.010, -6.400) offset=0.0100m
+C8_under	PASS	feet=(-6.000, 0.010, 3.600) offset=0.0100m
+C8_over	PASS	feet=(-10.800, 4.010, 10.000) offset=0.0100m
+C8_gap	PASS	feet=(0.000, 0.010, -15.000) offset=0.0100m
+C8_bank	PASS	feet=(-3.200, 0.010, -13.400) offset=0.0100m
+C8_ring	PASS	feet=(21.200, 4.010, 9.600) offset=0.0100m
+C8_frame	PASS	feet=(23.400, 8.010, 18.150) offset=0.0100m
+C8_threshold	PASS	feet=(23.850, 8.010, 20.800) offset=0.0100m
+promenade	PASS	feet=(-7.660, 8.010, 4.540) offset=0.0100m
+porch	PASS	feet=(-21.000, 0.010, -20.800) offset=0.0100m
+screen	PASS	feet=(-19.950, 0.010, -6.340) offset=0.0100m
+inlet	PASS	feet=(-4.940, 0.010, -14.930) offset=0.0100m
+court	PASS	feet=(-22.430, 0.010, -18.870) offset=0.0100m
+arch	PASS	feet=(-5.450, 0.010, 5.980) offset=0.0100m
+loft	PASS	feet=(4.720, 8.010, 4.470) offset=0.0100m
+loftLow	PASS	feet=(4.720, 8.010, 4.470) offset=0.0100m
+arrival	PASS	feet=(0.000, 0.010, -54.000) offset=0.0100m
+outside	PASS	feet=(-29.000, 0.010, -50.600) offset=0.0100m
+corner	PASS	feet=(50.000, 0.010, 50.000) offset=0.0100m
+fret	PASS	feet=(-18.500, 0.010, -12.570) offset=0.0100m
+borrow	PASS	feet=(-18.500, 0.010, -10.280) offset=0.0100m
+grove	PASS	feet=(-24.470, 0.010, -6.840) offset=0.0100m
+turn	PASS	feet=(-8.400, 8.010, 9.510) offset=0.0100m
+passage	PASS	feet=(-6.300, 0.010, 13.050) offset=0.0100m
+pavilion	PASS	feet=(4.050, 0.010, -1.280) offset=0.0100m
+teahouse	PASS	feet=(0.000, 0.010, -4.150) offset=0.0100m
+bench	PASS	feet=(6.400, 0.010, 3.100) offset=0.0100m
+walkway	PASS	feet=(12.700, 0.010, -1.180) offset=0.0100m
+willow	PASS	feet=(-4.200, 0.010, -13.640) offset=0.0100m
+straight	PASS	feet=(-1.460, 4.010, 10.000) offset=0.0100m
+outer_back	PASS	feet=(0.000, 0.010, 50.000) offset=0.0100m
+east	PASS	feet=(50.000, 0.010, 0.000) offset=0.0100m
+west	PASS	feet=(-50.000, 0.010, 0.000) offset=0.0100m
+glimpse	PASS	feet=(6.400, 0.010, -1.690) offset=0.0100m
+water_left	PASS	feet=(7.240, 0.010, -1.690) offset=0.0100m
+water_right	PASS	feet=(5.560, 0.010, -1.690) offset=0.0100m
+landing	PASS	feet=(0.000, 0.010, -5.600) offset=0.0100m
+paper	PASS	feet=(0.000, 0.010, 3.180) offset=0.0100m
+veranda	PASS	feet=(-5.350, 0.010, -0.830) offset=0.0100m
+departure	PASS	feet=(0.000, 0.010, 4.880) offset=0.0100m
+index	PASS	feet=(21.200, 4.010, 9.130) offset=0.0100m
+inset	PASS	feet=(-23.310, 0.010, -18.250) offset=0.0100m
+ridge	PASS	feet=(-10.670, 0.010, 0.000) offset=0.0100m
+notch	PASS	feet=(-6.180, 0.010, 0.330) offset=0.0100m
+karst	PASS	feet=(0.000, 0.010, 0.000) offset=0.0100m
+falls	PASS	feet=(4.600, 0.010, 0.000) offset=0.0100m
+lookback	PASS	feet=(10.220, 0.010, 0.340) offset=0.0100m
+study	PASS	feet=(23.400, 8.010, 19.600) offset=0.0100m
+writing	PASS	feet=(22.522, 8.010, 19.201) offset=0.0100m
+mini	PASS	feet=(22.303, 8.010, 20.934) offset=0.0100m
+shelf	PASS	feet=(24.193, 8.010, 19.130) offset=0.0100m
+lock	PASS	feet=(23.400, 8.010, 21.500) offset=0.0100m
+crossing	PASS	feet=(23.400, 8.010, 22.403) offset=0.0100m
+terrace	PASS	feet=(23.400, 8.010, 29.300) offset=0.0100m
+base	PASS	feet=(23.400, 8.010, 63.060) offset=0.0100m
+behind	PASS	feet=(23.400, 8.010, 34.180) offset=0.0100m
+inside	PASS	feet=(23.400, 8.010, 24.850) offset=0.0100m
+summit_fog	PASS	feet=(24.360, 8.010, 62.090) offset=0.0100m
+approach	PASS	feet=(23.400, 8.010, 52.690) offset=0.0100m
+crown	PASS	feet=(18.770, 8.010, 66.380) offset=0.0100m
+seam	PASS	feet=(23.400, 8.010, 21.610) offset=0.0100m
+left_match	PASS	feet=(22.780, 8.010, 20.850) offset=0.0100m
+right_match	PASS	feet=(24.020, 8.010, 20.850) offset=0.0100m
+left_near	PASS	feet=(22.780, 8.010, 20.850) offset=0.0100m
+right_near	PASS	feet=(24.020, 8.010, 20.850) offset=0.0100m
+pine	PASS	feet=(23.600, 8.010, 21.280) offset=0.0100m
+sight -1	PASS	offset m
+sight -0.12	PASS	offset m
+sight 0	PASS	offset m
+sight 0.12	PASS	offset m
+sight 1	PASS	offset m
+bridge latch	PASS	E
+window	PASS	E
+ring 0	PASS	pivot
+ring 45	PASS	pivot
+ring 90	PASS	pivot
+ring 135	PASS	pivot
+ring 180	PASS	pivot
+ring 225	PASS	pivot
+ring 270	PASS	pivot
+ring 315	PASS	pivot
+pause slide	PASS	midpoint
+resume slide	PASS	end stop
+slider 0	PASS	reach=2.431m
+slider 0.8	PASS	reach=2.431m
+slider 1.6	PASS	reach=2.431m
+write outer	PASS	zone=6
+garden restore outer	PASS	zone=6 bridge=False ring=0/0 slide=0 feet=(0.000, 0.010, -51.000)
+write C8_entry_sill	PASS	zone=1
+garden restore C8_entry_sill	PASS	zone=1 bridge=False ring=0/0 slide=0 feet=(-21.000, 0.010, -20.800)
+write C8_slide	PASS	zone=1
+garden restore C8_slide	PASS	zone=1 bridge=False ring=0/0 slide=0.81 feet=(-21.000, 0.010, -6.400)
+write C8_bank	PASS	zone=1
+garden restore C8_bank	PASS	zone=1 bridge=False ring=0/0 slide=0.81 feet=(-3.200, 0.010, -13.400)
+write joined	PASS	zone=2
+garden restore joined	PASS	zone=2 bridge=True ring=0/0 slide=0.81 feet=(-1.770, 0.010, -14.600)
+write C8_ring	PASS	zone=1
+garden restore C8_ring	PASS	zone=1 bridge=True ring=139/180 slide=0.81 feet=(21.200, 4.010, 9.600)
+write glimpse	PASS	zone=2
+garden restore glimpse	PASS	zone=2 bridge=True ring=139/180 slide=0.81 feet=(6.400, 0.010, -1.690)
+write landing	PASS	zone=5
+garden restore landing	PASS	zone=5 bridge=True ring=139/180 slide=0.81 feet=(0.000, 0.010, -5.600)
+write ridge	PASS	zone=4
+garden restore ridge	PASS	zone=4 bridge=True ring=139/180 slide=0.81 feet=(-10.670, 0.010, 0.000)
+write study	PASS	zone=1
+garden restore study	PASS	zone=1 bridge=True ring=139/180 slide=0.81 feet=(23.400, 8.010, 19.600)
+write terrace	PASS	zone=3
+garden restore terrace	PASS	zone=3 bridge=True ring=139/180 slide=0.81 feet=(23.400, 8.010, 29.300)
+reject corrupt save	PASS	no mutation
+hold reflection	PASS	same eye
+cached shoreline	PASS	one day capture
+lantern trees	PASS	night only
+gorge foliage	PASS	valley only
+peak planting	PASS	after crossing
+refresh reflection	PASS	day/night/day
+lighting	PASS	153 renderers
+sill blend	PASS	far 0.423, near 0.577, no extra colliders
+gate dressing	PASS	outer only
+court dressing	PASS	interior only
+weathered walls	PASS	8 renderers
+gate 0	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 90	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 180	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 270	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s

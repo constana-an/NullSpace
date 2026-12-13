@@ -1,0 +1,510 @@
+{
+  "level": "Level_C8_BorrowedScenery",
+  "width": 1600,
+  "height": 900,
+  "shots": [
+    {
+      "name": "C8_entry_sill",
+      "room": "Room_ENTRY",
+      "local": false,
+      "eye": {
+        "x": -21,
+        "y": 1.65,
+        "z": -20.8
+      },
+      "yaw": -13,
+      "pitch": -4,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_rock_leaf",
+      "room": "Room_ENTRY",
+      "local": false,
+      "eye": {
+        "x": -22.6,
+        "y": 1.65,
+        "z": -18.4
+      },
+      "yaw": -34,
+      "pitch": -14,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_slide",
+      "room": "Room_BAMBOO",
+      "local": false,
+      "eye": {
+        "x": -21,
+        "y": 1.65,
+        "z": -6.4
+      },
+      "yaw": 8,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_under",
+      "room": "Room_GALLERY",
+      "local": false,
+      "eye": {
+        "x": -6,
+        "y": 1.65,
+        "z": 3.5999999999999996
+      },
+      "yaw": 0,
+      "pitch": 12,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_over",
+      "room": "Room_GALLERY",
+      "local": false,
+      "eye": {
+        "x": -10.8,
+        "y": 5.65,
+        "z": 10
+      },
+      "yaw": 90,
+      "pitch": -23,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_gap",
+      "room": "Room_LAKE",
+      "local": false,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -15
+      },
+      "yaw": 0,
+      "pitch": -7,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_bank",
+      "room": "Room_LAKE",
+      "local": false,
+      "eye": {
+        "x": -3.2,
+        "y": 1.65,
+        "z": -13.4
+      },
+      "yaw": 28,
+      "pitch": -9,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_ring",
+      "room": "Room_GATE",
+      "local": false,
+      "eye": {
+        "x": 21.2,
+        "y": 5.65,
+        "z": 9.6
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_frame",
+      "room": "Room_STUDY",
+      "local": false,
+      "eye": {
+        "x": 23.4,
+        "y": 9.65,
+        "z": 18.15
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg",
+      "scene": 1
+    },
+    {
+      "name": "C8_threshold",
+      "room": "Room_STUDY",
+      "local": false,
+      "eye": {
+        "x": 23.849999999999998,
+        "y": 9.65,
+        "z": 20.8
+      },
+      "yaw": -4,
+      "pitch": -9,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg",
+      "scene": 1
+    },
+    {
+      "name": "align",
+      "scene": 1,
+      "eye": {
+        "x": -1.77,
+        "y": 1.65,
+        "z": -14.6
+      },
+      "yaw": 7,
+      "pitch": -4
+    },
+    {
+      "name": "joined",
+      "scene": 2,
+      "eye": {
+        "x": -1.77,
+        "y": 1.65,
+        "z": -14.6
+      },
+      "yaw": 7,
+      "pitch": -4
+    },
+    {
+      "name": "summit",
+      "scene": 3,
+      "eye": {
+        "x": 23.4,
+        "y": 9.65,
+        "z": 20.8
+      },
+      "yaw": 0,
+      "pitch": -7
+    },
+    {
+      "name": "return",
+      "scene": 3,
+      "eye": {
+        "x": 23.4,
+        "y": 9.65,
+        "z": 26
+      },
+      "yaw": 180,
+      "pitch": -6
+    },
+    {
+      "name": "stone",
+      "scene": 4,
+      "eye": {
+        "x": -9,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": 90,
+      "pitch": -9
+    },
+    {
+      "name": "night",
+      "scene": 5,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -4
+      },
+      "yaw": 0,
+      "pitch": 3
+    },
+    {
+      "name": "outer",
+      "scene": 6,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -51
+      },
+      "yaw": 0,
+      "pitch": 2
+    },
+    {
+      "name": "survey",
+      "scene": 1,
+      "eye": {
+        "x": 22,
+        "y": 31,
+        "z": -32
+      },
+      "yaw": -34,
+      "pitch": -40
+    },
+    {
+      "name": "promenade",
+      "scene": 1,
+      "eye": {
+        "x": -7.66,
+        "y": 9.65,
+        "z": 4.54
+      },
+      "yaw": 107,
+      "pitch": -10
+    },
+    {
+      "name": "porch",
+      "scene": 1,
+      "eye": {
+        "x": -21,
+        "y": 1.65,
+        "z": -20.8
+      },
+      "yaw": -16,
+      "pitch": -2
+    },
+    {
+      "name": "screen",
+      "scene": 1,
+      "eye": {
+        "x": -19.95,
+        "y": 1.65,
+        "z": -6.34
+      },
+      "yaw": -25,
+      "pitch": 0
+    },
+    {
+      "name": "inlet",
+      "scene": 1,
+      "eye": {
+        "x": -4.94,
+        "y": 1.65,
+        "z": -14.93
+      },
+      "yaw": 24,
+      "pitch": 1
+    },
+    {
+      "name": "court",
+      "scene": 1,
+      "eye": {
+        "x": -22.43,
+        "y": 1.65,
+        "z": -18.87
+      },
+      "yaw": -31,
+      "pitch": -9
+    },
+    {
+      "name": "arch",
+      "scene": 1,
+      "eye": {
+        "x": -5.45,
+        "y": 1.65,
+        "z": 5.98
+      },
+      "yaw": -6,
+      "pitch": 12
+    },
+    {
+      "name": "loft",
+      "scene": 1,
+      "eye": {
+        "x": 4.72,
+        "y": 9.65,
+        "z": 4.47
+      },
+      "yaw": 212,
+      "pitch": -20
+    },
+    {
+      "name": "loftLow",
+      "scene": 1,
+      "eye": {
+        "x": 4.72,
+        "y": 9.6,
+        "z": 4.47
+      },
+      "yaw": 212,
+      "pitch": -20
+    },
+    {
+      "name": "arrival",
+      "scene": 6,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -54
+      },
+      "yaw": 0,
+      "pitch": 3
+    },
+    {
+      "name": "outside",
+      "scene": 6,
+      "eye": {
+        "x": -29,
+        "y": 1.65,
+        "z": -50.6
+      },
+      "yaw": 83,
+      "pitch": 1
+    },
+    {
+      "name": "corner",
+      "scene": 6,
+      "eye": {
+        "x": 50,
+        "y": 1.65,
+        "z": 50
+      },
+      "yaw": -132,
+      "pitch": 2
+    },
+    {
+      "name": "fret",
+      "scene": 1,
+      "eye": {
+        "x": -18.5,
+        "y": 1.65,
+        "z": -12.57
+      },
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "name": "borrow",
+      "scene": 1,
+      "eye": {
+        "x": -18.5,
+        "y": 1.65,
+        "z": -10.28
+      },
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "name": "grove",
+      "scene": 1,
+      "eye": {
+        "x": -24.47,
+        "y": 1.65,
+        "z": -6.84
+      },
+      "yaw": 44,
+      "pitch": 3
+    },
+    {
+      "name": "turn",
+      "scene": 1,
+      "eye": {
+        "x": -8.4,
+        "y": 9.65,
+        "z": 9.51
+      },
+      "yaw": 169,
+      "pitch": 6
+    },
+    {
+      "name": "passage",
+      "scene": 1,
+      "eye": {
+        "x": -6.3,
+        "y": 1.65,
+        "z": 13.05
+      },
+      "yaw": -90,
+      "pitch": 1
+    },
+    {
+      "name": "pavilion",
+      "scene": 2,
+      "eye": {
+        "x": 4.05,
+        "y": 1.65,
+        "z": -1.28
+      },
+      "yaw": 30,
+      "pitch": 8
+    },
+    {
+      "name": "teahouse",
+      "scene": 2,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -4.15
+      },
+      "yaw": 42,
+      "pitch": 4
+    },
+    {
+      "name": "bench",
+      "scene": 2,
+      "eye": {
+        "x": 6.4,
+        "y": 1.65,
+        "z": 3.1
+      },
+      "yaw": -147,
+      "pitch": 0
+    },
+    {
+      "name": "walkway",
+      "scene": 2,
+      "eye": {
+        "x": 12.7,
+        "y": 1.65,
+        "z": -1.18
+      },
+      "yaw": -43,
+      "pitch": 3
+    },
+    {
+      "name": "willow",
+      "scene": 1,
+      "eye": {
+        "x": -4.2,
+        "y": 1.65,
+        "z": -13.64
+      },
+      "yaw": -46,
+      "pitch": 1
+    },
+    {
+      "name": "straight",
+      "scene": 1,
+      "eye": {
+        "x": -1.46,
+        "y": 5.65,
+        "z": 10
+      },
+      "yaw": 90,
+      "pitch": 0
+    },
+    {
+      "name": "outer_back",
+      "scene": 6,
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": 50
+      },
+      "yaw": 180,
+      "pitch": 2
+    },
+    {
+      "name": "east",
+      "scene": 6,
+      "eye": {
+        "x": 50,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": 183,
+      "pitch": 1
+    },
+    {
+      "name": "west",
+      "scene": 6,
+      "eye": {
+        "x": -50,
+        "y": 1.65,
+        "z": 0
+      },
+      "yaw": 1,
+      "pitch": 1
+    }
+  ]
+}

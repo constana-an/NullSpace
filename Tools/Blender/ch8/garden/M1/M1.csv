@@ -1,0 +1,23 @@
+﻿编号,首批次,区域,资产族,制作对象,类型,试排尺寸,验收观察,状态,FBX,网格数
+A01,M1,ENTRY,GateBay,木门楼与门扇,固定,4.8 m 开间,门扇开启后让出中轴,代理件已交付，待构图评审,Garden.fbx,3
+A02,M1,ENTRY,CourtWall,粉墙与瓦帽,拼接,1.6 / 3.2 m,直段和转角共用收边,代理件已交付，待构图评审,Garden.fbx、Outer.fbx,7
+A03,M1,ENTRY,WetPaving,湿石铺地,拼接,1.6 m 方片,地面齐平，雨水不掩门槛,代理件已交付，待构图评审,Garden.fbx,2
+A04,M1,ENTRY,ScholarRock,三孔太湖石,特写,高 2.1 m,中孔偏斜，下孔带拱,代理件已交付，待构图评审,Garden.fbx,1
+A05,M1,ENTRY,RockLeaf,洞口长叶与水痕,特写,长 0.42 m,叶尖向东，左缘带缺口,代理件已交付，待构图评审,Garden.fbx,1
+A06,M1,ENTRY,Plantain,芭蕉与檐下滴水点,植被,高 1.8 至 2.6 m,叶片避开石孔,代理件已交付，待构图评审,Garden.fbx,1
+B01,M1,BAMBOO,ScreenRail,花窗轨道与止挡,固定,行程 1.6 m,留出轨道末端,代理件已交付，待构图评审,Garden.fbx,2
+B02,M1,BAMBOO,SlideScreen,八角滑窗与铜拉手,运动,宽 2.4 m,闭合、半开和全开均清楚,代理件已交付，待构图评审,Slider.fbx,3
+C01,M1,GALLERY,TimberBay,柱础、梁架与木廊,拼接,柱距 3.2 m,两段直拼及直角试拼,代理件已交付，待构图评审,Garden.fbx,4
+C02,M1,GALLERY,TileRoof,瓦垄、檐口与收山,拼接,长 3.2 m,瓦当下方没有漏光,代理件已交付，待构图评审,Garden.fbx、Night.fbx、Outer.fbx,6
+C03,M1,GALLERY,StoneArch,承廊石拱与拱脚,拼接,跨 4.8 m,下层中线与两肩都留净高,代理件已交付，待构图评审,Garden.fbx,2
+C04,M1,GALLERY,StairFlight,石阶、梯帮与平台,拼接,每跑升 2 m,上下端对齐,代理件已交付，待构图评审,Garden.fbx,2
+D01,M1,LAKE,SplitNear,近岸半桥,固定,净宽 2.4 m,切口与铜条朝向目标线,代理件已交付，待构图评审,Garden.fbx、Joined.fbx,5
+D02,M1,LAKE,SplitFar,远岸半桥,状态,净宽 2.4 m,登记偏移与对齐两组姿态,代理件已交付，待构图评审,Broken.fbx,3
+D03,M1,LAKE,BridgeJoin,接通后的桥面与收口,状态,按两端实距,不与断面重叠,代理件已交付，待构图评审,Joined.fbx,1
+D04,M1,LAKE,Bank,自然石岸与亲水台,拼接,水线下延 0.5 m,沿岸看不到空底,代理件已交付，待构图评审,Garden.fbx,2
+D05,M1,LAKE,WaterPatch,镜湖水面边界,表面,随岸线,仅供 Unity 水材质定位,代理件已交付，待构图评审,Garden.fbx,1
+F01,M1,GATE,MoonSeat,月门墙座与嵌铜圈,固定,内径 3.6 m,门框外围无齿轮,代理件已交付，待构图评审,Garden.fbx,7
+F02,M1,GATE,MoonRing,内转环与偏心把手,运动,半径按墙座,枢轴位于圆心,代理件已交付，待构图评审,Ring.fbx,3
+H01,M1,STUDY,StudyBay,书斋一开间与门槛,固定,开间 4.8 m,窗前可直行,代理件已交付，待构图评审,Garden.fbx,3
+H02,M1,STUDY,Octagon,可跨越八角框与移扇,运动,内对边 3.6 m,开启态净空完整,代理件已交付，待构图评审,Garden.fbx、Window.fbx,2
+I01,M1,PEAK,FarTower,云外七层孤塔,远景,按屏占比,从主园无路抵达,代理件已交付，待构图评审,Far.fbx、Summit.fbx,9

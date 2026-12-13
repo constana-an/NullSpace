@@ -1,0 +1,1899 @@
+{
+  "base": "03171334363e0a4b14aec09c8c36d1918723a6d9c6785b045f5795f7ac888a2a",
+  "meshes": [
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G01_Karst_karst",
+      "tone": "karst",
+      "center": [
+        -0.06318473815917969,
+        6.270624160766602,
+        -0.060516357421875
+      ],
+      "atlas": "",
+      "triangles": 114352
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G02_Fall_haze",
+      "tone": "haze",
+      "center": [
+        0.0,
+        -2.032087802886963,
+        0.0
+      ],
+      "atlas": "",
+      "triangles": 7332
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G04_RidgePath_stone",
+      "tone": "stone",
+      "center": [
+        0.16749000549316406,
+        -2.0739998817443848,
+        -0.02266240119934082
+      ],
+      "atlas": "Valley",
+      "triangles": 2216
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G04_RidgePath_paver",
+      "tone": "paver",
+      "center": [
+        0.0,
+        -0.10899999737739563,
+        0.0
+      ],
+      "atlas": "Valley",
+      "triangles": 24
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G04_RidgePath_bronze",
+      "tone": "bronze",
+      "center": [
+        0.0,
+        0.8240000009536743,
+        0.0
+      ],
+      "atlas": "Valley",
+      "triangles": 672
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G04_RidgePath_timber",
+      "tone": "timber",
+      "center": [
+        0.3423795700073242,
+        8.303364753723145,
+        -1.7877459526062012
+      ],
+      "atlas": "Valley",
+      "triangles": 3200
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G04_RidgePath_karst",
+      "tone": "karst",
+      "center": [
+        -0.1126413345336914,
+        -8.39870834350586,
+        0.05512845516204834
+      ],
+      "atlas": "",
+      "triangles": 8512
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G01_Karst_moss",
+      "tone": "needle",
+      "center": [
+        0.18209457397460938,
+        13.610634803771973,
+        0.6721591949462891
+      ],
+      "atlas": "",
+      "triangles": 17328
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G01_Karst_jade",
+      "tone": "jade",
+      "center": [
+        0.8058834075927734,
+        5.095613479614258,
+        39.34922790527344
+      ],
+      "atlas": "",
+      "triangles": 18240
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G04_RidgePath_moss",
+      "tone": "needle",
+      "center": [
+        0.26168155670166016,
+        9.035892486572266,
+        -0.7381396293640137
+      ],
+      "atlas": "",
+      "triangles": 69856
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G02_Fall_cascade",
+      "tone": "cascade",
+      "center": [
+        8.279644966125488,
+        0.2777109146118164,
+        11.658794403076172
+      ],
+      "atlas": "",
+      "triangles": 2176
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G03_LeafBridge_jadeleaf",
+      "tone": "jadeleaf",
+      "center": [
+        0.5999999046325684,
+        -0.04036179184913635,
+        0.0
+      ],
+      "atlas": "Valley",
+      "triangles": 1368
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G03_LeafBridge_rib",
+      "tone": "rib",
+      "center": [
+        0.5599479675292969,
+        0.013703152537345886,
+        0.0
+      ],
+      "atlas": "Valley",
+      "triangles": 4424
+    },
+    {
+      "group": "Stone",
+      "name": "SM_C8_M4_G03_LeafBridge_moss",
+      "tone": "moss",
+      "center": [
+        -6.386673450469971,
+        -0.18740929663181305,
+        0.0
+      ],
+      "atlas": "",
+      "triangles": 36
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A01_GateBay_bronze",
+      "tone": "bronze",
+      "center": [
+        -21.0,
+        1.409999966621399,
+        -16.0
+      ],
+      "atlas": "Court",
+      "triangles": 48
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A01_GateBay_timber",
+      "tone": "timber",
+      "center": [
+        -21.0,
+        1.6154249906539917,
+        -16.028749465942383
+      ],
+      "atlas": "Court",
+      "triangles": 264
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_clay",
+      "tone": "masonry",
+      "center": [
+        0.0,
+        0.13917499780654907,
+        -1.9073486328125e-06
+      ],
+      "atlas": "Court",
+      "triangles": 96
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_jade",
+      "tone": "moss",
+      "center": [
+        -27.853904724121094,
+        3.4029998779296875,
+        -13.198081970214844
+      ],
+      "atlas": "",
+      "triangles": 240
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_tile",
+      "tone": "tile",
+      "center": [
+        0.0,
+        3.0450000762939453,
+        -9.5367431640625e-07
+      ],
+      "atlas": "Court",
+      "triangles": 168
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_timber",
+      "tone": "timber",
+      "center": [
+        -18.763378143310547,
+        1.886122226715088,
+        -5.221813201904297
+      ],
+      "atlas": "Court",
+      "triangles": 116
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_wall",
+      "tone": "wall",
+      "center": [
+        0.0,
+        1.4983500242233276,
+        -1.9073486328125e-06
+      ],
+      "atlas": "Court",
+      "triangles": 324
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A03_Paving_clay",
+      "tone": "paver",
+      "center": [
+        0.0,
+        -0.5299999713897705,
+        0.0
+      ],
+      "atlas": "Court",
+      "triangles": 48
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A03_Paving_wall",
+      "tone": "stone",
+      "center": [
+        -21.0,
+        0.003000000026077032,
+        -17.825000762939453
+      ],
+      "atlas": "Court",
+      "triangles": 144
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B01_bronze",
+      "tone": "bronze",
+      "center": [
+        -20.299999237060547,
+        1.436674952507019,
+        -4.335000038146973
+      ],
+      "atlas": "Court",
+      "triangles": 60
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B01_timber",
+      "tone": "timber",
+      "center": [
+        -20.624176025390625,
+        1.350849986076355,
+        -4.0
+      ],
+      "atlas": "Court",
+      "triangles": 36
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B04_clay",
+      "tone": "masonry",
+      "center": [
+        -6.320825576782227,
+        0.13752500712871552,
+        0.4208250045776367
+      ],
+      "atlas": "Court",
+      "triangles": 216
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B04_tile",
+      "tone": "tile",
+      "center": [
+        -6.276651382446289,
+        3.044174909591675,
+        0.3766498565673828
+      ],
+      "atlas": "Court",
+      "triangles": 432
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B04_timber",
+      "tone": "timber",
+      "center": [
+        -7.381837368011475,
+        3.0768954753875732,
+        -2.3397464752197266
+      ],
+      "atlas": "Court",
+      "triangles": 832
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_clay",
+      "tone": "paver",
+      "center": [
+        4.897499084472656,
+        5.940000534057617,
+        12.40000057220459
+      ],
+      "atlas": "Gallery",
+      "triangles": 3428
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_jade",
+      "tone": "moss",
+      "center": [
+        8.29403305053711,
+        4.564000129699707,
+        3.870966911315918
+      ],
+      "atlas": "",
+      "triangles": 720
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_timber",
+      "tone": "timber",
+      "center": [
+        5.467876434326172,
+        5.496575355529785,
+        6.461293697357178
+      ],
+      "atlas": "",
+      "triangles": 6816
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_wall",
+      "tone": "wall",
+      "center": [
+        3.109999656677246,
+        3.8299999237060547,
+        16.497501373291016
+      ],
+      "atlas": "Gallery",
+      "triangles": 312
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C02_TileRoof_tile",
+      "tone": "tile",
+      "center": [
+        1.8499994277954102,
+        8.46500015258789,
+        2.825000762939453
+      ],
+      "atlas": "Gallery",
+      "triangles": 864
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C02_TileRoof_timber",
+      "tone": "timber",
+      "center": [
+        1.8499994277954102,
+        7.439999580383301,
+        2.8249998092651367
+      ],
+      "atlas": "Gallery",
+      "triangles": 144
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C03_StoneArch_bronze",
+      "tone": "bronze",
+      "center": [
+        -1.8933286666870117,
+        1.8300000429153442,
+        8.09000015258789
+      ],
+      "atlas": "Gallery",
+      "triangles": 60
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C03_StoneArch_clay",
+      "tone": "masonry",
+      "center": [
+        -1.1999998092651367,
+        1.5099999904632568,
+        10.0
+      ],
+      "atlas": "Gallery",
+      "triangles": 2784
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C04_clay",
+      "tone": "stone",
+      "center": [
+        3.299999237060547,
+        4.0,
+        10.160000801086426
+      ],
+      "atlas": "Gallery",
+      "triangles": 1204
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C04_timber",
+      "tone": "tile",
+      "center": [
+        0.10000038146972656,
+        2.123333215713501,
+        3.7599997520446777
+      ],
+      "atlas": "Gallery",
+      "triangles": 1152
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C05_timber.001",
+      "tone": "timber",
+      "center": [
+        -1.2012500762939453,
+        4.525000095367432,
+        2.561250686645508
+      ],
+      "atlas": "Gallery",
+      "triangles": 2496
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C06_clay",
+      "tone": "paver",
+      "center": [
+        -2.0,
+        3.619999885559082,
+        5.199999809265137
+      ],
+      "atlas": "Gallery",
+      "triangles": 108
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C06_timber",
+      "tone": "timber",
+      "center": [
+        -8.279999732971191,
+        7.650824546813965,
+        7.59999942779541
+      ],
+      "atlas": "Gallery",
+      "triangles": 348
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D01_Near_bronze",
+      "tone": "bronze",
+      "center": [
+        -0.3924999237060547,
+        0.010000000707805157,
+        -12.857000350952148
+      ],
+      "atlas": "Bridge",
+      "triangles": 36
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D01_Near_clay",
+      "tone": "paver",
+      "center": [
+        0.0,
+        0.32999998331069946,
+        -13.449999809265137
+      ],
+      "atlas": "Bridge",
+      "triangles": 132
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D01_Near_signal",
+      "tone": "signal",
+      "center": [
+        0.0,
+        0.8600000143051147,
+        -11.0
+      ],
+      "atlas": "",
+      "triangles": 24
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D04_Shore_clay",
+      "tone": "stone",
+      "center": [
+        3.8979272842407227,
+        -0.05468529462814331,
+        -4.513567924499512
+      ],
+      "atlas": "Bridge",
+      "triangles": 3120
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D04_Shore_jade",
+      "tone": "moss",
+      "center": [
+        6.073182106018066,
+        -1.10257887840271,
+        -4.331642150878906
+      ],
+      "atlas": "",
+      "triangles": 1224
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D05_water",
+      "tone": "mirror",
+      "center": [
+        6.0,
+        -0.5400000214576721,
+        -4.5
+      ],
+      "atlas": "",
+      "triangles": 12
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D07_clay",
+      "tone": "paver",
+      "center": [
+        6.0,
+        -0.14900000393390656,
+        -4.5
+      ],
+      "atlas": "Bridge",
+      "triangles": 120
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D07_timber",
+      "tone": "timber",
+      "center": [
+        6.0,
+        -0.5781750082969666,
+        -4.5
+      ],
+      "atlas": "Bridge",
+      "triangles": 528
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_bronze",
+      "tone": "bronze",
+      "center": [
+        23.154998779296875,
+        5.099999904632568,
+        11.809999465942383
+      ],
+      "atlas": "Bridge",
+      "triangles": 12
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_clay",
+      "tone": "stone",
+      "center": [
+        23.237091064453125,
+        0.10857570171356201,
+        -3.459258556365967
+      ],
+      "atlas": "Bridge",
+      "triangles": 744
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_jade",
+      "tone": "moss",
+      "center": [
+        23.70922088623047,
+        5.2230000495910645,
+        2.698685646057129
+      ],
+      "atlas": "",
+      "triangles": 720
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_signal",
+      "tone": "signal",
+      "center": [
+        23.110000610351562,
+        5.099999904632568,
+        11.739999771118164
+      ],
+      "atlas": "",
+      "triangles": 12
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_tile",
+      "tone": "tile",
+      "center": [
+        25.32665252685547,
+        5.287499904632568,
+        4.005000114440918
+      ],
+      "atlas": "Bridge",
+      "triangles": 60
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_timber",
+      "tone": "timber",
+      "center": [
+        23.318378448486328,
+        3.0340840816497803,
+        2.4963841438293457
+      ],
+      "atlas": "Bridge",
+      "triangles": 324
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_wall",
+      "tone": "wall",
+      "center": [
+        21.200000762939453,
+        5.099999904632568,
+        12.0
+      ],
+      "atlas": "Bridge",
+      "triangles": 480
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H01_clay",
+      "tone": "paver",
+      "center": [
+        23.399999618530273,
+        7.800000190734863,
+        19.600000381469727
+      ],
+      "atlas": "Court",
+      "triangles": 12
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H01_timber",
+      "tone": "timber",
+      "center": [
+        23.399999618530273,
+        9.827500343322754,
+        19.575000762939453
+      ],
+      "atlas": "Court",
+      "triangles": 264
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H01_wall",
+      "tone": "wall",
+      "center": [
+        23.399999618530273,
+        5.819999694824219,
+        19.61750030517578
+      ],
+      "atlas": "Court",
+      "triangles": 60
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H02_timber",
+      "tone": "timber",
+      "center": [
+        23.399999618530273,
+        9.100000381469727,
+        22.0
+      ],
+      "atlas": "Court",
+      "triangles": 64
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A04_ThreeBores",
+      "tone": "scholar",
+      "center": [
+        -24.197776794433594,
+        1.0712170600891113,
+        -16.9815673828125
+      ],
+      "atlas": "",
+      "triangles": 10500
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A05_NotchedLeaf_Detail_leaf",
+      "tone": "leaf",
+      "center": [
+        -24.189571380615234,
+        0.675002932548523,
+        -17.153915405273438
+      ],
+      "atlas": "",
+      "triangles": 476
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A05_NotchedLeaf_Detail_bronze",
+      "tone": "bronze",
+      "center": [
+        -24.115501403808594,
+        0.721306562423706,
+        -17.15435791015625
+      ],
+      "atlas": "Court",
+      "triangles": 360
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A04_Limestone_Detail_tile",
+      "tone": "tile",
+      "center": [
+        -24.013187408447266,
+        0.6257340312004089,
+        -17.248563766479492
+      ],
+      "atlas": "Court",
+      "triangles": 480
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A06_Plantain_Detail_moss",
+      "tone": "moss",
+      "center": [
+        -14.741971015930176,
+        0.8068956732749939,
+        -1.538029670715332
+      ],
+      "atlas": "",
+      "triangles": 18788
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_bronze",
+      "tone": "bronze",
+      "center": [
+        -21.0,
+        1.7266924381256104,
+        -16.134000778198242
+      ],
+      "atlas": "Court",
+      "triangles": 2004
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_stone",
+      "tone": "stone",
+      "center": [
+        -21.0,
+        0.11999999731779099,
+        -16.0
+      ],
+      "atlas": "Court",
+      "triangles": 24
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_timber",
+      "tone": "timber",
+      "center": [
+        -21.0,
+        1.7262500524520874,
+        -15.774250030517578
+      ],
+      "atlas": "Court",
+      "triangles": 1320
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_tile",
+      "tone": "tile",
+      "center": [
+        -21.0,
+        3.219984531402588,
+        -17.178293228149414
+      ],
+      "atlas": "Court",
+      "triangles": 1320
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A02_CourtWall_Detail_stone",
+      "tone": "stone",
+      "center": [
+        -20.55500030517578,
+        1.6115000247955322,
+        -16.0
+      ],
+      "atlas": "Court",
+      "triangles": 48
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A02_CourtWall_Detail_masonry",
+      "tone": "masonry",
+      "center": [
+        -20.55500030517578,
+        0.38999998569488525,
+        -16.0
+      ],
+      "atlas": "Court",
+      "triangles": 24
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A02_CourtWall_Detail_tile",
+      "tone": "tile",
+      "center": [
+        -20.55500030517578,
+        2.9644999504089355,
+        -16.006000518798828
+      ],
+      "atlas": "Court",
+      "triangles": 2544
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A03_Paving_Detail_tile",
+      "tone": "tile",
+      "center": [
+        -21.0,
+        0.004000000189989805,
+        -17.65999984741211
+      ],
+      "atlas": "Court",
+      "triangles": 1144
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A03_Paving_Detail_stone",
+      "tone": "stone",
+      "center": [
+        -21.0,
+        0.006000000052154064,
+        -17.65999984741211
+      ],
+      "atlas": "Court",
+      "triangles": 312
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A03_Paving_Detail_bronze",
+      "tone": "bronze",
+      "center": [
+        -21.0,
+        0.014000000432133675,
+        -17.814998626708984
+      ],
+      "atlas": "Court",
+      "triangles": 120
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_stone",
+      "tone": "stone",
+      "center": [
+        0.40000057220458984,
+        6.281000137329102,
+        12.40000057220459
+      ],
+      "atlas": "Gallery",
+      "triangles": 3036
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_tile",
+      "tone": "tile",
+      "center": [
+        0.40000057220458984,
+        6.352999687194824,
+        12.40000057220459
+      ],
+      "atlas": "Gallery",
+      "triangles": 3036
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_bronze",
+      "tone": "bronze",
+      "center": [
+        0.40000057220458984,
+        7.383500099182129,
+        12.399999618530273
+      ],
+      "atlas": "",
+      "triangles": 6072
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_timber",
+      "tone": "timber",
+      "center": [
+        0.40000057220458984,
+        8.597756385803223,
+        12.40000057220459
+      ],
+      "atlas": "",
+      "triangles": 10212
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C02_TileRoof_Detail_tile",
+      "tone": "tile",
+      "center": [
+        -1.5450000762939453,
+        8.198822021484375,
+        2.1374998092651367
+      ],
+      "atlas": "",
+      "triangles": 52536
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C02_TileRoof_Detail_timber",
+      "tone": "timber",
+      "center": [
+        -2.234400749206543,
+        7.144000053405762,
+        2.1374998092651367
+      ],
+      "atlas": "",
+      "triangles": 18040
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C03_StoneArch_Detail_stone",
+      "tone": "stone",
+      "center": [
+        -1.1999998092651367,
+        1.9592500925064087,
+        10.0
+      ],
+      "atlas": "",
+      "triangles": 8800
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C03_StoneArch_Detail_bronze",
+      "tone": "bronze",
+      "center": [
+        -1.200000286102295,
+        3.701664924621582,
+        10.0
+      ],
+      "atlas": "Gallery",
+      "triangles": 132
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C03_StoneArch_Detail_tile",
+      "tone": "tile",
+      "center": [
+        -1.1999998092651367,
+        3.738999843597412,
+        10.0
+      ],
+      "atlas": "Gallery",
+      "triangles": 96
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_tile",
+      "tone": "tile",
+      "center": [
+        0.0,
+        -0.20999999344348907,
+        -13.420000076293945
+      ],
+      "atlas": "Bridge",
+      "triangles": 24
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_bronze",
+      "tone": "bronze",
+      "center": [
+        0.0,
+        0.5385000109672546,
+        -13.354999542236328
+      ],
+      "atlas": "Bridge",
+      "triangles": 80
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_stone",
+      "tone": "stone",
+      "center": [
+        0.0,
+        0.5727500319480896,
+        -13.377791404724121
+      ],
+      "atlas": "Bridge",
+      "triangles": 1088
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_masonry",
+      "tone": "masonry",
+      "center": [
+        0.0,
+        -0.2370000034570694,
+        -13.414999961853027
+      ],
+      "atlas": "Bridge",
+      "triangles": 24
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D04_Shore_Detail_moss",
+      "tone": "moss",
+      "center": [
+        -4.805121421813965,
+        3.4011998176574707,
+        -21.518417358398438
+      ],
+      "atlas": "",
+      "triangles": 4260
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D04_Shore_Detail_stone",
+      "tone": "stone",
+      "center": [
+        5.956377983093262,
+        -0.5854339599609375,
+        -5.010000228881836
+      ],
+      "atlas": "Bridge",
+      "triangles": 624
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_I04_SouthRange_Detail_jade",
+      "tone": "jade",
+      "center": [
+        -17.984027862548828,
+        -0.011831283569335938,
+        -71.11053466796875
+      ],
+      "atlas": "",
+      "triangles": 15808
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D04_Shore_Detail_timber",
+      "tone": "timber",
+      "center": [
+        -4.875576972961426,
+        3.4670803546905518,
+        -24.238929748535156
+      ],
+      "atlas": "Bridge",
+      "triangles": 1200
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_B04_Bamboo_Detail_moss",
+      "tone": "moss",
+      "center": [
+        -23.514129638671875,
+        1.9373995065689087,
+        1.7302448749542236
+      ],
+      "atlas": "",
+      "triangles": 5568
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M4_F03_MoonMarks_bronze",
+      "tone": "bronze",
+      "center": [
+        21.200000762939453,
+        5.743000030517578,
+        11.638500213623047
+      ],
+      "atlas": "Bridge",
+      "triangles": 1020
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M4_F03_MoonMarks_tile",
+      "tone": "tile",
+      "center": [
+        21.200000762939453,
+        5.778749942779541,
+        11.686500549316406
+      ],
+      "atlas": "Bridge",
+      "triangles": 204
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_timber",
+      "tone": "timber",
+      "center": [
+        23.399999618530273,
+        9.701749801635742,
+        19.579999923706055
+      ],
+      "atlas": "Study",
+      "triangles": 1536
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_bronze",
+      "tone": "bronze",
+      "center": [
+        23.289499282836914,
+        9.569499969482422,
+        19.62874984741211
+      ],
+      "atlas": "Study",
+      "triangles": 648
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_paper",
+      "tone": "paper",
+      "center": [
+        21.10300064086914,
+        9.28052043914795,
+        21.441551208496094
+      ],
+      "atlas": "",
+      "triangles": 28
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_silk",
+      "tone": "silk",
+      "center": [
+        23.569499969482422,
+        9.52199935913086,
+        19.18975067138672
+      ],
+      "atlas": "",
+      "triangles": 300
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_tile",
+      "tone": "tile",
+      "center": [
+        23.42120361328125,
+        9.394525527954102,
+        19.035228729248047
+      ],
+      "atlas": "Study",
+      "triangles": 540
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_lacquer",
+      "tone": "lacquer",
+      "center": [
+        23.80500030517578,
+        9.373136520385742,
+        19.292999267578125
+      ],
+      "atlas": "Study",
+      "triangles": 196
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_blue",
+      "tone": "blue",
+      "center": [
+        23.398319244384766,
+        9.429394721984863,
+        19.196998596191406
+      ],
+      "atlas": "",
+      "triangles": 444
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_wall",
+      "tone": "wall",
+      "center": [
+        25.80299949645996,
+        9.432499885559082,
+        19.292999267578125
+      ],
+      "atlas": "Study",
+      "triangles": 1872
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_moss",
+      "tone": "moss",
+      "center": [
+        25.80900001525879,
+        9.414113998413086,
+        19.388999938964844
+      ],
+      "atlas": "",
+      "triangles": 312
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H03_Desk_lakelet",
+      "tone": "lakelet",
+      "center": [
+        25.80299949645996,
+        9.432499885559082,
+        19.969999313354492
+      ],
+      "atlas": "",
+      "triangles": 528
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H02_Octagon_bronze",
+      "tone": "bronze",
+      "center": [
+        23.400001525878906,
+        10.592499732971191,
+        21.77199935913086
+      ],
+      "atlas": "Study",
+      "triangles": 156
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H02_Octagon_timber",
+      "tone": "timber",
+      "center": [
+        23.399999618530273,
+        9.719999313354492,
+        21.81999969482422
+      ],
+      "atlas": "Study",
+      "triangles": 36
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_blue",
+      "tone": "blue",
+      "center": [
+        21.380001068115234,
+        8.819000244140625,
+        21.02289581298828
+      ],
+      "atlas": "",
+      "triangles": 12
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_lakelet",
+      "tone": "lakelet",
+      "center": [
+        21.380001068115234,
+        8.868000030517578,
+        21.02289581298828
+      ],
+      "atlas": "",
+      "triangles": 12
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_bronze",
+      "tone": "bronze",
+      "center": [
+        21.380001068115234,
+        8.871999740600586,
+        21.02289581298828
+      ],
+      "atlas": "Study",
+      "triangles": 48
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_stone",
+      "tone": "stone",
+      "center": [
+        21.3337459564209,
+        8.927997589111328,
+        21.053653717041016
+      ],
+      "atlas": "Study",
+      "triangles": 1260
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_timber",
+      "tone": "timber",
+      "center": [
+        21.382835388183594,
+        8.94950008392334,
+        20.9964542388916
+      ],
+      "atlas": "Study",
+      "triangles": 276
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_tile",
+      "tone": "tile",
+      "center": [
+        21.378250122070312,
+        8.999500274658203,
+        21.01114845275879
+      ],
+      "atlas": "Study",
+      "triangles": 72
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_wall",
+      "tone": "wall",
+      "center": [
+        21.167999267578125,
+        8.916000366210938,
+        20.940303802490234
+      ],
+      "atlas": "Study",
+      "triangles": 24
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_lacquer",
+      "tone": "lacquer",
+      "center": [
+        21.3439998626709,
+        8.951000213623047,
+        21.068391799926758
+      ],
+      "atlas": "Study",
+      "triangles": 108
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H04_MiniGarden_moss",
+      "tone": "moss",
+      "center": [
+        21.645610809326172,
+        8.996749877929688,
+        20.941381454467773
+      ],
+      "atlas": "",
+      "triangles": 378
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H05_Pine_masonry",
+      "tone": "masonry",
+      "center": [
+        26.520999908447266,
+        7.6529998779296875,
+        23.798999786376953
+      ],
+      "atlas": "Study",
+      "triangles": 12
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H05_Pine_stone",
+      "tone": "stone",
+      "center": [
+        26.520999908447266,
+        8.220999717712402,
+        23.798999786376953
+      ],
+      "atlas": "Study",
+      "triangles": 772
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H05_Pine_lakelet",
+      "tone": "lakelet",
+      "center": [
+        26.520999908447266,
+        8.020999908447266,
+        23.798999786376953
+      ],
+      "atlas": "",
+      "triangles": 12
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H05_Pine_timber",
+      "tone": "timber",
+      "center": [
+        26.410667419433594,
+        9.870832443237305,
+        24.230438232421875
+      ],
+      "atlas": "Study",
+      "triangles": 1440
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H05_Pine_moss",
+      "tone": "needle",
+      "center": [
+        26.435836791992188,
+        10.557073593139648,
+        24.049335479736328
+      ],
+      "atlas": "",
+      "triangles": 15120
+    },
+    {
+      "group": "Study",
+      "name": "SM_C8_M5_H05_Pine_leaf",
+      "tone": "needle",
+      "center": [
+        26.389068603515625,
+        10.62256908416748,
+        24.433917999267578
+      ],
+      "atlas": "",
+      "triangles": 5040
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_masonry",
+      "tone": "masonry",
+      "center": [
+        23.399999618530273,
+        7.996999740600586,
+        50.0
+      ],
+      "atlas": "Peak",
+      "triangles": 1504
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_stone",
+      "tone": "stone",
+      "center": [
+        23.400001525878906,
+        8.327500343322754,
+        50.04650115966797
+      ],
+      "atlas": "",
+      "triangles": 7260
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_paver",
+      "tone": "paver",
+      "center": [
+        23.399999618530273,
+        7.918999671936035,
+        50.0
+      ],
+      "atlas": "Peak",
+      "triangles": 4944
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_bronze",
+      "tone": "bronze",
+      "center": [
+        23.400001525878906,
+        8.981973648071289,
+        49.94300079345703
+      ],
+      "atlas": "Peak",
+      "triangles": 3360
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_timber",
+      "tone": "timber",
+      "center": [
+        23.43695068359375,
+        11.021496772766113,
+        52.27866744995117
+      ],
+      "atlas": "",
+      "triangles": 9088
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_paper",
+      "tone": "paper",
+      "center": [
+        23.399999618530273,
+        9.485748291015625,
+        49.79999923706055
+      ],
+      "atlas": "",
+      "triangles": 224
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_tile",
+      "tone": "tile",
+      "center": [
+        23.399999618530273,
+        9.952499389648438,
+        49.80000305175781
+      ],
+      "atlas": "Peak",
+      "triangles": 224
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_moss",
+      "tone": "needle",
+      "center": [
+        23.442134857177734,
+        11.992277145385742,
+        52.987396240234375
+      ],
+      "atlas": "",
+      "triangles": 90720
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_leaf",
+      "tone": "needle",
+      "center": [
+        23.273265838623047,
+        12.041128158569336,
+        53.42072677612305
+      ],
+      "atlas": "",
+      "triangles": 30240
+    },
+    {
+      "group": "Summit",
+      "name": "SM_C8_M5_I02_PeakTerrace_inkstone",
+      "tone": "inkstone",
+      "center": [
+        23.37042999267578,
+        -2.3699002265930176,
+        43.843719482421875
+      ],
+      "atlas": "",
+      "triangles": 7904
+    },
+    {
+      "group": "Mist",
+      "name": "SM_C8_M5_I04_CloudSea_cloud",
+      "tone": "cloud",
+      "center": [
+        23.399993896484375,
+        -4.0,
+        115.0
+      ],
+      "atlas": "",
+      "triangles": 12
+    },
+    {
+      "group": "Mist",
+      "name": "SM_C8_M5_I04_CloudSea_inkstone",
+      "tone": "inkstone",
+      "center": [
+        23.713775634765625,
+        7.749224662780762,
+        96.51606750488281
+      ],
+      "atlas": "",
+      "triangles": 204288
+    },
+    {
+      "name": "SM_C8_M7_A04_Rain",
+      "group": "Rain",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -22.757688522338867,
+        -0.0420134961605072,
+        -17.235424041748047
+      ],
+      "triangles": 7940
+    },
+    {
+      "name": "SM_C8_M7_A01_Rain",
+      "group": "Rain",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -21.0,
+        2.5521199703216553,
+        -16.62915802001953
+      ],
+      "triangles": 1508
+    },
+    {
+      "name": "SM_C8_M7_B04_Rain",
+      "group": "Rain",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -20.212623596191406,
+        2.8070061206817627,
+        -7.07702112197876
+      ],
+      "triangles": 25872
+    },
+    {
+      "name": "SM_C8_M7_D08_Blossom",
+      "group": "Blossom",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -4.617809295654297,
+        2.5062639713287354,
+        -3.614250421524048
+      ],
+      "triangles": 101676
+    },
+    {
+      "name": "SM_C8_M7_D08_Brook",
+      "group": "Brook",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        3.8431754112243652,
+        1.4219908714294434,
+        -2.3658437728881836
+      ],
+      "triangles": 77328
+    },
+    {
+      "name": "SM_C8_M7_G04_Crags",
+      "group": "Crags",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        1.8568916320800781,
+        -3.0084996223449707,
+        4.389002799987793
+      ],
+      "triangles": 70912
+    },
+    {
+      "name": "SM_C8_M7_I02_PineGarden",
+      "group": "PineGarden",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        23.50977325439453,
+        3.126756429672241,
+        52.92238998413086
+      ],
+      "triangles": 10320
+    },
+    {
+      "name": "SM_C8_M7_E03_Lanterns",
+      "group": "Lanterns",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -0.15999722480773926,
+        2.115381956100464,
+        -0.11999988555908203
+      ],
+      "triangles": 46584
+    },
+    {
+      "name": "SM_C8_M8_A01_Carved",
+      "group": "Carved",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -21.0,
+        1.8281728029251099,
+        -16.405481338500977
+      ],
+      "triangles": 2776
+    },
+    {
+      "name": "SM_C8_M8_H02_Carved",
+      "group": "Carved",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        23.400001525878906,
+        9.7609281539917,
+        21.95050048828125
+      ],
+      "triangles": 6680
+    },
+    {
+      "name": "SM_C8_M8_D09_Carved",
+      "group": "Carved",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        6.396743297576904,
+        2.060673236846924,
+        -11.702987670898438
+      ],
+      "triangles": 920
+    },
+    {
+      "name": "SM_C8_M8_C01_Carved",
+      "group": "Carved",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        0.07999992370605469,
+        8.708000183105469,
+        5.775000095367432
+      ],
+      "triangles": 10040
+    }
+  ],
+  "changes": [
+    {
+      "name": "SM_C8_M4_G01_Karst_karst",
+      "group": "Stone",
+      "old": 28588,
+      "new": 114352,
+      "shells": 120
+    },
+    {
+      "name": "SM_C8_M4_G04_RidgePath_karst",
+      "group": "Stone",
+      "old": 2128,
+      "new": 8512,
+      "shells": 14
+    },
+    {
+      "name": "SM_C8_M4_G01_Karst_moss",
+      "group": "Stone",
+      "old": 17328,
+      "new": 17328,
+      "shells": 114
+    },
+    {
+      "name": "SM_C8_M4_G01_Karst_jade",
+      "group": "Stone",
+      "old": 4560,
+      "new": 18240,
+      "shells": 30
+    },
+    {
+      "name": "SM_C8_M4_G04_RidgePath_moss",
+      "group": "Stone",
+      "old": 17464,
+      "new": 69856,
+      "shells": 132
+    },
+    {
+      "name": "SM_C8_I04_SouthRange_Detail_jade",
+      "group": "Garden",
+      "old": 3952,
+      "new": 15808,
+      "shells": 26
+    },
+    {
+      "name": "SM_C8_M5_H05_Pine_moss",
+      "group": "Study",
+      "old": 3780,
+      "new": 15120,
+      "shells": 30
+    },
+    {
+      "name": "SM_C8_M5_H05_Pine_leaf",
+      "group": "Study",
+      "old": 1260,
+      "new": 5040,
+      "shells": 10
+    },
+    {
+      "name": "SM_C8_M5_I02_PeakTerrace_moss",
+      "group": "Summit",
+      "old": 22680,
+      "new": 90720,
+      "shells": 180
+    },
+    {
+      "name": "SM_C8_M5_I02_PeakTerrace_leaf",
+      "group": "Summit",
+      "old": 7560,
+      "new": 30240,
+      "shells": 60
+    },
+    {
+      "name": "SM_C8_M5_I02_PeakTerrace_inkstone",
+      "group": "Summit",
+      "old": 1976,
+      "new": 7904,
+      "shells": 13
+    },
+    {
+      "name": "SM_C8_M5_I04_CloudSea_inkstone",
+      "group": "Mist",
+      "old": 51072,
+      "new": 204288,
+      "shells": 336
+    },
+    {
+      "name": "SM_C8_M7_A04_Rain",
+      "group": "Rain",
+      "old": 5276,
+      "new": 7940,
+      "shells": 94
+    },
+    {
+      "name": "SM_C8_M7_A01_Rain",
+      "group": "Rain",
+      "old": 1172,
+      "new": 1508,
+      "shells": 17
+    },
+    {
+      "name": "SM_C8_M7_B04_Rain",
+      "group": "Rain",
+      "old": 24360,
+      "new": 25872,
+      "shells": 73
+    },
+    {
+      "name": "SM_C8_M7_D08_Blossom",
+      "group": "Blossom",
+      "old": 56112,
+      "new": 101676,
+      "shells": 2827
+    },
+    {
+      "name": "SM_C8_M7_D08_Brook",
+      "group": "Brook",
+      "old": 62868,
+      "new": 77328,
+      "shells": 466
+    },
+    {
+      "name": "SM_C8_M7_G04_Crags",
+      "group": "Crags",
+      "old": 70912,
+      "new": 70912,
+      "shells": 0
+    },
+    {
+      "name": "SM_C8_M7_I02_PineGarden",
+      "group": "PineGarden",
+      "old": 4056,
+      "new": 10320,
+      "shells": 96
+    },
+    {
+      "name": "SM_C8_M7_E03_Lanterns",
+      "group": "Lanterns",
+      "old": 31440,
+      "new": 46584,
+      "shells": 1400
+    }
+  ]
+}

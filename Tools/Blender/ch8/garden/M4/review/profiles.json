@@ -1,0 +1,17 @@
+[
+  {
+    "subject": "stone_profile",
+    "vertices": 5244,
+    "euler": -6
+  },
+  {
+    "subject": "cliff_profile",
+    "vertices": 5244,
+    "euler": -6,
+    "open_from_bridge": [
+      true,
+      true,
+      true
+    ]
+  }
+]
