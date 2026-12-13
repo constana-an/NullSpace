@@ -78,10 +78,10 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(M.IsGrounded);
         }
 
-        static void Shot(Camera camera, string id)
+        internal static void Shot(Camera camera, string id, string folder = "Logs/C8P0a")
         {
             if (System.Environment.GetEnvironmentVariable("C8_SHOTS") != "1") return;
-            Directory.CreateDirectory("Logs/C8P0a");
+            Directory.CreateDirectory(folder);
             var previous = RenderTexture.active;
             var target = RenderTexture.GetTemporary(960,540,24);
             var image = new Texture2D(960,540,TextureFormat.RGB24,false);
@@ -92,7 +92,7 @@ namespace NullSpace.Tests.PlayMode
                 RenderTexture.active = target;
                 image.ReadPixels(new Rect(0,0,960,540),0,0);
                 image.Apply();
-                File.WriteAllBytes("Logs/C8P0a/" + id + ".png", image.EncodeToPNG());
+                File.WriteAllBytes(System.IO.Path.Combine(folder, id + ".png"), image.EncodeToPNG());
             }
             finally
             {
@@ -321,7 +321,7 @@ namespace NullSpace.Tests.PlayMode
         }
 
         // The same substeps as PlayerMotor.Update. No rendering or wall-clock FPS claims.
-        void Step(int hz)
+        internal static void Step(PlayerMotor M, int hz)
         {
             int n = Mathf.CeilToInt(60f/hz);
             for (int i=0;i<n;i++) M.Simulate(1f/(hz*n));
@@ -331,6 +331,12 @@ namespace NullSpace.Tests.PlayMode
         public IEnumerator EmptyAndWrongStairJumpSweep()
         {
             yield return Load();
+            Sweep(W);
+        }
+
+        internal static void Sweep(C8Window W)
+        {
+            var M = W.input.Motor;
             foreach (bool stairs in new[]{false,true})
             {
                 if (stairs)
@@ -371,7 +377,7 @@ namespace NullSpace.Tests.PlayMode
                                 }
                             }
                             else if (M.IsGrounded) M.RequestJump();
-                            Step(hz);
+                            Step(M, hz);
                             feet = M.FeetPosition;
                             if (feet.y >= -.35f) reach=Mathf.Max(reach,feet.x);
                             if (feet.y >= 3.25f) upper=Mathf.Max(upper,feet.x);
@@ -413,7 +419,7 @@ namespace NullSpace.Tests.PlayMode
                     M.MoveInput = new Vector2(.22f,side);
                     for (int i=0;i<hz*3;i++)
                     {
-                        Step(hz);
+                        Step(M, hz);
                         if (M.FeetPosition.y < -.5f) break;
                         if (!M.IsGrounded) continue;
                         highest = Mathf.Max(highest,M.FeetPosition.y);
@@ -425,14 +431,14 @@ namespace NullSpace.Tests.PlayMode
                 M.MoveInput = Vector2.left;
                 for (int i=0;i<4*hz;i++)
                 {
-                    Step(hz);
+                    Step(M, hz);
                     if (M.IsGrounded) M.RequestJump();
                     Assert.Greater(M.FeetPosition.x,12.5f);
                 }
                 Debug.Log($"[C8 edges] Hz={hz} railGroundY={highest:F3} eaveStop={M.FeetPosition:F3}");
                 Assert.Less(M.FeetPosition.x,13.1f);
                 Assert.IsTrue(W.TryCommit(Piece.None));
-                for (int i=0;i<hz;i++) Step(hz);
+                for (int i=0;i<hz;i++) Step(M, hz);
                 Assert.Less(M.FeetPosition.x,11.4f);
                 W.input.Respawn.Respawn();
                 Assert.IsTrue(W.TryCommit(Piece.Bridge));

@@ -16,18 +16,21 @@ namespace NullSpace.Playtests
             public GameObject source, solid, preview, outline;
         }
 
+        public string Id;
         public PlayerInputController input;
         public Camera overview;
         public Transform landing;
         public Option stairs, bridge;
 
         public Piece Current { get; private set; }
+        // This landing owns the immutable unit-scale, +X snapshot. Returning just disables it.
         public Piece LastBorrowed { get; private set; }
         public Piece Selection { get; private set; }
         public bool Framing { get; private set; }
         public string ErrorKey { get; private set; }
         public Vector3 Conflict { get; private set; }
-        public string Verb => UiText.Get("c8.frame");
+        public string Verb => Id + "  " + UiText.Get("c8.frame");
+        public float ErrorUntil { get; private set; }
         public bool CanInteract => isActiveAndEnabled && !Framing && !GamePause.IsPaused &&
             input.Motor.IsGrounded && !input.Motor.InStasis;
         Option Of(Piece piece) => piece == Piece.Stairs ? stairs : piece == Piece.Bridge ? bridge : null;
@@ -99,10 +102,11 @@ namespace NullSpace.Playtests
         {
             ErrorKey = key;
             Conflict = point;
+            ErrorUntil = Time.time + 2;
             return false;
         }
 
-        // Only the panel dispatches this in play. Direct calls allow support tests away from the panel.
+        // Windows and remote panels share the same transaction. Direct calls allow support tests away from the panel.
         public bool TryCommit(Piece next)
         {
             var motor = input.Motor;
@@ -115,20 +119,21 @@ namespace NullSpace.Playtests
             if (candidate != null)
             {
                 var capsule = motor.GetComponent<CapsuleCollider>();
-                var others = FindObjectsByType<C8Window>(FindObjectsSortMode.None);
-                // Use active source shapes at the proposed pose, without enabling candidate colliders.
+                var obstacles = new System.Collections.Generic.List<BoxCollider>();
+                foreach (var other in FindObjectsByType<C8Window>(FindObjectsSortMode.None))
+                    if (other != this && other.Active)
+                        obstacles.AddRange(other.Active.GetComponentsInChildren<BoxCollider>());
+                // ComputePenetration needs live shapes. The source shapes are immutable
+                // templates, shared by both landings. Each solid keeps its own baked state.
+                Physics.SyncTransforms();
                 var source = candidate.source.transform;
                 foreach (var shape in source.GetComponentsInChildren<BoxCollider>())
                 {
                     Vector3 p = landing.TransformPoint(source.InverseTransformPoint(shape.transform.position));
                     Quaternion q = landing.rotation * Quaternion.Inverse(source.rotation) * shape.transform.rotation;
                     if (Penetrates(shape, p, q, capsule)) return Reject("c8.blocked", p);
-                    foreach (var other in others)
-                    {
-                        if (other == this || !other.Active) continue;
-                        foreach (var c in other.Active.GetComponentsInChildren<BoxCollider>())
-                            if (Penetrates(shape, p, q, c)) return Reject("c8.overlap", p);
-                    }
+                    foreach (var c in obstacles)
+                        if (Penetrates(shape, p, q, c)) return Reject("c8.overlap", p);
                 }
             }
 

@@ -15,7 +15,8 @@ namespace NullSpace.EditorTools
 {
     public sealed class C8P0aBuilder
     {
-        const string DataPath = "Assets/_Project/Data/Prototypes/C8/P0a.json";
+        const string DataRoot = "Assets/_Project/Data/Prototypes/C8/";
+        public const string DoubleScenePath = "Assets/_Project/Scenes/C8_P0b.unity";
         public const string ScenePath = "Assets/_Project/Scenes/C8_P0a.unity";
 
         [Serializable]
@@ -23,39 +24,48 @@ namespace NullSpace.EditorTools
         {
             public string levelId;
             public LevelAbilities abilities;
-            public Vector3 landing, bridgeOrigin, stairsOrigin;
+            public Vector3 landing, secondLanding, bridgeOrigin, stairsOrigin;
             public float span, run, rise;
             public int steps;
         }
 
-        readonly Layout data = JsonUtility.FromJson<Layout>(File.ReadAllText(DataPath));
+        Layout data;
+        bool Dual => data.levelId == "C8_P0b";
         Material stone, ink, floor, wood, accent, water, ghost;
         Transform yard;
 
         [MenuItem("NULL SPACE/Levels/C8 P0a/Generate and Open")]
-        public static void Open()
+        public static void Open() => OpenScene(ScenePath);
+
+        [MenuItem("NULL SPACE/Levels/C8 P0b/Generate and Open")]
+        public static void OpenDouble() => OpenScene(DoubleScenePath);
+
+        static void OpenScene(string path)
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            Generate();
-            EditorSceneManager.OpenScene(ScenePath);
+            GenerateScene(path);
+            EditorSceneManager.OpenScene(path);
         }
 
-        public static void Generate()
+        public static void Generate() => GenerateScene(ScenePath);
+        public static void GenerateDouble() => GenerateScene(DoubleScenePath);
+
+        static void GenerateScene(string path)
         {
-            var loaded = SceneManager.GetSceneByPath(ScenePath);
-            if (loaded.isLoaded && loaded.isDirty) throw new InvalidOperationException("Save C8_P0a before regenerating.");
+            var loaded = SceneManager.GetSceneByPath(path);
+            if (loaded.isLoaded && loaded.isDirty) throw new InvalidOperationException($"Save {path} before regenerating.");
             var previous = SceneManager.GetActiveScene();
             // Batch mode starts with an untitled scene. Unity cannot additively open a scene there.
-            bool replaceSingle = SceneManager.sceneCount == 1 && (string.IsNullOrEmpty(previous.path) || previous.path == ScenePath);
+            bool replaceSingle = SceneManager.sceneCount == 1 && (string.IsNullOrEmpty(previous.path) || previous.path == path);
             if (replaceSingle && previous.isDirty) throw new InvalidOperationException("Save the untitled scene first.");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,
                 replaceSingle ? NewSceneMode.Single : NewSceneMode.Additive);
             try
             {
                 SceneManager.SetActiveScene(scene);
-                new C8P0aBuilder().Build(scene);
-                if (!EditorSceneManager.SaveScene(scene, ScenePath, !replaceSingle)) throw new IOException(ScenePath);
-                Debug.Log($"[C8 P0a] Generated {ScenePath}, roots={scene.rootCount}");
+                new C8P0aBuilder().Build(scene, path);
+                if (!EditorSceneManager.SaveScene(scene, path, !replaceSingle)) throw new IOException(path);
+                Debug.Log($"[C8] Generated {path}, roots={scene.rootCount}");
             }
             finally
             {
@@ -119,10 +129,12 @@ namespace NullSpace.EditorTools
             return collider;
         }
 
-        void Build(Scene scene)
+        void Build(Scene scene, string path)
         {
-            if (data.levelId != "C8_P0a" || data.abilities == null || data.steps < 2)
-                throw new InvalidDataException(DataPath);
+            string file = DataRoot + (path == DoubleScenePath ? "P0b.json" : "P0a.json");
+            data = JsonUtility.FromJson<Layout>(File.ReadAllText(file));
+            if (data.levelId != Path.GetFileNameWithoutExtension(path) || data.abilities == null || data.steps < 2)
+                throw new InvalidDataException(file);
             foreach (PlayerVerb verb in Enum.GetValues(typeof(PlayerVerb)))
                 if (data.abilities.Allows(verb)) throw new InvalidDataException(verb.ToString());
 
@@ -160,20 +172,55 @@ namespace NullSpace.EditorTools
             sun.intensity = 1.15f;
 
             Banks(court);
-            Gallery();
-            var window = court.window = FlowerWindow();
-            window.input = player.GetComponent<PlayerInputController>();
+            Gallery(court);
+            var input = player.GetComponent<PlayerInputController>();
+            var a = court.window = FlowerWindow("A", -1, -1.35f, data.landing, input, camera);
+            a.stairs = MakeOption(a, "Stairs", data.stairsOrigin, data.run, Stairs);
+            a.bridge = MakeOption(a, "Bridge", data.bridgeOrigin, data.span, Bridge);
+            if (!Dual) return;
 
-            window.landing = Group("Landing_A", yard);
-            window.landing.position = data.landing;
-            window.stairs = MakeOption(window, "Stairs", data.stairsOrigin, data.run, Stairs);
-            window.bridge = MakeOption(window, "Bridge", data.bridgeOrigin, data.span, Bridge);
-            var overview = window.overview = Group("FrameView", yard).gameObject.AddComponent<Camera>();
+            var b = court.secondWindow = FlowerWindow("B", 13.35f, -2.92f, data.secondLanding, input, camera);
+            b.stairs = CopyOption(b, a.stairs);
+            b.bridge = CopyOption(b, a.bridge);
+            var bank = Group("BankPanel", yard);
+            bank.position = new(14,1.3f,1.32f);
+            ReturnPanel(bank, a, 0);
+            var top = Group("PlatformPanels", yard);
+            top.SetPositionAndRotation(new(21.94f,4.9f,1.1f), Quaternion.Euler(0,90,0));
+            ReturnPanel(top, a, -.7f);
+            ReturnPanel(top, b, .7f);
+            Box(top,"Backboard",new(0,.05f,.13f),new(4.2f,2.7f,.14f),ink);
+        }
+
+        static C8Window.Option CopyOption(C8Window window, C8Window.Option original)
+        {
+            GameObject Copy(GameObject part, Transform parent)
+            {
+                var clone = Object.Instantiate(part, parent, false);
+                clone.name = part.name;
+                return clone;
+            }
+            return new C8Window.Option {
+                source = original.source, solid = Copy(original.solid, window.landing),
+                preview = Copy(original.preview, window.landing), outline = Copy(original.outline, original.outline.transform.parent)
+            };
+        }
+
+        void SetupCamera(C8Window window, Camera camera, bool second)
+        {
+            var overview = window.overview = Group("FrameView_" + window.Id, yard).gameObject.AddComponent<Camera>();
             overview.enabled = false;
             overview.clearFlags = CameraClearFlags.SolidColor;
             overview.backgroundColor = camera.backgroundColor;
             overview.orthographic = true;
             overview.orthographicSize = 9.8f;
+            if (second)
+            {
+                // Look from the garden side so the gallery roof cannot hide the stair landing.
+                overview.transform.rotation = Quaternion.Euler(55,0,0);
+                overview.transform.position = new Vector3(10,2,-6) - overview.transform.forward * 40;
+                return;
+            }
             overview.transform.rotation = Quaternion.Euler(26,180,0);
             overview.transform.position = new Vector3(4,1.9f,-7) - overview.transform.forward * 32;
         }
@@ -182,7 +229,9 @@ namespace NullSpace.EditorTools
         {
             court.nearBank = Box(yard,"Near",new(-4,-1,1),new(8,2,8),floor);
             float end = data.span;
-            court.farBank = Box(yard,"Far",new(end+8,-1,1),new(16,2,8),floor);
+            court.farBank = Box(yard,"Far",new(end+8,-1,1),new(16,2,8),Dual ? null : floor);
+            // Keep the bearing surface at zero. Recess only its finish under the borrowed deck.
+            if (Dual) Box(yard,"Paving",new(end+8,-1.012f,1),new(16,2,8),floor,false);
             Box(yard,"Water",new(end/2,-.55f,1),new(end,.1f,8),water,false);
             Box(yard,"West",new(-8.15f,3,1),new(.3f,10,8),stone);
             Box(yard,"East",new(end+16.15f,3,1),new(.3f,10,8),stone);
@@ -191,41 +240,83 @@ namespace NullSpace.EditorTools
             Box(yard,"Glass",new(10.5f,3,-3.1f),new(38,10,.2f),null);
             Box(yard,"Base",new(10.5f,-.2f,-3.1f),new(38,.6f,.2f),ink,false);
 
-            Box(yard,"Garden",new(4,-.7f,-15),new(25,1.4f,5),floor);
-            Box(yard,"Screen",new(4,2.6f,-18),new(25,7,.25f),Tone("Paper",Color.Lerp(Ivory,Membrane,.18f),true));
+            Box(yard,"Garden",new(4,-.7f,-15),new(25,1.4f,Dual ? 6 : 5),floor);
+            Box(yard,"Screen",new(4,2.6f,Dual ? -23 : -18),new(Dual ? 37 : 25,7,.25f),Tone("Paper",Color.Lerp(Ivory,Membrane,.18f),true));
             for (int i=0; i<2; i++)
                 Box(yard,"Edge",new(i==0 ? -.09f : end+.09f,.004f,0),new(.18f,.008f,2),wood,false);
         }
 
-        C8Window FlowerWindow()
+        C8Window FlowerWindow(string id, float x, float z, Vector3 anchor, PlayerInputController input, Camera camera)
         {
-            var panel = Box(yard,"Window_A",new(-1,1.4f,-1.35f),new(2.6f,2.8f,.12f),null);
-            var frame = Group("Lattice_A",yard);
+            var panel = Box(yard,"Window_" + id,new(x,1.4f,z),new(2.6f,2.8f,.12f),null);
+            var frame = Group("Lattice_" + id,yard);
             frame.position = panel.transform.position;
-            // Connect the panel to the outer glazing without a walkable sill or a rear interaction.
-            Box(yard,"Reveal",new(-1,3,-2.2f),new(2.6f,10,1.56f),null);
-            Box(yard,"UpperGlass",new(-1,5.4f,-1.35f),new(2.6f,5.2f,.12f),null);
+            if (id == "A") Box(yard,"Reveal",new(x,3,-2.2f),new(2.6f,10,1.56f),null);
+            Box(yard,"UpperGlass",new(x,5.4f,z),new(2.6f,5.2f,.12f),null);
             Box(frame,"Sill",new(0,-1.25f,0),new(2.6f,.3f,.13f),ink,false);
             Box(frame,"Crown",new(0,1.32f,0),new(2.6f,.16f,.13f),ink,false);
             foreach (int sign in new[]{-1,1})
             {
                 Box(frame,"Jamb",new(sign*1.23f,0,0),new(.14f,2.8f,.14f),ink,false);
-                Box(frame,"Seal",new(sign*1.23f,.25f,0),new(.16f,.24f,.16f),accent,false);
+                Notches(frame, id, sign*1.23f, .25f, 0);
                 foreach (int row in new[]{-1,1})
                 {
                     Box(frame,"Key",new(sign*1.05f,row*.94f,0),new(.34f,.05f,.06f),wood,false);
                     Box(frame,"Key",new(sign*.9f,row*1.09f,0),new(.05f,.34f,.06f),wood,false);
                 }
             }
-            return panel.gameObject.AddComponent<C8Window>();
+            var window = panel.gameObject.AddComponent<C8Window>();
+            window.Id = id;
+            window.input = input;
+            window.landing = Group("Landing_" + id, yard);
+            window.landing.position = anchor;
+            SetupCamera(window, camera, id == "B");
+            return window;
         }
 
-        void Gallery()
+        void Notches(Transform frame, string id, float x, float y, float z)
         {
-            Box(yard,"Platform",new(20.9f,1.8f,1.1f),new(2.2f,3.6f,4.2f),stone);
-            Box(yard,"Gallery",new(15.2f,3.44f,2.4f),new(9.2f,.32f,1.6f),floor);
+            int n = id == "A" ? 1 : 2;
+            for (int i=0; i<n; i++)
+                Box(frame,"Notch",new(x,y+(i-(n-1)*.5f)*.21f,z),new(.19f,.12f,.17f),accent,false);
+        }
+
+        void ReturnPanel(Transform wall, C8Window window, float offset)
+        {
+            var face = Group("Return_" + window.Id, wall);
+            face.localPosition = Vector3.right * offset;
+            var panel = Box(face,"Panel",Vector3.zero,new(1.25f,1.4f,.12f),ink);
+            panel.gameObject.AddComponent<C8ReturnPanel>().window = window;
+            Box(face,"Base",new(0,-1,0),new(1.25f,.6f,.12f),ink);
+            Box(face,"Lintel",new(0,1.35f,0),new(1.25f,1.3f,.12f),ink);
+            foreach (int x in new[]{-1,1})
+            foreach (int y in new[]{-1,1})
+                Box(face,"Diamond",new(.25f*x,.25f*y,-.07f),new(.75f,.065f,.04f),wood,false,-45*x*y);
+            Notches(face, window.Id, 0, 0, -.07f);
+        }
+
+        void Gallery(C8Courtyard court)
+        {
+            if (Dual)
+            {
+                // The roof embeds 12 cm into the slab. The entire blind alley below stays open.
+                Box(yard,"Platform",new(20.9f,3.44f,1.1f),new(2.2f,.32f,4.2f),stone);
+                Box(yard,"Pier",new(20.9f,1.64f,2.4f),new(2.2f,3.28f,1.6f),stone);
+            }
+            else Box(yard,"Platform",new(20.9f,1.8f,1.1f),new(2.2f,3.6f,4.2f),stone);
+            var gallery = Box(yard,"Gallery",new(15.2f,3.44f,2.4f),new(9.2f,.32f,1.6f),floor);
+            if (Dual) court.gallery = gallery;
             Box(yard,"Canopy",new(15.2f,6.32f,2.4f),new(9.2f,.24f,1.84f),ink);
             Box(yard,"Exit",new(10.68f,4.9f,2.4f),new(.16f,2.6f,1.6f),wood);
+            if (Dual)
+            {
+                // The same gate is visible from the near bank and from inside the gallery.
+                foreach (float x in new[]{10.59f,10.77f})
+                {
+                    Box(yard,"ExitDoor",new(x,4.76f,2.4f),new(.016f,2.32f,1.25f),ink,false);
+                    Box(yard,"ExitLight",new(x,4.76f,2.4f),new(.022f,2.32f,.14f),wood,false);
+                }
+            }
             foreach (float z in new[]{1.54f,3.26f})
             {
                 Box(yard,"ScreenGlass",new(15.2f,4.9f,z),new(9.2f,2.6f,.12f),null);

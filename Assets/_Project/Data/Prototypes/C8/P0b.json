@@ -1,0 +1,15 @@
+{
+  "levelId": "C8_P0b",
+  "abilities": {
+    "scan": false, "rotate": false, "connect": false,
+    "fold": false, "cut": false, "scale": false
+  },
+  "landing": {"x":0, "y":0, "z":0},
+  "secondLanding": {"x":15, "y":0, "z":0},
+  "bridgeOrigin": {"x":0, "y":0, "z":-15},
+  "stairsOrigin": {"x":-7.25, "y":0, "z":-14.25},
+  "span": 13,
+  "rise": 3.6,
+  "run": 4.8,
+  "steps": 18
+}

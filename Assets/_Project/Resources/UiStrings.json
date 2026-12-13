@@ -5,6 +5,8 @@
     {"key": "c8.bridge", "en": "Bridge", "zh": "桥"},
     {"key": "c8.borrow", "en": "Borrow", "zh": "放置"},
     {"key": "c8.replace", "en": "Replace", "zh": "换景"},
+    {"key": "c8.reborrow", "en": "Borrow again", "zh": "重借"},
+    {"key": "c8.exit", "en": "Exit reached", "zh": "已到达出口"},
     {"key": "c8.return", "en": "Return", "zh": "还景"},
     {"key": "c8.controls", "en": "{0}  Select      {1}  {2}      {3}  Cancel", "zh": "{0}  选择      {1}  {2}      {3}  取消"},
     {"key": "c8.support", "en": "Step off first", "zh": "请先回到地面"},

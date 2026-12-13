@@ -7,7 +7,8 @@ namespace NullSpace.Playtests
 {
     public sealed class C8Courtyard : MonoBehaviour
     {
-        public C8Window window;
+        public C8Window window, secondWindow;
+        public Collider gallery;
         public Collider nearBank, farBank;
         public UIDocument hud;
         public bool Reached { get; private set; }
@@ -22,7 +23,7 @@ namespace NullSpace.Playtests
             input.DisableDebugMovement = true;
             Debug.Assert(input.Level && !input.Level.InSequence);
             foreach (PlayerVerb verb in System.Enum.GetValues(typeof(PlayerVerb)))
-                Debug.Assert(!LevelInfo.IsAllowed(input.Level, verb), $"C8 P0a: {verb} enabled");
+                Debug.Assert(!LevelInfo.IsAllowed(input.Level, verb), $"C8: {verb} enabled");
             var root = hud.rootVisualElement;
             root.style.alignItems = Align.Center;
             dot = new VisualElement();
@@ -55,6 +56,12 @@ namespace NullSpace.Playtests
             return label;
         }
 
+        void Arrive()
+        {
+            if (!Reached) arrivalUntil = Time.time + 2;
+            Reached = true;
+        }
+
         void LateUpdate()
         {
             var motor = input.Motor;
@@ -62,6 +69,7 @@ namespace NullSpace.Playtests
             if (feet.y < -.5f)
             {
                 window.Cancel();
+                if (secondWindow) secondWindow.Cancel();
                 input.Respawn.Respawn();
                 input.PlayerCamera.SetPitch(0);
             }
@@ -69,29 +77,35 @@ namespace NullSpace.Playtests
                      feet.x >= farBank.bounds.min.x + motor.Tuning.radius)
             {
                 input.Respawn.SetSpawn(new Vector3(farBank.bounds.min.x + 1.5f, .02f, 0), Quaternion.Euler(0,-90,0));
-                if (!Reached) arrivalUntil = Time.time + 2;
-                Reached = true;
+                if (!gallery) Arrive();
             }
             else if (motor.IsGrounded && motor.GroundCollider == nearBank && feet.x <= -motor.Tuning.radius)
                 input.Respawn.SetSpawn(new Vector3(-1.38f,.02f,0), Quaternion.Euler(0,180,0));
 
-            bool framing = window.Framing;
+            else if (gallery && motor.IsGrounded && motor.GroundCollider == gallery &&
+                     feet.x <= gallery.bounds.min.x + .8f)
+                Arrive();
+
+            var frame = window.Framing ? window : secondWindow;
+            bool framing = frame && frame.Framing;
             dot.visible = !framing && !GamePause.IsPaused;
-            marker.visible = framing && window.ErrorKey != null;
+            marker.visible = framing && frame.ErrorKey != null;
             string heading = "", prompt = "";
             if (GamePause.IsPaused) prompt = input.BindingLabel("Pause") + "  " + UiText.Get("c8.resume");
             else if (framing)
             {
-                window.overview.orthographicSize = Mathf.Max(9.8f, 12f / window.overview.aspect);
-                bool returning = window.Selection == C8Window.Piece.None;
-                var subject = returning ? window.Current : window.Selection;
+                frame.overview.orthographicSize = frame == secondWindow
+                    ? Mathf.Max(12.5f, 19f / frame.overview.aspect)
+                    : Mathf.Max(9.8f, 12f / frame.overview.aspect);
+                bool returning = frame.Selection == C8Window.Piece.None;
+                var subject = returning ? frame.Current : frame.Selection;
                 string action = UiText.Get(returning ? "c8.return" :
-                    window.Current == C8Window.Piece.None ? "c8.borrow" : "c8.replace");
-                heading = action + "   /   " + UiText.Get(subject == C8Window.Piece.Stairs ? "c8.stairs" : "c8.bridge");
+                    frame.Current == C8Window.Piece.None ? "c8.borrow" : "c8.replace");
+                heading = frame.Id + "   /   " + action + "   /   " + UiText.Get(subject == C8Window.Piece.Stairs ? "c8.stairs" : "c8.bridge");
                 if (marker.visible)
                 {
-                    heading = UiText.Get(window.ErrorKey);
-                    var v = window.overview.WorldToViewportPoint(window.Conflict);
+                    heading = UiText.Get(frame.ErrorKey);
+                    var v = frame.overview.WorldToViewportPoint(frame.Conflict);
                     marker.style.left = Length.Percent(v.x * 100);
                     marker.style.top = Length.Percent((1 - v.y) * 100);
                 }
@@ -99,9 +113,14 @@ namespace NullSpace.Playtests
                     input.BindingLabel("RotateCycle") : input.StrafeLabel;
                 prompt = UiText.Get("c8.controls", cycle, input.BindingLabel("Confirm"), action, input.BindingLabel("Cancel"));
             }
-            else if (ReferenceEquals(input.Interaction.CurrentTarget, window))
-                prompt = input.InteractLabel + "  " + window.Verb;
-            else if (Time.time < arrivalUntil) heading = UiText.Get("c8.arrived");
+            else if (input.Interaction.CurrentTarget is IInteractable target && target.CanInteract)
+            {
+                prompt = input.InteractLabel + "  " + target.Verb;
+                if (target is C8ReturnPanel panel && panel.window.ErrorKey != null &&
+                    Time.time < panel.window.ErrorUntil)
+                    heading = UiText.Get(panel.window.ErrorKey);
+            }
+            else if (Time.time < arrivalUntil) heading = UiText.Get(gallery ? "c8.exit" : "c8.arrived");
 
             title.visible = heading.Length > 0;
             title.text = heading;
