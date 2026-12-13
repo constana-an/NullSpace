@@ -232,9 +232,166 @@ namespace NullSpace.EditorTools
                         C(0xb78469), C(0x735865));
         }
 
-        // Keep the old tower footprints. Alternate glazed ribbons with narrow
-        // vertical bays, then give each roof a different terraced silhouette.
-        public static void StreetTower(PaintedSheet s, int index, Vector2 p, float w, float d, float h, float ground)
+        // V12-05. The transom sun (ArtVista.ShedTransomSun) stays the focal point: the tower
+        // behind it from the spawn is painted calm. The landmark stands at ArtVista.ShedLandmarkBearing.
+        enum Roof { Terraces, Calm, Staggered, Flat }
+
+        static float Bearing(Vector2 v) => Mathf.Repeat(Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg, 360f);
+
+        // The near ring of the shed's street. No random numbers: footprints come from ArtVista's
+        // stream, every variation here is keyed by the tower's index.
+        public static void StreetSkyline(PaintedSheet s, LevelLayout level, System.Collections.Generic.List<(Vector2 c, float w, float d, float h)> blocks,
+                                         float ground, Rect keep, ArtVista.ShedSkyline scheme)
+        {
+            if (blocks.Count == 0) return;
+            RoomLayout room = level.rooms.Find(r => r.roomId == "Room_Y");
+            Vector3 yardAt = room != null ? room.position : Vector3.zero;
+            Vector2 yard = new Vector2(yardAt.x, yardAt.z);
+            Vector3 sun3 = yardAt + ArtVista.ShedTransomSun;
+            Vector2 eye = new Vector2(level.playerSpawn.position.x, level.playerSpawn.position.z);
+            float sunBearing = Bearing(new Vector2(sun3.x, sun3.z) - eye);
+
+            // Behind the transom sun from the spawn: the tower's angular half-width plus a margin.
+            bool Backdrop(int i)
+            {
+                var b = blocks[i];
+                Vector2 v = b.c - eye;
+                float half = Mathf.Atan2(.5f * new Vector2(b.w, b.d).magnitude, v.magnitude) * Mathf.Rad2Deg;
+                return Mathf.Abs(Mathf.DeltaAngle(Bearing(v), sunBearing)) < half + 3f;
+            }
+
+            int landmark = -1;
+            float best = float.MaxValue, maxH = 0;
+            for (int i = 0; i < blocks.Count; ++i)
+            {
+                maxH = Mathf.Max(maxH, blocks[i].h);
+                if (Backdrop(i)) continue;
+                float off = Mathf.Abs(Mathf.DeltaAngle(Bearing(blocks[i].c - yard), ArtVista.ShedLandmarkBearing));
+                if (off < best) { best = off; landmark = i; }
+            }
+
+            Roof Plain() => scheme == ArtVista.ShedSkyline.Spire ? Roof.Calm
+                          : scheme == ArtVista.ShedSkyline.Cornices ? Roof.Staggered : Roof.Terraces;
+            for (int i = 0; i < blocks.Count; ++i)
+            {
+                var b = blocks[i];
+                bool quiet = Backdrop(i);
+                Roof roof = quiet ? Roof.Flat : i == landmark && scheme == ArtVista.ShedSkyline.Cornices ? Roof.Flat : Plain();
+                StreetTower(s, i, b.c, b.w, b.d, b.h, ground, roof, quiet, keep);
+            }
+            if (landmark < 0) return;
+
+            var m = blocks[landmark];
+            Vector2 toYard = (yard - m.c).normalized;
+            if (scheme == ArtVista.ShedSkyline.Cornices)
+                Ziggurat(s, m.c, m.w, m.d, m.h, maxH, toYard);
+            else if (scheme != ArtVista.ShedSkyline.Bridge || !Gallery(s, blocks, landmark, keep, toYard))
+                Spire(s, m.c, m.w, m.d, m.h, maxH, toYard);   // Bridge falls back to the spire when no neighbour fits
+        }
+
+        // A half sun of seven rays, the shed's transom motif at street scale.
+        // r <= 3 keeps PaintedSheet.Arc at 7.5 degree steps.
+        static void Crown(PaintedSheet s, Vector2 at, float y, float r, Vector2 facing)
+        {
+            Vector3 n = new Vector3(facing.x, 0, facing.y);
+            s.Face(new Vector3(at.x, 0, at.y), Vector3.Cross(n, Vector3.up), Vector3.up);
+            Color ring = C(0xc98a5e), ray = C(0xf3d2a8), tip = Color.Lerp(Honey, Cloud, .5f);
+            s.Arc(0, y, r, .88f*r, 0, 180, 0, ring);
+            for (int j = 0; j < 7; j++)
+            {
+                float start = j * 180f / 7, end = (j+1) * 180f / 7;
+                Vector3 Ray(float angle, float length)
+                {
+                    float t = angle * Mathf.Deg2Rad;
+                    return s.P(Mathf.Cos(t)*length*r, y + Mathf.Sin(t)*length*r);
+                }
+                s.Quad(Ray(start+3,.36f), Ray(end-3,.36f), Ray(end-1.5f,.82f), Ray(start+1.5f,.82f),
+                       ray, j == 3 ? Sun : tip);
+            }
+            s.Arc(0, y, .28f*r, 0, 0, 180, 0, Honey);
+            s.Panel(0, y - .14f, 2.1f*r, .28f, 0, ring);
+        }
+
+        // Spire: a 3.2 m shaft on the landmark's roof, nudged towards the yard,
+        // collared in bronze, a pale lantern and the half-sun crown on top.
+        static void Spire(PaintedSheet s, Vector2 p, float w, float d, float h, float maxH, Vector2 toYard)
+        {
+            Vector2 q = p + toYard * (Mathf.Min(w, d) * .2f);
+            Vector3 At(float y) => new Vector3(q.x, y, q.y);
+            Color bronze = C(0xaa7360), umber = C(0x685364);
+            const float sw = 3.2f;
+            float y0 = h + .70f, top = Mathf.Max(maxH + 3.5f, y0 + 16f), rise = top - y0;
+            StreetBlock(s, At(y0 + rise*.5f), new Vector3(sw, rise, sw), C(0xefcdb3), C(0x9a7681));
+            StreetBlock(s, At(y0 + rise*.42f), new Vector3(sw+.5f, .7f, sw+.5f), bronze, umber);
+            StreetBlock(s, At(top - .30f), new Vector3(sw+.7f, .7f, sw+.7f), bronze, umber);
+            // Lantern floor at top+.03: inside the collar, never on the shaft's top face.
+            StreetBlock(s, At(top + 1.33f), new Vector3(2.4f, 2.6f, 2.4f), C(0xf6dcc0), C(0xa98590));
+            StreetBlock(s, At(top + 2.75f), new Vector3(3f, .5f, 3f), bronze, umber);
+            Crown(s, q, top + 3.05f, 3f, toYard);
+        }
+
+        // Cornices: the landmark climbs in four corner-pushed steps, each stepping towards the yard.
+        static void Ziggurat(PaintedSheet s, Vector2 p, float w, float d, float h, float maxH, Vector2 toYard)
+        {
+            // The tower itself was painted with a flat roof; its parapet is already there.
+            Color stucco = C(0xf0c6ab), dusk = C(0x9a7681), bronze = C(0xaa7360), umber = C(0x685364);
+            // Tops out 10 m over the tallest roof line, clear of every staggered roof (at most +7 m).
+            float y = h + .70f, rise = Mathf.Max(4f, (maxH + 10f - y) / 4f);
+            for (int i = 0; i < 4; ++i)
+            {
+                float k = .72f - .13f*i;
+                Vector2 o = toYard * (.5f * (1-k) * Mathf.Min(w, d) * .55f);
+                Vector3 at = new Vector3(p.x + o.x, 0, p.y + o.y);
+                StreetBlock(s, at + Vector3.up*(y + rise*.5f), new Vector3(w*k, rise, d*k), stucco, dusk);
+                StreetBlock(s, at + Vector3.up*(y + rise - .36f), new Vector3(w*k+.9f, .8f, d*k+.9f), bronze, umber);
+                y += rise;
+            }
+        }
+
+        // Bridge: a glazed gallery between the landmark and the neighbour it can reach,
+        // with a lantern and a small half sun at mid-span. The gallery runs along the
+        // dominant axis inside the strip both footprints share across it, so both ends
+        // bury in walls. False when no neighbour shares a wide enough strip.
+        static bool Gallery(PaintedSheet s, System.Collections.Generic.List<(Vector2 c, float w, float d, float h)> blocks,
+                            int landmark, Rect keep, Vector2 toYard)
+        {
+            var a = blocks[landmark];
+            foreach (int j in new[] { landmark - 1, landmark + 1 })
+            {
+                if (j < 0 || j >= blocks.Count) continue;
+                var b = blocks[j];
+                Vector2 dir = b.c - a.c;
+                if (dir.magnitude > 60f) continue;
+                bool alongX = Mathf.Abs(dir.x) > Mathf.Abs(dir.y);
+                float ac = alongX ? a.c.y : a.c.x, ah = (alongX ? a.d : a.w) * .5f;
+                float bc = alongX ? b.c.y : b.c.x, bh = (alongX ? b.d : b.w) * .5f;
+                float lo = Mathf.Max(ac - ah, bc - bh) + .3f, hi = Mathf.Min(ac + ah, bc + bh) - .3f;
+                if (hi - lo < 4.9f) continue;   // the widest member (the cornice) is 4.9 m
+                float shared = (lo + hi) * .5f;
+                Vector2 mid = alongX ? new Vector2((a.c.x + b.c.x) * .5f, shared)
+                                     : new Vector2(shared, (a.c.y + b.c.y) * .5f);
+                float length = alongX ? Mathf.Abs(dir.x) : Mathf.Abs(dir.y);
+                Vector3 Size(float l, float t, float c) => alongX ? new Vector3(l, t, c) : new Vector3(c, t, l);
+                var rect = alongX ? new Rect(mid.x - length*.5f, mid.y - 2.5f, length, 5f)
+                                  : new Rect(mid.x - 2.5f, mid.y - length*.5f, 5f, length);
+                if (rect.Overlaps(keep)) continue;
+                float y = Mathf.Min(a.h, b.h) - 5f;
+                Vector3 At(float h) => new Vector3(mid.x, h, mid.y);
+                StreetBlock(s, At(y), Size(length, .9f, 4.6f), C(0xc49788), C(0x8f6f78));
+                StreetBlock(s, At(y + 1.95f), Size(length, 3f, 4f), C(0x9d8790), C(0x6c6178));
+                StreetBlock(s, At(y + 3.75f), Size(length, .7f, 4.9f), C(0xaa7360), C(0x685364));
+                StreetBlock(s, At(y + 5.75f), new Vector3(3.4f, 3.4f, 3.4f), C(0xf6dcc0), C(0xa98590));
+                Crown(s, mid, y + 7.6f, 1.9f, toYard);
+                return true;
+            }
+            return false;
+        }
+
+        // Keep the old tower footprints. The lit inward elevations keep their glazed
+        // ribbons or bays between proud piers; the shaded ones read as mass, carried by
+        // one stair core. The tower behind the transom sun gets tall quiet bays only.
+        static void StreetTower(PaintedSheet s, int index, Vector2 p, float w, float d, float h, float ground,
+                                Roof roof, bool quiet, Rect keep)
         {
             int style = index % 3;
             Color stucco = style == 0 ? C(0xf0d2b7) : style == 1 ? C(0xe3ad94) : C(0xf1c3aa);
@@ -248,7 +405,8 @@ namespace NullSpace.EditorTools
             foreach (var n in new[] { Vector3.left * Mathf.Sign(p.x), Vector3.back * Mathf.Sign(p.y) })
             {
                 float span = n.x == 0 ? w : d, depth = n.x == 0 ? d : w;
-                s.Face(At(0) + n*(depth*.5f), Vector3.Cross(n,Vector3.up), Vector3.up);
+                Vector3 across = Vector3.Cross(n,Vector3.up), plane = At(0) + n*(depth*.5f);
+                s.Face(plane, across, Vector3.up);
                 bool lit = n.x > 0 || n.z < 0;
                 Color stone = lit ? stucco : dusk;
                 Color frame = lit ? C(0x966b65) : umber;
@@ -257,47 +415,104 @@ namespace NullSpace.EditorTools
                 int rows = Mathf.Max(2, Mathf.RoundToInt((h-4)/5.1f));
                 int bays = style == 0 ? 2 : style == 1 ? 3 : 4;
                 float pitch = (h-4)/rows, bay = (span-2.4f)/bays;
-                for (int j = 0; j < bays; ++j)
-                {
-                    float x = bay * (j-(bays-1)*.5f);
-                    float a = x - bay*.39f, b = x + bay*.39f;
-                    if (style == 2)
-                        s.Panel(x,(h+2)*.5f,bay*.91f,h-4,.08f,Color.Lerp(stone,frame,.42f));
-                    for (int i = 0; i < rows; ++i)
+                if (quiet)
+                    for (int j = 0; j < bays; ++j)
                     {
-                        float bottom = 3.4f + i*pitch, top = bottom + pitch*(style == 0 ? .45f : .63f);
-                        Color reflection = (index+3*j+i)%7 == 0 ? sky : Color.Lerp(glass, sky, .32f);
-                        s.Quad(s.P(a,bottom,.16f),s.P(b,bottom,.16f),s.P(b,top,.16f),s.P(a,top,.16f),
-                               reflection, glass);
-                        s.Panel(x,top+.16f,b-a,.32f,.16f,frame);
-                        if (style == 0)
-                            s.Panel(x+bay*.13f,(top+bottom)*.5f,.43f,top-bottom,.24f,stone);
+                        float x = bay * (j-(bays-1)*.5f), a = x - bay*.36f, b = x + bay*.36f;
+                        s.Quad(s.P(a,3.4f,.16f),s.P(b,3.4f,.16f),s.P(b,h-3f,.16f),s.P(a,h-3f,.16f),
+                               Color.Lerp(glass,sky,.18f), glass);
                     }
-                }
+                else if (lit)
+                    for (int j = 0; j < bays; ++j)
+                    {
+                        float x = bay * (j-(bays-1)*.5f);
+                        float a = x - bay*.39f, b = x + bay*.39f;
+                        if (style == 2)
+                            s.Panel(x,(h+2)*.5f,bay*.91f,h-4,.08f,Color.Lerp(stone,frame,.42f));
+                        for (int i = 0; i < rows; ++i)
+                        {
+                            float bottom = 3.4f + i*pitch, top = bottom + pitch*(style == 0 ? .45f : .63f);
+                            Color reflection = (index+3*j+i)%7 == 0 ? sky : Color.Lerp(glass, sky, .32f);
+                            s.Quad(s.P(a,bottom,.16f),s.P(b,bottom,.16f),s.P(b,top,.16f),s.P(a,top,.16f),
+                                   reflection, glass);
+                            s.Panel(x,top+.16f,b-a,.32f,.16f,frame);
+                            if (style == 0)
+                                s.Panel(x+bay*.13f,(top+bottom)*.5f,.43f,top-bottom,.24f,stone);
+                        }
+                    }
+                // Piers between the bays stand proud of glass and ribbons, so the
+                // sunlit face reads as wall between windows, not a sheet of panes.
+                if (lit || quiet)
+                    for (int j = 1; j < bays; ++j)
+                        s.Rail(bay*(j-bays*.5f), (h+1f)*.5f, bay*.2f, h-3.4f, .46f, .46f, stone);
                 foreach (int sign in new[] { -1, 1 })
                 {
                     float x = sign*(span*.5f-.77f);
                     s.Panel(x,h*.5f,.66f,h-.8f,.11f,Color.Lerp(stone,frame,.58f));
                     s.Panel(x,h-2.48f,.39f,2.52f,.19f,lit ? C(0xf6ce90) : C(0xc18a77));
                 }
-                if (style != 2)
+                if (style != 2 && !quiet)
                     for (int i = 1; i < rows; i+=2)
                         s.Panel(0, 2.64f+i*pitch,span,.43f,.31f,frame);
+
+                if (lit || quiet) continue;
+                // A stair core stands out of the shaded face and rises past the parapet.
+                // It never reaches into the yard's clearance.
+                float cw = Mathf.Max(2.6f, span*.2f), xc = (index%2 == 0 ? -1 : 1) * span*.22f;
+                foreach (float proj in new[] { 2.4f, 1.6f })
+                {
+                    Vector3 front = plane + across*xc + n*proj;
+                    Vector3 half = across*(cw*.5f);
+                    Vector3 c0 = plane + across*xc - half, c1 = front + half;
+                    var rect = Rect.MinMaxRect(Mathf.Min(c0.x,c1.x), Mathf.Min(c0.z,c1.z), Mathf.Max(c0.x,c1.x), Mathf.Max(c0.z,c1.z));
+                    if (rect.Overlaps(keep)) continue;
+                    float hc = h + 1.6f - ground;
+                    Vector3 centre = plane + across*xc + n*((proj-.3f)*.5f) + Vector3.up*(ground + hc*.5f);
+                    float deep = proj + .3f;
+                    StreetBlock(s, centre, n.x == 0 ? new Vector3(cw, hc, deep) : new Vector3(deep, hc, cw), stucco, dusk);
+                    s.Face(front + n*.02f, across, Vector3.up);
+                    s.Quad(s.P(-.28f,3.4f),s.P(.28f,3.4f),s.P(.28f,h-2f),s.P(-.28f,h-2f), glass, sky);
+                    break;
+                }
             }
 
             StreetBlock(s, At(h+.32f), new Vector3(w+.74f,.88f,d+.74f), bronze, umber);
             float y = h+.70f;
-            for (int i = 0; i <= style; ++i)
+            if (roof == Roof.Terraces)
             {
-                float k = .74f - .195f*i, rise = style == 0 ? 2.3f : 3.08f-i*.56f;
-                StreetBlock(s,At(y+rise*.5f),new Vector3(w*k,rise,d*k),stucco,dusk);
-                StreetBlock(s,At(y+rise-.31f),new Vector3(w*k+.51f,.66f,d*k+.51f),bronze,umber);
-                y += rise;
+                for (int i = 0; i <= style; ++i)
+                {
+                    float k = .74f - .195f*i, rise = style == 0 ? 2.3f : 3.08f-i*.56f;
+                    StreetBlock(s,At(y+rise*.5f),new Vector3(w*k,rise,d*k),stucco,dusk);
+                    StreetBlock(s,At(y+rise-.31f),new Vector3(w*k+.51f,.66f,d*k+.51f),bronze,umber);
+                    y += rise;
+                }
+                if (style == 1)
+                {
+                    StreetBlock(s, At(y+1.73f), new Vector3(3,3.55f,3), C(0xd4a685), dusk);
+                    StreetBlock(s, At(y+4.52f), new Vector3(.91f,2.2f,.91f), bronze, umber);
+                }
             }
-            if (style == 1)
+            else if (roof == Roof.Calm && style != 1)
             {
-                StreetBlock(s, At(y+1.73f), new Vector3(3,3.55f,3), C(0xd4a685), dusk);
-                StreetBlock(s, At(y+4.52f), new Vector3(.91f,2.2f,.91f), bronze, umber);
+                // One plant room, pushed to the corner away from the yard.
+                float kw = style == 0 ? .42f : .3f, kd = style == 0 ? .3f : .44f, rise = style == 0 ? 2.6f : 3.9f;
+                Vector3 c = At(y+rise*.5f) + new Vector3(Mathf.Sign(p.x)*w*(1-kw)*.38f, 0, Mathf.Sign(p.y)*d*(1-kd)*.38f);
+                StreetBlock(s, c, new Vector3(w*kw, rise, d*kd), stucco, dusk);
+                StreetBlock(s, c + Vector3.up*(rise*.5f-.31f), new Vector3(w*kw+.51f,.66f,d*kd+.51f), bronze, umber);
+            }
+            else if (roof == Roof.Staggered)
+            {
+                // Steps pushed into one corner, alternating corners and heights along the ring.
+                float sx = (index & 1) == 0 ? 1 : -1, sz = (index & 2) == 0 ? 1 : -1;
+                for (int i = 0, steps = 1 + index%2; i < steps; ++i)
+                {
+                    float k = .66f - .2f*i, rise = 2.4f + 1.5f*((index+i)%2);
+                    Vector3 o = new Vector3(sx*w*(1-k)*.4f, 0, sz*d*(1-k)*.4f);
+                    StreetBlock(s, At(y+rise*.5f)+o, new Vector3(w*k,rise,d*k), stucco, dusk);
+                    StreetBlock(s, At(y+rise-.31f)+o, new Vector3(w*k+.51f,.66f,d*k+.51f), bronze, umber);
+                    y += rise;
+                }
             }
         }
 

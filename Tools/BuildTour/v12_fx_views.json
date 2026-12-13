@@ -1,0 +1,13 @@
+{"steps": [
+ "settle",
+ "walkto 3.3 0 17.4", "lookat -1.63 1.6 17.44", "wait 1.5", "shot fx_01_dust_west",
+ "frames fx_street 8",
+ "walkto 3.3 0 19.6", "lookat 7.34 1.85 19.54", "wait 1.5", "shot fx_02_dust_east",
+ "look 180 4", "wait 1.0", "shot fx_03_street_back",
+ "walkto 3.3 0 15.04", "walkto 3.3 1.5 11.96", "walkto 3.23 1.5 8.24",
+ "lookat -3.925 -4.8 -8.26", "wait 1.5", "shot fx_04_mist_from_bridge",
+ "frames fx_court 8",
+ "walkto -2.04 1.5 8.24", "walkto -13.36 -4.5 8.24", "walkto -18.88 -4.5 8.24",
+ "lookat -3.925 -4.8 -8.26", "wait 1.5", "shot fx_05_mist_low",
+ "lookat 3.3 3.2 11.96", "wait 1.0", "shot fx_06_look_back"
+]}

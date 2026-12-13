@@ -1,0 +1,27 @@
+{
+  "steps": [
+    "settle",
+    "look 180 -6",
+    "wait .8",
+    "shot 02_threshold",
+    "walkto 3.3 0 16.3",
+    "look 180 4",
+    "wait .8",
+    "shot 03_lamps",
+    "look 20 -3",
+    "wait .8",
+    "shot 03b_lamps_back",
+    "walkto 3.3 0 15.04",
+    "walkto 3.3 1.5 11.96",
+    "walkto 3.23 1.5 8.24",
+    "lookat -12 3 3.5",
+    "wait .8",
+    "shot 04_bridge_front",
+    "walkto -2.04 1.5 8.24",
+    "walkto -13.36 -4.5 8.24",
+    "walkto -18.88 -4.5 8.24",
+    "lookat 3.3 3.2 11.96",
+    "wait .8",
+    "shot 05_look_back"
+  ]
+}

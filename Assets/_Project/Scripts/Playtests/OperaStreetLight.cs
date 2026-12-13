@@ -13,6 +13,15 @@ namespace NullSpace.Playtests
     {
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
+
+        // V12-04 trial, off by default: change only indirect light and stone roughness, nothing else.
+        // Start the player with -v12StreetIndirect to see it. Baked lightmaps hold most of the bounce,
+        // so the runtime knobs are the environment reflection strength and the gloss of the masonry copies.
+        static readonly bool IndirectTrial =
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v12StreetIndirect") >= 0;
+        const float TrialReflectionScale = 1.35f;
+        const float TrialSmoothnessScale = .78f;
 
         // The courtyard meshes share many of the same limestone slots. Keep a single
         // runtime copy of each finish so all matching draws can still batch together.
@@ -200,6 +209,15 @@ namespace NullSpace.Playtests
                     if (changed && stats != null) stats.RenderersSwapped++;
                 }
                 if (stats != null) stats.RenderersMs += Lap();
+            }
+
+            if (IndirectTrial)
+            {
+                RenderSettings.reflectionIntensity *= TrialReflectionScale;
+                foreach (var copy in copies.Values)
+                    if (copy.HasProperty(Smoothness))
+                        copy.SetFloat(Smoothness, copy.GetFloat(Smoothness) * TrialSmoothnessScale);
+                Debug.Log($"[V12 Street] indirect trial: reflection x{TrialReflectionScale}, masonry gloss x{TrialSmoothnessScale} on {copies.Count} materials");
             }
 
             // A cold rim at the far end of the warm street. Short, shadowless and confined

@@ -107,3 +107,16 @@ A/B 设置、样本数、首次与复跑成绩、失效样本原因
 - 测试：EditMode 4682/4682；PlayMode 快档 868/997 通过 + 1 项按新行为更新后通过（`AudioFixesPlayTests`），128 跳过为慢档；RUNBOOK F 节相关慢档 63/65 通过、2 跳过。
 - 外部代理：GPT（codex）已按用户要求停用到 2026-12-16（memory `feedback-no-gpt-until-1215`）；接手的 Claude 子代理交付了 G1 夜街街角（分支 `v12/04-street` @ ab0f088b，worktree `~/Dev/NullSpace-gpt04`）、G2 工具（`Tools/Visual12/{package,review_page,collect_timing}.py`）、G3 小屋天际线（分支 `v12/05-shed` @ 8f0c5f9e，worktree `~/Dev/NullSpace-gpt05`）。Kimi K1：`PsoWarmupTests.cs`、`Tools/Visual12/pso_check.py`。Gemini A1：`orders/A1_art_notes.md`。工单在 `Documentation/Handoff/Visual12/orders/`。
 - 下一步：V12.1 冰面录像（r3 `-iceDiag 0/32/512/64` 各 3 轮 + 隔离位各 1 轮，`Tools/Visual12/ice_ab.sh`），再合 05/04 分支、生成、指纹对比、截图。
+
+### 2026-12-12 · 03 冰面录像（r3，glaze）· 定位完成，候选未达标
+
+- 录像：`Builds/Visual12/Evidence/03-ice/r3-<mask>-0N`（mask 0/32/512/64 各 3 轮，隔离位 1/2/4/8/16/128/256/nopm 各 1 轮），全部有效。窗口放第二块屏（`ICE_EXTRA="-monitor 2"`）；放主屏被终端遮住时曾卡死一次。
+- 同一 mask 三轮结果完全相同（路线和渲染是确定的），所以波动≈0，差异都是真的。
+- 分析 `analysis/main/`（`Tools/Visual12/ice_peaks.py`）。全区 isolated_20：0 = 0.1140%；A(32) 0.1106%（−3%）；C(512) 0.1071%（−6%）；B(64) 0.1132%（−1%）。主问题区 `ice_right` 0.376%：A −4%，C −7%，B 0%。都不到 −20%。
+- 热图 `heat_r3-0-01.png`：跳变几乎全在冰板四周的灰白霜边（远端右侧最重），呈放射状细纹 = 远处只有几像素高的多边形边沿在转动时爬动。中间的裂纹基本不跳。隔离位 8（关霜色）`ice_right` −19% 但木沿下方翻倍，不是可用方案。
+- 判断：主要是几何走样（发售资产 MSAA 关，只有 SMAA）。下一步：`FrameTimeProbe` 加了诊断参数 `-msaa 2|4`，用 r7 录 `-msaa 4` 与 mask 544（A+C）对比；同时记 GPU 时间。
+
+### 2026-12-12 · 05 小屋天际线合入 · 04 街角灰盒撤回
+
+- 05：`v12/05-shed`（8f0c5f9e）的 ArtVista / FirstLight / ExteriorArtTests 以补丁三方合并进 main 工作区。缺省方案 Spire，`NULLSPACE_SHED_SKYLINE=Spire|Cornices|Bridge` 切换。生成后 `MAT_Art_Opening_ShedStreet_Enamel` 顶点 4344 → 3560（与子代理离线重放一致）。98 个场景指纹（`Builds/Visual12/Evidence/fp/before` vs `after`，工具 `Editor/V12SceneTools.FingerprintBatch`）**逐行相同**：只有网格内容变，碰撞和对象都没动。
+- 04 街角灰盒：**已撤回**。`V12StreetCorner` 按碰撞量墙找位置：右侧路缘在台阶旁被 31 cm 的台座挡住；左墙沿整条街都有 13–21 cm 的盲框、壁柱和门楣浮雕，扫描 61 个位置（20 cm 步长）全部碰到。灰盒按平墙设计，放进现有墙面需要按浮雕重做（Blender），超出本轮。代码和日志存 `Evidence/04-street/withdrawn/`，场景未改。保留的只有运行时试验 `-v12StreetIndirect`（反射 ×1.35、石材光泽 ×0.78，缺省关）。

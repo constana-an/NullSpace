@@ -136,6 +136,7 @@ namespace NullSpace.Playtests
             var lightStats = timer != null ? new OperaStreetLight.Stats() : null;
             if (NoMasonry) Debug.LogWarning("[V12Opera] -v12operaNoMasonry: diagnostic run, stone keeps URP/Lit (picture differs)");
             OperaStreetLight.Apply(gameObject.scene, streetMaterials, lightStats, !NoMasonry);
+            gameObject.AddComponent<V12AmbientFx>(); // V12 step 06: lamp dust + fall mist (-nov12fx / -nov12dust / -nov12mist)
             if (timer != null) lightMs = timer.Elapsed.TotalMilliseconds - progressMs - audioMs - teleportMs;
             eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
             cameraData = eye.GetUniversalAdditionalCameraData();

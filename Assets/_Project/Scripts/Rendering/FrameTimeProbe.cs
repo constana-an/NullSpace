@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NullSpace.Rooms;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
@@ -177,6 +178,16 @@ namespace NullSpace.Rendering
                 if (requested == "none" || requested == "fxaa" || requested == "smaa-low"
                     || requested == "smaa-medium" || requested == "smaa-high") m_AaOverride = requested;
                 else Debug.LogWarning($"[FrameTimes] unsupported -aa {requested}, leaving the scene AA unchanged");
+            }
+            // V12 step 03 diagnostic: -msaa 2|4 turns on hardware MSAA in the active URP asset for this run (the shipped
+            // asset has it off; post AA stays as it is). Measures whether the ice-slab rim crawl is geometric aliasing.
+            int msaa = Array.IndexOf(args, "-msaa");
+            if (msaa >= 0 && msaa + 1 < args.Length && int.TryParse(args[msaa + 1], out int samples)
+                && (samples == 2 || samples == 4 || samples == 8)
+                && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
+            {
+                urp.msaaSampleCount = samples;
+                Debug.LogWarning($"[FrameTimes] -msaa {samples}: diagnostic run, MSAA forced on ({urp.name})");
             }
             Debug.Log($"[FrameTimes] start {Screen.width}x{Screen.height} vSync={QualitySettings.vSyncCount} " +
                       $"target={Application.targetFrameRate} gpu={SystemInfo.graphicsDeviceName}");
