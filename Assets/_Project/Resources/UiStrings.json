@@ -1,5 +1,17 @@
 {
   "entries": [
+    {"key": "c8.frame", "en": "Frame", "zh": "取景"},
+    {"key": "c8.stairs", "en": "Stairs", "zh": "楼梯"},
+    {"key": "c8.bridge", "en": "Bridge", "zh": "桥"},
+    {"key": "c8.borrow", "en": "Borrow", "zh": "放置"},
+    {"key": "c8.replace", "en": "Replace", "zh": "换景"},
+    {"key": "c8.return", "en": "Return", "zh": "还景"},
+    {"key": "c8.controls", "en": "{0}  Select      {1}  {2}      {3}  Cancel", "zh": "{0}  选择      {1}  {2}      {3}  取消"},
+    {"key": "c8.support", "en": "Step off first", "zh": "请先回到地面"},
+    {"key": "c8.blocked", "en": "Move out of the way first", "zh": "请先离开当前位置"},
+    {"key": "c8.overlap", "en": "Another structure is in the way", "zh": "与其他景物重叠"},
+    {"key": "c8.arrived", "en": "Across", "zh": "已到达对面"},
+    {"key": "c8.resume", "en": "Resume", "zh": "继续"},
     {"key": "menu.overview", "en": "LEVELS CLEARED    {0} / {1}", "zh": "已通过    {0} / {1}  关"},
     {"key": "menu.savedChapter", "en": "{0:00}    {1}", "zh": "{0:00}    {1}"},
     {"key": "menu.current", "en": "CURRENT", "zh": "当前"},

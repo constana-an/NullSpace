@@ -7,6 +7,13 @@ using UnityEngine.InputSystem;
 
 namespace NullSpace.Player
 {
+    public interface IFrameSession
+    {
+        void Cycle(int step);
+        void Confirm();
+        void Cancel();
+    }
+
     /// <summary>
     /// Reads the "Player" (and, in editor/dev builds, "Debug") action maps and forwards intents to the player
     /// components and the ROTATE verb (RoomRotationController). Never touches the room graph or geometry (GDD 7.4).
@@ -232,8 +239,57 @@ namespace NullSpace.Player
         /// </summary>
         static bool DisableIme => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-keepIME") < 0;
 
+        public bool DisableDebugMovement { get; set; }
+
+        IFrameSession m_Frame;
+        bool m_WaitForRelease;
+        int m_FrameAxis;
+
+        public void BeginFrame(IFrameSession session)
+        {
+            m_Frame = session;
+            m_WaitForRelease = true;
+            m_FrameAxis = 0;
+            InspectHeld = false;
+            Suspend("framing");
+        }
+
+        public void EndFrame(IFrameSession session)
+        {
+            if (m_Frame == session) m_Frame = null;
+        }
+
+        void UpdateFrame(float strafe)
+        {
+            Suspend("framing");
+            TrackScheme(m_Move);
+            TrackScheme(m_RotateCycle);
+            TrackScheme(m_Confirm);
+            TrackScheme(m_RotateExecute);
+            if (GamePause.IsPaused || m_Pause.WasPressedThisFrame() || m_Cancel.WasPressedThisFrame()
+                || m_ResetPuzzle.WasPressedThisFrame() || (puzzle != null && puzzle.BlocksInput))
+            {
+                m_Frame.Cancel();
+                return;
+            }
+            float cycle = m_RotateCycle.ReadValue<float>();
+            float axis = Mathf.Abs(strafe) >= StrafeThreshold ? strafe : cycle;
+            int direction = Mathf.Abs(axis) > .1f ? (int)Mathf.Sign(axis) : 0;
+            bool edge = direction != 0 && direction != m_FrameAxis;
+            m_FrameAxis = direction;
+            if (m_WaitForRelease)
+            {
+                m_WaitForRelease = m_Interact.IsPressed() || m_Confirm.IsPressed() || m_RotateExecute.IsPressed();
+                return;
+            }
+            if (m_RotateExecute.WasPressedThisFrame() || (LookCaptured && m_Confirm.WasPressedThisFrame()))
+                m_Frame.Confirm();
+            else if (edge) m_Frame.Cycle(direction);
+        }
+
         void OnDisable()
         {
+            m_Frame?.Cancel();
             GamePause.Changed -= OnPauseChanged;
             m_Runtime.Disable();
             SetLookCaptured(false);
@@ -420,6 +476,11 @@ namespace NullSpace.Player
                 Suspend("unfocused");
                 return;
             }
+            if (m_Frame != null)
+            {
+                UpdateFrame(raw.x);
+                return;
+            }
             if (m_DebugOverlay != null && m_DebugOverlay.WasPressedThisFrame()) DebugOverlayToggled?.Invoke();
 
             RotateMode mode = rotation != null ? rotation.Mode : RotateMode.Idle;
@@ -551,6 +612,7 @@ namespace NullSpace.Player
                 }
                 else if (interaction.CurrentTarget is IHoldPreviewInteractable hold) BeginHold(hold);
                 else InteractUnclaimed = !interaction.TryInteract();
+                if (m_Frame != null) return;
             }
             else if (m_Hold != null) UpdateHold(idle);
 
@@ -611,12 +673,12 @@ namespace NullSpace.Player
                 Debug.Log($"[Comfort] Rotation = {comfort}");
             }
 
-            if (m_CycleGravity != null && m_CycleGravity.WasPressedThisFrame())
+            if (!DisableDebugMovement && m_CycleGravity != null && m_CycleGravity.WasPressedThisFrame())
             {
                 gravity.SetDown(GravityAxis.Next(gravity.Down));
                 Debug.Log($"[Debug] Gravity down = {gravity.Down}");
             }
-            if (m_Respawn != null && m_Respawn.WasPressedThisFrame() && idle) respawn.Respawn();
+            if (!DisableDebugMovement && m_Respawn != null && m_Respawn.WasPressedThisFrame() && idle) respawn.Respawn();
         }
 
         IHoldPreviewInteractable m_Hold;
@@ -759,6 +821,7 @@ namespace NullSpace.Player
         /// </summary>
         public void ResetInputState(string reason)
         {
+            m_Frame?.Cancel();
             string held = DescribeHeldMoveKeys();
             if (Keyboard.current != null && Keyboard.current.enabled) InputSystem.ResetDevice(Keyboard.current);
             if (Mouse.current != null && Mouse.current.enabled) InputSystem.ResetDevice(Mouse.current);
