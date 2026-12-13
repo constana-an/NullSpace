@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>借景 · 历史流程推演 v0.1</title>
+<style>
+*{box-sizing:border-box}
+:root{--pine:#174d43;--lake:#295e78;--ink:#1c362f;--cinnabar:#9c432b;--dim:#586862;--rule:#cccec3;--paper:#f6f4ec}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.62 "PingFang SC",sans-serif}main{max-width:1400px;width:93%;margin:auto;padding:22px 0 54px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:15px;border-bottom:1px solid var(--rule)}
+a{color:var(--pine);text-underline-offset:5px}header b,small{font-size:13px;letter-spacing:.12em;color:var(--cinnabar)}.intro{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4vw;padding:24px 0}h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:"Songti SC","STSong",serif;line-height:1.3}h1{font-size:clamp(32px,4vw,57px)}h2{font-size:26px}h3{font-size:21px}p{color:var(--dim)}.intro p{max-width:630px;justify-self:end}.board{display:grid;grid-template-columns:1fr 1.08fr;gap:3vw;align-items:start}.board>*{min-width:0}.tools{border-block:1px solid var(--rule);padding:10px 0;margin-bottom:22px}button{cursor:pointer;font:inherit;color:var(--pine);background:none;border:1px solid var(--rule);padding:6px 13px;border-radius:3px}button:disabled{opacity:.46;cursor:default}button:focus-visible{outline:3px solid #b46527;outline-offset:3px}
+button:not(:disabled):hover{background-color:#e7e9df;color:#15312a}nav{gap:7px}.tools button{font-size:14px}
+.path{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:13px 0}.lane{color:var(--pine);border-top:3px solid currentColor;padding-top:9px}.lane.water{color:var(--lake)}.lane .row{margin-bottom:10px}.lane span{font-size:14px}
+.node{position:relative;display:block;width:100%;padding:10px 13px;margin:7px 0;background:#fffdf7;text-align:left;color:inherit;min-height:70px}.node b,.node em{display:block}.node b{font-size:17px}.node em{font-size:13px;font-style:normal;color:var(--dim)}.node[data-state="done"]{background:#e4ebe2;border-color:#bfd0c0}.water .node[data-state="done"]{background:#e0ebef}.node[data-state="now"]{border-color:currentColor;box-shadow:inset 4px 0 currentColor}.node.active{outline:2px solid var(--cinnabar);outline-offset:1px}
+#study{border:1px solid var(--rule);padding:14px;background:#eeede4}#study p{margin:6px 0 12px;min-height:3.3em}.exit{display:flex;flex-wrap:wrap;gap:7px}.primary{background:var(--pine);color:white;border-color:var(--pine)}img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}figcaption,footer{font-size:13px;color:var(--dim);margin:6px 0 13px}.desc{border-left:3px solid var(--cinnabar);padding-left:16px}.desc h2{margin:3px 0 9px}.desc p{color:var(--ink);margin:5px 0}#result{font-size:15px;color:var(--cinnabar)}.history{margin-top:21px;border-block:1px solid var(--rule);padding:13px 0;overflow-wrap:anywhere}.history p{margin-top:5px}.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:15px 30px;margin:23px 0}.phase{border-top:1px solid var(--rule);padding:12px 0}.phase h3{margin:4px 0 8px}footer{margin:25px 0}
+@media(max-width:880px){.board,.intro{grid-template-columns:1fr;gap:18px}.intro p{justify-self:start}.phases{grid-template-columns:1fr 1fr}.path{gap:9px}.tools nav{justify-content:flex-start}.node{padding:9px}.node b{font-size:16px}}@media(max-width:530px){.phases{grid-template-columns:1fr}.lane .row{gap:5px}.node em{min-height:3.1em}main{width:92%}header nav{font-size:14px}}
+</style>
+<main>
+<header><b>NULL SPACE　 /　 CH. 08　 ·　 历史方案 0.1</b><nav><a href="C8_Gameplay_Plan_v0.1.md">旧版计划</a>　<a href="../../../Tools/Blender/ch8/garden/M9/review/index.html">M9 实机参考</a></nav></header>
+<p style="margin-top:16px;padding:12px 16px;background:#e9e6d8;color:#354941"><b>历史推演</b>　此页保留旧版两路合窗规则。当前开发从独立庭院 P0 开始，请看 <a href="C8_Gameplay_Plan_v0.2.html">v0.2 取景、借景与还景</a>。</p>
+<div class="intro"><h1>借景　两路一窗</h1><p>从雨庭出发，任选一条线，也可以中途换路。点选一个步骤，推演成功后书斋里会出现什么。提前去书斋，看看还缺哪一段。</p></div>
+<div class="row tools"><nav><button id="fresh">从雨庭开始</button><button id="first">先去书斋</button><button id="hill">仅完成山线</button><button id="lake">仅完成水线</button></nav><button id="undo">撤回上一步</button></div>
+<section class="board">
+<div>
+<div class="row"><h2>雨庭分路</h2><small>两条路线可交错</small></div>
+<div class="path"><div class="lane"><div class="row"><h3>借山</h3><span id="m"></span></div><div id="mountain"></div></div>
+<div class="lane water"><div class="row"><h3>借水</h3><span id="w"></span></div><div id="water"></div></div></div>
+<div id="study" aria-live="polite"><div class="row"><h3>听雨书斋</h3><small id="state"></small></div><p id="need"></p>
+<div class="exit"><button id="visit">看窗外</button><button id="join" class="primary">移扇合缝</button><button id="finish" class="primary">跨窗到塔前</button></div></div>
+</div>
+<aside><figure><img id="shot" alt="场景参考"><figcaption>上图为 M9 场景参考。下方描述的是拟开发玩法，图像不会随谜题状态改变。</figcaption></figure>
+<div class="desc" aria-live="polite"><small id="label"></small><h2 id="title"></h2><p id="action"></p><p id="result"></p></div></aside>
+</section>
+<section class="history"><small>本次推演</small><p id="steps"></p></section>
+<h2 style="margin-top:30px">下一版先验证什么</h2>
+<div class="phases">
+<div class="phase"><small>G0　·　2–3 日</small><h3>书斋五态</h3><p>空景、只有近端、只有远端、两段错位、全路接通。玩家一眼能判断现在能走到哪里吗？</p></div>
+<div class="phase"><small>G1　·　3–4 日</small><h3>首个可通关短版</h3><p>预置近段。接桥后灯光直达远段。验证玩家能否把断桥学到的规则带到书斋。目标 8–12 分钟。</p></div>
+<div class="phase"><small>G2　·　3–5 日</small><h3>完成借山</h3><p>取消预置近段。让玩家从山谷把叶桥带回院子，再决定它在哪里落地。</p></div>
+<div class="phase"><small>G3　·　5–7 日</small><h3>完成借水与合景</h3><p>移除短版捷径。补夜园、月门和终局，测试两种顺序和中途换线。</p></div>
+<div class="phase"><small>G4　·　3–5 日</small><h3>四人首次试玩</h3><p>先观察，再追问。能独立走完并解释两段路的来源，才继续补支线。</p></div>
+<div class="phase"><small>G5　·　4–7 日</small><h3>圣殿之后</h3><p>验证前章结尾、章节菜单、继续、旧档解锁、重玩以及一次性结算。</p></div>
+</div>
+<footer>这页只推演先后关系。实机中的视线、碰撞、移动和存档仍需在 Unity 逐项验证。刷新页面会重置推演。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const steps=[
+ ['太湖石','从石孔进山谷','court','先看见那片叶子','让石孔的缺口与叶缘重合，看到桥那头的双瀑，再进入。','随时可以原路退出。只看见山谷，书斋里还不会多出路。'],
+ ['石中回望','从对岸找到竹院','ridge','站在叶桥另一头','回身看双瀑，找到与入园石孔相同的轮廓。沿匹配的出口走回竹院。','石景留在滑窗里。以后可直接来试窗。'],
+ ['竹院滑窗','让叶脉接上地面','C8_slide','让叶桥落到窗边','推窗时观察叶脉和脚边的嵌线。接上后踏上短台，确认能走。','书斋近段出现。已借到的近段会一直保留。'],
+ ['视错断桥','横移接桥，走到水榭','align','桥面为什么拼不上？','沿岸横移，看两边扶手与切口是否同时接上。确认后走过桥，再回头看水面。','桥影补全，水下出现白天没有的灯阁。'],
+ ['夜园合月','让两个半圆相合','landing','从水下找回白天的门','由倒影入夜园，试走两侧的灯廊。回望时让白天的半门与夜阁下的半圆合拢，再穿过它。','月门内出现一段倾斜的灯廊。原路返回仍然可以再试。'],
+ ['旋转月门','把灯廊转向塔脚','index','让灯廊落在远端','从门里看廊面朝向。转到地面、扶栏和塔脚灯影连成一条路时，亲自走过。','灯廊留在塔脚。普通侧路始终可回。']
+]
+const start=['雨庭','','C8_entry_sill','第一眼看见塔尖','沿路走进雨庭。先看石孔，或去湖边试断桥。高路也一直开放。','目标是找到去塔前的路。']
+const historyStack=[]
+let a,b,end,focus,trail
+function record(){historyStack.push([a,b,end,focus,trail.slice()])}
+function reset(x=0,y=0,f=-1){
+ a=x;b=y;end=0;focus=f;trail=['雨庭',...steps.slice(0,x).map(t=>t[0]),...steps.slice(3,3+y).map(t=>t[0])]
+ historyStack.length=0
+ if(f===6)trail.push('书斋探路')
+ show()
+}
+function advance(i){
+ if((i===7&&(a!==3||b!==3||end!==0))||(i===8&&end!==1)||(i<6&&i>(i<3?a:3+b)))return
+ record();focus=i
+ if(i===6){trail.push('书斋探路')}
+ else if(i===7||i===8){end=i-6;trail.push(end===1?'窗路接通':'塔前回看')}
+ else if(i===(i<3?a:3+b)){if(i<3)a++;else b++;trail.push(steps[i][0])}
+ show()
+}
+function show(){
+ const near=a===3,far=b===3
+ const state=end===2?'已完成':end===1?'已接通':near&&far?'两段错位':near?'只有近段':far?'只有远段':'窗外空景'
+ const need=end===2?'回看雨庭，可以继续探索。再次经过终点不重复结算。':end===1?'栏杆已让路。穿窗沿石坪走到塔前才结算。':near&&far?'近处叶脉偏离远处的灯廊。横移观察，再推侧扇合缝。':near?'脚下已有一段叶桥。塔脚的灯廊还没接上。':far?'远方亮起灯廊。窗边缺一段有缺口的叶桥。':'窗外只有远塔。案上盆景里，缺口叶和水中灯各对着一段空处。'
+ $('state').textContent=state;$('need').textContent=need
+ $('m').textContent=near?'近段已接':a+' / 3';$('w').textContent=far?'远段已接':b+' / 3'
+ for(const id of ['mountain','water'])$(id).replaceChildren()
+ steps.forEach(([name,sub],i)=>{
+   const n=document.createElement('button'),v=i<3?a:b+3
+   n.className='node'+(focus===i?' active':'');n.dataset.state=i<v?'done':i===v?'now':'locked'
+   n.disabled=i>v;n.innerHTML='<b>'+(i<v?'✓ ':i%3+1+'　')+name+'</b><em>'+sub+'</em>'
+   n.onclick=()=>advance(i);$(i<3?'mountain':'water').append(n)
+ })
+ $('join').disabled=!near||!far||end!==0;$('finish').disabled=end!==1
+ $('undo').disabled=!historyStack.length
+ const card=focus<0?start:focus<6?steps[focus]:focus===6?['听雨书斋','','study','现在能走多远？',need,'提前探路不会丢掉任何一条线的进度。']:focus===7?['跨窗','','terrace','借来的景接成了路','走过去，再回头看看，脚下的路依然在。','接通与章末结算分开处理。']:['孤塔','','base','把一园收回一窗','到达塔前时记录完成。回望能看到那片叶子和刚刚走过的桥。','继续探索或返回主菜单。']
+ $('shot').src='../../../Tools/Blender/ch8/garden/M9/review/'+card[2]+'.png'
+ $('shot').alt='M9 · '+card[0];$('label').textContent=card[0];$('title').textContent=card[3];$('action').textContent=card[4];$('result').textContent=card[5]
+ $('steps').textContent=trail.join(' → ')
+}
+$('fresh').onclick=()=>reset();$('first').onclick=()=>reset(0,0,6)
+$('hill').onclick=()=>reset(3,0,6);$('lake').onclick=()=>reset(0,3,6)
+$('visit').onclick=()=>advance(6);$('join').onclick=()=>advance(7);$('finish').onclick=()=>advance(8)
+$('undo').onclick=()=>{[a,b,end,focus,trail]=historyStack.pop();show()}
+reset()
+</script>
+</html>

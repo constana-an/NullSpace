@@ -1,0 +1,13 @@
+﻿编号,对象,文件,网格数,三角面,材质标识,状态
+A01,木门楼与门扇,Garden.fbx,6,4980,bronze、stone、tile、timber,M2 样板待评审
+A02,粉墙与瓦帽,Garden.fbx,8,3572,masonry、moss、stone、tile、timber、wall,M2 样板待评审
+A03,湿石铺地,Garden.fbx,5,1768,bronze、paver、stone、tile,M2 样板待评审
+A04,三孔太湖石,Garden.fbx,2,10980,scholar、tile,M2 样板待评审
+A05,洞口长叶与水痕,Garden.fbx,2,836,bronze、leaf,M2 样板待评审
+C01,柱础、梁架与木廊,Garden.fbx,8,33636,bronze、moss、paver、stone、tile、timber、wall,M2 样板待评审
+C02,瓦垄、檐口与收山,Garden.fbx,4,71584,tile、timber,M2 样板待评审
+C03,承廊石拱与拱脚,Garden.fbx,5,12016,bronze、masonry、stone、tile,M2 样板待评审
+D01,近岸半桥,Garden.fbx、Joined.fbx,9,1520,bronze、masonry、paver、signal、stone、tile,M2 样板待评审
+D02,远岸半桥,Broken.fbx,7,1708,bronze、masonry、paver、signal、stone、tile,M2 样板待评审
+D03,接通后的桥面与收口,Joined.fbx,5,1788,bronze、masonry、paver、stone、tile,M2 样板待评审
+D04,自然石岸与亲水台,Garden.fbx,5,10428,moss、stone、timber,M2 样板待评审

@@ -1,0 +1,771 @@
+{
+  "paddedOverlap": 0,
+  "margin": 4,
+  "checked": [
+    {
+      "name": "SM_C8_M3_B03_Fretwork_bronze",
+      "page": "Lakeside",
+      "faces": 2208
+    },
+    {
+      "name": "SM_C8_M3_B03_Fretwork_timber",
+      "page": "Lakeside",
+      "faces": 1828
+    },
+    {
+      "name": "SM_C8_M3_B03_Fretwork_wall",
+      "page": "Lakeside",
+      "faces": 1536
+    },
+    {
+      "name": "SM_C8_M3_B03_Fretwork_tile",
+      "page": "Lakeside",
+      "faces": 28
+    },
+    {
+      "name": "SM_C8_M3_B03_Fretwork_stone",
+      "page": "Lakeside",
+      "faces": 28
+    },
+    {
+      "name": "SM_C8_M3_B05_WindowVista_stone",
+      "page": "Lakeside",
+      "faces": 760
+    },
+    {
+      "name": "SM_C8_M3_B05_WindowVista_masonry",
+      "page": "Lakeside",
+      "faces": 20
+    },
+    {
+      "name": "SM_C8_M3_B05_WindowVista_timber",
+      "page": "Lakeside",
+      "faces": 264
+    },
+    {
+      "name": "SM_C8_M3_B05_WindowVista_tile",
+      "page": "Lakeside",
+      "faces": 2396
+    },
+    {
+      "name": "SM_C8_M3_B05_WindowVista_bronze",
+      "page": "Lakeside",
+      "faces": 44
+    },
+    {
+      "name": "SM_C8_M3_D06_LakePavilion_masonry",
+      "page": "Lakeside",
+      "faces": 20
+    },
+    {
+      "name": "SM_C8_M3_D06_LakePavilion_stone",
+      "page": "Lakeside",
+      "faces": 496
+    },
+    {
+      "name": "SM_C8_M3_D06_LakePavilion_timber",
+      "page": "Lakeside",
+      "faces": 836
+    },
+    {
+      "name": "SM_C8_M3_D06_LakePavilion_bronze",
+      "page": "Lakeside",
+      "faces": 772
+    },
+    {
+      "name": "SM_C8_M3_D06_LakePavilion_tile",
+      "page": "Lakeside",
+      "faces": 2468
+    },
+    {
+      "name": "SM_C8_M3_D07_Boardwalk_timber",
+      "page": "Lakeside",
+      "faces": 3344
+    },
+    {
+      "name": "SM_C8_M3_D07_Boardwalk_bronze",
+      "page": "Lakeside",
+      "faces": 5280
+    },
+    {
+      "name": "SM_C8_M3_D07_Boardwalk_tile",
+      "page": "Lakeside",
+      "faces": 1760
+    },
+    {
+      "name": "SM_C8_M3_D08_WillowLotus_wall",
+      "page": "Lakeside",
+      "faces": 672
+    },
+    {
+      "name": "SM_C8_M3_D08_WillowLotus_bronze",
+      "page": "Lakeside",
+      "faces": 528
+    },
+    {
+      "name": "SM_C8_M3_D08_WillowLotus_timber",
+      "page": "Lakeside",
+      "faces": 804
+    },
+    {
+      "name": "SM_C8_M2_A01_GateBay_bronze",
+      "page": "Court",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_M2_A01_GateBay_timber",
+      "page": "Court",
+      "faces": 264
+    },
+    {
+      "name": "SM_C8_M2_A02_CourtWall_clay",
+      "page": "Court",
+      "faces": 90
+    },
+    {
+      "name": "SM_C8_M2_A02_CourtWall_tile",
+      "page": "Court",
+      "faces": 168
+    },
+    {
+      "name": "SM_C8_M2_A02_CourtWall_timber",
+      "page": "Court",
+      "faces": 110
+    },
+    {
+      "name": "SM_C8_M2_A02_CourtWall_wall",
+      "page": "Court",
+      "faces": 318
+    },
+    {
+      "name": "SM_C8_M2_A03_Paving_clay",
+      "page": "Court",
+      "faces": 48
+    },
+    {
+      "name": "SM_C8_M2_A03_Paving_wall",
+      "page": "Court",
+      "faces": 72
+    },
+    {
+      "name": "SM_C8_Proxy_B01_bronze",
+      "page": "Court",
+      "faces": 36
+    },
+    {
+      "name": "SM_C8_Proxy_B01_timber",
+      "page": "Court",
+      "faces": 36
+    },
+    {
+      "name": "SM_C8_Proxy_B04_clay",
+      "page": "Court",
+      "faces": 216
+    },
+    {
+      "name": "SM_C8_Proxy_B04_tile",
+      "page": "Court",
+      "faces": 432
+    },
+    {
+      "name": "SM_C8_Proxy_B04_timber",
+      "page": "Court",
+      "faces": 832
+    },
+    {
+      "name": "SM_C8_M2_C01_TimberBay_clay",
+      "page": "Gallery",
+      "faces": 3428
+    },
+    {
+      "name": "SM_C8_M2_C01_TimberBay_wall",
+      "page": "Gallery",
+      "faces": 312
+    },
+    {
+      "name": "SM_C8_M2_C02_TileRoof_tile",
+      "page": "Gallery",
+      "faces": 864
+    },
+    {
+      "name": "SM_C8_M2_C02_TileRoof_timber",
+      "page": "Gallery",
+      "faces": 144
+    },
+    {
+      "name": "SM_C8_M2_C03_StoneArch_bronze",
+      "page": "Gallery",
+      "faces": 60
+    },
+    {
+      "name": "SM_C8_M2_C03_StoneArch_clay",
+      "page": "Gallery",
+      "faces": 2784
+    },
+    {
+      "name": "SM_C8_Proxy_C04_clay",
+      "page": "Gallery",
+      "faces": 1204
+    },
+    {
+      "name": "SM_C8_Proxy_C04_timber",
+      "page": "Gallery",
+      "faces": 576
+    },
+    {
+      "name": "SM_C8_Proxy_C05_timber.001",
+      "page": "Gallery",
+      "faces": 2496
+    },
+    {
+      "name": "SM_C8_Proxy_C06_clay",
+      "page": "Gallery",
+      "faces": 108
+    },
+    {
+      "name": "SM_C8_Proxy_C06_timber",
+      "page": "Gallery",
+      "faces": 348
+    },
+    {
+      "name": "SM_C8_M2_D01_Near_bronze",
+      "page": "Bridge",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_M2_D01_Near_clay",
+      "page": "Bridge",
+      "faces": 132
+    },
+    {
+      "name": "SM_C8_M2_D04_Shore_clay",
+      "page": "Bridge",
+      "faces": 3120
+    },
+    {
+      "name": "SM_C8_Proxy_D07_clay",
+      "page": "Bridge",
+      "faces": 120
+    },
+    {
+      "name": "SM_C8_Proxy_D07_timber",
+      "page": "Bridge",
+      "faces": 528
+    },
+    {
+      "name": "SM_C8_Proxy_F01_bronze",
+      "page": "Bridge",
+      "faces": 6
+    },
+    {
+      "name": "SM_C8_Proxy_F01_clay",
+      "page": "Bridge",
+      "faces": 744
+    },
+    {
+      "name": "SM_C8_Proxy_F01_tile",
+      "page": "Bridge",
+      "faces": 60
+    },
+    {
+      "name": "SM_C8_Proxy_F01_timber",
+      "page": "Bridge",
+      "faces": 324
+    },
+    {
+      "name": "SM_C8_Proxy_F01_wall",
+      "page": "Bridge",
+      "faces": 480
+    },
+    {
+      "name": "SM_C8_Proxy_H01_clay",
+      "page": "Court",
+      "faces": 12
+    },
+    {
+      "name": "SM_C8_Proxy_H01_timber",
+      "page": "Court",
+      "faces": 264
+    },
+    {
+      "name": "SM_C8_Proxy_H01_wall",
+      "page": "Court",
+      "faces": 60
+    },
+    {
+      "name": "SM_C8_Proxy_H02_timber",
+      "page": "Court",
+      "faces": 64
+    },
+    {
+      "name": "SM_C8_A05_NotchedLeaf_Detail_bronze",
+      "page": "Court",
+      "faces": 360
+    },
+    {
+      "name": "SM_C8_A04_Limestone_Detail_tile",
+      "page": "Court",
+      "faces": 480
+    },
+    {
+      "name": "SM_C8_A01_GateBay_Detail_bronze",
+      "page": "Court",
+      "faces": 2004
+    },
+    {
+      "name": "SM_C8_A01_GateBay_Detail_stone",
+      "page": "Court",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_A01_GateBay_Detail_timber",
+      "page": "Court",
+      "faces": 1320
+    },
+    {
+      "name": "SM_C8_A01_GateBay_Detail_tile",
+      "page": "Court",
+      "faces": 1320
+    },
+    {
+      "name": "SM_C8_A02_CourtWall_Detail_stone",
+      "page": "Court",
+      "faces": 48
+    },
+    {
+      "name": "SM_C8_A02_CourtWall_Detail_masonry",
+      "page": "Court",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_A02_CourtWall_Detail_tile",
+      "page": "Court",
+      "faces": 2544
+    },
+    {
+      "name": "SM_C8_A03_Paving_Detail_tile",
+      "page": "Court",
+      "faces": 1144
+    },
+    {
+      "name": "SM_C8_A03_Paving_Detail_stone",
+      "page": "Court",
+      "faces": 312
+    },
+    {
+      "name": "SM_C8_A03_Paving_Detail_bronze",
+      "page": "Court",
+      "faces": 120
+    },
+    {
+      "name": "SM_C8_C01_TimberBay_Detail_stone",
+      "page": "Gallery",
+      "faces": 3036
+    },
+    {
+      "name": "SM_C8_C01_TimberBay_Detail_tile",
+      "page": "Gallery",
+      "faces": 3036
+    },
+    {
+      "name": "SM_C8_C03_StoneArch_Detail_bronze",
+      "page": "Gallery",
+      "faces": 132
+    },
+    {
+      "name": "SM_C8_C03_StoneArch_Detail_tile",
+      "page": "Gallery",
+      "faces": 96
+    },
+    {
+      "name": "SM_C8_D01_Near_Detail_tile",
+      "page": "Bridge",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_D01_Near_Detail_bronze",
+      "page": "Bridge",
+      "faces": 80
+    },
+    {
+      "name": "SM_C8_D01_Near_Detail_stone",
+      "page": "Bridge",
+      "faces": 1088
+    },
+    {
+      "name": "SM_C8_D01_Near_Detail_masonry",
+      "page": "Bridge",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_D04_Shore_Detail_stone",
+      "page": "Bridge",
+      "faces": 624
+    },
+    {
+      "name": "SM_C8_D04_Shore_Detail_timber",
+      "page": "Bridge",
+      "faces": 1200
+    },
+    {
+      "name": "SM_C8_M4_F03_MoonMarks_bronze",
+      "page": "Bridge",
+      "faces": 1020
+    },
+    {
+      "name": "SM_C8_M4_F03_MoonMarks_tile",
+      "page": "Bridge",
+      "faces": 204
+    },
+    {
+      "name": "SM_C8_M4_E02_NightLanding_masonry",
+      "page": "Night",
+      "faces": 36
+    },
+    {
+      "name": "SM_C8_M4_E02_NightLanding_paver",
+      "page": "Night",
+      "faces": 36
+    },
+    {
+      "name": "SM_C8_M4_E02_NightLanding_stone",
+      "page": "Night",
+      "faces": 4328
+    },
+    {
+      "name": "SM_C8_M4_E02_NightLanding_bronze",
+      "page": "Night",
+      "faces": 1048
+    },
+    {
+      "name": "SM_C8_M4_E02_NightLanding_tile",
+      "page": "Night",
+      "faces": 4836
+    },
+    {
+      "name": "SM_C8_M4_E02_NightLanding_timber",
+      "page": "Night",
+      "faces": 848
+    },
+    {
+      "name": "SM_C8_M4_E03_LanternRow_bronze.001",
+      "page": "Night",
+      "faces": 1056
+    },
+    {
+      "name": "SM_C8_M4_E02_NightLanding_wall",
+      "page": "Night",
+      "faces": 768
+    },
+    {
+      "name": "SM_C8_M2_J02_GateBay_bronze",
+      "page": "Outer",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_M2_J02_GateBay_timber",
+      "page": "Outer",
+      "faces": 264
+    },
+    {
+      "name": "SM_C8_J02_GateBay_Detail_bronze",
+      "page": "Outer",
+      "faces": 2004
+    },
+    {
+      "name": "SM_C8_J02_GateBay_Detail_stone",
+      "page": "Outer",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_J02_GateBay_Detail_timber",
+      "page": "Outer",
+      "faces": 1320
+    },
+    {
+      "name": "SM_C8_J02_GateBay_Detail_tile",
+      "page": "Outer",
+      "faces": 1320
+    },
+    {
+      "name": "SM_C8_M3_J01_Perimeter_paver",
+      "page": "Outer",
+      "faces": 12
+    },
+    {
+      "name": "SM_C8_M3_J01_Perimeter_wall",
+      "page": "Outer",
+      "faces": 1896
+    },
+    {
+      "name": "SM_C8_M3_J01_Perimeter_masonry",
+      "page": "Outer",
+      "faces": 1464
+    },
+    {
+      "name": "SM_C8_M3_J01_Perimeter_tile",
+      "page": "Outer",
+      "faces": 3312
+    },
+    {
+      "name": "SM_C8_M3_J01_Perimeter_stone",
+      "page": "Outer",
+      "faces": 576
+    },
+    {
+      "name": "SM_C8_M3_J02_OuterGate_tile",
+      "page": "Outer",
+      "faces": 1500
+    },
+    {
+      "name": "SM_C8_M3_J02_OuterGate_timber",
+      "page": "Outer",
+      "faces": 1068
+    },
+    {
+      "name": "SM_C8_M3_J02_OuterGate_bronze",
+      "page": "Outer",
+      "faces": 232
+    },
+    {
+      "name": "SM_C8_M3_J02_OuterGate_wall",
+      "page": "Outer",
+      "faces": 12
+    },
+    {
+      "name": "SM_C8_M5_I03_NearTower_masonry",
+      "page": "Peak",
+      "faces": 28
+    },
+    {
+      "name": "SM_C8_M5_I03_NearTower_stone",
+      "page": "Peak",
+      "faces": 380
+    },
+    {
+      "name": "SM_C8_M5_I03_NearTower_wall",
+      "page": "Peak",
+      "faces": 196
+    },
+    {
+      "name": "SM_C8_M5_I03_NearTower_lacquer",
+      "page": "Peak",
+      "faces": 4996
+    },
+    {
+      "name": "SM_C8_M5_I03_NearTower_bronze",
+      "page": "Peak",
+      "faces": 3460
+    },
+    {
+      "name": "SM_C8_M4_D09_HalfGate_wall",
+      "page": "Lakeside",
+      "faces": 768
+    },
+    {
+      "name": "SM_C8_M4_D09_HalfGate_masonry",
+      "page": "Lakeside",
+      "faces": 792
+    },
+    {
+      "name": "SM_C8_M4_D09_HalfGate_bronze",
+      "page": "Lakeside",
+      "faces": 768
+    },
+    {
+      "name": "SM_C8_M4_D09_HalfGate_tile",
+      "page": "Lakeside",
+      "faces": 892
+    },
+    {
+      "name": "SM_C8_M4_D09_HalfGate_stone",
+      "page": "Lakeside",
+      "faces": 2096
+    },
+    {
+      "name": "SM_C8_M4_G04_RidgePath_stone",
+      "page": "Valley",
+      "faces": 2216
+    },
+    {
+      "name": "SM_C8_M4_G04_RidgePath_paver",
+      "page": "Valley",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_M4_G04_RidgePath_bronze",
+      "page": "Valley",
+      "faces": 672
+    },
+    {
+      "name": "SM_C8_M4_G04_RidgePath_timber",
+      "page": "Valley",
+      "faces": 3200
+    },
+    {
+      "name": "SM_C8_M4_G03_LeafBridge_jadeleaf",
+      "page": "Valley",
+      "faces": 1368
+    },
+    {
+      "name": "SM_C8_M4_G03_LeafBridge_rib",
+      "page": "Valley",
+      "faces": 4424
+    },
+    {
+      "name": "SM_C8_M5_H03_Desk_timber",
+      "page": "Study",
+      "faces": 1536
+    },
+    {
+      "name": "SM_C8_M5_H03_Desk_bronze",
+      "page": "Study",
+      "faces": 648
+    },
+    {
+      "name": "SM_C8_M5_H03_Desk_tile",
+      "page": "Study",
+      "faces": 540
+    },
+    {
+      "name": "SM_C8_M5_H03_Desk_lacquer",
+      "page": "Study",
+      "faces": 196
+    },
+    {
+      "name": "SM_C8_M5_H03_Desk_wall",
+      "page": "Study",
+      "faces": 1872
+    },
+    {
+      "name": "SM_C8_M5_H02_Octagon_bronze",
+      "page": "Study",
+      "faces": 156
+    },
+    {
+      "name": "SM_C8_M5_H02_Octagon_timber",
+      "page": "Study",
+      "faces": 36
+    },
+    {
+      "name": "SM_C8_M5_H04_MiniGarden_bronze",
+      "page": "Study",
+      "faces": 48
+    },
+    {
+      "name": "SM_C8_M5_H04_MiniGarden_stone",
+      "page": "Study",
+      "faces": 1260
+    },
+    {
+      "name": "SM_C8_M5_H04_MiniGarden_timber",
+      "page": "Study",
+      "faces": 276
+    },
+    {
+      "name": "SM_C8_M5_H04_MiniGarden_tile",
+      "page": "Study",
+      "faces": 72
+    },
+    {
+      "name": "SM_C8_M5_H04_MiniGarden_wall",
+      "page": "Study",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_M5_H04_MiniGarden_lacquer",
+      "page": "Study",
+      "faces": 108
+    },
+    {
+      "name": "SM_C8_M5_H05_Pine_masonry",
+      "page": "Study",
+      "faces": 12
+    },
+    {
+      "name": "SM_C8_M5_H05_Pine_stone",
+      "page": "Study",
+      "faces": 772
+    },
+    {
+      "name": "SM_C8_M5_H05_Pine_timber",
+      "page": "Study",
+      "faces": 1440
+    },
+    {
+      "name": "SM_C8_M5_I02_PeakTerrace_masonry",
+      "page": "Peak",
+      "faces": 1504
+    },
+    {
+      "name": "SM_C8_M5_I02_PeakTerrace_paver",
+      "page": "Peak",
+      "faces": 4944
+    },
+    {
+      "name": "SM_C8_M5_I02_PeakTerrace_bronze",
+      "page": "Peak",
+      "faces": 3360
+    },
+    {
+      "name": "SM_C8_M5_I02_PeakTerrace_tile",
+      "page": "Peak",
+      "faces": 224
+    },
+    {
+      "name": "SM_C8_M3_C05_Rail_tile",
+      "page": "Lakeside",
+      "faces": 408
+    },
+    {
+      "name": "SM_C8_M3_C06_HipTurn_tile",
+      "page": "Lakeside",
+      "faces": 2080
+    },
+    {
+      "name": "SM_C8_M3_C06_HipTurn_timber",
+      "page": "Lakeside",
+      "faces": 728
+    },
+    {
+      "name": "SM_C8_M3_C06_HipTurn_stone",
+      "page": "Lakeside",
+      "faces": 352
+    },
+    {
+      "name": "SM_C8_M3_C06_HipTurn_bronze",
+      "page": "Lakeside",
+      "faces": 816
+    },
+    {
+      "name": "SM_C8_M3_C07_Underpass_masonry",
+      "page": "Lakeside",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_M3_C07_Underpass_timber",
+      "page": "Lakeside",
+      "faces": 540
+    },
+    {
+      "name": "SM_C8_M3_C07_Underpass_stone",
+      "page": "Lakeside",
+      "faces": 644
+    },
+    {
+      "name": "SM_C8_M3_C07_Underpass_tile",
+      "page": "Lakeside",
+      "faces": 24
+    },
+    {
+      "name": "SM_C8_M3_C07_Underpass_bronze",
+      "page": "Lakeside",
+      "faces": 72
+    },
+    {
+      "name": "SM_C8_Proxy_H02_bronze",
+      "page": "Study",
+      "faces": 70
+    }
+  ]
+}

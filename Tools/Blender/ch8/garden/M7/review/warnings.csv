@@ -1,0 +1,26 @@
+﻿来源,原始警告,处理说明
+Blossom.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 回读确认保留顶点颜色，Unity 用 Wash 着色。
+Blossom.fbx,qa_check: hidden back-to-back faces: SM_C8_M7_D08_Blossom (1 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Blossom.fbx,"qa_check: 2 parts fully enclosed, not touching (eyes/internals?): ['SM_C8_M7_D08_Blossom', 'SM_C8_M7_D08_Blossom']",花簇内部有包住的花瓣。
+Blossom.fbx,qa_check: asset lowest point z=-0.507 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Brook.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 回读确认保留顶点颜色，Unity 用 Wash 着色。
+Brook.fbx,qa_check: hidden back-to-back faces: SM_C8_M7_D08_Brook (1 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Brook.fbx,qa_check: asset lowest point z=-2.6467 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Crags.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 回读确认保留顶点颜色，Unity 用 Wash 着色。
+Crags.fbx,qa_check: hidden back-to-back faces: SM_C8_M7_G04_Crags (3 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Crags.fbx,"qa_check: 3 parts fully enclosed, not touching (eyes/internals?): ['SM_C8_M7_G04_Crags', 'SM_C8_M7_G04_Crags', 'SM_C8_M7_G04_Crags']",花簇内部有包住的花瓣。
+Crags.fbx,qa_check: asset lowest point z=-12.83 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Eaves.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 回读确认保留顶点颜色，Unity 用 Wash 着色。
+Eaves.fbx,qa_check: hidden back-to-back faces: SM_C8_M7_D09_Eaves (34 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Eaves.fbx,qa_check: hidden back-to-back faces: SM_C8_M7_D06_Eaves (2 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Eaves.fbx,qa_check: asset lowest point z=1.1642 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Lanterns.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 回读确认保留顶点颜色，Unity 用 Wash 着色。
+Lanterns.fbx,qa_check: hidden back-to-back faces: SM_C8_M7_E03_Lanterns (204 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Lanterns.fbx,"qa_check: 2 parts fully enclosed, not touching (eyes/internals?): ['SM_C8_M7_E03_Lanterns', 'SM_C8_M7_E03_Lanterns']",花簇内部有包住的花瓣。
+Lanterns.fbx,qa_check: asset lowest point z=-0.1268 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+PineGarden.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 回读确认保留顶点颜色，Unity 用 Wash 着色。
+PineGarden.fbx,qa_check: asset lowest point z=-3.0838 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。
+Rain.fbx,"flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",FBX 回读确认保留顶点颜色，Unity 用 Wash 着色。
+Rain.fbx,qa_check: SM_C8_M7_B04_Rain: duplicate verts=1 loose verts=0,保留分件或贴合边界，继续排查可焊接的接缝。
+Rain.fbx,qa_check: hidden back-to-back faces: SM_C8_M7_B04_Rain (1 pairs) - delete to save tris,封闭的小构件在接合处留有内部贴面。
+Rain.fbx,qa_check: asset lowest point z=-0.7862 (not resting on ground plane z=0),按共用世界原点装配，保留分区标高。

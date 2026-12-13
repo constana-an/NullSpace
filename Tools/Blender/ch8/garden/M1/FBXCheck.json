@@ -1,0 +1,28 @@
+{
+  "triangles": {
+    "Broken": 1044,
+    "Far": 3824,
+    "Garden": 31772,
+    "Joined": 324,
+    "Night": 1368,
+    "Outer": 680,
+    "Ring": 564,
+    "Slider": 188,
+    "Stone": 1304,
+    "Summit": 3768,
+    "Window": 76
+  },
+  "materials": {
+    "wall": "f1ebda",
+    "clay": "bfbaa8",
+    "jade": "729887",
+    "water": "559399",
+    "tile": "394f59",
+    "bronze": "d49748",
+    "signal": "db4625",
+    "timber": "805141"
+  },
+  "objects": 110,
+  "boxes": 908,
+  "missing": []
+}

@@ -1,0 +1,117 @@
+{
+  "base": "6cc434c761901332972ec67ba5005a1b54db32e56f48c99ed47bf1984ef09938",
+  "meshes": [
+    {
+      "name": "SM_C8_M9_A01_Kiln",
+      "group": "Kiln",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -20.985000610351562,
+        3.7236651182174683,
+        -16.0
+      ],
+      "asset": "A01",
+      "triangles": 18024
+    },
+    {
+      "name": "SM_C8_M9_A02_Kiln",
+      "group": "Kiln",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -20.330999851226807,
+        3.157918095588684,
+        -5.499999284744263
+      ],
+      "asset": "A02",
+      "triangles": 52308
+    },
+    {
+      "name": "SM_C8_M9_C02_Kiln",
+      "group": "Kiln",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        0.5045003890991211,
+        10.118276357650757,
+        12.40002727508545
+      ],
+      "asset": "C02",
+      "triangles": 4956
+    },
+    {
+      "name": "SM_C8_M9_J02_Foregate",
+      "group": "Foregate",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        0.0004799365997314453,
+        2.2195322439074516,
+        -44.71493721008301
+      ],
+      "asset": "J02",
+      "triangles": 48756
+    },
+    {
+      "name": "SM_C8_M9_J01_Foregate",
+      "group": "Foregate",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        0.0004792213439941406,
+        3.1899181604385376,
+        -48.0
+      ],
+      "asset": "J01",
+      "triangles": 17976
+    },
+    {
+      "name": "SM_C8_M9_A04_Fronds",
+      "group": "Fronds",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -21.641615867614746,
+        0.43933194130659103,
+        -17.160532474517822
+      ],
+      "asset": "A04",
+      "triangles": 14220
+    },
+    {
+      "name": "SM_C8_M9_B04_Fronds",
+      "group": "Fronds",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        -20.338565349578857,
+        1.4879525415599346,
+        -6.6711238622665405
+      ],
+      "asset": "B04",
+      "triangles": 31172
+    },
+    {
+      "name": "SM_C8_M9_D08_Fronds",
+      "group": "Fronds",
+      "tone": "paint",
+      "atlas": "",
+      "center": [
+        3.3251633644104004,
+        0.21114280819892883,
+        -3.075030565261841
+      ],
+      "asset": "D08",
+      "triangles": 7056
+    }
+  ],
+  "counts": {
+    "tiles": 1704,
+    "bosses": 84,
+    "leaves": 494,
+    "flowers": 63,
+    "fronds": 126,
+    "beds": 16
+  }
+}

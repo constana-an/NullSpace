@@ -1,0 +1,827 @@
+{
+  "collision": "dab93b2e2f1a03390e00e9fef4439548d8bd3522ea0f190c7fa49c3da5f62dd2",
+  "meshes": [
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A01_GateBay_bronze",
+      "faces": 48,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A01_GateBay_timber",
+      "faces": 264,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_clay",
+      "faces": 96,
+      "tone": "masonry"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_jade",
+      "faces": 240,
+      "tone": "moss"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_tile",
+      "faces": 168,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_timber",
+      "faces": 116,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A02_CourtWall_wall",
+      "faces": 324,
+      "tone": "wall"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A03_Paving_clay",
+      "faces": 48,
+      "tone": "paver"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_A03_Paving_wall",
+      "faces": 144,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B01_bronze",
+      "faces": 60,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B01_timber",
+      "faces": 36,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B04_clay",
+      "faces": 216,
+      "tone": "masonry"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B04_tile",
+      "faces": 432,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_B04_timber",
+      "faces": 832,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_clay",
+      "faces": 3432,
+      "tone": "paver"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_jade",
+      "faces": 720,
+      "tone": "moss"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_timber",
+      "faces": 6816,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C01_TimberBay_wall",
+      "faces": 312,
+      "tone": "wall"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C02_TileRoof_tile",
+      "faces": 864,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C02_TileRoof_timber",
+      "faces": 144,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C03_StoneArch_bronze",
+      "faces": 60,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_C03_StoneArch_clay",
+      "faces": 2928,
+      "tone": "masonry"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C04_clay",
+      "faces": 1224,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C04_timber",
+      "faces": 1152,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C05_timber.001",
+      "faces": 2496,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C06_clay",
+      "faces": 108,
+      "tone": "paver"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_C06_timber",
+      "faces": 348,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D01_Near_bronze",
+      "faces": 36,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D01_Near_clay",
+      "faces": 132,
+      "tone": "paver"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D01_Near_signal",
+      "faces": 24,
+      "tone": "signal"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D04_Shore_clay",
+      "faces": 3120,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_M2_D04_Shore_jade",
+      "faces": 1224,
+      "tone": "moss"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D05_water",
+      "faces": 12,
+      "tone": "pool"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D07_clay",
+      "faces": 132,
+      "tone": "paver"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D07_timber",
+      "faces": 528,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D09_tile",
+      "faces": 364,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_D09_wall",
+      "faces": 352,
+      "tone": "wall"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_bronze",
+      "faces": 12,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_clay",
+      "faces": 744,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_jade",
+      "faces": 720,
+      "tone": "moss"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_signal",
+      "faces": 12,
+      "tone": "signal"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_tile",
+      "faces": 60,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_timber",
+      "faces": 324,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_F01_wall",
+      "faces": 480,
+      "tone": "wall"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H01_clay",
+      "faces": 12,
+      "tone": "paver"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H01_timber",
+      "faces": 264,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H01_wall",
+      "faces": 60,
+      "tone": "wall"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H02_timber",
+      "faces": 64,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H03_timber",
+      "faces": 60,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_Proxy_H04_jade",
+      "faces": 60,
+      "tone": "moss"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A04_ThreeBores",
+      "faces": 10500,
+      "tone": "scholar"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A05_NotchedLeaf_Detail_leaf",
+      "faces": 476,
+      "tone": "leaf"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A05_NotchedLeaf_Detail_bronze",
+      "faces": 360,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A04_Limestone_Detail_tile",
+      "faces": 480,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A06_Plantain_Detail_moss",
+      "faces": 18788,
+      "tone": "moss"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_bronze",
+      "faces": 2004,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_stone",
+      "faces": 24,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_timber",
+      "faces": 1320,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A01_GateBay_Detail_tile",
+      "faces": 1320,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A02_CourtWall_Detail_stone",
+      "faces": 48,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A02_CourtWall_Detail_masonry",
+      "faces": 24,
+      "tone": "masonry"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A02_CourtWall_Detail_tile",
+      "faces": 2544,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A03_Paving_Detail_tile",
+      "faces": 1144,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A03_Paving_Detail_stone",
+      "faces": 312,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_A03_Paving_Detail_bronze",
+      "faces": 120,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_stone",
+      "faces": 3036,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_tile",
+      "faces": 3036,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_bronze",
+      "faces": 6072,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C01_TimberBay_Detail_timber",
+      "faces": 10212,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C02_TileRoof_Detail_tile",
+      "faces": 52536,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C02_TileRoof_Detail_timber",
+      "faces": 18040,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C03_StoneArch_Detail_stone",
+      "faces": 8800,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C03_StoneArch_Detail_bronze",
+      "faces": 132,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_C03_StoneArch_Detail_tile",
+      "faces": 96,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_tile",
+      "faces": 24,
+      "tone": "tile"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_bronze",
+      "faces": 80,
+      "tone": "bronze"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_stone",
+      "faces": 1088,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D01_Near_Detail_masonry",
+      "faces": 24,
+      "tone": "masonry"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D04_Shore_Detail_moss",
+      "faces": 4260,
+      "tone": "moss"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D04_Shore_Detail_stone",
+      "faces": 624,
+      "tone": "stone"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_I04_SouthRange_Detail_jade",
+      "faces": 3952,
+      "tone": "jade"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_D04_Shore_Detail_timber",
+      "faces": 1200,
+      "tone": "timber"
+    },
+    {
+      "group": "Garden",
+      "name": "SM_C8_B04_Bamboo_Detail_moss",
+      "faces": 5568,
+      "tone": "moss"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B03_Fretwork_bronze",
+      "faces": 2208,
+      "tone": "bronze"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B03_Fretwork_timber",
+      "faces": 1828,
+      "tone": "timber"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B03_Fretwork_wall",
+      "faces": 1536,
+      "tone": "wall"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B03_Fretwork_tile",
+      "faces": 36,
+      "tone": "tile"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B03_Fretwork_stone",
+      "faces": 36,
+      "tone": "stone"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B04_Bamboo_moss",
+      "faces": 19880,
+      "tone": "moss"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B04_Bamboo_leaf",
+      "faces": 14504,
+      "tone": "leaf"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B05_WindowVista_stone",
+      "faces": 760,
+      "tone": "stone"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B05_WindowVista_masonry",
+      "faces": 20,
+      "tone": "masonry"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B05_WindowVista_timber",
+      "faces": 264,
+      "tone": "timber"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B05_WindowVista_tile",
+      "faces": 2396,
+      "tone": "tile"
+    },
+    {
+      "group": "Bamboo",
+      "name": "SM_C8_M3_B05_WindowVista_bronze",
+      "faces": 44,
+      "tone": "bronze"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C05_Rail_timber",
+      "faces": 14560,
+      "tone": "timber"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C05_Rail_bronze",
+      "faces": 6648,
+      "tone": "bronze"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C05_Rail_tile",
+      "faces": 408,
+      "tone": "tile"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C06_HipTurn_tile",
+      "faces": 2080,
+      "tone": "tile"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C06_HipTurn_timber",
+      "faces": 728,
+      "tone": "timber"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C06_HipTurn_stone",
+      "faces": 352,
+      "tone": "stone"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C06_HipTurn_bronze",
+      "faces": 816,
+      "tone": "bronze"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C07_Underpass_masonry",
+      "faces": 24,
+      "tone": "masonry"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C07_Underpass_timber",
+      "faces": 540,
+      "tone": "timber"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C07_Underpass_stone",
+      "faces": 644,
+      "tone": "stone"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C07_Underpass_tile",
+      "faces": 24,
+      "tone": "tile"
+    },
+    {
+      "group": "Turns",
+      "name": "SM_C8_M3_C07_Underpass_bronze",
+      "faces": 72,
+      "tone": "bronze"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D06_LakePavilion_masonry",
+      "faces": 20,
+      "tone": "masonry"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D06_LakePavilion_stone",
+      "faces": 496,
+      "tone": "stone"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D06_LakePavilion_timber",
+      "faces": 836,
+      "tone": "timber"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D06_LakePavilion_bronze",
+      "faces": 772,
+      "tone": "bronze"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D06_LakePavilion_tile",
+      "faces": 2468,
+      "tone": "tile"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D07_Boardwalk_timber",
+      "faces": 3344,
+      "tone": "timber"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D07_Boardwalk_bronze",
+      "faces": 5280,
+      "tone": "bronze"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D07_Boardwalk_tile",
+      "faces": 1760,
+      "tone": "tile"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D08_WillowLotus_moss",
+      "faces": 20352,
+      "tone": "moss"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D08_WillowLotus_leaf",
+      "faces": 5760,
+      "tone": "leaf"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D08_WillowLotus_wall",
+      "faces": 672,
+      "tone": "wall"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D08_WillowLotus_bronze",
+      "faces": 528,
+      "tone": "bronze"
+    },
+    {
+      "group": "Banks",
+      "name": "SM_C8_M3_D08_WillowLotus_timber",
+      "faces": 804,
+      "tone": "timber"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M2_J02_GateBay_bronze",
+      "faces": 48,
+      "tone": "bronze"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M2_J02_GateBay_timber",
+      "faces": 264,
+      "tone": "timber"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_J02_GateBay_Detail_bronze",
+      "faces": 2004,
+      "tone": "bronze"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_J02_GateBay_Detail_stone",
+      "faces": 24,
+      "tone": "stone"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_J02_GateBay_Detail_timber",
+      "faces": 1320,
+      "tone": "timber"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_J02_GateBay_Detail_tile",
+      "faces": 1320,
+      "tone": "tile"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J01_Perimeter_paver",
+      "faces": 12,
+      "tone": "paver"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J01_Perimeter_wall",
+      "faces": 1896,
+      "tone": "wall"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J01_Perimeter_masonry",
+      "faces": 1464,
+      "tone": "masonry"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J01_Perimeter_tile",
+      "faces": 3312,
+      "tone": "tile"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J01_Perimeter_stone",
+      "faces": 576,
+      "tone": "stone"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J01_Perimeter_jade",
+      "faces": 5472,
+      "tone": "jade"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J02_OuterGate_tile",
+      "faces": 1500,
+      "tone": "tile"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J02_OuterGate_timber",
+      "faces": 1068,
+      "tone": "timber"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J02_OuterGate_bronze",
+      "faces": 232,
+      "tone": "bronze"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J02_OuterGate_moss",
+      "faces": 3528,
+      "tone": "moss"
+    },
+    {
+      "group": "Outer",
+      "name": "SM_C8_M3_J02_OuterGate_wall",
+      "faces": 12,
+      "tone": "wall"
+    }
+  ]
+}

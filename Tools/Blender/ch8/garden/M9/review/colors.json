@@ -1,0 +1,58 @@
+[
+  {
+    "name": "SM_C8_M9_J02_Foregate",
+    "triangles": 48756,
+    "uvs": 1,
+    "distinctColors": 387,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M9_J01_Foregate",
+    "triangles": 17976,
+    "uvs": 1,
+    "distinctColors": 36,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M9_A04_Fronds",
+    "triangles": 14220,
+    "uvs": 1,
+    "distinctColors": 334,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M9_B04_Fronds",
+    "triangles": 31172,
+    "uvs": 1,
+    "distinctColors": 352,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M9_D08_Fronds",
+    "triangles": 7056,
+    "uvs": 1,
+    "distinctColors": 82,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M9_A01_Kiln",
+    "triangles": 18024,
+    "uvs": 1,
+    "distinctColors": 45,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M9_A02_Kiln",
+    "triangles": 52308,
+    "uvs": 1,
+    "distinctColors": 37,
+    "attribute": "Wash"
+  },
+  {
+    "name": "SM_C8_M9_C02_Kiln",
+    "triangles": 4956,
+    "uvs": 1,
+    "distinctColors": 35,
+    "attribute": "Wash"
+  }
+]

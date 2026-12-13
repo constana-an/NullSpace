@@ -1,0 +1,155 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/Garden_V5_M7.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/art/Blossom.fbx",
+      "pass": true,
+      "triangles": 56112,
+      "size_m": [
+        46.158,
+        22.301,
+        5.989
+      ],
+      "lowest_z": -0.507,
+      "materials": [
+        "M7 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_M7_D08_Blossom (1 pairs) - delete to save tris",
+        "qa_check: 2 parts fully enclosed, not touching (eyes/internals?): ['SM_C8_M7_D08_Blossom', 'SM_C8_M7_D08_Blossom']",
+        "qa_check: asset lowest point z=-0.507 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/art/Brook.fbx",
+      "pass": true,
+      "triangles": 62868,
+      "size_m": [
+        30.438,
+        25.058,
+        7.802
+      ],
+      "lowest_z": -2.6467,
+      "materials": [
+        "M7 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_M7_D08_Brook (1 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-2.6467 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/art/Crags.fbx",
+      "pass": true,
+      "triangles": 70912,
+      "size_m": [
+        25.414,
+        17.863,
+        19.643
+      ],
+      "lowest_z": -12.83,
+      "materials": [
+        "M7 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_M7_G04_Crags (3 pairs) - delete to save tris",
+        "qa_check: 3 parts fully enclosed, not touching (eyes/internals?): ['SM_C8_M7_G04_Crags', 'SM_C8_M7_G04_Crags', 'SM_C8_M7_G04_Crags']",
+        "qa_check: asset lowest point z=-12.83 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/art/Eaves.fbx",
+      "pass": true,
+      "triangles": 11128,
+      "size_m": [
+        45.631,
+        35.805,
+        10.075
+      ],
+      "lowest_z": 1.1642,
+      "materials": [
+        "M7 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_M7_D09_Eaves (34 pairs) - delete to save tris",
+        "qa_check: hidden back-to-back faces: SM_C8_M7_D06_Eaves (2 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=1.1642 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/art/Lanterns.fbx",
+      "pass": true,
+      "triangles": 31440,
+      "size_m": [
+        15.179,
+        10.285,
+        4.505
+      ],
+      "lowest_z": -0.1268,
+      "materials": [
+        "M7 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_C8_M7_E03_Lanterns (204 pairs) - delete to save tris",
+        "qa_check: 2 parts fully enclosed, not touching (eyes/internals?): ['SM_C8_M7_E03_Lanterns', 'SM_C8_M7_E03_Lanterns']",
+        "qa_check: asset lowest point z=-0.1268 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/art/PineGarden.fbx",
+      "pass": true,
+      "triangles": 4056,
+      "size_m": [
+        15.688,
+        44.377,
+        12.214
+      ],
+      "lowest_z": -3.0838,
+      "materials": [
+        "M7 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=-3.0838 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "/Users/shijiean/.codex/visualizations/2026/12/13/01a26f7a-1639-7962-8482-23b8d4a41422/借景/M7/art/Rain.fbx",
+      "pass": true,
+      "triangles": 30808,
+      "size_m": [
+        16.515,
+        22.088,
+        6.514
+      ],
+      "lowest_z": -0.7862,
+      "materials": [
+        "M7 Garden wash"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_C8_M7_B04_Rain: duplicate verts=1 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C8_M7_B04_Rain (1 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.7862 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

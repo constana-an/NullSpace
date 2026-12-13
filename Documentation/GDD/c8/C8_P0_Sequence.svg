@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1120" width="1200" height="1120" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#203e38" role="img" aria-labelledby="t d">
+<title id="t">P0 庭院灰盒 · 借桥、借梯与还桥</title><desc id="d">平面图标出隔院来源、两窗和三扣。纵剖说明错梯跳距。横剖对照还桥前后，桥柱位于横廊旁边，桥檐撤走后横廊通行。</desc>
+<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#1b705d"/></marker>
+<pattern id="water" width="50" height="24" patternUnits="userSpaceOnUse"><rect width="50" height="24" fill="#d6e9e8"/><path d="M3 9h19m10 10h9" stroke="#add0d0" fill="none"/></pattern>
+<pattern id="stop" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c57645"/><path d="M0 10L10 0" stroke="#f4c285" stroke-width="3"/></pattern></defs>
+<rect width="1200" height="1120" fill="#f9f7ef"/>
+<text x="36" y="44" font-size="24" fill="#203e38" text-anchor="start" font-weight="600">01   庭院平面   /   A 借桥，B 借梯</text>
+<rect x="633" y="19" width="34" height="34" fill="#1b705d" stroke="#203e38" stroke-width="1.5"/>
+<text x="650" y="42" font-size="18" fill="white" text-anchor="middle" font-weight="600">A</text>
+<text x="683" y="42" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">花窗</text>
+<path d="M775 15l21 21 -21 21 -21 -21Z" fill="#fffef8" stroke="#1b705d" stroke-width="2.3" />
+<text x="775" y="42" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="600">A</text>
+<text x="809" y="42" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">回扣</text>
+<rect x="894" y="26" width="24" height="18" fill="#e9bd86" stroke="#905125" stroke-width="1.5"/>
+<text x="930" y="42" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">借景</text>
+<rect x="1001" y="26" width="24" height="18" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<text x="1037" y="42" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">固定地面</text>
+<rect x="36" y="72" width="1128" height="77" fill="#eeefe5" stroke="#d6d9cb" stroke-width="1.5"/>
+<text x="53" y="104" font-size="20" fill="#203e38" text-anchor="start" font-weight="600">隔院来源</text>
+<text x="53" y="131" font-size="16" fill="#203e38" text-anchor="start" font-weight="400">远处示意 · 不按比例</text>
+<path d="M252 121h196M259 119v-23h182v23M240 96q111 -26 220 0Z" fill="#e9bd86" stroke="#905125" stroke-width="3" />
+<path d="M271 121v-12h69m18 0h66v12" fill="none" stroke="#905125" stroke-width="2" />
+<text x="481" y="115" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">缺栏的廊桥</text>
+<path d="M684 130v-7.0h16.0v-7.0h16.0v-7.0h16.0v-7.0h16.0v-7.0h16.0v-7.0h16.0v42Z" fill="#e9bd86" stroke="#905125" stroke-width="1.5" />
+<text x="804" y="115" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">缺角的楼梯</text>
+<text x="1132" y="116" font-size="17" fill="#1b705d" text-anchor="end" font-weight="400">两窗可借同一来源</text>
+<path d="M108 179L350 144" fill="none" stroke="#829587" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M108 179L731 144" fill="none" stroke="#829587" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M738 179L350 144" fill="none" stroke="#829587" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M738 179L731 144" fill="none" stroke="#829587" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="36" y="188" width="114" height="229" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="150" y="188" width="546" height="229" fill="url(#water)" stroke="none" stroke-width="1.5"/>
+<rect x="696" y="188" width="466" height="229" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="91" y="176" width="34" height="34" fill="#1b705d" stroke="#203e38" stroke-width="1.5"/>
+<text x="108" y="199" font-size="18" fill="white" text-anchor="middle" font-weight="600">A</text>
+<rect x="721" y="176" width="34" height="34" fill="#1b705d" stroke="#203e38" stroke-width="1.5"/>
+<text x="738" y="199" font-size="18" fill="white" text-anchor="middle" font-weight="600">B</text>
+<text x="60" y="355" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">近岸</text>
+<text x="811" y="220" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">对岸</text>
+<rect x="150" y="228" width="546" height="84" fill="#e9bd86" stroke="#905125" stroke-width="1.5"/>
+<rect x="780" y="236.4" width="201.6" height="67.2" fill="#e9bd86" stroke="#905125" stroke-width="1.5"/>
+<path d="M791.2 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M802.4 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M813.6 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M824.8 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M836.0 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M847.2 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M858.4 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M869.6 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M880.8 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M892.0 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M903.2 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M914.4 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M925.6 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M936.8 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M948.0 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M959.2 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<path d="M970.4 237v66" fill="none" stroke="#905125" stroke-width="1" />
+<rect x="981.6" y="228" width="92.4" height="176.4" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="595.2" y="337.2" width="386.4" height="67.2" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<path d="M150 222h546M150 318h546" fill="none" stroke="#905125" stroke-width="3" />
+<rect x="628.8" y="318" width="50.4" height="91" fill="url(#stop)" stroke="#905125" stroke-width="1.5"/>
+<path d="M71 270H745" fill="none" stroke="#1b705d" stroke-width="3" marker-end="url(#arr)"/>
+<path d="M795 270H1027V286" fill="none" stroke="#1b705d" stroke-width="3" marker-end="url(#arr)"/>
+<path d="M994 357H703" fill="none" stroke="#1b705d" stroke-width="3" marker-end="url(#arr)"/>
+<text x="397" y="255" font-size="18" fill="#905125" text-anchor="middle" font-weight="600">A 桥 · 13.0 m</text>
+<text x="880" y="324" font-size="17" fill="#905125" text-anchor="middle" font-weight="400">B 梯</text>
+<path d="M737 295l21 21 -21 21 -21 -21Z" fill="#fffef8" stroke="#1b705d" stroke-width="2.3" />
+<text x="737" y="322" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="600">A</text>
+<path d="M1028 294l21 21 -21 21 -21 -21Z" fill="#fffef8" stroke="#1b705d" stroke-width="2.3" />
+<text x="1028" y="321" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="600">B</text>
+<path d="M1028 354l21 21 -21 21 -21 -21Z" fill="#fffef8" stroke="#1b705d" stroke-width="2.3" />
+<text x="1028" y="381" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="600">A</text>
+<text x="824" y="389" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="400">上层固定横廊</text>
+<text x="578" y="379" font-size="18" fill="#203e38" text-anchor="end" font-weight="400">出口</text>
+<text x="1120" y="350" font-size="18" fill="#203e38" text-anchor="middle" font-weight="400">石台</text>
+<path d="M655 318V208H541" fill="none" stroke="#905125" stroke-width="1.5" />
+<text x="530" y="213" font-size="17" fill="#905125" text-anchor="end" font-weight="400">侧檐封路</text>
+<text x="36" y="450" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">方窗可取景和换景。菱形回扣只能还景，或按原样重借。</text>
+<text x="1160" y="450" font-size="17" fill="#1b705d" text-anchor="end" font-weight="400">+x 向右　+z 向下　单位 m</text>
+<path d="M34 474H1166" fill="none" stroke="#bdc8be" stroke-width="1" />
+<text x="36" y="507" font-size="23" fill="#203e38" text-anchor="start" font-weight="600">02   沿桥中线纵剖   /   A 借错梯，B 借对梯</text>
+<text x="1161" y="505" font-size="17" fill="#1b705d" text-anchor="end" font-weight="400">虚线为侧廊投影</text>
+<rect x="36" y="705" width="114" height="29" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="150" y="726" width="546" height="13" fill="url(#water)" stroke="none" stroke-width="1.5"/>
+<rect x="696" y="705" width="465" height="29" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<path d="M150 705v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v151.2Z" fill="#e9bd86" stroke="#905125" stroke-width="1.5" />
+<path d="M780 705v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v-8.399999999999999h11.2v151.2Z" fill="#e9bd86" stroke="#905125" stroke-width="1.5" />
+<rect x="981.6" y="553.8" width="92.4" height="151.2" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<path d="M595.2 554H981.6M595.2 521V571" fill="none" stroke="#1b705d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M351.6 548v12m0 -6H595.2m0 -6v12" fill="none" stroke="#829587" stroke-width="1.5" />
+<text x="473.40000000000003" y="545" font-size="17" fill="#203e38" text-anchor="middle" font-weight="400">5.8 至出口侧</text>
+<text x="614" y="544" font-size="17" fill="#203e38" text-anchor="start" font-weight="400">出口边缘 x = 10.6</text>
+<text x="994" y="544" font-size="18" fill="#203e38" text-anchor="start" font-weight="400">固定石台</text>
+<text x="330" y="535" font-size="17" fill="#905125" text-anchor="end" font-weight="400">A 梯顶</text>
+<text x="276" y="688" font-size="17" fill="#905125" text-anchor="start" font-weight="400">A 错梯</text>
+<text x="904" y="688" font-size="17" fill="#905125" text-anchor="start" font-weight="400">B 梯</text>
+<path d="M351.6 669v12m0 -6H696m0 -6v12" fill="none" stroke="#829587" stroke-width="1.5" />
+<text x="523.8" y="666" font-size="17" fill="#203e38" text-anchor="middle" font-weight="400">8.2 至对岸地面</text>
+<text x="519" y="616" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="400">向下跳估算 6.95</text>
+<path d="M1100 554h12m-6 0V705m-6 0h12" fill="none" stroke="#829587" stroke-width="2" />
+<text x="1115" y="636" font-size="17" fill="#203e38" text-anchor="start" font-weight="400">3.6</text>
+<text x="150" y="758" font-size="17" fill="#203e38" text-anchor="middle" font-weight="400">0</text>
+<text x="352" y="758" font-size="17" fill="#203e38" text-anchor="middle" font-weight="400">4.8</text>
+<text x="696" y="758" font-size="17" fill="#203e38" text-anchor="middle" font-weight="400">13</text>
+<text x="780" y="758" font-size="17" fill="#203e38" text-anchor="middle" font-weight="400">15</text>
+<text x="982" y="758" font-size="17" fill="#203e38" text-anchor="middle" font-weight="400">19.8</text>
+<text x="40" y="758" font-size="16" fill="#1b705d" text-anchor="start" font-weight="400">x / m</text>
+<path d="M34 779H1166" fill="none" stroke="#bdc8be" stroke-width="1" />
+<text x="36" y="812" font-size="23" fill="#203e38" text-anchor="start" font-weight="600">03   横剖 x = 12   /   柱子落在桥上，侧檐伸入横廊</text>
+<text x="1164" y="811" font-size="17" fill="#1b705d" text-anchor="end" font-weight="400">右侧为 +z · 横剖示意不按比例</text>
+<g transform="translate(0 0)">
+<text x="45" y="858" font-size="20" fill="#203e38" text-anchor="start" font-weight="600">还桥前</text>
+<rect x="50" y="1069" width="503" height="24" fill="url(#water)" stroke="none" stroke-width="1.5"/>
+<rect x="340" y="950" width="108" height="12" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="340" y="872" width="108" height="8" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="438" y="880" width="10" height="70" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="96" y="1058" width="180" height="10" fill="#e9bd86" stroke="#905125" stroke-width="1.5"/>
+<path d="M110 1058V934M262 1058V934" fill="none" stroke="#905125" stroke-width="8" />
+<path d="M74 936L186 888L298 936Z" fill="#e9bd86" stroke="#905125" stroke-width="2" />
+<rect x="262" y="902" width="188" height="54" fill="url(#stop)" stroke="#905125" stroke-width="1.5"/>
+<text x="351" y="937" font-size="17" fill="#43270e" text-anchor="middle" font-weight="600">实体檐梁</text>
+<text x="400" y="871" font-size="17" fill="#905125" text-anchor="middle" font-weight="400">上方仅余 1.0</text>
+<text x="184" y="1034" font-size="18" fill="#905125" text-anchor="middle" font-weight="400">桥面</text>
+<text x="280" y="997" font-size="17" fill="#203e38" text-anchor="start" font-weight="400">侧廊地面 y = 3.6</text>
+</g>
+<g transform="translate(595 0)">
+<text x="45" y="858" font-size="20" fill="#203e38" text-anchor="start" font-weight="600">还桥后</text>
+<rect x="50" y="1069" width="503" height="24" fill="url(#water)" stroke="none" stroke-width="1.5"/>
+<rect x="340" y="950" width="108" height="12" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="340" y="872" width="108" height="8" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<rect x="438" y="880" width="10" height="70" fill="#dce2d6" stroke="#829587" stroke-width="1.5"/>
+<text x="396" y="866" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="400">净高 2.6</text>
+<path d="M389 911v22l-8 16m8 -16l9 16m-20 -25l11 -8 11 7" fill="none" stroke="#1b705d" stroke-width="4" />
+<circle cx="389" cy="904" r="6" fill="#1b705d"/>
+<text x="390" y="992" font-size="18" fill="#1b705d" text-anchor="middle" font-weight="600">固定横廊可通行</text>
+<text x="176" y="964" font-size="18" fill="#905125" text-anchor="middle" font-weight="400">桥与侧檐一同撤走</text>
+</g>
+</svg>

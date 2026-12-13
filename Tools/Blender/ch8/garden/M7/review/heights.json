@@ -1,0 +1,2777 @@
+{
+  "sha256": "6010e7791c3387402961cccdbffe92d08c2b3bc14f7e7c5e1bd81bd617446e28",
+  "samples": [
+    {
+      "id": "near lip",
+      "group": "Garden",
+      "x": 0,
+      "z": -11.12,
+      "proxy": -0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "far lip",
+      "group": "Broken",
+      "x": 0.8,
+      "z": -4.47,
+      "proxy": 0.4,
+      "collision": 0.4,
+      "mm": 0.0
+    },
+    {
+      "id": "joined",
+      "group": "Joined",
+      "x": 0,
+      "z": -7,
+      "proxy": -0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "under",
+      "group": "Garden",
+      "x": -6,
+      "z": 10,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "upper",
+      "group": "Garden",
+      "x": -6,
+      "z": 10,
+      "proxy": 4.0,
+      "collision": 4.0,
+      "mm": 0.0
+    },
+    {
+      "id": "stair 01",
+      "group": "Garden",
+      "x": -21,
+      "z": -0.72,
+      "proxy": 0.16667,
+      "collision": 0.166665,
+      "mm": 0.0
+    },
+    {
+      "id": "stair 12",
+      "group": "Garden",
+      "x": -21,
+      "z": 2.8,
+      "proxy": 2.0,
+      "collision": 2.0,
+      "mm": 0.0
+    },
+    {
+      "id": "stair 24",
+      "group": "Garden",
+      "x": -21,
+      "z": 8.24,
+      "proxy": 4.0,
+      "collision": 4.0,
+      "mm": 0.0
+    },
+    {
+      "id": "moon",
+      "group": "Garden",
+      "x": 21.2,
+      "z": 12,
+      "proxy": 4.0,
+      "collision": 4.0,
+      "mm": 0.0
+    },
+    {
+      "id": "sill",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 22.36,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "cross",
+      "group": "Summit",
+      "x": 23.4,
+      "z": 22.44,
+      "proxy": 8.009,
+      "collision": 8.0,
+      "mm": 9.0
+    },
+    {
+      "id": "peak",
+      "group": "Summit",
+      "x": 23.47,
+      "z": 31.05,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "passage",
+      "group": "Turns",
+      "x": -11,
+      "z": 13.05,
+      "proxy": 0.0145,
+      "collision": 0.0,
+      "mm": 14.5
+    },
+    {
+      "id": "pavilion",
+      "group": "Banks",
+      "x": 6.4,
+      "z": 3.04,
+      "proxy": 0.002,
+      "collision": 0.0,
+      "mm": 2.0
+    },
+    {
+      "id": "plank",
+      "group": "Banks",
+      "x": 3.7,
+      "z": -1,
+      "proxy": 0.015,
+      "collision": 0.0,
+      "mm": 15.0
+    },
+    {
+      "id": "outside",
+      "group": "Outer",
+      "x": 0,
+      "z": -50,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "doorway",
+      "group": "Outer",
+      "x": 0,
+      "z": -48.02,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "night",
+      "group": "Night",
+      "x": 0,
+      "z": 1,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "landing",
+      "group": "Night",
+      "x": 0,
+      "z": -5.6,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "west wing",
+      "group": "Night",
+      "x": -5.38,
+      "z": -0.8,
+      "proxy": -0.0025,
+      "collision": 0.0,
+      "mm": 2.5
+    },
+    {
+      "id": "east wing",
+      "group": "Night",
+      "x": 5.38,
+      "z": 1,
+      "proxy": -0.0025,
+      "collision": 0.0,
+      "mm": 2.5
+    },
+    {
+      "id": "paper",
+      "group": "Night",
+      "x": 0,
+      "z": 5.2,
+      "proxy": -0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "west",
+      "group": "Stone",
+      "x": -10,
+      "z": 0,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "east",
+      "group": "Stone",
+      "x": 10,
+      "z": 0,
+      "proxy": 0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "mirror",
+      "group": "Banks",
+      "x": 6.4,
+      "z": -1.69,
+      "proxy": -0.0,
+      "collision": 0.0,
+      "mm": 0.0
+    },
+    {
+      "id": "index",
+      "group": "Garden",
+      "x": 21.2,
+      "z": 9.13,
+      "proxy": 4.0,
+      "collision": 4.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 22.779999999999998,
+      "z": 19.6,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 22.779999999999998,
+      "z": 20.85,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 22.779999999999998,
+      "z": 21.5,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 22.779999999999998,
+      "z": 21.97,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 22.779999999999998,
+      "z": 22.17,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 22.779999999999998,
+      "z": 22.39,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 22.779999999999998,
+      "z": 22.42,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 22.779999999999998,
+      "z": 23.22,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 22.779999999999998,
+      "z": 25.34,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 22.779999999999998,
+      "z": 27.13,
+      "proxy": 8.009,
+      "collision": 8.0,
+      "mm": 9.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 19.6,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 20.85,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 21.5,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 21.97,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 22.17,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 23.4,
+      "z": 22.39,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 23.4,
+      "z": 22.42,
+      "proxy": 7.985,
+      "collision": 8.0,
+      "mm": 15.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 23.4,
+      "z": 23.22,
+      "proxy": 7.985,
+      "collision": 8.0,
+      "mm": 15.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 23.4,
+      "z": 25.34,
+      "proxy": 7.985,
+      "collision": 8.0,
+      "mm": 15.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 23.4,
+      "z": 27.13,
+      "proxy": 8.009,
+      "collision": 8.0,
+      "mm": 9.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 24.02,
+      "z": 19.6,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 24.02,
+      "z": 20.85,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 24.02,
+      "z": 21.5,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 24.02,
+      "z": 21.97,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 24.02,
+      "z": 22.17,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Garden",
+      "x": 24.02,
+      "z": 22.39,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 24.02,
+      "z": 22.42,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 24.02,
+      "z": 23.22,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 24.02,
+      "z": 25.34,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "window strip",
+      "group": "Summit",
+      "x": 24.02,
+      "z": 27.13,
+      "proxy": 8.009,
+      "collision": 8.0,
+      "mm": 9.0
+    },
+    {
+      "id": "ridge",
+      "group": "Summit",
+      "x": 23.46,
+      "z": 27.36,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "ridge",
+      "group": "Summit",
+      "x": 23.46,
+      "z": 33.44,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "ridge",
+      "group": "Summit",
+      "x": 23.46,
+      "z": 35.62,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "ridge",
+      "group": "Summit",
+      "x": 23.46,
+      "z": 48.42,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "ridge",
+      "group": "Summit",
+      "x": 23.46,
+      "z": 61.27,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "ridge",
+      "group": "Summit",
+      "x": 23.46,
+      "z": 61.84,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "ridge",
+      "group": "Summit",
+      "x": 23.46,
+      "z": 64.86,
+      "proxy": 8.0,
+      "collision": 8.0,
+      "mm": 0.0
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -6.0,
+      "z": -1.17,
+      "proxy": -0.00411,
+      "collision": 0.0,
+      "mm": 4.11
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -6.0,
+      "z": -0.77,
+      "proxy": -0.00638,
+      "collision": 0.0,
+      "mm": 6.38
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -6.0,
+      "z": 0,
+      "proxy": 0.01467,
+      "collision": 0.0,
+      "mm": 14.67
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -6.0,
+      "z": 0.77,
+      "proxy": -0.00638,
+      "collision": 0.0,
+      "mm": 6.38
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -6.0,
+      "z": 1.17,
+      "proxy": -0.00411,
+      "collision": 0.0,
+      "mm": 4.11
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.75,
+      "z": -1.17,
+      "proxy": 0.00012,
+      "collision": 0.0,
+      "mm": 0.12
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.75,
+      "z": -0.77,
+      "proxy": -0.00542,
+      "collision": 0.0,
+      "mm": 5.42
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.75,
+      "z": 0,
+      "proxy": 0.01558,
+      "collision": 0.0,
+      "mm": 15.58
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.75,
+      "z": 0.77,
+      "proxy": -0.00542,
+      "collision": 0.0,
+      "mm": 5.42
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.75,
+      "z": 1.17,
+      "proxy": 0.00012,
+      "collision": 0.0,
+      "mm": 0.12
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.5,
+      "z": -1.17,
+      "proxy": -0.00448,
+      "collision": 0.0,
+      "mm": 4.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.5,
+      "z": -0.77,
+      "proxy": -0.00448,
+      "collision": 0.0,
+      "mm": 4.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.5,
+      "z": 0,
+      "proxy": 0.01652,
+      "collision": 0.0,
+      "mm": 16.52
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.5,
+      "z": 0.77,
+      "proxy": -0.00448,
+      "collision": 0.0,
+      "mm": 4.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.5,
+      "z": 1.17,
+      "proxy": -0.00448,
+      "collision": 0.0,
+      "mm": 4.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.25,
+      "z": -1.17,
+      "proxy": -0.00358,
+      "collision": 0.0,
+      "mm": 3.58
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.25,
+      "z": -0.77,
+      "proxy": -0.00358,
+      "collision": 0.0,
+      "mm": 3.58
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.25,
+      "z": 0,
+      "proxy": 0.01742,
+      "collision": 0.0,
+      "mm": 17.42
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.25,
+      "z": 0.77,
+      "proxy": -0.00358,
+      "collision": 0.0,
+      "mm": 3.58
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.25,
+      "z": 1.17,
+      "proxy": -0.00358,
+      "collision": 0.0,
+      "mm": 3.58
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.0,
+      "z": -1.17,
+      "proxy": -0.00273,
+      "collision": 0.0,
+      "mm": 2.73
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.0,
+      "z": -0.77,
+      "proxy": -0.00273,
+      "collision": 0.0,
+      "mm": 2.73
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.0,
+      "z": 0,
+      "proxy": 0.01827,
+      "collision": 0.0,
+      "mm": 18.27
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.0,
+      "z": 0.77,
+      "proxy": -0.00273,
+      "collision": 0.0,
+      "mm": 2.73
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -5.0,
+      "z": 1.17,
+      "proxy": -0.00273,
+      "collision": 0.0,
+      "mm": 2.73
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.75,
+      "z": -1.17,
+      "proxy": -0.00194,
+      "collision": 0.0,
+      "mm": 1.94
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.75,
+      "z": -0.77,
+      "proxy": -0.00194,
+      "collision": 0.0,
+      "mm": 1.94
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.75,
+      "z": 0,
+      "proxy": 0.01906,
+      "collision": 0.0,
+      "mm": 19.06
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.75,
+      "z": 0.77,
+      "proxy": -0.00194,
+      "collision": 0.0,
+      "mm": 1.94
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.75,
+      "z": 1.17,
+      "proxy": -0.00194,
+      "collision": 0.0,
+      "mm": 1.94
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.5,
+      "z": -1.17,
+      "proxy": -0.00123,
+      "collision": 0.0,
+      "mm": 1.23
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.5,
+      "z": -0.77,
+      "proxy": -0.00123,
+      "collision": 0.0,
+      "mm": 1.23
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.5,
+      "z": 0,
+      "proxy": 0.01977,
+      "collision": 0.0,
+      "mm": 19.77
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.5,
+      "z": 0.77,
+      "proxy": -0.00123,
+      "collision": 0.0,
+      "mm": 1.23
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.5,
+      "z": 1.17,
+      "proxy": -0.00123,
+      "collision": 0.0,
+      "mm": 1.23
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.25,
+      "z": -1.17,
+      "proxy": -0.0006,
+      "collision": 0.0,
+      "mm": 0.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.25,
+      "z": -0.77,
+      "proxy": -0.0006,
+      "collision": 0.0,
+      "mm": 0.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.25,
+      "z": 0,
+      "proxy": 0.0204,
+      "collision": 0.0,
+      "mm": 20.4
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.25,
+      "z": 0.77,
+      "proxy": -0.0006,
+      "collision": 0.0,
+      "mm": 0.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.25,
+      "z": 1.17,
+      "proxy": -0.0006,
+      "collision": 0.0,
+      "mm": 0.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.0,
+      "z": -1.17,
+      "proxy": -7e-05,
+      "collision": 0.0,
+      "mm": 0.07
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.0,
+      "z": -0.77,
+      "proxy": -7e-05,
+      "collision": 0.0,
+      "mm": 0.07
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.0,
+      "z": 0,
+      "proxy": 0.02093,
+      "collision": 0.0,
+      "mm": 20.93
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.0,
+      "z": 0.77,
+      "proxy": -7e-05,
+      "collision": 0.0,
+      "mm": 0.07
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -4.0,
+      "z": 1.17,
+      "proxy": -7e-05,
+      "collision": 0.0,
+      "mm": 0.07
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.75,
+      "z": -1.17,
+      "proxy": 0.00036,
+      "collision": 0.0,
+      "mm": 0.36
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.75,
+      "z": -0.77,
+      "proxy": 0.00036,
+      "collision": 0.0,
+      "mm": 0.36
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.75,
+      "z": 0,
+      "proxy": 0.02136,
+      "collision": 0.0,
+      "mm": 21.36
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.75,
+      "z": 0.77,
+      "proxy": 0.00036,
+      "collision": 0.0,
+      "mm": 0.36
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.75,
+      "z": 1.17,
+      "proxy": 0.00036,
+      "collision": 0.0,
+      "mm": 0.36
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.5,
+      "z": -1.17,
+      "proxy": 0.00068,
+      "collision": 0.0,
+      "mm": 0.68
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.5,
+      "z": -0.77,
+      "proxy": 0.00068,
+      "collision": 0.0,
+      "mm": 0.68
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.5,
+      "z": 0,
+      "proxy": 0.02168,
+      "collision": 0.0,
+      "mm": 21.68
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.5,
+      "z": 0.77,
+      "proxy": 0.00068,
+      "collision": 0.0,
+      "mm": 0.68
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.5,
+      "z": 1.17,
+      "proxy": 0.00068,
+      "collision": 0.0,
+      "mm": 0.68
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.25,
+      "z": -1.17,
+      "proxy": 0.00089,
+      "collision": 0.0,
+      "mm": 0.89
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.25,
+      "z": -0.77,
+      "proxy": 0.00089,
+      "collision": 0.0,
+      "mm": 0.89
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.25,
+      "z": 0,
+      "proxy": 0.02189,
+      "collision": 0.0,
+      "mm": 21.89
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.25,
+      "z": 0.77,
+      "proxy": 0.02583,
+      "collision": 0.0,
+      "mm": 25.83
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.25,
+      "z": 1.17,
+      "proxy": 0.00089,
+      "collision": 0.0,
+      "mm": 0.89
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.0,
+      "z": -1.17,
+      "proxy": 0.00098,
+      "collision": 0.0,
+      "mm": 0.98
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.0,
+      "z": -0.77,
+      "proxy": 0.00098,
+      "collision": 0.0,
+      "mm": 0.98
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.0,
+      "z": 0,
+      "proxy": 0.02198,
+      "collision": 0.0,
+      "mm": 21.98
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.0,
+      "z": 0.77,
+      "proxy": 0.00098,
+      "collision": 0.0,
+      "mm": 0.98
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -3.0,
+      "z": 1.17,
+      "proxy": 0.00289,
+      "collision": 0.0,
+      "mm": 2.89
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.75,
+      "z": -1.17,
+      "proxy": 0.00095,
+      "collision": 0.0,
+      "mm": 0.95
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.75,
+      "z": -0.77,
+      "proxy": 0.00095,
+      "collision": 0.0,
+      "mm": 0.95
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.75,
+      "z": 0,
+      "proxy": 0.02196,
+      "collision": 0.0,
+      "mm": 21.96
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.75,
+      "z": 0.77,
+      "proxy": 0.00096,
+      "collision": 0.0,
+      "mm": 0.96
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.75,
+      "z": 1.17,
+      "proxy": 0.00096,
+      "collision": 0.0,
+      "mm": 0.96
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.5,
+      "z": -1.17,
+      "proxy": 0.00081,
+      "collision": 0.0,
+      "mm": 0.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.5,
+      "z": -0.77,
+      "proxy": 0.00081,
+      "collision": 0.0,
+      "mm": 0.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.5,
+      "z": 0,
+      "proxy": 0.02181,
+      "collision": 0.0,
+      "mm": 21.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.5,
+      "z": 0.77,
+      "proxy": 0.00081,
+      "collision": 0.0,
+      "mm": 0.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.5,
+      "z": 1.17,
+      "proxy": 0.00081,
+      "collision": 0.0,
+      "mm": 0.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.25,
+      "z": -1.17,
+      "proxy": 0.00055,
+      "collision": 0.0,
+      "mm": 0.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.25,
+      "z": -0.77,
+      "proxy": 0.00055,
+      "collision": 0.0,
+      "mm": 0.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.25,
+      "z": 0,
+      "proxy": 0.02155,
+      "collision": 0.0,
+      "mm": 21.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.25,
+      "z": 0.77,
+      "proxy": 0.00055,
+      "collision": 0.0,
+      "mm": 0.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.25,
+      "z": 1.17,
+      "proxy": 0.00055,
+      "collision": 0.0,
+      "mm": 0.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.0,
+      "z": -1.17,
+      "proxy": 0.00018,
+      "collision": 0.0,
+      "mm": 0.18
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.0,
+      "z": -0.77,
+      "proxy": 0.00018,
+      "collision": 0.0,
+      "mm": 0.18
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.0,
+      "z": 0,
+      "proxy": 0.02118,
+      "collision": 0.0,
+      "mm": 21.18
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.0,
+      "z": 0.77,
+      "proxy": 0.00018,
+      "collision": 0.0,
+      "mm": 0.18
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -2.0,
+      "z": 1.17,
+      "proxy": 0.00018,
+      "collision": 0.0,
+      "mm": 0.18
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.75,
+      "z": -1.17,
+      "proxy": -0.0003,
+      "collision": 0.0,
+      "mm": 0.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.75,
+      "z": -0.77,
+      "proxy": -0.0003,
+      "collision": 0.0,
+      "mm": 0.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.75,
+      "z": 0,
+      "proxy": 0.0207,
+      "collision": 0.0,
+      "mm": 20.7
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.75,
+      "z": 0.77,
+      "proxy": -0.0003,
+      "collision": 0.0,
+      "mm": 0.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.75,
+      "z": 1.17,
+      "proxy": -0.0003,
+      "collision": 0.0,
+      "mm": 0.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.5,
+      "z": -1.17,
+      "proxy": -0.00088,
+      "collision": 0.0,
+      "mm": 0.88
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.5,
+      "z": -0.77,
+      "proxy": -0.00088,
+      "collision": 0.0,
+      "mm": 0.88
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.5,
+      "z": 0,
+      "proxy": 0.02012,
+      "collision": 0.0,
+      "mm": 20.12
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.5,
+      "z": 0.77,
+      "proxy": -0.00088,
+      "collision": 0.0,
+      "mm": 0.88
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.5,
+      "z": 1.17,
+      "proxy": -0.00088,
+      "collision": 0.0,
+      "mm": 0.88
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.25,
+      "z": -1.17,
+      "proxy": -0.00155,
+      "collision": 0.0,
+      "mm": 1.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.25,
+      "z": -0.77,
+      "proxy": -0.00155,
+      "collision": 0.0,
+      "mm": 1.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.25,
+      "z": 0,
+      "proxy": 0.01945,
+      "collision": 0.0,
+      "mm": 19.45
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.25,
+      "z": 0.77,
+      "proxy": -0.00155,
+      "collision": 0.0,
+      "mm": 1.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.25,
+      "z": 1.17,
+      "proxy": -0.00155,
+      "collision": 0.0,
+      "mm": 1.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.0,
+      "z": -1.17,
+      "proxy": -0.0023,
+      "collision": 0.0,
+      "mm": 2.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.0,
+      "z": -0.77,
+      "proxy": -0.0023,
+      "collision": 0.0,
+      "mm": 2.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.0,
+      "z": 0,
+      "proxy": 0.0187,
+      "collision": 0.0,
+      "mm": 18.7
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.0,
+      "z": 0.77,
+      "proxy": -0.0023,
+      "collision": 0.0,
+      "mm": 2.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -1.0,
+      "z": 1.17,
+      "proxy": -0.0023,
+      "collision": 0.0,
+      "mm": 2.3
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.75,
+      "z": -1.17,
+      "proxy": -0.00312,
+      "collision": 0.0,
+      "mm": 3.12
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.75,
+      "z": -0.77,
+      "proxy": -0.00312,
+      "collision": 0.0,
+      "mm": 3.12
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.75,
+      "z": 0,
+      "proxy": 0.01788,
+      "collision": 0.0,
+      "mm": 17.88
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.75,
+      "z": 0.77,
+      "proxy": -0.00312,
+      "collision": 0.0,
+      "mm": 3.12
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.75,
+      "z": 1.17,
+      "proxy": -0.00312,
+      "collision": 0.0,
+      "mm": 3.12
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.5,
+      "z": -1.17,
+      "proxy": -0.004,
+      "collision": 0.0,
+      "mm": 4.0
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.5,
+      "z": -0.77,
+      "proxy": -0.004,
+      "collision": 0.0,
+      "mm": 4.0
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.5,
+      "z": 0,
+      "proxy": 0.017,
+      "collision": 0.0,
+      "mm": 17.0
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.5,
+      "z": 0.77,
+      "proxy": -0.004,
+      "collision": 0.0,
+      "mm": 4.0
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.5,
+      "z": 1.17,
+      "proxy": -0.004,
+      "collision": 0.0,
+      "mm": 4.0
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.25,
+      "z": -1.17,
+      "proxy": -0.00492,
+      "collision": 0.0,
+      "mm": 4.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.25,
+      "z": -0.77,
+      "proxy": -0.00492,
+      "collision": 0.0,
+      "mm": 4.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.25,
+      "z": 0,
+      "proxy": 0.01608,
+      "collision": 0.0,
+      "mm": 16.08
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.25,
+      "z": 0.77,
+      "proxy": -0.00492,
+      "collision": 0.0,
+      "mm": 4.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": -0.25,
+      "z": 1.17,
+      "proxy": -0.00492,
+      "collision": 0.0,
+      "mm": 4.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.0,
+      "z": -1.17,
+      "proxy": -0.00587,
+      "collision": 0.0,
+      "mm": 5.87
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.0,
+      "z": -0.77,
+      "proxy": -0.00587,
+      "collision": 0.0,
+      "mm": 5.87
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.0,
+      "z": 0,
+      "proxy": 0.01513,
+      "collision": 0.0,
+      "mm": 15.13
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.0,
+      "z": 0.77,
+      "proxy": -0.00587,
+      "collision": 0.0,
+      "mm": 5.87
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.0,
+      "z": 1.17,
+      "proxy": -0.00587,
+      "collision": 0.0,
+      "mm": 5.87
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.25,
+      "z": -1.17,
+      "proxy": -0.00684,
+      "collision": 0.0,
+      "mm": 6.84
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.25,
+      "z": -0.77,
+      "proxy": -0.00684,
+      "collision": 0.0,
+      "mm": 6.84
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.25,
+      "z": 0,
+      "proxy": 0.01416,
+      "collision": 0.0,
+      "mm": 14.16
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.25,
+      "z": 0.77,
+      "proxy": -0.00684,
+      "collision": 0.0,
+      "mm": 6.84
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.25,
+      "z": 1.17,
+      "proxy": -0.00684,
+      "collision": 0.0,
+      "mm": 6.84
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.5,
+      "z": -1.17,
+      "proxy": -0.00781,
+      "collision": 0.0,
+      "mm": 7.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.5,
+      "z": -0.77,
+      "proxy": -0.00781,
+      "collision": 0.0,
+      "mm": 7.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.5,
+      "z": 0,
+      "proxy": 0.01319,
+      "collision": 0.0,
+      "mm": 13.19
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.5,
+      "z": 0.77,
+      "proxy": -0.00781,
+      "collision": 0.0,
+      "mm": 7.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.5,
+      "z": 1.17,
+      "proxy": -0.00781,
+      "collision": 0.0,
+      "mm": 7.81
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.75,
+      "z": -1.17,
+      "proxy": -0.00877,
+      "collision": 0.0,
+      "mm": 8.77
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.75,
+      "z": -0.77,
+      "proxy": -0.00877,
+      "collision": 0.0,
+      "mm": 8.77
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.75,
+      "z": 0,
+      "proxy": 0.01223,
+      "collision": 0.0,
+      "mm": 12.23
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.75,
+      "z": 0.77,
+      "proxy": -0.00877,
+      "collision": 0.0,
+      "mm": 8.77
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 0.75,
+      "z": 1.17,
+      "proxy": -0.00877,
+      "collision": 0.0,
+      "mm": 8.77
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.0,
+      "z": -1.17,
+      "proxy": -0.00971,
+      "collision": 0.0,
+      "mm": 9.71
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.0,
+      "z": -0.77,
+      "proxy": -0.00971,
+      "collision": 0.0,
+      "mm": 9.71
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.0,
+      "z": 0,
+      "proxy": 0.01129,
+      "collision": 0.0,
+      "mm": 11.29
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.0,
+      "z": 0.77,
+      "proxy": -0.00971,
+      "collision": 0.0,
+      "mm": 9.71
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.0,
+      "z": 1.17,
+      "proxy": -0.00971,
+      "collision": 0.0,
+      "mm": 9.71
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.25,
+      "z": -1.17,
+      "proxy": -0.0106,
+      "collision": 0.0,
+      "mm": 10.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.25,
+      "z": -0.77,
+      "proxy": -0.0106,
+      "collision": 0.0,
+      "mm": 10.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.25,
+      "z": 0,
+      "proxy": 0.0104,
+      "collision": 0.0,
+      "mm": 10.4
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.25,
+      "z": 0.77,
+      "proxy": -0.0106,
+      "collision": 0.0,
+      "mm": 10.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.25,
+      "z": 1.17,
+      "proxy": -0.0106,
+      "collision": 0.0,
+      "mm": 10.6
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.5,
+      "z": -1.17,
+      "proxy": -0.01144,
+      "collision": 0.0,
+      "mm": 11.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.5,
+      "z": -0.77,
+      "proxy": -0.01144,
+      "collision": 0.0,
+      "mm": 11.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.5,
+      "z": 0,
+      "proxy": 0.00956,
+      "collision": 0.0,
+      "mm": 9.56
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.5,
+      "z": 0.77,
+      "proxy": -0.01144,
+      "collision": 0.0,
+      "mm": 11.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.5,
+      "z": 1.17,
+      "proxy": -0.01144,
+      "collision": 0.0,
+      "mm": 11.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.75,
+      "z": -1.17,
+      "proxy": -0.01221,
+      "collision": 0.0,
+      "mm": 12.21
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.75,
+      "z": -0.77,
+      "proxy": -0.01221,
+      "collision": 0.0,
+      "mm": 12.21
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.75,
+      "z": 0,
+      "proxy": 0.00879,
+      "collision": 0.0,
+      "mm": 8.79
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.75,
+      "z": 0.77,
+      "proxy": -0.01221,
+      "collision": 0.0,
+      "mm": 12.21
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 1.75,
+      "z": 1.17,
+      "proxy": -0.01221,
+      "collision": 0.0,
+      "mm": 12.21
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.0,
+      "z": -1.17,
+      "proxy": -0.01291,
+      "collision": 0.0,
+      "mm": 12.91
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.0,
+      "z": -0.77,
+      "proxy": -0.01291,
+      "collision": 0.0,
+      "mm": 12.91
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.0,
+      "z": 0,
+      "proxy": 0.00809,
+      "collision": 0.0,
+      "mm": 8.09
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.0,
+      "z": 0.77,
+      "proxy": -0.01291,
+      "collision": 0.0,
+      "mm": 12.91
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.0,
+      "z": 1.17,
+      "proxy": -0.01291,
+      "collision": 0.0,
+      "mm": 12.91
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.25,
+      "z": -1.17,
+      "proxy": -0.01352,
+      "collision": 0.0,
+      "mm": 13.52
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.25,
+      "z": -0.77,
+      "proxy": -0.01352,
+      "collision": 0.0,
+      "mm": 13.52
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.25,
+      "z": 0,
+      "proxy": 0.00748,
+      "collision": 0.0,
+      "mm": 7.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.25,
+      "z": 0.77,
+      "proxy": -0.01352,
+      "collision": 0.0,
+      "mm": 13.52
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.25,
+      "z": 1.17,
+      "proxy": -0.01352,
+      "collision": 0.0,
+      "mm": 13.52
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.5,
+      "z": -1.17,
+      "proxy": -0.01403,
+      "collision": 0.0,
+      "mm": 14.03
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.5,
+      "z": -0.77,
+      "proxy": -0.01403,
+      "collision": 0.0,
+      "mm": 14.03
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.5,
+      "z": 0,
+      "proxy": 0.00697,
+      "collision": 0.0,
+      "mm": 6.97
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.5,
+      "z": 0.77,
+      "proxy": -0.01403,
+      "collision": 0.0,
+      "mm": 14.03
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.5,
+      "z": 1.17,
+      "proxy": -0.01403,
+      "collision": 0.0,
+      "mm": 14.03
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.75,
+      "z": -1.17,
+      "proxy": -0.01444,
+      "collision": 0.0,
+      "mm": 14.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.75,
+      "z": -0.77,
+      "proxy": -0.01444,
+      "collision": 0.0,
+      "mm": 14.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.75,
+      "z": 0,
+      "proxy": 0.00656,
+      "collision": 0.0,
+      "mm": 6.56
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.75,
+      "z": 0.77,
+      "proxy": -0.01444,
+      "collision": 0.0,
+      "mm": 14.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 2.75,
+      "z": 1.17,
+      "proxy": -0.01444,
+      "collision": 0.0,
+      "mm": 14.44
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.0,
+      "z": -1.17,
+      "proxy": -0.01474,
+      "collision": 0.0,
+      "mm": 14.74
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.0,
+      "z": -0.77,
+      "proxy": -0.01474,
+      "collision": 0.0,
+      "mm": 14.74
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.0,
+      "z": 0,
+      "proxy": 0.00626,
+      "collision": 0.0,
+      "mm": 6.26
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.0,
+      "z": 0.77,
+      "proxy": -0.01474,
+      "collision": 0.0,
+      "mm": 14.74
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.0,
+      "z": 1.17,
+      "proxy": -0.01474,
+      "collision": 0.0,
+      "mm": 14.74
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.25,
+      "z": -1.17,
+      "proxy": -0.01492,
+      "collision": 0.0,
+      "mm": 14.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.25,
+      "z": -0.77,
+      "proxy": -0.01492,
+      "collision": 0.0,
+      "mm": 14.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.25,
+      "z": 0,
+      "proxy": 0.00608,
+      "collision": 0.0,
+      "mm": 6.08
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.25,
+      "z": 0.77,
+      "proxy": -0.01492,
+      "collision": 0.0,
+      "mm": 14.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.25,
+      "z": 1.17,
+      "proxy": -0.01492,
+      "collision": 0.0,
+      "mm": 14.92
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.5,
+      "z": -1.17,
+      "proxy": -0.01499,
+      "collision": 0.0,
+      "mm": 14.99
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.5,
+      "z": -0.77,
+      "proxy": -0.01499,
+      "collision": 0.0,
+      "mm": 14.99
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.5,
+      "z": 0,
+      "proxy": 0.00601,
+      "collision": 0.0,
+      "mm": 6.01
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.5,
+      "z": 0.77,
+      "proxy": -0.01499,
+      "collision": 0.0,
+      "mm": 14.99
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.5,
+      "z": 1.17,
+      "proxy": -0.01499,
+      "collision": 0.0,
+      "mm": 14.99
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.75,
+      "z": -1.17,
+      "proxy": -0.01493,
+      "collision": 0.0,
+      "mm": 14.93
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.75,
+      "z": -0.77,
+      "proxy": -0.01493,
+      "collision": 0.0,
+      "mm": 14.93
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.75,
+      "z": 0,
+      "proxy": 0.00607,
+      "collision": 0.0,
+      "mm": 6.07
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.75,
+      "z": 0.77,
+      "proxy": -0.01493,
+      "collision": 0.0,
+      "mm": 14.93
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 3.75,
+      "z": 1.17,
+      "proxy": -0.01493,
+      "collision": 0.0,
+      "mm": 14.93
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.0,
+      "z": -1.17,
+      "proxy": -0.01476,
+      "collision": 0.0,
+      "mm": 14.76
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.0,
+      "z": -0.77,
+      "proxy": -0.01476,
+      "collision": 0.0,
+      "mm": 14.76
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.0,
+      "z": 0,
+      "proxy": 0.00624,
+      "collision": 0.0,
+      "mm": 6.24
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.0,
+      "z": 0.77,
+      "proxy": -0.01476,
+      "collision": 0.0,
+      "mm": 14.76
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.0,
+      "z": 1.17,
+      "proxy": -0.01476,
+      "collision": 0.0,
+      "mm": 14.76
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.25,
+      "z": -1.17,
+      "proxy": -0.01448,
+      "collision": 0.0,
+      "mm": 14.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.25,
+      "z": -0.77,
+      "proxy": -0.01448,
+      "collision": 0.0,
+      "mm": 14.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.25,
+      "z": 0,
+      "proxy": 0.00652,
+      "collision": 0.0,
+      "mm": 6.52
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.25,
+      "z": 0.77,
+      "proxy": -0.01448,
+      "collision": 0.0,
+      "mm": 14.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.25,
+      "z": 1.17,
+      "proxy": -0.01448,
+      "collision": 0.0,
+      "mm": 14.48
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.5,
+      "z": -1.17,
+      "proxy": -0.01409,
+      "collision": 0.0,
+      "mm": 14.09
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.5,
+      "z": -0.77,
+      "proxy": -0.01409,
+      "collision": 0.0,
+      "mm": 14.09
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.5,
+      "z": 0,
+      "proxy": 0.00691,
+      "collision": 0.0,
+      "mm": 6.91
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.5,
+      "z": 0.77,
+      "proxy": -0.01409,
+      "collision": 0.0,
+      "mm": 14.09
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.5,
+      "z": 1.17,
+      "proxy": -0.01409,
+      "collision": 0.0,
+      "mm": 14.09
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.75,
+      "z": -1.17,
+      "proxy": -0.01359,
+      "collision": 0.0,
+      "mm": 13.59
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.75,
+      "z": -0.77,
+      "proxy": -0.01359,
+      "collision": 0.0,
+      "mm": 13.59
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.75,
+      "z": 0,
+      "proxy": 0.00741,
+      "collision": 0.0,
+      "mm": 7.41
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.75,
+      "z": 0.77,
+      "proxy": -0.01359,
+      "collision": 0.0,
+      "mm": 13.59
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 4.75,
+      "z": 1.17,
+      "proxy": -0.01359,
+      "collision": 0.0,
+      "mm": 13.59
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.0,
+      "z": -1.17,
+      "proxy": -0.01305,
+      "collision": 0.0,
+      "mm": 13.05
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.0,
+      "z": -0.77,
+      "proxy": -0.01309,
+      "collision": 0.0,
+      "mm": 13.09
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.0,
+      "z": 0,
+      "proxy": 0.00786,
+      "collision": 0.0,
+      "mm": 7.86
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.0,
+      "z": 0.77,
+      "proxy": -0.01309,
+      "collision": 0.0,
+      "mm": 13.09
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.0,
+      "z": 1.17,
+      "proxy": -0.01305,
+      "collision": 0.0,
+      "mm": 13.05
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.25,
+      "z": -1.17,
+      "proxy": -0.01255,
+      "collision": 0.0,
+      "mm": 12.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.25,
+      "z": -0.77,
+      "proxy": -0.01267,
+      "collision": 0.0,
+      "mm": 12.67
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.25,
+      "z": 0,
+      "proxy": 0.00819,
+      "collision": 0.0,
+      "mm": 8.19
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.25,
+      "z": 0.77,
+      "proxy": -0.01267,
+      "collision": 0.0,
+      "mm": 12.67
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.25,
+      "z": 1.17,
+      "proxy": -0.01255,
+      "collision": 0.0,
+      "mm": 12.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.5,
+      "z": -1.17,
+      "proxy": -0.01194,
+      "collision": 0.0,
+      "mm": 11.94
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.5,
+      "z": -0.77,
+      "proxy": -0.01217,
+      "collision": 0.0,
+      "mm": 12.17
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.5,
+      "z": 0,
+      "proxy": 0.00855,
+      "collision": 0.0,
+      "mm": 8.55
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.5,
+      "z": 0.77,
+      "proxy": -0.01217,
+      "collision": 0.0,
+      "mm": 12.17
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.5,
+      "z": 1.17,
+      "proxy": -0.01194,
+      "collision": 0.0,
+      "mm": 11.94
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.75,
+      "z": -1.17,
+      "proxy": -0.00971,
+      "collision": 0.0,
+      "mm": 9.71
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.75,
+      "z": -0.77,
+      "proxy": -0.01163,
+      "collision": 0.0,
+      "mm": 11.63
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.75,
+      "z": 0,
+      "proxy": 0.00893,
+      "collision": 0.0,
+      "mm": 8.93
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.75,
+      "z": 0.77,
+      "proxy": -0.01163,
+      "collision": 0.0,
+      "mm": 11.63
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 5.75,
+      "z": 1.17,
+      "proxy": -0.00971,
+      "collision": 0.0,
+      "mm": 9.71
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 6.0,
+      "z": -1.17,
+      "proxy": -0.00537,
+      "collision": 0.0,
+      "mm": 5.37
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 6.0,
+      "z": -0.77,
+      "proxy": -0.01108,
+      "collision": 0.0,
+      "mm": 11.08
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 6.0,
+      "z": 0,
+      "proxy": 0.00932,
+      "collision": 0.0,
+      "mm": 9.32
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 6.0,
+      "z": 0.77,
+      "proxy": -0.01108,
+      "collision": 0.0,
+      "mm": 11.08
+    },
+    {
+      "id": "leaf",
+      "group": "Stone",
+      "x": 6.0,
+      "z": 1.17,
+      "proxy": -0.00537,
+      "collision": 0.0,
+      "mm": 5.37
+    }
+  ]
+}

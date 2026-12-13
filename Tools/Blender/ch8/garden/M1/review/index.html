@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>借景 · M1 样板评审</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f3ed;color:#203d3c;margin:0;font:16px/1.7 "PingFang SC",sans-serif}main{max-width:1520px;margin:auto;padding:0 4vw 70px}header{display:grid;grid-template-columns: .8fr 1.4fr;gap:4vw;align-items:center;background:#193835;color:#e9e5d6;padding:4vw}header img{display:block;width:100%}h1,h2{font-family:"Songti SC",serif;font-weight:600;line-height:1.2}h1{font-size:clamp(48px,6vw,96px);margin:.22em 0}h2{font-size:32px;margin:55px 0 12px}h3{margin:26px 0 6px;font-size:20px}small{font:13px monospace;color:#c3a979;letter-spacing:.12em}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:22px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #bbc8bb}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw}.two{grid-template-columns:1fr 1fr}.four{grid-template-columns:repeat(4,minmax(0,1fr))}figure{margin:0}img,video{width:100%;display:block;background:#d7d9d2}figcaption{font-size:14px;padding:6px 0;color:#54675f}p{max-width:52em}aside{border-top:1px solid #c4c8bb;padding:15px 0;margin-top:34px}details{margin:20px 0}summary{cursor:pointer}pre{overflow:auto;background:#eaeae1;padding:18px;color:#2a534c}.grid img{aspect-ratio:16/9;object-fit:contain}article{padding:5px 0 16px;border-bottom:1px solid #d8d6ca}article p{margin:0 0 12px;color:#425952}@media(max-width:750px){header,.grid,.two,.four{grid-template-columns:1fr}header{padding:28px 5vw}nav{gap:12px}h2{font-size:26px}}
+</style>
+<header><div><small>NULL SPACE　/　C8　　M1</small><h1>借景</h1><p>站在书斋里，远塔刚好落进八角窗。<br>往前走一步，窗外的山路接到脚下。</p><p>本轮评审只看视线、尺度和通行。<br>模型使用八种临时纯色材质。</p></div><a href="C8_frame.png"><img src="C8_frame.png" alt="书斋框景"></a></header><main>
+<nav><a href="#reels">三段走查</a><a href="#shots">十个机位</a><a href="#states">机关前后</a><a href="#data">尺寸和测试</a><a href="../HANDOFF.md">试玩与复现</a></nav>
+<h2 id="reels">三段走查</h2><p>Unity 试玩包按固定时间步驱动玩家，每秒采集 20 帧。第二、三段在分区之间切镜，方便比较动作前后。它们展示样板中的移动与机关，未串联整章谜题。</p><div class="grid"><figure><video preload="none" controls playsinline poster="C8_rock_leaf.png" src="Walk1.mp4"></video><figcaption>01　进门、靠近石孔、回望门楼</figcaption></figure><figure><video preload="none" controls playsinline poster="align.png" src="Walk2.mp4"></video><figcaption>02　侧移对齐、过桥、从高廊回看</figcaption></figure><figure><video preload="none" controls playsinline poster="summit.png" src="Walk3.mp4"></video><figcaption>03　转动月门、跨窗、原路退回</figcaption></figure></div><h2 id="shots">十个机位</h2><p>前两列共用眼位和 75° 垂直视场角。左列用碰撞盒重建灰盒，所以看不到水面、远山等无碰撞物。右列沿用第五章的美术参照。点图查看原尺寸。</p><article><h3>01　门内望庭</h3><p>深色石头与亮门已经能分开。第一眼能发现叶子吗？</p><div class="grid"><figure><a href="C8_entry_sill_base.png"><img loading="lazy" src="C8_entry_sill_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_entry_sill.png"><img loading="lazy" src="C8_entry_sill.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3.jpg"><img loading="lazy" src="crescent_day_1of3.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>02　太湖石与叶</h3><p>石孔有纵深。叶片在近处才清楚。</p><div class="grid"><figure><a href="C8_rock_leaf_base.png"><img loading="lazy" src="C8_rock_leaf_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_rock_leaf.png"><img loading="lazy" src="C8_rock_leaf.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3_close.jpg"><img loading="lazy" src="crescent_day_1of3_close.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>03　花窗滑轨</h3><p>向右偏航 8°，让右端的拉手留在画内。</p><div class="grid"><figure><a href="C8_slide_base.png"><img loading="lazy" src="C8_slide_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_slide.png"><img loading="lazy" src="C8_slide.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3_close.jpg"><img loading="lazy" src="crescent_day_1of3_close.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>04　拱下低路</h3><p>上层柱子遮住了一侧拱脚。看行进方向是否仍然明确。</p><div class="grid"><figure><a href="C8_under_base.png"><img loading="lazy" src="C8_under_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_under.png"><img loading="lazy" src="C8_under.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_3of3.jpg"><img loading="lazy" src="crescent_day_3of3.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>05　廊上回看</h3><p>留意栏杆缺口。看完低路，再从这个角度找同一座拱。</p><div class="grid"><figure><a href="C8_over_base.png"><img loading="lazy" src="C8_over_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_over.png"><img loading="lazy" src="C8_over.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3.jpg"><img loading="lazy" src="crescent_day_1of3.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>06　正看断桥</h3><p>先看桥头两道铜条，再找远岸的对应位置。</p><div class="grid"><figure><a href="C8_gap_base.png"><img loading="lazy" src="C8_gap_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_gap.png"><img loading="lazy" src="C8_gap.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_3of3.jpg"><img loading="lazy" src="crescent_day_3of3.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>07　侧看断面</h3><p>横移能看出两截桥的高差。水面目前只标范围。</p><div class="grid"><figure><a href="C8_bank_base.png"><img loading="lazy" src="C8_bank_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_bank.png"><img loading="lazy" src="C8_bank.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3.jpg"><img loading="lazy" src="crescent_day_1of3.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>08　月门与侧柄</h3><p>视线改为水平，顶部红色刻度和右侧固定把手同时入画。</p><div class="grid"><figure><a href="C8_ring_base.png"><img loading="lazy" src="C8_ring_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_ring.png"><img loading="lazy" src="C8_ring.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3_close.jpg"><img loading="lazy" src="crescent_day_1of3_close.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>09　八角窗借塔</h3><p>机位向窗前移 0.95 米，避开身后墙体。塔刹落在窗框内。</p><div class="grid"><figure><a href="C8_frame_base.png"><img loading="lazy" src="C8_frame_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_frame.png"><img loading="lazy" src="C8_frame.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3.jpg"><img loading="lazy" src="crescent_day_1of3.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><article><h3>10　靠近窗槛</h3><p>从右侧接近，检查侧案和窗槛是否挤占去路。</p><div class="grid"><figure><a href="C8_threshold_base.png"><img loading="lazy" src="C8_threshold_base.png" alt="碰撞灰盒"></a><figcaption>碰撞灰盒</figcaption></figure><figure><a href="C8_threshold.png"><img loading="lazy" src="C8_threshold.png" alt="M1 代理件"></a><figcaption>M1 代理件</figcaption></figure><figure><a href="crescent_day_1of3_close.jpg"><img loading="lazy" src="crescent_day_1of3_close.jpg" alt="第五章参照"></a><figcaption>第五章参照</figcaption></figure></div></article><h2 id="states">机关前后</h2><h3>断桥的两枚半环</h3><div class="grid two"><figure><a href="align.png"><img loading="lazy" src="align.png" alt="对齐后按 E"></a><figcaption>对齐后按 E</figcaption></figure><figure><a href="joined.png"><img loading="lazy" src="joined.png" alt="接通后移开视线仍可过桥"></a><figcaption>接通后移开视线仍可过桥</figcaption></figure></div><h3>滑扇行程</h3><div class="grid "><figure><a href="slide0.png"><img loading="lazy" src="slide0.png" alt="0.0 米"></a><figcaption>0.0 米</figcaption></figure><figure><a href="slide1.png"><img loading="lazy" src="slide1.png" alt="0.8 米"></a><figcaption>0.8 米</figcaption></figure><figure><a href="slide2.png"><img loading="lazy" src="slide2.png" alt="1.6 米"></a><figcaption>1.6 米</figcaption></figure></div><h3>内环转动，侧柄固定</h3><div class="grid four"><figure><a href="gate0.png"><img loading="lazy" src="gate0.png" alt="0°"></a><figcaption>0°</figcaption></figure><figure><a href="gate1.png"><img loading="lazy" src="gate1.png" alt="90°"></a><figcaption>90°</figcaption></figure><figure><a href="gate2.png"><img loading="lazy" src="gate2.png" alt="180°"></a><figcaption>180°</figcaption></figure><figure><a href="gate3.png"><img loading="lazy" src="gate3.png" alt="270°"></a><figcaption>270°</figcaption></figure></div><h3>书斋到塔坪</h3><div class="grid two"><figure><a href="summit.png"><img loading="lazy" src="summit.png" alt="窗外已接通"></a><figcaption>窗外已接通</figcaption></figure><figure><a href="return.png"><img loading="lazy" src="return.png" alt="从塔坪回看书斋"></a><figcaption>从塔坪回看书斋</figcaption></figure></div><h3>独立样段</h3><div class="grid "><figure><a href="stone.png"><img loading="lazy" src="stone.png" alt="山谷叶桥"></a><figcaption>山谷叶桥</figcaption></figure><figure><a href="night.png"><img loading="lazy" src="night.png" alt="夜园落点"></a><figcaption>夜园落点</figcaption></figure><figure><a href="outer.png"><img loading="lazy" src="outer.png" alt="外围院门"></a><figcaption>外围院门</figcaption></figure></div><h2 id="data">尺寸和测试</h2><p>全部状态合计 44,912 个三角面，110 个网格，908 个碰撞盒。八条路线均走通。断桥双向共起跳 108 次，未落到对岸。</p>
+<p>三维模型与碰撞面抽测 14 处，最大高差 8 毫米。叶桥中央的叶脉略高于通行面。</p>
+<div class="grid two"><figure><a href="survey.png"><img loading="lazy" src="survey.png" alt="主园和远景台架"></a><figcaption>主园和远景台架</figcaption></figure><figure><a href="sections.svg"><img loading="lazy" src="sections.svg" alt="点开俯视与两处剖面"></a><figcaption>点开俯视与两处剖面</figcaption></figure></div>
+<details><summary>查看 56 项实机记录</summary><pre>low	PASS	point=6/6 feet=(-6.004, 0.010, 13.083) time=12.78s
+high	PASS	point=22/22 feet=(23.379, 8.010, 21.569) time=30.28s
+moon	PASS	point=9/9 feet=(27.800, 0.010, 2.691) time=16.65s
+lake	PASS	point=12/12 feet=(21.200, 4.010, 10.116) time=14.73s
+portal	PASS	point=2/2 feet=(23.400, 8.010, 29.067) time=2.42s
+return	PASS	point=2/2 feet=(23.400, 8.010, 19.533) time=2.42s
+leaf	PASS	point=2/2 feet=(10.067, 0.010, 0.000) time=5.07s
+landing	PASS	point=2/2 feet=(0.000, 0.010, 3.267) time=1.92s
+exterior	PASS	point=5/5 feet=(-50.102, 0.010, -50.000) time=100.42s
+rock approach	PASS	point=2/2 feet=(-22.664, 0.010, -18.304) time=0.80s
+slide approach	PASS	point=2/2 feet=(-21.000, 0.010, -6.333) time=0.42s
+bank approach	PASS	point=3/3 feet=(-1.729, 0.010, -14.657) time=1.70s
+gap approach	PASS	point=2/2 feet=(0.000, 0.010, -14.933) time=0.57s
+arch approach	PASS	point=2/2 feet=(-6.000, 0.010, 3.667) time=0.47s
+upper approach	PASS	point=2/2 feet=(-10.733, 4.010, 10.000) time=0.87s
+study approach	PASS	point=3/3 feet=(23.864, 8.010, 20.906) time=1.45s
+jump 1 rail 0	PASS	launched=18/18 bypass=0
+jump 1 rail -1	PASS	launched=18/18 bypass=0
+jump 1 rail 1	PASS	launched=18/18 bypass=0
+jump -1 rail 0	PASS	launched=18/18 bypass=0
+jump -1 rail -1	PASS	launched=18/18 bypass=0
+jump -1 rail 1	PASS	launched=18/18 bypass=0
+C8_entry_sill	PASS	feet=(-21.000, 0.010, -20.800) offset=0.0100m
+C8_rock_leaf	PASS	feet=(-22.600, 0.010, -18.400) offset=0.0100m
+C8_slide	PASS	feet=(-21.000, 0.010, -6.400) offset=0.0100m
+C8_under	PASS	feet=(-6.000, 0.010, 3.600) offset=0.0100m
+C8_over	PASS	feet=(-10.800, 4.010, 10.000) offset=0.0100m
+C8_gap	PASS	feet=(0.000, 0.010, -15.000) offset=0.0100m
+C8_bank	PASS	feet=(-3.200, 0.010, -13.400) offset=0.0100m
+C8_ring	PASS	feet=(21.200, 4.010, 9.600) offset=0.0100m
+C8_frame	PASS	feet=(23.400, 8.010, 18.150) offset=0.0100m
+C8_threshold	PASS	feet=(23.850, 8.010, 20.800) offset=0.0100m
+sight -1	PASS	offset m
+sight -0.12	PASS	offset m
+sight 0	PASS	offset m
+sight 0.12	PASS	offset m
+sight 1	PASS	offset m
+bridge latch	PASS	E
+window	PASS	E
+ring 0	PASS	pivot
+ring 45	PASS	pivot
+ring 90	PASS	pivot
+ring 135	PASS	pivot
+ring 180	PASS	pivot
+ring 225	PASS	pivot
+ring 270	PASS	pivot
+ring 315	PASS	pivot
+pause slide	PASS	midpoint
+resume slide	PASS	end stop
+slider 0	PASS	reach=2.431m
+slider 0.8	PASS	reach=2.431m
+slider 1.6	PASS	reach=2.431m
+gate 0	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 90	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 180	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s
+gate 270	PASS	point=2/2 feet=(21.200, 4.010, 14.067) time=1.17s</pre></details>
+<aside><a href="test.tsv">实机数据</a>　<a href="heights.json">高差明细</a>　<a href="BlenderQA.json">Blender 质检与警告</a>　<a href="../Garden_V5_M1.blend">Blender 源文件</a></aside></main></html>
