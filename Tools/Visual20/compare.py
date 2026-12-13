@@ -72,5 +72,30 @@ if config.get('second'):
             extra.append(f'<a href="{url(path)}">{title}</a>')
     if extra:
         html=html.replace('</section><script>', '<div class="links">' + ''.join(extra) + '</div></section><script>')
+if config.get('third'):
+    # Keep the two independent histories legible. The grids are contact sheets
+    # from the player. A second click opens each original full-resolution frame.
+    html=html.replace('峡谷水城','峡谷水城 · 第三轮').replace('原景','上轮').replace('试拍','本轮')
+    html=html.replace('美术本轮','外景与歌剧院').replace('外景本轮','第三轮外景')
+    html=html.replace('同一台 Mac、同一个测试包、同一机位。','同机位实拍，均用 study7。')
+    html=html.replace('<nav>', '<nav><a href="#opera">歌剧院</a><a href="#walk">走动录像</a>').replace('<a href="#walk">走动录像</a><a href="#cost">','<a href="#cost">')
+    html=html.replace('</style>', '''.stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;margin-bottom:24px}
+.stage img{position:static;display:block;height:auto;aspect-ratio:16/9;margin:0 0 5px}
+.stage a{font-size:14px;text-decoration:none}
+.stage a:hover{text-decoration:underline}
+@media(max-width:720px){.stage{grid-template-columns:1fr 1fr}}
+</style>''')
+    panels='<section id="opera"><h2>歌剧院 · 从包厢走廊到下层水庭</h2>'
+    for text,views in config['opera']:
+        panels+='<p>'+escape(text)+'</p><div class="stage">'
+        for source,label in views:
+            path=url(source+'.png')
+            panels+=f'<a href="{path}"><img src="{path}" alt="{escape(label)}">{escape(label)}</a>'
+        panels+='</div>'
+    panels+='</section>'
+    html=html.replace('<section id="walk">',panels+'<section id="walk">')
+    extras=[('stairs.csv','回程台阶'),('upper.csv','上半段读数'),('review.csv','换幕与继续'),('review/compare1.jpg','西侧与柱廊对照')]
+    html=html.replace('</section><script>', '<div class="links">'+''.join(
+        f'<a href="{url(path)}">{title}</a>' for path,title in extras)+'</div></section><script>')
 with (o/'index.html').open('x') as f:
     f.write(html)

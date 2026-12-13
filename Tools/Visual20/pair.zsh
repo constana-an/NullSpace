@@ -6,7 +6,14 @@ cd "$T/../.."
 exe="${1:A}"
 O="${2:A}"
 action="$3"
-[[ -x "$exe" && -s "$O/sunset.bin" && -s "$O/terraces.bin" ]]
+base=sunset
+current=terraces
+if [[ "${4:-}" == ridge ]];then
+    [[ "$action" != early ]]
+    base=terraces
+    current=ridge
+fi
+[[ -x "$exe" && -s "$O/$base.bin" && -s "$O/$current.bin" ]]
 lock=../NullSpace-c8-m0/Temp/UnityLockfile
 mkdir -p "$O/rejected"
 
@@ -36,7 +43,7 @@ function sanctuary_take {
         fi
         grep -q '^rc=0 ' "$dir/meta.txt"
         grep '^\[V20\]' "$dir/run.log"
-        if [[ "$version" == terraces ]]; then grep '^\[Terrace\]' "$dir/run.log"; fi
+        if [[ "$version" != sunset ]]; then grep '^\[Terrace\]' "$dir/run.log"; fi
         return 0
     done
     return 1
@@ -46,10 +53,13 @@ case "$action" in
   measure)
     [[ ! -e "$O/time" && ! -e "$O/door" && ! -e "$O/timing.csv" && ! -e "$O/door.csv" ]]
     for group in time door; do
-        for key in sunset1 terraces1 terraces2 sunset2 sunset3 terraces3; do
+        seqkeys=("${base}1" "${current}1" "${current}2" "${base}2" "${base}3" "${current}3")
+        inputs=()
+        for key in "${seqkeys[@]}"; do
             version="${key%?}"
             if [[ "$group" == time ]]; then
                 sanctuary_take time "$key" "$version" Level_ParadoxSanctuary shots -tourShots "$O/walk.json"
+                inputs+=("$O/time/$key")
                 python3 -B "$T/timing.py" "$O/time/$key/test.csv" "$O/time/$key"
             else
                 sanctuary_take door "$key" "$version" Level_C7_Opera opera -tourInput straight
@@ -57,7 +67,7 @@ case "$action" in
             sleep 2
         done
         if [[ "$group" == time ]]; then
-            python3 -B "$T/timing.py" "$O/timing.csv" "$O"/time/{sunset1,terraces1,terraces2,sunset2,sunset3,terraces3} > "$O/summary.txt"
+            python3 -B "$T/timing.py" "$O/timing.csv" "${inputs[@]}" > "$O/summary.txt"
             cat "$O/summary.txt"
         else
             python3 -B "$T/door.py" "$O"
@@ -79,18 +89,18 @@ case "$action" in
     ;;
   capture)
     for key in fixedFilm fixedFilmOff; do
-        version=terraces
-        if [[ "$key" == fixedFilmOff ]]; then version=sunset; fi
+        version=$current
+        if [[ "$key" == fixedFilmOff ]]; then version=$base; fi
         sanctuary_take movies "$key" "$version" Level_ParadoxSanctuary shots -tourShots "$O/fixed.json" \
             -record "$O/movies/$key/raw" -recordFps 30 -recordClean
     done
     python3 -B "$T/clips.py" "$O/movies/fixedFilm" "$O/movies/fixedFilmOff"
     ;;
   passage)
-    for version in sunset terraces; do
+    for version in "$base" "$current"; do
         sanctuary_take crossing "$version" "$version" Level_C7_Opera opera -tourInput angle -tourPhotos
         sanctuary_take reduced "$version" "$version" Level_C7_Opera opera -tourInput straight -tourReduced -tourPhotos
     done
     ;;
-  *) echo "usage: zsh pair.zsh executable evidence-directory measure|early|capture|passage"; exit 64 ;;
+  *) echo "usage: zsh pair.zsh executable evidence-directory measure|early|capture|passage [ridge]"; exit 64 ;;
 esac

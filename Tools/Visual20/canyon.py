@@ -11,6 +11,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 
 terraces=False
+ridge=False
 rng=random.Random(81502)
 U,choice=rng.uniform,rng.choice
 data=bytearray()
@@ -88,6 +89,82 @@ def peaks():
                     quad(prev[i-1],prev[i],cur[i],cur[i-1],[light,light,dark,dark],11 if terraces else 6)
             prev=cur
 
+def outcrop(x,z,u,v,stone,cap):
+    """Split long faces along warped bedding planes. Each shared edge has one profile."""
+    a,b,c,d=u
+    def point(i,j):
+        t=i/3
+        s=j/3
+        px,py,pz=[(a[k]*(1-t)+b[k]*t)*(1-s)+(d[k]*(1-t)+c[k]*t)*s for k in range(3)]
+        # Edges use only their world position. Corners stay on the source ring.
+        warp=sin(px*1.7+pz*.62+py*.21)*.5+.31*cos(pz*2.4+py*.48)+.19*sin(px*5.3+py*.8)
+        r=max(.1,math.hypot(px-x,pz-z))
+        dx,dz=(px-x)/r,(pz-z)/r
+        ridge=sin(py*1.37+.42*px-.14*pz+.61*warp)
+        amount=(.34*warp+.16*ridge)*min(1,r*.21)
+        if (cap and not j) or (i in (0,3) and j in (0,3)):amount=0
+        return (px+dx*amount,py+amount*.29,pz+dz*amount),warp,ridge,dx,dz
+    grid=[[point(i,j) for i in range(4)] for j in range(4)]
+    for j in range(3):
+        for i in range(3):
+            pts=[grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]]
+            colors=[]
+            for p,w,r,nx,nz in pts:
+                light=.94+.19*nx+.11*nz+.17*w+.095*r
+                base=[.82*ch+.18*vc for ch,vc in zip(stone,v)]
+                colors.append(shade(base,light))
+            quad(*(p[0] for p in pts),colors,14)
+
+def spray(x,y,z,w,h,d,color,seed,kind=15):
+    # Cluster of needles or small leaves, dark under the crown and open at the tip.
+    phase=seed.random()*tau
+    pts=[(x+w*cos(phase+j*tau/5),y+h*seed.uniform(-.23,.27),z+d*sin(phase+j*tau/5)) for j in range(5)]
+    top=(x+seed.uniform(-.44,.44)*w,y+h,z+seed.uniform(-.36,.36)*d)
+    foot=(x,y-.78*h,z)
+    for j in range(5):
+        f=.89+.15*cos(phase+j*tau/5)+seed.uniform(-.09,.09)
+        tone=shade(color,f)
+        quad(top,pts[j-1],foot,pts[j],[shade(tone,1.34),tone,shade(tone,.53),tone],kind)
+
+def crown(x,y,z,h,c,seed):
+    box(x,y-1.45,z,h*.045,1.45+h*.56,h*.045,(67,54,45),8)
+    lean=seed.uniform(-.072,.072)
+    color=tuple(a*.46+b*.54 for a,b in zip(c,seed.choice([(56,82,58),(48,79,73),(72,92,60)])))
+    for i in range(18):
+        t=(i+.7)/18
+        az=i*2.39996+seed.uniform(-.34,.34)
+        size=(.059+.054*sin(pi*t)**.6)*(1-.43*t)
+        radius=h*size*seed.uniform(.33,.91)
+        hue=shade(color,(.80+.35*t)*seed.uniform(.82,1.14))
+        spray(x+lean*t*h+radius*cos(az),y+h*(.025+.89*t),z+radius*sin(az),
+              h*size*1.06,h*size*seed.uniform(1.62,2.46),h*size*.98,hue,seed)
+    spray(x+lean*h,y+h*.90,z,h*.045,h*.14,h*.049,shade(color,1.22),seed)
+
+def garden():
+    # Caper bushes rooted in joints on the two retaining walls.
+    seed=random.Random(57932)
+    for x,y,z,width,drop in [(-16.12,-2.19,16.22,1.04,1.45),(-13.1,-2.18,16.2,.61,1.19),
+                             (-9.3,-2.19,16.23,.87,.73),(-7.32,-2.19,16.2,.56,.57),
+                             (-16.12,1.64,17.32,.66,.69),(-8.34,1.64,17.32,.61,.46)]:
+        hue=seed.choice([(70,91,55),(58,83,52),(80,93,51)])
+        for i in range(8):
+            off=seed.uniform(-width,width)
+            length=drop*(1-.75*abs(off/width))*seed.uniform(.7,1.18)
+            phase=seed.random()*tau
+            for j in range(5):
+                t=j/4
+                r=(.20-.115*t)*seed.uniform(.85,1.3)
+                spray(x+off+.083*sin(t*4+phase),y+.085-length*t,z-.24-.11*sin(pi*t),
+                      r,.23-.116*t,r*.89,shade(hue,seed.uniform(.76,1.21)),seed)
+    # Wrought iron behind the parapet, with a wide clear opening beneath each arch.
+    for i in range(4):
+        center=-16.81+1.21+2.42*i
+        box(center,-1.77,17.65,2.21,.068,.08,(129,102,65),8)
+        for j in range(-3,4):
+            box(center+j*.27,-2.39,17.65,.032,.64,.04,(47,59,61),8)
+
+
+
 def mesa(x,z,rx,rz,y,detail=16,stone=(59,69,79)):
     # Interlocking fault faces and strata, with projecting crowns and recessed joints.
     angles=[(i+U(-.18,.18))*tau/detail for i in range(detail)]
@@ -104,8 +181,11 @@ def mesa(x,z,rx,rz,y,detail=16,stone=(59,69,79)):
             if prev:
                 col=shade(stone,f*(.88+.26*dx+.1*dz)*U(.92,1.10))
                 if dy in (-4.4,-16.65):col=shade(col,.64)
-                quad(prev[i-1],prev[i],cur[i],cur[i-1],col,10 if terraces else 1)
-            else:quad((x,y,z),cur[i-1],cur[i],(x,y,z),shade(stone,1.15),10 if terraces else 1)
+                if ridge and -119<x<-80 and -32<z<41:
+                    outcrop(x,z,(prev[i-1],prev[i],cur[i],cur[i-1]),col,stone,dy==-1.25)
+                else:
+                    quad(prev[i-1],prev[i],cur[i],cur[i-1],col,14 if ridge else 10 if terraces else 1)
+            else:quad((x,y,z),cur[i-1],cur[i],(x,y,z),shade(stone,1.15),14 if ridge else 10 if terraces else 1)
         prev=cur
         if y+dy < -48:break
 
@@ -298,7 +378,10 @@ def cypress(x,y,z,h):
     c=choice([(35,62,61),(32,50,49),(41,67,64)])
     noise=random.Random(f'{x:.3f}/{z:.3f}')
     if terraces:
-        foliage(x,y,z,h,shade(c,.84),noise)
+        if ridge and -123<x<1 and -14<z<51:
+            crown(x,y,z,h,c,noise)
+        else:
+            foliage(x,y,z,h,shade(c,.84),noise)
         return
     prev=None
     for dy,r in ((-.11,.02),(.14,.074),(.41,.103),(.71,.075),(.94,.035),(1,.005)):
@@ -598,6 +681,7 @@ def limits():
             cypress(x+U(-.64,.64)*r,y-.25,z+U(-.5,.5)*r,U(2.3,6.5))
     if terraces:spillway()
     service_street()
+    if ridge:garden()
     for x,z,r,y in [(-22,9,5,-7.7),(-32,10,7,-6.85),(-44,10,9,-7),(-52,9,7,-9),(-8,13,5,-9)]:
         mesa(x,z,r,r*.83,y,17)
     for x in (-28,-36,-44,-52):
@@ -619,13 +703,16 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path)
     parser.add_argument('--terraces',type=float,metavar='RETURN_LIGHT',
                         help='second study with stair light intensity in [0,60]')
+    parser.add_argument('--ridge',action='store_true',help='third study, with --terraces')
     args=parser.parse_args()
+    ridge=args.ridge
+    if ridge and args.terraces is None:parser.error('--ridge needs --terraces')
     terraces=args.terraces is not None
     if terraces and not 0<=args.terraces<=60:parser.error('return light must be in [0,60]')
     limits()
     assert len(data)%96==0
     with args.output.open('xb') as f:
-        f.write(struct.pack('<ii8f',202013 if terraces else 202012,len(data)//24,-.045,.083,-.995,.91,.00755,.90,.854,.81))
+        f.write(struct.pack('<ii8f',202013 if terraces else 202012,len(data)//24,-.045,.083,-.995,.91,.00755,.90,.854,1 if ridge else .81))
         if terraces:f.write(struct.pack('<f',args.terraces))
         f.write(noise())
         f.write(data)

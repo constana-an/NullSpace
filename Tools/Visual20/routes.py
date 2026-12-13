@@ -15,6 +15,13 @@ paths={
     'tower':('-9.6 16.52 -32.15 280 -4',[
         'pan20 250 -12 3','pan20 307 5 4','pan20 360 0 3','pan20 270 -4 3'])
 }
+if '--west' in sys.argv[2:]:
+    # Follow UnityRoute waypoints 21 to 23. Look back across the spillway,
+    # then turn into the nave without cutting through the corner.
+    paths['west']=('-58.42 7.52 -8.24 270 0',[
+        'walkto -75.75 7.5 -8.24 12','pan20 311 3 3.1','pan20 351 5 5.4',
+        'pan20 266 0 4','pan20 180.6 0 3.3','walkto -75.75 7.5 -22.88 10',
+        'pan20 268 4 4.8','pan20 302 0 3.5'])
 allsteps=[]
 for name,(start,path) in paths.items():
     steps=['settle','feet '+start,'settle','wait .8','probe '+name,'meter '+name,*path,'wait .6','endmeter','probe end'+name,'expect nofall']
@@ -40,7 +47,7 @@ for step in filmsteps:
     if words[0]=='walkto':
         x=words[1]
         yaw={'-2.04':(90 if yaw%360==90 else 270),'-13.36':270,'3.23':90,
-             '-58.42':0,'-54.6':94.3,'-53.62':119}[x]
+             '-58.42':0,'-54.6':94.3,'-53.62':119,'-75.75':(270 if words[3]=='-8.24' else 180.6)}[x]
         pitch=0
     if words[0]!='pan20':
         capture.append(step)

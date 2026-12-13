@@ -17,7 +17,9 @@ def encode(directory):
     assert total == len(list(source.glob('frame_*.jpg')))
     with (directory/'frames.csv').open() as f:
         data=list(csv.DictReader(f))
-    for phase in ('court','gallery','tower'):
+    phases=['court','gallery','tower']
+    if (directory.parent.parent/'west.json').is_file():phases.append('west')
+    for phase in phases:
         rows=[r for r in data if r['phase']==phase]
         first=int(rows[0]['frame'])-start
         n=len(rows)

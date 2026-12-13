@@ -7,13 +7,13 @@ def check(ok,msg):
 
 def check_world(d,log):
     """Match the player log to the requested profile, including the study3 control."""
-    terrain=d.name.startswith('terraces')
-    present=d.name.startswith(('land','terraces','sunset'))
+    terrain=d.name.startswith(('terraces','ridge'))
+    present=d.name.startswith(('land','terraces','ridge','sunset'))
     check(present==('[V20] vertices=' in log),d)
     check(terrain==('[Terrace] returnLight=' in log),d)
     if present:check('colliders=0' in log,d)
-    if d.name.startswith(('terraces','sunset')):
-        name='terraces' if terrain else 'sunset'
+    if d.name.startswith(('terraces','ridge','sunset')):
+        name='ridge' if d.name.startswith('ridge') else 'terraces' if terrain else 'sunset'
         check('/'+name+'.bin' in (d/'meta.txt').read_text(),d)
         with (d.parent.parent/(name+'.bin')).open('rb') as f:
             import struct
@@ -34,7 +34,9 @@ def summary(d):
         for row in csv.DictReader(src):
             check(row['focus']=='True',d)
             groups.setdefault(row['phase'],[]).append(row)
-    check(set(groups)=={'court','gallery','tower'},d)
+    expected={'court','gallery','tower'}
+    if (d.parent.parent/'west.json').is_file():expected.add('west')
+    check(set(groups)==expected,d)
     for name,frames in groups.items():
         ms=[float(r['ms']) for r in frames]
         check(all(t>0 and math.isfinite(t) for t in ms),d)
@@ -43,7 +45,7 @@ def summary(d):
         xyz=lambda f:tuple(float(f[k]) for k in 'xyz')
         distance=sum(math.dist(xyz(a),xyz(b)) for a,b in zip(frames,frames[1:]))
         check(all(math.dist(xyz(a),xyz(b))<.65 for a,b in zip(frames,frames[1:])),d)
-        check(distance>dict(court=28,gallery=7,tower=-1)[name],d)
+        check(distance>dict(court=28,gallery=7,tower=-1,west=30)[name],d)
         rank=sorted(ms)
         yield dict(run=d.name,phase=name,n=len(ms),seconds=round(sum(ms)/1000,3),metres=round(distance,2),
                    p95=rank[int(len(ms)*.95)],p99=rank[int(len(ms)*.99)],peak=max(ms),
@@ -57,8 +59,8 @@ if __name__=='__main__':
         out=csv.DictWriter(file,fieldnames=list(samples[0]))
         out.writeheader()
         out.writerows(samples)
-    for phase in ('court','gallery','tower'):
-        for mode in ('off','land','sunset','terraces'):
+    for phase in ('court','gallery','tower','west'):
+        for mode in ('off','land','sunset','terraces','ridge'):
             rows=[r for r in samples if r['phase']==phase and r['run'].startswith(mode)]
             if not rows:continue
             print(phase,mode,len(rows),'p95, p99 medians',*[round(statistics.median(r[k] for r in rows),3) for k in ('p95','p99')],

@@ -19,7 +19,15 @@ def sample(path):
         return float(values[0])
     check_world(path,log)
     on=not path.name.startswith('off')
-    return dict(run=path.name,setupMs=number(r'\[V20\] vertices=\d+ triangles=\d+ setupMs=([\d.]+) colliders=0') if on else '',
+    extra={}
+    if (path.parent/'ridge1').is_dir():
+        for name in ('prepareMs','activationToLoadMs','movementReadyMs','firstFrameMs'):
+            extra[name]=number(r'\[FrameTimes\] handoff scene=Level_ParadoxSanctuary .*?'+name+r'=([\d.]+)')
+        for name in ('teleportMs','audioMs','applyMs'):
+            extra[name]=number(r'\[V12Opera\] start frame=.*? '+name+r'=([\d.]+)')
+        extra['mainEndMs']=number(r'\[V12Opera\] firstFrame .*? startToMainEndMs=([\d.]+)')
+        assert 'yaw=0.0 pitch=10.0' in log and '[TerraceArrival] staged=False' in log
+    return dict(run=path.name,**extra,setupMs=number(r'\[V20\] vertices=\d+ triangles=\d+ setupMs=([\d.]+) colliders=0') if on else '',
                 crossingPeak=number(r'\[Tour\] frames phase=crossing .*?maxMs=([\d.]+)'),
                 sceneMs=number(r'\[Passage\] route=straight reduced=False sceneMs=([\d.]+)'),
                 inputMs=number(r'\[Passage\] inputMs=([\d.]+)'),
@@ -27,6 +35,7 @@ def sample(path):
 
 root=Path(sys.argv[1])
 a,b=('sunset','terraces') if (root/'door/sunset1').is_dir() else ('off','land')
+if (root/'door/ridge1').is_dir():a,b='terraces','ridge'
 rows=[sample(root/'door'/key) for key in (a+'1',b+'1',b+'2',a+'2',a+'3',b+'3')]
 with (root/'door.csv').open('x',newline='') as f:
     out=csv.DictWriter(f,fieldnames=list(rows[0]))

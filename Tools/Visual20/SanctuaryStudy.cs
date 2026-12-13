@@ -94,7 +94,7 @@ namespace NullSpace.Playtests
                     StairLight("Gallery reflection", new Vector3(-13.8f,-1.27f,9.29f),
                         new Vector3(-10.65f,-3.14f,8.25f), 6.85f, returnLight);
                     StairLight("Landing reflection", new Vector3(-8.4f,1.29f,9.29f),
-                        new Vector3(-5.21f,-.2f,8.25f), 6.8f, returnLight*.68f);
+                        new Vector3(-5.21f,-.2f,8.25f), 6.8f, returnLight*(mist.w > .95f ? .96f : .68f));
                 }
                 Debug.Log($"[Terrace] returnLight={returnLight:F2}");
             }
@@ -108,6 +108,12 @@ namespace NullSpace.Playtests
                 m.SetTexture("_Field",field);
                 m.SetVector("_Sun",sun);
                 m.SetVector("_Mist",mist);
+            }
+            if (mist.w > .95f)
+            {
+                // Third study uses the second sky unchanged.
+                mist.w = .81f;
+                sky.SetVector("_Mist",mist);
             }
             byte[] bytes = src.ReadBytes(24*count);
             if (bytes.Length != 24*count || stream.Position != stream.Length) throw new InvalidDataException();

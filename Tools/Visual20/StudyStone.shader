@@ -83,6 +83,40 @@ Shader "NullSpace/StudyStone"
      col*=1-.78*bars;
      if (kind==12) col*=1.20;
     }
+    // World-locked rock veins and damp run-off. Use the mip-filtered field and
+    // attenuate the finest fissures before they become smaller than a pixel.
+    if (kind==14)
+    {
+     float2 q=float2(i.p.x-.61*i.p.z,h+.19*i.p.z);
+     float r=field(q*float2(.042,.103)+float2(.02*n,.018*grain))-.5;
+     float g=field(q*float2(.41,.29))-.5;
+     float relief=1-smoothstep(.065,.54,footprint);
+     float fissure=abs(r+.23*n+.16*grain+.12*streak);
+     float seam=(1-smoothstep(.008,.045,fissure))*(.35+smoothstep(.06,.3,n-grain)) * relief;
+     float damp=smoothstep(.05,.39,streak+.67*r-.21*g);
+     col*=1+.54*n+.36*grain+.53*streak+.59*r+.46*g-.33*seam;
+     col*=lerp(float3(1.08,1.04,.99),float3(.69,.84,.81),damp);
+    }
+    if (kind==15)
+    {
+     col*=.95+.42*grain+.27*n+.36*streak;
+    }
+    if (_Mist.w>.95 && kind!=2 && kind!=12)
+    {
+     // Warm falloff is tied to the two pendant lamps and the parapet lanterns.
+     float3 lamp=i.p-float3(i.p.x < -13.18 ? -15.60 : -10.76,.38,17.78);
+     float3 pier=i.p-float3(i.p.x < -8.625 ? -12.775 : -4.475,-1.61,16.42);
+     float bounce=saturate(1-dot(lamp,lamp)*.25);
+     float rim=saturate(1-dot(pier,pier)*.41);
+     col+=float3(.275,.174,.069)*(bounce*bounce+rim*rim);
+     if (kind==0 || kind==8)
+     {
+      float patina=smoothstep(.07,.43,streak+.42*n+.24*grain);
+      col*=lerp(float3(1.06,1.02,.97),float3(.73,.79,.80),patina);
+      col*=lerp(.81,1,smoothstep(-6,-2,h+.32*streak));
+     }
+     if (kind==4) col*=lerp(float3(1.02,.95,.93),float3(.76,1.08,1.03),smoothstep(-.13,.25,n+.43*grain));
+    }
     float low=smoothstep(1,37,-h+6*n);
     float f=1-exp(-_Mist.x*max(dist-12,0)*(.60+.40*smoothstep(40,150,dist)));
     float3 fog=lerp(float3(.40,.50,.625),float3(.687,.543,.52),saturate(s*.9));
