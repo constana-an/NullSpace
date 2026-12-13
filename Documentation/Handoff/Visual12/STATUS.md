@@ -1,8 +1,8 @@
 # V12 进度与接手记录
 
-**当前状态**　2026 年 12 月 12 日。最终试玩包仍为 [v12.0-r8](../../../Builds/Visual12/v12.0-r8/00-从主菜单继续试玩.command)，见 [V12 对照页](../../../Builds/Visual12/Review/index.html)和[复测报告](../../Testing/Visual12.md)。[r9 冰面候选](../../../Builds/Visual12/v12.1-r9/08-雪宿冰面候选.command)达到慢转目标，右段跳变率下降 31.2%。[查看对照](../../../Builds/Visual12/Evidence/03-ice/r9-5a969b52/Review/index.html)。
+**当前状态**　2026 年 12 月 12 日。最终试玩包仍为 [v12.0-r8](../../../Builds/Visual12/v12.0-r8/00-从主菜单继续试玩.command)，见 [V12 对照页](../../../Builds/Visual12/Review/index.html)和[复测报告](../../Testing/Visual12.md)。[r10b 冰面候选](../../../Builds/Visual12/v12.1-r10b/08-雪宿冰面候选.command)的右段跳变率下降 40.1%，远端内缩约 0.05 px。近端闪动仍在，默认关闭补偿。[查看对照](../../../Builds/Visual12/Evidence/03-ice/r10b-67340c4f/Review/index.html)。
 
-**下一步**　先试更窄的外沿过渡，检查能否减小约 1.15 px 的内缩，同时保留慢转改善。复测命令和证据见文末。
+**下一步**　单独检查木框霜条的窄面和倒角，保留原有明暗对比。复核走动时的裂纹位置，再决定是否启用补偿。后续性能工作从雪宿切章的脚本初始化开始。
 
 - [完整计划](README.md) · [直接复制的提示词](PROMPTS.md) · [关键文件散列](V11.3.sha256)
 - [V11.3 试玩入口](../../../Builds/Visual11/00-从主菜单继续试玩.command) · [实机画面对照页](../../../Builds/Visual11/Review/NullSpace-V11.html) · [上轮报告](../../Testing/Visual11.md)
@@ -15,7 +15,7 @@
 | 00 接管 | **完成**（2026-12-12） | 见下方「00 记录」；证据 `Builds/Visual12/Evidence/00-takeover`、`00-baseline` |
 | 01 雪宿切章 | **V12.0 交付**（r3）：首帧 712→655 ms；最长帧未降到目标（剩脚本初始化） | 默认与禁用门内景的配对结果、分段耗时、已有预热队列的实际行为 |
 | 02 夜街过门 | **V12.0 交付**（r3）：过门最长帧 100→67 ms，inputMs 646→626 | 直行过门、斜进、停步三种路径，材质准备与实际落地时间 |
-| 03 移动闪烁 | r9 外沿方案慢转达标，默认关闭 | 复查霜边宽度，补测反射启停、低档和高分辨率 |
+| 03 移动闪烁 | r10b 远端慢转达标，默认关闭 | 近端木框霜条与裂纹位移，复测时保留两侧独立读数 |
 | 04 夜街水庭 | 街角灰盒已撤回 | 五个玩家视点、两版轮廓草案、正式包连续穿门录像 |
 | 05 小屋开场 | Spire 已验收 | 四个同机位、净空和网格预算、低档和高分辨率复测 |
 | 06 动态与光照 | 尘粒与水雾已验收 | 单项开关、代价、保留或撤回的依据 |
@@ -182,3 +182,33 @@ SHARDS=1 EXHAUSTIVE=SandboxSnowInnIcePlayTests \
 PLAY='SandboxSnowInnIcePlayTests|SandboxSnowInnWaterPlayTests|LevelC4MirrorPlayTests|SettingsDisplayPlayTests' \
 Tools/verify.sh smoke
 ```
+
+### 2026-12-12 · 03 雪宿冰渠两侧 · Codex · r10b 候选
+
+- 起点为本地 `main` 的 `67340c4f`。r8、r9 和原有工作区改动保留。新包均为本机 macOS Release，52 个场景，构建报告各为 0 错误、0 警告，签名检查通过。生成时仍有两处旧沙盒外景过期提示。
+- [r10 证据](../../../Builds/Visual12/Evidence/03-ice/r10-67340c4f/)保留改动前文件、首批试验补丁、7 组录像和淘汰依据。4096、8192、16384 及其组合仅供首包复现。r10b 拒绝这些位，避免同一命令静默变成另一种试验。
+- [r10b 证据](../../../Builds/Visual12/Evidence/03-ice/r10b-67340c4f/)中，`changes.patch` 是构建时的改动，`pan-*` 是逐轮原始帧，`measure-*` 是分区和边缘数据。近端偏差写在 `near.csv`，逐帧垂直残差在 `positions.csv`。内缩量按对应帧、对应列相减，每帧取中位数，再对 90 帧取中位数。对比度低于 60 时不报告偏差。新增分析前后，r9 默认和 2048 首轮原有三张 CSV 逐字节一致。
+- 默认与 65536 各三轮，右段跳变率从 0.376013% 降到 0.225161%，远端偏差 P95 从 0.175 降到 0.061 px。65536 的远端内缩为 0.048 px。近端偏差仍为 0.299 px。巡检开关 `-tourDimRailFrost` 只压暗木框上的霜条，不写回材质。该组对比度偏低，仅用于定位。详见[复测报告](../../Testing/Visual12.md)。
+- 两次直接从入口定位庭院，都被 `ExteriorBounds` 送回门口。改成先走过两道门进入大厅，再定位庭院。性能档另排除了失焦和过门超时各一次，还有一次探针未到达大厅。失败样本和首版路线在 `invalid/`。有效路线以证据目录的 `gate.json` 为准，`routes.py` 生成的是最初的直达版本。
+- 默认和 65536 各补一轮性能档、1440p、庭院往返、走近回头、静止和横移。性能档的反射贴图实测为 490 × 275。庭院采样 9.049–13.004 m，两组都在 12 m 外停绘，回到近处恢复。参见[探针记录](../../../Builds/Visual12/Evidence/03-ice/r10b-67340c4f/gate.csv)。原始采集日志在 `first.log`、`next.log` 和 `resume.log`。
+- 大厅同一机位轮换测试默认、2048 和 65536，每组 4 轮，每轮 12 秒。2048 首次过门超时，重跑后计入。最长一帧为 43.31 ms，未复现上轮的 84.83 ms。65536 超过 1/30 秒的帧占 0.95%，默认占 0.25%。第四轮平均帧时分别为 10.71 和 7.53 ms。启用前还需排查长帧。见[逐轮计时](../../../Builds/Visual12/Evidence/03-ice/r10b-67340c4f/timing.csv)。
+- [对照页](../../../Builds/Visual12/Evidence/03-ice/r10b-67340c4f/Review/index.html)的 41 个本地引用均可用。已在 Chrome 检查分屏、原速、半速和走近回头录像，见 `output/playwright/`。清理磁盘时用 APFS 独立克隆保存相同帧，去重后复核 39,477 份 JPG，SHA-256 全部一致。清单在 `verify/frames.sha256`，从工程根目录校验。
+- 测试记录与逐项复核在 `verify/`。Python 单测 6/6。`SHARDS=1 Tools/verify.sh full` 返回 0，EditMode 4,694 项全部通过，PlayMode 983 项通过、14 项跳过、0 失败。跳过的有 13 项按需截图和 1 项灰盒关卡画板检查。冰面诊断 4 项、雪宿冰面 26 项、水面 17 项、显示设置 2 项和第四章镜面 1 项均通过。脚本更新了 `Tools/test_timings.json`，本轮未单跑求解器。测试审计另报第五章落井用例耗时 40 秒，建议转入慢档。两处测试引用了缺少 JSON 的 `Level_ParadoxSanctuary`，这次未改。
+- PlayMode 结束时 Unity 重新导入了第七章玻璃材质，`Props2_M_C7Puzzle_Glass.mat` 的 `_SrcBlend` 从开工时的 5 变成 1。已按开工快照恢复为 5，逐字节核对原有资产差异，材质未暂存。
+
+从工程根目录复测时，先关闭同工程的其他 Unity 作业。单屏去掉 `-monitor 2`。重录要用新目录。最后一条命令可在没有 08 入口时单独启动候选。
+
+```zsh
+P="$PWD/Builds/Visual12/v12.1-r10b/NullSpace.app/Contents/MacOS/NULL SPACE"
+O="$PWD/Builds/Visual12/Evidence/03-ice/recheck-$(date +%Y%m%d-%H%M%S)"
+py="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+ICE_EXTRA="-monitor 2" Tools/Visual12/ice_ab.sh "$P" "$O" pan 3 A 65536
+ICE_EXTRA="-monitor 2" Tools/Visual12/ice_ab.sh "$P" "$O" screen 1 2048 32768
+ICE_EXTRA="-monitor 2 -tourPerformance" Tools/Visual12/ice_ab.sh "$P" "$O" low 1 A 65536
+ICE_EXTRA="-monitor 2 -tourDimRailFrost" Tools/Visual12/ice_ab.sh "$P" "$O" dim 1 A
+ICE_EXTRA="-monitor 2" ICE_ROUTE=control Tools/Visual12/ice_ab.sh "$P" "$O" control 1 A 65536
+"$py" -B Tools/Visual12/ice_calibrate.py "$O/result" "$O"/*/glaze
+Builds/Visual12/v12.1-r10b/07-雪宿.command -iceDiag 65536
+```
+
+本机的 `walk.json`、`gate.json`、`shot.json` 和 `bench.json` 分别用于走动、反射距离、反射贴图尺寸和计时。用 `common.zsh` 中的 `ice_run` 复测，1440p 单独用 `hi.zsh` 和 `native.py`，不要把高分辨率帧送给 1080p 分析脚本。

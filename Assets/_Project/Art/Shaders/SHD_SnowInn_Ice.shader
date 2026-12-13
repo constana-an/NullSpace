@@ -77,7 +77,8 @@ Shader "NullSpace/SHD_SnowInn_Ice"
             // 32 candidate A (screen-derivative band limit: frost grain, long cracks, no crack UV bend),
             // 64 candidate B (soft knee on reflected hot spots), 128 frost grain off, 256 reflected hot spots off,
             // 512 candidate C (floor sheet: alpha falls off over the outermost pixel of each face = edge coverage),
-            // 1024 integrate frost cells, 2048 feather the top silhouette. Both target the floor top only.
+            // 1024 integrate floor frost cells, 2048 feather the top silhouette (r9).
+            // 32768 and 65536 keep the r9 ramp and lift the far edge by 0.85 or 1.1 projected pixels.
             float _NS_IceDiag;
             #define ICE_DIAG(bit) ((((uint)_NS_IceDiag) & (bit)) != 0u)
 
@@ -92,10 +93,40 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 half fog : TEXCOORD4;
             };
 
+            #define LIFT_RIM (ICE_DIAG(32768) || ICE_DIAG(65536))
+
+            // On long channels the cedar rail stands above the ice. An in-plane extension
+            // disappears behind the rail. Instead raise only the far long edge along the
+            // local normal. The projected derivative of height normal to the rim gives
+            // pixels per object-space unit. Cap the lift at half the sheet thickness.
+            float FarRimLift(float3 pos, float4 clip)
+            {
+                float4x4 mvp = mul(GetWorldToHClipMatrix(), GetObjectToWorldMatrix());
+                bool alongX = length(GetObjectToWorldMatrix()._m00_m10_m20) >
+                              length(GetObjectToWorldMatrix()._m02_m12_m22);
+                float2 eye = TransformWorldToObject(GetCameraPositionWS()).xz;
+                float across = alongX ? eye.y * sign(pos.z) : eye.x * sign(pos.x);
+                float farSide = smoothstep(.5, .6, -across);
+                float4 axis = alongX ? mvp._m00_m10_m20_m30 : mvp._m02_m12_m22_m32;
+                float2 edge = (axis.xy * clip.w - clip.xy * axis.w) * _ScaledScreenParams.xy;
+                float2 up = (mvp._m01_m11 * clip.w - clip.xy * mvp._m31) * _ScaledScreenParams.xy;
+                float det = abs(edge.x * up.y - edge.y * up.x);
+                float pixels = ICE_DIAG(65536) ? 1.1 : .85;
+                float lift = 2 * pixels * clip.w * clip.w * length(edge) / max(det, 1e-6);
+                return farSide * min(.5, lift);
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
                 VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                if (LIFT_RIM && _Floor > .5 && _PondSheet < .5 && input.positionOS.y > 0)
+                {
+                    // Move the coincident vertices together so the top and sides stay joined.
+                    float3 raised = input.positionOS.xyz;
+                    raised.y += FarRimLift(raised, p.positionCS);
+                    p.positionCS = TransformObjectToHClip(raised);
+                }
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
@@ -388,7 +419,7 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 // Fade inside the silhouette only. There is no fragment outside the sheet, so
                 // start at zero coverage. Square the ramp for the linear-light blend over dark wood.
                 // Leave the shared join to a visible side face opaque (the near edge of a slab).
-                if (ICE_DIAG(2048) && floorTop)
+                if ((ICE_DIAG(2048) || LIFT_RIM) && floorTop)
                 {
                     float2 eye = TransformWorldToObject(GetCameraPositionWS()).xz;
                     // Between the two side planes both edges are silhouettes.

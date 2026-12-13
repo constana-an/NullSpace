@@ -50,6 +50,18 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(contrast, 140)
             np.testing.assert_allclose(error, shift, atol=.004)
 
+    def test_near_rim_keeps_screen_direction_and_rejects_wrong_polarity(self):
+        image = np.zeros((1080, 1920), np.uint8)
+        y, x = np.mgrid[635:680, 1400:1710]
+        reference = 651.25 + (x - 1410) * .04412
+        for shift in (-.4, 0, .4):
+            coverage = np.clip(reference + shift - y + .5, 0, 1)
+            image[635:680, 1400:1710] = np.rint(40 + 140 * coverage)
+            error, contrast = rim_trace(image, "still", 0, near=True)
+            self.assertEqual(contrast, 140)
+            np.testing.assert_allclose(error, shift, atol=.004)
+            self.assertLess(rim_trace(255 - image, "still", 0, near=True)[1], 60)
+
     def test_translation(self):
         # Rightward camera shift moves the scene left, more at the near edge.
         far, near = strafe_pixels(np.array([470., 655.]), .273)

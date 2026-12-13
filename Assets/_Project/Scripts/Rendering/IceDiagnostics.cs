@@ -13,15 +13,17 @@ namespace NullSpace.Rendering
     /// compare with <c>-noplanarmirror</c>) · 32 candidate A (screen-derivative band limit) · 64 candidate B (soft knee on
     /// reflected hot spots) · 128 frost grain off · 256 reflected hot spots off · 512 candidate C (floor sheet edge
     /// coverage: alpha falls off over the outermost pixel of each face) · 1024 integrate floor frost grain ·
-    /// 2048 feather the far silhouette of the top face. The last two bits leave the pond, blocks and seals alone.
+    /// 2048 feather the far silhouette of the top face. 32768 and 65536 apply the same ramp with a
+    /// projected lift of 0.85 and 1.1 pixels respectively. The larger lift takes precedence. Bits 4096 through
+    /// 16384 are retired r10 trials. Reject them so a recorded command cannot silently change its meaning.
     /// </summary>
     public static class IceDiagnostics
     {
         public const string Argument = "-iceDiag";
         public const int LongCrackColour = 1, LongCrackBend = 2, Glare = 4, FrostAndCracks = 8, Reflection = 16,
             CandidateA = 32, CandidateB = 64, FrostGrain = 128, ReflectionHotSpots = 256, CandidateC = 512,
-            FilterFloorGrain = 1024, FeatherFloorRim = 2048;
-        public const int AllBits = 4095;
+            FilterFloorGrain = 1024, FeatherFloorRim = 2048, LiftFloorRim = 32768, LiftFloorRimWide = 65536;
+        public const int AllBits = 4095 | LiftFloorRim | LiftFloorRimWide;
         public static readonly int GlobalId = Shader.PropertyToID("_NS_IceDiag");
 
         /// <summary>The mask in effect (0 = shipped look).</summary>
@@ -46,9 +48,9 @@ namespace NullSpace.Rendering
                 string value = i + 1 < args.Length ? args[i + 1].Trim() : "";
                 bool hex = value.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
                 if (int.TryParse(hex ? value.Substring(2) : value, hex ? NumberStyles.HexNumber : NumberStyles.None,
-                        CultureInfo.InvariantCulture, out int mask) && mask >= 0 && mask <= AllBits)
+                        CultureInfo.InvariantCulture, out int mask) && (mask & ~AllBits) == 0)
                     return mask;
-                Debug.LogWarning($"[IceDiag] ignoring '{Argument} {value}': expected 0..{AllBits}");
+                Debug.LogWarning($"[IceDiag] ignoring '{Argument} {value}': allowed mask 0x{AllBits:X}");
                 return 0;
             }
             return 0;

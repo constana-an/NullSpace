@@ -269,6 +269,8 @@ namespace NullSpace.Core
         static void ApplyAtStartup()
         {
             if (!CanApply) return;
+            // A tour can sample the actual performance preset without writing the user's preference.
+            if (HasArg("-tour") && HasArg("-tourPerformance")) s_Detail = DetailMode.Performance;
             // idle reasons: the pause menu, the main menu scene, an unfocused window. Not in robot / measurement runs
             // (build tours run in a background window, autoplay walks the main menu, frame-time runs measure)
             if (!HasArg("-tour") && !HasArg("-autoplay") && !HasArg("-frametimes"))

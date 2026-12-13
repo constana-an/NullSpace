@@ -25,7 +25,10 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(IceDiagnostics.FeatherFloorRim, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "2048" }));
             Assert.AreEqual(IceDiagnostics.FilterFloorGrain | IceDiagnostics.FeatherFloorRim,
                 IceDiagnostics.Parse(new[] { "x", "-iceDiag", "0xC00" }));
-            Assert.AreEqual(IceDiagnostics.AllBits, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "4095" }));
+            Assert.AreEqual(4095, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "4095" }));
+            Assert.AreEqual(IceDiagnostics.LiftFloorRim, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "32768" }));
+            Assert.AreEqual(IceDiagnostics.LiftFloorRimWide | IceDiagnostics.FilterFloorGrain,
+                IceDiagnostics.Parse(new[] { "x", "-iceDiag", "0x10400" }));
         }
 
         [Test]
@@ -35,6 +38,8 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(0, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "-1" }));
             LogAssert.Expect(LogType.Warning, new Regex(@"\[IceDiag\] ignoring"));
             Assert.AreEqual(0, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "4096" }));
+            LogAssert.Expect(LogType.Warning, new Regex(@"\[IceDiag\] ignoring"));
+            Assert.AreEqual(0, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "0x20000" }));
             LogAssert.Expect(LogType.Warning, new Regex(@"\[IceDiag\] ignoring"));
             Assert.AreEqual(0, IceDiagnostics.Parse(new[] { "x", "-iceDiag" }));
         }

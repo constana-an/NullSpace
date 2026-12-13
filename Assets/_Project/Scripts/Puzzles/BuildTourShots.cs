@@ -111,6 +111,26 @@ namespace NullSpace.Puzzles
             m_Camera = FindAnyObjectByType<PlayerCamera>();
             m_InputController = m_Motor != null ? m_Motor.GetComponent<PlayerInputController>() : null;
             if (m_Motor == null || m_Camera == null) { yield return Fail("no player"); yield break; }
+            // Isolate the rail frost from the adjacent ice. This diagnostic changes just
+            // the in-memory renderer override for the shots process, never the shared asset.
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-tourDimRailFrost") >= 0)
+            {
+                var block = new MaterialPropertyBlock();
+                foreach (var rail in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (!rail.name.StartsWith("ArtPart_MechRail_", StringComparison.Ordinal)) continue;
+                    var materials = rail.sharedMaterials;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        var mat = materials[i];
+                        if (!mat || !mat.name.EndsWith("_RailFrost", StringComparison.Ordinal)) continue;
+                        rail.GetPropertyBlock(block, i);
+                        block.SetColor("_BaseColor", new Color(.42f, .44f, .47f));
+                        rail.SetPropertyBlock(block, i);
+                        Debug.Log($"[Tour] dim rail frost {rail.name} slot={i}");
+                    }
+                }
+            }
             yield return Wait(2f);   // level card / first hints
 
             foreach (string step in file.steps)
@@ -316,6 +336,23 @@ namespace NullSpace.Puzzles
 
         void Probe(string label)
         {
+            if (label.StartsWith("ice_", StringComparison.Ordinal))
+            {
+                // Sample after a settled shot. Reading the bound weight distinguishes a stale RT
+                // from a reflection that is actually contributing to this frame.
+                var block = new MaterialPropertyBlock();
+                foreach (var mirror in FindObjectsByType<PlanarMirror>(FindObjectsSortMode.None))
+                {
+                    var pane = mirror.Pane;
+                    if (pane == null || !pane.name.StartsWith("IceFloor_", StringComparison.Ordinal)) continue;
+                    float distance = Mathf.Sqrt(pane.bounds.SqrDistance(m_Camera.transform.position));
+                    if (distance > 16) continue;
+                    pane.GetPropertyBlock(block);
+                    var rt = mirror.Texture;
+                    Debug.Log($"[Tour] ice {label} pane={pane.name} distance={distance:F3} renders={mirror.RenderCount} " +
+                              $"weight={block.GetFloat("_ReflectionOn"):F3} size={(rt ? rt.width : 0)}x{(rt ? rt.height : 0)}");
+                }
+            }
             var rotation = FindAnyObjectByType<RoomRotationController>();
             var hud = FindAnyObjectByType<HUDController>();
             var cut = m_Motor.GetComponent<CutInteraction>();

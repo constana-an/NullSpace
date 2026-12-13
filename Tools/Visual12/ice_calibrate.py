@@ -5,7 +5,9 @@ Use ICE_ROUTE=control with ice_ab.sh for the hold/strafe pair. The frozen pan re
 PNG independently for each yaw. It measures susceptibility to resampling, not a noise floor to subtract.
 The extra 'outside' count requires a peak beyond *every* enclosing texel of both neighbours.
 This conservative diagnostic also rejects genuine changes near edges. Keep the original rate.
-rim.csv tracks the far timber/frost edge separately in vertical pixels. Blank = low contrast.
+rim.csv and near.csv track the far and near timber/frost edges in vertical pixels. Blank = low contrast.
+positions.csv is the median displacement from the projected reference per frame, positive down.
+Compare only matching poses. A constant inset and temporal jitter are different measurements.
 """
 import argparse
 import csv
@@ -120,11 +122,11 @@ def sequences(folder, x, y):
     yield "frozen_pan", None, frozen_pan(still), pan
 
 
-def rim_trace(image, mode, offset):
-    # Line through the far timber/frost transition in still.png, away from the corner.
+def rim_trace(image, mode, offset, *, near=False):
+    # Lines through the timber/frost transitions in still.png, away from the corner.
     # Follow the same 290 rays in the pan (or points on the ice plane for the strafe).
     x = np.arange(1410., 1700.)
-    y = 481.65 + (x - 1400) * .03137
+    y = 651.25 + (x - 1410) * .04412 if near else 481.65 + (x - 1400) * .03137
     if mode == "strafe":
         x -= strafe_pixels(y, (offset + 2) * ice_control.STEP)
     elif mode != "still":
@@ -136,6 +138,10 @@ def rim_trace(image, mode, offset):
     cols = x.astype(int)[:, None]
     fraction = x[:, None] - cols
     profile = image[rows, cols] * (1 - fraction) + image[rows, cols + 1] * fraction
+    # The near edge has light ice above dark timber. Invert luminance, not
+    # the row order, so both tracks use positive screen y for downward motion.
+    if near:
+        profile = 255 - profile
     low = profile[:, :2].mean(axis=1)
     contrast = profile[:, -2:].mean(axis=1) - low
     light = np.clip((profile - low[:, None]) / np.maximum(1, contrast[:, None]), 0, 1)
@@ -154,13 +160,15 @@ def rim_report(writer, run, mode, track):
         writer.writerow([run, mode, i or "all", minimum, *stats])
 
 
-def measure(run, mode, first, images, maps, keep, masks, out, rows, summary, rim):
+def measure(run, mode, first, images, maps, keep, masks, out, rows, summary, rims, positions):
     prev, mid = next(images), next(images)
-    track = [rim_trace(prev, mode, 0), rim_trace(mid, mode, 1)]
+    tracks = {near: [rim_trace(prev, mode, 0, near=near), rim_trace(mid, mode, 1, near=near)]
+              for near in rims}
     totals = {name: np.zeros(2, dtype=int) for name in masks}
     offset = 0
     for offset, following in enumerate(images, 1):
-        track.append(rim_trace(following, mode, offset + 1))
+        for near, track in tracks.items():
+            track.append(rim_trace(following, mode, offset + 1, near=near))
         bright, dark = peak_masks(prev, mid, following, *maps, keep)
         strong = outside(prev, mid, following, maps, bright, dark)
         peaks = bright | dark
@@ -176,7 +184,11 @@ def measure(run, mode, first, images, maps, keep, masks, out, rows, summary, rim
         prev, mid = mid, following
     if offset != 88:
         raise ValueError(f"{run}: expected 88 triples")
-    rim_report(rim, run, mode, track)
+    for near, track in tracks.items():
+        rim_report(rims[near], run, mode, track)
+        for i, (displacement, contrast) in enumerate(track):
+            positions.writerow([run, mode, "near" if near else "far", i, contrast,
+                                np.median(displacement) if contrast >= 60 else ""])
     for name, (raw, strong) in totals.items():
         pixels = np.count_nonzero(masks[name])
         rates = [f"{100 * n / (88 * pixels):.6f}" for n in (raw, strong)]
@@ -199,15 +211,20 @@ def main():
     masks["right_lower"] = masks["ice_right"] & (y >= 620)
     with ((args.out / "frames.csv").open("w", newline="") as f,
           (args.out / "summary.csv").open("w", newline="") as s,
-          (args.out / "rim.csv").open("w", newline="") as r):
-        rim = csv.writer(r, lineterminator="\n")
-        rim.writerow("run mode offset min_contrast median_px p95_px max_px".split())
+          (args.out / "rim.csv").open("w", newline="") as r,
+          (args.out / "near.csv").open("w", newline="") as n,
+          (args.out / "positions.csv").open("w", newline="") as p):
+        positions = csv.writer(p, lineterminator="\n")
+        positions.writerow("run mode edge offset min_contrast median_y_error_px".split())
+        rims = {False: csv.writer(r, lineterminator="\n"), True: csv.writer(n, lineterminator="\n")}
+        for writer in rims.values():
+            writer.writerow("run mode offset min_contrast median_px p95_px max_px".split())
         rows, summary = csv.writer(f, lineterminator="\n"), csv.writer(s, lineterminator="\n")
         rows.writerow("run mode frame offset region peaks outside".split())
         summary.writerow("run mode first triples region pixels peaks outside percent outside_percent".split())
         for folder in args.directories:
             for mode, first, images, maps in sequences(folder, x, y):
-                measure(folder.parent.name, mode, first, images, maps, keep, masks, args.out, rows, summary, rim)
+                measure(folder.parent.name, mode, first, images, maps, keep, masks, args.out, rows, summary, rims, positions)
 
 
 if __name__ == "__main__":
