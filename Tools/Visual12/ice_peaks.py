@@ -64,6 +64,27 @@ def run_name(folder):
     return folder.parent.name or folder.name
 
 
+def grid():
+    left, top, right, bottom = md.ROUTES["glaze"][2]
+    y, x = np.mgrid[top:bottom, left:right].astype(np.float32)
+    keep = (np.abs(x - 960) > 15) | (np.abs(y - 540) > 15)  # identical to measure()
+    return x, y, keep
+
+
+def peak_masks(previous, current, following, before, after, keep):
+    left, top, right, bottom = md.ROUTES["glaze"][2]
+    centre = current[top:bottom, left:right].astype(np.int16)
+
+    def residual(image, maps):
+        return centre - cv2.remap(image, *maps, cv2.INTER_LINEAR).astype(np.int16)
+
+    delta = residual(following, after)
+    back = residual(previous, before)
+    bright = (back > THRESHOLD) & (delta > THRESHOLD) & keep
+    dark = (back < -THRESHOLD) & (delta < -THRESHOLD) & keep
+    return bright, dark
+
+
 def analyse(folder):
     """Yield (frame, offset, centre_bgr, bright_mask, dark_mask) in full-frame coordinates, plus geometry."""
     if folder.name != "glaze":
@@ -71,25 +92,17 @@ def analyse(folder):
     pitch, landmark, (left, top, right, bottom) = md.ROUTES["glaze"]
     frames = sorted((folder / "movie").glob("frame_*.jpg"))
     first, last = md.locate(folder, frames, landmark)
-    y, x = np.mgrid[top:bottom, left:right].astype(np.float32)
-    keep = (np.abs(x - 960) > 15) | (np.abs(y - 540) > 15)  # identical to measure()
+    x, y, keep = grid()
     before = md.warp(x, y, pitch, -0.06)
     after = md.warp(x, y, pitch, 0.06)
     crop = (left, top, right, bottom)
-
-    def residual(centre, image, maps):
-        return centre - cv2.remap(image, *maps, cv2.INTER_LINEAR).astype(np.int16)
 
     previous, current = None, md.read(frames[first])
     out = []
     for i in range(first, last):
         following = md.read(frames[i + 1])
         if previous is not None:
-            centre = current[top:bottom, left:right].astype(np.int16)
-            delta = residual(centre, following, after)
-            back = residual(centre, previous, before)
-            bright = (back > THRESHOLD) & (delta > THRESHOLD) & keep
-            dark = (back < -THRESHOLD) & (delta < -THRESHOLD) & keep
+            bright, dark = peak_masks(previous, current, following, before, after, keep)
             out.append((i, i - first, bright, dark))
         previous, current = current, following
     return first, last, frames, crop, keep, out

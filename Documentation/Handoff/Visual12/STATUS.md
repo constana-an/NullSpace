@@ -1,12 +1,12 @@
 # V12 进度与接手记录
 
-**当前状态**　2026 年 12 月 12 日已备好交接材料。最新可玩版本为 `2026.12.12.v11.3`。第 9 至 11 轮的游戏改动、测试工具和报告已合入本地 `main`，提交号为 `2087afa9`。试玩包和对照录像保存在本机的 `Builds/Visual11`。V12 尚未修改游戏或运行新构建。下表由接手的主 agent 更新。
+**当前状态**　2026 年 12 月 12 日。最新试玩包为 [v12.0-r8](../../../Builds/Visual12/v12.0-r8/00-从主菜单继续试玩.command)，见 [V12 对照页](../../../Builds/Visual12/Review/index.html)和[复测报告](../../Testing/Visual12.md)。本轮完成了冰面度量校准，未改游戏画面。
 
-**第一件事**　在 `~/Dev/NullSpace` 执行 [复测手册 A 节](RUNBOOK.md)，检查当前工作区，保存已有差异。再用 C、D 节从 V11.3 无录屏跑一次 `transition` 和一次 `opera straight`，分别保存首次日志。先完成首次采样，再启动预览录像或预热实验。
+**下一步**　单独测试雪宿冰渠的霜粒过滤和边缘覆盖率。旧指标会把锐边重采样算成跳变。复测命令和证据见文末。
 
 - [完整计划](README.md) · [直接复制的提示词](PROMPTS.md) · [关键文件散列](V11.3.sha256)
-- [本机试玩入口](../../../Builds/Visual11/00-从主菜单继续试玩.command) · [实机画面对照页](../../../Builds/Visual11/Review/NullSpace-V11.html) · [上轮报告](../../Testing/Visual11.md)
-- [逐次计时](../../../Builds/Visual11/Review/timing.csv) · [慢转原始表](../../../Builds/Visual11/Review/detail.csv) · [水管和镜框](../../../Builds/Visual11/Review/glare.csv) · [墙缝](../../../Builds/Visual11/Review/seam.csv) · [步行](../../../Builds/Visual11/Review/walk.csv)
+- [V11.3 试玩入口](../../../Builds/Visual11/00-从主菜单继续试玩.command) · [实机画面对照页](../../../Builds/Visual11/Review/NullSpace-V11.html) · [上轮报告](../../Testing/Visual11.md)
+- [V11.3 逐次计时](../../../Builds/Visual11/Review/timing.csv) · [慢转原始表](../../../Builds/Visual11/Review/detail.csv) · [水管和镜框](../../../Builds/Visual11/Review/glare.csv) · [墙缝](../../../Builds/Visual11/Review/seam.csv) · [步行](../../../Builds/Visual11/Review/walk.csv)
 
 ## 待办与完成条件
 
@@ -15,11 +15,11 @@
 | 00 接管 | **完成**（2026-12-12） | 见下方「00 记录」；证据 `Builds/Visual12/Evidence/00-takeover`、`00-baseline` |
 | 01 雪宿切章 | **V12.0 交付**（r3）：首帧 712→655 ms；最长帧未降到目标（剩脚本初始化） | 默认与禁用门内景的配对结果、分段耗时、已有预热队列的实际行为 |
 | 02 夜街过门 | **V12.0 交付**（r3）：过门最长帧 100→67 ms，inputMs 646→626 | 直行过门、斜进、停步三种路径，材质准备与实际落地时间 |
-| 03 移动闪烁 | 待定位 | 冰面峰值位置与分区证据，镜面、墙缝和步行回归 |
-| 04 夜街水庭 | 待制作 | 五个玩家视点、两版轮廓草案、正式包连续穿门录像 |
-| 05 小屋开场 | 待制作 | 四个同机位、净空和网格预算、低档和高分辨率复测 |
-| 06 动态与光照 | 待试验 | 单项开关、代价、保留或撤回的依据 |
-| 07 最终交付 | 待执行 | 试玩包、测试、性能和画面对照、风险清单、下轮建议 |
+| 03 移动闪烁 | 度量已校准，画面未通过 | 保留慢转、静止与横移对照，复查木框与霜边，修复后补镜面、墙缝和步行回归 |
+| 04 夜街水庭 | 街角灰盒已撤回 | 五个玩家视点、两版轮廓草案、正式包连续穿门录像 |
+| 05 小屋开场 | Spire 已验收 | 四个同机位、净空和网格预算、低档和高分辨率复测 |
+| 06 动态与光照 | 尘粒与水雾已验收 | 单项开关、代价、保留或撤回的依据 |
+| 07 最终交付 | r8 已交付 | 试玩包、测试、性能和画面对照、风险清单、下轮建议 |
 
 ## 上轮最值得复查的五个数字
 
@@ -128,3 +128,26 @@ A/B 设置、样本数、首次与复跑成绩、失效样本原因
 - 06：r8 调了水雾（淡出 38 m、alpha 0.15），截图可见；夜街 +0.23 ms、水庭 +0.26 ms（无垂直同步均值）。
 - 测试：EditMode 4693/4693；PlayMode 选中 371 项 0 失败。r8 构建内两条路线 PASS。
 - 接手要点：GPT 停用到 2026-12-16；04 街角要重做先看 `Evidence/04-street/withdrawn/` 的量墙日志。
+
+### 2026-12-12 · 03 冰面度量校准 · Codex · 校准完成，画面未验收
+
+- 工程 `~/Dev/NullSpace`，本地 `main` 起点 `e286a8d4`。使用现有 `Builds/Visual12/v12.0-r8`，每轮存档隔离在各自的 `glaze/profile`。只改录制、分析、测试和文档。玩家看到的画面不变，回退工具即可恢复旧流程。
+- 本机证据在 [cal-e286a8d4](../../../Builds/Visual12/Evidence/03-ice/cal-e286a8d4/)。`before/` 保存初始状态、工具备份、散列和旧版分析。`r8-pan-A-0N` 和 `fixed-control-A-0N` 各三轮，含路线、JPG、PNG 和日志。`rim/` 保存逐帧计数、边缘偏差、标记图和 r3、r7 复算结果。`verify/` 保存交叉检查、[局部对照图](../../../Builds/Visual12/Evidence/03-ice/cal-e286a8d4/verify/rim85.png)和测试记录。
+- 首批 `r8-control-A-0N` 虽然巡检通过，但 `wait` 按现实时间计时，只录到 82、80、79 帧静止画面，全部排除。改为连续 96 步固定视角后重录。前三轮慢转的游戏进程都正常退出。我在录制脚本退出前更新了文件，导致脚本在打印 DONE 后报解析错误。另跑 `check-pan-A-01` 确认脚本正常结束，路线及逐帧结果一致。
+- 三轮慢转全区均为 0.114050%，右段均为 0.376013%。静止为零。右段横移为 0.001686%，用一张静帧模拟慢转也达到 0.094508%。第 85 帧右段 501 个实录跳点中，333 个与模拟同位置、同方向。[复测报告](../../Testing/Visual12.md)列出方法和限制。
+- `Tools/Visual12/ice_ab.sh` 新增 `ICE_ROUTE=control`，拒绝覆盖已有目录。`ice_control.py` 生成路线，`ice_calibrate.py` 与 `ice_peaks.py` 共用原判据。`Tools/BuildTour/measure-detail.py` 会拒绝把对照录像当慢转，和 V11.3 清单相比多这一处散列差异。原入口重算三轮，CSV 与热图等文件逐字节一致。
+- Python 单测 4/4。`SHARDS=1 Tools/verify.sh auto` 通过，Unity 生成 97 个场景，EditMode 4,693 项全过，PlayMode 106 项通过、4 项慢档跳过、0 失败。测试 XML 见 `verify/`。`Tools/test_timings.json` 由验证脚本更新。未跑每日全量 `full`，仍超期。所有作业已结束。
+
+从工程根目录运行以下命令。录制时保持窗口可见，单屏时去掉 `-monitor 2`。复算已有录像时，把 `O` 设为已有证据目录，跳过两条录制命令，给分析结果换一个新目录名。
+
+```zsh
+P="$PWD/Builds/Visual12/v12.0-r8/NullSpace.app/Contents/MacOS/NULL SPACE"
+O="$PWD/Builds/Visual12/Evidence/03-ice/cal-$(date +%Y%m%d-%H%M%S)"
+py="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+"$py" -B -m unittest discover -s Tools/Visual12 -p test_ice_calibrate.py -v
+ICE_EXTRA="-monitor 2" Tools/Visual12/ice_ab.sh "$P" "$O" r8-pan 3 A
+ICE_EXTRA="-monitor 2" ICE_ROUTE=control Tools/Visual12/ice_ab.sh "$P" "$O" fixed-control 3 A
+"$py" -B Tools/Visual12/ice_calibrate.py "$O/result" "$O"/r8-pan-A-*/glaze "$O"/fixed-control-A-*/glaze
+```
+
+下一步把霜粒过滤和边缘覆盖率分开测，先看雪宿大厅远端木框与霜边交界处。对比 `summary.csv` 的全区和右段、`rim.csv` 中 `offset=all` 的 P95 以及慢放录像。边缘对比度不足时 P95 留空。不要把静帧模拟的数值当作固定误差扣掉。

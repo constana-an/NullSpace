@@ -48,7 +48,10 @@ def read(path):
     return image
 
 
-def locate(folder, frames, landmark):
+def locate(folder, frames, landmark, *, strafe=False):
+    # The V12 lateral control can pass every pan length/motion check below.
+    if folder.name == "glaze" and (folder / "still.png").exists() != strafe:
+        raise ValueError(f"{folder}: wrong motion model, analyse controls with ice_calibrate.py")
     left, top, right, bottom = landmark
 
     def patch(path):
