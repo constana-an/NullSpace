@@ -78,6 +78,8 @@ if config.get('third'):
     html=html.replace('峡谷水城','峡谷水城 · 第三轮').replace('原景','上轮').replace('试拍','本轮')
     html=html.replace('美术本轮','外景与歌剧院').replace('外景本轮','第三轮外景')
     html=html.replace('同一台 Mac、同一个测试包、同一机位。','同机位实拍，均用 study7。')
+    if (o/'clean.csv').is_file():
+        html=html.replace('href="timing.csv">走动计时', 'href="'+url('clean.csv')+'">走动计时（补测后）</a>　<a href="timing.csv">首批计时')
     html=html.replace('<nav>', '<nav><a href="#opera">歌剧院</a><a href="#walk">走动录像</a>').replace('<a href="#walk">走动录像</a><a href="#cost">','<a href="#cost">')
     html=html.replace('</style>', '''.stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;margin-bottom:24px}
 .stage img{position:static;display:block;height:auto;aspect-ratio:16/9;margin:0 0 5px}
@@ -95,6 +97,9 @@ if config.get('third'):
     panels+='</section>'
     html=html.replace('<section id="walk">',panels+'<section id="walk">')
     extras=[('stairs.csv','回程台阶'),('upper.csv','上半段读数'),('review.csv','换幕与继续'),('review/compare1.jpg','西侧与柱廊对照')]
+    for path,title in [('repeat/time/terraces4/test.csv','上轮补测'),('repeat/time/ridge4/test.csv','本轮补测'),('hitch.csv','超过 25 毫秒的帧')]:
+        if (o/path).is_file():
+            extras.append((path,title))
     html=html.replace('</section><script>', '<div class="links">'+''.join(
         f'<a href="{url(path)}">{title}</a>' for path,title in extras)+'</div></section><script>')
 with (o/'index.html').open('x') as f:

@@ -1,4 +1,93 @@
-# V20 神殿外景试拍
+# V20 神殿外景与歌剧院
+
+## 第三轮 · 神殿西崖、街背和歌剧院复测
+
+2026 年 12 月 13 日。独立试玩包 `v20.0-study7`。[八组同机位对照和歌剧院实拍](../../Builds/Visual20/Evidence/ridge-2dc46e1a/index.html) · [西侧水闸 33 秒](../../Builds/Visual20/Evidence/ridge-2dc46e1a/movies/fixedFilm/west.mp4) · [113 号门到水庭 45 秒](../../Builds/Visual20/Evidence/ridge-2dc46e1a/long/ridge/walk.mp4)
+
+从 [01 神殿外景](../../Builds/Visual20/v20.0-study7/01-神殿外景自由走动.command) 或 [02 歌剧院](../../Builds/Visual20/v20.0-study7/02-从歌剧院开始.command) 进入。两个入口都加载同目录的 `ridge.bin`，每次新建独立存档。直接打开 app 看不到第三轮外景。本轮完成独立包的画面和操作复测。正式场景等美术方向确认后再接入。没有改动谜题、碰撞或正式烘焙。
+
+### 从西侧高渠走回水庭
+
+- [西崖与街背对照](../../Builds/Visual20/Evidence/ridge-2dc46e1a/review/compare1.jpg)左边是第二轮，右边是第三轮。西崖的等距横纹换成深浅不一的岩层，近处轮廓加了起伏，柏树的树冠也拆开了。最早一版树干露出树冠，模型有 147,018 个三角形。最终版仅细分近处岩面，三角形总数从第二轮的 99,994 个增到 117,498 个。近墙仍能看见几处生硬折角和暗斑。
+- 从下层回头，挡墙上有垂枝，栏杆变细，吊灯的暖色落到券拱和墙面上。灯晕由材质绘制。下方两道排水拱仍然暗，远处能看到渡槽和塔。转身时石柱会遮住视野，抽查录像没看到整片街区突然消失。塔顶落日仍在出口门洞内。
+- 回程楼梯保留下方灯强度 5，只把上方灯从 3.4 调到 4.8。[中段向上看](../../Builds/Visual20/Evidence/ridge-2dc46e1a/upper.csv)，台阶前沿与踏面分得更清楚，平均亮度 31.25 → 34.91，行均值跨度 21.11 → 25.00。上半段仍偏暗。[从下层仰看](../../Builds/Visual20/Evidence/ridge-2dc46e1a/stairs.csv)，平均亮度 30.35 → 30.37，跨度 38.28 → 38.18。两处都按下文第二轮的方法计算。中段取 `middle.png` 横向 880–1039、纵向 600–699 像素，下层沿用 `rise.png` 原范围。
+
+### 歌剧院
+
+[看包厢、换幕、票窗和读档原图](../../Builds/Visual20/Evidence/ridge-2dc46e1a/index.html#opera) · [检查记录](../../Builds/Visual20/Evidence/ridge-2dc46e1a/review.csv)
+
+第一幕先把角色放到包厢走廊入口，沿走廊步行，斜看 02 号门，再走到门边看里面的座椅，最后回望。初次路线把终点设到墙后，角色停在 z=26.14，改为 z=25.72 后走通。只改了拍摄路线。
+
+脚本另行布置终幕。上轮和本轮各跑一次斜向穿门，本轮再开“减少动态”正向走一次。每次换幕都立刻再发一次 GO，6 次重复指令均返回 `Busy`。113 第一次通往 101 暖厅，第二次通往 114 夜街。门内画面和门槛的暖、冷光与目标一致。减少动态时尘粒关闭，门槛光保留。车声源从未播放、音量 0 变为播放、音量 0.516。这里只核对了音源状态，录像无声。
+
+两次斜向路线都在第一次换幕后回主菜单再继续，第二次换幕后以偏航 17°、俯角 10° 穿门。走到下层水庭又各读档一次，脚下位置误差均为 0.01 米，角色着地，外景只有一份，继续行走和回望正常。抽查贴框、转身和穿门画面，没看到门内全黑或夜街残留暖厅画面。大角度贴框时门内投影仍偏软。
+
+[上轮连续录像](../../Builds/Visual20/Evidence/ridge-2dc46e1a/long/terraces/walk.mp4)长 45.13 秒，[本轮](../../Builds/Visual20/Evidence/ridge-2dc46e1a/long/ridge/walk.mp4)长 45.23 秒。从第二次换幕后站在 113 前开始，约 6 秒经过右侧票窗，24 秒转头，30 秒走向台阶，36 秒往回上楼。是否会误把票窗当入口、能否借门楣找回来路、远处亮窗会不会干扰机关辨认，留给 V25 首玩验证。
+
+### 自由移动时的帧时间
+
+M3、Metal、1920 × 1080、FOV 75、SMAA High、60 Hz 垂直同步。两版共用 study7，分别加载第二轮和第三轮模型。录像固定 30 帧，计时另开进程，不截图、不录像。四段路线各自定位起点，段内用移动输入和转身指令，塔顶原地环视。
+
+[首批计时](../../Builds/Visual20/Evidence/ridge-2dc46e1a/timing.csv)中，上轮第二次与共享仓库提交时间重叠，西侧峰值 49.99 毫秒。两版各补跑一次，主表用[上轮第四次](../../Builds/Visual20/Evidence/ridge-2dc46e1a/repeat/time/terraces4/test.csv)替换这次记录，本轮仍用前三次。[补测后明细](../../Builds/Visual20/Evidence/ridge-2dc46e1a/clean.csv)共 40,747 帧。各段取三次里最高的 P95、P99 和单帧峰值，长帧数按三次合计。箭头从上轮指向本轮。
+
+| 路段 | P95（毫秒） | P99（毫秒） | 峰值（毫秒） | 超过 25 毫秒 | 超过 33.3 毫秒 |
+|---|---:|---:|---:|---:|---:|
+| 水庭往返 | 17.41 → 17.44 | 17.65 → 17.65 | 17.89 → 34.15 | 0 → 5 | 0 → 4 |
+| 高渠转弯 | 17.34 → 17.45 | 18.06 → 19.00 | 50.06 → 33.34 | 3 → 1 | 1 → 1 |
+| 塔顶环视 | 17.52 → 17.14 | 19.62 → 17.68 | 66.67 → 17.76 | 3 → 0 | 1 → 0 |
+| 西侧水闸 | 17.47 → 17.52 | 17.66 → 17.68 | 33.41 → 32.32 | 1 → 1 | 1 → 0 |
+
+两版最差 P95 均为 17.52 毫秒。超过 33.3 毫秒的帧从 3 增至 5。[逐帧位置](../../Builds/Visual20/Evidence/ridge-2dc46e1a/hitch.csv)显示，水庭第二、三次都在约 7.7 秒转完身起步时出现长帧，第二次约 13 秒到下层时还连续出现两帧。[本轮第四次](../../Builds/Visual20/Evidence/ridge-2dc46e1a/repeat/time/ridge4/test.csv)水庭又有一帧 33.32 毫秒。样本有限，不能把峰值下降算作稳定提速。接入正式场景前先复查水庭起步和楼梯下方的转身。
+
+### 113 过门耗时
+
+[正向过门各三次](../../Builds/Visual20/Evidence/ridge-2dc46e1a/door.csv)。同一个 study7 程序，脚本换幕后穿门，进入夜街再按住前进。下表是中位数，单位为毫秒。交接日志里的准备、可移动、首帧等计时有重叠，不能相加。恢复移动从谜题进入 `Completing` 状态开始，到重新取得角色并按前进键移出 5 厘米为止。
+
+| 指标 | 上轮 | 本轮 |
+|---|---:|---:|
+| 目的地准备 | 450.7 | 464.3 |
+| 激活至场景加载完成 | 45.5 | 47.9 |
+| 外景创建 | 7.44 | 8.20 |
+| 角色移位 | 0.04 | 0.03 |
+| 交接至可移动 | 512.8 | 525.6 |
+| 交接至首帧结束 | 549.4 | 564.2 |
+| 路线记录的场景切换 | 568.3 | 583.2 |
+| 实际移出 5 厘米 | 649.0 | 653.1 |
+| 过门单帧峰值 | 100.05 | 100.05 |
+
+本轮三次峰值为 100.04、100.08、100.05 毫秒，首帧结束晚了约 15 毫秒。单看外景创建多花的 0.76 毫秒，解释不了全部差异。保留同步加载，不启用上轮提前准备实验。过门卡顿仍要处理。
+
+### 证据和复现
+
+[本轮目录](../../Builds/Visual20/Evidence/ridge-2dc46e1a/)里的 `before/` 保留开工时的 Git 状态、补丁与清单。study7 从 `2dc46e1a` 当时的工作区隔离构建。测试期间主仓库合入了其他提交，改过的 91 份原件另存在 `before/changed-elsewhere/`，起始清单的 241 份文件均已核对哈希。回归副本另补了 `87e1002b` 新增的文件，详见 `verify/head`、`verify/inputs` 和 `verify/additions`。没有把副本写回主工程。
+
+`pilot.py`、`pilot.bin`、`pilot/` 和 `shape/` 保留树干穿出树冠、调整后轮廓等试验。`corridor0/` 和 `corridor1/` 记录走廊受阻和改线。两版模型均已重新生成并逐字节比对。旧版与第二轮的 `terraces.bin` 一致。两个启动脚本都在 study7 实际运行过，日志见 `launch/`。
+
+在工程根目录运行，使用安装了 NumPy 和 Pillow 的 Python 3，录像另需 FFmpeg。每次新建输出目录，计时和录像分开，脚本为每次运行单独建档。
+
+```zsh
+set -eu
+T="$PWD/Tools/Visual20"
+P="$PWD/Builds/Visual20/v20.0-study7/NullSpace.app/Contents/MacOS/NULL SPACE"
+D="$(mktemp -d "$PWD/Builds/Visual20/Evidence/check-XXXXXXXX")"
+python3 -B "$T/canyon.py" "$D/terraces.bin" --terraces 5
+python3 -B "$T/canyon.py" "$D/ridge.bin" --terraces 5 --ridge
+python3 -B "$T/routes.py" "$D" --west
+zsh "$T/review.zsh" "$P" "$D"
+python3 -B "$T/stairs.py" "$D/terraces" "$D/ridge" > "$D/stairs.csv"
+python3 -B "$T/review.py" "$D"
+zsh "$T/pair.zsh" "$P" "$D" measure ridge
+zsh "$T/film.zsh" "$P" "$D" ridge
+zsh "$T/pair.zsh" "$P" "$D" capture ridge
+```
+
+如需重建程序，选用未占用的版本号，例如 `zsh Tools/Visual20/build.zsh v20.0-study8 --review`。把 `ridge.bin` 放到新 app 旁，将 `Tools/Visual20/play.command` 用 `install -m 755` 安装为上面两个文件名。第二轮的启动脚本取自 `2dc46e1a`，读取的是 `terraces.bin`。
+
+### 回归与归档
+
+Unity 6000.3.28f1 构建零错误、零警告，签名校验通过。[隔离副本回归](../../Builds/Visual20/Evidence/ridge-2dc46e1a/verify/auto.log)运行 `SHARDS=1 EXHAUSTIVE='Opera|Paradox' Tools/verify.sh auto`，自动选择 play，退出码 0。场景生成、资源检查通过，未选求解器。EditMode 4,699 项全部通过。PlayMode 通过 873 项，跳过 127 项，失败 0 项。其中类名含 Opera 或 Paradox 的 40 项全部通过，包括过门 1 项、神殿 3 项、歌剧院正章 10 项。编辑器回归不加载第三轮外景，外景另用发行包实测。审计仍提示第五章 `WellLanding_ThirtySixtyAndOneTwenty_StraightOffsetAndStop` 耗时 54 秒，另有两处神殿关卡名缺少 JSON 的提示。
+
+[离线页面检查](../../Builds/Visual20/Evidence/ridge-2dc46e1a/output/playwright/qa.log)覆盖 1366 和 390 像素宽度。111 处本地链接和资源引用、37 张实机原图、8 组滑块及 5 段视频的拖动和半速播放均通过。两版共 10 段录像的帧数和哈希见 [media-check.txt](../../Builds/Visual20/Evidence/ridge-2dc46e1a/media-check.txt)。原始帧、计时、独立存档和回归输出保留在本轮目录。核对归档后已移除本轮的 `StudyProject` 临时副本。
 
 ## 第二轮 · 街背、西侧水闸和回程楼梯
 
