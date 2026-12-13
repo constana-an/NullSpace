@@ -5,10 +5,22 @@ import unittest
 
 import numpy as np
 
-from ice_calibrate import L, T, grid, md, outside, peak_masks, rim_trace, strafe_pixels
+from ice_calibrate import L, T, check_mask, grid, md, outside, peak_masks, rim_trace, strafe_pixels
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_mask_must_match_player_log(self):
+        control = "rc=0 secs=28 args=-tourShots glaze.json -aa smaa-high"
+        both = control + " -iceDiag 0xc00"
+        applied = "[IceDiag] mask=3072 (0xC00)"
+        check_mask(control, "")
+        check_mask(control + " -iceDiag 0", "")
+        check_mask(both, applied)
+        for meta, log in ((both, ""), (control, applied), (both, "[IceDiag] mask=2048 (0x800)"),
+                          (both, "[IceDiag] ignoring"), (both + " -iceDiag 0", applied)):
+            with self.assertRaises(ValueError):
+                check_mask(meta, log)
+
     def test_exact_area_edge_and_flash(self):
         # A static horizontal edge between pixel rows. Each half-pixel translation
         # leaves one row with exactly half coverage. No changes in illumination.

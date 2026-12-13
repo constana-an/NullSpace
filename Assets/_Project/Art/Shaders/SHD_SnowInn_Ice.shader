@@ -76,7 +76,8 @@ Shader "NullSpace/SHD_SnowInn_Ice"
             // 16 planar reflection off in the shader (mirror still renders; compare with -noplanarmirror),
             // 32 candidate A (screen-derivative band limit: frost grain, long cracks, no crack UV bend),
             // 64 candidate B (soft knee on reflected hot spots), 128 frost grain off, 256 reflected hot spots off,
-            // 512 candidate C (floor sheet: alpha falls off over the outermost pixel of each face = edge coverage).
+            // 512 candidate C (floor sheet: alpha falls off over the outermost pixel of each face = edge coverage),
+            // 1024 integrate frost cells, 2048 feather the top silhouette. Both target the floor top only.
             float _NS_IceDiag;
             #define ICE_DIAG(bit) ((((uint)_NS_IceDiag) & (bit)) != 0u)
 
@@ -111,6 +112,17 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 float2 i = floor(p), f = frac(p);
                 f = f * f * (3 - 2 * f);
                 return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + 1), f.x), f.y);
+            }
+
+            // Integrate the piecewise-constant grain over a screen pixel. Below one cell/pixel
+            // each axis can cross at most one boundary. The existing detail fade handles larger spans.
+            float FilterFloorGrain(float3 p, float2 span)
+            {
+                float2 corner = floor(p.xz + .5);
+                float2 w = saturate(.5 + (p.xz - corner) / max(span, 1e-5));
+                float2 cell = corner + floor(p.y);
+                return lerp(lerp(Hash(cell - 1), Hash(cell - float2(0, 1)), w.x),
+                            lerp(Hash(cell - float2(1, 0)), Hash(cell), w.x), w.y);
             }
 
             // a light's glare on a glazed floor stretched toward the viewer (anisotropic lobe: narrow sideways, long
@@ -172,6 +184,9 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 detail = ICE_DIAG(32) ? 1 - smoothstep(.06, .3, cellsPerPixel) : detail;
                 detail = ICE_DIAG(128) ? 0 : detail;
                 float grain = Hash(floor(granule.xz) + floor(granule.y));
+                bool floorTop = floorSheet > .5 && input.normalOS.y > .5 && _PondSheet < .5;
+                if (ICE_DIAG(1024) && floorTop)
+                    grain = FilterFloorGrain(granule, pixels.xz);
                 frost *= lerp(.875, .75 + .25 * grain, detail);
                 float wet = saturate((_Smoothness - 0.3) / 0.7);       // 0 = dry frosted ice, 1 = wet, glassy
                 frost *= 1 - wet * 0.85;
@@ -370,6 +385,20 @@ Shader "NullSpace/SHD_SnowInn_Ice"
                 // the edge coverage the rasteriser does not
                 float edgeCover = saturate(edge / max(fwidth(edge), 1e-5) + 0.5); // derivative outside the branch
                 a = ICE_DIAG(512) && floorSheet > 0.5 ? a * edgeCover : a;
+                // Fade inside the silhouette only. There is no fragment outside the sheet, so
+                // start at zero coverage. Square the ramp for the linear-light blend over dark wood.
+                // Leave the shared join to a visible side face opaque (the near edge of a slab).
+                if (ICE_DIAG(2048) && floorTop)
+                {
+                    float2 eye = TransformWorldToObject(GetCameraPositionWS()).xz;
+                    // Between the two side planes both edges are silhouettes.
+                    float2 farEdge = .5 + sign(eye) * input.positionOS.xz;
+                    farEdge = lerp(.5 - abs(input.positionOS.xz), farEdge, smoothstep(.5, .55, abs(eye)));
+                    float2 span = max(fwidth(input.positionOS.xz), 1e-7);
+                    float2 dist = farEdge / span;
+                    float cover = smoothstep(0, 1.8, min(dist.x, dist.y));
+                    a *= cover * cover;
+                }
                 col = MixFog(col, input.fog);
                 // IceBlock's solid alpha is 0.82: treat that as fully present so solid ice reads solid; its melt fade still scales it
                 return half4(col, a * saturate(_BaseColor.a / 0.82));

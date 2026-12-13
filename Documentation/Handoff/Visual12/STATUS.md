@@ -1,8 +1,8 @@
 # V12 进度与接手记录
 
-**当前状态**　2026 年 12 月 12 日。最新试玩包为 [v12.0-r8](../../../Builds/Visual12/v12.0-r8/00-从主菜单继续试玩.command)，见 [V12 对照页](../../../Builds/Visual12/Review/index.html)和[复测报告](../../Testing/Visual12.md)。本轮完成了冰面度量校准，未改游戏画面。
+**当前状态**　2026 年 12 月 12 日。最终试玩包仍为 [v12.0-r8](../../../Builds/Visual12/v12.0-r8/00-从主菜单继续试玩.command)，见 [V12 对照页](../../../Builds/Visual12/Review/index.html)和[复测报告](../../Testing/Visual12.md)。[r9 冰面候选](../../../Builds/Visual12/v12.1-r9/08-雪宿冰面候选.command)达到慢转目标，右段跳变率下降 31.2%。[查看对照](../../../Builds/Visual12/Evidence/03-ice/r9-5a969b52/Review/index.html)。
 
-**下一步**　单独测试雪宿冰渠的霜粒过滤和边缘覆盖率。旧指标会把锐边重采样算成跳变。复测命令和证据见文末。
+**下一步**　先试更窄的外沿过渡，检查能否减小约 1.15 px 的内缩，同时保留慢转改善。复测命令和证据见文末。
 
 - [完整计划](README.md) · [直接复制的提示词](PROMPTS.md) · [关键文件散列](V11.3.sha256)
 - [V11.3 试玩入口](../../../Builds/Visual11/00-从主菜单继续试玩.command) · [实机画面对照页](../../../Builds/Visual11/Review/NullSpace-V11.html) · [上轮报告](../../Testing/Visual11.md)
@@ -15,7 +15,7 @@
 | 00 接管 | **完成**（2026-12-12） | 见下方「00 记录」；证据 `Builds/Visual12/Evidence/00-takeover`、`00-baseline` |
 | 01 雪宿切章 | **V12.0 交付**（r3）：首帧 712→655 ms；最长帧未降到目标（剩脚本初始化） | 默认与禁用门内景的配对结果、分段耗时、已有预热队列的实际行为 |
 | 02 夜街过门 | **V12.0 交付**（r3）：过门最长帧 100→67 ms，inputMs 646→626 | 直行过门、斜进、停步三种路径，材质准备与实际落地时间 |
-| 03 移动闪烁 | 度量已校准，画面未通过 | 保留慢转、静止与横移对照，复查木框与霜边，修复后补镜面、墙缝和步行回归 |
+| 03 移动闪烁 | r9 外沿方案慢转达标，默认关闭 | 复查霜边宽度，补测反射启停、低档和高分辨率 |
 | 04 夜街水庭 | 街角灰盒已撤回 | 五个玩家视点、两版轮廓草案、正式包连续穿门录像 |
 | 05 小屋开场 | Spire 已验收 | 四个同机位、净空和网格预算、低档和高分辨率复测 |
 | 06 动态与光照 | 尘粒与水雾已验收 | 单项开关、代价、保留或撤回的依据 |
@@ -150,4 +150,35 @@ ICE_EXTRA="-monitor 2" ICE_ROUTE=control Tools/Visual12/ice_ab.sh "$P" "$O" fixe
 "$py" -B Tools/Visual12/ice_calibrate.py "$O/result" "$O"/r8-pan-A-*/glaze "$O"/fixed-control-A-*/glaze
 ```
 
-下一步把霜粒过滤和边缘覆盖率分开测，先看雪宿大厅远端木框与霜边交界处。对比 `summary.csv` 的全区和右段、`rim.csv` 中 `offset=all` 的 P95 以及慢放录像。边缘对比度不足时 P95 留空。不要把静帧模拟的数值当作固定误差扣掉。
+校准后先看雪宿大厅远端木框与霜边交界处。对比 `summary.csv` 的全区和右段、`rim.csv` 中 `offset=all` 的 P95 以及慢放录像。边缘对比度不足时 P95 留空。不要把静帧模拟的数值当作固定误差扣掉。
+
+### 2026-12-12 · 03 雪宿冰板外沿 · Codex · 慢转达标，默认关闭
+
+- 从 `main` 的 `5a969b52` 构建 macOS Release 试玩包 `Builds/Visual12/v12.1-r9`。构建报告 0 错误、0 警告，签名检查通过。生成阶段仍提示两处旧沙盒外景过期。r8 保留。r9 的 [07 雪宿](../../../Builds/Visual12/v12.1-r9/07-雪宿.command)沿用原画面，[08 雪宿冰面候选](../../../Builds/Visual12/v12.1-r9/08-雪宿冰面候选.command)给 07 加上 `-iceDiag 2048`。两个入口各用独立存档。08 是本机附加入口，重新打包后可用下面的命令启动同一设置。
+- `SHD_SnowInn_Ice.shader` 新增两个独立开关。1024 按屏幕像素覆盖的范围对霜粒取平均，2048 在冰板顶面外沿向内做透明度过渡，保留顶面与可见侧面之间的接缝。两项都排除池面、冰块和封条。3072 同时开启两项。不传参数即可恢复默认。未改网格、反射分辨率或谜题逻辑。分析脚本会核对请求的开关和玩家日志，拒绝不匹配的样本。
+- [本机证据](../../../Builds/Visual12/Evidence/03-ice/r9-5a969b52/)中，`before/` 为改动前备份，`diagnostics.patch` 为构建时的着色器、开关和测试改动。首次启动窗口失焦，第一道门超时，录像保存在 `invalid/cold/`，已排除。有效慢转在 `pan-开关-轮次/glaze`，共 12 组。`A` 表示不传参数。脚本从 `round轮次-开关-01` 移到对应目录，日志仍记原路径。`measure-*` 有逐帧数据，`peaks/` 有默认与 2048 首轮热图，`controls/` 有静止、横移与静帧模拟。原脚本 `ice_peaks.py` 与 `measure-detail.py` 复算一致。
+- 2048 的右段跳变率从 0.376013% 降到 0.258608%，全区从 0.114050% 降到 0.085368%。远端位置偏差 P95 从 0.175 降到 0.066 px，白边向内收约 1.15 px。近端跳点没有减少。见[复测报告](../../Testing/Visual12.md)和[对照页](../../../Builds/Visual12/Evidence/03-ice/r9-5a969b52/Review/index.html)。
+- `walk-*` 四组各一轮，通过输入系统按 W 走近、按 D 横移，转身再转回，检查仍在大厅且没有跌落。各取对齐的 126 帧，保留五个机位 PNG。页面 33 个本机引用均有效。用无头 Chrome 通过本机回环地址检查了 2048 的分屏、慢转和走动双视频，原速、半速都能播放。截图与日志在 `output/playwright/`。
+- `bench-*` 是关闭垂直同步、不录制的独立计时。默认组和 2048 轮流先跑，第一对单列，其余五对取中位数。日志中 `vSync=0` 的启动提示符合预期。`cross-*` 另存其他场景的画面回归。两组共 8 次，都通过了路线检查。
+- Python 单测 5/5。Unity 生成检查通过，EditMode 4,694 项全过，PlayMode 150 项通过、0 失败。雪宿冰面 26 项（含慢档）、水面 17 项、镜面 1 项和显示设置 2 项全过。另有两项章节菜单慢档跳过。日志与 XML 在 `verify/`。未跑每日全量 `full`，仍超期。
+- 雪宿大厅尺寸为 10 × 8 m，在这条路线里无法跨过平面反射的 12 m 启停距离。下轮先试更窄的外沿过渡，按同一机位同时复测跳点、位置偏差和内缩量。另选足够长的冰面视线，补测反射启停、低档与高分辨率，再决定是否默认开启。
+
+从工程根目录执行以下命令。录制前关闭其他 Unity 作业，单屏去掉 `-monitor 2`。最后一条命令供单独试玩。
+
+```zsh
+P="$PWD/Builds/Visual12/v12.1-r9/NullSpace.app/Contents/MacOS/NULL SPACE"
+O="$PWD/Builds/Visual12/Evidence/03-ice/recheck-$(date +%Y%m%d-%H%M%S)"
+py="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+ICE_EXTRA="-monitor 2" Tools/Visual12/ice_ab.sh "$P" "$O" pan 3 A 1024 2048 3072
+ICE_EXTRA="-monitor 2" ICE_ROUTE=control Tools/Visual12/ice_ab.sh "$P" "$O" control 1 A 2048 3072
+"$py" -B Tools/Visual12/ice_calibrate.py "$O/result" "$O"/pan-*/glaze "$O"/control-*/glaze
+Builds/Visual12/v12.1-r9/07-雪宿.command -iceDiag 2048
+```
+
+本机证据目录还保留了 `walk.json`、`bench.json` 和实际执行的 `capture.zsh`、`check.zsh`、`regress.zsh`。这些脚本按本轮目录命名，复测时请使用新目录。下面是本轮的 Unity 验证命令。
+
+```zsh
+SHARDS=1 EXHAUSTIVE=SandboxSnowInnIcePlayTests \
+PLAY='SandboxSnowInnIcePlayTests|SandboxSnowInnWaterPlayTests|LevelC4MirrorPlayTests|SettingsDisplayPlayTests' \
+Tools/verify.sh smoke
+```

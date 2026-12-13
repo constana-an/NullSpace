@@ -12,14 +12,16 @@ namespace NullSpace.Rendering
     /// sheen off · 8 frost and fine-crack colour off · 16 planar reflection off in the shader (the mirror still renders;
     /// compare with <c>-noplanarmirror</c>) · 32 candidate A (screen-derivative band limit) · 64 candidate B (soft knee on
     /// reflected hot spots) · 128 frost grain off · 256 reflected hot spots off · 512 candidate C (floor sheet edge
-    /// coverage: alpha falls off over the outermost pixel of each face).
+    /// coverage: alpha falls off over the outermost pixel of each face) · 1024 integrate floor frost grain ·
+    /// 2048 feather the far silhouette of the top face. The last two bits leave the pond, blocks and seals alone.
     /// </summary>
     public static class IceDiagnostics
     {
         public const string Argument = "-iceDiag";
         public const int LongCrackColour = 1, LongCrackBend = 2, Glare = 4, FrostAndCracks = 8, Reflection = 16,
-            CandidateA = 32, CandidateB = 64, FrostGrain = 128, ReflectionHotSpots = 256, CandidateC = 512;
-        public const int AllBits = 1023;
+            CandidateA = 32, CandidateB = 64, FrostGrain = 128, ReflectionHotSpots = 256, CandidateC = 512,
+            FilterFloorGrain = 1024, FeatherFloorRim = 2048;
+        public const int AllBits = 4095;
         public static readonly int GlobalId = Shader.PropertyToID("_NS_IceDiag");
 
         /// <summary>The mask in effect (0 = shipped look).</summary>

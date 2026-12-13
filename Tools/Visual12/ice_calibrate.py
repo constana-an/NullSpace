@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import math
+import re
 from pathlib import Path
 
 import cv2
@@ -59,6 +60,19 @@ def outside(previous, current, following, maps, bright, dark):
     return result
 
 
+def check_mask(meta, log):
+    """Reject a requested experiment that silently ran with default or different settings."""
+    args = meta.split()
+    flags = [i for i, token in enumerate(args) if token.lower() == "-icediag"]
+    if len(flags) > 1 or (flags and flags[0] + 1 == len(args)) or "[IceDiag] ignoring" in log:
+        raise ValueError("invalid or duplicate -iceDiag")
+    value = args[flags[0] + 1] if flags else "0"
+    expected = int(value, 16 if value.lower().startswith("0x") else 10)
+    actual = [int(n) for n in re.findall(r"^\[IceDiag\] mask=(\d+)\b", log, re.M)]
+    if actual != ([expected] if expected else []):
+        raise ValueError(f"-iceDiag expected {expected}, logged {actual}")
+
+
 def sequences(folder, x, y):
     if folder.name != "glaze":
         raise ValueError(f"Expected a glaze directory, got {folder}")
@@ -71,6 +85,7 @@ def sequences(folder, x, y):
     if (not all(token in log for token in required) or not meta.startswith("rc=0 ") or "invalid" in meta
             or control != ("[Tour] step shot still" in log)):
         raise ValueError(f"{folder}: invalid or incomplete capture")
+    check_mask(meta, log)
     first, last = md.locate(folder, frames, LANDMARK, strafe=control)
     pan = [md.warp(x, y, PITCH, a) for a in (-.06, .06)]
     if not control:

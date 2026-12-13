@@ -19,6 +19,16 @@ namespace NullSpace.Tests.EditMode
         }
 
         [Test]
+        public void FloorGrainAndRim_AreIndependentAndCombinable()
+        {
+            Assert.AreEqual(IceDiagnostics.FilterFloorGrain, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "1024" }));
+            Assert.AreEqual(IceDiagnostics.FeatherFloorRim, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "2048" }));
+            Assert.AreEqual(IceDiagnostics.FilterFloorGrain | IceDiagnostics.FeatherFloorRim,
+                IceDiagnostics.Parse(new[] { "x", "-iceDiag", "0xC00" }));
+            Assert.AreEqual(IceDiagnostics.AllBits, IceDiagnostics.Parse(new[] { "x", "-iceDiag", "4095" }));
+        }
+
+        [Test]
         public void Parse_RejectsOutOfRangeOrMissing()
         {
             LogAssert.Expect(LogType.Warning, new Regex(@"\[IceDiag\] ignoring"));
