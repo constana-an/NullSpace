@@ -1,0 +1,6 @@
+{"shots":[
+{"name":"01_303_door_jamb","eye":{"x":15.6,"y":9.5,"z":2.9},"yaw":20,"pitch":0},
+{"name":"02_G3_door_from_gallery","eye":{"x":15.3,"y":9.5,"z":5.4},"yaw":200,"pitch":-5},
+{"name":"03_303_door_head","eye":{"x":14.5,"y":9.6,"z":3.2},"yaw":5,"pitch":25},
+{"name":"04_403_floor_hatch","eye":{"x":17.5,"y":13.65,"z":1.5},"yaw":215,"pitch":-40}
+]}
