@@ -80,3 +80,32 @@ __pycache__/
 
 # local-only font / lettering sources for compile-time glyph outlines (never shipped as files)
 /LocalFonts/
+
+# Generated bakes for the local C7 reference scene only
+/Assets/_Project/Scenes/Level_C7_OperaReference.meta
+/Assets/_Project/Scenes/Level_C7_OperaReference/LightingData.asset*
+/Assets/_Project/Scenes/Level_C7_OperaReference/Lightmap-*_comp_dir.png*
+/Assets/_Project/Scenes/Level_C7_OperaReference/Lightmap-*_comp_light.exr*
+/Assets/_Project/Scenes/Level_C7_OperaReference/ReflectionProbe-*.exr*
+
+# Repackaged copies of tracked Quiet Details sources
+/Tools/Blender/ch7/QuietDetails/C7_Quiet_Details_Blender_Kit.zip
+/Tools/Blender/ch7/QuietDetails2/C7_Quiet_Details_Vol2_Blender_Kit.zip
+/Tools/Blender/ch7/QuietDetails3/C7_Quiet_Details_Vol3_Blender_Kit.zip
+
+# Local C7 review logs, run markers and intermediate copies of published reports
+/Tools/Blender/ch7/modules/.03[cd]/*.log
+/Tools/Blender/ch7/modules/.03c/*_done
+/Tools/Blender/ch7/modules/.03c/delivered
+/Tools/Blender/ch7/modules/.03c/visual_approved
+/Tools/Blender/ch7/modules/.03c/review_??_03c.jpg
+/Tools/Blender/ch7/modules/.03c/placements.publish.json
+/Tools/Blender/ch7/modules/.03c/AssetQA_03c.json
+/Tools/Blender/ch7/modules/.03c/CoatDiagnosis_03c.json
+/Tools/Blender/ch7/modules/.03c/FBX_RoundTrip.json
+/Tools/Blender/ch7/modules/.03c/FBX_RoundTrip_03c.json
+/Tools/Blender/ch7/modules/.03c/Interfaces_UV2_AO_03c.json
+/Tools/Blender/ch7/modules/.03c/HANDOFF_c7_03c.md
+
+# Keep the original reference video local (see Documentation/ThirdPartyLicenses)
+/Tools/Blender/ch7/References/OperaHouse_Rednote_Reference.mp4

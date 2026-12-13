@@ -157,7 +157,7 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | T_Opera_Damask | 包厢红色墙布（0:52.2） | `72d2e6a7e41a554f5928d97b8c97b76e0fb36656f798c35f367f2b54fc0fa1f6` | 做成可平铺 |
 | T_Opera_ScenicGlass | 舞台灯柜玻璃亮斑（2:04.9） | `b02ece3d37efb8cf2796eb5ebdf5c93f70ffe0f9adb383181806ee62a79746c3` | 被栏杆遮住的下部用邻近色补齐 |
 
-可进公开仓库：贴图可以（授权含商用）。原视频按 `.gitattributes` 走 LFS，要不要入库待用户决定。
+可进公开仓库：贴图可以（授权含商用）。2026-12-13 用户确认，参考视频原件只留在本机，仓库保留贴图和来源记录。
 
 ## 第七章自制音频
 
