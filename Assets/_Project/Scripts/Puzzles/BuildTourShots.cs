@@ -50,6 +50,7 @@ namespace NullSpace.Puzzles
             ["feet"] = (4, 5), ["settle"] = (0, 0), ["face"] = (2, 2), ["lookat"] = (3, 3), ["look"] = (2, 2),
             ["wait"] = (1, 1), ["shot"] = (1, 1), ["frames"] = (2, 2), ["probe"] = (1, 1),
             ["tap"] = (1, 1), ["press"] = (1, 1), ["release"] = (1, 1),
+            ["monumentlocks"] = (0, 0), ["meter"] = (1, 1), ["endmeter"] = (0, 0),
             ["connect"] = (2, 2), ["fold"] = (2, 2), ["roompose"] = (2, 9),
             ["walkto"] = (3, 4), ["walkdoor"] = (3, 4), ["expect"] = (1, 4),
         };
@@ -61,12 +62,16 @@ namespace NullSpace.Puzzles
         public static string ValidateSteps(IReadOnlyList<string> steps)
         {
             if (steps == null || steps.Count == 0) return "no steps";
+            bool metering = false;
             for (int i = 0; i < steps.Count; i++)
             {
                 string[] w = Split(steps[i]);
                 string where = $"step {i + 1} '{steps[i]}'";
                 if (w.Length == 0) return where + ": empty";
                 if (!StepArity.TryGetValue(w[0], out var arity)) return where + ": unknown step";
+                if (w[0] == "endmeter" && !metering) return where + ": no open meter";
+                if (metering && (w[0] == "meter" || w[0] == "frames")) return where + ": nested meter";
+                if (w[0] == "meter" || w[0] == "endmeter") metering = w[0] == "meter";
                 int n = w.Length - 1;
                 if (n < arity.min || n > arity.max) return where + $": takes {arity.min}–{arity.max} arguments";
                 if (NumericSteps.Contains(w[0]) && w.Skip(1).Any(a => !TryNum(a, out _))) return where + ": not a number";
@@ -83,7 +88,7 @@ namespace NullSpace.Puzzles
                         if (!Enum.TryParse(w[k], out RotationAxis _) || !int.TryParse(w[k + 1], out _)) return where + ": bad axis / turns";
                 }
             }
-            return null;
+            return metering ? "unclosed meter" : null;
         }
 
         static string[] Split(string step) => (step ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
@@ -143,8 +148,28 @@ namespace NullSpace.Puzzles
             QueueKeys();
         }
 
+        // A meter includes the initiating input, not just the stationary view afterwards.
+        // Reflection CPU submission is distinct from the whole frame and GPU time.
+        BoulleeMirrorReflection[] m_MeterMirrors;
+        int[] m_LastRenders;
+        int m_Renders, m_StartReuse;
+        double m_MaxSubmit;
+
+        void SampleMirrors()
+        {
+            for (int i = 0; i < m_MeterMirrors.Length; i++)
+            {
+                var mirror = m_MeterMirrors[i];
+                if (!mirror || mirror.RenderCount == m_LastRenders[i]) continue;
+                m_Renders += mirror.RenderCount - m_LastRenders[i];
+                m_LastRenders[i] = mirror.RenderCount;
+                m_MaxSubmit = Math.Max(m_MaxSubmit, mirror.LastRenderMs);
+            }
+        }
+
         void LateUpdate()
         {
+            if (m_MeterMirrors != null) SampleMirrors();
             // A background tour window is never the focused app; the reader would suspend all input.
             if (m_InputController != null && !m_InputController.HasFocus) m_InputController.NotifyFocusChanged(true);
         }
@@ -187,6 +212,34 @@ namespace NullSpace.Puzzles
                     break;
                 case "wait": yield return Wait(Num(w[1])); break;
                 case "shot": yield return Shot(w[1]); break;
+                case "monumentlocks":
+                {
+                    // Restore the same prerequisite as the night robot. The player must still enter via D1.
+                    var graph = FindAnyObjectByType<RoomGraphManager>();
+                    if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != LevelC5MonumentAutoplay.Id ||
+                        NightDirector.Active == null || graph == null || graph.Latch == null)
+                    { yield return Fail("missing Monument night system"); yield break; }
+                    graph.RestoreLatches(LevelC5NightAutoplay.Locks);
+                    if (!LevelC5NightAutoplay.Locks.All(graph.Latch.IsLatched))
+                    { yield return Fail("missing night lock"); yield break; }
+                    yield return null;
+                    break;
+                }
+                case "meter":
+                    m_MeterMirrors = FindObjectsByType<BoulleeMirrorReflection>(FindObjectsSortMode.None);
+                    m_LastRenders = m_MeterMirrors.Select(m => m.RenderCount).ToArray();
+                    m_StartReuse = m_MeterMirrors.Sum(m => m.ReuseCount);
+                    m_Renders = 0;
+                    m_MaxSubmit = 0;
+                    m_Phase = w[1];
+                    break;
+                case "endmeter":
+                    SampleMirrors();
+                    int reused = m_MeterMirrors.Where(m => m != null).Sum(m => m.ReuseCount) - m_StartReuse;
+                    Debug.Log($"[Tour] meter {m_Phase} renders={m_Renders} reused={reused} maxSubmitMs={m_MaxSubmit:F3}");
+                    m_MeterMirrors = null;
+                    m_Phase = null;
+                    break;
                 case "frames":
                     m_Phase = w[1];
                     yield return Wait(Num(w[2]));

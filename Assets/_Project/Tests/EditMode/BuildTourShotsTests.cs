@@ -23,6 +23,8 @@ namespace NullSpace.Tests.EditMode
             }
         }
 
+        [TestCase("endmeter", "no open meter")]
+        [TestCase("monumentlocks 1", "arguments")]
         [TestCase("jump 1", "unknown step")]
         [TestCase("feet 1 2", "arguments")]
         [TestCase("feet 1 2 x 0", "not a number")]
@@ -42,9 +44,12 @@ namespace NullSpace.Tests.EditMode
             Assert.IsNull(BuildTour.ValidateSteps(new[]
             {
                 "feet 1 0.05 -2.5 180 -10", "settle", "face Socket_A_01 2", "lookat 0 1.5 0", "look 90 5", "wait 0.4",
+                "monumentlocks", "meter night", "tap W", "endmeter",
                 "shot a", "frames p 8", "probe x", "tap Q", "press E", "release E", "connect A B", "fold A B",
                 "roompose Room_LT identity", "roompose Room_LT X -1 Z 1",
             }));
+            Assert.AreEqual("unclosed meter", BuildTour.ValidateSteps(new[] { "meter a" }));
+            StringAssert.Contains("nested meter", BuildTour.ValidateSteps(new[] { "meter a", "frames b 1" }));
             Assert.AreEqual("no steps", BuildTour.ValidateSteps(new string[0]));
         }
     }

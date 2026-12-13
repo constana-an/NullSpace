@@ -169,8 +169,10 @@ namespace NullSpace.Rendering
 
         public void EndCapture(RoomShell room)
         {
-            foreach (BoulleeDomeReveal d in domes) if (d != null) d.EndCapturePose();
+            // A door can look into a different time of day. Restore the player's hall first:
+            // EndCapturePose reads NightLook to select the sky, ring clips and light for this very frame.
             foreach (BoulleeHallVariant v in variants) if (v != null) v.EndCapturePose();
+            foreach (BoulleeDomeReveal d in domes) if (d != null) d.EndCapturePose();
             Camera cam = Camera.main;
             if (cam != null) Evaluate(cam.transform.position);
             Shader.SetGlobalVector(EyeGradeId, m_Eye);

@@ -5,6 +5,7 @@ using System.Linq;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
+using NullSpace.Rendering;
 using NullSpace.Rooms;
 using NullSpace.Spatial;
 using NUnit.Framework;
@@ -86,6 +87,38 @@ namespace NullSpace.Tests.PlayMode
         }
 
         // ------------------------------------------------------------------------------------ (a) time switch
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator NightHall_DayDoorCaptureRestoresSkyInTheSameFrame()
+        {
+            yield return LoadAndSettle();
+            Latch(LevelC5NightAutoplay.Locks);
+            yield return UpTheCryptDoor();
+            Assert.AreEqual(TimeOfDay.Night, Now);
+            var dome = Object.FindAnyObjectByType<BoulleeDomeReveal>();
+            var rig = Object.FindAnyObjectByType<BoulleeThroughViewRig>();
+            RoomShell hall = Shell("Room_H1");
+            Vector3 dayDoor = Graph.FrameOf("Socket_H1_S").Center;
+
+            void CheckCapture()
+            {
+                Assert.IsTrue(dome.NightLook);
+                Vector4 sky = dome.SkyValue;
+                Assert.Greater(sky.x, 0f);
+                rig.BeginCapture(hall, dayDoor);
+                try { Assert.IsFalse(dome.NightLook, "the south door previews day"); }
+                finally { rig.EndCapture(hall); }
+                // No yield here. LateUpdate on the next frame would mask the flash.
+                Assert.IsTrue(dome.NightLook);
+                Assert.AreEqual(sky, dome.SkyValue);
+            }
+
+            Assert.AreEqual(BoulleeDomeReveal.Phase.Waiting, dome.State);
+            CheckCapture();
+            Motor.Teleport(new Vector3(0f, 0f, -6f), Quaternion.identity);
+            yield return WaitUntil(() => dome.State == BoulleeDomeReveal.Phase.Playing, 3f);
+            CheckCapture();
+        }
 
         [UnityTest, Timeout(300000)]
         [Exhaustive] // 30 s (2026-12-03)

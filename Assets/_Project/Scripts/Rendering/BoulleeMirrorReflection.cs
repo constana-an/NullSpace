@@ -141,7 +141,7 @@ namespace NullSpace.Rendering
         /// <summary>Whether <paramref name="viewer"/> can see the face this frame.</summary>
         public bool ShouldRender(Camera viewer)
         {
-            if (face == null || !face.enabled || !face.gameObject.activeInHierarchy) return false;
+            if (face == null || !face.enabled || face.forceRenderingOff || !face.gameObject.activeInHierarchy) return false;
             Vector3 eye = viewer.transform.position;
             if (Vector3.Dot(eye - PlanePoint, PlaneNormal) <= 0.01f) return false;
             if ((eye - PlanePoint).sqrMagnitude > MaxDistance * MaxDistance) return false;

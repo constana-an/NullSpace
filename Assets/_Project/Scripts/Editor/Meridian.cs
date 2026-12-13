@@ -62,7 +62,10 @@ namespace NullSpace.EditorTools
                 }
                 s.Face(Local(Vector3.up * .013f), Vector3.right, Vector3.forward);
             }
-            s.Save(hall, "Meridian", group: "Monument");
+            var sheet = s.Save(hall, "Meridian", group: "Monument");
+            // Only the floor graduations take the hall's night reflection. Keep the crank and pit marks unchanged.
+            sheet.sharedMaterial.SetFloat("_MeridianNightGain", 1.15f);
+            UnityEditor.EditorUtility.SetDirty(sheet.sharedMaterial);
         }
 
         static void Graduate(PaintedSheet s, float radius, float depth, int count, float width, Color metal)

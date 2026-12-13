@@ -483,6 +483,7 @@ namespace NullSpace.Rendering
             Apply(-1f);
         }
 
+        bool m_CaptureNight;
         bool m_Preview, m_Capturing, m_CaptureSky, m_CaptureOpen, m_LastNight, m_LookKnown;
         float m_Closed;
 
@@ -663,6 +664,7 @@ namespace NullSpace.Rendering
         public void BeginCapturePose(RoomShell captured, Vector3 position)
         {
             m_Capturing = true;
+            m_CaptureNight = NightLook;
             RoomShell own = GetComponentInParent<RoomShell>();
             m_CaptureSky = State == Phase.Waiting && captured != null && captured == own;
             m_CaptureOwn = captured != null && captured == own;
@@ -679,8 +681,10 @@ namespace NullSpace.Rendering
         public void EndCapturePose()
         {
             m_Capturing = false;
-            m_LookKnown = false;      // re-evaluated next frame (the hall variant restores its look after this)
-            if (State == Phase.Playing) Apply(m_T);
+            // The rig has already restored the player's hall. A waiting dome also wrote sky and
+            // moon globals for the other side of the door. Undo those before the main camera renders.
+            if (State == Phase.Playing || m_Preview) Apply(m_T);
+            else if (State == Phase.Waiting && m_CaptureNight != NightLook) Apply(-1f);
             UpdateSky();
         }
 

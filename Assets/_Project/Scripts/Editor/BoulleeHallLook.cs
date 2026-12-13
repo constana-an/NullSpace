@@ -153,6 +153,7 @@ namespace NullSpace.EditorTools
             Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName);
             float walk = room.position.y + asset.Manifest.report.pit.surface;
             LandingMarker(root, room, walk);
+            SouthApproach(geometry, room, walk);
 
             var reveal = root.GetComponentInChildren<BoulleeDomeReveal>(true);
             if (reveal == null) return;
@@ -185,6 +186,21 @@ namespace NullSpace.EditorTools
             day.sharedMaterial.SetColor("_Halo", halo);
             day.sharedMaterial.SetFloat("_HaloDeg", SkyHaloDeg);
             EditorUtility.SetDirty(day.sharedMaterial);
+        }
+
+        // Only the night shell has this material. Use the solid bridge bounds, not the temporary light paths.
+        static void SouthApproach(Transform geometry, RoomLayout room, float walk)
+        {
+            Transform shell = geometry.Find(BoulleeLevelStyle.ShellName + "@Night");
+            if (!shell) return;
+            var bridge = room.fixtures.First(f => f.id == "H1_BridgeS");
+            var south = room.doors.First(d => d.socketId == "Socket_H1_S");
+            var crypt = room.doors.First(d => d.socketId == "Socket_H1_D");
+            Material stone = shell.GetComponent<MeshRenderer>().sharedMaterial;
+            stone.SetVector("_SouthWalk", new Vector4(bridge.size.x * .5f, bridge.center.z + bridge.size.z * .5f,
+                -room.size.z * .5f, walk));
+            stone.SetVector("_SouthDoors", new Vector4(south.offset, crypt.offset, south.width * .5f, south.height));
+            EditorUtility.SetDirty(stone);
         }
 
         /// <summary>Moonlight on the north-west landing (received linear light on the shell).</summary>

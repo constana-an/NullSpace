@@ -201,6 +201,20 @@ namespace NullSpace.Tests.PlayMode
             var block = new MaterialPropertyBlock();
             reflection.Face.GetPropertyBlock(block);
             Assert.AreEqual(1f, block.GetFloat("_MirrorReflOn"));
+
+            // RoomVisibility hides renderers without disabling them. The plane is still in the frustum.
+            int visible = reflection.RenderCount;
+            reflection.Face.forceRenderingOff = true;
+            try
+            {
+                yield return WaitSeconds(0.2f);
+                Assert.AreEqual(visible, reflection.RenderCount);
+                reflection.Face.GetPropertyBlock(block);
+                Assert.AreEqual(0f, block.GetFloat("_MirrorReflOn"));
+            }
+            finally { reflection.Face.forceRenderingOff = false; }
+            yield return WaitSeconds(0.2f);
+            Assert.Greater(reflection.RenderCount, visible);
         }
     }
 }

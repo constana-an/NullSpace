@@ -5,7 +5,7 @@
             "glyph": "EclipseGlyph_Act",
             "room": "Room_E4",
             "hash": "a0dc9e927d915113815f2c895859a3d9130b4657f3660fc9ed371d14322be26f|79c86b2474db1c2a31a3b3d193a64e243e5c0baad03fa5bbef03d8b11d200e6e",
-            "key": "83fbf47e36e6a6af34f07d06",
+            "key": "2726617573a1b27384c75de5",
             "day": "0.167162344 0.152293533 0.138252929",
             "night": "0.0854267776 0.0641428977 0.0502631702"
         },
@@ -14,7 +14,7 @@
             "glyph": "EclipseGlyph_Watch",
             "room": "Room_E1",
             "hash": "4f0a8de47a91a17dd8deab43316563b1f14af6b9c74eefd172b13417c6823018|8ad0aa853f0091eead3a1cd966484ab00680b5460430d4a43f9439666ae73aa7",
-            "key": "b36bf76302e8ca681361e5d3",
+            "key": "6bda4d684c17079f07f0e6e3",
             "day": "0.120863073 0.108068697 0.0895774513",
             "night": "0.0995058641 0.0645240769 0.039706938"
         },
@@ -23,7 +23,7 @@
             "glyph": "NightLock_D3_Sensor",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "9a18076880bf2f89adb6581a",
+            "key": "bcd30bfa87299a1877d41e29",
             "day": "0.395019442 0.369099289 0.334109008",
             "night": "0.188921839 0.172023803 0.170403495"
         },
@@ -32,7 +32,7 @@
             "glyph": "NightLock_Moon",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "8a5bd065025a9662e95a0448",
+            "key": "d0017907cb2a3f5bf09103e9",
             "day": "0.371813148 0.349547207 0.324405253",
             "night": "0.128300667 0.139602751 0.180642799"
         },
@@ -41,7 +41,7 @@
             "glyph": "NightLock_Plate_E5",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "d7d66d129dca8544c1825b39",
+            "key": "e64375bb9f1e3e7fd872b7b4",
             "day": "0.355683327 0.339823604 0.316431135",
             "night": "0.198847696 0.181875795 0.179226086"
         },
@@ -50,7 +50,7 @@
             "glyph": "NightLock_Sensor_W4",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "8911675c9475463841d3aabe",
+            "key": "54f927540fd37c5b6e98fad0",
             "day": "0.408511341 0.381526381 0.345324546",
             "night": "0.166412979 0.154386133 0.158178061"
         },
@@ -59,7 +59,7 @@
             "glyph": "StarMap_Chart",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "8177087644baf4b5c1fb83fd",
+            "key": "f0b565d0f1bc6058cff53d2b",
             "day": "0.615475297 0.580590963 0.538788617",
             "night": "0.0330472216 0.0345438235 0.0428602584"
         },
@@ -68,7 +68,7 @@
             "glyph": "StarMap_ChartInner",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "8177087644baf4b5c1fb83fd",
+            "key": "f0b565d0f1bc6058cff53d2b",
             "day": "0.615475297 0.580590963 0.538788617",
             "night": "0.0330472216 0.0345438235 0.0428602584"
         },
@@ -77,7 +77,7 @@
             "glyph": "StarMap_Hall",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "4d46013cc0af2d6dfcd78c5d",
+            "key": "ee8f50ce5dd8c76aa3c34d00",
             "day": "0.579999745 0.54262495 0.500015616",
             "night": "0.0336556733 0.0342916809 0.0414869897"
         },
@@ -86,7 +86,7 @@
             "glyph": "StarMap_Line",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "db16fa6b8bf76539cac8951e",
+            "key": "f7517ff2ebc2000ef4b0572a",
             "day": "0.62920934 0.584968507 0.537847996",
             "night": "0.0335370004 0.0345498584 0.0425083004"
         },
@@ -95,7 +95,7 @@
             "glyph": "StarMap_Route",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "8fb6b5065bf2825eb6ab5aaf",
+            "key": "aad3936becb27b1b4240f59a",
             "day": "0.561240137 0.5263533 0.483756393",
             "night": "0.0343434289 0.0346544236 0.0410396904"
         },
@@ -104,7 +104,7 @@
             "glyph": "StarMap_Slot_Star_D",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "b216501f507542c4deffb595",
+            "key": "53fdb5c0769b560c2f5356cf",
             "day": "0.501401126 0.476758778 0.446386606",
             "night": "0.029591566 0.030457478 0.0369964652"
         },
@@ -113,7 +113,7 @@
             "glyph": "StarMap_Slot_Star_E",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "ff558c918d18366cac4f4efe",
+            "key": "925818b4a3ff6b15e4ce3861",
             "day": "0.531073987 0.508233547 0.477488339",
             "night": "0.028865207 0.0306291487 0.0383161753"
         },
@@ -122,7 +122,7 @@
             "glyph": "StarMap_Slot_Star_H",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "4d46013cc0af2d6dfcd78c5d",
+            "key": "ee8f50ce5dd8c76aa3c34d00",
             "day": "0.579999745 0.54262495 0.500015616",
             "night": "0.0336556733 0.0342916809 0.0414869897"
         },
@@ -131,7 +131,7 @@
             "glyph": "StarMap_Slot_Star_S",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "6404cb6dd4560527a76f7ba5",
+            "key": "402f7187f0cff7bd179c2f2c",
             "day": "0.562608838 0.539694548 0.505800843",
             "night": "0.0326485559 0.0342845656 0.042215433"
         },
@@ -140,7 +140,7 @@
             "glyph": "StarMap_Slot_Star_W",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "de4107c38b5fd3a87f482283",
+            "key": "b41daaf1a4bdbbd54313f419",
             "day": "0.52980268 0.508513868 0.476715058",
             "night": "0.028577853 0.0304162446 0.0382875018"
         },
@@ -149,7 +149,7 @@
             "glyph": "StarMap_Spoke_D",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "3dc783838ef2a230ecef6174",
+            "key": "20945fcea9071ae4bd62370e",
             "day": "0.517898679 0.48784399 0.451533198",
             "night": "0.0300349705 0.0307946745 0.0374440625"
         },
@@ -158,7 +158,7 @@
             "glyph": "StarMap_Spoke_E",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "c8ff332c5a8aedeb0da324ae",
+            "key": "1948bad8914131f8a474f1e5",
             "day": "0.547744155 0.521410108 0.488851041",
             "night": "0.0305829868 0.0317283235 0.0391557664"
         },
@@ -167,7 +167,7 @@
             "glyph": "StarMap_Spoke_S",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "d5d430023761fb96d0ff8b2c",
+            "key": "d9c47c33c6fc1272bdbe0b0b",
             "day": "0.540572822 0.511549473 0.474731803",
             "night": "0.0319113582 0.0327947289 0.0397443287"
         },
@@ -176,7 +176,7 @@
             "glyph": "StarMap_Spoke_W",
             "room": "Room_H1",
             "hash": "82b106bfd3a52d79a1548905383bfb32eebf0cb8120705fb1fe4bc7a2fda8b62|67dc65a85e7086e460cf705f1fb564d993b10c88670262dfd5043d83c9be05d2",
-            "key": "1dfb7c5f9db54d6e9324c6af",
+            "key": "351704db48842c1dff50c8a2",
             "day": "0.560665846 0.532841086 0.497198492",
             "night": "0.0314833932 0.0328975134 0.0405066125"
         },
@@ -185,7 +185,7 @@
             "glyph": "TimeDoor_Moon_Socket_D1_N",
             "room": "Room_D1",
             "hash": "8ce3f430c2ca61abdd478317c51322072c36641eca6948aa6f1fdac2357450c6",
-            "key": "4a9394900a86bd79cfe3ea83",
+            "key": "47939d4dd2f545d6a4c2b49b",
             "day": "0.348297626 0.268547654 0.188349232",
             "night": "0.348297626 0.268547654 0.188349232"
         },
@@ -194,7 +194,7 @@
             "glyph": "TimeDoor_Sun_Socket_N1_S",
             "room": "Room_N1",
             "hash": "30a35c74027a030f7c916939ff7b04e7d48abe9af8964a202d1af544c8d09f1a",
-            "key": "ddf6f06921c267c1a023a5b7",
+            "key": "7c0c07141ef11fad0ade8b62",
             "day": "0.0803873539 0.0713111088 0.0600646287",
             "night": "0.0803873539 0.0713111088 0.0600646287"
         },
@@ -203,7 +203,7 @@
             "glyph": "TimeDoor_Sun_Socket_S4_2",
             "room": "Room_S4",
             "hash": "c60546e2539a62d16038161b48097ec0e6c0b98d88dc7886432a6ece2c531a04",
-            "key": "f79984a162683004eae3fc15",
+            "key": "ab209415a2f58cb34f5035b6",
             "day": "0.0406377986 0.0364701934 0.0308715459",
             "night": "0.0406377986 0.0364701934 0.0308715459"
         }

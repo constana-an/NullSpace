@@ -45,6 +45,8 @@ Shader "NullSpace/SHD_Boullee_Compiled"
         [NoScaleOffset] _Nrm3 ("Slab trim", 2D) = "bump" {}
         [NoScaleOffset] _Nrm5 ("Brick trim", 2D) = "bump" {}
         [NoScaleOffset] _Nrm6 ("Books trim", 2D) = "bump" {}
+        [HideInInspector] _SouthWalk ("H1: half span, island edge, south wall, walk height", Vector) = (0,0,0,0)
+        [HideInInspector] _SouthDoors ("H1: S and D centre, half width, height", Vector) = (0,0,0,0)
         _BevelLight ("Bevel catch-light from the trim normal", Range(0, 2)) = 0.55
         _NormalStrength ("Trim normal strength", Range(0, 2)) = 1
         _PitDark ("Pit: value at depth (x), metres to reach it (y), below walkway - 1 m", Vector) = (0.45, 7, 0, 0)
@@ -144,6 +146,7 @@ Shader "NullSpace/SHD_Boullee_Compiled"
             half _Polish;
             half _PolishRoughness;
             float4 _PitFade;
+            float4 _SouthWalk, _SouthDoors;
             half _BevelLight;
             half _NormalStrength;
             float4 _PitDark;
@@ -349,6 +352,33 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                 return D * Vis * nl;
             }
 
+            // Night H1. Rake the edges of the existing paving and door rebates. The trim AO still
+            // darkens the recessed joints. Do not cast light over the void or onto puzzle surfaces.
+            half3 SouthBounce(float3 p, half3 normal)
+            {
+                float h = p.y - _SouthWalk.w;
+                float z = p.z - _SouthWalk.z;
+                float door = min(abs(p.x - _SouthDoors.x), abs(p.x - _SouthDoors.y));
+                half3 bounce = 0;
+                if (abs(h) < 0.04 && p.z <= _SouthWalk.y && normal.y > 0.8h)
+                {
+                    float x = abs(p.x - _SouthDoors.x);
+                    half edge = 1.0h - smoothstep(0.025, 0.42, abs(x - _SouthWalk.x));
+                    half joint = 1.0h - smoothstep(0.0, 0.23, min(x, abs(frac(p.z * 0.5 + 0.5) - 0.5) * 2.0));
+                    half path = 1.0h - smoothstep(_SouthWalk.x, _SouthWalk.x + 0.12, x);
+                    half sill = (1.0h - smoothstep(0.2, 3.6, z)) * (1.0h - smoothstep(0.0, 1.7, door));
+                    bounce = half3(0.48h, 0.65h, 1.0h) * (0.105h * edge + 0.045h * joint * path)
+                           + half3(0.07h, 0.045h, 0.02h) * sill;
+                }
+                else if (abs(z) < 0.65 && h >= 0.0 && h < _SouthDoors.w + 0.6)
+                {
+                    float frame = max(door - _SouthDoors.z, h - _SouthDoors.w);
+                    half rim = 1.0h - smoothstep(0.04, 0.42, abs(frame));
+                    bounce = half3(0.105h, 0.082h, 0.05h) * rim;
+                }
+                return bounce;
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
@@ -513,6 +543,8 @@ Shader "NullSpace/SHD_Boullee_Compiled"
                     if (!pit)
                         light += _BoulleePoolColour.rgb * (0.068h * tread * dark * (1.0h - cone));
                 }
+                [branch] if (_SouthWalk.x > 0.0 && !pit)
+                    light += SouthBounce(input.positionWS, ng);
                 half3 c = albedo * light * (1.0h - fres);
                 // probe reflection of the room for every stone, by its own roughness; the probe sees a baked room, so
                 // it is scaled by this surface's own light (a sill in shadow does not mirror the sunlit hall)
