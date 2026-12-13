@@ -107,7 +107,51 @@ namespace NullSpace.EditorTools
                            light.P(x, y+.98f), light.P(x-.85f, y+.98f), cool, clear);
             }
             SeatingShadows(light);
+            RakedLight(light);
             light.Save(room, "Lectern", true, group: "SchoolStudy");
+        }
+
+        // SchoolStudy and the seating use the same room-local coordinates.
+        // The desk dimensions follow build_lt_final.py. Keep the wash on the
+        // wood, below the books, and off the rotation rails on the back wall.
+        static void RakedLight(PaintedSheet light)
+        {
+            Color amber = new Color32(255, 192, 100, 103);
+            Color pale = new Color32(255, 231, 163, 135);
+            Color shade = new Color32(51, 36, 42, 142);
+            Color clear = new Color32(51, 36, 42, 0);
+            for (int row = 0; row < 3; ++row)
+            {
+                float x = .37f - .85f * row, h = .45f * (row + 1);
+                float start = 2.31f + .17f * row;
+                Vector3 Top(float u, float z) => new Vector3(x + u, h + .7765f, z);
+                Vector3 Front(float v, float z) => new Vector3(x - .072f, h + v, z);
+                // Two panes separated by a narrow mullion. Continue the same
+                // edges over the lip and down the apron of each writing desk.
+                foreach (float z in new[] { start, start + .48f })
+                {
+                    const float width = .37f;
+                    light.Quad(Top(-.509f, z), Top(-.509f, z + width),
+                        Top(-.069f, z + width + .15f), Top(-.069f, z + .15f), amber, pale);
+                    light.Quad(Front(.73f, z + .15f), Front(.73f, z + width + .15f),
+                        Front(.314f, z + width + .21f), Front(.314f, z + .21f),
+                        new Color32(255, 199, 114, 92), new Color32(255, 186, 88, 17));
+                }
+                light.Quad(Front(.738f, 2.263f), Front(.738f, 3.737f),
+                    Front(.664f, 3.737f), Front(.664f, 2.263f), shade, clear);
+
+                // Warm reflected light behind the bench, occlusion towards
+                // the riser. The highest patch ends below the LT-1 sign.
+                Vector3 Wall(float u, float height) => new Vector3(x + u, h + height, 3.826f);
+                light.Quad(Wall(-.85f, .28f), Wall(0, .28f), Wall(0, 1.24f), Wall(-.85f, 1.24f),
+                    new Color32(212, 138, 67, 105), new Color32(240, 179, 112, 0));
+                Vector3 Step(float u, float height) => new Vector3(x + u, height, 2.098f);
+                light.Quad(Step(-.84f, .012f), Step(-.01f, .012f),
+                    Step(-.01f, .31f), Step(-.84f, .31f), shade, clear);
+            }
+            // The rake casts a widening shadow from the first step to the rail.
+            light.Quad(new Vector3(.37f,.011f,2.106f), new Vector3(-2.18f,.011f,2.106f),
+                new Vector3(-2.66f,.011f,1.38f), new Vector3(.23f,.011f,1.90f), shade, clear);
         }
 
         // Ground the three stepped desks in the same local space as the lectern.

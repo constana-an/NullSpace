@@ -57,6 +57,34 @@ namespace NullSpace.Tests.EditMode
                         Assert.IsNull(f.GetComponent<Collider>());
                     }
                 }
+                if (level == "Level_C1M_02_ShedHall" && label == "Opening Air")
+                {
+                    var hall = sheets.Single(r => r.transform.parent.name == "Room_HALL");
+                    var mesh = hall.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.AreEqual(1, mesh.subMeshCount);
+                    foreach (float z in new[] { -10f, -2f })
+                    {
+                        var ends = mesh.vertices.Where(v => Mathf.Abs(v.x - 8.57f) < .001f &&
+                            Mathf.Abs(v.z - z) < 2f && v.y < .03f);
+                        Assert.GreaterOrEqual(ends.Count(), 6, "three light panes at the pier");
+                        Assert.IsFalse(mesh.vertices.Any(v => v.x > 2.8f && v.x < 7.42f &&
+                            Mathf.Abs(v.z - z - (v.x - 8f) * (z == -10f ? .75f : 1.25f) / 3.86f) < .6f && v.y < .03f),
+                            "centre light must not reappear behind the pier");
+                    }
+                }
+                if (level == "Level_C4_School" && label == "SchoolStudy Air")
+                {
+                    var light = sheets.Single().GetComponent<MeshFilter>().sharedMesh;
+                    Assert.AreEqual(1, light.subMeshCount);
+                    for (int row = 0; row < 3; ++row)
+                    {
+                        float x = .37f - .85f * row, top = .45f * (row + 1) + .775f;
+                        var panes = light.vertices.Where(v => v.y > top && v.y < top + .003f &&
+                            v.x > x - .52f && v.x < x - .06f).ToArray();
+                        Assert.AreEqual(8, panes.Length, "two panes on the writing surface");
+                        Assert.IsTrue(panes.All(v => v.z > 2.25f && v.z < 3.75f), "desk edges");
+                    }
+                }
                 foreach (var sheet in sheets)
                 {
                     Assert.IsNotNull(sheet.transform.parent);

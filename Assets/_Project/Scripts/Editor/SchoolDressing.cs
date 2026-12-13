@@ -748,7 +748,10 @@ namespace NullSpace.EditorTools
                 if (plate)
                 {
                     Vector3 p = plate.localPosition;
-                    p.y = half - .74f - plate.parent.localPosition.y;
+                    // From the foot of the rake, the handrail projects over
+                    // the first letter. Keep the sign within the header width.
+                    p.x = .32f;
+                    p.y = half - .63f - plate.parent.localPosition.y;
                     plate.localPosition = p;
                 }
             }
@@ -812,7 +815,7 @@ namespace NullSpace.EditorTools
                 // The compiled theatre has a flush fluorescent fitting on each face.
                 // Keep each dial on the paint line but clear of the fitting at both scales.
                 if (lecture)
-                    centre += (Mathf.Abs(n.y) > .5f ? Vector3.forward : Vector3.up) * .62f - n * .016f;
+                    centre += (Mathf.Abs(n.y) > .5f ? Vector3.forward : Vector3.up) * .84f - n * .016f;
                 bool lampFace = !lecture && lampBox.size != Vector3.zero;
                 // letters sit just clear of the lamp, the disc just clear of the letters
                 float lampHalf = lampFace ? Vector3.Scale(lampBox.extents, Vector3.one - Abs(n)).magnitude * 0.7072f : 0f;

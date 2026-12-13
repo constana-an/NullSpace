@@ -696,12 +696,48 @@ namespace NullSpace.EditorTools
             }
         }
 
+        // The east windows project across the two piers. Parameterise each fan
+        // by its intercept at x=8, so the centre pane stops at the plinth.
+        static void HallWindow(PaintedSheet air, float pierZ, float windowZ)
+        {
+            float slope = (windowZ - pierZ) / (11.86f - 8f);
+            Vector3 Floor(float x, float offset) => new Vector3(x, .016f, pierZ + offset + slope * (x - 8));
+            void Pane(float lo, float hi, float start, float end, Color a, Color b)
+            {
+                air.Quad(Floor(start, lo), Floor(start, hi), Floor(end, hi), Floor(end, lo), a, b);
+            }
+
+            // The flanking panes clear the silhouette of the square foot even
+            // at the more oblique second window. Fade short of the centre inlay.
+            Color edge = Fade(Honey, .075f), light = Fade(Cloud, .40f);
+            Pane(-.58f, .58f, 10.42f, 8.57f, edge, light);
+            foreach (int side in new[] { -1, 1 })
+            {
+                float inner = side * .78f, outer = side * 1.67f;
+                Pane(inner, outer, 10.42f, 8.57f, edge, light);
+                Pane(inner, outer, 8.57f, 5.46f, light, Fade(Honey, .29f));
+                Pane(inner, outer, 5.46f, 2.82f, Fade(Honey, .29f), Fade(Honey, 0));
+            }
+            Pane(-.69f, .69f, 7.44f, 3.38f, Fade(Ink, .60f), Fade(Ink, 0));
+
+            // Raking light on the window-facing stone, with a softer return
+            // along the north edge. Stay below the bronze collar at 1.95 m.
+            Vector3 Stone(float z, float h) => new Vector3(8.481f, h, pierZ + z);
+            air.Quad(Stone(-.45f, .55f), Stone(.45f, .55f), Stone(.45f, 1.39f), Stone(-.45f, 1.89f),
+                Fade(Honey, .29f), Fade(Sun, .19f));
+            Vector3 Rim(float x, float h) => new Vector3(x, h, pierZ + .481f);
+            air.Quad(Rim(8.46f, .55f), Rim(8.46f, 1.39f), Rim(7.59f, .84f), Rim(7.59f, .55f),
+                Fade(Cloud, .35f), Fade(Honey, .025f));
+        }
+
         static void Hall(LevelBuildContext ctx)
         {
             var s = new PaintedSheet();
             var air = new PaintedSheet();
             var room = ctx.Rooms["Room_HALL"];
             HallGallery(s, air);
+            HallWindow(air, -10f, -9.25f);
+            HallWindow(air, -2f, -.75f);
             HallFoot(air, 0, -15, 1.99f, 1, .68f, againstWall: true);
             // Three panes of the shed fanlight, over the dais lip and onto the gallery floor.
             for (int j = -1; j <= 1; j++)

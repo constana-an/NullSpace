@@ -1,10 +1,12 @@
 # V12 进度与接手记录
 
-**当前状态**　2026 年 12 月 12 日。最终试玩包仍为 [v12.0-r8](../../../Builds/Visual12/v12.0-r8/00-从主菜单继续试玩.command)，见 [V12 对照页](../../../Builds/Visual12/Review/index.html)和[复测报告](../../Testing/Visual12.md)。[r10b 冰面候选](../../../Builds/Visual12/v12.1-r10b/08-雪宿冰面候选.command)的右段跳变率下降 40.1%，远端内缩约 0.05 px。近端闪动仍在，默认关闭补偿。[查看对照](../../../Builds/Visual12/Evidence/03-ice/r10b-67340c4f/Review/index.html)。
+**V12 稳定版**　2026 年 12 月 12 日。最终试玩包仍为 [v12.0-r8](../../../Builds/Visual12/v12.0-r8/00-从主菜单继续试玩.command)，见 [V12 对照页](../../../Builds/Visual12/Review/index.html)和[复测报告](../../Testing/Visual12.md)。[r10b 冰面候选](../../../Builds/Visual12/v12.1-r10b/08-雪宿冰面候选.command)的右段跳变率下降 40.1%，远端内缩约 0.05 px。近端闪动仍在，默认关闭补偿。[查看对照](../../../Builds/Visual12/Evidence/03-ice/r10b-67340c4f/Review/index.html)。
 
 **V13 候选**　[从歌剧院试玩](../../../Builds/Visual13/v13.0-r3/03-歌剧院.command) · [实机对照](../../../Builds/Visual13/Evidence/street-af7059ed/Review/index.html) · [复测报告](../../Testing/Visual13.md)。r3 已接入右侧票窗和水庭双灯。夜街、水庭的复跑 P95 中位数分别为 17.11 和 16.94 ms。过门仍有约 83 ms 的长帧。V12 稳定包保持原样。
 
-**下一步**　按整作计划，V14 先做大厅和学校各一处样板。保留 V13 的过门计时，复查玩家能否从琴徽认出来路、是否会尝试操作票窗。雪宿仍需单独检查木框霜条的窄面、倒角和走动时的裂纹位移，再决定是否启用补偿。雪宿切章继续查脚本初始化。
+**V14 候选**　2026 年 12 月 13 日。[小屋与大厅](../../../Builds/Visual14/v14.0-r1/01-小屋与大厅.command) · [阶梯教室](../../../Builds/Visual14/v14.0-r1/02-阶梯教室.command) · [实机对照](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/Review/index.html) · [复测报告](../../Testing/Visual14.md)。r1 调整东墙两根柱子的受光、后排桌面和 LT-1 门牌，保留 V13 与 V12 的试玩入口。
+
+**下一步**　按整作计划，V15 做《折痕》的纸角厚度、裁口、重叠投影和剪切提示。学校另查首次按 Q 的预览耗时，先拆分方向检查、预览绘制与首帧提交。歌剧院待新玩家复查来路和票窗。雪宿保留木框霜条、裂纹位移和切章脚本初始化三项。
 
 - [完整计划](README.md) · [直接复制的提示词](PROMPTS.md) · [关键文件散列](V11.3.sha256)
 - [V11.3 试玩入口](../../../Builds/Visual11/00-从主菜单继续试玩.command) · [实机画面对照页](../../../Builds/Visual11/Review/NullSpace-V11.html) · [上轮报告](../../Testing/Visual11.md)
@@ -221,3 +223,10 @@ Builds/Visual12/v12.1-r10b/07-雪宿.command -iceDiag 65536
 - [两次换幕](../../../Builds/Visual13/Evidence/street-af7059ed/Review/full-run.mp4)依次通向 101 和 114。[穿门到下层回望](../../../Builds/Visual13/Evidence/street-af7059ed/Review/passage.mp4)保留原来的切镜和淡黑。自动走位在桥前相差 6 cm，滑动对照改用同坐标补拍。门前用两段原始录像中门框对齐的帧。票窗在门槛附近才露出，贴近门框斜看仍会看到静态投影的视差。
 - r8 与 r3 各六次直行，首轮单列。五次复跑的夜街 P95 中位数从 16.87 增至 17.11 ms，水庭从 17.08 降至 16.94 ms。恢复移动从 627 增至 629 ms，过门最长帧从 83.34 增至 83.37 ms。[逐次数据](../../../Builds/Visual13/Evidence/street-af7059ed/timing.csv)无有效 GPU 计时。r3 斜进和停步再走均通过。r8 前两次录制失焦，使用第三次有效录像。
 - 两场景共 1,189 行碰撞记录与 V12 一致。构建和签名校验通过。EditMode 4,695 项全部通过。PlayMode 872 项通过，125 项按配置跳过，0 失败。歌剧院和水庭相关的 40 项全部通过。审计提示 C5 一项测试用时 39 秒，另有两条关于生成场景缺少 JSON 的提示。详见[验证记录](../../../Builds/Visual13/Evidence/street-af7059ed/verify/auto.log)。
+
+## V14 · 大厅与阶梯教室（2026-12-13）
+
+- 从 `fcc78c11` 开始。大厅让东墙高窗的光止于柱脚，保留两侧光带。学校在三排桌面加斜光，LT-1 沿墙右移 32 cm、上移 11 cm，轴盘离灯条再远 22 cm。两处合计增加 84 个三角形。两场景的渲染器数不变，2,146 行碰撞记录一致。
+- [大厅步行](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/Review/r1-film.mp4)与[两轴旋转](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/Review/r1-lesson.mp4)均来自正式包。两版东墙慢转 49 次相邻帧比较均无超过 60 级的变化。柱脚近景左边仍有细亮线。学校从栏杆下能读清 LT-1，实际两次旋转依次到达姿态 11 和 0。另测英文、高对比度和减少运动。新玩家和 Windows 尚未验证。
+- [24 次交替计时](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/timing.csv)每版每场景各六次。五次复跑的 P95 中位数，大厅从 17.61 增至 17.65 ms，教室保持 16.72 ms，旋转从 16.71 增至 16.72 ms。第一次按 Q 后，12 次中有 11 次记录到约 50 ms 的长帧。第二次均未记录到，见[预览日志行](../../../Builds/Visual14/Evidence/hall-school-fcc78c11/preview.csv)。没有有效 GPU 计时。
+- 构建、签名和两个章节的实际启动通过。自动回归中 EditMode 4,695 项、PlayMode 117 项通过，4 项其他章节和菜单的慢速测试按配置跳过。另跑大厅和学校的 PlayMode 测试 14 项，全部通过。录像、图片和测试报告保留在本机 `Builds/Visual14/Evidence/hall-school-fcc78c11`。

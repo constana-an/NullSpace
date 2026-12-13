@@ -69,6 +69,9 @@ namespace NullSpace.Puzzles
             string mirrors = Arg(args, "-tourMirrors");
             if (mirrors == "adaptive" || mirrors == "full")
                 Rendering.BoulleeMirrorReflection.TourAdaptive = mirrors == "adaptive";
+            // Language overrides for in-game captures must never write PlayerPrefs.
+            if (tour.m_Mode == "shots" && Arg(args, "-tourLanguage") is string language)
+                UiText.UseInMemoryLanguage(language == "en" ? UiLanguage.English : UiLanguage.Chinese);
             if (tour.m_Mode == "frontend")
             {
                 UiText.UseInMemoryLanguage(Arg(args, "-tourLanguage") == "en" ? UiLanguage.English : UiLanguage.Chinese);

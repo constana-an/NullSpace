@@ -91,11 +91,12 @@ namespace NullSpace.Tests.EditMode
                 RoomShell lecture = markings.GetComponent<RoomShell>();
                 var upper = lecture.transform.Find($"{GreyboxRoomBuilder.DoorSocketsName}/Socket_LT_u/{GreyboxRoomBuilder.NameplateName}");
                 Assert.IsNotNull(upper);
+                Assert.That(upper.localPosition.x, Is.InRange(.25f, .50f), "keep LT-1 clear of the handrail within the header");
                 float plateY = lecture.transform.InverseTransformPoint(upper.position).y;
                 Assert.Greater(plateY - GreyboxRoomBuilder.NameplateHeight * .5f, 2.35f, "above the seating rail");
                 Assert.Less(plateY + GreyboxRoomBuilder.NameplateHeight * .5f, 3.82f, "below the horizontal X stripe");
                 Transform north = lecture.GetComponentsInChildren<Transform>(true).Single(t => t.name == "AxisMark_North");
-                Assert.Greater(north.localPosition.y - 3.85f, .16f + .6f * SchoolAxisMarkings.RestDiscScale,
+                Assert.Greater(north.localPosition.y - 3.85f, .36f + .6f * SchoolAxisMarkings.RestDiscScale,
                     "the dial clears the fluorescent fitting at the larger resting scale");
                 Assert.IsTrue(preview.UsesLandingPreview(lecture));
                 Assert.IsFalse(preview.UsesLandingPreview(roots.SelectMany(r => r.GetComponentsInChildren<RoomShell>(true))
