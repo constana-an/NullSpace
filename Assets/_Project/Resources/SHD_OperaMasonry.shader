@@ -91,6 +91,18 @@ Shader "NullSpace/Opera/CourtMasonry"
                     half ledge = (1-smoothstep(.04,.59,min(abs(p.y-1.5),abs(p.y-7.4))));
                     float2 gate = float2(abs(p.x-3.34)-4.29,p.z-6.82);
                     half landing = Pool(gate*float2(.82,.54)) * (1-smoothstep(.17,2.6,abs(p.y-1.5)));
+                    // Pick out the headgate above the spillway and separate its
+                    // spring line from the darker, lower crossing.
+                    half beacon = Pool((p.xz-float2(-8.6,-10.44))*float2(.29,.39))
+                                  * Pool(float2(.38*(p.y-8.7),0));
+                    half caustic = Pool((p.xz-float2(-3.925,-8.26))*float2(.14,.14))
+                                   * (1-smoothstep(-2,4,p.y));
+                    // The two pendants hang from the outer face of the middle bridge.
+                    float2 pier = float2(abs(p.x+2.2)-4.95, p.y-4.6);
+                    half enamel = Pool(pier*float2(.83,.69)) * Pool(float2((p.z+10.22)*.81,0));
+                    bounce += court * half3(1.6,.65,.16)*enamel*saturate(.58+.42*n.z);
+                    bounce += court * (half3(.85,.42,.135)*beacon*(.35+.65*face)
+                                      +half3(.028,.31,.38)*caustic*(.4+.6*wall));
                     bounce += court*(sky+water+half3(.085,.117,.151)*ledge*up
                                     +half3(.197,.089,.028)*landing*(up+.31*wall));
                 }
@@ -142,10 +154,31 @@ Shader "NullSpace/Opera/CourtMasonry"
                 // Vary the stone along the damp base. No animated or sub-pixel grain.
                 float dry = smoothstep(-5,-.45,p.y+.31*sin(p.x*1.8+p.z*.91));
                 stone.albedo *= lerp(half3(.68,.85,.92),half3(1.03,1.01,.99),dry);
+                // Rain from the leader runs across the gutter. Keep the stone
+                // joints and the dry centre of the steps legible at grazing angles.
+                if (p.z > 15 && p.z < 29 && p.y < 3.6)
+                {
+                    float2 q = p.xz - float2(-2.41,20.55);
+                    half wetFoot = 1-smoothstep(.04,.76,p.y+.12*sin(p.z*3.8));
+                    half edge = 1-smoothstep(.25,1.85,min(abs(q.x),abs(p.x-8.21)));
+                    half runoff = Pool(q*float2(.61,1.07));
+                    half streak = Pool(q*float2(1.6,4.1));
+                    half band = smoothstep(15,16,p.z)*(1-smoothstep(27,29,p.z));
+                    half damp = saturate(edge*wetFoot*.7+runoff*.76+streak*.45)*band;
+                    stone.albedo *= lerp(half3(1,1,1),half3(.43,.54,.59),damp);
+                    stone.smoothness = lerp(stone.smoothness,.81h,damp*.64h);
+                    float2 foot = float2(abs(p.x-3.41)-2.86,p.z-15.53);
+                    half contact = Pool(foot*2.9)*saturate(n.y);
+                    stone.albedo *= 1-.62h*contact;
+                }
                 data.bakedGI += MasonryBounce(p,n);
                 half4 lit = UniversalFragmentPBR(data,stone);
                 // Aerial separation increases behind the nearer arcade.
                 half haze = .16*smoothstep(23,52,distanceWS);
+                // Blue air between the arches, fading before the indoor route.
+                half veil = smoothstep(14,35,distanceWS)*(1-smoothstep(9,14,p.z))
+                            * smoothstep(-29,-15,p.x) * smoothstep(-40,-27,p.z);
+                lit.rgb = lerp(lit.rgb,half3(.076,.135,.225),.29h*veil);
                 lit.rgb = lerp(lit.rgb,half3(.084,.136,.213),haze);
                 return half4(MixFog(lit.rgb,data.fogCoord),1);
             }

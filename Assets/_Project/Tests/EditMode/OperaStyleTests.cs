@@ -12,6 +12,42 @@ namespace NullSpace.Tests.EditMode
     /// fallback. The compiled rooms themselves are checked by the generated scene (collision fingerprint, verify).</summary>
     public class OperaStyleTests
     {
+        [Test]
+        public void OperaStreetDressing_TwoPaintedMeshesOutsideTheWalkingRoute()
+        {
+            var source = Resources.Load<GameObject>("OperaBoxOffice");
+            var shader = Resources.Load<Shader>("SHD_OperaBoxOffice");
+            Assert.IsNotNull(source);
+            Assert.IsNotNull(shader);
+            Assert.IsFalse(ShaderUtil.ShaderHasError(shader));
+            var placed = Object.Instantiate(source);
+            try
+            {
+                Assert.IsEmpty(placed.GetComponentsInChildren<Collider>(true));
+                Assert.IsEmpty(placed.GetComponentsInChildren<Light>(true));
+                Assert.IsEmpty(placed.GetComponentsInChildren<Camera>(true));
+                var parts = placed.GetComponentsInChildren<MeshRenderer>(true);
+                Assert.AreEqual(2, parts.Length, "Street and basin must cull separately");
+                long triangles = 0;
+                foreach (var part in parts)
+                {
+                    var mesh = part.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.AreEqual(1, mesh.subMeshCount);
+                    Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color));
+                    triangles += mesh.GetIndexCount(0) / 3;
+                }
+                Assert.LessOrEqual(triangles, 5000);
+                var window = parts.Single(p => p.name == "Lyre").bounds;
+                Assert.That(window.max.x, Is.LessThan(0f));
+                Assert.That(window.min.z, Is.GreaterThan(16f));
+                Assert.That(window.max.z, Is.LessThan(21f));
+                var lamps = parts.Single(p => p.name == "Spillway lamps").bounds;
+                Assert.Greater(lamps.min.y, 3.8f);
+                Assert.That(lamps.max.z, Is.InRange(-10f, -9f));
+            }
+            finally { Object.DestroyImmediate(placed); }
+        }
+
         [TestCase("M_PS_LimestonePale")]
         [TestCase("M_PS_StreetBrickA")]
         [TestCase("CourtHoned_M_PS_WetPaving")]

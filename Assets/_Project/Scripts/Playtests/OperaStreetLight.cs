@@ -211,6 +211,25 @@ namespace NullSpace.Playtests
                 if (stats != null) stats.RenderersMs += Lap();
             }
 
+            // As with the stone copies, only dress the campaign instance, never its shared bake.
+            var booth = Resources.Load<GameObject>("OperaBoxOffice");
+            var paintShader = Resources.Load<Shader>("SHD_OperaBoxOffice");
+            if (booth && paintShader && paintShader.isSupported)
+            {
+                var detail = Object.Instantiate(booth);
+                SceneManager.MoveGameObjectToScene(detail, scene);
+                var paint = new Material(paintShader);
+                owned.Add(paint);
+                foreach (var part in detail.GetComponentsInChildren<MeshRenderer>())
+                {
+                    part.sharedMaterial = paint;
+                    part.shadowCastingMode = ShadowCastingMode.Off;
+                    if (stats != null)
+                        Debug.Log($"[Opera] OperaBoxOffice {part.name} bounds={part.bounds.ToString("F3")}");
+                }
+            }
+            else Debug.LogError("[Opera] Missing box office mesh or shader");
+
             if (IndirectTrial)
             {
                 RenderSettings.reflectionIntensity *= TrialReflectionScale;

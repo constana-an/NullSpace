@@ -207,6 +207,28 @@ namespace NullSpace.Puzzles
             yield return Wait(.7f);
             m_Phase=null;
             if (photos) yield return Shot("court");
+            // Optional film tail only. Leave all timings and the original trailer route alone.
+            if (trailer && Array.IndexOf(Environment.GetCommandLineArgs(), "-tourLookBack") >= 0)
+            {
+                yield return Walk(new Vector3(-18.88f, -4.5f, 8.24f), false, 10);
+                if (m_Failed) yield break;
+                Vector3 direction = path.main[2] + Vector3.up * 1.65f - m_Camera.transform.position;
+                Vector3 level = Vector3.ProjectOnPlane(direction, m_Motor.Up);
+                Quaternion from = m_Motor.transform.rotation;
+                Quaternion to = Quaternion.LookRotation(level, m_Motor.Up);
+                float pitch = -Mathf.Atan2(Vector3.Dot(direction, m_Motor.Up), level.magnitude) * Mathf.Rad2Deg;
+                for (float elapsed = 0; elapsed < 3f; elapsed += Time.deltaTime)
+                {
+                    float t = Mathf.SmoothStep(0, 1, elapsed / 3f);
+                    m_Motor.transform.rotation = Quaternion.Slerp(from, to, t);
+                    m_Camera.SetPitch(t * pitch);
+                    yield return null;
+                }
+                m_Motor.transform.rotation = to;
+                m_Camera.SetPitch(pitch);
+                yield return new WaitForSeconds(1.5f);
+                if (photos) yield return Shot("return");
+            }
         }
     }
 }
