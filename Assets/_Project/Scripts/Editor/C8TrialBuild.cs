@@ -13,24 +13,29 @@ namespace NullSpace.EditorTools
         public static void BuildMac() => Build(false);
         public static void BuildCapture() => Build(true);
 
-        static void Build(bool capture)
+        [MenuItem("NULL SPACE/Levels/C8 P1/Build Mac")]
+        public static void BuildMountain() => Build(false,true);
+        public static void BuildMountainCapture() => Build(true,true);
+
+        static void Build(bool capture, bool mountain = false)
         {
-            C8P0aBuilder.GenerateTrial();
+            if (mountain) C8P0aBuilder.GenerateMountain();
+            else C8P0aBuilder.GenerateTrial();
             var target = NamedBuildTarget.Standalone;
             string product = PlayerSettings.productName;
             string identifier = PlayerSettings.GetApplicationIdentifier(target);
             var arch = UnityEditor.OSXStandalone.UserBuildSettings.architecture;
             var backend = PlayerSettings.GetScriptingBackend(target);
-            var folder = capture ? "Builds/C8P0c/QA" : "Builds/C8P0c/Mac";
+            var folder = (mountain ? "Builds/C8P1/" : "Builds/C8P0c/") + (capture ? "QA" : "Mac");
             Directory.CreateDirectory(folder);
             try
             {
-                PlayerSettings.productName = capture ? "C8 Trial Capture" : "Borrowed Scenery";
-                PlayerSettings.SetApplicationIdentifier(target, capture ? "com.nullspace.c8capture" : "com.nullspace.c8p0c");
+                PlayerSettings.productName = capture ? "C8 Trial Capture" : mountain ? "Borrowed Mountain" : "Borrowed Scenery";
+                PlayerSettings.SetApplicationIdentifier(target, capture ? "com.nullspace.c8capture" : mountain ? "com.nullspace.c8p1" : "com.nullspace.c8p0c");
                 PlayerSettings.SetScriptingBackend(target,ScriptingImplementation.Mono2x);
                 UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.x64ARM64;
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                    scenes = new[] { C8P0aBuilder.TrialScenePath },
+                    scenes = new[] { mountain ? C8P0aBuilder.MountainScenePath : C8P0aBuilder.TrialScenePath },
                     locationPathName = $"{folder}/{PlayerSettings.productName}.app",
                     target = BuildTarget.StandaloneOSX,
                     options = BuildOptions.CompressWithLz4,

@@ -7,7 +7,9 @@ namespace NullSpace.Playtests
 {
     public sealed class C8Courtyard : MonoBehaviour
     {
-        public C8Window window, secondWindow;
+        public C8Window window, secondWindow, tunnel, leaf;
+        public C8Window Frame => window.Framing ? window : secondWindow && secondWindow.Framing ? secondWindow :
+            tunnel && tunnel.Framing ? tunnel : leaf && leaf.Framing ? leaf : null;
         public C8Trial trial;
         public Collider gallery;
         public Collider nearBank, farBank;
@@ -76,8 +78,7 @@ namespace NullSpace.Playtests
             var feet = motor.FeetPosition;
             if (feet.y < -.5f)
             {
-                window.Cancel();
-                if (secondWindow) secondWindow.Cancel();
+                if (Frame) Frame.Cancel();
                 input.Respawn.Respawn();
                 input.PlayerCamera.SetPitch(0);
             }
@@ -91,11 +92,11 @@ namespace NullSpace.Playtests
                 input.Respawn.SetSpawn(new Vector3(-1.38f,.02f,0), Quaternion.Euler(0,180,0));
 
             else if (gallery && motor.IsGrounded && motor.GroundCollider == gallery &&
-                     feet.x <= gallery.bounds.min.x + .8f)
+                     (tunnel ? feet.x >= gallery.bounds.max.x - 2.5f : feet.x <= gallery.bounds.min.x + .8f))
                 Arrive();
 
             if (trial) trial.Observe();
-            var frame = window.Framing ? window : secondWindow;
+            var frame = Frame;
             bool framing = frame && frame.Framing;
             dot.visible = !framing && !GamePause.IsPaused;
             marker.visible = framing && frame.ErrorKey != null;
@@ -103,14 +104,21 @@ namespace NullSpace.Playtests
             if (GamePause.IsPaused) prompt = input.BindingLabel("Pause") + "  " + UiText.Get("c8.resume");
             else if (framing)
             {
-                frame.overview.orthographicSize = frame == secondWindow
+                frame.overview.orthographicSize = frame.Zoom
+                    ? Mathf.Max(7.8f,(frame == tunnel ? 12f : 17f) / frame.overview.aspect)
+                    : frame == secondWindow
                     ? Mathf.Max(12.5f, 19f / frame.overview.aspect)
                     : Mathf.Max(9.8f, 12f / frame.overview.aspect);
                 bool returning = frame.Selection == C8Window.Piece.None;
                 var subject = returning ? frame.Current : frame.Selection;
                 string action = UiText.Get(returning ? "c8.return" :
                     frame.Current == C8Window.Piece.None ? "c8.borrow" : "c8.replace");
-                heading = frame.Id + "   /   " + action + "   /   " + UiText.Get(subject == C8Window.Piece.Stairs ? "c8.stairs" : "c8.bridge");
+                heading = frame.Id + "   /   " + action + "   /   " + UiText.Get(C8Window.NameKey(subject));
+                if (frame.Zoom && !returning)
+                {
+                    var crop = frame.Of(subject);
+                    heading += "      " + UiText.Get("c8.width",crop.width,crop.solid.transform.localScale.x);
+                }
                 if (marker.visible)
                 {
                     heading = UiText.Get(frame.ErrorKey);
@@ -120,7 +128,7 @@ namespace NullSpace.Playtests
                 }
                 string cycle = input.ActiveScheme == PlayerInputController.GamepadScheme ?
                     input.BindingLabel("RotateCycle") : input.StrafeLabel;
-                prompt = UiText.Get("c8.controls", cycle, input.BindingLabel("Confirm"), action, input.BindingLabel("Cancel"));
+                prompt = UiText.Get(frame.Zoom ? "c8.zoom" : "c8.controls", cycle, input.BindingLabel("Confirm"), action, input.BindingLabel("Cancel"));
             }
             else if (input.Interaction.CurrentTarget is IInteractable target && target.CanInteract)
             {

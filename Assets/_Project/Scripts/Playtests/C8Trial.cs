@@ -8,37 +8,48 @@ using Piece = NullSpace.Playtests.C8Window.Piece;
 
 namespace NullSpace.Playtests
 {
-    // Only attached to the standalone trial. The two sources are immutable at 1x, +X.
+    // Each immutable selection identifies one source, frame width and orientation.
     // The layout fingerprint pins their geometry and transform to this version.
     public sealed partial class C8Trial : MonoBehaviour
     {
         public string layout;
-        public Collider platform;
-        public enum Zone { Near = 1, Far, Platform, Exit }
+        public Collider platform, cliff;
+        bool Mountain => yard.tunnel;
+        string Goal => Mountain ? "c8.mountain" : "c8.goal";
+        public enum Zone { Near = 1, Far, Platform, Exit, Cliff }
 
         [Serializable]
         struct Snapshot
         {
-            public string layout;
+            public string layout, run;
             public Zone zone;
-            public Piece a, lastA, b, lastB;
+            public Piece a, lastA, b, lastB, c, lastC, d, lastD;
             public bool reached;
 
             static bool ValidWindow(Piece current, Piece last) =>
                 (last is Piece.None or Piece.Bridge or Piece.Stairs) && (current == Piece.None || current == last);
 
-            public bool Valid(string version) =>
+            static bool Crop(Piece current, Piece last, bool leaf) =>
+                (last is Piece.None or Piece.Stone or Piece.Passage || (leaf && last == Piece.Leaf)) &&
+                (current == Piece.None || current == last);
+
+            public bool Valid(string version, bool mountain) =>
+                (string.IsNullOrEmpty(run) || Guid.TryParseExact(run,"N",out _)) &&
                 layout == version && !string.IsNullOrEmpty(version) &&
-                (zone is Zone.Near or Zone.Far or Zone.Platform or Zone.Exit) &&
+                (zone is Zone.Near or Zone.Far or Zone.Platform or Zone.Exit || (mountain && zone == Zone.Cliff)) &&
                 ValidWindow(a,lastA) && ValidWindow(b,lastB) &&
-                (zone != Zone.Exit || (reached && a == Piece.None));
+                (mountain ? Crop(c,lastC,false) && Crop(d,lastD,true) :
+                    (zone != Zone.Exit || (reached && a == Piece.None)) &&
+                    c == Piece.None && lastC == Piece.None && d == Piece.None && lastD == Piece.None);
 
             public bool Same(Snapshot other) => zone == other.zone && reached == other.reached &&
-                a == other.a && lastA == other.lastA && b == other.b && lastB == other.lastB;
+                a == other.a && lastA == other.lastA && b == other.b && lastB == other.lastB &&
+                c == other.c && lastC == other.lastC && d == other.d && lastD == other.lastD;
         }
 
 #if UNITY_EDITOR
         public static string TestPath;
+        public static bool TestMenu;
 #endif
         public string SavePath { get; private set; }
         public Zone SafeZone { get; private set; }
@@ -49,9 +60,14 @@ namespace NullSpace.Playtests
         bool ready;
         float noticeUntil, retryAfter;
         string notice, journal;
+        public string RunId { get; private set; }
+        Snapshot? pending;
+        bool welcome, confirming, record;
+        float started;
         bool ownsLanguage;
         C8Window framing;
         Piece selection;
+        C8ReturnPanel aimed;
 
         public void Initialize(C8Courtyard court)
         {
@@ -61,9 +77,9 @@ namespace NullSpace.Playtests
             SetupPause();
             input = yard.window.input;
             input.LocalResetRequested += Restart;
-            SavePath = Path.Combine(Application.persistentDataPath, "C8-P0c.json");
+            SavePath = Path.Combine(Application.persistentDataPath, Mountain ? "C8-P1.json" : "C8-P0c.json");
 #if UNITY_EDITOR
-            SavePath = TestPath ?? Path.Combine(Application.persistentDataPath, "C8-P0c-editor.json");
+            SavePath = TestPath ?? Path.Combine(Application.persistentDataPath, Mountain ? "C8-P1-editor.json" : "C8-P0c-editor.json");
 #endif
 #if C8_TRIAL_CAPTURE
             StartCapture();
@@ -72,76 +88,171 @@ namespace NullSpace.Playtests
             saved = Current();
             ready = true;
             Debug.Log($"[C8 trial] path={SavePath}");
-            if (!Application.isEditor)
-            {
-                journal = Path.Combine(Path.GetDirectoryName(SavePath), $"trial-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.tsv");
-                LogEvent("start");
-            }
+            record = !Application.isEditor;
+            bool showMenu = true;
+#if UNITY_EDITOR
+            showMenu = TestPath == null || TestMenu;
+            record = TestMenu;
+#elif C8_TRIAL_CAPTURE
+            showMenu = false;
+#endif
             try
             {
                 var path = SafeFile.ReadablePath(SavePath);
-                if (path == null)
+                if (path != null)
                 {
-                    Notify("c8.goal",5);
-                    return;
+                    var snapshot = JsonUtility.FromJson<Snapshot>(File.ReadAllText(path));
+                    if (!snapshot.Valid(layout,Mountain)) throw new InvalidDataException("Layout or window state mismatch");
+                    pending = snapshot;
                 }
-                var snapshot = JsonUtility.FromJson<Snapshot>(File.ReadAllText(path));
-                if (!snapshot.Valid(layout)) throw new InvalidDataException("Layout or window state mismatch");
-                Apply(snapshot);
-                saved = snapshot;
-                LogEvent("resume");
-                Notify("c8.restored",2);
-                Debug.Log($"[C8 trial] restored {JsonUtility.ToJson(saved)}");
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[C8 trial] Load failed: " + e.Message);
                 Notify("c8.invalid",4);
             }
+            GamePause.Changed += PauseChanged;
+            if (showMenu)
+            {
+                welcome = true;
+                GamePause.BackHandler = Back;
+                GamePause.SubScreenOpen = InWelcome;
+                GamePause.Pause();
+            }
+            else if (pending.HasValue) Continue();
+            else BeginLog("start");
+        }
+
+        bool InWelcome() => welcome;
+        bool Back()
+        {
+            if (!welcome && !confirming) return false;
+            confirming = false;
+            return true;
+        }
+
+        void PauseChanged(bool paused)
+        {
+            if (!welcome) LogEvent(paused ? "pause" : "play");
+            confirming = false;
+            if (!paused) shade.style.display = DisplayStyle.None;
+        }
+
+        void BeginLog(string action)
+        {
+            if (string.IsNullOrEmpty(RunId)) RunId = Guid.NewGuid().ToString("N");
+            started = Time.timeSinceLevelLoad;
+            if (!record) return;
+            journal = Path.Combine(Path.GetDirectoryName(SavePath),
+                $"trial-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{RunId}.tsv");
+            LogEvent(action);
+        }
+
+        void Continue()
+        {
+            if (welcome || pending.HasValue)
+            {
+                if (!pending.HasValue) return;
+                saved = pending.Value;
+                RunId = saved.run;
+                Apply(saved);
+                BeginLog("resume");
+                if (string.IsNullOrEmpty(saved.run)) Flush(true);
+                pending = null;
+                Notify("c8.restored",2);
+                Debug.Log($"[C8 trial] restored {JsonUtility.ToJson(saved)}");
+            }
+            GamePause.Resume();
+            welcome = false;
+        }
+
+        void NewTrial()
+        {
+            if (!confirming && (pending.HasValue || !welcome))
+            {
+                confirming = true;
+                return;
+            }
+            pending = null;
+            RunId = null;
+            Apply(new Snapshot { layout = layout, zone = Zone.Near });
+            BeginLog("start");
+            Notify(Goal,5);
+            Flush(true);
+            GamePause.Resume();
+            welcome = false;
         }
 
         Snapshot Current() => new Snapshot {
-            layout = layout, zone = SafeZone, reached = yard.Reached,
+            layout = layout, run = RunId, zone = SafeZone, reached = yard.Reached,
             a = yard.window.Current, lastA = yard.window.LastBorrowed,
-            b = yard.secondWindow.Current, lastB = yard.secondWindow.LastBorrowed
+            b = yard.secondWindow.Current, lastB = yard.secondWindow.LastBorrowed,
+            c = Mountain ? yard.tunnel.Current : Piece.None, lastC = Mountain ? yard.tunnel.LastBorrowed : Piece.None,
+            d = Mountain ? yard.leaf.Current : Piece.None, lastD = Mountain ? yard.leaf.LastBorrowed : Piece.None
         };
 
         void Apply(Snapshot state)
         {
             yard.window.RestoreSnapshot(state.a,state.lastA);
             yard.secondWindow.RestoreSnapshot(state.b,state.lastB);
+            if (Mountain)
+            {
+                yard.tunnel.RestoreSnapshot(state.c,state.lastC);
+                yard.leaf.RestoreSnapshot(state.d,state.lastD);
+            }
             yard.RestoreArrival(state.reached);
             SafeZone = state.zone;
-            // Only fixed points, clear of both possible solids. Never resume on borrowed support.
-            Vector3 feet = SafeZone switch {
-                Zone.Far => new Vector3(14,.02f,0),
-                Zone.Platform => new Vector3(20.7f,3.62f,1.1f),
-                Zone.Exit => new Vector3(11.2f,3.62f,2.4f),
-                _ => new Vector3(-1.38f,.02f,0)
-            };
-            float yaw = SafeZone == Zone.Near ? 180 : SafeZone == Zone.Far ? 0 : -90;
             input.Motor.ClearInput();
-            input.Respawn.SetSpawn(feet,Quaternion.Euler(0,yaw,0));
+            Place(SafeZone);
             input.Respawn.Respawn();
             input.PlayerCamera.SetPitch(0);
             input.Interaction.RefreshTarget();
         }
 
+        void Place(Zone zone)
+        {
+            // Only fixed points, clear of both possible solids. Never resume on borrowed support.
+            Vector3 feet = zone switch {
+                Zone.Far => new Vector3(14,.02f,0),
+                Zone.Platform when Mountain => new Vector3(24,3.62f,0),
+                Zone.Cliff => new Vector3(40,3.62f,0),
+                Zone.Exit when Mountain => new Vector3(yard.Reached ? 61.3f : 60,3.62f,0),
+                Zone.Platform => new Vector3(20.7f,3.62f,1.1f),
+                Zone.Exit => new Vector3(11.2f,3.62f,2.4f),
+                _ => new Vector3(-1.38f,.02f,0)
+            };
+            float yaw = zone == Zone.Near ? 180 : Mountain || zone == Zone.Far ? 90 : -90;
+            input.Respawn.SetSpawn(feet,Quaternion.Euler(0,yaw,0));
+        }
+
         void Restart()
         {
-            Apply(new Snapshot { layout = layout, zone = Zone.Near });
+            var state = Current();
+            state.reached = false;
+            if (Mountain && (SafeZone == Zone.Platform || SafeZone == Zone.Cliff || SafeZone == Zone.Exit))
+            {
+                state.zone = Zone.Platform;
+                state.c = state.lastC = state.d = state.lastD = Piece.None;
+            }
+            else
+            {
+                state.zone = Zone.Near;
+                state.a = state.lastA = state.b = state.lastB = Piece.None;
+            }
+            Apply(state);
             LogEvent("reset");
-            Notify("c8.restart",2);
+            Notify(Mountain && SafeZone == Zone.Platform ? "c8.bamboo" : "c8.restart",2);
             Flush(true);
         }
 
         // The observer can match local timings to notes without collecting names or device data.
-        void LogEvent(string action)
+        internal void LogEvent(string action)
         {
             if (journal == null) return;
             try
             {
-                var row = FormattableString.Invariant($"{Time.timeSinceLevelLoad:F2}\t{action}\t{SafeZone}\t{yard.window.Current}\t{yard.secondWindow.Current}\t{yard.Reached}\n");
+                var row = FormattableString.Invariant($"{Time.timeSinceLevelLoad-started:F2}\t{action}\t{SafeZone}\t{yard.window.Current}\t{yard.secondWindow.Current}\t{yard.Reached}\n");
+                if (Mountain) row = row.TrimEnd('\n') + $"\t{yard.tunnel.Current}\t{yard.leaf.Current}\n";
                 File.AppendAllText(journal,row);
             }
             catch (Exception e)
@@ -153,7 +264,11 @@ namespace NullSpace.Playtests
 
         internal void Observe()
         {
-            var frame = yard.window.Framing ? yard.window : yard.secondWindow.Framing ? yard.secondWindow : null;
+            if (welcome) return;
+            var frame = yard.Frame;
+            var target = !frame && !GamePause.IsPaused ? input.Interaction.CurrentTarget as C8ReturnPanel : null;
+            if (target && aimed != target) LogEvent($"aim {target.window.Id} {target.Station}");
+            aimed = target;
             if (frame && (frame != framing || selection != frame.Selection))
             {
                 selection = frame.Selection;
@@ -164,13 +279,18 @@ namespace NullSpace.Playtests
             var feet = motor.FeetPosition;
             if (motor.IsGrounded)
             {
+                var before = SafeZone;
                 var ground = motor.GroundCollider;
                 float radius = motor.Tuning.radius;
                 if (ground == yard.nearBank && feet.x <= -radius) SafeZone = Zone.Near;
                 else if (ground == yard.farBank && feet.x >= ground.bounds.min.x + radius) SafeZone = Zone.Far;
                 else if (ground == platform) SafeZone = Zone.Platform;
+                else if (Mountain && ground == cliff) SafeZone = Zone.Cliff;
+                else if (Mountain && ground == yard.gallery) SafeZone = Zone.Exit;
                 else if (ground == yard.gallery)
                     SafeZone = yard.Reached && feet.x <= ground.bounds.min.x + .8f ? Zone.Exit : Zone.Platform;
+                if (Mountain && before != SafeZone && (SafeZone == Zone.Platform || SafeZone == Zone.Cliff || SafeZone == Zone.Exit))
+                    Place(SafeZone);
             }
             if (!SaveFailed || GameClock.UnscaledTime >= retryAfter) Flush();
         }
@@ -203,19 +323,30 @@ namespace NullSpace.Playtests
             noticeUntil = GameClock.UnscaledTime + duration;
         }
 
-        VisualElement menu;
-        Button resume, language, quit;
+        VisualElement shade, menu;
+        Label caption;
+        Button resume, fresh, language, quit;
 
         void SetupPause()
         {
+            shade = new VisualElement { name = "C8Menu" };
+            shade.style.position = Position.Absolute;
+            shade.style.top = shade.style.bottom = shade.style.left = shade.style.right = 0;
+            shade.style.alignItems = Align.Center;
+            shade.style.justifyContent = Justify.Center;
+            shade.style.display = DisplayStyle.None;
+            yard.hud.rootVisualElement.Add(shade);
             menu = new VisualElement();
-            menu.style.position = Position.Absolute;
-            menu.style.top = Length.Percent(37);
-            menu.style.width = 360;
+            menu.style.width = 560;
             menu.style.backgroundColor = NullSpacePalette.Navy;
-            menu.style.paddingBottom = menu.style.paddingTop = 14;
-            menu.style.display = DisplayStyle.None;
-            yard.hud.rootVisualElement.Add(menu);
+            menu.style.paddingBottom = menu.style.paddingTop = 18;
+            shade.Add(menu);
+            caption = new Label();
+            caption.style.fontSize = 28;
+            caption.style.color = NullSpacePalette.Ivory;
+            caption.style.unityTextAlign = TextAnchor.MiddleCenter;
+            caption.style.height = 66;
+            menu.Add(caption);
             Button Item(Action onClick)
             {
                 var button = new Button(onClick);
@@ -225,10 +356,17 @@ namespace NullSpace.Playtests
                 button.style.marginTop = button.style.marginBottom = 6;
                 button.style.color = NullSpacePalette.Navy;
                 button.style.backgroundColor = NullSpacePalette.Ivory;
+                button.style.borderLeftWidth = 8;
+                button.style.borderLeftColor = NullSpacePalette.Ivory;
+                button.RegisterCallback<FocusInEvent>(_ => button.style.borderLeftColor = NullSpacePalette.SignalRed);
+                button.RegisterCallback<FocusOutEvent>(_ => button.style.borderLeftColor = NullSpacePalette.Ivory);
                 menu.Add(button);
                 return button;
             }
-            resume = Item(GamePause.Resume);
+            resume = Item(Continue);
+            resume.name = "Continue";
+            fresh = Item(NewTrial);
+            fresh.name = "NewTrial";
             language = Item(() => UiText.Language = UiText.Language == UiLanguage.Chinese
                 ? UiLanguage.English : UiLanguage.Chinese);
             quit = Item(() => Application.Quit());
@@ -237,26 +375,37 @@ namespace NullSpace.Playtests
 
         internal void Hints(ref string heading, ref string prompt)
         {
-            menu.style.display = GamePause.IsPaused ? DisplayStyle.Flex : DisplayStyle.None;
+            bool entering = GamePause.IsPaused && shade.style.display.value == DisplayStyle.None;
+            shade.style.display = GamePause.IsPaused ? DisplayStyle.Flex : DisplayStyle.None;
             if (GamePause.IsPaused)
             {
-                resume.text = UiText.Get("c8.resume");
+                shade.style.backgroundColor = welcome ? NullSpacePalette.Navy : new Color(0,0,0,.68f);
+                caption.text = welcome ? UiText.Get("c8.title") : UiText.Get("c8.paused",input.BindingLabel("Pause"));
+                resume.style.display = welcome && !pending.HasValue ? DisplayStyle.None : DisplayStyle.Flex;
+                if (entering) (welcome && !pending.HasValue ? fresh : resume).Focus();
+                resume.text = UiText.Get(welcome ? "c8.continue" : "c8.resume");
+                fresh.text = UiText.Get(confirming ? "c8.replaceSave" : "c8.new");
+                fresh.style.backgroundColor = confirming ? NullSpacePalette.Salmon : NullSpacePalette.Ivory;
                 language.text = UiText.Get("c8.language");
                 quit.text = UiText.Get("menu.quit");
-                prompt = UiText.Get("pause.keys",input.BindingLabel("Pause"),input.BindingLabel("ResetPuzzle"));
+                heading = prompt = "";
+                if (welcome && notice == "c8.invalid") caption.text = UiText.Get(notice);
+                return;
             }
             if (SaveFailed) heading = UiText.Get("save.progressError");
             else if (input.ResetHoldProgress > 0)
                 heading = UiText.Get("hud.reset.hold",input.BindingLabel("ResetPuzzle")) +
                           $"   {input.ResetHoldProgress:P0}";
             else if (yard.Reached) heading = UiText.Get("c8.exit");
-            else if (GamePause.IsPaused) heading = UiText.Get("c8.goal");
             else if (GameClock.UnscaledTime < noticeUntil) heading = UiText.Get(notice);
         }
 
-        void OnApplicationQuit() => Flush();
+        void OnApplicationQuit() { if (!welcome) Flush(); }
         void OnDestroy()
         {
+            GamePause.Changed -= PauseChanged;
+            if (GamePause.BackHandler == Back) GamePause.BackHandler = null;
+            if (GamePause.SubScreenOpen == InWelcome) GamePause.SubScreenOpen = null;
             if (input) input.LocalResetRequested -= Restart;
             if (ownsLanguage) UiText.ReleaseInMemoryLanguage();
         }

@@ -87,6 +87,26 @@ namespace NullSpace.Playtests
             if (Mathf.Abs(goal-Axis()) > .22f) Application.Quit(3);
         }
 
+        IEnumerator FrameMountain(bool leaf)
+        {
+            yield return Walk(-1.64f,true);
+            yield return Look(leaf ? 214 : 146);
+            yield return new WaitForSeconds(.8f);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(1.1f);
+            yield return Tap(Key.D);
+            yield return new WaitForSeconds(1.2f);
+            if (leaf)
+            {
+                yield return Tap(Key.D);
+                yield return new WaitForSeconds(1.5f);
+            }
+            yield return Tap(Key.R);
+            yield return Walk(0,true);
+            yield return Look(90,14);
+            yield return new WaitForSeconds(.8f);
+        }
+
         IEnumerator Route(bool wrong)
         {
             yield return new WaitForSeconds(1.8f);
@@ -118,6 +138,17 @@ namespace NullSpace.Playtests
             yield return Tap(Key.R);
             if (yard.secondWindow.Current != Piece.Stairs) { Application.Quit(5); yield break; }
             yield return Walk(0,true);
+            if (Mountain)
+            {
+                yield return Walk(26.55f);
+                yield return FrameMountain(false);
+                yield return Walk(39.5f);
+                yield return FrameMountain(true);
+                yield return Walk(61.3f);
+                yield return new WaitForSeconds(2);
+                recording = false;
+                yield break;
+            }
             yield return Walk(20.7f);
             yield return Walk(1.8f,true);
             yield return Look(-90);

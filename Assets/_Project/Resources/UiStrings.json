@@ -1,5 +1,17 @@
 {
   "entries": [
+    {"key": "c8.mountain", "en": "Cross the gorge to the red gate", "zh": "穿过峡谷，走到朱门前"},
+    {"key": "c8.stone", "en": "Scholar's rock", "zh": "太湖石"},
+    {"key": "c8.passage", "en": "Rock opening", "zh": "石孔"},
+    {"key": "c8.leaf", "en": "Leaf", "zh": "竹叶"},
+    {"key": "c8.width", "en": "Frame {0} m     ×{1}", "zh": "框宽 {0} 米     ×{1}"},
+    {"key": "c8.zoom", "en": "{0}  Widen / Tighten      {1}  {2}      {3}  Cancel", "zh": "{0}  放宽 / 收紧      {1}  {2}      {3}  取消"},
+    {"key": "c8.bamboo", "en": "Back in the bamboo court", "zh": "已回到竹院"},
+    {"key": "c8.title", "en": "Borrowed Scenery", "zh": "借景"},
+    {"key": "c8.new", "en": "New playtest", "zh": "新试玩"},
+    {"key": "c8.continue", "en": "Continue last playtest", "zh": "继续上次试玩"},
+    {"key": "c8.replaceSave", "en": "Replace the last save?", "zh": "覆盖上次进度？"},
+    {"key": "c8.paused", "en": "Paused   /   Press {0} to move again", "zh": "已暂停  按 {0} 继续移动"},
     {"key": "c8.language", "en": "Language   /   中文", "zh": "语言   /   English"},
     {"key": "c8.goal", "en": "Reach the exit upstairs", "zh": "到达楼上的出口"},
     {"key": "c8.restored", "en": "Progress restored", "zh": "已恢复上次进度"},

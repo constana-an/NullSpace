@@ -13,9 +13,10 @@ using Object = UnityEngine.Object;
 
 namespace NullSpace.EditorTools
 {
-    public sealed class C8P0aBuilder
+    public sealed partial class C8P0aBuilder
     {
         const string DataRoot = "Assets/_Project/Data/Prototypes/C8/";
+        public const string MountainScenePath = "Assets/_Project/Scenes/C8_P1.unity";
         public const string TrialScenePath = "Assets/_Project/Scenes/C8_P0c.unity";
         public const string DoubleScenePath = "Assets/_Project/Scenes/C8_P0b.unity";
         public const string ScenePath = "Assets/_Project/Scenes/C8_P0a.unity";
@@ -30,8 +31,16 @@ namespace NullSpace.EditorTools
             public int steps;
         }
 
+        [Serializable]
+        class MountainLayout : Layout
+        {
+            public float landingWidth;
+            public float[] frameWidths;
+        }
+
         Layout data;
-        bool Dual => data.levelId == "C8_P0b" || data.levelId == "C8_P0c";
+        bool Mountain => data.levelId == "C8_P1";
+        bool Dual => Mountain || data.levelId == "C8_P0b" || data.levelId == "C8_P0c";
         Material stone, ink, floor, wood, accent, water, ghost;
         Transform yard;
 
@@ -43,6 +52,10 @@ namespace NullSpace.EditorTools
 
         [MenuItem("NULL SPACE/Levels/C8 P0c/Generate and Open")]
         public static void OpenTrial() => OpenScene(TrialScenePath);
+
+        [MenuItem("NULL SPACE/Levels/C8 P1/Generate and Open")]
+        public static void OpenMountain() => OpenScene(MountainScenePath);
+        public static void GenerateMountain() => GenerateScene(MountainScenePath);
 
         public static void GenerateTrial() => GenerateScene(TrialScenePath);
 
@@ -138,7 +151,8 @@ namespace NullSpace.EditorTools
         void Build(Scene scene, string path)
         {
             string file = DataRoot + Path.GetFileNameWithoutExtension(path).Substring("C8_".Length) + ".json";
-            data = JsonUtility.FromJson<Layout>(File.ReadAllText(file));
+            string json = File.ReadAllText(file);
+            data = path == MountainScenePath ? JsonUtility.FromJson<MountainLayout>(json) : JsonUtility.FromJson<Layout>(json);
             if (data.levelId != Path.GetFileNameWithoutExtension(path) || data.abilities == null || data.steps < 2)
                 throw new InvalidDataException(file);
             foreach (PlayerVerb verb in Enum.GetValues(typeof(PlayerVerb)))
@@ -178,7 +192,7 @@ namespace NullSpace.EditorTools
             sun.intensity = 1.15f;
 
             Banks(court);
-            Gallery(court);
+            if (!Mountain) Gallery(court);
             var input = player.GetComponent<PlayerInputController>();
             var a = court.window = FlowerWindow("A", -1, -1.35f, data.landing, input, camera);
             a.stairs = MakeOption(a, "Stairs", data.stairsOrigin, data.run, Stairs);
@@ -188,15 +202,16 @@ namespace NullSpace.EditorTools
             var b = court.secondWindow = FlowerWindow("B", 13.35f, -2.92f, data.secondLanding, input, camera);
             b.stairs = CopyOption(b, a.stairs);
             b.bridge = CopyOption(b, a.bridge);
-            if (path == TrialScenePath)
+            if (path == TrialScenePath || Mountain)
             {
                 court.trial = yard.gameObject.AddComponent<C8Trial>();
-                court.trial.layout = "P0c.1-" + Hash128.Compute(JsonUtility.ToJson(data));
-                court.trial.platform = yard.Find("Collision/Platform").GetComponent<Collider>();
+                court.trial.layout = (Mountain ? "P1.1-" : "P0c.1-") + Hash128.Compute(JsonUtility.ToJson(data));
+                if (!Mountain) court.trial.platform = yard.Find("Collision/Platform").GetComponent<Collider>();
             }
             var bank = Group("BankPanel", yard);
             bank.position = new(14,1.3f,1.32f);
             ReturnPanel(bank, a, 0);
+            if (Mountain) { BuildMountain(court,camera); return; }
             var top = Group("PlatformPanels", yard);
             top.SetPositionAndRotation(new(21.94f,4.9f,1.1f), Quaternion.Euler(0,90,0));
             ReturnPanel(top, a, -.7f);
@@ -246,7 +261,7 @@ namespace NullSpace.EditorTools
             if (Dual) Box(yard,"Paving",new(end+8,-1.012f,1),new(16,2,8),floor,false);
             Box(yard,"Water",new(end/2,-.55f,1),new(end,.1f,8),water,false);
             Box(yard,"West",new(-8.15f,3,1),new(.3f,10,8),stone);
-            Box(yard,"East",new(end+16.15f,3,1),new(.3f,10,8),stone);
+            if (!Mountain) Box(yard,"East",new(end+16.15f,3,1),new(.3f,10,8),stone);
             Box(yard,"Back",new(10.5f,3,5.15f),new(38,10,.3f),null);
             Box(yard,"Parapet",new(10.5f,-.45f,5.15f),new(38,2.1f,.3f),stone,false);
             Box(yard,"Glass",new(10.5f,3,-3.1f),new(38,10,.2f),null);
@@ -262,11 +277,12 @@ namespace NullSpace.EditorTools
         {
             // B looks obliquely across the garden. Keep the stair foot clear of its jamb.
             float halfWidth = id == "B" ? 1.95f : 1.3f;
-            var panel = Box(yard,"Window_" + id,new(x,1.4f,z),new(2*halfWidth,2.8f,.12f),null);
+            float h = id == "C" || id == "D" ? data.rise : 0;
+            var panel = Box(yard,"Window_" + id,new(x,1.4f+h,z),new(2*halfWidth,2.8f,.12f),null);
             var frame = Group("Lattice_" + id,yard);
             frame.position = panel.transform.position;
             if (id == "A") Box(yard,"Reveal",new(x,3,-2.2f),new(2*halfWidth,10,1.56f),null);
-            Box(yard,"UpperGlass",new(x,5.4f,z),new(2*halfWidth,5.2f,.12f),null);
+            Box(yard,"UpperGlass",new(x,5.4f+h,z),new(2*halfWidth,5.2f,.12f),null);
             Box(frame,"Sill",new(0,-1.25f,0),new(2*halfWidth,.3f,.13f),ink,false);
             Box(frame,"Crown",new(0,1.32f,0),new(2*halfWidth,.16f,.13f),ink,false);
             foreach (int sign in new[]{-1,1})
@@ -290,7 +306,7 @@ namespace NullSpace.EditorTools
 
         void Notches(Transform frame, string id, float x, float y, float z)
         {
-            int n = id == "A" ? 1 : 2;
+            int n = id[0] - 'A' + 1;
             for (int i=0; i<n; i++)
                 Box(frame,"Notch",new(x,y+(i-(n-1)*.5f)*.21f,z),new(.19f,.12f,.17f),accent,false);
         }
@@ -300,13 +316,25 @@ namespace NullSpace.EditorTools
             var face = Group("Return_" + window.Id, wall);
             face.localPosition = Vector3.right * offset;
             var panel = Box(face,"Panel",Vector3.zero,new(1.25f,1.4f,.12f),ink);
-            panel.gameObject.AddComponent<C8ReturnPanel>().window = window;
+            var remote = panel.gameObject.AddComponent<C8ReturnPanel>();
+            remote.window = window;
+            remote.Station = wall.name;
             Box(face,"Base",new(0,-1,0),new(1.25f,.6f,.12f),ink);
             Box(face,"Lintel",new(0,1.35f,0),new(1.25f,1.3f,.12f),ink);
             foreach (int x in new[]{-1,1})
             foreach (int y in new[]{-1,1})
                 Box(face,"Diamond",new(.25f*x,.25f*y,-.07f),new(.75f,.065f,.04f),wood,false,-45*x*y);
             Notches(face, window.Id, 0, 0, -.07f);
+            if (wall.name == "PlatformPanels" && data.levelId == "C8_P0c")
+            {
+                // Carry the diamond up to eye level and onto the approach to the slab.
+                foreach (int sign in new[]{-1,1})
+                    Box(face,"Trim",new(.60f*sign,.3f,-.075f),new(.045f,2.25f,.04f),wood,false);
+                Box(face,"Band",new(0,.99f,-.08f),new(1.22f,.18f,.045f),wood,false);
+                Notches(face,window.Id,0,.99f,-.13f);
+                for (int k=0;k<3;k++)
+                    Box(face,"Inlay",new(0,-1.292f,-.45f-.48f*k),new(.65f,.012f,.12f),ink,false);
+            }
         }
 
         void Gallery(C8Courtyard court)
@@ -411,7 +439,7 @@ namespace NullSpace.EditorTools
                         Box(root,"Bar",new(x+.5f*k,1.6f,z),new(.045f,3.24f,.07f),stone);
                 }
             }
-            Box(root,"Eave",new(12,4.3f,2.225f),new(1.2f,1.8f,2.15f),wood);
+            if (!Mountain) Box(root,"Eave",new(12,4.3f,2.225f),new(1.2f,1.8f,2.15f),wood);
         }
     }
 }
