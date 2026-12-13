@@ -45,8 +45,8 @@ for n,(id,title,desc) in enumerate(config['views'],1):
 <label><input type="range" aria-label="{title}对照位置" min="0" max="100" value="19"></label><i></i></div>
 <div class="links"><button data-pos="100">看原景</button><button data-pos="50">对半</button><button data-pos="0">看试拍</button><a href="{new}">试拍大图</a><a href="{old}">原景大图</a></div></section>'''
 html+='<section id="walk"><h2>沿途看外景</h2><p>每秒 30 帧，固定步长，无声。脚本控制行走和转身。每段从玩家能站立的位置开始，段内连续录像。实际帧时间见下方独立计时。</p>'
-for clip,title in config['clips']:
-    original=url(clip.replace('/', 'Off/', 1))
+for clip,title,*control in config['clips']:
+    original=url(control[0] if control else str(Path(clip).parent)+'Off/'+Path(clip).name)
     html+=f'<h3>{title}</h3><video controls playsinline preload="metadata" src="{url(clip)}"></video><div class="links"><button class="speed">半速回放</button><a href="{url(clip)}">打开录像</a><a href="{original}">原景录像</a></div>'
 html+='</section><section id="cost"><h2>实测开销</h2><p>'+escape(config['perf'])+'</p><a href="'+url('timing.csv')+'">走动计时</a>　<a href="'+url('door.csv')+'">过门计时</a>　<a href="time/">逐帧记录</a></section>'
 html+="""<script>
@@ -60,5 +60,17 @@ for(const input of document.querySelectorAll('input')){
 }
 for(const b of document.querySelectorAll('.speed'))b.onclick=()=>{const v=b.parentElement.previousElementSibling;v.playbackRate=v.playbackRate === 1 ? 0.5 : 1;b.textContent=v.playbackRate==1?'半速回放':'恢复原速'}
 </script></html>"""
+if config.get('second'):
+    html=html.replace('峡谷水城','峡谷水城 · 第二轮').replace('原景','上轮').replace('试拍','本轮')
+    html=html.replace('美术本轮','外景对照').replace('外景本轮','外景对照')
+    html=html.replace('</section><script>', '<br><a href="'+url('stairs.csv')+'">楼梯亮度</a>　<a href="'+url('review/check.jpg')+'">两次换幕与过门</a></section><script>')
+    html=html.replace('同一台 Mac、同一个测试包、同一机位。','每组画面在同一台 Mac 上用相同的程序和机位拍摄。')
+    extra=[]
+    for path,title in [('launch/passage/walk.mp4','从 113 号门走到水庭并回望（study5）'),
+                       ('early.csv','三种加载方式的过门计时（study5）')]:
+        if (o/path).is_file():
+            extra.append(f'<a href="{url(path)}">{title}</a>')
+    if extra:
+        html=html.replace('</section><script>', '<div class="links">' + ''.join(extra) + '</div></section><script>')
 with (o/'index.html').open('x') as f:
     f.write(html)

@@ -10,6 +10,7 @@ from math import cos, sin, pi, tau, sqrt
 import numpy as np
 from scipy.ndimage import map_coordinates
 
+terraces=False
 rng=random.Random(81502)
 U,choice=rng.uniform,rng.choice
 data=bytearray()
@@ -58,6 +59,9 @@ def peaks():
         t=np.arange(n)*tau/n
         ridges=ring_noise(n,3.6+k,[(2,.45),(5,.42),(9,.35),(14,.30),(26,.16),(53,.08),(92,.055),(172,.027)])
         heights=base+amp*(ridges-.55*np.maximum(0,np.cos(t-.9)))
+        if terraces:
+            # A second scale of erosion rounds the sawtooth skyline.
+            heights=heights*.87+ring_noise(n,2.9+k,[(19,2.3),(39,1.54),(89,1.04),(151,.62)])
         radius=r+ring_noise(n,.627+k,[(4,7),(14,3),(53,1.8)])
         # Leave a notch behind the summit arch, keeping its disc framed from the threshold.
         x_axis=-37+radius*np.cos(t)
@@ -69,6 +73,8 @@ def peaks():
             cur=[]
             for i in range(n):
                 w=radius[i]-inset+U(-.8,.8)
+                if terraces:
+                    w+=2.7*sin(13*t[i]+idx*.59)+1.3*cos(t[i]*37-idx*.37)
                 cur.append((-37+w*cos(t[i]),max(-68,heights[i]+delta+U(-.65,.7)),w*sin(t[i])))
             if prev:
                 for i in range(n):
@@ -79,7 +85,7 @@ def peaks():
                     light=cool if idx==1 else color
                     if heights[i]>54 and idx==1:light=shade((164,150,159),q)
                     dark=shade(color,.84)
-                    quad(prev[i-1],prev[i],cur[i],cur[i-1],[light,light,dark,dark],6)
+                    quad(prev[i-1],prev[i],cur[i],cur[i-1],[light,light,dark,dark],11 if terraces else 6)
             prev=cur
 
 def mesa(x,z,rx,rz,y,detail=16,stone=(59,69,79)):
@@ -89,14 +95,153 @@ def mesa(x,z,rx,rz,y,detail=16,stone=(59,69,79)):
     prev=None
     for dy,rr in ((0,.89),(-1.25,.98),(-4,1),(-4.4,.965),(-10,.99),(-16,1.08),(-16.65,1.02),(-30,1.13),(-52,1.4),(-88,1.5)):
         cur=[(x+rx*dx*rr+dy*.026,y+dy+noise,z+rz*dz*rr+dy*.018) for dx,dz,noise,_ in rocks]
+        if terraces:
+            cur=[(a+rx*.091*sin(2.7*i+dy*.25),b+.61*cos(1.31*i+.14*dy),
+                  c+rz*.082*sin(2.29*i-dy*.14)) for i,(a,b,c) in enumerate(cur)]
+            if -90<x<-45 and z>19:
+                cur=[(a,b,max(27.2,c) if -76<a<-55 else c) for a,b,c in cur]
         for i,(dx,dz,_,f) in enumerate(rocks):
             if prev:
                 col=shade(stone,f*(.88+.26*dx+.1*dz)*U(.92,1.10))
                 if dy in (-4.4,-16.65):col=shade(col,.64)
-                quad(prev[i-1],prev[i],cur[i],cur[i-1],col,1)
-            else:quad((x,y,z),cur[i-1],cur[i],(x,y,z),shade(stone,1.15),1)
+                quad(prev[i-1],prev[i],cur[i],cur[i-1],col,10 if terraces else 1)
+            else:quad((x,y,z),cur[i-1],cur[i],(x,y,z),shade(stone,1.15),10 if terraces else 1)
         prev=cur
         if y+dy < -48:break
+
+def glazed_panel(x,y,z,side,lit,w=.78,h=1.36):
+    # Plane in a deep frame. Parametric UVs let the shader antialias the sash.
+    u,v=side
+    c=(201,136,75) if lit else (45,60,70)
+    for a,b in ((0,0),(1,0),(1,1),(0,1)):
+        s=(a-.5)*w
+        data.extend(vertex.pack(x+v*s,y+h*b,z-u*s,*c,12 if lit else 13,a,b))
+
+def palazzo(x,y,z,w,d,h,c):
+    # Narrow lots above the street have exposed gables as well as front facades.
+    rand=random.Random(f'lot{x:.1f}/{z:.1f}')
+    trim=shade(c,1.39)
+    eaves=y+h
+    base=max(-4.5,y-1.2)
+    box(x,base-19,z,w+.16,19,d+.16,(70,77,79))
+    for level,thick,width,col in [(base,.44,.42,trim),(eaves-.5,.22,.28,trim),
+                                  (eaves-.26,.17,.43,(84,71,63)),(eaves-.05,.19,.64,trim)]:
+        box(x,level,z,w+width,thick,d+width,col,8)
+    for nx,nz in ((0,-1),(-1,0),(1,0),(0,1)):
+        span,depth=(w,d) if nz else (d,w)
+        def at(t,off):
+            return x+nx*(depth*.5+off)+nz*t,z+nz*(depth*.5+off)-nx*t
+        def panel(t,level,off,length,high,dep,col,kind=8):
+            px,pz=at(t,off)
+            box(px,level,pz,length if nz else dep,high,dep if nz else length,col,kind)
+        floors=int((h-.35)//2.8)
+        for j in range(floors):
+            level=eaves-2.45-j*2.8
+            panel(0,level-.51,.07,span+.2,.10,.26,trim)
+            for i in (-1,0,1):
+                t=i*span*.303
+                lit=rand.random()<.22
+                panel(t,level-.06,.045,1.05,1.51,.15,(48,46,46))
+                px,pz=at(t,.133)
+                glazed_panel(px,level,pz,(nx,nz),lit)
+                panel(t,level-.18,.127,1.26,.14,.40,trim)
+                panel(t,level+1.41,.123,1.21,.16,.32,trim)
+                if nz==-1 or nx==-1:
+                    for side in (-1,1):
+                        panel(t+side*.53,level,.15,.21,1.37,.13,(51,70,68))
+        if nx==-1 or nz==-1:
+            panel(-span*.47,base,.1,.10,eaves-base,.14,(60,75,74))
+    box(x+w*.21,eaves+.47,z,.52,1.88,.51,shade(c,.89),8)
+    box(x+w*.21,eaves+2.28,z,.78,.21,.74,trim,8)
+
+def foliage(x,y,z,h,c,noise):
+    # Tapered whorls of branches break the straight silhouette even from above.
+    near=abs(x+50)<53 and 8<z<42
+    sides=8 if near else 5
+    layers=10 if near else 5
+    trunk=(62,58,47)
+    if near:
+        box(x,y-2.25,z,h*.051,2.25+h*.5,h*.051,trunk,8)
+        if x<-40:y-=.51
+    lean=noise.uniform(-.054,.054)*h
+    prev=None
+    for j in range(layers+1):
+        t=j/layers
+        radius=h*(.025+.115*sin(pi*(.08+.92*t))**.68)*(1-.42*t)
+        if j==0:radius*=.32
+        if j==layers:radius=.012*h
+        cur=[]
+        for i in range(sides):
+            a=tau*(i+noise.uniform(-.22,.22))/sides
+            r=radius*noise.uniform(.8,1.19)
+            cur.append((x+lean*t+cos(a)*r,y+h*(.042+.96*t+noise.uniform(-.041,.041)),z+sin(a)*r))
+        if prev:
+            for i in range(sides):
+                f=.81+.34*t+.16*cos(i*tau/sides+.5)
+                hue=shade(c,f*noise.uniform(.81,1.15))
+                quad(prev[i-1],prev[i],cur[i],cur[i-1],hue,9)
+                if near and 1<j<layers:
+                    a,b=prev[i-1],prev[i]
+                    tip=(x+((a[0]+b[0])*.5-x)*1.38,a[1]+h*noise.uniform(.026,.123),z+((a[2]+b[2])*.5-z)*1.38)
+                    quad(a,b,tip,tip,shade(hue,1.12),9)
+        prev=cur
+
+def quayside():
+    # Complete the retaining wall before it meets the exposed end of the rock.
+    # Buttresses are solid here; beyond this point the masonry steps into the bluff.
+    for j,x in enumerate((-16.91,-12.77,-8.62,-4.48)):
+        box(x,-28,16.39,.68,25.26,1.16,(101,96,88))
+        for h in (-9.2,-6.21,-3.37):
+            box(x,h,16.38,.95,.22,1.49,(142,128,109),8)
+        box(x,-3.16,16.37,.8,.92,1.29,(93,89,80))
+        box(x,-2.27,16.34,.94,.20,1.42,(159,145,124),8)
+    box(-16.76,-28,19.96,1.06,25.35,6.74,(76,79,80))
+    box(-16.74,-2.83,19.94,1.26,.24,6.72,(140,127,108))
+    # A small loggia occupies the in-between space above the water gates.
+    x0=-16.81
+    for j in range(5):
+        x=x0+j*2.42
+        box(x,-2.65,17.68,.32,2.98,.43,(143,127,103),8)
+        box(x,-.14,17.68,.55,.37,.59,(178,151,111),8)
+        box(x,-2.6,17.68,.50,.5,.60,(105,93,81),8)
+    for j in range(4):
+        x=x0+1.21+j*2.42
+        for i in range(10):
+            a,b=i*pi/10,(i+1)*pi/10
+            def pt(theta,r,z):
+                return x+r*cos(theta),-.12+r*sin(theta),z
+            quad(pt(a,1.06,17.46),pt(b,1.06,17.46),pt(b,1.21,17.46),pt(a,1.21,17.46),(162,140,110),8)
+            quad(pt(a,1.06,17.46),pt(b,1.06,17.46),pt(b,1.06,17.91),pt(a,1.06,17.91),(66,62,56),8)
+            quad(pt(a,1.21,17.47),pt(b,1.21,17.47),(x+1.21*cos(b),1.15,17.47),(x+1.21*cos(a),1.15,17.47),(119,100,82))
+    box(-11.97,1.1,18.7,10.37,.31,3.05,(121,111,91),8)
+    box(-11.97,1.38,18.7,10.54,.19,3.21,(72,88,92),4)
+    box(-11.97,1.52,18.56,10.32,.13,2.91,(78,98,100),4)
+    for j in range(5):
+        x=x0+j*2.42
+        box(x,1.65,17.41,.43,.22,.41,(133,124,113),8)
+        box(x,1.86,17.41,.23,.42,.26,(106,106,105),8)
+    for x in (-15.6,-10.76):
+        box(x,.47,17.78,.039,.76,.039,(42,52,61),8)
+        box(x,.23,17.78,.205,.33,.20,(195,146,87),2)
+        box(x,.55,17.78,.31,.088,.31,(48,58,67),8)
+        box(x,.17,17.78,.27,.07,.27,(48,58,67),8)
+    # A few asymmetric ledges; no floating arches on the face of the canyon.
+    rand=random.Random(732)
+    for i in range(34):
+        x=rand.uniform(-23.7,-17.5)
+        y=rand.uniform(-15.6,-4.75)
+        z=rand.uniform(22.5,26.2)
+        w=rand.uniform(1.1,3.6)
+        r=rand.uniform(.67,1.3)
+        a=(x-w,y-1.3,z+.7)
+        b=(x+w*.38,y-1.72,z-.2)
+        c=(x+w*.55,y+.1,z+r)
+        d=(x-.87*w,y,z+.39*r)
+        color=shade((58,66,74),rand.uniform(.75,1.29))
+        quad(a,b,c,d,color,10)
+        quad(d,c,(x+w*.62,y+.65,z+4),(x-w,y+.33,z+3),shade(color,1.44),10)
+        quad(b,c,(x+w*.62,y+.65,z+4),(x+w*.42,y-2,z+4),shade(color,.74),10)
+
 
 def house(x,y,z,w,d,h,rich=False):
     c=choice([(126,112,100),(100,105,114),(112,103,101),(156,133,109),(108,89,84),(130,124,122)])
@@ -112,6 +257,10 @@ def house(x,y,z,w,d,h,rich=False):
     quad(p[2],p[3],ridge[0],ridge[1],shade(roof,1.37),4)
     for i in (0,1):quad(p[i],p[3-i],ridge[i],ridge[i],shade(c,.87),0)
     if rich or U(0,1)<.28:box(x+w*.28,peak-.8,z,.48,1.46,.48,shade(c,.83))
+    close=terraces and -25<x<0 and 31<z<37
+    hill=terraces and -125<x<-56 and 8<z<49 and w>3.18
+    if hill:hill_windows(x,y,z,w,d,h,c)
+    if close:palazzo(x,y,z,w,d,h,c)
     for side in (-1,1):
         for i in range(max(2,int(w/1.85))):
             for j in range(min(4,math.floor(h/2.6))):
@@ -121,6 +270,7 @@ def house(x,y,z,w,d,h,rich=False):
                 b=z+side*(d*.5+.047)
                 light=U(0,1)<.22
                 col=choice([(241,179,106),(228,158,83),(206,130,70)]) if light else (34,47,60)
+                if close or hill:continue
                 quad((u-.3,t,b),(u+.3,t,b),(u+.3,t+1.1,b),(u-.3,t+1.1,b),col,2 if light else 6)
 
 def spire(x,y,z,r,h,bell=True):
@@ -147,6 +297,9 @@ def spire(x,y,z,r,h,bell=True):
 def cypress(x,y,z,h):
     c=choice([(35,62,61),(32,50,49),(41,67,64)])
     noise=random.Random(f'{x:.3f}/{z:.3f}')
+    if terraces:
+        foliage(x,y,z,h,shade(c,.84),noise)
+        return
     prev=None
     for dy,r in ((-.11,.02),(.14,.074),(.41,.103),(.71,.075),(.94,.035),(1,.005)):
         cur=[]
@@ -227,6 +380,9 @@ def aqueduct(x,z,x2,z2,y,bays,levels=2):
         spire(a,y-1,d,2.7,6.5,False)
 
 def fall(x,z,height,width):
+    if terraces:
+        for k in range(30):U(0,1)  # preserve the subsequent placement seed
+        return
     for k in range(10):
         l=x-width*.5+k*width/10
         w=width/10*U(.94,1.3)
@@ -323,7 +479,8 @@ def service_street():
         cypress(x+1.51,y,z-3.16,U(3.2,5.4))
         cypress(x+.12,y,z-3.21,U(2.4,3.5))
     limestone_arcade(-6.55,16.42,-2.8,3,4.15)
-    limestone_arcade(-18.95,24.16,-5.76,1,4.15)
+    if terraces:quayside()
+    else:limestone_arcade(-18.95,24.16,-5.76,1,4.15)
     box(-11.22,-8.2,20.4,12.43,5.21,5.62,(57,68,73))
     box(-14.72,-5.0,23.2,5.83,1.77,4.26,(62,66,73))
     for i in range(5):
@@ -331,6 +488,73 @@ def service_street():
         house(x,-2.5,34+U(-2,2),5.4,5.8,U(7,11))
         mesa(x,34,5,5,-3,10)
     spire(-13,0,36.5,2.16,12,False)
+
+
+def spillway():
+    # The western falls share a stone intake. Keep the flowing face in front
+    # of the whole cliff, including the toe, when seen from either end of the canal.
+    stone=(108,113,114)
+    cap=(162,146,120)
+    iron=(62,78,79)
+    box(-65.46,-41,30.71,18.2,45.13,8.26,stone)
+    box(-65.46,3.49,30.68,18.7,.55,8.86,cap)
+    box(-65.46,4.03,30.71,18.66,.20,8.90,iron)
+    box(-65.46,4.19,30.71,18.66,.17,8.90,cap)
+    for x in (-74.51,-68.49,-62.47,-56.45):
+        box(x,-42,26.44,1.25,47.13,1.62,stone)
+        for h in (4.87,3.31,-2.71,-10.92):
+            box(x,h,26.41,1.57,.36,1.95,cap)
+        box(x,5.20,26.5,1.08,.18,1.17,iron)
+        box(x,5.37,26.5,.65,.78,.68,iron,8)
+        for j in (-1,1):
+            box(x+j*.25,5.39,26.12,.085,.77,.11,iron,8)
+        box(x,5.43,26.13,.41,.64,.16,(202,143,81),2)
+        box(x,6.13,26.49,.97,.18,1.02,iron,8)
+    rand=random.Random(290)
+    for x in (-71.5,-65.48,-59.46):
+        box(x,4.31,28.36,3.26,.80,4.28,(51,72,76))
+        box(x,5.11,28.36,3.54,.23,4.37,cap)
+        for j in (-1,1):
+            box(x+j*1.44,4.16,26.28,.28,.95,.68,cap)
+            box(x+j*1.42,3.98,26.09,.42,.24,1.13,iron)
+        for j in range(-5,6):box(x+j*.22,4.41,26.15,.06,.71,.11,iron,8)
+        box(x,4.29,26.04,2.63,.17,1.11,(157,188,186),3)
+        # Connected ribbons, with irregular thin highlights and narrower threads.
+        for i in range(17):
+            width=.15 if i<16 else 2.4
+            u=x-1.20+i*.15 if i<16 else x-1.2
+            shift=rand.uniform(.09,.23) if i<16 else 0
+            tone=rand.uniform(.84,1.12) if i<16 else .74
+            prev=None
+            for y,z in [(4.47,25.89),(4.39,25.42),(4.02,25.07),(3.15,24.78),
+                        (-.35,24.45),(-4,24.31),(-12,23.91),(-23,22.37),(-41,20.81)]:
+                s=shift*min(1,(4.48-y)*.92)
+                a=u+max(0,3-y)*.015
+                b=a+width*(1+min(.45,max(0,4-y)*.052))
+                cur=((a,y,z-s),(b,y,z-s))
+                if prev:
+                    col=shade((119,166,173),tone*(1.29 if y>3 else 1))
+                    quad(*prev,cur[1],cur[0],col,3)
+                prev=cur
+    # Side parapets extend up to the older intake.
+    for x in (-74.48,-56.51):
+        box(x,4.36,30.7,.46,.63,8.2,stone)
+        box(x,4.98,30.7,.71,.18,8.39,cap)
+
+def hill_windows(x,y,z,w,d,h,c):
+    trim=shade(c,1.29)
+    box(x,y+h-.44,z,w+.36,.14,d+.34,trim,8)
+    box(x,y+h-2.85,z,w+.17,.14,d+.22,trim,8)
+    for nx,nz in ((-1,0),(0,-1),(1,0)):
+        for j in range(min(3,int(h/2.53))):
+            for side in (-1,1):
+                t=side*w*.222
+                a=x+nz*t+nx*(w/2+.056)
+                b=z+nx*t+nz*(d/2+.056)
+                level=y+h-j*2.53-2.21
+                lit=(round(2*x+3*z)+j+side+nx)%8==0
+                glazed_panel(a,level,b,(nx,nz),lit,.71,1.22)
+                box(a,level-.13,b,.27 if nx else .96,.12,.96 if nx else .27,trim,8)
 
 
 def limits():
@@ -372,6 +596,7 @@ def limits():
         mesa(x,z,r,r*.76,y,20)
         for j in range(5):
             cypress(x+U(-.64,.64)*r,y-.25,z+U(-.5,.5)*r,U(2.3,6.5))
+    if terraces:spillway()
     service_street()
     for x,z,r,y in [(-22,9,5,-7.7),(-32,10,7,-6.85),(-44,10,9,-7),(-52,9,7,-9),(-8,13,5,-9)]:
         mesa(x,z,r,r*.83,y,17)
@@ -392,11 +617,16 @@ def noise():
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('output',type=Path)
+    parser.add_argument('--terraces',type=float,metavar='RETURN_LIGHT',
+                        help='second study with stair light intensity in [0,60]')
     args=parser.parse_args()
+    terraces=args.terraces is not None
+    if terraces and not 0<=args.terraces<=60:parser.error('return light must be in [0,60]')
     limits()
     assert len(data)%96==0
     with args.output.open('xb') as f:
-        f.write(struct.pack('<ii8f',202012,len(data)//24,-.045,.083,-.995,.91,.00755,.90,.854,.81))
+        f.write(struct.pack('<ii8f',202013 if terraces else 202012,len(data)//24,-.045,.083,-.995,.91,.00755,.90,.854,.81))
+        if terraces:f.write(struct.pack('<f',args.terraces))
         f.write(noise())
         f.write(data)
     print('triangles',len(data)//48,'bytes',args.output.stat().st_size)

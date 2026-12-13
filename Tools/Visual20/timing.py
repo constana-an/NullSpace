@@ -5,6 +5,22 @@ from pathlib import Path
 def check(ok,msg):
     if not ok:raise ValueError(msg)
 
+def check_world(d,log):
+    """Match the player log to the requested profile, including the study3 control."""
+    terrain=d.name.startswith('terraces')
+    present=d.name.startswith(('land','terraces','sunset'))
+    check(present==('[V20] vertices=' in log),d)
+    check(terrain==('[Terrace] returnLight=' in log),d)
+    if present:check('colliders=0' in log,d)
+    if d.name.startswith(('terraces','sunset')):
+        name='terraces' if terrain else 'sunset'
+        check('/'+name+'.bin' in (d/'meta.txt').read_text(),d)
+        with (d.parent.parent/(name+'.bin')).open('rb') as f:
+            import struct
+            version,n=struct.unpack('<ii',f.read(8))
+        check(version==(202013 if terrain else 202012),d)
+        check(f'[V20] vertices={n} triangles={n//2} ' in log,d)
+
 def summary(d):
     log=(d/'run.log').read_text()
     check((d/'meta.txt').read_text().startswith('rc=0 '),d)
@@ -12,8 +28,7 @@ def summary(d):
               'aa override smaa-high -> SubpixelMorphologicalAntiAliasing/High'):
         check(s in log,(d,s))
     check(not re.search(r'focus=False|focus=lost|reason=paused|\[Tour\] FAIL|\[Record\]|\[Tour\] shot|^Shader error|^ERROR:|^[\w.]+Exception:', log,re.M),d)
-    check(('land' in d.name)==('[V20] vertices=' in log),d)
-    if 'land' in d.name:check('colliders=0' in log,d)
+    check_world(d,log)
     groups={}
     with (d/'frames.csv').open() as src:
         for row in csv.DictReader(src):
@@ -43,7 +58,7 @@ if __name__=='__main__':
         out.writeheader()
         out.writerows(samples)
     for phase in ('court','gallery','tower'):
-        for mode in ('off','land'):
+        for mode in ('off','land','sunset','terraces'):
             rows=[r for r in samples if r['phase']==phase and r['run'].startswith(mode)]
             if not rows:continue
             print(phase,mode,len(rows),'p95, p99 medians',*[round(statistics.median(r[k] for r in rows),3) for k in ('p95','p99')],

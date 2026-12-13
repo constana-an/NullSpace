@@ -60,3 +60,12 @@ for name, needles in [
     for needle in needles:
         if content.count(needle)!=1:
             raise RuntimeError(f'{name}: expected one match for {needle}')
+
+# The optional timing experiment is confined to the isolated study player.
+p=a/'Scripts/Puzzles/LevelFlowDirector.cs'
+s=p.read_text()
+hook='NullSpace.Playtests.SanctuaryStudy.PreparePassage(this);'
+site='m_StreetLoad = LevelFlow.PrepareHandoff(GoalScene);'
+if s.count(site)!=1:raise RuntimeError('Unexpected opera handoff')
+if hook not in s:
+    p.write_text(s.replace(site,site+'\n                    '+hook))
