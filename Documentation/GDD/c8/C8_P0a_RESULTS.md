@@ -4,7 +4,7 @@
 
 ## 打开与试玩
 
-在 `/Users/shijiean/Dev/NullSpace-c8-m0` 打开 Unity，选 **NULL SPACE → Levels → C8 P0a → Generate and Open**。生成后也可以直接打开 [C8_P0a.unity](../../../Assets/_Project/Scenes/C8_P0a.unity)。场景和灰盒材质按项目约定由生成器生成，不入库。
+在 `/Users/shijiean/Dev/NullSpace-c8-m0` 打开 Unity，选 **NULL SPACE → Levels → C8 P0a → Generate and Open**。生成后也可以直接打开 `Assets/_Project/Scenes/C8_P0a.unity`。场景和灰盒材质按项目约定由生成器生成，不入库。
 
 1. 点 Play。面向 A 窗时，左边是缺栏的原桥，右边是缺角的原梯。按 E 取景后松开。画面上方是隔院，红框标出来源，下方显示放置后的样子。
 2. 空窗默认选楼梯。左键确认，向左转 90°，沿梯子走到顶，再退回窗前。保持初始朝向也可以按 A 横移上梯，按 D 退回。
@@ -61,4 +61,4 @@ SHARDS=1 C8_SHOTS=1 FILTER='^NullSpace\.Tests\.PlayMode\.C8P0aPlayTests\.' Tools
 
 本机记录在工作树的 `Logs/C8P0a/`。查看 `retest.xml`、`retest.log`、`auto.log` 和 `auto-EditMode.xml`、`auto-PlayMode.xml`。相机截图为 `window.png`、`preview-stairs.png`、`preview-bridge.png`、`crossing.png` 和 `lookback.png`，不含叠加的 UI。首轮失败记录保存在 `first.xml`。
 
-手柄使用虚拟设备，未测实体手柄、真实渲染帧率或盲玩。跳跃测试覆盖列出的样本，不能排除所有操作组合。P0b 从现有 A 窗、固定石台与横廊接手，增加 B 窗和远端回扣。独立存档、局部重试和试玩包留到 P0c。
+手柄使用虚拟设备，未测实体手柄、真实渲染帧率或盲玩。跳跃测试覆盖列出的样本，不能排除所有操作组合。下一轮按 [P0b 开发交接](C8_P0b_HANDOFF.md)在现有庭院增加 B 窗和三枚回扣。独立存档、局部重试和试玩包留到 P0c。
