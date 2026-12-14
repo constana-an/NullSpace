@@ -6,16 +6,26 @@ namespace NullSpace.Playtests
     public sealed class C8ReturnPanel : MonoBehaviour, IInteractable
     {
         public C8Window window;
+        public string Station;
 
         bool Returning => window.Current != C8Window.Piece.None;
         public bool CanInteract => isActiveAndEnabled && window.CanInteract &&
+            (window.first != C8Window.Piece.Pavilion || window.input.Motor.FeetPosition.x < transform.position.x + 1.5f) &&
             window.LastBorrowed != C8Window.Piece.None;
         public string Verb => window.Id + "  " + UiText.Get(Returning ? "c8.return" : "c8.reborrow")
-            + "  /  " + UiText.Get(window.LastBorrowed == C8Window.Piece.Stairs ? "c8.stairs" : "c8.bridge");
+            + "  /  " + UiText.Get(C8Window.NameKey(window.LastBorrowed));
 
         public void Interact()
         {
-            if (CanInteract) window.TryCommit(Returning ? C8Window.Piece.None : window.LastBorrowed);
+            if (!CanInteract) return;
+            bool returning = Returning;
+            bool ok = window.TryCommit(returning ? C8Window.Piece.None : window.LastBorrowed);
+            var trial = GetComponentInParent<C8Trial>();
+            if (trial)
+            {
+                string action = ok ? (returning ? "return" : "reborrow") : "reject";
+                trial.LogEvent($"{action} {window.Id} {Station}");
+            }
         }
     }
 }

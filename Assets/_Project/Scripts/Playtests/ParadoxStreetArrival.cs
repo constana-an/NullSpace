@@ -22,7 +22,7 @@ namespace NullSpace.Playtests
         int nextLanding;
 
         VisualElement pauseLayer, summitLayer;
-        Button explore, mainMenu;
+        Button explore, mainMenu, garden;
         float remainingFade;
         float revealAt;
         bool atEnding;
@@ -148,6 +148,9 @@ namespace NullSpace.Playtests
             mainMenu = root.Q<Button>("summit-menu");
             explore.clicked += GamePause.Resume;
             mainMenu.clicked += LevelFlow.LoadMainMenu;
+            garden = root.Q<Button>("summit-garden");
+            garden.clicked += EnterGarden;
+            UiSounds.Attach(garden);
             UiSounds.Attach(explore);
             UiSounds.Attach(mainMenu);
             ApplyTexts();
@@ -216,10 +219,16 @@ namespace NullSpace.Playtests
                       $"frameEndToNextUpdateMs={now - frameEnd:F1} unscaledDtMs={Time.unscaledDeltaTime * 1000f:F1}{mirrors}");
         }
 
+        public void EnterGarden()
+        {
+            if (ChoicesVisible && progress != null && progress.Finished) LevelFlow.EnterGarden();
+        }
+
         void ApplyTexts()
         {
             summitLayer.Q<Label>("summit-title").text = UiText.Get("sanctuary.summit");
             explore.text = UiText.Get("sanctuary.explore");
+            garden.text = UiText.Get("c8.enter");
             mainMenu.text = UiText.Get("pause.mainMenu");
         }
 
@@ -262,6 +271,9 @@ namespace NullSpace.Playtests
             }
             if (atEnding && !ChoicesVisible && GameClock.UnscaledTime >= revealAt)
             {
+                garden.style.display = progress != null && progress.Finished &&
+                    GameProgress.Current.IsLevelUnlocked(C8Trial.LevelId) &&
+                    Application.CanStreamedLevelBeLoaded(C8Trial.LevelId) ? DisplayStyle.Flex : DisplayStyle.None;
                 summitLayer.AddToClassList("menu-layer--visible");
                 explore.Focus();
             }
@@ -303,6 +315,7 @@ namespace NullSpace.Playtests
             if (cistern) AudioBus.Unregister(cistern);
             UiText.LanguageChanged -= ApplyTexts;
             GamePause.Changed -= OnPauseChanged;
+            if (garden != null) garden.clicked -= EnterGarden;
             if (explore != null) explore.clicked -= GamePause.Resume;
             if (mainMenu != null) mainMenu.clicked -= LevelFlow.LoadMainMenu;
         }

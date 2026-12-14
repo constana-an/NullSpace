@@ -31,9 +31,12 @@ AUTOPLAY = {
     'Level_C3_B1_LightRoute': 2, 'Level_C3_B2_ShadowPlay': 2,
     'Level_C3_C1_MeasureTwice': 3, 'Level_C3_C2_PaperWeight': 2,
     'Level_C4_School': 10, 'Level_C5_Monument': 14, 'Level_C6_SnowInn': 6, 'Level_C7_Opera': 4,
+    'Level_C8_BorrowedScenery': 11,
 }
 
 FALLBACK = {
+    'Level_C8_BorrowedScenery': 'garden autoplay: eight loans, two returns and one miniature turn; '
+                                 'the room graph does not model physical projections',
     'Level_C7_Opera': 'the main route commits one rotate and three connects in the theatre; '
                       'the painted door leads to a walking route in a separate scene',
     'Level_C1M_07_WayBack': 'impossible space #5: walk + push only (no verbs); box pushes through standing doors need a '

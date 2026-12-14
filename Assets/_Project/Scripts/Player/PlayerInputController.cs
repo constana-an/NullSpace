@@ -67,6 +67,9 @@ namespace NullSpace.Player
         /// <summary>Scan (Tab) pressed: the scanner view toggles itself.</summary>
         public event System.Action ScanToggled;
 
+        /// <summary>Standalone scenes without a PuzzleDirector can opt into the same hold-to-reset action.</summary>
+        public event System.Action LocalResetRequested;
+
         /// <summary>
         /// Ch4 §5.2: RotateCycle (wheel / D-pad left-right) while no verb mode reads it: +1 = wheel up / right. The
         /// scanner's floor plan steps storeys with it; nothing else listens, so idle play is unchanged.
@@ -368,8 +371,14 @@ namespace NullSpace.Player
             if (resetTapped) TrackScheme(m_ResetPuzzle);
             // The reset key must be held (a brush of Backspace / L3 used to throw the run away); the pause menu's
             // button and "play again" stay one press. Settings own Backspace while open.
-            bool resetPressed = UpdateResetHold(puzzle != null && puzzle.State == PuzzleState.Playing
-                                                && !(GamePause.IsPaused && GamePause.HasSubScreen));
+            bool canReset = puzzle != null ? puzzle.State == PuzzleState.Playing : LocalResetRequested != null;
+            bool resetPressed = UpdateResetHold(canReset && !(GamePause.IsPaused && GamePause.HasSubScreen));
+            if (resetPressed && puzzle == null)
+            {
+                GamePause.Resume();
+                LocalResetRequested?.Invoke();
+                return true;
+            }
             bool undoPressed = !modeOpen && m_Undo.WasPressedThisFrame();
             if (m_Undo.WasPressedThisFrame()) TrackScheme(m_Undo);
             if (GamePause.IsPaused)

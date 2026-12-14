@@ -7,7 +7,19 @@ namespace NullSpace.Playtests
 {
     public sealed class C8Courtyard : MonoBehaviour
     {
-        public C8Window window, secondWindow;
+        public C8Window window, secondWindow, tunnel, leaf;
+        public C8Window crossing, moon, pavilion;
+        public bool spanProbe, firstPlay;
+        public C8Window model;
+        public Collider study,tower;
+        float settled;
+        public bool Garden => model;
+        public bool Lake => crossing;
+        public C8Window Frame => window.Framing ? window : secondWindow && secondWindow.Framing ? secondWindow :
+            tunnel && tunnel.Framing ? tunnel : leaf && leaf.Framing ? leaf :
+            crossing && crossing.Framing ? crossing : moon && moon.Framing ? moon :
+            pavilion && pavilion.Framing ? pavilion : model && model.Framing ? model : null;
+        public C8Trial trial;
         public Collider gallery;
         public Collider nearBank, farBank;
         public UIDocument hud;
@@ -21,9 +33,9 @@ namespace NullSpace.Playtests
         {
             input = window.input;
             input.DisableDebugMovement = true;
-            Debug.Assert(input.Level && !input.Level.InSequence);
+            Debug.Assert(input.Level && input.Level.InSequence == (input.Level.LevelId == C8Trial.LevelId));
             foreach (PlayerVerb verb in System.Enum.GetValues(typeof(PlayerVerb)))
-                Debug.Assert(!LevelInfo.IsAllowed(input.Level, verb), $"C8: {verb} enabled");
+                Debug.Assert(LevelInfo.IsAllowed(input.Level,verb)==(firstPlay && verb==PlayerVerb.Scan), $"C8: unexpected {verb} setting");
             var root = hud.rootVisualElement;
             root.style.alignItems = Align.Center;
             dot = new VisualElement();
@@ -40,6 +52,22 @@ namespace NullSpace.Playtests
             marker = Caption(28);
             marker.style.backgroundColor = NullSpacePalette.SignalRed;
             marker.text = "!";
+            if (trial) trial.Initialize(this);
+            if (spanProbe)
+            {
+                input.Respawn.SetSpawn(new(23.4f,8.02f,20.9f),Quaternion.Euler(0,-90,0));
+                input.Respawn.Respawn();
+#if C8_TRIAL_CAPTURE
+                gameObject.AddComponent<C8Trial>().StartSpan(this);
+#endif
+            }
+        }
+
+        internal void RestoreArrival(bool reached)
+        {
+            settled=0;
+            Reached = reached;
+            arrivalUntil = 0;
         }
 
         Label Caption(int size)
@@ -62,16 +90,55 @@ namespace NullSpace.Playtests
             Reached = true;
         }
 
+        readonly System.Collections.Generic.List<BoxCollider> route = new();
+
+        // Walk boxes are baked in centreline order. Require a capsule-wide seam all the way across.
+        internal bool Connected()
+        {
+            if (!model.Active) return false;
+            float width = 2*input.Motor.Tuning.radius;
+            bool Joined(Bounds a,Bounds b)
+            {
+                float dx=Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x);
+                float dz=Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z);
+                return Mathf.Abs(a.max.y-b.max.y)<.002f && Mathf.Min(dx,dz)>=-.002f &&
+                    Mathf.Max(dx,dz)>=width;
+            }
+            model.Active.GetComponentsInChildren(false,route);
+            var previous=study.bounds;
+            foreach (var c in route)
+            {
+                if (c.name!="Walk") continue;
+                if (!c.enabled || !Joined(previous,c.bounds)) return false;
+                previous=c.bounds;
+            }
+            return Joined(previous,tower.bounds);
+        }
+
         void LateUpdate()
         {
             var motor = input.Motor;
             var feet = motor.FeetPosition;
-            if (feet.y < -.5f)
+            if (Garden && !Reached)
             {
-                window.Cancel();
-                if (secondWindow) secondWindow.Cancel();
+                if (motor.IsGrounded && motor.GroundCollider==tower && feet.z>=tower.bounds.min.z+motor.Tuning.radius && Connected())
+                {
+                    settled+=Time.deltaTime;
+                    if (settled>=.2f) Arrive();
+                }
+                else settled=0;
+            }
+            if ((Garden && feet.z>22.4f && feet.y<6) || (spanProbe && feet.y < 6) || feet.y < -.5f || (Lake && feet.x > 62 && feet.y < 2.95f))
+            {
+                if (firstPlay) trial.Fell();
+                if (Frame) Frame.Cancel();
                 input.Respawn.Respawn();
                 input.PlayerCamera.SetPitch(0);
+            }
+            else if (spanProbe)
+            {
+                if (motor.IsGrounded && motor.GroundCollider == farBank && feet.z > farBank.bounds.min.z+.35f)
+                    Arrive();
             }
             else if (motor.IsGrounded && motor.GroundCollider == farBank &&
                      feet.x >= farBank.bounds.min.x + motor.Tuning.radius)
@@ -82,11 +149,15 @@ namespace NullSpace.Playtests
             else if (motor.IsGrounded && motor.GroundCollider == nearBank && feet.x <= -motor.Tuning.radius)
                 input.Respawn.SetSpawn(new Vector3(-1.38f,.02f,0), Quaternion.Euler(0,180,0));
 
-            else if (gallery && motor.IsGrounded && motor.GroundCollider == gallery &&
-                     feet.x <= gallery.bounds.min.x + .8f)
+            else if (Lake && !Garden && motor.IsGrounded && motor.GroundCollider == trial.hall && feet.x >= 110)
+                Arrive();
+            else if (!Lake && gallery && motor.IsGrounded && motor.GroundCollider == gallery &&
+                     (tunnel ? feet.x >= gallery.bounds.max.x - 2.5f : feet.x <= gallery.bounds.min.x + .8f))
                 Arrive();
 
-            var frame = window.Framing ? window : secondWindow;
+            if (moon) moon.ReadDial();
+            if (trial) trial.Observe();
+            var frame = Frame;
             bool framing = frame && frame.Framing;
             dot.visible = !framing && !GamePause.IsPaused;
             marker.visible = framing && frame.ErrorKey != null;
@@ -94,14 +165,28 @@ namespace NullSpace.Playtests
             if (GamePause.IsPaused) prompt = input.BindingLabel("Pause") + "  " + UiText.Get("c8.resume");
             else if (framing)
             {
-                frame.overview.orthographicSize = frame == secondWindow
+                if (!frame.HasOptions || frame.Zoom) frame.overview.orthographicSize = frame.Zoom
+                    ? Mathf.Max(7.8f,(frame == tunnel ? 12f : 17f) / frame.overview.aspect)
+                    : frame == secondWindow
                     ? Mathf.Max(12.5f, 19f / frame.overview.aspect)
                     : Mathf.Max(9.8f, 12f / frame.overview.aspect);
                 bool returning = frame.Selection == C8Window.Piece.None;
                 var subject = returning ? frame.Current : frame.Selection;
                 string action = UiText.Get(returning ? "c8.return" :
                     frame.Current == C8Window.Piece.None ? "c8.borrow" : "c8.replace");
-                heading = frame.Id + "   /   " + action + "   /   " + UiText.Get(subject == C8Window.Piece.Stairs ? "c8.stairs" : "c8.bridge");
+                heading = frame.Id + "   /   " + action + "   /   " + UiText.Get(C8Window.NameKey(subject));
+                if (frame.Zoom && !returning)
+                {
+                    var crop = frame.Of(subject);
+                    heading += "      " + UiText.Get("c8.width",crop.width,crop.solid.transform.localScale.x);
+                }
+                if (frame.Turning) heading = UiText.Get("c8.axis");
+                if (frame==model && !returning)
+                    heading += "   " + UiText.Get("c8.width",subject==C8Window.Piece.Single ? .025f : .1f,frame.Of(subject).solid.transform.localScale.x) +
+                        "   " + UiText.Get("c8.clear") + (subject==C8Window.Piece.GardenSide ? "  →" : "  ↑");
+                if (spanProbe && !returning) heading += subject == C8Window.Piece.Single ? "  ×400  ↑" :
+                    subject == C8Window.Piece.GardenSide ? "  ×100  →" : "  ×100  ↑";
+                if (frame.Dial && !returning) heading += C8Window.Reversed(subject) ? "    ←" : "    →";
                 if (marker.visible)
                 {
                     heading = UiText.Get(frame.ErrorKey);
@@ -111,7 +196,10 @@ namespace NullSpace.Playtests
                 }
                 string cycle = input.ActiveScheme == PlayerInputController.GamepadScheme ?
                     input.BindingLabel("RotateCycle") : input.StrafeLabel;
-                prompt = UiText.Get("c8.controls", cycle, input.BindingLabel("Confirm"), action, input.BindingLabel("Cancel"));
+                prompt = UiText.Get(frame.Dial ? "c8.turn" : frame.Zoom ? "c8.zoom" : "c8.controls", cycle, input.BindingLabel("Confirm"), action, input.BindingLabel("Cancel"));
+                if (frame.Turning) prompt=UiText.Get("c8.axisControls",cycle,input.BindingLabel("Confirm"),input.BindingLabel("Cancel"));
+                if (frame == pavilion && frame.Current == C8Window.Piece.None)
+                    prompt = UiText.Get("c8.single",input.BindingLabel("Confirm"),action,input.BindingLabel("Cancel"));
             }
             else if (input.Interaction.CurrentTarget is IInteractable target && target.CanInteract)
             {
@@ -122,6 +210,7 @@ namespace NullSpace.Playtests
             }
             else if (Time.time < arrivalUntil) heading = UiText.Get(gallery ? "c8.exit" : "c8.arrived");
 
+            if (trial && !framing) trial.Hints(ref heading,ref prompt);
             title.visible = heading.Length > 0;
             title.text = heading;
             hint.visible = prompt.Length > 0;

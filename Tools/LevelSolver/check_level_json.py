@@ -454,9 +454,23 @@ def check(level, text=None):
     if not rooms:
         raise Err("Level has no rooms.")
     rids, sids, socks = set(), set(), {}
+    # Chapter 8 has two fixed outdoor endpoints. The courtyard builder supplies the
+    # intervening walkable surfaces from the player's current window choices.
+    garden = level['levelId'] == 'Level_C8_BorrowedScenery'
+    if garden:
+        if {r.get('roomId') for r in rooms} != {'Room_RainGate', 'Room_Tower'} or any(
+                r.get('type') != 'Exterior' for r in rooms):
+            raise Err("Borrowed Scenery requires the rain gate and tower exterior pads.")
+        if (level.get('goal') or {}).get('roomId') != 'Room_Tower':
+            raise Err("Borrowed Scenery ends on the tower pad.")
+        widths = level.get('frameWidths') or []
+        if len(widths) != 3 or not (widths[0] > widths[1] > widths[2] > 0 and level.get('landingWidth',0) > 0):
+            raise Err("Invalid garden framing widths.")
+        if level.get('abilities') != dict(scan=True, rotate=False, connect=False, fold=False, cut=False, scale=False):
+            raise Err("Only scan is enabled in Borrowed Scenery.")
     has_standing = any(r.get('standingDoors') for r in rooms)
     for r in rooms:
-        check_room(r, zoned=bool(level.get('zones')), allow_exterior=has_standing)
+        check_room(r, zoned=bool(level.get('zones')), allow_exterior=has_standing or garden)
         if r['roomId'] in rids:
             raise Err(f"Duplicate roomId '{r['roomId']}'.")
         rids.add(r['roomId'])

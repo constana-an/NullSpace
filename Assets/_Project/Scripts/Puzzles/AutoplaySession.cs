@@ -253,6 +253,17 @@ namespace NullSpace.Puzzles
                     else if (ActiveScene != level) LevelFlow.LoadLevel(level, fadeIn: false);
                 }
 
+                if (level == Playtests.C8Trial.LevelId)
+                {
+                    yield return UntilRealtime(() => ActiveScene == level && FindAnyObjectByType<Playtests.C8Trial>(),LoadTimeout);
+                    var garden = FindAnyObjectByType<Playtests.C8Trial>();
+                    if (!garden || ActiveScene != level) { Fail("Garden did not load"); yield break; }
+                    yield return null;
+                    yield return garden.AutoplayGarden();
+                    if (!garden.AutoplayPassed) { Fail("Garden route or tower checkpoint failed"); yield break; }
+                    m_PassedLevels.Add(level);
+                    continue;
+                }
                 yield return UntilRealtime(() => ActiveScene == level && FindAnyObjectByType<PuzzleDirector>() != null, LoadTimeout);
                 if (ActiveScene != level)
                 {
@@ -320,7 +331,14 @@ namespace NullSpace.Puzzles
                         yield break;
                     }
 #endif
-                    if (i + 1 < m_Plan.Count) LevelFlow.LoadMainMenu();
+                    if (i+1 < m_Plan.Count && m_Plan[i+1] == Playtests.C8Trial.LevelId)
+                    {
+                        yield return UntilGameClock(() => summit.ChoicesVisible,5);
+                        summit.EnterGarden();
+                        yield return UntilRealtime(() => ActiveScene == Playtests.C8Trial.LevelId,LoadTimeout);
+                        if (ActiveScene != Playtests.C8Trial.LevelId) { Fail("Garden handoff failed"); yield break; }
+                    }
+                    else if (i + 1 < m_Plan.Count) LevelFlow.LoadMainMenu();
                     continue;
                 }
 

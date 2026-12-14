@@ -1,0 +1,25 @@
+{
+  "levelId": "Level_C8_BorrowedScenery",
+  "abilities": {
+    "scan": true, "rotate": false, "connect": false,
+    "fold": false, "cut": false, "scale": false
+  },
+  "playerSpawn": {"position":{"x":-11,"y":0,"z":0},"yawDegrees":90},
+  "rooms": [
+    {"roomId":"Room_RainGate","type":"Exterior","position":{"x":-10.5,"y":0,"z":0},
+     "size":{"x":5,"y":4,"z":5},"doors":[]},
+    {"roomId":"Room_Tower","type":"Exterior","position":{"x":23.4,"y":8,"z":69.6},
+     "size":{"x":17.2,"y":4,"z":16},"doors":[]}
+  ],
+  "goal": {"id":"Tower","roomId":"Room_Tower","center":{"x":0,"y":0,"z":0},"size":{"x":17.2,"y":2,"z":16}},
+  "landing": {"x":0, "y":0, "z":0},
+  "secondLanding": {"x":15, "y":0, "z":0},
+  "bridgeOrigin": {"x":0, "y":0, "z":-15},
+  "stairsOrigin": {"x":-7.25, "y":0, "z":-14.25},
+  "span": 13,
+  "rise": 3.6,
+  "run": 4.8,
+  "steps": 18,
+  "frameWidths": [4, 1, 0.2],
+  "landingWidth": 4
+}
