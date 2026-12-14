@@ -18,6 +18,8 @@
 
 **V19 已初查**　2026 年 12 月 13 日。[32 个入口与操作录像](../../../Builds/Visual19/Evidence/baseline-f1121728/index.html) · [实测报告](../../Testing/Visual19.md) · [逐关检查表](Coverage_V19-V26.csv)。六条 90 秒路线各跑三次，最差 P95 为 17.53 毫秒，最差 P99 为 17.76 毫秒。歌剧院 113 过门三次峰值均超过 83 毫秒。《两张票》18 次换房后第 20–22 帧都有停顿。雪宿先合成黄昏配乐，入口峰值从 166.697 降至 150.005 毫秒，音乐提前约 101 毫秒，但首秒 P95 从 17.64 升到 33.29 毫秒。错开门内景捕获也未达标。两项实验均已撤下，继续用 [V18 r3](../../../Builds/Visual18/v18.0-r3/00-从主菜单继续试玩.command) 试玩，稳定包仍为 V12 r8。
 
+**V25 并行精修与 M3 实测**　2026 年 12 月 13 日。[《折纸》新镜头](../../../Builds/Visual25/v25.0-r2/01-折纸拉远.command) · [同帧对照与帧时](../../../Builds/Visual25/Evidence/pass-8cb01e5e/index.html) · [报告](../../Testing/Visual25.md)。章末遮住九成以上画面的帧从 7 帧降到 0 帧。学校、回昼和客房试验保留原流程。M3 六条路线各跑三次。85% 缩放未稳定改善 113 过门，保留可选入口。Windows 和低配置设备待复测。
+
 **V21–V24 并行实测**　2026 年 12 月 13 日。[四轮实机对照](../../../Builds/Visual22/Evidence/parallel-fb8b2cd2/index.html) · [逐关表](Coverage_V19-V26.csv)。正式包未变。优先试玩[《量两次》](../../../Builds/Visual22/v22.0-parallel2/22-量两次.command)的剪裁提示、[《两张票》](../../../Builds/Visual22/v22.0-parallel2/22-两张票.command)的反复穿门。学校和雪宿各保留一处独立样板。夜厅门牌、探针缓存和霜条都未采用。
 
 **V20 第三轮与歌剧院复测**　2026 年 12 月 13 日。[八组机位和歌剧院实拍](../../../Builds/Visual20/Evidence/ridge-2dc46e1a/index.html) · [113 到水庭连续 45 秒](../../../Builds/Visual20/Evidence/ridge-2dc46e1a/long/ridge/walk.mp4) · [神殿自由走动](../../../Builds/Visual20/v20.0-study7/01-神殿外景自由走动.command) · [从歌剧院开始](../../../Builds/Visual20/v20.0-study7/02-从歌剧院开始.command) · [报告](../../Testing/Visual20.md)。study7 调整了西崖、树冠、沿街拱廊和楼梯上半段。走过普通包厢，复查两次换幕、快速连按、斜向过门、减少动态和读档。四段走动最差 P95 均为 17.52 毫秒，水庭超过 33.3 毫秒的帧从 0 增至 4。113 过门峰值中位数仍为 100.05 毫秒，交接至首帧结束从 549.4 增至 564.2 毫秒。保留同步加载。正式场景、碰撞与谜题未改。
@@ -273,3 +275,10 @@ Builds/Visual12/v12.1-r10b/07-雪宿.command -iceDiag 65536
 - [V23](../../Testing/Visual23.md) 共 14 份有效计时。探针缓存没有稳定收益。门牌提亮组回昼峰值中位数 33.38→49.96 ms，未查明时钟回调变慢的原因。两种结局、返回大厅和继续存档均通过默认回归。
 - [V24](../../Testing/Visual24.md) [雪宿门槛](../../../Builds/Visual22/v22.0-parallel1/24-雪宿门槛.command)在夜间照亮客房来路，天亮关闭的东门不变。客房转身仍有约 33 ms 的长帧。另测的霜条慢转右段跳变率从 0.376% 增至 0.577%，未改原冰面。
 - 代码在 `Tools/Visual21` 至 `Tools/Visual24`，正式 Assets 无本轮修改。各轮报告附原帧、失败试验和复测命令。失焦与其他工程任务重叠的计时单列保留。[联合回归](../../../Builds/Visual22/Evidence/parallel-fb8b2cd2/verify/auto.log)和[测试 XML](../../../Builds/Visual22/Evidence/parallel-fb8b2cd2/verify/TestResults/)记录 EditMode 4,699 项通过，PlayMode 952 项通过、45 项跳过，零失败。审计提示 C5 落井测试耗时 102 秒。两个签名包均保留，已清理本轮三个临时工程。
+
+## 2026-12-13 · V25 并行精修与 M3 复测
+
+- 基底 `8cb01e5e`。两版签名包在 `Builds/Visual25`。正式 Assets 未改。r2 走六个编号入口，01 和 02 对照《折纸》，03 和 04 对照歌剧院，05 和 06 对照《两张票》。每次独立存档，直接启动 app 不会打开试验。
+- 计时和录像分开。r1 四档用 `checked/action`，性能档已替换一份时钟异常样本。r2 两组完整记录在 `recheck/action` 和 `quiet/action`。不要把 `repeat` 的两对算成完整三次。《折纸》章末第三次候选计时用 `ArcFix`。所有原始结果保留在 [pass-8cb01e5e](../../../Builds/Visual25/Evidence/pass-8cb01e5e/)。
+- Unity 隔离回归通过 4,701 项 EditMode 和 977 项 PlayMode，跳过 46 项，零失败。纪念碑落井测试有一条 54 秒耗时告警。日志已归档，本轮临时工程已清理。
+- 下轮优先查《折纸》章末首秒及 113 过门，分别记录实际帧间隔。用 [Mac 入口](../../../Builds/Visual25/v25.0-r2/retest.command)和 [Windows 脚本](../../../Builds/Visual25/v25.0-r2/retest.cmd)复测其他设备。Windows 需另构建匹配的 exe。待授权后再安排陌生玩家首玩。

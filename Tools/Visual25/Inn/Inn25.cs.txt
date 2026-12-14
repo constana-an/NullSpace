@@ -1,0 +1,105 @@
+namespace NullSpace
+{
+    internal static class Inn25
+    {
+        internal static readonly bool Study = Has("-v25Inn");
+        static bool Has(string arg) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), arg) >= 0;
+        internal enum Part { Door, Films, Rooms, Vapour, Shadow, Paper, Act, Shoji, Snow, Steam, Feet, Music, Camera, Count }
+        const int Capacity = 9000;
+        static long[,] ticks;
+        static int[] runs, skipped, cameras, collections;
+        static double[] gpu, cpu, main, render, present;
+        static long cameraStart;
+        static int depth;
+        static bool active;
+        static long Now => System.Diagnostics.Stopwatch.GetTimestamp();
+
+        internal static void Install()
+        {
+            if (!Has("-v25TraceInn") || active) return;
+            ticks = new long[Capacity, (int)Part.Count];
+            runs = new int[Capacity];
+            skipped = new int[Capacity];
+            cameras = new int[Capacity];
+            collections = new int[Capacity];
+            gpu = new double[Capacity];
+            cpu = new double[Capacity];
+            main = new double[Capacity];
+            render = new double[Capacity];
+            present = new double[Capacity];
+            active = true;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += Begin;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += End;
+            UnityEngine.Debug.Log($"[Inn25] study={Study}");
+        }
+
+        internal readonly struct Scope : System.IDisposable
+        {
+            readonly Part part;
+            readonly long start;
+            internal Scope(Part slot)
+            {
+                part = slot;
+                start = active ? Now : 0;
+            }
+            public void Dispose()
+            {
+                if (start == 0) return;
+                long elapsed = Now - start;
+                int i = UnityEngine.Time.frameCount;
+                if (i >= Capacity) return;
+                ticks[i,(int)part] += elapsed;
+                if (part == Part.Shadow) runs[i]++;
+            }
+        }
+
+        internal static void Skipped()
+        {
+            if (active && UnityEngine.Time.frameCount < Capacity) skipped[UnityEngine.Time.frameCount]++;
+        }
+        static void Begin(UnityEngine.Rendering.ScriptableRenderContext ctx, UnityEngine.Camera cam)
+        {
+            if (depth++ == 0) cameraStart = Now;
+        }
+        static void End(UnityEngine.Rendering.ScriptableRenderContext ctx, UnityEngine.Camera cam)
+        {
+            int i = UnityEngine.Time.frameCount;
+            if (--depth != 0 || i >= Capacity) return;
+            ticks[i,(int)Part.Camera] += Now - cameraStart;
+            cameras[i]++;
+            collections[i] = System.GC.CollectionCount(0);
+        }
+        // FrameTimingManager samples can lag several frames. Preserve the read
+        // frame and zeros for missing samples. Never infer exact attribution.
+        internal static void Gpu(UnityEngine.FrameTiming t)
+        {
+            if (!active) return;
+            int i = UnityEngine.Time.frameCount;
+            if (i >= Capacity) return;
+            gpu[i] = t.gpuFrameTime;
+            cpu[i] = t.cpuFrameTime;
+            main[i] = t.cpuMainThreadFrameTime;
+            render[i] = t.cpuRenderThreadFrameTime;
+            present[i] = t.cpuMainThreadPresentWaitTime;
+        }
+
+        internal static void Save(string dir)
+        {
+            if (!active) return;
+            active = false;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= Begin;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= End;
+            using var f = new System.IO.StreamWriter(System.IO.Path.Combine(dir,"inn25.csv"));
+            f.WriteLine("frame,runs,skipped,cameras,gc0,gpu,cpu,main,render,present," +
+                string.Join(",", System.Enum.GetNames(typeof(Part)), 0, (int)Part.Count));
+            int count = System.Math.Min(UnityEngine.Time.frameCount,Capacity);
+            for (int i = 0; i < count; i++)
+            {
+                f.Write(System.FormattableString.Invariant($"{i},{runs[i]},{skipped[i]},{cameras[i]},{collections[i]},{gpu[i]:F5},{cpu[i]:F5},{main[i]:F5},{render[i]:F5},{present[i]:F5}"));
+                for (int j = 0; j < (int)Part.Count; j++)
+                    f.Write(System.FormattableString.Invariant($",{ticks[i,j]*1000.0/System.Diagnostics.Stopwatch.Frequency:F5}"));
+                f.WriteLine();
+            }
+        }
+    }
+}

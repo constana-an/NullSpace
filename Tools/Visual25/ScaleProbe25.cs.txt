@@ -1,0 +1,38 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.Rendering.RenderGraphModule;
+using NullSpace.Core;
+
+namespace NullSpace.Rendering
+{
+    // Observe the actual URP descriptor. No added draw, no readback or allocation per frame.
+    internal sealed class ScaleProbe25 : ScriptableRenderPass
+    {
+        int oldW,oldH,oldOutW,oldOutH;
+        static bool Arg(string s) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(),s)>=0;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            if (Application.isEditor || (!Arg("-v25Probe") && !Arg("-v25Scale"))) return;
+            if (Arg("-v25Scale") && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)
+                asset.renderScale=.85f;
+            var pass=new ScaleProbe25 { renderPassEvent=RenderPassEvent.BeforeRenderingPostProcessing };
+            RenderPipelineManager.beginCameraRendering += (ctx,c) =>
+            {
+                if (c && c.cameraType==CameraType.Game && !c.targetTexture && c.CompareTag("MainCamera")
+                    && c.TryGetComponent<UniversalAdditionalCameraData>(out var data))
+                    data.scriptableRenderer.EnqueuePass(pass);
+            };
+        }
+        public override void RecordRenderGraph(RenderGraph rg, ContextContainer frameData)
+        {
+            var info=frameData.Get<UniversalCameraData>();
+            var d=info.cameraTargetDescriptor;
+            if (oldW==d.width && oldH==d.height && oldOutW==Screen.width && oldOutH==Screen.height) return;
+            oldW=d.width;oldH=d.height;oldOutW=Screen.width;oldOutH=Screen.height;
+            var mode=Screen.currentResolution;
+            Debug.Log($"[Scale25] screen={Screen.width}x{Screen.height} target={d.width}x{d.height} detail={DisplaySettings.Detail} mode={Screen.fullScreenMode} hz={mode.refreshRateRatio.value:F2} scale={info.renderScale:F3} aa={info.antialiasing}/{info.antialiasingQuality} samples={d.msaaSamples} gpu={SystemInfo.graphicsDeviceName} api={SystemInfo.graphicsDeviceType}");
+        }
+    }
+}

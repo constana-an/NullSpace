@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 root=Path(sys.argv[1]).resolve()
-assert root.name=='StudyProject' and root.parent.name=='Visual22' and not (root/'.git').exists()
+assert root.name=='StudyProject' and root.parent.name in ('Visual22','Visual25') and not (root/'.git').exists()
 assert not (root/'Temp/UnityLockfile').exists()
 src=root/'Assets/_Project/Scripts'
 files={}

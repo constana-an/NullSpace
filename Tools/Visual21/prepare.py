@@ -46,8 +46,8 @@ def shader(text):
 
 
 def copy_changes(root):
-    if root != BASE/'Builds/Visual22/StudyProject' or (root/'.git').exists() or (root/'Temp/UnityLockfile').exists():
-        raise ValueError('Need the closed joint study copy under Builds/Visual22/StudyProject')
+    if root not in (BASE/'Builds/Visual22/StudyProject',BASE/'Builds/Visual25/StudyProject') or (root/'.git').exists() or (root/'Temp/UnityLockfile').exists():
+        raise ValueError('Need the closed joint study copy under Builds/Visual22 or Builds/Visual25')
     trace = root/CONTROLLER.with_name('V21Trace.cs')
     outputs = {root/CONTROLLER:controller((root/CONTROLLER).read_text()),
                root/SHADER:shader((root/SHADER).read_text()),
