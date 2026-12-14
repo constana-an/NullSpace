@@ -10,6 +10,7 @@ Shader "NullSpace/C8/P5/LandscapeScreen"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "C8Daylight.hlsl"
             #include "C8Mist.hlsl"
 
             struct Varyings { float4 clip:SV_POSITION; float3 world:TEXCOORD0; };
@@ -68,7 +69,7 @@ Shader "NullSpace/C8/P5/LandscapeScreen"
                     else if(edge<-.049 && edge>-.09) color=float3(.054,.128,.118);
                 }
                 float shadow=MainLightRealtimeShadow(TransformWorldToShadowCoord(i.world));
-                return half4(color*(.68+.32*shadow)*lerp(.72,1,smoothstep(3.6,5,i.world.y)),1);
+                return half4(GardenAir(color*(.54+.46*shadow)*lerp(.72,1,smoothstep(3.6,5,i.world.y)),i.world),1);
             }
             ENDHLSL
         }

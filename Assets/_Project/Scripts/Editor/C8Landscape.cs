@@ -118,6 +118,13 @@ namespace NullSpace.EditorTools
                         level-=notch*shoulder*(.025f+.096f*bevel);
                         r*=1+shoulder*(.11f*Cos(a*4+seed)-.24f*notch*bevel);
                     }
+                    // Cut flutes into the larger shoulders. Stay inside the
+                    // original radius and preserve the crown and planting sites.
+                    if (rx>2.4f && rz>2.4f && j>0 && j<8)
+                    {
+                        float cleft=Max(0,Cos(6*a+seed+.41f*Sin(4*t+seed)));
+                        r*=1-.185f*cleft*cleft*SmoothStep(0,1,InverseLerp(.23f,.74f,t));
+                    }
                     float y=Lerp(foot,top,level);
                     mesh.Point(new Vector3(x+lean*t+r*Cos(a)*rx,y,z+r*Sin(a)*rz),
                         tint*(.67f+.32f*t+.084f*Cos(seed+i*5)-.13f*notch));
@@ -197,15 +204,15 @@ namespace NullSpace.EditorTools
                     for (int k=0;k<tips;k++)
                     {
                         float b=k*(2*PI/tips);
-                        float spread=r*(1+.14f*Sin(a+3*b)+.16f*Cos(k*PI));
-                        var ray=new Vector3(1.36f*Cos(b),.16f*Sin(a+4*b),Sin(b));
-                        needles.Point(p+spread*ray,green*(.83f+.11f*Cos(k+a)));
+                        float spread=r*(.94f+.14f*Sin(a+3*b)+.19f*Cos(k*PI)+.085f*Sin(7*b+phase));
+                        var ray=new Vector3(1.36f*Cos(b),.22f*Sin(a+4*b)+.09f*Cos(7*b+i),Sin(b));
+                        needles.Point(p+spread*ray,green*(.87f+.23f*Cos(k+a)));
                         needles.Triangle(start,start+1+k,start+1+(k+1)%tips);
                     }
                     for (int k=0;k<tips;k++)
                     {
                         float b=k*(2*PI/tips);
-                        var rim=new Vector3(.84f*Cos(b),.24f+.14f*Cos(a+3*b),.59f*Sin(b));
+                        var rim=new Vector3(.84f*Cos(b),.23f+.21f*Cos(a+3*b),.59f*Sin(b));
                         needles.Point(p+r*rim,green*(1.04f+.12f*Cos(b*5)));
                     }
                     needles.Strip(start+1+tips,tips,true);

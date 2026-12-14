@@ -13,6 +13,7 @@ Shader "NullSpace/C8/Cleft limestone"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "C8Mist.hlsl"
+            #include "C8Daylight.hlsl"
             TEXTURE2D(_Rock);
             SAMPLER(sampler_Rock);
             struct Varyings
@@ -54,11 +55,25 @@ Shader "NullSpace/C8/Cleft limestone"
                 half lichen=smoothstep(.36,.55,pocket+.22*n.y+.27*grit+.12*rock);
                 half3 pigment=lerp(half3(.056,.109,.115),half3(.47,.45,.355),saturate(1.32*rock+.42*edge));
                 pigment=lerp(pigment,half3(.105,.209,.055),lichen*.92);
-                Light sun=GetMainLight(TransformWorldToShadowCoord(p));
-                half diffuse=saturate(dot(n,sun.direction)*.81+.19)*sun.shadowAttenuation;
-                half3 lit=pigment*(half3(.52,.66,.72)+sun.color*diffuse*.83);
+                // Vertical joints and inclined beds continue over the entire
+                // face. Use their height gradient for raking light, not dark
+                // stripes painted down the rock irrespective of orientation.
+                float2 wall=float2(.79*p.x+.67*p.z,p.y*.174);
+                float split=CloudNoise(wall+float2(detail,.14*shear.x));
+                float bed=CloudNoise(float2(.28*shear.x,p.y*.83+.21*p.z)+pocket);
+                float seam=smoothstep(.02,.16,abs(split-.46)+.06*bed);
+                float height=.135*split+.087*seam+.052*bed+.031*strata;
+                float3 dx=ddx(p),dy=ddy(p);
+                float3 u=cross(dy,n),v=cross(n,dx);
+                float det=dot(dx,u);
+                float3 gradient=(ddx(height)*u+ddy(height)*v)*sign(det)/max(1e-7,abs(det));
+                float rough=1-smoothstep(18,56,distance(p,_WorldSpaceCameraPos));
+                n=normalize(n-rough*gradient*rsqrt(1+dot(gradient,gradient)));
+                pigment*=lerp(.54,1.08,seam)*(.71+.52*bed);
+                Light sun=GardenSun(p);
+                half diffuse=saturate(dot(n,sun.direction)*.88+.12)*sun.shadowAttenuation;
+                half3 lit=pigment*(GardenSky(n)+sun.color*diffuse*.83);
                 lit*=i.tone*(.55+1.52*rock+.63*grit+.28*edge);
-                float d=distance(_WorldSpaceCameraPos,p);
                 float bank=smoothstep(18,38,p.z);
                 float fissure=abs(frac(shear.x+shear.y*.21+detail*.45+pocket*1.4)-.5);
                 half broken=smoothstep(.18,.34,strata+.31*grit);
@@ -69,9 +84,7 @@ Shader "NullSpace/C8/Cleft limestone"
                 float h=p.y+7.3*(1-bank);
                 float wisps=sin(.65*p.x+.41*p.z+_Time.y*.13)+.43*sin(p.z*1.3-.07*_Time.y);
                 half cloud=1-smoothstep(-.65,3.92+wisps+1.9*pocket,h);
-                half air=1-exp2(-.019*max(0,d-8));
-                half3 veil=lerp(half3(.48,.64,.67),unity_FogColor.rgb,air);
-                lit=lerp(lit,veil,air);
+                lit=GardenAir(lit,p);
                 UNITY_BRANCH if (cloud>0) lit=lerp(lit,GardenMist(p),cloud);
                 return half4(lit,1);
             }

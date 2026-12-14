@@ -10,6 +10,7 @@ Shader "NullSpace/C8/P5/Shallows"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "C8Daylight.hlsl"
             struct Varyings { float4 clip:SV_POSITION; float3 world:TEXCOORD0; };
             Varyings Vert(float3 p:POSITION)
             {
@@ -50,7 +51,7 @@ Shader "NullSpace/C8/P5/Shallows"
                 float3 water=lerp(jade,float3(.54,.726,.68),wash*bank)*(.57+.43*shadow);
                 float light=smoothstep(.76,.96,ripple+.21*rings)*nearby*shadow;
                 water+=float3(.74,.68,.415)*(.14*light+.12*max(0,rings));
-                return half4(water,1);
+                return half4(GardenAir(water,i.world),1);
             }
             ENDHLSL
         }

@@ -18,6 +18,7 @@ Shader "NullSpace/C8/P5/GardenCraft"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "C8Mist.hlsl"
+            #include "C8Daylight.hlsl"
             TEXTURE2D(_Wood); SAMPLER(sampler_Wood);
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Bump); SAMPLER(sampler_Bump);
@@ -61,7 +62,7 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     // Light fades at the edges of each silk panel and along its horizontal ribs.
                     half glow=.82+.18*cos(i.uv.z*4.7);
                     half rib=1-.12*smoothstep(.75,1,cos(uv.x*153));
-                    return half4(base*(1.3-.39*edge)*glow*rib*(.96+.12*weather),1);
+                    return half4(GardenAir(base*(1.3-.39*edge)*glow*rib*(.96+.12*weather),i.world),1);
                 }
                 if(kind<.16)
                 {
@@ -93,9 +94,9 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     base*=(.66+.36*tissue+.28*weather)*(1-.21*edge);
                     glaze=.32;
                 }
-                Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
+                Light sun=GardenSun(i.world);
                 half diffuse=saturate(dot(n,sun.direction))*sun.shadowAttenuation;
-                half3 ambient=half3(.43,.46,.50)+.19*n.y+.11*abs(n.z);
+                half3 ambient=GardenSky(n)+.034*abs(n.z);
                 half3 c=base*(ambient*(1-.42*metal)+sun.color*diffuse*.82);
                 half spec=pow(saturate(dot(n,SafeNormalize(view+sun.direction))),44);
                 half sky=smoothstep(-.1,.21,reflect(-view,n).y);
@@ -111,7 +112,7 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     half bloom=.28*exp2(-4*dot(p,p))+.78*exp2(-14*dot(ray,ray));
                     c+=half3(1,.53,.17)*bloom*(1-edge)*(.47+.6*weather);
                 }
-                c=lerp(c,unity_FogColor.rgb,1-exp2(-.016*max(0,distance(i.world,_WorldSpaceCameraPos)-4)));
+                c=GardenAir(c,i.world);
                 return half4(c,1);
             }
             ENDHLSL

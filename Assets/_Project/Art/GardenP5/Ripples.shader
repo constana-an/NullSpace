@@ -10,7 +10,9 @@ Shader "NullSpace/C8/P5/Mirror Lake"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "C8Daylight.hlsl"
 
             struct Varyings { float4 clip:SV_POSITION; float3 world:TEXCOORD0; };
             Varyings Vert(float3 pos:POSITION)
@@ -52,7 +54,13 @@ Shader "NullSpace/C8/P5/Mirror Lake"
                 // Keep the stair in the centre of the lake clear. A darker band
                 // tucks the water under the west curb and the two gallery piers.
                 float west=(1-smoothstep(67.5,75,p.x))*smoothstep(.1,3,p.y)*(1-smoothstep(11,14,p.y));
-                if(west<=0) return half4(lake,saturate(opacity));
+                Light sun=GardenSun(i.world);
+                half3 view=GetWorldSpaceNormalizeViewDir(i.world);
+                half3 n=normalize(half3(.042*flow,1,.112*wave));
+                half glint=pow(saturate(dot(n,SafeNormalize(view+sun.direction))),150);
+                lake*=lerp(half3(.42,.56,.65),half3(.88,.96,.91),sun.shadowAttenuation);
+                lake+=sun.color*glint*sun.shadowAttenuation*.61;
+                if(west<=0) return half4(GardenAir(lake,i.world),saturate(opacity));
                 float roof=1-smoothstep(1.07,2.14,abs(p.y-8+.09*wave));
                 float edge=1-smoothstep(0,.83,shore+.045*wave);
                 float caustic=1-smoothstep(.01,.14,abs(shore-.11-.043*wave));
@@ -66,7 +74,7 @@ Shader "NullSpace/C8/P5/Mirror Lake"
                 deep+=float3(.16,.22,.19)*caustic*(.34+.29*wave)+sparkle*.22;
                 deep+=float3(.98,.41,.085)*lamp*(.45+.35*wave);
                 lake=lerp(lake,deep,west);
-                return half4(lake,saturate(opacity+west*(.12+.14*roof+.22*edge)));
+                return half4(GardenAir(lake,i.world),saturate(opacity+west*(.12+.14*roof+.22*edge)));
             }
             ENDHLSL
         }

@@ -127,6 +127,33 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator MorningLightFollowsThePlayerWithoutShadingReflectedRoofs()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var shade=yard.GetComponent<C8ContactShade>();
+            Assert.IsNotNull(shade);
+            Assert.AreSame(Yard.window.input.GetComponentInChildren<Camera>(),shade.viewer);
+            Assert.AreEqual("NullSpace/C8/P5/ContactShade",shade.material.shader.name);
+            Assert.AreEqual("NullSpace/C8/P5/MorningSky",RenderSettings.skybox.shader.name);
+            Assert.AreEqual(FogMode.ExponentialSquared,RenderSettings.fogMode);
+            Assert.IsTrue(RenderSettings.fog);
+            Assert.AreEqual(LightType.Directional,RenderSettings.sun.type);
+            Assert.AreNotEqual(LightShadows.None,RenderSettings.sun.shadows);
+
+            var mirror=yard.Find("NightReflection");
+            var meshes=yard.GetComponentsInChildren<MeshRenderer>(true);
+            var roofs=meshes.Where(r=>r.name.EndsWith("_Roof_tile_0")).ToArray();
+            Assert.IsTrue(roofs.Any(r=>r.transform.IsChildOf(mirror)));
+            Assert.IsTrue(roofs.Any(r=>!r.transform.IsChildOf(mirror) &&
+                r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.TwoSided));
+            Assert.IsTrue(mirror.GetComponentsInChildren<MeshRenderer>(true)
+                .All(r=>r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off));
+            Assert.IsTrue(meshes.Any(r=>r.sharedMaterial.name=="GardenInk"));
+            Assert.IsTrue(meshes.Any(r=>r.sharedMaterial.name=="PineInk"));
+        }
+
+        [UnityTest]
         public IEnumerator LakeWalkKeepsSixMirroredLanternsAndClearWalkingSurfaces()
         {
             yield return LoadAndSettle();

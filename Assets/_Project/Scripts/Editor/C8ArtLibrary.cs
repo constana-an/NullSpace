@@ -34,13 +34,17 @@ namespace NullSpace.EditorTools
 
         public Material Surface(string tone)
         {
+            // The M8 review materials keep their authored studio lighting.
+            if (tone=="paint") tone="GardenInk";
+            if (tone=="needle") tone="PineInk";
+            if (tone=="mountain") tone="Cliff";
             if (surfaces.TryGetValue(tone,out var m)) return m;
             string version = tone switch {
                 "Limewash" => "M9",
-                "haze" or "mirror" or "cloud" or "inkstone" or "morning" or "needle" or "mountain" or "cascade" or "paint" => "M8",
+                "haze" or "mirror" or "cloud" or "inkstone" or "cascade" => "M8",
                 "silk" or "lacquer" or "lakelet" => "M5",
                 "blue" or "paper" or "amber" or "luna" or "jadeleaf" or "karst" or "rib" => "M4",
-                "Ripples" or "NightPlaster" or "Cliff" or "CloudBank" or "Shallows" or "Cascade" or "Twilight" or "LandscapeScreen" or "BridgeBay" or "GardenCraft" or "LampCourt" or "HallPaper" => "P5",
+                "MorningSky" or "PineInk" or "GardenInk" or "ContactShade" or "Ripples" or "NightPlaster" or "Cliff" or "CloudBank" or "Shallows" or "Cascade" or "Twilight" or "LandscapeScreen" or "BridgeBay" or "GardenCraft" or "LampCourt" or "HallPaper" => "P5",
                 _ => "M2"
             };
             var path = Root+version+"/"+tone+".mat";
@@ -109,7 +113,12 @@ namespace NullSpace.EditorTools
                 if (vista)
                 {
                     node.gameObject.layer = 1; // TransparentFX, omitted from framing cameras.
-                    visual.shadowCastingMode = ShadowCastingMode.Off;
+                    // Only the solid, always-present roof skin casts a shadow.
+                    // Never depend on the camera's choice of ornamental LOD.
+                    bool cover=group=="Roof" && r.name.EndsWith("_tile_0");
+                    bool foliage=group is "Bamboo" or "Willow" or "Plum" or "Grass";
+                    visual.shadowCastingMode = cover || foliage
+                        ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
                 }
             }
             // Keep the roof and supporting beams at every distance. The painted tile

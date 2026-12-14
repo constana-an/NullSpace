@@ -19,6 +19,7 @@ Shader "NullSpace/C8/P5/LampCourt"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "C8Mist.hlsl"
+            #include "C8Daylight.hlsl"
             TEXTURE2D(_Wood); SAMPLER(sampler_Wood);
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Bump); SAMPLER(sampler_Bump);
@@ -85,7 +86,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                     float grain=CloudNoise(st*float2(54,82));
                     float3 tint=lerp(float3(.31,.113,.032),float3(1.29,.657,.202),lamp);
                     tint*=lerp(.48,1.32,light)*(.85+.24*grain);
-                    return half4(tint,1);
+                    return half4(GardenAir(tint,i.world),1);
                 }
                 float3 n=normalize(i.n);
                 float3 v=GetWorldSpaceNormalizeViewDir(i.world);
@@ -99,7 +100,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                 float metal=0,wet=0;
                 float3 micro=n;
                 if(kind>.94)
-                    return half4(Paper(p,uv,n,v,fine),1);
+                    return half4(GardenAir(Paper(p,uv,n,v,fine),i.world),1);
                 if(kind<.16)
                 {
                     float wood=SAMPLE_TEXTURE2D(_Wood,sampler_Wood,uv*float2(.61,1.23)).r;
@@ -144,7 +145,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                 ao*=1-.36*smoothstep(3.52,4,p.y);
                 float3 r=reflect(-v,micro);
                 float3 sky=float3(.27,.344,.46)*(.67+.33*n.y)*cover;
-                Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
+                Light sun=GardenSun(i.world);
                 float3 direct=sun.color*saturate(dot(n,sun.direction))*sun.shadowAttenuation*west*(1-.95*shade);
                 float diffuse=0,spec=0;
                 // Area source approximation with inverse-square roll-off. The
@@ -217,8 +218,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                     lit+=reflected*(.115+.62*fresnel)*wet*ao*sunlit;
                     lit*=1-.35*edge;
                 }
-                float mist=1-exp2(-.011*max(0,distance(i.world,_WorldSpaceCameraPos)-6));
-                return half4(lerp(lit,unity_FogColor.rgb,mist),1);
+                return half4(GardenAir(lit,i.world),1);
             }
             ENDHLSL
         }

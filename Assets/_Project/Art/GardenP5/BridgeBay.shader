@@ -18,6 +18,7 @@ Shader "NullSpace/C8/P5/BridgeBay"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "C8Mist.hlsl"
+            #include "C8Daylight.hlsl"
             TEXTURE2D(_Wood); SAMPLER(sampler_Wood);
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Bump); SAMPLER(sampler_Bump);
@@ -113,18 +114,18 @@ Shader "NullSpace/C8/P5/BridgeBay"
                 float2 foot=abs(abs(p.xz)-float2(1.25,1.15));
                 half post=1-smoothstep(.15,.28,max(foot.x,foot.y));
                 contact*=1-.29*post*(1-smoothstep(0,.15,p.y));
-                Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
+                Light sun=GardenSun(i.world);
                 half direct=saturate(dot(n,sun.direction))*sun.shadowAttenuation;
                 half facing=saturate(dot(n,view));
                 half gloss=pow(1-facing,4);
                 half spec=pow(saturate(dot(n,SafeNormalize(sun.direction+view))),48);
-                half3 ambient=half3(.405,.435,.50)+.207*n.y;
+                half3 ambient=GardenSky(n);
                 half3 r=reflect(-view,n);
                 half band=smoothstep(-.18,.01,r.y)*(1-smoothstep(.38,.86,r.y));
                 half shine=band*(.35+.65*abs(r.z))*(.35+.65*mottling);
                 half top=smoothstep(2.4,3.05,p.y);
                 // Openings at both sides light the wood across its grain.
-                ambient+=half3(.26,.27,.21)*abs(n.z)*(.45+.55*top);
+                ambient+=half3(.16,.18,.19)*abs(n.z)*(.45+.55*top);
                 ambient*=1-.42*metal;
                 ambient+=half3(.15,.063,.018)*smoothstep(2.33,2.95,p.y);
                 half3 c=base*(ambient+sun.color*direct*.84)*contact;
@@ -133,7 +134,7 @@ Shader "NullSpace/C8/P5/BridgeBay"
                     c+=contact*shine*lerp(half3(.034,.032,.03),base*.85+.067,metal);
                 c+=gloss*(.064+.18*metal+.039*wet);
                 c+=sky*half3(.73,.91,1);
-                c=lerp(c,unity_FogColor.rgb,1-exp2(-.016*max(0,distance(i.world,_WorldSpaceCameraPos)-3)));
+                c=GardenAir(c,i.world);
                 return half4(c,1);
             }
             ENDHLSL

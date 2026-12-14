@@ -18,21 +18,24 @@ namespace NullSpace.EditorTools
             art = new C8ArtLibrary();
             try
             {
-                RenderSettings.skybox = art.Surface("morning");
+                RenderSettings.skybox = art.Surface("MorningSky");
                 RenderSettings.sun = sun;
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = new(.81f,.86f,.93f);
-                RenderSettings.ambientEquatorColor = new(.70f,.73f,.72f);
-                RenderSettings.ambientGroundColor = new(.56f,.51f,.43f);
-                sun.transform.rotation = Quaternion.Euler(44,-39,0);
-                sun.color = new(1,.92f,.79f);
-                sun.intensity = 1.33f;
+                RenderSettings.ambientSkyColor = new(.59f,.71f,.84f);
+                RenderSettings.ambientEquatorColor = new(.44f,.51f,.59f);
+                RenderSettings.ambientGroundColor = new(.32f,.29f,.27f);
+                sun.transform.rotation = Quaternion.Euler(32,-48,0);
+                sun.color = new(1,.88f,.72f);
+                sun.intensity = 1.84f;
                 sun.shadowBias = .23f;
                 sun.shadowNormalBias = .27f;
                 RenderSettings.fog = true;
-                RenderSettings.fogMode = FogMode.Exponential;
-                RenderSettings.fogDensity = .011f;
-                RenderSettings.fogColor = new(.87f,.89f,.85f);
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogDensity = .016f;
+                RenderSettings.fogColor = new(.715f,.81f,.846f);
+                var shade=yard.gameObject.AddComponent<C8ContactShade>();
+                shade.viewer=player;
+                shade.material=art.Surface("ContactShade");
                 player.clearFlags = CameraClearFlags.Skybox;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(player);
                 foreach (var c in yard.GetComponentsInChildren<Camera>(true))

@@ -32,9 +32,9 @@ half3 GardenMist(float3 p)
     float lobe=CloudNoise(q*2.09+r*.51+drift);
     float lace=CloudNoise(q*4.53+lobe*.55);
     float density=.21*rolls+.44*w+.22*r+.095*lobe+.035*lace;
-    half3 sky=half3(.89,.86,.775);
-    half3 shade=lerp(half3(.26,.415,.505),half3(.59,.726,.755),smoothstep(.19,.48,density));
-    half3 sun=lerp(half3(.88,.896,.816),half3(1,.954,.827),smoothstep(.55,.79,density));
+    half3 sky=unity_FogColor.rgb;
+    half3 shade=lerp(half3(.127,.238,.327),half3(.36,.546,.614),smoothstep(.19,.48,density));
+    half3 sun=lerp(half3(.69,.777,.777),half3(.98,.866,.705),smoothstep(.55,.79,density));
     half3 bank=lerp(shade,sun,smoothstep(.38,.635,density));
     return lerp(bank,sky,smoothstep(62,177,depth));
 }
