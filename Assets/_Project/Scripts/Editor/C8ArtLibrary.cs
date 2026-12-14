@@ -40,7 +40,7 @@ namespace NullSpace.EditorTools
                 "haze" or "mirror" or "cloud" or "inkstone" or "morning" or "needle" or "mountain" or "cascade" or "paint" => "M8",
                 "silk" or "lacquer" or "lakelet" => "M5",
                 "blue" or "paper" or "amber" or "luna" or "jadeleaf" or "karst" or "rib" => "M4",
-                "Ripples" or "NightPlaster" or "Cliff" or "CloudBank" or "Shallows" => "P5",
+                "Ripples" or "NightPlaster" or "Cliff" or "CloudBank" or "Shallows" or "Cascade" or "Twilight" or "LandscapeScreen" => "P5",
                 _ => "M2"
             };
             var path = Root+version+"/"+tone+".mat";

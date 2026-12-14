@@ -50,7 +50,6 @@ namespace NullSpace.EditorTools
                 }
             }
             art.Place(yard,"Garden",new(36,-3,2),select:n=>n.Contains("SouthRange"),vista:true);
-            art.Place(yard,"Stone",new(47,0,0),select:n=>n.Contains("Fall_cascade"),vista:true);
             // A foundation below the high path and a bank below each return station.
             foreach (float x in new[]{33f,40,61})
                 Member(yard,"masonry",new(x,-5,x==33?-12.25f:0),new(3.58f,7.26f,2.9f),backdrop:true);
@@ -67,6 +66,7 @@ namespace NullSpace.EditorTools
         // night sky. Its depth and lower wings lie behind or outside the playable court.
         void NightHall(Transform night)
         {
+            ShutterBays(night);
             void Trim(string finish, Vector3 at, Vector3 size) =>
                 Member(night,finish,at,size,backdrop:true);
 

@@ -116,6 +116,7 @@ namespace NullSpace.EditorTools
             for (int i=0;i<10;i++)
             {
                 float x=30+i*3.36f;
+                if(i==7 || i==8) continue; // Open the stream bed above the lower shelf.
                 float h=2.21f+1.24f*Cos(i*4);
                 Rock(x,12.11f,4,4.6f,h);
                 if(i<6) Rock(x,16,4.23f,4.1f,7+4*Sin(i*5));
@@ -141,6 +142,7 @@ namespace NullSpace.EditorTools
                 }
             }
             // Both streams emerge from a cleft above the gallery and meet the pool.
+            Waterfalls();
             Rock(55,15.49f,5.2f,4.72f,14.27f);
             Rock(52.61f,13.68f,1.93f,2.97f,15.39f);
             Rock(58.23f,14.21f,2.46f,3.23f,12.94f);
@@ -153,7 +155,7 @@ namespace NullSpace.EditorTools
             {
                 float x=29.66f+1.47f*i;
                 float h=-.75f+.56f*Sin(i*41);
-                Rock(x,8.63f,.98f,1.41f,h,-4);
+                if(x<52 || x>57.6f) Rock(x,8.63f,.98f,1.41f,h,-4);
                 Rock(x,-9.27f,.95f,1.77f,h,-5);
                 if(i%3==0 && i<15)
                     BankPlant("Grass",new(x,h-.11f,8.32f),.86f,67*i);

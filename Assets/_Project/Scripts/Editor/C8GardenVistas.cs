@@ -1,0 +1,185 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace NullSpace.EditorTools
+{
+    public sealed partial class C8P0aBuilder
+    {
+        // Lean and taper the far ridges independently of the outcrops carrying
+        // trees or platforms. The high side of each ridge faces a different way.
+        static void RidgePeak(LandscapeMesh mesh,float x,float z,float rx,float rz,float height,float seed)
+        {
+            const int sides=19;
+            float bearing=seed*2.4f;
+            float neck=.43f+.155f*Sin(seed*11);
+            float tilt=.47f*Cos(seed*5);
+            for(int j=0;j<=8;j++)
+            {
+                int start=mesh.Count;
+                float t=j*.125f;
+                float span=j switch {
+                    0=>1.27f,1=>1.02f,2=>.96f,3=>.82f,4=>.79f,5=>.72f,
+                    6=>neck+.21f,7=>neck,_=>neck*(.64f+.25f*Cos(seed*4)) };
+                for(int i=0;i<sides;i++)
+                {
+                    float a=2*PI*i/sides;
+                    float flute=.16f*Sin(5*a+seed)+.1f*Cos(9*a-seed)+.1f*Sin(3*a+2*t);
+                    float r=span*(1+flute+.04f*Cos(j*7+i*13));
+                    float shoulder=Max(0,Cos(a-bearing));
+                    float h=t*(1-(.34f*shoulder+.062f*(1+Sin(3*a+seed)))*span);
+                    mesh.Point(new(x+rx*(tilt*t+r*Cos(a)),Lerp(-12,height,h),
+                        z+rz*(r*Sin(a)+.31f*t*Sin(seed))),Color.white*(.78f+.22f*t+.27f*flute));
+                }
+                if(j>0) mesh.Strip(start,sides,true);
+            }
+            mesh.Lid(sides,new(x+rx*tilt,height+.25f,z+rz*.31f*Sin(seed)),Color.white);
+        }
+
+        // Follow the rock shelf behind the gallery, then spill through the
+        // open arch. Both sheets and the spray share one transparent draw.
+        void Waterfalls()
+        {
+            var water=new LandscapeMesh();
+            void Sheet(Vector3 top,Vector3 foot,float width,float seed,bool shelf=false)
+            {
+                const int across=13;
+                for(int row=0;row<=22;row++)
+                {
+                    int start=water.Count;
+                    float t=row/22f;
+                    var center=Vector3.Lerp(top,foot,t);
+                    // The second sheet runs across the ledge before it drops.
+                    float fall=shelf ? Max(0,(t-.41f)/.59f) : t;
+                    float run=shelf ? .16f*t+.84f*fall*fall : t*t;
+                    center.y=Lerp(top.y,foot.y,run);
+                    for(int i=0;i<across;i++)
+                    {
+                        float u=i/(across-1f);
+                        float x=(u-.5f)*width*(1-.25f*Sin(t*PI)+.14f*t)+.041f*Sin(13*t+seed*19);
+                        float z=.061f*Cos(u*21+seed*31+t)+.24f*(u-.5f)*(u-.5f);
+                        water.Point(center+new Vector3(x,0,z),new(u,t,0,seed));
+                    }
+                    if(row!=0) water.Strip(start,across,false);
+                }
+            }
+            void Spray(Vector3 center,Vector3 right,Vector3 up,float kind)
+            {
+                int start=water.Count;
+                for(int j=0;j<2;j++)
+                for(int i=0;i<2;i++)
+                    water.Point(center+(2*i-1)*right+(2*j-1)*up,new(i,j,kind,1));
+                water.Strip(start+2,2,false);
+            }
+            foreach(int sign in new[]{-1,1})
+            {
+                float x=54.84f+sign*1.24f;
+                float h=sign<0?12.36f:11.13f;
+                float width=sign<0?1.86f:1.33f;
+                var lip=new Vector3(x,h,10.65f);
+                var shelf=new Vector3(x,2.46f,9.51f);
+                Rock(x,12.55f,1.59f,2.02f,h-.04f);
+                Rock(x,9.75f,1.48f,1.75f,2.38f);
+                Rock(x,8.07f,1.33f,1.05f,2.08f);
+                Sheet(lip+Vector3.forward*.77f,shelf-Vector3.up*.58f,width,.47f+.17f*sign);
+                Spray(shelf+Vector3.up*.152f,Vector3.right*width*.72f,Vector3.up*.85f,1);
+                Vector3 end=new(x-sign*.14f,-1.28f,5.19f+.23f*sign);
+                Sheet(shelf+Vector3.forward*.48f+Vector3.up*.16f,end,width*1.13f,.34f+.28f*sign,true);
+                Sheet(shelf+new Vector3(.44f*sign,.11f,.33f),end+new Vector3(sign*.55f,0,.23f),.55f,.93f,true);
+                end.y=-1.025f;
+                Spray(end,Vector3.right*1.55f,Vector3.forward*1.94f,.7f);
+                Spray(end+Vector3.up*.29f,Vector3.right*1.32f,Vector3.up*.98f,1);
+                Spray(end+Vector3.up*.19f,Vector3.forward*1.25f,Vector3.up*.86f,1);
+                for(int i=0;i<8;i++)
+                {
+                    float r=.21f+.15f*Cos(i*4);
+                    Rock(x+sign*(1.02f+.33f*Cos(i)),4.4f+.41f*i,r,r*1.4f,-.94f+.52f*r,-2);
+                }
+            }
+            Rock(54.88f,8.47f,.61f,1.46f,3.21f);
+            Rock(54.94f,6.84f,.42f,.92f,1.13f);
+            water.Emit(scenery,"Twin cascades",art.Surface("Cascade"));
+        }
+
+        sealed partial class GardenTrim
+        {
+            // In the local XY plane of the east abutment. Nothing projects
+            // into the middle 2.5 metres needed by the borrowed flight.
+            public void Abutment()
+            {
+                foreach(int s in new[]{-1,1})
+                {
+                    Vector3 At(float x,float y,float z=0) => new(s*x,y,z);
+                    foreach(float x in new[]{1.43f,2.84f})
+                    {
+                        Bar(At(x,3.61f),At(x,6.71f),.174f,.145f,grey*.64f);
+                        Bar(At(x,3.65f),At(x,4.02f),.31f,.22f,grey);
+                        Bar(At(x,6.33f),At(x,6.66f),.32f,.218f,grey);
+                        Bar(At(x,4.06f),At(x,4.13f),.26f,.217f,blue);
+                    }
+                    Bar(At(1.27f,6.73f),At(3,6.73f),.22f,.28f,wood);
+                    Bar(At(1.27f,6.56f),At(3,6.56f),.08f,.23f,gold);
+                    Bar(At(1.27f,4.23f),At(3,4.23f),.17f,.14f,grey);
+                    Bar(At(2.13f,4.31f),At(2.13f,6.46f),1.15f,.07f,dark);
+                    for(int k=-3;k<=3;k++)
+                    {
+                        float u=2.13f+.154f*k;
+                        Bar(At(u,4.38f,.056f),At(u,6.37f,.056f),.13f,.036f,blue*.72f);
+                    }
+                    for(int k=0;k<8;k++)
+                    {
+                        Vector3 Corner(int i,float r)
+                        {
+                            float a=i*PI/4;
+                            return At(2.13f+r*Cos(a),5.39f+r*Sin(a),.107f);
+                        }
+                        Bar(Corner(k,.49f),Corner(k+1,.49f),.06f,.055f,grey);
+                        Bar(Corner(k,.38f),Corner(k+1,.38f),.03f,.04f,gold);
+                        Bar(Corner(k,.38f),Corner(k+2,.38f),.025f,.036f,wood);
+                    }
+                }
+            }
+
+            public void Shutters()
+            {
+                foreach(int side in new[]{-1,1})
+                for(int floor=0;floor<3;floor++)
+                {
+                    float x=72+side*3.94f, y=5.6f+3.2f*floor;
+                    Vector3 At(float u,float h,float depth=0) => new(x+u,y+h,17.01f-depth);
+                    for(int i=-4;i<=4;i++)
+                    {
+                        float u=i*.286f;
+                        Bar(At(u,-.88f),At(u,.88f),i%4==0 ? .084f : .038f,.091f,dark);
+                        if(i==4) continue;
+                        Bar(At(u,.52f),At(u+.143f,.72f),.027f,.068f,wood);
+                        Bar(At(u+.143f,.72f),At(u+.286f,.52f),.027f,.068f,wood);
+                    }
+                    foreach(float h in new[]{-.84f,-.56f,.51f,.85f})
+                        Bar(At(-1.18f,h),At(1.18f,h),.069f,.121f,wood);
+                    Bar(At(-1.44f,1.04f),At(1.44f,1.04f),.14f,.48f,blue*.69f);
+                    Bar(At(-1.46f,.96f,.22f),At(1.46f,.96f,.22f),.032f,.044f,gold);
+                    Bar(At(-1.35f,-.95f),At(1.35f,-.95f),.12f,.29f,grey);
+                    foreach(int s in new[]{-1,1})
+                        Bar(At(s*1.31f,.72f),At(s*1.58f,1.04f),.12f,.14f,wood);
+                }
+            }
+        }
+
+        void TerraceFace()
+        {
+            var wall=Group("East abutment",scenery);
+            wall.SetLocalPositionAndRotation(new(91.96f,0,0),Quaternion.Euler(0,-90,0));
+            Bank("masonry",91.9f,0,.2f,6,3.60f,-.29f);
+            var trim=new GardenTrim();
+            trim.Abutment();
+            trim.Finish(wall,art.Surface("paint"),"Stone and bronze panels");
+        }
+
+        void ShutterBays(Transform night)
+        {
+            var detail=new GardenTrim();
+            detail.Shutters();
+            detail.Finish(night,art.Surface("paint"),"Lantern bays");
+        }
+    }
+}

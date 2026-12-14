@@ -242,7 +242,7 @@ namespace NullSpace.EditorTools
                 float x=-145+12*i;
                 float z=131+17*Cos(i*7);
                 float top=Abs(x-23)<19 ? 5 : 12+8*Sin(i*9)+4*Sin(i*2);
-                Outcrop(distant,x,z,15+4*Sin(i*5),12,top,-18,.37f,Color.white,5*Cos(i));
+                RidgePeak(distant,x,z,15+4*Sin(i*5),12,top,i+1);
             }
             for (int i=0;i<44;i++)
             {
@@ -250,7 +250,9 @@ namespace NullSpace.EditorTools
                 float x=32+Cos(a)*(91+14*Sin(7*a));
                 float z=35+Sin(a)*(64+11*Cos(3*a));
                 if (z<26 || (z>74 && Abs(x-23)<17)) continue;
-                Outcrop(distant,x,z,9+3*Cos(i),10,12+10*Sin(i*7)+3*Cos(i*3),-18,.5f,Color.white,4*Cos(i*13));
+                float peak=14+11*Sin(i*7)+4*Cos(i*3);
+                RidgePeak(distant,x,z,9+3*Cos(i),10,peak,i+33);
+                if(i%3==0) RidgePeak(distant,x+6,z-4,4,5,peak*.72f,i+12);
             }
             distant.Emit(scenery,"Horizon",art.Surface("Cliff"));
         }
@@ -303,6 +305,16 @@ namespace NullSpace.EditorTools
                 float h=3.5f+3*Sin(i*13)+2.6f*Cos(i*5);
                 Rock(x+Sin(i*2)*3,z,3+Cos(i),5,h,-13,2*Sin(i));
             }
+            // Stagger the middle distance on the two sides of the crossing.
+            foreach (int side in new[]{-1,1})
+            for (int i=0;i<6;i++)
+            {
+                float x=23.4f+side*(34+5*Cos(i*17+side));
+                float z=36+8*i+3*Sin(i);
+                float h=11+6*Cos(i*5+side)+3*Sin(i*7);
+                RidgePeak(Patch(cliffs,x,z),x,z,5.4f+Sin(i),5.4f,h,11*i+side);
+                RidgePeak(Patch(cliffs,x,z),x+side*3,z+3,3.48f,4.2f,h*.79f,i*4+side);
+            }
             FlushLandscape("Summit");
 
             // Broken stone apron beneath the study, with a second ridge hiding the
@@ -352,6 +364,7 @@ namespace NullSpace.EditorTools
             Ravine();
             LakeEdges();
             DetailBanks();
+            TerraceFace();
         }
     }
 }

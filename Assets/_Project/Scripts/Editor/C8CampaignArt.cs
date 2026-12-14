@@ -183,12 +183,13 @@ namespace NullSpace.EditorTools
                 "Cheek" when !main => "karst",
                 "Water" or "Pool" => "Shallows",
                 "Screen" when main => "Limewash",
-                "StudyWall" or "WestWing" or "Cheek" or "RearWall" or "RearSide" or "Partition" or "StairStop" or "Backing" => "Limewash",
+                "StudyWall" or "WestWing" or "Cheek" or "RearWall" or "RearSide" or "Partition" or "Backing" => "Limewash",
                 "Roof" or "Soffit" or "GalleryRoof" or "StudyRoof" or "Eave" or "Ceiling" or "Ridge" or "Cap" or "Crown" => "tile",
                 "House" or "Buttress" or "WestShore" or "DayWall" or "PavilionBase" or "Quay" or "Parapet" or "Pedestal" or "Base" => "masonry",
                 "Groove" or "Walk" or "Deck" or "Ramp" => "stone",
                 "LakeBed" or "ArchBacking" => "blue",
-                "NightSky" => "NightPlaster",
+                "StairStop" => "LandscapeScreen",
+                "NightSky" => "Twilight",
                 "NightCourt" or "NightPath" => "paver",
                 "Light" or "Moon" or "Tip" => "paper",
                 "Diamond" or "Lip" or "Slip" or "Edge" or "Rim" or "Seam" or "Key" or "ScreenMark" or "Segment" or "Hand" => "bronze",
@@ -212,6 +213,13 @@ namespace NullSpace.EditorTools
                 var pos=t.localPosition;
                 pos.x*=1.17f;
                 t.localPosition=pos;
+            }
+            // Set the masonry back behind the carved panels. Only the renderer
+            // moves. The trim and sill stay behind the original x=91.8 face.
+            if (id=="House" && main)
+            {
+                t.localPosition+=Vector3.right*.085f;
+                t.localScale-=Vector3.right*.17f;
             }
             if (id=="ArchBacking" && family=="NightReflection")
             {

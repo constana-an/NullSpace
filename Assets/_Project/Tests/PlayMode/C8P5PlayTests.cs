@@ -144,6 +144,12 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsNotNull(outside.Find(name).GetComponent<MeshRenderer>(),name);
             Assert.AreEqual(5,outside.GetComponentsInChildren<MeshRenderer>()
                 .Count(r=>r.name.StartsWith("Gallery fretwork ")));
+            var falls=outside.Find("Twin cascades").GetComponent<MeshRenderer>();
+            Assert.AreEqual("Cascade",falls.sharedMaterial.name);
+            Assert.Greater(falls.bounds.max.y,8,"The source must clear the gallery");
+            Assert.Less(falls.bounds.min.y,-1.05f,"The falls must reach the ravine pool");
+            var panels=outside.Find("East abutment/Stone and bronze panels").GetComponent<MeshRenderer>();
+            Assert.GreaterOrEqual(panels.bounds.min.x,91.8f,"Carving protrudes into island path");
             var clouds=sea.bounds;
             Assert.Less(clouds.min.z,yard.study.bounds.min.z);
             Assert.Greater(clouds.max.z,yard.tower.bounds.max.z);
@@ -159,6 +165,12 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsEmpty(pond.GetComponentsInChildren<Collider>(true));
                 Assert.Less(pond.GetComponent<MeshRenderer>().bounds.max.y,root.transform.position.y);
             }
+            Assert.AreEqual("LandscapeScreen",meshes.Single(r=>r.name=="StairStop").sharedMaterial.name);
+            Assert.AreEqual(2,meshes.Count(r=>r.name=="NightSky" && r.sharedMaterial.name=="Twilight"));
+            var bays=meshes.Where(r=>r.name=="Lantern bays").OrderBy(r=>r.bounds.center.y).ToArray();
+            Assert.AreEqual(2,bays.Length);
+            Assert.AreEqual(6.7f,bays[0].bounds.center.y+bays[1].bounds.center.y,.01f);
+            Assert.IsTrue(bays.All(r=>r.gameObject.layer==1 && !r.GetComponent<Collider>()));
             var inset=meshes.Single(r=>r.name=="ArchBacking").bounds;
             Assert.Less(inset.max.y,3.35f,"Reflected arch breaks the lake surface");
             Assert.LessOrEqual(inset.extents.z,1.36f);

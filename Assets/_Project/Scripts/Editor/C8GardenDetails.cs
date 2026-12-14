@@ -7,7 +7,7 @@ namespace NullSpace.EditorTools
     {
         // Group fixed detail by wall, shore or gallery. The miniature has its own mesh
         // in each borrowed copy, so its renderers follow the window transaction.
-        sealed class GardenTrim
+        sealed partial class GardenTrim
         {
             readonly LandscapeMesh mesh=new();
             static readonly Color dark=new(.21f,.164f,.128f);
