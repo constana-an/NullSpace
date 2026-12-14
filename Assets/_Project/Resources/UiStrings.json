@@ -1,5 +1,13 @@
 {
   "entries": [
+    {"key": "c8.lake", "en": "Reach the pine beyond the moon gate", "zh": "走到月门后的松树旁"},
+    {"key": "c8.day", "en": "Day / Folded stair", "zh": "白天 / 收起的梯子"},
+    {"key": "c8.night", "en": "Night / Open stair", "zh": "夜园 / 展开的梯子"},
+    {"key": "c8.pavilion", "en": "Pavilion", "zh": "亭子"},
+    {"key": "c8.turn", "en": "{0}  Source     Forward / Back  Turn ring     {1}  {2}     {3}  Cancel", "zh": "{0}  选景     前 / 后  转动月门     {1}  {2}     {3}  取消"},
+    {"key": "c8.single", "en": "{0}  {1}      {2}  Cancel", "zh": "{0}  {1}      {2}  取消"},
+    {"key": "c8.basin", "en": "Single bridge", "zh": "单桥"},
+    {"key": "c8.garden", "en": "Garden", "zh": "整园"},
     {"key": "c8.mountain", "en": "Cross the gorge to the red gate", "zh": "穿过峡谷，走到朱门前"},
     {"key": "c8.stone", "en": "Scholar's rock", "zh": "太湖石"},
     {"key": "c8.passage", "en": "Rock opening", "zh": "石孔"},

@@ -10,6 +10,7 @@ namespace NullSpace.Playtests
 
         bool Returning => window.Current != C8Window.Piece.None;
         public bool CanInteract => isActiveAndEnabled && window.CanInteract &&
+            (window.first != C8Window.Piece.Pavilion || window.input.Motor.FeetPosition.x < transform.position.x + 1.5f) &&
             window.LastBorrowed != C8Window.Piece.None;
         public string Verb => window.Id + "  " + UiText.Get(Returning ? "c8.return" : "c8.reborrow")
             + "  /  " + UiText.Get(C8Window.NameKey(window.LastBorrowed));

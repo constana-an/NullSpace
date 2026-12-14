@@ -16,6 +16,15 @@ namespace NullSpace.Playtests
         int frames;
         bool recording;
 
+        internal void StartSpan(C8Courtyard span)
+        {
+            yard = span;
+            ownsLanguage = !NullSpace.Core.UiText.LanguageInMemory;
+            if (ownsLanguage) NullSpace.Core.UiText.UseInMemoryLanguage(NullSpace.Core.UiLanguage.Chinese);
+            input = yard.window.input;
+            StartCapture();
+        }
+
         void StartCapture()
         {
             output = System.Environment.GetEnvironmentVariable("C8_RECORD_DIR");
@@ -107,9 +116,100 @@ namespace NullSpace.Playtests
             yield return new WaitForSeconds(.8f);
         }
 
+        IEnumerator LakeWalk()
+        {
+            yield return Look(42,20);
+            yield return new WaitForSeconds(1.2f);
+            yield return Walk(-1.6f,true);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(.6f);
+            yield return Tap(Key.D);
+            yield return new WaitForSeconds(.8f);
+            yield return Tap(Key.R);
+            yield return Walk(0,true);
+            yield return Walk(82);
+            yield return Look(-90,24);
+            yield return new WaitForSeconds(.7f);
+            yield return Walk(2,true);
+            yield return Walk(85.75f);
+            yield return Look(0,14);
+            yield return Tap(Key.E);
+            if (yard.crossing.Current!=Piece.None) { Application.Quit(5); yield break; }
+            yield return Walk(82);
+            yield return Walk(0,true);
+            yield return Look(-90,24);
+            yield return new WaitForSeconds(1.5f);
+            yield return Walk(2,true);
+            yield return Walk(86);
+            yield return Walk(-1.6f,true);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(.8f);
+            yield return Tap(Key.D);
+            yield return new WaitForSeconds(1.5f);
+            yield return Tap(Key.W);
+            yield return new WaitForSeconds(1.3f);
+            yield return Tap(Key.R);
+            yield return Walk(0,true);
+            yield return Walk(97.5f);
+            yield return Look(90,-21);
+            yield return new WaitForSeconds(1.4f);
+            yield return Walk(-1.6f,true);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(1.3f);
+            yield return Tap(Key.R);
+            yield return Walk(0,true);
+            yield return Look(90,-21);
+            yield return new WaitForSeconds(.85f);
+            yield return Walk(105);
+            yield return new WaitForSeconds(1);
+            yield return Look(0,13);
+            yield return new WaitForSeconds(.9f);
+            yield return Tap(Key.E);
+            yield return Look(90);
+            yield return Walk(111);
+            yield return new WaitForSeconds(1.8f);
+            recording=false;
+        }
+
+        IEnumerator SpanWalk()
+        {
+            foreach (var piece in new[] { Piece.Single, Piece.GardenSide, Piece.Garden })
+            {
+                yield return Tap(Key.E);
+                if (piece!=Piece.Single) yield return Tap(Key.D);
+                yield return new WaitForSeconds(2);
+                yield return Tap(Key.R);
+                if (yard.window.Current!=piece) { Application.Quit(4); yield break; }
+                Debug.Log($"[C8 capture] placed {piece}");
+                yield return Look(0,18);
+                yield return new WaitForSeconds(1);
+                if (piece!=Piece.Garden) yield return Look(-90);
+            }
+            yield return Look(0,12);
+            yield return Walk(32.4f,true);
+            yield return Walk(29.4f);
+            yield return Walk(51.6f,true);
+            yield return Walk(23.4f);
+            yield return Walk(63,true);
+            yield return Look(180,12);
+            yield return Walk(51.6f,true);
+            yield return Walk(29.4f);
+            yield return Walk(32.4f,true);
+            yield return Walk(23.4f);
+            yield return Walk(20.9f,true);
+            yield return new WaitForSeconds(1);
+            recording = false;
+        }
+
         IEnumerator Route(bool wrong)
         {
             yield return new WaitForSeconds(1.8f);
+            if (yard.spanProbe) { yield return SpanWalk(); yield break; }
+            if (Lake)
+            {
+                yield return LakeWalk();
+                yield break;
+            }
             yield return Look(80,-14);
             yield return new WaitForSeconds(1);
             yield return Look(180);

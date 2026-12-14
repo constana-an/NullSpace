@@ -7,7 +7,7 @@ namespace NullSpace.Playtests
     // The builder bakes a separate pair of solids and visual-only previews per landing.
     public sealed class C8Window : MonoBehaviour, IInteractable, IFrameSession
     {
-        public enum Piece { None, Stairs, Bridge, Stone, Passage, Leaf }
+        public enum Piece { None, Stairs, Bridge, Stone, Passage, Leaf, DayBack, Day, NightBack, Night, Pavilion, Single, GardenSide, Garden }
 
         [System.Serializable]
         public class Option
@@ -25,9 +25,30 @@ namespace NullSpace.Playtests
 
         public Camera detail;
         public Option[] crops;
-        public bool Zoom => crops != null && crops.Length > 0;
+        public Piece first = Piece.Stone;
+        public bool HasOptions => crops != null && crops.Length > 0;
+        public bool Zoom => HasOptions && first == Piece.Stone;
+        public bool Dial => first == Piece.DayBack;
+        public Transform ring;
+        bool turnHeld;
+        bool forward;
+        public static bool Reversed(Piece p) => p is Piece.NightBack or Piece.DayBack;
+        public void ReadDial()
+        {
+            if (!Dial || !Framing || !input.HasFocus) return;
+            var move = input.RawMove;
+            bool held = Mathf.Abs(move.y) > .55f;
+            if (held && !turnHeld && Mathf.Abs(move.x)<.5f && Selection != Piece.None)
+            {
+                forward = !forward;
+                Select(Selection + (forward ? 1 : -1));
+            }
+            turnHeld = held;
+        }
         public static string NameKey(Piece p) => p switch {
             Piece.Stairs => "c8.stairs", Piece.Bridge => "c8.bridge", Piece.Stone => "c8.stone",
+            Piece.DayBack or Piece.Day => "c8.day", Piece.NightBack or Piece.Night => "c8.night",
+            Piece.Pavilion => "c8.pavilion", Piece.Single => "c8.basin", Piece.GardenSide or Piece.Garden => "c8.garden",
             Piece.Passage => "c8.passage", Piece.Leaf => "c8.leaf", _ => "c8.return"
         };
         public Piece Current { get; private set; }
@@ -42,8 +63,8 @@ namespace NullSpace.Playtests
             input.Motor.IsGrounded && !input.Motor.InStasis;
         public Option Of(Piece piece)
         {
-            if (!Zoom) return piece == Piece.Stairs ? stairs : piece == Piece.Bridge ? bridge : null;
-            int index = (int)piece - (int)Piece.Stone;
+            if (!HasOptions) return piece == Piece.Stairs ? stairs : piece == Piece.Bridge ? bridge : null;
+            int index = (int)piece - (int)first;
             return index >= 0 && index < crops.Length ? crops[index] : null;
         }
         public GameObject Active => Of(Current)?.solid;
@@ -67,7 +88,9 @@ namespace NullSpace.Playtests
             overview.enabled = true;
             // Show the proposed result. The live support stays in the physics scene throughout.
             if (Active) SetVisible(Active, false);
-            if (Zoom) Select(Current == Piece.None ? Piece.Stone : Current);
+            turnHeld = true;
+            forward = Current != Piece.None && !Reversed(Current);
+            if (HasOptions) Select(Current == Piece.None ? first : Current);
             else Select(Current == Piece.Stairs ? Piece.Bridge : Piece.Stairs);
         }
 
@@ -85,15 +108,27 @@ namespace NullSpace.Playtests
                 o.preview.SetActive(show);
                 o.outline.SetActive(show);
             }
-            if (Zoom)
+            if (HasOptions)
             {
+                if (ring)
+                {
+                    Piece shown = Framing && piece != Piece.None ? piece : Current;
+                    ring.localRotation = Quaternion.Euler(0,0,shown == Piece.None || Reversed(shown) ? 180 : 0);
+                }
                 var focus = Of(piece);
                 foreach (var crop in crops) Toggle(crop, crop == focus);
+                if (!detail) return;
                 detail.enabled = Framing;
                 if (Framing)
                 {
                     focus ??= Of(Current);
-                    detail.orthographicSize = focus.width * .76f;
+                    if (!Zoom)
+                    {
+                        detail.orthographicSize = Mathf.Max(focus.width,focus.width/detail.aspect);
+                        detail.transform.position = focus.focalPoint - detail.transform.forward*16;
+                        return;
+                    }
+                    detail.orthographicSize = Mathf.Max(focus.width * .76f, focus.width*.57f/detail.aspect);
                     detail.transform.rotation = Quaternion.Euler(piece == Piece.Leaf ? 9 : 4,180,0);
                     detail.transform.position = focus.focalPoint - detail.transform.forward * 5;
                 }
@@ -108,11 +143,17 @@ namespace NullSpace.Playtests
         public void Cycle(int step)
         {
             if (!Framing || step == 0) return;
-            if (Zoom)
+            if (HasOptions)
             {
-                int index = Selection == Piece.None ? -1 : (int)Selection - (int)Piece.Stone;
-                index = Mathf.Clamp(index + System.Math.Sign(step), Current == Piece.None ? 0 : -1, crops.Length-1);
-                Select(index < 0 ? Piece.None : Piece.Stone + index);
+                int stride = Dial ? 2 : 1;
+                int index = Selection == Piece.None ? -1 : ((int)Selection - (int)first)/stride;
+                int count = crops.Length/stride;
+                int min = Current == Piece.None ? 0 : -1;
+                index += System.Math.Sign(step);
+                if (Zoom) index = Mathf.Clamp(index,min,count-1);
+                else if (index >= count) index = min;
+                else if (index < min) index = count-1;
+                Select(index < 0 ? Piece.None : first + index*stride + (Dial && forward ? 1 : 0));
                 return;
             }
             if (Current == Piece.None) Select(Selection == Piece.Stairs ? Piece.Bridge : Piece.Stairs);
@@ -185,6 +226,7 @@ namespace NullSpace.Playtests
                 old.SetActive(false);
             }
             Current = next;
+            if (ring) ring.localRotation = Quaternion.Euler(0,0,next == Piece.None || Reversed(next) ? 180 : 0);
             if (candidate != null)
             {
                 LastBorrowed = next;
@@ -199,7 +241,7 @@ namespace NullSpace.Playtests
         internal void RestoreSnapshot(Piece current, Piece last)
         {
             Cancel();
-            if (Zoom)
+            if (HasOptions)
             {
                 foreach (var crop in crops) crop.solid.SetActive(crop == Of(current));
             }
@@ -209,6 +251,7 @@ namespace NullSpace.Playtests
                 bridge.solid.SetActive(current == Piece.Bridge);
             }
             Current = current;
+            if (ring) ring.localRotation = Quaternion.Euler(0,0,current == Piece.None || Reversed(current) ? 180 : 0);
             LastBorrowed = last;
             ErrorKey = null;
             ErrorUntil = 0;

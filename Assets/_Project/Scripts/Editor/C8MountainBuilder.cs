@@ -30,7 +30,7 @@ namespace NullSpace.EditorTools
             court.gallery = Slab("Gate",gate,gate+5);
             Box(yard,"Quay",new(29.15f,.6f,1),new(.3f,5.2f,8),stone);
             Box(yard,"Pool",new(47,-1.1f,0),new(36,.1f,19),water,false);
-            Box(yard,"FarWall",new(gate+5,3.5f,0),new(.3f,7,6),stone);
+            if (!Lake) Box(yard,"FarWall",new(gate+5,3.5f,0),new(.3f,7,6),stone);
             Landscape();
             foreach (float x in new[]{40f,61f})
             {
@@ -40,11 +40,14 @@ namespace NullSpace.EditorTools
             foreach (int sign in new[]{-1,1})
             {
                 Box(yard,"Gatepost",new(gate+3.7f,h+1.7f,sign*1.24f),new(.46f,3.4f,.46f),accent);
-                Box(yard,"Door",new(gate+3.85f,h+1.6f,sign*.51f),new(.2f,3.2f,.98f),accent);
-                Box(yard,"DoorFrame",new(gate+3.73f,h+1.6f,sign*.94f),new(.06f,3.2f,.09f),ink,false);
-                Box(yard,"Knocker",new(gate+3.7f,h+1.48f,sign*.19f),new(.12f,.16f,.16f),wood,false);
-                for (int i=0;i<6;i++)
-                    Box(yard,"Lattice",new(gate+3.71f,h+2+i*.16f,sign*.46f),new(.08f,.038f,.81f),wood,false);
+                if (!Lake)
+                {
+                    Box(yard,"Door",new(gate+3.85f,h+1.6f,sign*.51f),new(.2f,3.2f,.98f),accent);
+                    Box(yard,"DoorFrame",new(gate+3.73f,h+1.6f,sign*.94f),new(.06f,3.2f,.09f),ink,false);
+                    Box(yard,"Knocker",new(gate+3.7f,h+1.48f,sign*.19f),new(.12f,.16f,.16f),wood,false);
+                    for (int i=0;i<6;i++)
+                        Box(yard,"Lattice",new(gate+3.71f,h+2+i*.16f,sign*.46f),new(.08f,.038f,.81f),wood,false);
+                }
                 Box(yard,"Wing",new(gate+3.7f,h+3.59f,sign*1.97f),new(1.2f,.16f,.64f),ink,false);
                 Box(yard,"WingTip",new(gate+3.7f,h+3.75f,sign*2.33f),new(1.35f,.22f,.23f),ink,false);
             }
@@ -86,7 +89,7 @@ namespace NullSpace.EditorTools
             // Pitched silhouettes beyond the gorge stay outside both capture groups.
             Material haze = Tone("Haze",Color.Lerp(Membrane,Ivory,.62f),true);
             Material mist = Tone("Mist",Color.Lerp(Membrane,Ivory,.30f),true);
-            for (int side=0;side<3;side++)
+            for (int side=0;side<(Lake ? 2 : 3);side++)
             {
                 var ridge = Group("Ridge",yard);
                 ridge.SetPositionAndRotation(side == 2 ? new Vector3(82,0,0) : new Vector3(42,0,side==0 ? -32 : 32),
