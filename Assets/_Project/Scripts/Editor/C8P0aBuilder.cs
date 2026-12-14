@@ -16,6 +16,7 @@ namespace NullSpace.EditorTools
     public sealed partial class C8P0aBuilder
     {
         const string DataRoot = "Assets/_Project/Data/Prototypes/C8/";
+        public const string FirstPlayScenePath = "Assets/_Project/Scenes/C8_P4.unity";
         public const string GardenScenePath = "Assets/_Project/Scenes/C8_P3.unity";
         public const string SpanScenePath = "Assets/_Project/Scenes/C8_P2Span.unity";
         public const string LakeScenePath = "Assets/_Project/Scenes/C8_P2.unity";
@@ -42,7 +43,8 @@ namespace NullSpace.EditorTools
         }
 
         Layout data;
-        bool Garden => data.levelId == "C8_P3";
+        bool FirstPlay => data.levelId == "C8_P4";
+        bool Garden => FirstPlay || data.levelId == "C8_P3";
         bool Lake => Garden || data.levelId == "C8_P2";
         bool Mountain => Lake || data.levelId == "C8_P1";
         bool Dual => Mountain || data.levelId == "C8_P0b" || data.levelId == "C8_P0c";
@@ -70,6 +72,10 @@ namespace NullSpace.EditorTools
 
         [MenuItem("NULL SPACE/Levels/C8 P3/Generate and Open")]
         public static void OpenGarden() => OpenScene(GardenScenePath);
+        [MenuItem("NULL SPACE/Levels/C8 P4/Generate and Open")]
+        public static void OpenFirstPlay() => OpenScene(FirstPlayScenePath);
+        public static void GenerateFirstPlay() => GenerateScene(FirstPlayScenePath);
+
         public static void GenerateGarden() => GenerateScene(GardenScenePath);
 
         public static void GenerateLake() => GenerateScene(LakeScenePath);
@@ -171,11 +177,11 @@ namespace NullSpace.EditorTools
             if (probe) path = LakeScenePath;
             string file = DataRoot + Path.GetFileNameWithoutExtension(path).Substring("C8_".Length) + ".json";
             string json = File.ReadAllText(file);
-            data = path == GardenScenePath || path == LakeScenePath || path == MountainScenePath ? JsonUtility.FromJson<MountainLayout>(json) : JsonUtility.FromJson<Layout>(json);
+            data = path == FirstPlayScenePath || path == GardenScenePath || path == LakeScenePath || path == MountainScenePath ? JsonUtility.FromJson<MountainLayout>(json) : JsonUtility.FromJson<Layout>(json);
             if (data.levelId != Path.GetFileNameWithoutExtension(path) || data.abilities == null || data.steps < 2)
                 throw new InvalidDataException(file);
             foreach (PlayerVerb verb in Enum.GetValues(typeof(PlayerVerb)))
-                if (data.abilities.Allows(verb)) throw new InvalidDataException(verb.ToString());
+                if (data.abilities.Allows(verb) != (FirstPlay && verb==PlayerVerb.Scan)) throw new InvalidDataException(verb.ToString());
 
             stone = Tone("Stone", Membrane, true);
             ink = Tone("Ink", Navy, true);
@@ -190,6 +196,7 @@ namespace NullSpace.EditorTools
             info.LevelId = data.levelId;
             info.Abilities = data.abilities;
             var court = yard.gameObject.AddComponent<C8Courtyard>();
+            court.firstPlay = FirstPlay;
             court.hud = Group("Hints", yard).gameObject.AddComponent<UIDocument>();
             court.hud.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(LevelSceneGenerator.HudPanelSettingsPath);
             if (!court.hud.panelSettings) throw new InvalidDataException("Missing PS_HUD");
@@ -229,7 +236,7 @@ namespace NullSpace.EditorTools
             if (path == TrialScenePath || Mountain)
             {
                 court.trial = yard.gameObject.AddComponent<C8Trial>();
-                court.trial.layout = (Garden ? "P3.1-" : Lake ? "P2.1-" : Mountain ? "P1.1-" : "P0c.1-") + Hash128.Compute(JsonUtility.ToJson(data));
+                court.trial.layout = (FirstPlay ? "P4.1-" : Garden ? "P3.1-" : Lake ? "P2.1-" : Mountain ? "P1.1-" : "P0c.1-") + Hash128.Compute(JsonUtility.ToJson(data));
                 if (!Mountain) court.trial.platform = yard.Find("Collision/Platform").GetComponent<Collider>();
             }
             var bank = Group("BankPanel", yard);

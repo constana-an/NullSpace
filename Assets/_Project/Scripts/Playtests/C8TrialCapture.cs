@@ -1,6 +1,9 @@
 #if C8_TRIAL_CAPTURE
 using System.Collections;
 using System.IO;
+using System.Collections.Generic;
+using NullSpace.Core;
+using UnityEngine.UIElements;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -37,8 +40,44 @@ namespace NullSpace.Playtests
             Time.captureFramerate = 30;
             QualitySettings.vSyncCount = 0;
             Application.runInBackground = true;
-            StartCoroutine(Record());
+            string mode = System.Environment.GetEnvironmentVariable("C8_P4_PROFILE");
+            profileMenu = yard.firstPlay && mode=="menu";
+            if (yard.firstPlay && (mode=="1" || profileMenu))
+            {
+                Time.captureFramerate = 60;
+                Application.targetFrameRate = -1;
+                recording = profiling = true;
+                Debug.Log($"[P4 profile] {Screen.width}x{Screen.height} {SystemInfo.graphicsDeviceName}");
+            }
+            else StartCoroutine(Record());
             StartCoroutine(Route(System.Environment.GetEnvironmentVariable("C8_WRONG") == "1"));
+        }
+
+        bool profiling, profileMenu;
+        double lastTime;
+        readonly List<(int frame,double ms)> timings = new(16000);
+        readonly List<(int frame,string action)> marks = new(128);
+
+        partial void Measure(string action)
+        {
+            if (profiling) marks.Add((Time.frameCount,action));
+        }
+
+        // Early Update to early Update, wall clock, with no ReadPixels, JPEG or trace writes en route.
+        void Update()
+        {
+            if (!profiling) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (lastTime>0) timings.Add((Time.frameCount-1,(now-lastTime)*1000));
+            lastTime = now;
+            if (recording) return;
+            profiling = false;
+            using (var trace = new StreamWriter(Path.Combine(output,"frames.tsv")))
+                foreach (var t in timings) trace.WriteLine(System.FormattableString.Invariant($"{t.frame}\t{t.ms:F4}"));
+            using (var trace = new StreamWriter(Path.Combine(output,"events.tsv")))
+                foreach (var e in marks) trace.WriteLine($"{e.frame}\t{e.action}");
+            Debug.Log($"[P4 profile] {timings.Count} frames, {marks.Count} events, exit={yard.Reached}");
+            Application.Quit(yard.Reached ? 0 : 1);
         }
 
         IEnumerator Record()
@@ -291,9 +330,29 @@ namespace NullSpace.Playtests
             recording=false;
         }
 
+        void SubmitMenu(string id)
+        {
+            var button = yard.hud.rootVisualElement.Q<Button>(id);
+            using var submit = NavigationSubmitEvent.GetPooled();
+            submit.target = button;
+            button.SendEvent(submit);
+        }
+
         IEnumerator Route(bool wrong)
         {
+            if (profileMenu)
+            {
+                for (int i=0; i<12; i++) yield return null;
+                Measure("new-trial");
+                SubmitMenu("NewTrial");
+                yield return null;
+                if (GamePause.IsPaused) { Application.Quit(10); yield break; }
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                Measure("playing");
+            }
             yield return new WaitForSeconds(1.8f);
+            if (profiling) Debug.Log($"[P4 profile] vSync={QualitySettings.vSyncCount} target={Application.targetFrameRate}");
             if (yard.spanProbe) { yield return SpanWalk(); yield break; }
             if (Garden)
             {
@@ -308,6 +367,18 @@ namespace NullSpace.Playtests
             yield return Look(80,-14);
             yield return new WaitForSeconds(1);
             yield return Look(180);
+            if (yard.firstPlay && !profiling)
+            {
+                GamePause.Pause();
+                yield return null;
+                SubmitMenu("Hint");
+                for (int i=0;i<60;i++) yield return null;
+                GamePause.Resume();
+                yield return null;
+                yield return Tap(Key.Tab);
+                yield return new WaitForSeconds(2);
+            }
+            Measure("enter A");
             yield return Tap(Key.E);
             yield return new WaitForSeconds(.9f);
             if (wrong)
@@ -324,6 +395,19 @@ namespace NullSpace.Playtests
             yield return new WaitForSeconds(1.15f);
             yield return Tap(Key.R);
             if (yard.window.Current != Piece.Bridge) { Application.Quit(4); yield break; }
+            if (yard.firstPlay && !profiling)
+            {
+                yield return Walk(6);
+                yield return Tap(Key.Tab);
+                yield return new WaitForSeconds(2);
+                yield return Tap(Key.Tab);
+                if (System.Environment.GetEnvironmentVariable("C8_SHORT")=="1")
+                {
+                    returned=true;
+                    recording=false;
+                    yield break;
+                }
+            }
             yield return Walk(14);
             yield return Walk(-1.86f,true);
             yield return Look(212);

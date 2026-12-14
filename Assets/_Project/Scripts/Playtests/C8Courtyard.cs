@@ -9,7 +9,7 @@ namespace NullSpace.Playtests
     {
         public C8Window window, secondWindow, tunnel, leaf;
         public C8Window crossing, moon, pavilion;
-        public bool spanProbe;
+        public bool spanProbe, firstPlay;
         public C8Window model;
         public Collider study,tower;
         float settled;
@@ -35,7 +35,7 @@ namespace NullSpace.Playtests
             input.DisableDebugMovement = true;
             Debug.Assert(input.Level && !input.Level.InSequence);
             foreach (PlayerVerb verb in System.Enum.GetValues(typeof(PlayerVerb)))
-                Debug.Assert(!LevelInfo.IsAllowed(input.Level, verb), $"C8: {verb} enabled");
+                Debug.Assert(LevelInfo.IsAllowed(input.Level,verb)==(firstPlay && verb==PlayerVerb.Scan), $"C8: unexpected {verb} setting");
             var root = hud.rootVisualElement;
             root.style.alignItems = Align.Center;
             dot = new VisualElement();
@@ -130,6 +130,7 @@ namespace NullSpace.Playtests
             }
             if ((Garden && feet.z>22.4f && feet.y<6) || (spanProbe && feet.y < 6) || feet.y < -.5f || (Lake && feet.x > 62 && feet.y < 2.95f))
             {
+                if (firstPlay) trial.Fell();
                 if (Frame) Frame.Cancel();
                 input.Respawn.Respawn();
                 input.PlayerCamera.SetPitch(0);

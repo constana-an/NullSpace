@@ -17,6 +17,7 @@ namespace NullSpace.Playtests
             public Vector3 focalPoint;
         }
 
+        internal System.Action<C8Window,string> Feedback;
         public string Id;
         public PlayerInputController input;
         public Camera overview;
@@ -204,6 +205,7 @@ namespace NullSpace.Playtests
             if (Framing && Turning)
             {
                 axis.Set(true,Selection==Piece.Garden);
+                Feedback?.Invoke(this,"turn");
                 Cancel();
                 return;
             }
@@ -212,6 +214,7 @@ namespace NullSpace.Playtests
 
         bool Reject(string key, Vector3 point)
         {
+            Feedback?.Invoke(this,"reject " + key);
             ErrorKey = key;
             Conflict = point;
             ErrorUntil = Time.time + 2;
@@ -258,6 +261,7 @@ namespace NullSpace.Playtests
                 SetVisible(old, true);
                 old.SetActive(false);
             }
+            string action = next==Piece.None ? "return" : old ? "replace" : "borrow";
             Current = next;
             if (ring) ring.localRotation = Quaternion.Euler(0,0,next == Piece.None || Reversed(next) ? 180 : 0);
             if (candidate != null)
@@ -267,6 +271,7 @@ namespace NullSpace.Playtests
             }
             ErrorKey = null;
             Physics.SyncTransforms();
+            Feedback?.Invoke(this,action);
             return true;
         }
 

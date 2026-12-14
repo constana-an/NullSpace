@@ -28,7 +28,7 @@ namespace NullSpace.Playtests
             public string layout, run;
             public Zone zone;
             public Piece a, lastA, b, lastB, c, lastC, d, lastD, e, lastE, f, lastF, g, lastG, h, lastH;
-            public bool open, aligned;
+            public bool open, aligned, english;
             public bool reached;
 
             static bool ValidWindow(Piece current, Piece last) =>
@@ -66,7 +66,7 @@ namespace NullSpace.Playtests
                 c == other.c && lastC == other.lastC && d == other.d && lastD == other.lastD &&
                 e == other.e && lastE == other.lastE && f == other.f && lastF == other.lastF &&
                 g == other.g && lastG == other.lastG &&
-                h==other.h && lastH==other.lastH && open==other.open && aligned==other.aligned;
+                h==other.h && lastH==other.lastH && open==other.open && aligned==other.aligned && english==other.english;
         }
 
 #if UNITY_EDITOR
@@ -79,7 +79,7 @@ namespace NullSpace.Playtests
         C8Courtyard yard;
         PlayerInputController input;
         Snapshot saved;
-        bool ready;
+        bool ready, summitLogged;
         float noticeUntil, retryAfter;
         string notice, journal;
         public string RunId { get; private set; }
@@ -96,12 +96,13 @@ namespace NullSpace.Playtests
             yard = court;
             ownsLanguage = !UiText.LanguageInMemory;
             if (ownsLanguage) UiText.UseInMemoryLanguage(UiLanguage.Chinese);
-            SetupPause();
             input = yard.window.input;
+            if (yard.firstPlay) SetupFeedback();
+            SetupPause();
             input.LocalResetRequested += Restart;
-            SavePath = Path.Combine(Application.persistentDataPath, Garden ? "C8-P3.json" : Lake ? "C8-P2.json" : Mountain ? "C8-P1.json" : "C8-P0c.json");
+            SavePath = Path.Combine(Application.persistentDataPath, yard.firstPlay ? "C8-P4.json" : Garden ? "C8-P3.json" : Lake ? "C8-P2.json" : Mountain ? "C8-P1.json" : "C8-P0c.json");
 #if UNITY_EDITOR
-            SavePath = TestPath ?? Path.Combine(Application.persistentDataPath, Garden ? "C8-P3-editor.json" : Lake ? "C8-P2-editor.json" : Mountain ? "C8-P1-editor.json" : "C8-P0c-editor.json");
+            SavePath = TestPath ?? Path.Combine(Application.persistentDataPath, yard.firstPlay ? "C8-P4-editor.json" : Garden ? "C8-P3-editor.json" : Lake ? "C8-P2-editor.json" : Mountain ? "C8-P1-editor.json" : "C8-P0c-editor.json");
 #endif
 #if C8_TRIAL_CAPTURE
             StartCapture();
@@ -117,7 +118,7 @@ namespace NullSpace.Playtests
             showMenu = TestPath == null || TestMenu;
             record = TestMenu;
 #elif C8_TRIAL_CAPTURE
-            showMenu = false;
+            showMenu = profileMenu;
 #endif
             try
             {
@@ -127,6 +128,7 @@ namespace NullSpace.Playtests
                     var snapshot = JsonUtility.FromJson<Snapshot>(File.ReadAllText(path));
                     if (!snapshot.Valid(layout,Mountain,Lake,Garden)) throw new InvalidDataException("Layout or window state mismatch");
                     pending = snapshot;
+                    if (yard.firstPlay) UiText.Language=snapshot.english ? UiLanguage.English : UiLanguage.Chinese;
                 }
             }
             catch (Exception e)
@@ -156,6 +158,7 @@ namespace NullSpace.Playtests
 
         void PauseChanged(bool paused)
         {
+            if (yard.firstPlay) ClearHelp();
             if (!welcome) LogEvent(paused ? "pause" : "play");
             confirming = false;
             if (!paused) shade.style.display = DisplayStyle.None;
@@ -165,6 +168,12 @@ namespace NullSpace.Playtests
         {
             if (string.IsNullOrEmpty(RunId)) RunId = Guid.NewGuid().ToString("N");
             started = Time.timeSinceLevelLoad;
+            wallStart=Time.realtimeSinceStartupAsDouble;
+            if (yard.firstPlay)
+            {
+                summitLogged = yard.Reached;
+                ResetFeedback();
+            }
             if (!record) return;
             journal = Path.Combine(Path.GetDirectoryName(SavePath),
                 $"trial-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{RunId}.tsv");
@@ -196,6 +205,11 @@ namespace NullSpace.Playtests
                 confirming = true;
                 return;
             }
+            if (yard.firstPlay && !welcome)
+            {
+                ClearHelp();
+                LogEvent("abandon");
+            }
             pending = null;
             RunId = null;
             Apply(Lake ? LakeStart() : new Snapshot { layout = layout, zone = Zone.Near });
@@ -222,7 +236,8 @@ namespace NullSpace.Playtests
             f = Lake ? yard.moon.Current : Piece.None, lastF = Lake ? yard.moon.LastBorrowed : Piece.None,
             g = Lake ? yard.pavilion.Current : Piece.None, lastG = Lake ? yard.pavilion.LastBorrowed : Piece.None,
             h = Garden ? yard.model.Current : Piece.None, lastH = Garden ? yard.model.LastBorrowed : Piece.None,
-            open = Garden && yard.model.axis.Open, aligned = Garden && yard.model.axis.Aligned
+            open = Garden && yard.model.axis.Open, aligned = Garden && yard.model.axis.Aligned,
+            english = yard.firstPlay && UiText.Language==UiLanguage.English
         };
 
         void Apply(Snapshot state)
@@ -285,6 +300,7 @@ namespace NullSpace.Playtests
 
         void Restart()
         {
+            if (yard.firstPlay) ClearHelp();
             var state = Current();
             if (!Garden) state.reached = false;
             if (Garden && SafeZone>=Zone.Outside)
@@ -314,7 +330,7 @@ namespace NullSpace.Playtests
             }
             Apply(state);
             LogEvent("reset");
-            Notify(Mountain && SafeZone == Zone.Platform ? "c8.bamboo" : "c8.restart",2);
+            Notify(yard.firstPlay ? "c8.retryHere" : Mountain && SafeZone == Zone.Platform ? "c8.bamboo" : "c8.restart",2);
             Flush(true);
         }
 
@@ -328,6 +344,11 @@ namespace NullSpace.Playtests
                 if (Mountain) row = row.TrimEnd('\n') + $"\t{yard.tunnel.Current}\t{yard.leaf.Current}\n";
                 if (Lake) row = row.TrimEnd('\n') + $"\t{yard.crossing.Current}\t{yard.moon.Current}\t{yard.pavilion.Current}\n";
                 if (Garden) row = row.TrimEnd('\n') + $"\t{yard.model.Current}\t{yard.model.axis.Open}\t{yard.model.axis.Aligned}\n";
+                if (yard.firstPlay)
+                {
+                    var pos=input.Motor.FeetPosition;
+                    row = row.TrimEnd('\n') + FormattableString.Invariant($"\t{Time.realtimeSinceStartupAsDouble-wallStart:F3}\t{pos.x:F2}\t{pos.y:F2}\t{pos.z:F2}\t{UiText.Language}\n");
+                }
                 File.AppendAllText(journal,row);
             }
             catch (Exception e)
@@ -347,6 +368,7 @@ namespace NullSpace.Playtests
             if (frame && (frame != framing || selection != frame.Selection))
             {
                 selection = frame.Selection;
+                if (yard.firstPlay) FrameChanged(frame);
                 LogEvent($"preview {(frame.Turning ? "Axis" : frame.Id)} {selection}");
             }
             framing = frame;
@@ -379,6 +401,15 @@ namespace NullSpace.Playtests
                     SafeZone = yard.Reached && feet.x <= ground.bounds.min.x + .8f ? Zone.Exit : Zone.Platform;
                 if (Mountain && before != SafeZone && SafeZone >= Zone.Platform)
                     Place(SafeZone);
+            }
+            if (yard.firstPlay)
+            {
+                if (yard.Reached && SafeZone==Zone.Tower && !summitLogged)
+                {
+                    summitLogged = true;
+                    Summit();
+                }
+                ObserveFeedback();
             }
             if (!SaveFailed || GameClock.UnscaledTime >= retryAfter) Flush();
         }
@@ -453,11 +484,24 @@ namespace NullSpace.Playtests
             }
             resume = Item(Continue);
             resume.name = "Continue";
+            if (yard.firstPlay) AddHelp(Item);
             fresh = Item(NewTrial);
             fresh.name = "NewTrial";
-            language = Item(() => UiText.Language = UiText.Language == UiLanguage.Chinese
-                ? UiLanguage.English : UiLanguage.Chinese);
-            quit = Item(() => Application.Quit());
+            language = Item(() => {
+                UiText.Language = UiText.Language == UiLanguage.Chinese ? UiLanguage.English : UiLanguage.Chinese;
+                if (yard.firstPlay && !welcome) LogEvent("language");
+            });
+            language.name = "Language";
+            quit = Item(() => {
+                if (yard.firstPlay && !welcome)
+                {
+                    ClearHelp();
+                    Flush();
+                    if (SaveFailed) return;
+                    LogEvent("quit");
+                }
+                Application.Quit();
+            });
             if (Application.isEditor) quit.style.display = DisplayStyle.None;
         }
 
@@ -475,7 +519,8 @@ namespace NullSpace.Playtests
                 fresh.text = UiText.Get(confirming ? "c8.replaceSave" : "c8.new");
                 fresh.style.backgroundColor = confirming ? NullSpacePalette.Salmon : NullSpacePalette.Ivory;
                 language.text = UiText.Get("c8.language");
-                quit.text = UiText.Get("menu.quit");
+                quit.text = UiText.Get(yard.firstPlay && !welcome ? "c8.saveQuit" : "menu.quit");
+                if (yard.firstPlay) DrawHelp();
                 heading = prompt = "";
                 if (welcome && notice == "c8.invalid") caption.text = UiText.Get(notice);
                 return;
@@ -489,9 +534,19 @@ namespace NullSpace.Playtests
             else if (GameClock.UnscaledTime < noticeUntil) heading = UiText.Get(notice);
         }
 
-        void OnApplicationQuit() { if (!welcome) Flush(); }
+        void OnApplicationQuit()
+        {
+            if (welcome) return;
+            if (yard.firstPlay)
+            {
+                ClearHelp();
+                LogEvent("end");
+            }
+            Flush();
+        }
         void OnDestroy()
         {
+            if (input) input.ScanToggled -= ToggleScan;
             GamePause.Changed -= PauseChanged;
             if (GamePause.BackHandler == Back) GamePause.BackHandler = null;
             if (GamePause.SubScreenOpen == InWelcome) GamePause.SubScreenOpen = null;
