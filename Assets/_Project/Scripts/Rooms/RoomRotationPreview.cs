@@ -257,6 +257,22 @@ namespace NullSpace.Rooms
             LandingCueCount = 1;
         }
 
+        /// <summary>
+        /// Issues #23: build the line pool the largest preview of these rooms needs, hidden, at level load, so the first Q
+        /// does not create the LineRenderer objects. Draws nothing (Show and Hide in the same call).
+        /// </summary>
+        public void Prewarm(IEnumerable<RoomShell> rooms)
+        {
+            IReadOnlyList<RotationAxis> axes = m_Axes;
+            RotationAxis selected = m_SelectedAxis;
+            m_Axes = null;
+            foreach (RoomShell room in rooms)
+                if (room != null && room.IsRotatable && !UsesLandingPreview(room)) Show(room, 1, true, true);
+            Hide();
+            m_Axes = axes;
+            m_SelectedAxis = selected;
+        }
+
         public void Hide()
         {
             for (int i = 0; i < m_Used; i++) m_Pool[i].gameObject.SetActive(false);

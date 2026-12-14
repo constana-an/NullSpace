@@ -133,6 +133,7 @@ namespace NullSpace.UI
             m_StuckText = root.Q<Label>("stuck-hint-text");
             m_ZoneBanner = root.Q<Label>("zone-banner");
             m_SaveNotice = root.Q<Label>("save-notice");
+            GlyphPrewarm.Warm(root); // Issues #23 / #27: rasterise the UI glyphs at level load, not on the first Q / C
             m_PauseSave = root.Q<Label>("pause-save");
             if (m_CutRing == null)
             {

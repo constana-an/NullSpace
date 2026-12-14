@@ -90,6 +90,7 @@ namespace NullSpace.Rooms
         {
             if (player == null) player = FindAnyObjectByType<PlayerMotor>();
             m_Rooms.AddRange(FindObjectsByType<RoomShell>(FindObjectsSortMode.None));
+            if (preview != null) preview.Prewarm(m_Rooms); // Issues #23: line pool built at load, not on the first Q
         }
 
         void OnDisable()
