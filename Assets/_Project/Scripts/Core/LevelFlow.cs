@@ -89,16 +89,41 @@ namespace NullSpace.Core
             }
         }
 
+        // Only a deliberate selection can replace the sanctuary checkpoint.
+        static bool? gardenReplay;
+        public static bool EnterGarden(bool replay = false)
+        {
+            const string id = NullSpace.Playtests.C8Trial.LevelId;
+            if (!GameProgress.Current.IsLevelUnlocked(id) || !Application.CanStreamedLevelBeLoaded(id) ||
+                !GameProgress.Current.RetrySave()) return false;
+            gardenReplay = replay;
+            LoadLevel(id);
+            return true;
+        }
+
+        internal static bool TakeGardenEntry(out bool replay)
+        {
+            bool selected = gardenReplay.HasValue;
+            replay = gardenReplay == true;
+            gardenReplay = null;
+            return selected;
+        }
+
         public static void Continue()
         {
 #if NULLSPACE_OPERA_REVIEW
             LoadLevel(OperaReviewProgress.ResumeScene);
 #else
-            LoadLevel(ContinueTarget);
+            if (ContinueTarget == NullSpace.Playtests.C8Trial.LevelId) EnterGarden();
+            else LoadLevel(ContinueTarget);
 #endif
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => PendingFadeIn = false;
+        static void ResetStatics()
+        {
+            gardenReplay = null;
+            PendingFadeIn = false;
+        }
     }
 }

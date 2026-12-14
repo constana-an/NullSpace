@@ -58,6 +58,7 @@ namespace NullSpace.Playtests
         void Changed(C8Window window, string action)
         {
             string change = $"{action} {window.Id} {(window.Turning ? window.Selection : window.Current)}";
+            if (campaign && !yard.Reached && !action.StartsWith("reject",StringComparison.Ordinal)) moves++;
             Measure(change);
             LogEvent("action " + change);
             SoundPlayer.Play2D(action switch {
@@ -150,7 +151,7 @@ namespace NullSpace.Playtests
             var offset = point - camera.transform.position;
             float distance = offset.magnitude;
             if (!scanning && (distance > 4.5f || focus.Current != Piece.None)) return;
-            if (input.Interaction.CurrentTarget == focus) return;
+            if (ReferenceEquals(input.Interaction.CurrentTarget,focus)) return;
             var pos = camera.WorldToViewportPoint(point);
             bool visible = pos.z > 0 && pos.x > .08f && pos.x < .92f && pos.y > .10f && pos.y < .9f;
             if (scanning && distance > 14f) return;

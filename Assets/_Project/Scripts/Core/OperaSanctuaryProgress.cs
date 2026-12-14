@@ -51,7 +51,7 @@ namespace NullSpace.Core
         public void Complete()
         {
             var progress = GameProgress.Current;
-            if (!Finished) progress.MarkCompleted(Opera, seconds, moves);
+            if (!Finished) progress.MarkCompleted(Opera, seconds, moves, advance: false);
             var chapter = Chapters.Of(Opera);
             if (chapter != null && !progress.IsChapterCompleted(chapter.Id))
                 progress.MarkChapterCompleted(chapter.Id);

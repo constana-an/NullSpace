@@ -16,6 +16,7 @@
             <ui:Label name="summit-title" class="chapter-card-title" picking-mode="Ignore" />
             <ui:VisualElement class="chapter-complete-buttons" picking-mode="Ignore">
                 <ui:Button name="summit-explore" class="menu-button" />
+                <ui:Button name="summit-garden" class="menu-button" style="display: none;" />
                 <ui:Button name="summit-menu" class="menu-button" />
             </ui:VisualElement>
         </ui:VisualElement>

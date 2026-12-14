@@ -516,7 +516,10 @@ namespace NullSpace.Core
             => MarkCompleted(levelId, seconds, -1);
 
         /// <summary>Records independent minima for completion time and counted moves (-1 leaves moves unknown).</summary>
-        public void MarkCompleted(string levelId, float seconds, int moves)
+        public void MarkCompleted(string levelId, float seconds, int moves) =>
+            MarkCompleted(levelId, seconds, moves, advance: true);
+
+        internal void MarkCompleted(string levelId, float seconds, int moves, bool advance)
         {
             if (!LevelSequence.Contains(levelId)) return;
             LevelRecord record = GetOrAdd(levelId);
@@ -531,7 +534,7 @@ namespace NullSpace.Core
             string next = chapter != null && chapter.HasStructure
                 ? Chapters.NextLevel(levelId)
                 : LevelSequence.Next(levelId);
-            if (next != null)
+            if (advance && next != null)
             {
                 GetOrAdd(next);
                 m_Data.currentLevel = next;

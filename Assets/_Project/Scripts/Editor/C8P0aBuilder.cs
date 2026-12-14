@@ -16,6 +16,7 @@ namespace NullSpace.EditorTools
     public sealed partial class C8P0aBuilder
     {
         const string DataRoot = "Assets/_Project/Data/Prototypes/C8/";
+        public const string CampaignPath = "Assets/_Project/Scenes/" + C8Trial.LevelId + ".unity";
         public const string FirstPlayScenePath = "Assets/_Project/Scenes/C8_P4.unity";
         public const string GardenScenePath = "Assets/_Project/Scenes/C8_P3.unity";
         public const string SpanScenePath = "Assets/_Project/Scenes/C8_P2Span.unity";
@@ -43,7 +44,8 @@ namespace NullSpace.EditorTools
         }
 
         Layout data;
-        bool FirstPlay => data.levelId == "C8_P4";
+        bool Campaign => data.levelId == C8Trial.LevelId;
+        bool FirstPlay => Campaign || data.levelId == "C8_P4";
         bool Garden => FirstPlay || data.levelId == "C8_P3";
         bool Lake => Garden || data.levelId == "C8_P2";
         bool Mountain => Lake || data.levelId == "C8_P1";
@@ -74,6 +76,7 @@ namespace NullSpace.EditorTools
         public static void OpenGarden() => OpenScene(GardenScenePath);
         [MenuItem("NULL SPACE/Levels/C8 P4/Generate and Open")]
         public static void OpenFirstPlay() => OpenScene(FirstPlayScenePath);
+        public static void GenerateCampaign() => GenerateScene(CampaignPath);
         public static void GenerateFirstPlay() => GenerateScene(FirstPlayScenePath);
 
         public static void GenerateGarden() => GenerateScene(GardenScenePath);
@@ -175,9 +178,10 @@ namespace NullSpace.EditorTools
         {
             bool probe = path == SpanScenePath;
             if (probe) path = LakeScenePath;
-            string file = DataRoot + Path.GetFileNameWithoutExtension(path).Substring("C8_".Length) + ".json";
+            string file = path == CampaignPath ? $"{LevelSceneGenerator.LevelsFolder}/{C8Trial.LevelId}.json" :
+                DataRoot + Path.GetFileNameWithoutExtension(path).Substring("C8_".Length) + ".json";
             string json = File.ReadAllText(file);
-            data = path == FirstPlayScenePath || path == GardenScenePath || path == LakeScenePath || path == MountainScenePath ? JsonUtility.FromJson<MountainLayout>(json) : JsonUtility.FromJson<Layout>(json);
+            data = path == CampaignPath || path == FirstPlayScenePath || path == GardenScenePath || path == LakeScenePath || path == MountainScenePath ? JsonUtility.FromJson<MountainLayout>(json) : JsonUtility.FromJson<Layout>(json);
             if (data.levelId != Path.GetFileNameWithoutExtension(path) || data.abilities == null || data.steps < 2)
                 throw new InvalidDataException(file);
             foreach (PlayerVerb verb in Enum.GetValues(typeof(PlayerVerb)))
@@ -236,7 +240,7 @@ namespace NullSpace.EditorTools
             if (path == TrialScenePath || Mountain)
             {
                 court.trial = yard.gameObject.AddComponent<C8Trial>();
-                court.trial.layout = (FirstPlay ? "P4.1-" : Garden ? "P3.1-" : Lake ? "P2.1-" : Mountain ? "P1.1-" : "P0c.1-") + Hash128.Compute(JsonUtility.ToJson(data));
+                court.trial.layout = (Campaign ? "C8.1-" : FirstPlay ? "P4.1-" : Garden ? "P3.1-" : Lake ? "P2.1-" : Mountain ? "P1.1-" : "P0c.1-") + Hash128.Compute(JsonUtility.ToJson(data));
                 if (!Mountain) court.trial.platform = yard.Find("Collision/Platform").GetComponent<Collider>();
             }
             var bank = Group("BankPanel", yard);
@@ -250,6 +254,17 @@ namespace NullSpace.EditorTools
                 {
                     SpanCheck(court,player,camera);
                     BuildGarden(court);
+                    if (Campaign)
+                    {
+                        var level = NullSpace.Rooms.LevelLayout.FromJson(json);
+                        var spawn = level.playerSpawn;
+                        var goal = level.rooms.Find(r => r.roomId == level.goal.roomId);
+                        var tower = court.tower.bounds;
+                        if (goal == null || goal.position != new Vector3(tower.center.x,tower.max.y,tower.center.z) ||
+                            level.goal.size.x != tower.size.x || level.goal.size.z != tower.size.z ||
+                            spawn.position != new Vector3(-11,0,0) || spawn.yawDegrees != 90)
+                            throw new InvalidDataException("C8 campaign endpoints disagree with the garden");
+                    }
                 }
                 return;
             }

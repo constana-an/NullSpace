@@ -1,5 +1,13 @@
 {
   "entries": [
+    {"key": "chapter.ch8.title", "en": "BORROWED SCENERY", "zh": "借景"},
+    {"key": "chapter.ch8.subtitle", "en": "A GARDEN IN A WINDOW", "zh": "窗中一园"},
+    {"key": "level.Level_C8_BorrowedScenery", "en": "BORROWED SCENERY", "zh": "借景"},
+    {"key": "c8.enter", "en": "Enter Borrowed Scenery", "zh": "进入《借景》"},
+    {"key": "c8.restartChapter", "en": "Restart this chapter", "zh": "重玩本章"},
+    {"key": "c8.confirmChapter", "en": "Restart and replace this checkpoint?", "zh": "从头开始并覆盖本章进度？"},
+    {"key": "c8.menu", "en": "Save and return to menu", "zh": "保存并返回主菜单"},
+    {"key": "c8.finished", "en": "Borrowed Scenery complete", "zh": "《借景》已通关"},
     {"key": "c8.locate", "en": "Window {0}  ·  Aim at the frame", "zh": "花窗 {0}  ·  对准窗框"},
     {"key": "c8.left", "en": "Turn left to face window {0}", "zh": "向左转，找到花窗 {0}"},
     {"key": "c8.right", "en": "Turn right to face window {0}", "zh": "向右转，找到花窗 {0}"},

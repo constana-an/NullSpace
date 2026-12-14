@@ -94,12 +94,18 @@ namespace NullSpace.Playtests
         public void Initialize(C8Courtyard court)
         {
             yard = court;
-            ownsLanguage = !UiText.LanguageInMemory;
+            campaign = court.window.input.Level.LevelId == LevelId;
+            ownsLanguage = !campaign && !UiText.LanguageInMemory;
             if (ownsLanguage) UiText.UseInMemoryLanguage(UiLanguage.Chinese);
             input = yard.window.input;
             if (yard.firstPlay) SetupFeedback();
             SetupPause();
             input.LocalResetRequested += Restart;
+            if (campaign)
+            {
+                OpenCampaign();
+                return;
+            }
             SavePath = Path.Combine(Application.persistentDataPath, yard.firstPlay ? "C8-P4.json" : Garden ? "C8-P3.json" : Lake ? "C8-P2.json" : Mountain ? "C8-P1.json" : "C8-P0c.json");
 #if UNITY_EDITOR
             SavePath = TestPath ?? Path.Combine(Application.persistentDataPath, yard.firstPlay ? "C8-P4-editor.json" : Garden ? "C8-P3-editor.json" : Lake ? "C8-P2-editor.json" : Mountain ? "C8-P1-editor.json" : "C8-P0c-editor.json");
@@ -212,6 +218,7 @@ namespace NullSpace.Playtests
             }
             pending = null;
             RunId = null;
+            if (campaign) ResetRun();
             Apply(Lake ? LakeStart() : new Snapshot { layout = layout, zone = Zone.Near });
             BeginLog("start");
             Notify(Goal,5);
@@ -421,12 +428,12 @@ namespace NullSpace.Playtests
             if (!force && !SaveFailed && saved.Same(state)) return;
             try
             {
-                var json = JsonUtility.ToJson(state);
-                SafeFile.WriteAtomic(SavePath,json);
+                if (campaign) SaveCampaign(state);
+                else SafeFile.WriteAtomic(SavePath,JsonUtility.ToJson(state));
                 if (!force) LogEvent("commit");
                 saved = state;
                 SaveFailed = false;
-                Debug.Log($"[C8 trial] t={Time.time:F2} saved {json}");
+                if (!campaign) Debug.Log($"[C8 trial] t={Time.time:F2} saved {JsonUtility.ToJson(state)}");
             }
             catch (Exception e)
             {
@@ -496,13 +503,19 @@ namespace NullSpace.Playtests
                 if (yard.firstPlay && !welcome)
                 {
                     ClearHelp();
-                    Flush();
+                    Flush(campaign);
                     if (SaveFailed) return;
+                    if (campaign)
+                    {
+                        LevelFlow.LoadMainMenu();
+                        return;
+                    }
                     LogEvent("quit");
                 }
                 Application.Quit();
             });
-            if (Application.isEditor) quit.style.display = DisplayStyle.None;
+            quit.name = "SaveExit";
+            if (Application.isEditor && !campaign) quit.style.display = DisplayStyle.None;
         }
 
         internal void Hints(ref string heading, ref string prompt)
@@ -520,6 +533,12 @@ namespace NullSpace.Playtests
                 fresh.style.backgroundColor = confirming ? NullSpacePalette.Salmon : NullSpacePalette.Ivory;
                 language.text = UiText.Get("c8.language");
                 quit.text = UiText.Get(yard.firstPlay && !welcome ? "c8.saveQuit" : "menu.quit");
+                if (campaign)
+                {
+                    if (yard.Reached) caption.text = UiText.Get("c8.finished");
+                    fresh.text = UiText.Get(confirming ? "c8.confirmChapter" : "c8.restartChapter");
+                    quit.text = UiText.Get(trackProgress ? "c8.menu" : "pause.mainMenu");
+                }
                 if (yard.firstPlay) DrawHelp();
                 heading = prompt = "";
                 if (welcome && notice == "c8.invalid") caption.text = UiText.Get(notice);
@@ -542,7 +561,7 @@ namespace NullSpace.Playtests
                 ClearHelp();
                 LogEvent("end");
             }
-            Flush();
+            Flush(campaign);
         }
         void OnDestroy()
         {

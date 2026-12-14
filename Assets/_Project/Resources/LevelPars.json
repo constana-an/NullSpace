@@ -209,6 +209,11 @@
       "levelId": "Level_C7_Opera",
       "parMoves": 4,
       "source": "autoplay"
+    },
+    {
+      "levelId": "Level_C8_BorrowedScenery",
+      "parMoves": 11,
+      "source": "autoplay"
     }
   ]
 }

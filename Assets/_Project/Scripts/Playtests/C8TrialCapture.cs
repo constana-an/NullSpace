@@ -1,4 +1,3 @@
-#if C8_TRIAL_CAPTURE
 using System.Collections;
 using System.IO;
 using System.Collections.Generic;
@@ -11,14 +10,44 @@ using Piece = NullSpace.Playtests.C8Window.Piece;
 
 namespace NullSpace.Playtests
 {
-    // Compiled only in the QA player. Use the live input map for walking and committing.
+    // Autoplay shares the QA route. Only QA builds can record frames or read capture settings.
     public sealed partial class C8Trial
     {
         Keyboard keyboard;
+        bool recording, returned, profiling, profileMenu;
+        int routeError;
+        internal bool AutoplayPassed => !recording && routeError==0 && yard.Reached && !SaveFailed && trackProgress &&
+            GameProgress.Current.IsChapterCompleted("ch8") && CompletionCount==previousCompletions+1;
+
+        internal IEnumerator AutoplayGarden()
+        {
+            if (!campaign || !trackProgress) yield break;
+            recording = true;
+            var fps = Time.captureFramerate;
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                Time.captureFramerate = 60;
+                yield return Route(false);
+            }
+            finally
+            {
+                Time.captureFramerate = fps;
+                if (keyboard.added) InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        void FailRoute(int code)
+        {
+            routeError = code;
+#if C8_TRIAL_CAPTURE
+            Application.Quit(code);
+#endif
+        }
+
+#if C8_TRIAL_CAPTURE
         string output;
         int frames;
-        bool recording;
-        bool returned;
         string GardenRoute => System.Environment.GetEnvironmentVariable("C8_GARDEN_ROUTE");
 
         internal void StartSpan(C8Courtyard span)
@@ -53,7 +82,6 @@ namespace NullSpace.Playtests
             StartCoroutine(Route(System.Environment.GetEnvironmentVariable("C8_WRONG") == "1"));
         }
 
-        bool profiling, profileMenu;
         double lastTime;
         readonly List<(int frame,double ms)> timings = new(16000);
         readonly List<(int frame,string action)> marks = new(128);
@@ -96,6 +124,10 @@ namespace NullSpace.Playtests
             Application.Quit((yard.Reached || returned) && frames > 0 ? 0 : 1);
         }
 
+#else
+        string GardenRoute => null;
+#endif
+
         void KeyDown(params Key[] keys) => InputSystem.QueueStateEvent(keyboard,new KeyboardState(keys));
 
         IEnumerator Tap(Key key)
@@ -134,7 +166,7 @@ namespace NullSpace.Playtests
             KeyDown();
             yield return new WaitForSeconds(.32f);
             Debug.Log($"[C8 capture] walk to {goal} feet={input.Motor.FeetPosition:F3}");
-            if (Mathf.Abs(goal-Axis()) > .22f) Application.Quit(3);
+            if (Mathf.Abs(goal-Axis()) > .22f) FailRoute(3);
         }
 
         IEnumerator FrameMountain(bool leaf)
@@ -175,7 +207,7 @@ namespace NullSpace.Playtests
             yield return Walk(85.75f);
             yield return Look(0,14);
             yield return Tap(Key.E);
-            if (yard.crossing.Current!=Piece.None) { Application.Quit(5); yield break; }
+            if (yard.crossing.Current!=Piece.None) { FailRoute(5); yield break; }
             yield return Walk(82);
             yield return Walk(0,true);
             yield return Look(-90,24);
@@ -221,7 +253,7 @@ namespace NullSpace.Playtests
                 if (piece!=Piece.Single) yield return Tap(Key.D);
                 yield return new WaitForSeconds(2);
                 yield return Tap(Key.R);
-                if (yard.window.Current!=piece) { Application.Quit(4); yield break; }
+                if (yard.window.Current!=piece) { FailRoute(4); yield break; }
                 Debug.Log($"[C8 capture] placed {piece}");
                 yield return Look(0,18);
                 yield return new WaitForSeconds(1);
@@ -257,7 +289,7 @@ namespace NullSpace.Playtests
             yield return Tap(Key.D);
             yield return new WaitForSeconds(2);
             yield return Tap(Key.R);
-            if (yard.model.Current!=Piece.GardenSide) { Application.Quit(6); yield break; }
+            if (yard.model.Current!=Piece.GardenSide) { FailRoute(6); yield break; }
             yield return Look(22,16);
             yield return new WaitForSeconds(1);
             yield return Look(113,0);
@@ -286,7 +318,7 @@ namespace NullSpace.Playtests
             yield return Tap(Key.D);
             yield return new WaitForSeconds(1.6f);
             yield return Tap(Key.R);
-            if (!yard.model.axis.Aligned) { Application.Quit(7); yield break; }
+            if (!yard.model.axis.Aligned) { FailRoute(7); yield break; }
             yield return Walk(23.4f);
             yield return Walk(20.9f,true);
             yield return Look(-90,17);
@@ -304,7 +336,7 @@ namespace NullSpace.Playtests
                 yield return Tap(Key.A);
                 yield return new WaitForSeconds(1.3f);
                 yield return Tap(Key.R);
-                if (yard.model.Current!=Piece.Single) { Application.Quit(8); yield break; }
+                if (yard.model.Current!=Piece.Single) { FailRoute(8); yield break; }
                 yield return Walk(40,true);
                 yield return Look(0,20);
                 yield return new WaitForSeconds(1.5f);
@@ -315,7 +347,7 @@ namespace NullSpace.Playtests
                 yield return new WaitForSeconds(1.2f);
                 yield return Tap(Key.R);
             }
-            if (yard.model.Current!=Piece.Garden) { Application.Quit(9); yield break; }
+            if (yard.model.Current!=Piece.Garden) { FailRoute(9); yield break; }
             yield return Walk(32.4f,true);
             yield return Walk(29.4f);
             yield return Walk(51.6f,true);
@@ -346,7 +378,7 @@ namespace NullSpace.Playtests
                 Measure("new-trial");
                 SubmitMenu("NewTrial");
                 yield return null;
-                if (GamePause.IsPaused) { Application.Quit(10); yield break; }
+                if (GamePause.IsPaused) { FailRoute(10); yield break; }
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = -1;
                 Measure("playing");
@@ -367,7 +399,7 @@ namespace NullSpace.Playtests
             yield return Look(80,-14);
             yield return new WaitForSeconds(1);
             yield return Look(180);
-            if (yard.firstPlay && !profiling)
+            if (yard.firstPlay && !campaign && !profiling)
             {
                 GamePause.Pause();
                 yield return null;
@@ -394,8 +426,8 @@ namespace NullSpace.Playtests
             else yield return Tap(Key.D);
             yield return new WaitForSeconds(1.15f);
             yield return Tap(Key.R);
-            if (yard.window.Current != Piece.Bridge) { Application.Quit(4); yield break; }
-            if (yard.firstPlay && !profiling)
+            if (yard.window.Current != Piece.Bridge) { FailRoute(4); yield break; }
+            if (yard.firstPlay && !campaign && !profiling)
             {
                 yield return Walk(6);
                 yield return Tap(Key.Tab);
@@ -415,7 +447,7 @@ namespace NullSpace.Playtests
             yield return Tap(Key.E);
             yield return new WaitForSeconds(1.4f);
             yield return Tap(Key.R);
-            if (yard.secondWindow.Current != Piece.Stairs) { Application.Quit(5); yield break; }
+            if (yard.secondWindow.Current != Piece.Stairs) { FailRoute(5); yield break; }
             yield return Walk(0,true);
             if (Mountain)
             {
@@ -449,4 +481,3 @@ namespace NullSpace.Playtests
         }
     }
 }
-#endif

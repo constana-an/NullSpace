@@ -33,7 +33,7 @@ namespace NullSpace.Playtests
         {
             input = window.input;
             input.DisableDebugMovement = true;
-            Debug.Assert(input.Level && !input.Level.InSequence);
+            Debug.Assert(input.Level && input.Level.InSequence == (input.Level.LevelId == C8Trial.LevelId));
             foreach (PlayerVerb verb in System.Enum.GetValues(typeof(PlayerVerb)))
                 Debug.Assert(LevelInfo.IsAllowed(input.Level,verb)==(firstPlay && verb==PlayerVerb.Scan), $"C8: unexpected {verb} setting");
             var root = hud.rootVisualElement;

@@ -194,6 +194,11 @@ namespace NullSpace.EditorTools
         {
             LevelLayout level = LevelLayout.FromJson(File.ReadAllText(jsonPath));
             string scenePath = $"{ScenesFolder}/{level.levelId}.unity";
+            if (scenePath == C8P0aBuilder.CampaignPath)
+            {
+                C8P0aBuilder.GenerateCampaign();
+                return scenePath;
+            }
             ILevelStyle style = styleFor(level.levelId);
 
             // Leave whatever is open alone when we can: the PlayMode test runner regenerates scenes from its own
