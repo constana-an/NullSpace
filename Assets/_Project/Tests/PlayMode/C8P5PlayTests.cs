@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NullSpace.Core;
 using NullSpace.Playtests;
 using NullSpace.Puzzles;
@@ -44,6 +45,90 @@ namespace NullSpace.Tests.PlayMode
             yield return Settle(LevelSequence.MainMenuScene);
         }
 
+        static void CheckSolid(C8Window w, Piece piece)
+        {
+            Assert.AreEqual(piece,w.Current);
+            Assert.IsTrue(w.Active.activeInHierarchy);
+            Assert.IsTrue(w.Active.GetComponentsInChildren<Renderer>().All(r=>r.enabled && r.sharedMaterial));
+            Assert.IsNotEmpty(w.Active.GetComponentsInChildren<BoxCollider>());
+            Assert.IsFalse(w.Of(piece).preview.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator GreyboxCheckpointRestoresFiveBorrowedPiecesAtLakeBank()
+        {
+            // Captured after E in an isolated run of the pre-art campaign on 00bf6ff4.
+            const string snapshot = @"{""levelId"":""Level_C8_BorrowedScenery"",""layoutHash"":""C8.1-d0b6f509c9b8edf03524faeb318772c1"",""state"":{""layout"":""C8.1-d0b6f509c9b8edf03524faeb318772c1"",""run"":""399a97f13eba4e45ae3400df5a97b43d"",""zone"":6,""a"":2,""lastA"":2,""b"":1,""lastB"":1,""c"":4,""lastC"":4,""d"":5,""lastD"":5,""e"":2,""lastE"":2,""f"":0,""lastF"":0,""g"":0,""lastG"":0,""h"":0,""lastH"":0,""open"":false,""aligned"":false,""english"":false,""reached"":false},""previousCompletions"":0,""moves"":5,""seconds"":57.71700668334961}";
+            GameProgress.Current.MarkCompleted(OperaSanctuaryProgress.Street,30,1);
+            GameProgress.Current.MarkChapterCompleted(Chapters.Of(OperaSanctuaryProgress.Street).Id);
+            GameProgress.Current.MarkReached(SceneName);
+            Assert.IsTrue(CheckpointStore.Save(snapshot));
+            Assert.IsTrue(LevelFlow.EnterGarden());
+            yield return null;
+            yield return Settle(SceneName);
+            Assert.AreEqual(C8Trial.Zone.LakeBank,Yard.trial.SafeZone);
+            CheckSolid(Yard.window,Piece.Bridge);
+            CheckSolid(Yard.secondWindow,Piece.Stairs);
+            CheckSolid(Yard.tunnel,Piece.Passage);
+            CheckSolid(Yard.leaf,Piece.Leaf);
+            CheckSolid(Yard.crossing,Piece.Bridge);
+            Assert.IsFalse(Yard.Reached);
+        }
+
+        [UnityTest]
+        public IEnumerator CampaignMeshesFollowWindowTransactionsAndKeepTheGap()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            Assert.AreEqual(8,yard.GetComponentsInChildren<C8Window>(true).Length);
+            Assert.AreEqual(39.2f,yard.tower.bounds.min.z-yard.study.bounds.max.z,.001f);
+            Assert.IsNull(Object.FindAnyObjectByType<GardenM1>());
+            var meshes=yard.GetComponentsInChildren<MeshRenderer>(true);
+            Assert.AreEqual(1,meshes.Count(r=>r.name=="SM_C8_M3_B03_Fretwork_wall"));
+            Assert.IsTrue(meshes.Any(r=>r.name.StartsWith("SM_C8_Bamboo_paint")));
+            Assert.IsFalse(yard.GetComponentsInChildren<Collider>(true).Any(c=>
+                c.name.StartsWith("I02 apron ") && c.name!="I02 apron 3"));
+            foreach (var r in meshes)
+            {
+                Assert.IsTrue(r.sharedMaterial && r.sharedMaterial.shader,r.name);
+                Assert.IsTrue(r.GetComponent<MeshFilter>().sharedMesh,r.name);
+                Assert.IsFalse(r.lightmapIndex>=0 && r.lightmapIndex<65534,r.name);
+            }
+            foreach (var w in yard.GetComponentsInChildren<C8Window>(true))
+            foreach (var o in w.HasOptions?w.crops:new[]{w.stairs,w.bridge})
+            {
+                Assert.IsEmpty(o.preview.GetComponentsInChildren<Collider>(true));
+                Assert.IsTrue(o.preview.GetComponentsInChildren<Renderer>(true)
+                    .All(r=>r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off));
+                Assert.IsNotEmpty(o.solid.GetComponentsInChildren<Renderer>(true));
+            }
+            var a=yard.window;
+            Assert.IsTrue(a.TryCommit(Piece.Bridge));
+            CheckSolid(a,Piece.Bridge);
+            Assert.IsTrue(a.Active.GetComponentsInChildren<MeshRenderer>().Any(r=>r.name.StartsWith("SM_C8_Roof")));
+            a.Interact();
+            Assert.IsTrue(a.stairs.preview.activeInHierarchy);
+            Assert.IsTrue(a.Active.GetComponentsInChildren<Renderer>().All(r=>!r.enabled));
+            a.Cancel();
+            CheckSolid(a,Piece.Bridge);
+            Motor.Teleport(new Vector3(4,.02f,0),Quaternion.identity);
+            yield return WaitSeconds(.35f);
+            Assert.IsTrue(Motor.GroundCollider.transform.IsChildOf(a.Active.transform));
+            Assert.IsFalse(a.TryCommit(Piece.Stairs));
+            Assert.IsFalse(a.TryCommit(Piece.None));
+            CheckSolid(a,Piece.Bridge);
+            Motor.Teleport(new Vector3(-4,.02f,0),Quaternion.identity);
+            yield return WaitSeconds(.35f);
+            Assert.IsTrue(a.TryCommit(Piece.Stairs));
+            CheckSolid(a,Piece.Stairs);
+            Assert.IsFalse(a.bridge.solid.activeInHierarchy);
+            Assert.IsTrue(a.TryCommit(Piece.None));
+            Assert.IsFalse(a.stairs.solid.activeInHierarchy);
+            Assert.IsTrue(a.bridge.source.activeInHierarchy);
+            Assert.IsTrue(a.TryCommit(Piece.Bridge));
+            CheckSolid(a,Piece.Bridge);
+        }
+
         [UnityTest]
         public IEnumerator StreetOffersGardenOnlyAfterBellAndKeepsContinueUntilChosen()
         {
@@ -80,7 +165,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(SceneName,Main.ContinueLevel);
             Main.ChooseContinue();
             yield return Settle(SceneName);
-            Assert.AreEqual(Piece.Bridge,Yard.window.Current);
+            CheckSolid(Yard.window,Piece.Bridge);
             Assert.IsFalse(Yard.window.Framing);
             Assert.IsFalse(Yard.Reached);
         }
@@ -127,7 +212,7 @@ namespace NullSpace.Tests.PlayMode
             yield return Settle(SceneName);
             Assert.AreEqual(C8Trial.Zone.Tower,Yard.trial.SafeZone);
             Assert.IsTrue(Yard.model.axis.Aligned);
-            Assert.AreEqual(Piece.Garden,Yard.model.Current);
+            CheckSolid(Yard.model,Piece.Garden);
             Assert.AreEqual(1,GameProgress.Current.Record(SceneName).completions);
             yield return SaveExit();
             Main.ChooseContinue();

@@ -31,6 +31,21 @@ namespace NullSpace.EditorTools
         public static void BuildFirstPlay() => Build(false,firstPlay:true);
         public static void BuildFirstPlayCapture() => Build(true,firstPlay:true);
 
+        // Same campaign scene and save handling, with capture hooks only in the probe player.
+        public static void BuildCampaignCapture()
+        {
+            var scene = LevelSceneGenerator.GenerateOne(NullSpace.Playtests.C8Trial.LevelId);
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+                scenes = new[] { scene, LevelSceneGenerator.MainMenuScenePath },
+                locationPathName = "Builds/C8P5Art/Probe.app",
+                target = BuildTarget.StandaloneOSX,
+                options = BuildOptions.CompressWithLz4,
+                extraScriptingDefines = new[] { "C8_TRIAL_CAPTURE" }
+            });
+            if (report.summary.result != BuildResult.Succeeded || report.summary.totalErrors != 0)
+                throw new InvalidOperationException(report.summary.result.ToString());
+        }
+
         static void Build(bool capture, bool mountain = false, bool lake = false, bool probe = false,
             bool garden = false, bool firstPlay = false)
         {

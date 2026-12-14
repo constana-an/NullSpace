@@ -264,6 +264,7 @@ namespace NullSpace.EditorTools
                             level.goal.size.x != tower.size.x || level.goal.size.z != tower.size.z ||
                             spawn.position != new Vector3(-11,0,0) || spawn.yawDegrees != 90)
                             throw new InvalidDataException("C8 campaign endpoints disagree with the garden");
+                        DressCampaign(court,camera,sun);
                     }
                 }
                 return;

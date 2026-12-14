@@ -28,7 +28,20 @@ namespace NullSpace.Playtests
             try
             {
                 Time.captureFramerate = 60;
+#if C8_TRIAL_CAPTURE
+                output = System.Environment.GetEnvironmentVariable("C8_RECORD_DIR");
+                Directory.CreateDirectory(output);
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                Application.runInBackground = true;
+                Debug.Log($"[C8 QA] {Screen.width}x{Screen.height} {SystemInfo.graphicsDeviceName} {SavePath}");
+                profiling = System.Environment.GetEnvironmentVariable("C8_P4_PROFILE")=="1";
+                if (!profiling) StartCoroutine(Record());
+                yield return Route(GardenRoute=="wrong");
+                yield return null;
+#else
                 yield return Route(false);
+#endif
             }
             finally
             {
@@ -105,7 +118,7 @@ namespace NullSpace.Playtests
             using (var trace = new StreamWriter(Path.Combine(output,"events.tsv")))
                 foreach (var e in marks) trace.WriteLine($"{e.frame}\t{e.action}");
             Debug.Log($"[P4 profile] {timings.Count} frames, {marks.Count} events, exit={yard.Reached}");
-            Application.Quit(yard.Reached ? 0 : 1);
+            if (!campaign) Application.Quit(yard.Reached ? 0 : 1);
         }
 
         IEnumerator Record()
@@ -117,11 +130,12 @@ namespace NullSpace.Playtests
             while (recording)
             {
                 yield return end;
+                if (campaign && Time.frameCount % 4 != 0) continue;
                 image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
                 File.WriteAllBytes(Path.Combine(output,$"{frames++:D5}.jpg"),image.EncodeToJPG(93));
             }
             Debug.Log($"[C8 capture] complete frames={frames} exit={yard.Reached}");
-            Application.Quit((yard.Reached || returned) && frames > 0 ? 0 : 1);
+            if (!campaign) Application.Quit((yard.Reached || returned) && frames > 0 ? 0 : 1);
         }
 
 #else
@@ -200,6 +214,15 @@ namespace NullSpace.Playtests
             yield return new WaitForSeconds(.8f);
             yield return Tap(Key.R);
             yield return Walk(0,true);
+#if C8_TRIAL_CAPTURE
+            if (campaign && !profiling)
+            {
+                var mid = Path.Combine(output,"mid");
+                Directory.CreateDirectory(mid);
+                foreach (var file in new[]{SavePath, GameProgress.FilePath})
+                    File.Copy(file,Path.Combine(mid,Path.GetFileName(file)),true);
+            }
+#endif
             yield return Walk(82);
             yield return Look(-90,24);
             yield return new WaitForSeconds(.7f);
@@ -297,6 +320,14 @@ namespace NullSpace.Playtests
             yield return Walk(18.25f,true);
             yield return Walk(-5.6f);
             yield return Walk(0,true);
+#if C8_TRIAL_CAPTURE
+            if (campaign)
+            {
+                if (yard.Reached || yard.model.axis.Open || input.Motor.GroundCollider!=yard.nearBank)
+                    FailRoute(11);
+                yield break;
+            }
+#endif
             yield return Walk(-1.38f);
             yield return Look(180);
             yield return Tap(Key.E);
@@ -324,7 +355,8 @@ namespace NullSpace.Playtests
             yield return Look(-90,17);
             yield return Tap(Key.E);
             yield return new WaitForSeconds(1.4f);
-            yield return Tap(Key.D);
+            // On the second visit the still-borrowed sideways garden preselects the whole garden.
+            if (GardenRoute!="early") yield return Tap(Key.D);
             yield return new WaitForSeconds(1.8f);
             yield return Tap(Key.R);
             if (GardenRoute=="replace")
@@ -359,6 +391,17 @@ namespace NullSpace.Playtests
             yield return new WaitForSeconds(2);
             yield return Look(180,7);
             yield return new WaitForSeconds(1.5f);
+#if C8_TRIAL_CAPTURE
+            if (campaign && GardenRoute=="replace")
+            {
+                yield return Walk(51.6f,true);
+                yield return Walk(29.4f);
+                yield return Walk(32.4f,true);
+                yield return Walk(23.4f);
+                yield return Walk(20.9f,true);
+                if (!yard.Reached || input.Motor.GroundCollider!=yard.study) FailRoute(12);
+            }
+#endif
             recording=false;
         }
 
@@ -388,7 +431,11 @@ namespace NullSpace.Playtests
             if (yard.spanProbe) { yield return SpanWalk(); yield break; }
             if (Garden)
             {
-                if (GardenRoute=="early") { yield return EarlyVisit(); yield break; }
+                if (GardenRoute=="early")
+                {
+                    yield return EarlyVisit();
+                    if (!campaign) yield break;
+                }
                 yield return Walk(-1.38f);
             }
             if (Lake && !Garden)
