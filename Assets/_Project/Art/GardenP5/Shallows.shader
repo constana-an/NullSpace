@@ -1,0 +1,58 @@
+Shader "NullSpace/C8/P5/Shallows"
+{
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            struct Varyings { float4 clip:SV_POSITION; float3 world:TEXCOORD0; };
+            Varyings Vert(float3 p:POSITION)
+            {
+                Varyings o;
+                o.world=TransformObjectToWorld(p);
+                o.clip=TransformWorldToHClip(o.world);
+                return o;
+            }
+
+            float Rain(float2 p,float time)
+            {
+                float2 g=floor(p);
+                float2 offset=frac(p)-.5;
+                float seed=frac(dot(g,float2(.317,.693)));
+                float age=frac(.31*time+seed);
+                float d=length(offset+float2(.09*sin(seed*37),.09*cos(seed*41)));
+                float dist=d-age*.37;
+                float pulse=sin(dist*119)*exp2(-715*dist*dist);
+                return pulse*(1-age)*smoothstep(0,.08,age)*(1-smoothstep(.30,.39,d));
+            }
+
+            half4 Frag(Varyings i):SV_Target
+            {
+                float2 p=i.world.xz;
+                float t=_Time.y;
+                bool court=p.x<25;
+                float edge=court ? min(min(p.x,13-p.x),min(5-p.y,p.y+3)) : min(18-abs(p.x-47),9.5-abs(p.y));
+                float ripple=.53*sin(14*p.y+sin(3.2*p.x+.45*t)+t)+.28*sin(23*p.y-1.3*t+3*p.x)
+                    +.19*sin(34*p.y+8*p.x+sin(5*p.x)-.87*t);
+                float3 v=normalize(GetWorldSpaceViewDir(i.world));
+                float nearby=1-smoothstep(9,27,distance(i.world,_WorldSpaceCameraPos));
+                float rings=Rain(p*.54,t)*nearby*.75;
+                float shadow=MainLightRealtimeShadow(TransformWorldToShadowCoord(i.world));
+                float bank=smoothstep(.04,1.64,edge+ripple*.13);
+                float3 jade=lerp(float3(.016,.066,.064),float3(.054,.221,.226),bank);
+                float facing=pow(1-saturate(v.y),3);
+                float wash=saturate(.09+.085*ripple+.13*rings+.41*facing);
+                float3 water=lerp(jade,float3(.54,.726,.68),wash*bank)*(.57+.43*shadow);
+                float light=smoothstep(.76,.96,ripple+.21*rings)*nearby*shadow;
+                water+=float3(.74,.68,.415)*(.14*light+.12*max(0,rings));
+                return half4(water,1);
+            }
+            ENDHLSL
+        }
+    }
+}

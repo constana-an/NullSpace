@@ -138,11 +138,30 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotEmpty(patches);
             foreach (var patch in patches)
                 Assert.Less(patch.bounds.size.x,60f,patch.name);
-            var clouds=outside.Find("Sea of clouds").GetComponent<MeshRenderer>().bounds;
+            var sea=outside.Find("Sea of clouds").GetComponent<MeshRenderer>();
+            Assert.AreEqual("CloudBank",sea.sharedMaterial.name);
+            foreach (string name in new[]{"Rain court tracery","Night hall and quay","Reeds"})
+                Assert.IsNotNull(outside.Find(name).GetComponent<MeshRenderer>(),name);
+            Assert.AreEqual(5,outside.GetComponentsInChildren<MeshRenderer>()
+                .Count(r=>r.name.StartsWith("Gallery fretwork ")));
+            var clouds=sea.bounds;
             Assert.Less(clouds.min.z,yard.study.bounds.min.z);
             Assert.Greater(clouds.max.z,yard.tower.bounds.max.z);
             Assert.Less(clouds.max.y,yard.study.bounds.min.y);
             var meshes=yard.GetComponentsInChildren<MeshRenderer>(true);
+            foreach (string name in new[]{"Water","Pool"})
+                Assert.IsTrue(meshes.Any(r=>r.name==name && r.sharedMaterial.name=="Shallows"),name);
+            Assert.IsTrue(meshes.Any(r=>r.name=="Wind on the lake" && r.sharedMaterial.name=="Ripples"));
+            foreach (var root in new[]{yard.model.crops[1].source, yard.model.crops[1].solid, yard.model.crops[2].solid})
+            {
+                var pond=root.transform.Find("Geometry/Garden pond");
+                Assert.IsNotNull(pond);
+                Assert.IsEmpty(pond.GetComponentsInChildren<Collider>(true));
+                Assert.Less(pond.GetComponent<MeshRenderer>().bounds.max.y,root.transform.position.y);
+            }
+            var inset=meshes.Single(r=>r.name=="ArchBacking").bounds;
+            Assert.Less(inset.max.y,3.35f,"Reflected arch breaks the lake surface");
+            Assert.LessOrEqual(inset.extents.z,1.36f);
             Assert.AreEqual(1,meshes.Count(r=>r.name=="SM_C8_M3_B03_Fretwork_wall"));
             Assert.IsTrue(meshes.Any(r=>r.name.StartsWith("SM_C8_Bamboo_paint")));
             Assert.IsFalse(yard.GetComponentsInChildren<Collider>(true).Any(c=>

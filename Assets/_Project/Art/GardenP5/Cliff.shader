@@ -12,6 +12,7 @@ Shader "NullSpace/C8/Cleft limestone"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "C8Mist.hlsl"
             TEXTURE2D(_Rock);
             SAMPLER(sampler_Rock);
             struct Varyings
@@ -58,16 +59,21 @@ Shader "NullSpace/C8/Cleft limestone"
                 half3 lit=pigment*(half3(.52,.66,.72)+sun.color*diffuse*.83);
                 lit*=i.tone*(.55+1.52*rock+.63*grit+.28*edge);
                 float d=distance(_WorldSpaceCameraPos,p);
-                float bank=smoothstep(21,39,p.z);
+                float bank=smoothstep(18,38,p.z);
                 float fissure=abs(frac(shear.x+shear.y*.21+detail*.45+pocket*1.4)-.5);
                 half broken=smoothstep(.18,.34,strata+.31*grit);
                 half crevice=(1-smoothstep(.008,.042,fissure))*(1-broken);
                 lit*=(1-.47*crevice)*(.51+1.32*detail+1.05*pocket);
                 lit+=half3(.034,.028,.015)*smoothstep(.27,.39,grit+.42*detail);
-                half cloud=bank*(1-smoothstep(-3.9,3.1,p.y+rock*1.6+sin(p.x*.37+p.z*.7)));
+                // Follow the rise of the cloud shelf beneath the study.
+                float h=p.y+7.3*(1-bank);
+                float wisps=sin(.65*p.x+.41*p.z+_Time.y*.13)+.43*sin(p.z*1.3-.07*_Time.y);
+                half cloud=1-smoothstep(-.65,3.92+wisps+1.9*pocket,h);
                 half air=1-exp2(-.019*max(0,d-8));
                 half3 veil=lerp(half3(.48,.64,.67),unity_FogColor.rgb,air);
-                return half4(lerp(lerp(lit,veil,air),half3(.65,.73,.74),cloud*.93),1);
+                lit=lerp(lit,veil,air);
+                UNITY_BRANCH if (cloud>0) lit=lerp(lit,GardenMist(p),cloud);
+                return half4(lit,1);
             }
             ENDHLSL
         }

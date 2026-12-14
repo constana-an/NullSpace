@@ -71,6 +71,9 @@ namespace NullSpace.EditorTools
                 }
                 RainAndBamboo(court);
                 BeyondCourt(court);
+                DressModelLake(court.model.crops[1].source.transform);
+                DressModelLake(court.model.crops[1].solid.transform);
+                DressModelLake(court.model.crops[2].solid.transform);
             }
             finally { art.Finish(); }
         }
@@ -178,7 +181,7 @@ namespace NullSpace.EditorTools
             string tone = id switch {
                 "Lamina" => "jadeleaf", "Vein" or "Rib" => "rib",
                 "Cheek" when !main => "karst",
-                "Water" or "Pool" => "pool",
+                "Water" or "Pool" => "Shallows",
                 "Screen" when main => "Limewash",
                 "StudyWall" or "WestWing" or "Cheek" or "RearWall" or "RearSide" or "Partition" or "StairStop" or "Backing" => "Limewash",
                 "Roof" or "Soffit" or "GalleryRoof" or "StudyRoof" or "Eave" or "Ceiling" or "Ridge" or "Cap" or "Crown" => "tile",
@@ -210,7 +213,17 @@ namespace NullSpace.EditorTools
                 pos.x*=1.17f;
                 t.localPosition=pos;
             }
-            if (t.localScale.magnitude>.26f) t.GetComponent<MeshFilter>().sharedMesh=Profile(t.localScale);
+            if (id=="ArchBacking" && family=="NightReflection")
+            {
+                // Fit the inset inside the mirrored ring, including from the west bank.
+                t.localPosition=new(74.4f,5.04f,0);
+                t.localRotation=Quaternion.Euler(0,0,90);
+                var disk=Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
+                var extent=disk.bounds.extents;
+                t.localScale=new(1.34f/extent.x,.024f/extent.y,1.34f/extent.z);
+                t.GetComponent<MeshFilter>().sharedMesh=disk;
+            }
+            else if (t.localScale.magnitude>.26f) t.GetComponent<MeshFilter>().sharedMesh=Profile(t.localScale);
             if (main && id is "Eave" or "StudyRoof" or "GalleryRoof" or "High" or "Turn" or
                 "Balustrade" or "RainPost" or "Slat" or "Passage" or "Bay" or "Rail" ||
                 family=="Incline") r.gameObject.layer=1;

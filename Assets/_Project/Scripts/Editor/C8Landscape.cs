@@ -231,7 +231,7 @@ namespace NullSpace.EditorTools
                 }
                 if (row>0) sea.Strip(start,width,false);
             }
-            sea.Emit(scenery,"Sea of clouds",art.Surface("cloud"));
+            sea.Emit(scenery,"Sea of clouds",art.Surface("CloudBank"));
 
             // Open the skyline directly behind the pagoda. Separate the nearer,
             // asymmetric shoulders from the pale mass of the far mountains.
@@ -351,6 +351,7 @@ namespace NullSpace.EditorTools
             CourtEdges();
             Ravine();
             LakeEdges();
+            DetailBanks();
         }
     }
 }
