@@ -76,6 +76,50 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TowerWindowRendersOnlyOnTheVisibleSideAndResumesOnReturn()
+        {
+            yield return LoadAndSettle();
+            var view=Yard.GetComponentInChildren<C8GardenView>();
+            Assert.IsFalse(view.entrance.enabled);
+            // First reach the study checkpoint. Jumping straight from the
+            // entrance to the summit exceeds the normal respawn distance.
+            Motor.Teleport(new Vector3(28.4f,8.02f,19.55f),Quaternion.identity);
+            yield return WaitSeconds(.35f);
+            var h=Yard.model;
+            h.axis.Interact();
+            h.Cycle(1);
+            h.Confirm();
+            Assert.IsTrue(h.axis.Aligned);
+            Assert.IsTrue(h.TryCommit(Piece.Garden));
+            var pane=view.screen.bounds.center;
+            Camera.SetPitch(0);
+            Motor.Teleport(new Vector3(23.4f,8.02f,60),Quaternion.identity);
+            FaceToward(pane);
+            yield return null;
+            yield return null;
+            Assert.Greater(Motor.FeetPosition.z,59);
+            Assert.IsFalse(view.entrance.enabled,"Opaque back");
+            Motor.Teleport(new Vector3(23.4f,8.02f,65),Quaternion.identity);
+            FaceToward(pane);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(view.entrance.enabled);
+            Assert.Greater(Motor.FeetPosition.z,64);
+            var texture=view.entrance.targetTexture;
+            Assert.IsNotNull(texture);
+            Assert.AreSame(texture,view.screen.sharedMaterial.mainTexture);
+            FaceToward(new Vector3(23.4f,8,71));
+            yield return null;
+            yield return null;
+            Assert.IsFalse(view.entrance.enabled,"Facing the pagoda");
+            FaceToward(pane);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(view.entrance.enabled);
+            Assert.AreSame(texture,view.entrance.targetTexture);
+        }
+
+        [UnityTest]
         public IEnumerator CampaignMeshesFollowWindowTransactionsAndKeepTheGap()
         {
             yield return LoadAndSettle();
@@ -89,6 +133,11 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsEmpty(outside.GetComponentsInChildren<Camera>(true));
             foreach (var r in outside.GetComponentsInChildren<MeshRenderer>(true))
                 Assert.AreEqual(1,r.gameObject.layer,"Scenery in a framing camera: "+r.name);
+            var patches=outside.GetComponentsInChildren<MeshRenderer>()
+                .Where(r=>r.sharedMaterial.name=="Cliff" && r.name!="Horizon").ToArray();
+            Assert.IsNotEmpty(patches);
+            foreach (var patch in patches)
+                Assert.Less(patch.bounds.size.x,60f,patch.name);
             var clouds=outside.Find("Sea of clouds").GetComponent<MeshRenderer>().bounds;
             Assert.Less(clouds.min.z,yard.study.bounds.min.z);
             Assert.Greater(clouds.max.z,yard.tower.bounds.max.z);

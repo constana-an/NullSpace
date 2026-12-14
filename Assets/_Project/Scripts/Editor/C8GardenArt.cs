@@ -165,6 +165,26 @@ namespace NullSpace.EditorTools
             }
         }
 
+        // Only direct children made with Member live under these roots. Leave
+        // every moving base, collider, LOD and preview on its original transform.
+        static void JoinDetails(Transform root)
+        {
+            foreach (var batch in root.Cast<Transform>().Select(t=>t.GetComponent<MeshRenderer>())
+                         .GroupBy(r=>r.sharedMaterial).ToArray())
+            {
+                if (batch.Count()<2) continue;
+                var mesh=new Mesh { name=root.name+" "+batch.Key.name };
+                mesh.CombineMeshes(batch.Select(r=>new CombineInstance {
+                    mesh=r.GetComponent<MeshFilter>().sharedMesh,
+                    transform=Matrix4x4.TRS(r.transform.localPosition,r.transform.localRotation,r.transform.localScale)
+                }).ToArray());
+                var part=Group(batch.Key.name,root).gameObject;
+                part.AddComponent<MeshFilter>().sharedMesh=mesh;
+                part.AddComponent<MeshRenderer>().sharedMaterial=batch.Key;
+                foreach (var r in batch) Object.DestroyImmediate(r.gameObject);
+            }
+        }
+
         void AboveLake(C8Courtyard court)
         {
             Member(yard,"masonry",new(108.4f,4.3f,0),new(8.96f,12.27f,2.83f),backdrop:true);
@@ -177,19 +197,24 @@ namespace NullSpace.EditorTools
             for(int i=0;i<5;i++)
                 Eaves(yard,new(34.48f+i*14.56f,11.35f,8),14.56f,3.02f,.76f);
             // Brackets project only above head height. The spacing follows the P5 posts.
-            for(int i=0;i<20;i++)
-            foreach(int side in new[]{-1,1})
+            for(int span=0;span<5;span++)
             {
-                var p=new Vector3(29.6f+i*3.6f,8,8+side*1.18f);
-                Member(yard,"stone",p+Vector3.up*.14f,new(.226f,.28f,.213f));
-                Member(yard,"bronze",p+Vector3.up*.31f,new(.19f,.07f,.19f));
-                Member(yard,"timber",p+Vector3.up*2.87f,new(.74f,.18f,.29f));
-                Member(yard,"lacquer",p+Vector3.up*3.02f,new(1.14f,.12f,.32f));
-                foreach(int s in new[]{-1,1})
-                    Member(yard,"timber",p+new Vector3(.23f*s,2.69f,0),new(.57f,.079f,.1f),s*38);
+                var beam=Group("Gallery brackets",yard);
+                for(int i=span*4;i<(span+1)*4;i++)
+                foreach(int side in new[]{-1,1})
+                {
+                    var p=new Vector3(29.6f+i*3.6f,8,8+side*1.18f);
+                    Member(beam,"stone",p+Vector3.up*.14f,new(.226f,.28f,.213f));
+                    Member(beam,"bronze",p+Vector3.up*.31f,new(.19f,.07f,.19f));
+                    Member(beam,"timber",p+Vector3.up*2.87f,new(.74f,.18f,.29f));
+                    Member(beam,"lacquer",p+Vector3.up*3.02f,new(1.14f,.12f,.32f));
+                    foreach(int s in new[]{-1,1})
+                        Member(beam,"timber",p+new Vector3(.23f*s,2.69f,0),new(.57f,.079f,.1f),s*38);
+                }
+                for(int i=span*2;i<(span+1)*2;i++)
+                    Member(beam,"timber",new(31.4f+7.2f*i,11,8),new(.18f,.28f,2.62f));
+                JoinDetails(beam);
             }
-            for(int i=0;i<10;i++)
-                Member(yard,"timber",new(31.4f+7.2f*i,11,8),new(.18f,.28f,2.62f));
             Eaves(yard,new(28.12f,11.96f,15.81f),13.44f,3.81f,.72f,90);
             for(int i=0;i<4;i++)
             {
@@ -277,7 +302,9 @@ namespace NullSpace.EditorTools
                         foreach (int s in new[]{-1,1})
                             Member(section,"bronze",new(.0079f*s,.025f,z),new(.0024f,.001f,.002f));
                     }
+                    JoinDetails(section);
                 }
+                var supports=Group("Folded piers",t);
                 for(int i=0;i<5;i++)
                 {
                     var pier=new Vector3(i==0 || i==4?0:.06f,0,.018f+.086f*i);
@@ -285,17 +312,18 @@ namespace NullSpace.EditorTools
                     foreach(int sign in new[]{-1,1})
                     {
                         float chip=i==0 && sign<0?.004f:0;
-                        Member(t,"masonry",pier+new Vector3(.009f*sign,-.012f,0),
+                        Member(supports,"masonry",pier+new Vector3(.009f*sign,-.012f,0),
                             new(.004f,.024f-chip,.006f));
-                        Member(t,"bronze",pier+new Vector3(.009f*sign,.003f,0),new(.002f,.0006f,.002f));
+                        Member(supports,"bronze",pier+new Vector3(.009f*sign,.003f,0),new(.002f,.0006f,.002f));
                         for(int a=0;a<5;a++)
                         {
                             float angle=(a+.5f)*18*sign;
                             Vector3 voussoir=Quaternion.Euler(0,0,angle)*Vector3.right*sign*.009f;
-                            Member(t,"stone",pier+Vector3.down*.011f+voussoir,new(.0036f,.0029f,.005f),angle);
+                            Member(supports,"stone",pier+Vector3.down*.011f+voussoir,new(.0036f,.0029f,.005f),angle);
                         }
                     }
                 }
+                JoinDetails(supports);
             }
         }
     }

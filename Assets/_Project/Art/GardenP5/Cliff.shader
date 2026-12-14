@@ -45,24 +45,29 @@ Shader "NullSpace/C8/Cleft limestone"
                 float2 joint=float2(.83*p.x+.63*p.z,p.y*.12+.046*p.x);
                 half strata=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,joint+.26*rock).g;
                 half grit=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xz*.79+p.y*float2(.16,.52)).g;
-                float2 shear=float2(.14*p.x-.22*p.z,p.y*.64+.12*p.z);
+                // Break up bedding planes with long vertical joints and patches of moss.
+                float2 shear=float2(.27*p.x-.32*p.z,p.y*.19+.05*p.z);
+                half pocket=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xz*.073+p.y*float2(.012,.048)).g;
                 half detail=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,shear+rock*.42).g;
                 half edge=smoothstep(.21,.51,strata+.31*grit);
-                half lichen=smoothstep(.32,.54,rock+.16*n.y+.21*grit);
+                half lichen=smoothstep(.36,.55,pocket+.22*n.y+.27*grit+.12*rock);
                 half3 pigment=lerp(half3(.056,.109,.115),half3(.47,.45,.355),saturate(1.32*rock+.42*edge));
-                pigment=lerp(pigment,half3(.132,.234,.086),lichen*.87);
+                pigment=lerp(pigment,half3(.105,.209,.055),lichen*.92);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(p));
                 half diffuse=saturate(dot(n,sun.direction)*.81+.19)*sun.shadowAttenuation;
                 half3 lit=pigment*(half3(.52,.66,.72)+sun.color*diffuse*.83);
                 lit*=i.tone*(.55+1.52*rock+.63*grit+.28*edge);
                 float d=distance(_WorldSpaceCameraPos,p);
                 float bank=smoothstep(21,39,p.z);
-                half fracture=smoothstep(.017,.067,abs(frac(shear.y*.72+detail+.32*strata)-.5));
-                lit*=lerp(.78,1,fracture)*(.73+detail);
+                float fissure=abs(frac(shear.x+shear.y*.21+detail*.45+pocket*1.4)-.5);
+                half broken=smoothstep(.18,.34,strata+.31*grit);
+                half crevice=(1-smoothstep(.008,.042,fissure))*(1-broken);
+                lit*=(1-.47*crevice)*(.51+1.32*detail+1.05*pocket);
+                lit+=half3(.034,.028,.015)*smoothstep(.27,.39,grit+.42*detail);
                 half cloud=bank*(1-smoothstep(-3.9,3.1,p.y+rock*1.6+sin(p.x*.37+p.z*.7)));
                 half air=1-exp2(-.019*max(0,d-8));
                 half3 veil=lerp(half3(.48,.64,.67),unity_FogColor.rgb,air);
-                return half4(lerp(lerp(lit,veil,air),half3(.73,.79,.765),cloud*.96),1);
+                return half4(lerp(lerp(lit,veil,air),half3(.65,.73,.74),cloud*.93),1);
             }
             ENDHLSL
         }

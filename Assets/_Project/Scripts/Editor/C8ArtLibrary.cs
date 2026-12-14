@@ -111,6 +111,33 @@ namespace NullSpace.EditorTools
                     visual.shadowCastingMode = ShadowCastingMode.Off;
                 }
             }
+            // Keep the roof and supporting beams at every distance. The painted tile
+            // relief alone has 18k faces per bay. Only the fine layers need LOD.
+            if (split && vista && group=="Roof")
+            {
+                var detail=anchor.GetComponentsInChildren<MeshRenderer>()
+                    .Where(r=>r.name.EndsWith("_paint_4") || r.name.EndsWith("_tile_2") ||
+                              r.name.EndsWith("_timber_3")).ToArray();
+                var trim=detail.Where(r=>!r.name.EndsWith("_paint_4")).ToArray();
+                if (detail.Length>0)
+                {
+                    var lod=anchor.gameObject.AddComponent<LODGroup>();
+                    lod.SetLODs(detail.Length==trim.Length
+                        ? new[]{new LOD(.13f,trim)}
+                        : new[]{new LOD(.42f,detail),new LOD(.13f,trim)});
+                    lod.RecalculateBounds();
+                    // Long galleries stretch one bay across several spans. Measure
+                    // the detail against the roof depth, not its full ridge length.
+                    var scale3=anchor.lossyScale;
+                    lod.size*=Mathf.Min(1,1.4f*scale3.z/Mathf.Max(scale3.x,scale3.z));
+                }
+            }
+            if (split && vista && group=="Grass")
+            {
+                var lod=anchor.gameObject.AddComponent<LODGroup>();
+                lod.SetLODs(new[]{new LOD(.068f,anchor.GetComponentsInChildren<MeshRenderer>())});
+                lod.RecalculateBounds();
+            }
             if (anchor.childCount==0) throw new InvalidDataException("Empty C8 selection "+group);
         }
     }

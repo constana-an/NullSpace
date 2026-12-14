@@ -11,9 +11,24 @@ namespace NullSpace.Playtests
         RenderTexture texture;
         Material material;
 
+        Camera viewer;
+        readonly Plane[] planes = new Plane[6];
+
+        // The opaque backing covers the south face. Only the north face, seen
+        // from the terrace, can show the entrance. Test before allocating the RT.
+        bool InView()
+        {
+            if (!player || player.position.z<50) return false;
+            if (!viewer) viewer=player.GetComponentInChildren<Camera>();
+            if (!viewer) return true;
+            if (viewer.transform.position.z<=screen.transform.position.z) return false;
+            GeometryUtility.CalculateFrustumPlanes(viewer,planes);
+            return GeometryUtility.TestPlanesAABB(planes,screen.bounds);
+        }
+
         void LateUpdate()
         {
-            if (!player || player.position.z<50)
+            if (!InView())
             {
                 entrance.enabled=false;
                 return;
