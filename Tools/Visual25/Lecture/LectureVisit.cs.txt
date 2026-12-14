@@ -1,0 +1,36 @@
+using System;
+using System.Collections;
+using NullSpace.Player;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NullSpace.Puzzles
+{
+    // Opt-in shortcut for the local classroom review. Never used by normal starts or automation.
+    static class LectureVisit
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Register()
+        {
+            var args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args,"-lectureVisit") >= 0 && Array.IndexOf(args,"-tour") < 0)
+                SceneManager.sceneLoaded += Visit;
+        }
+
+        static void Visit(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != "Level_C4_School") return;
+            SceneManager.sceneLoaded -= Visit;
+            var motor = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>();
+            if (motor != null) motor.StartCoroutine(Enter(motor));
+        }
+
+        static IEnumerator Enter(PlayerMotor motor)
+        {
+            yield return null;
+            yield return null;
+            motor.Teleport(new Vector3(23.25f,4.05f,6.2f), Quaternion.Euler(0,180,0));
+            Debug.Log("[LectureVisit] G2 gallery");
+        }
+    }
+}

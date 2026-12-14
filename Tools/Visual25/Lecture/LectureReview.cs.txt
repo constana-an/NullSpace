@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.Rendering;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NullSpace.EditorTools
+{
+    // The full build and the Editor never use this filter. Only this one-scene review.
+    public sealed class LectureReview : IPreprocessShaders
+    {
+        public int callbackOrder => 10000;
+        static bool building;
+        static readonly HashSet<string> Unused = new HashSet<string> {
+            "_MAIN_LIGHT_SHADOWS_CASCADE", "_MAIN_LIGHT_SHADOWS_SCREEN",
+            "_SHADOWS_SOFT", "_SHADOWS_SOFT_LOW", "_SHADOWS_SOFT_MEDIUM",
+            "_SHADOWS_SOFT_HIGH", "_LIGHT_COOKIES", "LOD_FADE_CROSSFADE"
+        };
+        public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> data)
+        {
+            if (!building || !shader.name.StartsWith("Universal Render Pipeline/", StringComparison.Ordinal) ||
+                snippet.passName != "ForwardLit" || data.Count < 2) return;
+            int before = data.Count;
+            // URP can mandate a shadow keyword even for a 1x1 empty shadow map.
+            // Retain every keyword common to this pass, and both empty-shadow paths.
+            var optional = new HashSet<string>(Unused);
+            var common = new HashSet<string>(data[0].shaderKeywordSet.GetShaderKeywords().Select(k=>k.name));
+            for (int i=1;i<before;i++)
+                common.IntersectWith(data[i].shaderKeywordSet.GetShaderKeywords().Select(k=>k.name));
+            optional.ExceptWith(common);
+            Debug.Log($"[LT] {shader.name}/{snippet.shaderType} required={string.Join(",",common)}");
+            for (int i = before-1; i >= 0; --i)
+            {
+                if (data[i].shaderKeywordSet.GetShaderKeywords().Any(k => optional.Contains(k.name)))
+                    data.RemoveAt(i);
+            }
+            if (data.Count == 0) throw new BuildFailedException("No school variant: " + shader.name);
+            Debug.Log($"[LT] {shader.name}/{snippet.shaderType} {before} -> {data.Count}");
+        }
+
+        public static void Build()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string Arg(string key) => args[Array.IndexOf(args,key)+1];
+            string output = Arg("-buildOutput");
+            if (!output.EndsWith(".app") || Directory.Exists(output)) throw new InvalidOperationException(output);
+            var issues = new List<string>();
+            void Report(string msg, string trace, LogType type)
+            {
+                if (BuildSceneGuard.IsCrossSceneMessage(msg)) issues.Add(msg);
+            }
+            string scenePath;
+            Application.logMessageReceived += Report;
+            try { scenePath = LevelSceneGenerator.GenerateOne("Level_C4_School"); }
+            finally { Application.logMessageReceived -= Report; }
+            BuildSceneGuard.ThrowIfAny(issues);
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var roots = scene.GetRootGameObjects();
+            var lights = roots.SelectMany(r => r.GetComponentsInChildren<Light>(true)).ToArray();
+            if (lights.Any(l => l.shadows != LightShadows.None || l.cookie) ||
+                roots.Any(r => r.GetComponentInChildren<LODGroup>(true)))
+                throw new BuildFailedException("Recheck school variants before stripping");
+            var meshes = roots.SelectMany(r => r.GetComponentsInChildren<MeshRenderer>(true));
+            if (meshes.Count(m => m.name == "LT Fixed Rake" && m.enabled) != 1)
+                throw new BuildFailedException("Missing fixed lecture seating");
+            Debug.Log($"[LT] checked {lights.Length} lights and lecture mesh");
+            string original = PlayerSettings.bundleVersion;
+            try
+            {
+                building = true;
+                PlayerSettings.bundleVersion = Arg("-buildVersion");
+                var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+                    scenes = new[] {scenePath}, target = BuildTarget.StandaloneOSX,
+                    locationPathName = output, options = BuildOptions.CompressWithLz4
+                }).summary;
+                if (result.result != BuildResult.Succeeded || result.totalErrors != 0)
+                    throw new BuildFailedException($"Lecture build {result.result}, errors={result.totalErrors}");
+                Debug.Log($"[LT] success bytes={result.totalSize} warnings={result.totalWarnings}");
+            }
+            finally
+            {
+                building = false;
+                PlayerSettings.bundleVersion = original;
+            }
+        }
+    }
+}
