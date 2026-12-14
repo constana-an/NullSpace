@@ -95,6 +95,7 @@ namespace NullSpace.Playtests
         {
             yard = court;
             campaign = court.window.input.Level.LevelId == LevelId;
+            profiles = court.window.input.Level.LevelId == ArtTrialId;
             ownsLanguage = !campaign && !UiText.LanguageInMemory;
             if (ownsLanguage) UiText.UseInMemoryLanguage(UiLanguage.Chinese);
             input = yard.window.input;
@@ -104,6 +105,11 @@ namespace NullSpace.Playtests
             if (campaign)
             {
                 OpenCampaign();
+                return;
+            }
+            if (profiles)
+            {
+                OpenProfiles();
                 return;
             }
             SavePath = Path.Combine(Application.persistentDataPath, yard.firstPlay ? "C8-P4.json" : Garden ? "C8-P3.json" : Lake ? "C8-P2.json" : Mountain ? "C8-P1.json" : "C8-P0c.json");
@@ -193,6 +199,7 @@ namespace NullSpace.Playtests
                 if (!pending.HasValue) return;
                 saved = pending.Value;
                 RunId = saved.run;
+                if (profiles) UiText.Language = saved.english ? UiLanguage.English : UiLanguage.Chinese;
                 Apply(saved);
                 BeginLog("resume");
                 if (string.IsNullOrEmpty(saved.run)) Flush(true);
@@ -206,7 +213,12 @@ namespace NullSpace.Playtests
 
         void NewTrial()
         {
-            if (!confirming && (pending.HasValue || !welcome))
+            if (profiles && !welcome)
+            {
+                SwitchPlayer();
+                return;
+            }
+            if (!profiles && !confirming && (pending.HasValue || !welcome))
             {
                 confirming = true;
                 return;
@@ -218,6 +230,11 @@ namespace NullSpace.Playtests
             }
             pending = null;
             RunId = null;
+            if (profiles)
+            {
+                RunId = Guid.NewGuid().ToString("N");
+                SavePath = Path.Combine(profileFolder, RunId + ".json");
+            }
             if (campaign) ResetRun();
             Apply(Lake ? LakeStart() : new Snapshot { layout = layout, zone = Zone.Near });
             BeginLog("start");
@@ -423,7 +440,7 @@ namespace NullSpace.Playtests
 
         void Flush(bool force = false)
         {
-            if (!ready) return;
+            if (!ready || (profiles && welcome && RunId == null)) return;
             var state = Current();
             if (!force && !SaveFailed && saved.Same(state)) return;
             try
@@ -489,10 +506,15 @@ namespace NullSpace.Playtests
                 menu.Add(button);
                 return button;
             }
+            if (profiles)
+            {
+                fresh = Item(NewTrial);
+                SetupProfiles(Item);
+            }
             resume = Item(Continue);
             resume.name = "Continue";
             if (yard.firstPlay) AddHelp(Item);
-            fresh = Item(NewTrial);
+            if (!profiles) fresh = Item(NewTrial);
             fresh.name = "NewTrial";
             language = Item(() => {
                 UiText.Language = UiText.Language == UiLanguage.Chinese ? UiLanguage.English : UiLanguage.Chinese;
@@ -515,6 +537,7 @@ namespace NullSpace.Playtests
                 Application.Quit();
             });
             quit.name = "SaveExit";
+            if (profiles) menu.Add(localNote);
             if (Application.isEditor && !campaign) quit.style.display = DisplayStyle.None;
         }
 
@@ -527,7 +550,7 @@ namespace NullSpace.Playtests
                 shade.style.backgroundColor = welcome ? NullSpacePalette.Navy : new Color(0,0,0,.68f);
                 caption.text = welcome ? UiText.Get("c8.title") : UiText.Get("c8.paused",input.BindingLabel("Pause"));
                 resume.style.display = welcome && !pending.HasValue ? DisplayStyle.None : DisplayStyle.Flex;
-                if (entering) (welcome && !pending.HasValue ? fresh : resume).Focus();
+                if (entering) (welcome && (profiles || !pending.HasValue) ? fresh : resume).Focus();
                 resume.text = UiText.Get(welcome ? "c8.continue" : "c8.resume");
                 fresh.text = UiText.Get(confirming ? "c8.replaceSave" : "c8.new");
                 fresh.style.backgroundColor = confirming ? NullSpacePalette.Salmon : NullSpacePalette.Ivory;
@@ -540,6 +563,7 @@ namespace NullSpace.Playtests
                     quit.text = UiText.Get(trackProgress ? "c8.menu" : "pause.mainMenu");
                 }
                 if (yard.firstPlay) DrawHelp();
+                if (profiles) DrawProfiles();
                 heading = prompt = "";
                 if (welcome && notice == "c8.invalid") caption.text = UiText.Get(notice);
                 return;

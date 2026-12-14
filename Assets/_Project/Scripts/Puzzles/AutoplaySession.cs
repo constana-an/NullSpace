@@ -52,7 +52,9 @@ namespace NullSpace.Puzzles
         bool m_EndingSeen;
         float m_Started;
 
+#if !C8_PUBLIC_TRIAL
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+#endif
         static void Install()
         {
             string[] args = Environment.GetCommandLineArgs();

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>借景 · 首次试玩观察表</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#203936;font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main{width:min(1040px,94%);margin:28px auto 50px}header,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bac5bb;padding-bottom:18px}h1,h2,p{margin:0}h1{font:600 29px/1.4 "Songti SC",serif;letter-spacing:1px}
+h2{font-size:18px;margin:0 0 12px}small,.note{color:#52685e;font-size:13px}.mark{font:600 11px/2 monospace;letter-spacing:2px;color:#9e422c}
+button,input,select,textarea{font:inherit;color:inherit;background:#fffefa;border:1px solid #bbc6bb;border-radius:6px;padding:8px 12px;min-width:0}
+button,select{cursor:pointer}button:hover{border-color:#1a5247}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #be7258;outline-offset:2px}
+.primary{background:#1b5046;color:white;border-color:#1b5046}.right{margin-left:auto}
+header button{font-size:14px}.card{padding:20px;background:#fffefa;border:1px solid #d5dad0;border-radius:10px;margin-top:18px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:15px}
+.tabs button{display:flex;flex-direction:column;align-items:start;padding:9px 13px;gap:2px;background:#f4f6ef}
+.tabs button[aria-pressed=true]{color:#fff;background:#1b5046;border-color:#1b5046}
+time,output,.code{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}time{font-size:18px}output{font-size:27px;color:#a33e28}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 20px}
+label{display:grid;gap:5px;font-size:14px}textarea{resize:vertical;min-height:68px}input,select,textarea{width:100%}
+.line label{display:flex;align-items:center;gap:8px}.line select,.line input{width:auto;max-width:100%}.code{width:8.7em!important;text-transform:uppercase}
+.note{margin-top:9px}#state{color:#954126}.timer .line{gap:10px}.timer small{display:block;margin-top:11px}
+@media(max-width:780px){.tabs{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.right{margin-left:0}main{margin-top:14px}.card{padding:14px}.line label{flex-wrap:wrap}.line input{max-width:100%}}
+@media(max-width:410px){.tabs button{padding:7px}time{font-size:15px}}
+</style>
+<main>
+<header>
+<div><div class="mark">NULL SPACE　/　P5.1</div><h1>借景 · 首次试玩观察表</h1></div>
+<div class="right"><button id="download" class="primary">导出全部 CSV</button></div>
+</header>
+<p class="note">只给观察者看。每人选「新试玩」，记下暂停菜单里的 8 位编号。开场只说「请走到云外的孤塔前」。</p>
+<section class="card">
+<div class="line">
+<label>参与者<select id="people"></select></label><button id="add">增加一人</button>
+<label>菜单编号<input id="code" class="code" placeholder="8 位编号" maxlength="8" autocomplete="off"></label>
+<label>日期<input type="date" id="date"></label>
+</div>
+<p class="note" id="state" role="status"></p>
+</section>
+<section class="card timer">
+<div class="line"><strong>现场计时</strong><output id="total">00:00</output><span id="status">未开始</span>
+<button id="stop" class="right" disabled>停止计时</button></div>
+<div class="tabs" id="modes"></div>
+<small>点击一项开始计时，再点另一项切换。看不出意图时选「未分类」。总时长不含暂停。换人或关页时停止计时。</small>
+</section>
+<section class="card"><h2>从雨庭到夜园</h2><div class="grid" id="first"></div></section>
+<section class="card"><h2>还亭与回望</h2><div class="grid" id="last"></div></section>
+<section class="card"><h2>现场记录</h2><div class="grid" id="notes"></div>
+<p class="note">结束后再问「走到石台时，你觉得接下来会发生什么？」「在书斋认出了哪些地方？」「到塔后，你又看到了什么？」尽量记原话。</p></section>
+<p class="note">页面离线运行，不会读取游戏存档。记录只在当前浏览器保存，请及时导出备份。不要填写姓名和联系方式。</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const headers=["参与者代号", "菜单编号", "日期", "是否初玩且未看过解法", "能否独立借桥上梯", "能否独立调框通过竹院", "首次卡住的位置与尝试", "叶桥落点判断", "是否注意倒影和歪灯", "是否到达还亭石台", "怎样还亭", "还亭前看过的提示", "还亭理由原话", "能否在书斋认出原路", "指出的地标和位置", "如何操作盆景", "是否到达塔坪", "到塔是否主动回望", "从八角窗认出了什么", "推理秒", "赶路秒", "迷路秒", "外部求助秒", "未分类秒", "暂停秒", "外部协助内容和时间", "退出原因或其他原话"];
+const modes=["推理","赶路","迷路","外部求助","未分类","暂停"];
+const yes=["是","否","无法判断"], independent=["独立完成","看游戏提示后完成","经旁人协助完成","未通过","未到达","无法判断"];
+const options={3:yes,4:independent,5:independent,7:["落点判断正确","落点判断有误","未到达","无法判断"],
+8:["两者都注意到","只注意到倒影","只注意到歪灯","都未注意到","未到达","无法判断"],
+9:yes,10:["自行还亭","看相关提示后还亭","旁人讲解后还亭","偶然试出","未还亭","未到达","无法判断"],
+13:["能指出地标或路线","未认出","未到达","无法判断"],16:yes,17:["主动回望","提醒后回望","没有回望","未到达","无法判断"]};
+const fields={1:$("code"),2:$("date")};
+for(const i of [3,4,5,7,8,6,9,10,11,12,13,14,15,16,17,18,25,26]){
+  const label=document.createElement("label");
+  label.textContent=headers[i];
+  const field=document.createElement(options[i]?"select":"textarea");
+  if(options[i]){field.add(new Option("未记录",""));for(const v of options[i]) field.add(new Option(v,v))}
+  label.append(field);fields[i]=field;$(i<9?"first":i<19?"last":"notes").append(label);
+}
+const key="nullspace-c8-p51-observations-v1";
+function blank(i){
+  const row=headers.map(()=>"");
+  row[0]="P51-"+String(i).padStart(2,"0");
+  return row;
+}
+let rows=Array.from({length:5},(_,i)=>blank(i+1)),local=true;
+try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(saved)&&saved.length&&saved.every(r=>Array.isArray(r)&&r.length===headers.length)) rows=saved;
+}catch{local=false}
+let person=0,mode=-1,at=0;
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(rows))}catch{local=false}
+  const id=rows[person][1];
+  $("state").textContent=!local?"此浏览器无法保存记录。换页前请导出 CSV。":
+    id&&!/^[0-9A-F]{8}$/.test(id)?"请核对编号，应为 8 位数字或字母 A 至 F。":
+    id&&rows.some((r,n)=>n!==person&&r[1]===id)?"编号重复，请核对是否误用了上一位的存档。":"记录保存在本机。";
+}
+function select(n){
+  clock(-1);person=n;
+  $("people").replaceChildren(...rows.map((r,i)=>new Option(r[0],i)));
+  $("people").value=String(n);
+  for(const [i,f] of Object.entries(fields))f.value=rows[n][i];
+  save();paint();
+}
+for(const [i,f] of Object.entries(fields)) f.oninput=()=>{
+  rows[person][i]=i==="1"?f.value.trim().toUpperCase():f.value;save();
+};
+$("people").onchange=()=>select(Number($("people").value));
+$("add").onclick=()=>{rows.push(blank(rows.length+1));select(rows.length-1)};
+function duration(n){
+  return Number(rows[person][19+n])+(mode===n?(performance.now()-at)/1000:0);
+}
+function format(sec){return [Math.floor(sec/60),Math.floor(sec%60)].map(n=>String(n).padStart(2,"0")).join(":")}
+function paint(){
+  const elapsed=modes.map((_,i)=>duration(i));
+  $("total").textContent=format(elapsed.slice(0,5).reduce((a,b)=>a+b,0));
+  $("status").textContent=mode<0?(elapsed.some(Boolean)?"已停止":"未开始"):modes[mode];
+  $("stop").disabled=mode<0;
+  Array.from($("modes").children).forEach((b,i)=>{
+    b.setAttribute("aria-pressed",String(i===mode)); b.lastChild.textContent=format(elapsed[i]);
+  });
+}
+function clock(n){
+  const row=rows[person];
+  if(mode>=0)row[19+mode]=duration(mode);
+  if(n>=0&&!row[2]){
+    const d=new Date();
+    row[2]=$("date").value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  mode=n;at=performance.now();save();paint();
+}
+modes.forEach((name,i)=>{
+  const b=document.createElement("button");b.textContent=name;b.append(document.createElement("time"));
+  b.onclick=()=>clock(i);$("modes").append(b);
+});
+$("stop").onclick=()=>clock(-1);
+window.addEventListener("pagehide",()=>clock(-1));
+setInterval(()=>{if(mode>=0)paint()},250);
+function quote(value){
+  let s=String(value);
+  if(/^\s*[=+@-]/.test(s)) s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+}
+$("download").onclick=()=>{
+  clock(mode);
+  const table=[headers,...rows.map(row=>row.map((v,i)=>i>=19&&i<25&&v!==""?v.toFixed(2):v))];
+  const csv=table.map(row=>row.map(quote).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="C8-P51-观察记录.csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+select(0);
+</script>
+</html>

@@ -66,6 +66,49 @@ namespace NullSpace.EditorTools
             }
         }
 
+        // Give the high walk a view of a tiled hall instead of the thin edge of the
+        // night sky. Its depth and lower wings lie behind or outside the playable court.
+        void NightHall(Transform night)
+        {
+            void Trim(string finish, Vector3 at, Vector3 size) =>
+                Member(night,finish,at,size,backdrop:true);
+
+            Trim("NightPlaster",new(72,8,19.25f),new(19.96f,11.98f,3.6f));
+            Trim("masonry",new(72,2.85f,19.1f),new(20.3f,1.5f,4.2f));
+            Eaves(night,new(72,14,19),21.7f,5.6f);
+            foreach (float y in new[]{4f,7.2f,10.4f,13.8f})
+                Trim("timber",new(72,y,17.06f),new(20,.19f,.21f));
+            foreach (int sign in new[]{-1,1})
+            {
+                float end=72+sign*10.02f;
+                Trim("Limewash",new(end,8.7f,19.18f),new(.15f,10.42f,3.84f));
+                foreach (float z in new[]{17.3f,19.1f,20.99f})
+                    Trim("timber",new(end,8.6f,z),new(.28f,10.7f,.22f));
+                foreach (float y in new[]{7.2f,10.4f,13.8f})
+                    Trim("timber",new(end,y,19.1f),new(.3f,.19f,4.1f));
+                // Recessed shutters behind the bright landing. Keep the central lantern lit.
+                foreach (float y in new[]{5.6f,8.8f,12.1f})
+                {
+                    float bay=72+sign*7.88f;
+                    Trim("timber",new(bay,y,17.04f),new(3.03f,2.1f,.18f));
+                    foreach (float dx in new[]{-.92f,-.46f,0,.46f,.92f})
+                        Trim("NightPlaster",new(bay+dx,y,16.93f),new(.32f,1.74f,.07f));
+                    Trim("timber",new(bay,y+.44f,16.86f),new(3.1f,.1f,.11f));
+                    Trim("stone",new(bay,y-1.09f,17),new(3.3f,.13f,.48f));
+                }
+                float x=end+sign*2;
+                Trim("masonry",new(x,2.58f,17.6f),new(4.28f,2.04f,6.24f));
+                Trim("Limewash",new(x,6,17.6f),new(4,4.8f,5.9f));
+                Eaves(night,new(x,8.4f,17.6f),5.1f,7.2f,.8f);
+                foreach (float u in new[]{-1.89f,0,1.89f})
+                    Trim("timber",new(x+u,6,14.62f),new(.16f,4.8f,.21f));
+                Trim("timber",new(x,8.25f,14.6f),new(4,.22f,.24f));
+                foreach (float z in new[]{14.7f,17.6f,20.44f})
+                    Trim("timber",new(x+sign*2,6,z),new(.15f,4.8f,.2f));
+                Trim("stone",new(x,3.77f,14.6f),new(4,.34f,.28f));
+            }
+        }
+
         void WaterGarden(C8Courtyard court)
         {
             var reflection=yard.Find("NightReflection");
@@ -79,7 +122,7 @@ namespace NullSpace.EditorTools
             film.shadowCastingMode=ShadowCastingMode.Off;
             foreach (var night in new[]{yard.Find("NightGarden"),reflection.Find("NightGarden(Clone)")})
             {
-                Eaves(night,new(72,14.01f,17.3f),20.28f,.98f,.45f);
+                NightHall(night);
                 for (int i=0;i<6;i++)
                     Member(night,"timber",new(62.15f+3.94f*i,8,17.3f),new(.22f,12.1f,.52f),backdrop:true);
                 art.Place(night,"Glow",new(72,3.58f,15.48f),new(0,0,9.2f),new(.55f,.58f,.41f),vista:true);

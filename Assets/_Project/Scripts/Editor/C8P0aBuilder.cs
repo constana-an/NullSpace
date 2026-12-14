@@ -17,6 +17,7 @@ namespace NullSpace.EditorTools
     {
         const string DataRoot = "Assets/_Project/Data/Prototypes/C8/";
         public const string CampaignPath = "Assets/_Project/Scenes/" + C8Trial.LevelId + ".unity";
+        public const string ArtTrialPath = "Assets/_Project/Scenes/" + C8Trial.ArtTrialId + ".unity";
         public const string FirstPlayScenePath = "Assets/_Project/Scenes/C8_P4.unity";
         public const string GardenScenePath = "Assets/_Project/Scenes/C8_P3.unity";
         public const string SpanScenePath = "Assets/_Project/Scenes/C8_P2Span.unity";
@@ -76,6 +77,7 @@ namespace NullSpace.EditorTools
         public static void OpenGarden() => OpenScene(GardenScenePath);
         [MenuItem("NULL SPACE/Levels/C8 P4/Generate and Open")]
         public static void OpenFirstPlay() => OpenScene(FirstPlayScenePath);
+        public static void GenerateArtTrial() => GenerateScene(ArtTrialPath);
         public static void GenerateCampaign() => GenerateScene(CampaignPath);
         public static void GenerateFirstPlay() => GenerateScene(FirstPlayScenePath);
 
@@ -176,6 +178,10 @@ namespace NullSpace.EditorTools
 
         void Build(Scene scene, string path)
         {
+            // Build from the same JSON, endpoints and art. Only the runtime ID is
+            // different so the trial cannot enter the chapter sequence or write campaign progress.
+            bool artTrial = path == ArtTrialPath;
+            if (artTrial) path = CampaignPath;
             bool probe = path == SpanScenePath;
             if (probe) path = LakeScenePath;
             string file = path == CampaignPath ? $"{LevelSceneGenerator.LevelsFolder}/{C8Trial.LevelId}.json" :
@@ -197,7 +203,7 @@ namespace NullSpace.EditorTools
 
             yard = Group(data.levelId);
             var info = yard.gameObject.AddComponent<LevelInfo>();
-            info.LevelId = data.levelId;
+            info.LevelId = artTrial ? C8Trial.ArtTrialId : data.levelId;
             info.Abilities = data.abilities;
             var court = yard.gameObject.AddComponent<C8Courtyard>();
             court.firstPlay = FirstPlay;
