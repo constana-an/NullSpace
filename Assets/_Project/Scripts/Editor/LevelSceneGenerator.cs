@@ -106,7 +106,8 @@ namespace NullSpace.EditorTools
             foreach (string jsonPath in Directory.GetFiles(LevelsFolder, "*.json").OrderBy(p => p))
                 generated.Add(GenerateScene(jsonPath.Replace('\\', '/'), shared, styleFor));
             foreach (string levelId in LevelSequence.Levels)
-                if (!generated.Contains($"{ScenesFolder}/{levelId}.unity"))
+                if (levelId == OperaSanctuaryProgress.Street ? !File.Exists(OperaFinaleLook.StreetScene)
+                    : !generated.Contains($"{ScenesFolder}/{levelId}.unity"))
                     throw new FileNotFoundException($"LevelSequence lists '{levelId}' but there is no {LevelsFolder}/{levelId}.json.");
             generated.Insert(0, GenerateMainMenu(shared.HudPanelSettings));
             generated.AddRange(MenuBackdropScenes.GenerateAll(shared, styleFor)); // per-chapter menu backdrops
@@ -137,8 +138,7 @@ namespace NullSpace.EditorTools
             Take(MainMenuScenePath);
             foreach (string levelId in LevelSequence.Levels)
             {
-                Take($"{ScenesFolder}/{levelId}.unity");
-                if (levelId == "Level_C7_Opera") Take(OperaFinaleLook.StreetScene);
+                Take(levelId == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene : $"{ScenesFolder}/{levelId}.unity");
             }
             ordered.AddRange(all.OrderBy(p => p, StringComparer.Ordinal));
             return ordered;

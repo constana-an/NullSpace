@@ -54,6 +54,8 @@ namespace NullSpace.Tests.PlayMode
             LevelFlow.LoadLevel(OperaSanctuaryProgress.Street);
             yield return Settle(OperaSanctuaryProgress.Street);
             var arrival=Object.FindAnyObjectByType<ParadoxStreetArrival>();
+            Assert.IsTrue(arrival.TryPullCurtain());
+            yield return WaitUntil(()=>arrival.CurtainOpen,3);
             var button=Menu.GetComponent<UIDocument>().rootVisualElement.Q<Button>("summit-garden");
             Assert.AreEqual(DisplayStyle.None,button.resolvedStyle.display);
             Motor.Teleport(Object.FindAnyObjectByType<GoalZone>().transform.position+Vector3.up*.05f,Quaternion.identity);

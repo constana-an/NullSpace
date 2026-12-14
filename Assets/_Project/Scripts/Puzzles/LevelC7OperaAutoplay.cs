@@ -38,7 +38,8 @@ namespace NullSpace.Puzzles
         public const string Counter = "Counter_C", Locker = "Locker_07", Niche = "Locker07_Niche", Gate = "Gate_Foyer";
         public const string LockerDoor = "Locker07_Door";
         public const string StallsDoor = "Socket_FOY_N", MezzRed = "Socket_MEZZ_R", CorridorRed = "Socket_LC1_R";
-        public override string LevelId => Id;
+        internal bool SanctuaryOnly;
+        public override string LevelId => SanctuaryOnly ? OperaSanctuaryProgress.Street : Id;
         public override float TimeoutSeconds => 900f;
 
         /// <summary>Tests: null = the whole run; "P3" / "P4" = switch to act 1 and play only that (P3 stops in box 13 with
@@ -139,6 +140,12 @@ namespace NullSpace.Puzzles
 
         protected override IEnumerator Run()
         {
+            if (SanctuaryOnly)
+            {
+                yield return WalkSanctuary(FindAnyObjectByType<Playtests.ParadoxStreetArrival>().Route, VisitDetours);
+                if (!Passed.HasValue) Pass();
+                yield break;
+            }
             CarrySystem carry = CarrySystem.Find();
             if (!Check(carry != null, "level has Carry")) yield break;
             if (ChapterRoutePath != null && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-operaLateOnly") >= 0)

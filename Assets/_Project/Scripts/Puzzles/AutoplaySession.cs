@@ -60,7 +60,7 @@ namespace NullSpace.Puzzles
             OpeningTour = Array.IndexOf(args, "-openingTour") >= 0 && LevelCommandLine.Find(args) == null
                 && Array.IndexOf(args, NightArgument) < 0;
             string directory = Application.persistentDataPath;
-            if (OpeningTour || Array.IndexOf(args, "-operaChapterRoute") >= 0 || LevelCommandLine.Find(args) == OperaSanctuaryProgress.Opera)
+            if (OpeningTour || Array.IndexOf(args, "-operaChapterRoute") >= 0 || LevelCommandLine.Find(args) is OperaSanctuaryProgress.Opera or OperaSanctuaryProgress.Street)
             {
                 // A concurrent rehearsal must not advance this run's sanctuary landings.
                 int record = Array.IndexOf(args, FrameRecorder.Argument);
@@ -264,7 +264,10 @@ namespace NullSpace.Puzzles
                     m_PassedLevels.Add(level);
                     continue;
                 }
-                yield return UntilRealtime(() => ActiveScene == level && FindAnyObjectByType<PuzzleDirector>() != null, LoadTimeout);
+                bool sanctuaryOnly = level == OperaSanctuaryProgress.Street;
+                yield return UntilRealtime(() => ActiveScene == level && (sanctuaryOnly
+                    ? FindAnyObjectByType<Playtests.ParadoxStreetArrival>() != null
+                    : FindAnyObjectByType<PuzzleDirector>() != null), LoadTimeout);
                 if (ActiveScene != level)
                 {
                     Fail($"{level} was not loaded (active scene {ActiveScene})");
@@ -314,7 +317,7 @@ namespace NullSpace.Puzzles
                     Debug.Log("[Autoplay]    ok: night ending (c5NightEnding saved)");
                 }
 
-                if (level == OperaSanctuaryProgress.Opera)
+                if (level == OperaSanctuaryProgress.Opera || sanctuaryOnly)
                 {
                     var opera = m_FinishedRunner as LevelC7OperaAutoplay;
                     if (opera != null && !string.IsNullOrEmpty(opera.Segment)) continue;
@@ -325,12 +328,16 @@ namespace NullSpace.Puzzles
                         yield break;
                     }
 #if !NULLSPACE_OPERA_REVIEW
-                    if (!GameProgress.Current.IsChapterCompleted("ch7") || OperaSanctuaryProgress.Load()?.Finished != true)
+                    if ((!sanctuaryOnly && !GameProgress.Current.IsChapterCompleted("ch7")) ||
+                        !GameProgress.Current.IsChapterCompleted("chSanctuary") || OperaSanctuaryProgress.Load()?.Finished != true)
                     {
                         Fail("the summit did not save chapter completion");
                         yield break;
                     }
 #endif
+                    // The continuous theatre runner also walked the sanctuary and rang its bell.
+                    if (i+1 < m_Plan.Count && m_Plan[i+1] == OperaSanctuaryProgress.Street)
+                        m_PassedLevels.Add(m_Plan[++i]);
                     if (i+1 < m_Plan.Count && m_Plan[i+1] == Playtests.C8Trial.LevelId)
                     {
                         yield return UntilGameClock(() => summit.ChoicesVisible,5);

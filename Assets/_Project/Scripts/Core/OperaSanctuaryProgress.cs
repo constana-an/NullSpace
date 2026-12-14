@@ -3,8 +3,7 @@ using UnityEngine;
 
 namespace NullSpace.Core
 {
-    // The street is the second scene of the same chapter entry. Its checkpoint carries
-    // the theatre run's counters until the player reaches the tower.
+    // Keep the original envelope so v1 landings remain readable.
     [Serializable]
     public sealed class OperaSanctuaryProgress
     {
@@ -18,8 +17,9 @@ namespace NullSpace.Core
         public float seconds;
         public int moves;
         public int previousCompletions;
+        public bool separate, opened;
 
-        public bool Finished => (GameProgress.Current.Record(Opera)?.completions ?? 0) > previousCompletions;
+        public bool Finished => (GameProgress.Current.Record(Street)?.completions ?? 0) > previousCompletions;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void SelectCandidateProfile()
@@ -35,10 +35,19 @@ namespace NullSpace.Core
 
         public static void Begin(float elapsed, int moveCount)
         {
+            var progress = GameProgress.Current;
+            progress.MarkCompleted(Opera, elapsed, moveCount);
+            progress.MarkChapterCompleted(Chapters.Of(Opera).Id);
+            StartSanctuary();
+        }
+
+        public static void StartSanctuary()
+        {
+            var progress = GameProgress.Current;
+            if (progress.CurrentLevel != Street) progress.MarkReached(Street);
             new OperaSanctuaryProgress {
-                seconds = elapsed,
-                moves = moveCount,
-                previousCompletions = GameProgress.Current.Record(Opera)?.completions ?? 0
+                separate = true,
+                previousCompletions = progress.Record(Street)?.completions ?? 0
             }.Save();
         }
 
@@ -46,13 +55,34 @@ namespace NullSpace.Core
             CheckpointStore.TryLoad(Street, Version, out string json, quietOtherLevel: true)
                 ? JsonUtility.FromJson<OperaSanctuaryProgress>(json) : null;
 
+        // Upgrade only on actual entry. Looking at Continue must not overwrite a save.
+        public void Resume()
+        {
+            if (separate) return;
+            var progress = GameProgress.Current;
+            if (!progress.IsChapterCompleted("ch7"))
+            {
+                progress.MarkCompleted(Opera, seconds, moves);
+                progress.MarkChapterCompleted(Chapters.Of(Opera).Id);
+            }
+            progress.MarkReached(Street);
+            opened = separate = true;
+            seconds = 0f;
+            moves = 0;
+            Save();
+        }
+
         public void Save() => CheckpointStore.Save(JsonUtility.ToJson(this));
 
         public void Complete()
         {
             var progress = GameProgress.Current;
-            if (!Finished) progress.MarkCompleted(Opera, seconds, moves, advance: false);
-            var chapter = Chapters.Of(Opera);
+            if (!Finished)
+            {
+                Save();
+                progress.MarkCompleted(Street, seconds, moves, advance: false);
+            }
+            var chapter = Chapters.Of(Street);
             if (chapter != null && !progress.IsChapterCompleted(chapter.Id))
                 progress.MarkChapterCompleted(chapter.Id);
         }

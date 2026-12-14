@@ -221,6 +221,7 @@ namespace NullSpace.Core
         /// menu backdrop, outro framing, lower thirds) key on this; displayed numbers use <see cref="NumberOf"/>.
         /// </summary>
         public static int LookNumberOf(ChapterInfo chapter) =>
+            chapter?.Id == "chSanctuary" ? 7 :
             chapter != null && chapter.Id != null && chapter.Id.StartsWith("ch")
             && int.TryParse(chapter.Id.Substring(2), out int n) ? n : 0;
 

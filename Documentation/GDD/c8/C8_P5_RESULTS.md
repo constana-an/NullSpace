@@ -1,6 +1,6 @@
 # 《借景》P5 战役接入
 
-工程分支为 `gameplay/c8-p0c`，Unity 6000.3.28f1。正式关卡 ID 为 `Level_C8_BorrowedScenery`，章节 ID 为 `ch8`。原来的前两章已合并，菜单按现有顺序把《借景》列为第 7 章，关卡号为 7-01。
+工程分支为 `gameplay/c8-p0c`，Unity 6000.3.28f1。正式关卡 ID 为 `Level_C8_BorrowedScenery`，章节 ID 为 `ch8`。P5 实测时《借景》是第 7 章，关卡号为 7-01。[V26 拆分歌剧院与悖论圣殿](../../Testing/Visual26-Chapters.md)后，《借景》改为第 8 章，关卡号为 8-01。存档标识仍为 `ch8`。
 
 ## 从哪里进入
 

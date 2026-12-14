@@ -214,6 +214,11 @@
       "levelId": "Level_C8_BorrowedScenery",
       "parMoves": 11,
       "source": "autoplay"
+    },
+    {
+      "levelId": "Level_ParadoxSanctuary",
+      "parMoves": 0,
+      "source": "autoplay"
     }
   ]
 }

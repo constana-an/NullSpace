@@ -40,6 +40,8 @@
    "levels":["Level_C6_SnowInn"]},
   {"id":"ch7","titleKey":"chapter.ch7.title","subtitleKey":"chapter.ch7.subtitle","style":"Opera_v1",
    "levels":["Level_C7_Opera"]},
+  {"id":"chSanctuary","titleKey":"chapter.chSanctuary.title","subtitleKey":"chapter.chSanctuary.subtitle","style":"Opera_v1",
+   "levels":["Level_ParadoxSanctuary"]},
   {"id":"ch8","titleKey":"chapter.ch8.title","subtitleKey":"chapter.ch8.subtitle","style":"Greybox",
    "levels":["Level_C8_BorrowedScenery"]}
 ]}

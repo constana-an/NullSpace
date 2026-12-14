@@ -206,7 +206,7 @@ namespace NullSpace.UI
         }
 
         static string LevelLabel(string levelId) =>
-            $"{LevelSequence.DisplayNumber(levelId == OperaSanctuaryProgress.Street ? OperaSanctuaryProgress.Opera : levelId)}  {LevelSequence.DisplayName(levelId)}";
+            $"{LevelSequence.DisplayNumber(levelId)}  {LevelSequence.DisplayName(levelId)}";
 
         static ChapterInfo SavedChapter => Chapters.Of(GameProgress.Current.CurrentLevel);
 
@@ -583,19 +583,13 @@ namespace NullSpace.UI
             // Continue keeps a completed garden for exploration. Selecting it again replays it.
             if (levelId == NullSpace.Playtests.C8Trial.LevelId)
                 return LevelFlow.EnterGarden(replay: GameProgress.Current.IsCompleted(levelId));
-            if (levelId == OperaSanctuaryProgress.Opera)
+            if (levelId == OperaSanctuaryProgress.Opera && GameProgress.Current.IsCompleted(levelId))
             {
-                if (GameProgress.Current.IsCompleted(levelId))
-                {
-                    CheckpointStore.Clear();
-                    GameProgress.Current.ClearOperaRun();
-                }
-                else if (OperaSanctuaryProgress.Load() != null)
-                {
-                    LevelFlow.LoadLevel(OperaSanctuaryProgress.Street);
-                    return true;
-                }
+                if (!CheckpointStore.TryClear()) return false;
+                GameProgress.Current.ClearOperaRun();
             }
+            if (levelId == OperaSanctuaryProgress.Street && OperaSanctuaryProgress.Load()?.Finished == true)
+                OperaSanctuaryProgress.StartSanctuary();
             LevelFlow.LoadLevel(levelId);
             return true;
         }

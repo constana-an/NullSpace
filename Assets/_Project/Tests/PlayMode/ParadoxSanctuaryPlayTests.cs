@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Playtests;
@@ -110,6 +111,14 @@ namespace NullSpace.Tests.PlayMode
             LevelFlow.LoadLevel(SceneName);
             yield return WaitSeconds(.7f);
             var arrival = Object.FindAnyObjectByType<ParadoxStreetArrival>();
+            Assert.IsFalse(arrival.CurtainOpen);
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch7"));
+            Assert.IsFalse(GameProgress.Current.IsChapterCompleted("chSanctuary"));
+            Assert.IsTrue(GameProgress.Current.IsLevelUnlocked(SceneName));
+            Assert.IsFalse(GameProgress.Current.IsLevelUnlocked(C8Trial.LevelId));
+            yield return Tap(m_Keyboard.eKey);
+            yield return WaitUntil(() => arrival.CurtainOpen, 3f);
+            Assert.IsTrue(OperaSanctuaryProgress.Load().opened);
             var route = arrival.Route;
             int index = System.Array.IndexOf(route.names,"Cistern entrance");
             Motor.Teleport(route.main[index] + Vector3.up * .04f, Quaternion.identity);
@@ -127,7 +136,8 @@ namespace NullSpace.Tests.PlayMode
             arrival = Object.FindAnyObjectByType<ParadoxStreetArrival>();
             Motor.Teleport(Object.FindAnyObjectByType<GoalZone>().transform.position + Vector3.up * .05f, Quaternion.identity);
             yield return WaitUntil(() => arrival.ChoicesVisible, 5f);
-            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch7"));
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("chSanctuary"));
+            Assert.AreEqual(1, GameProgress.Current.Record(SceneName).completions);
             Assert.AreEqual(1,GameProgress.Current.Record(OperaSanctuaryProgress.Opera).completions);
             Submit(Menu.GetComponent<UIDocument>().rootVisualElement.Q<Button>("summit-menu"));
             yield return null;
@@ -151,6 +161,106 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(GameProgress.Current.HasSeen("c7.opera.dressing.mask"));
             Assert.IsTrue(GameProgress.Current.HasSeen("c5.dome"));
             Assert.AreEqual(1, GameProgress.Current.Record(OperaSanctuaryProgress.Opera).completions);
+        }
+
+        [UnityTest]
+        public IEnumerator SelectSanctuary_WalkIntoClosedCurtain_PullAndWalkThrough()
+        {
+            GameProgress.Current.MarkChapterCompleted("ch7");
+            LevelFlow.LoadMainMenu();
+            yield return WaitSeconds(.6f);
+            GameProgress.Reload();
+            var main = Object.FindAnyObjectByType<NullSpace.UI.MainMenuView>();
+            Assert.IsTrue(main.ChooseChapter("chSanctuary"));
+            Assert.IsTrue(main.ChooseLevel(SceneName));
+            yield return WaitSeconds(.9f);
+            var arrival = Object.FindAnyObjectByType<ParadoxStreetArrival>();
+            Assert.IsFalse(arrival.CurtainOpen);
+            Assert.IsFalse(GameProgress.Current.IsLevelUnlocked(C8Trial.LevelId));
+            Vector3 start = Motor.FeetPosition;
+            Shot("01-closed");
+            FaceToward(start + Vector3.forward);
+            yield return null;
+            yield return Tap(m_Keyboard.eKey);
+            Assert.IsFalse(arrival.CurtainOpen);
+            FaceToward(start + Vector3.back);
+            yield return null;
+            Press(m_Keyboard.wKey);
+            yield return WaitSeconds(1f);
+            Release(m_Keyboard.wKey);
+            Assert.That(start.z - Motor.FeetPosition.z, Is.InRange(.5f, 1.13f));
+            Press(m_Keyboard.sKey);
+            yield return WaitUntil(() => Motor.FeetPosition.z >= start.z, 1f);
+            Release(m_Keyboard.sKey);
+            yield return WaitSeconds(.15f);
+            yield return Tap(m_Keyboard.eKey);
+            yield return WaitSeconds(.28f);
+            Shot("02-pulling");
+            yield return WaitUntil(() => arrival.CurtainOpen, 3);
+            Assert.IsTrue(arrival.CurtainOpen);
+            Assert.IsFalse(arrival.TryPullCurtain());
+            Shot("03-open");
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => Motor.FeetPosition.z < start.z - 5, 3f);
+            Release(m_Keyboard.wKey);
+            Assert.Less(Motor.FeetPosition.z, start.z - 4);
+            FaceToward(start);
+            yield return WaitSeconds(.2f);
+            Shot("04-return");
+            GameProgress.Reload();
+            LevelFlow.Continue();
+            yield return WaitSeconds(.8f);
+            Assert.IsTrue(Object.FindAnyObjectByType<ParadoxStreetArrival>().CurtainOpen);
+            Assert.IsFalse(GameProgress.Current.IsChapterCompleted("chSanctuary"));
+        }
+
+        [UnityTest]
+        public IEnumerator LegacyLanding_ResumesBeyondCurtain_WithoutUnlockingGarden()
+        {
+            GameProgress.Current.MarkReached(OperaSanctuaryProgress.Opera);
+            CheckpointStore.Save("{\"levelId\":\"Level_ParadoxSanctuary\",\"layoutHash\":\"opera-street-v1\"," +
+                "\"landing\":\"Cistern entrance\",\"moves\":4,\"seconds\":178}");
+            LevelFlow.Continue();
+            yield return WaitSeconds(.9f);
+            var arrival = Object.FindAnyObjectByType<ParadoxStreetArrival>();
+            Assert.IsTrue(arrival.CurtainOpen);
+            var route = arrival.Route;
+            Assert.Less(Vector3.Distance(Motor.FeetPosition,route.main[System.Array.IndexOf(route.names,"Cistern entrance")]), .65f);
+            GameProgress.Reload();
+            Assert.AreEqual(SceneName, GameProgress.Current.CurrentLevel);
+            Assert.AreEqual(1, GameProgress.Current.Record(OperaSanctuaryProgress.Opera).completions);
+            Assert.IsFalse(GameProgress.Current.IsLevelUnlocked(C8Trial.LevelId));
+        }
+
+        // Optional, isolated renders. Frame-time runs never request these.
+        static void Shot(string name)
+        {
+            string path = System.Environment.GetEnvironmentVariable("NULLSPACE_CURTAIN_SHOTS");
+            if (string.IsNullOrEmpty(path)) return;
+            var eye = Camera.ViewCamera;
+            var previous = eye.targetTexture;
+            var active = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(1280, 720, 24);
+            var pixels = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            try
+            {
+                eye.targetTexture = target;
+                eye.Render();
+                RenderTexture.active = target;
+                pixels.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+                pixels.Apply();
+                Directory.CreateDirectory(path);
+                using var output = new FileStream(Path.Combine(path, name+".png"), FileMode.CreateNew);
+                var bytes = pixels.EncodeToPNG();
+                output.Write(bytes, 0, bytes.Length);
+            }
+            finally
+            {
+                eye.targetTexture = previous;
+                RenderTexture.active = active;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(pixels);
+            }
         }
 
         [UnityTest]

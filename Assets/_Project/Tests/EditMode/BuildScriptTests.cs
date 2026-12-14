@@ -25,7 +25,8 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void ReleaseBuilds_LeaveOutSandboxes_KeepMenuSequenceAndPrototype()
         {
-            string Scene(string id) => $"{LevelSceneGenerator.ScenesFolder}/{id}.unity";
+            string Scene(string id) => id == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene
+                : $"{LevelSceneGenerator.ScenesFolder}/{id}.unity";
             string[] all = LevelSceneGenerator.BuildOrder(new[] { LevelSceneGenerator.MainMenuScenePath, Scene("Prototype_01"),
                     Scene("Sandbox_Rotation_01"), Scene("Sandbox_Paper_01") }
                 .Concat(LevelSequence.Levels.Select(Scene))).ToArray();
@@ -37,6 +38,19 @@ namespace NullSpace.Tests.EditMode
             foreach (string level in LevelSequence.Levels) Assert.Contains(Scene(level), release);
 
             CollectionAssert.AreEqual(all, BuildScript.PlayerScenes(all, development: true), "Development keeps every scene");
+        }
+
+        [Test]
+        public void ReleaseChecksEachLateChapterIndependently()
+        {
+            var all = new[] { "Level_C7_Opera.unity", OperaFinaleLook.StreetScene, "Level_C8_BorrowedScenery.unity" };
+            try
+            {
+                Chapters.OverrideForTests("{\"chapters\":[{\"id\":\"test\",\"titleKey\":\"a\",\"subtitleKey\":\"b\",\"style\":\"Greybox\",\"levels\":[\"Level_C7_Opera\"]}]}");
+                CollectionAssert.AreEqual(new[] { all[0] }, BuildScript.PlayerScenes(all, false));
+                CollectionAssert.AreEqual(all, BuildScript.PlayerScenes(all, true));
+            }
+            finally { Chapters.OverrideForTests(null); }
         }
 
         /// <summary>The line the 02:37 Release build logged on 2026-11-30 (its source scene is unsaved, so unnamed).</summary>
