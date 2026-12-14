@@ -233,6 +233,8 @@ namespace NullSpace.EditorTools
                     float r=1+.064f*Cos(3*a)+.052f*Sin(7*a);
                     return new(1.95f*r*Cos(a)+.23f*Sin(2*a),0,5.04f*r*Sin(a));
                 }
+                // Lid appends its centre after the first ring.
+                int previous=mesh.Count;
                 for(int j=0;j<5;j++)
                 {
                     int start=mesh.Count;
@@ -251,9 +253,10 @@ namespace NullSpace.EditorTools
                     else for(int i=0;i<n;i++)
                     {
                         int a=start+i,b=start+(i+1)%n;
-                        mesh.Triangle(a-n,b,a);
-                        mesh.Triangle(a-n,b-n,b);
+                        mesh.Triangle(previous+i,b,a);
+                        mesh.Triangle(previous+i,previous+(i+1)%n,b);
                     }
+                    previous=start;
                 }
                 int bottom=mesh.Count;
                 mesh.Point(Vector3.down*1.35f,dark);

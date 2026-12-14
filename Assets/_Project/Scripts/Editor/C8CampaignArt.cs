@@ -74,6 +74,9 @@ namespace NullSpace.EditorTools
                 DressModelLake(court.model.crops[1].source.transform);
                 DressModelLake(court.model.crops[1].solid.transform);
                 DressModelLake(court.model.crops[2].solid.transform);
+                MountainDetails(court);
+                LakeDetails(court,previews);
+                SummitDetails(court);
             }
             finally { art.Finish(); }
         }

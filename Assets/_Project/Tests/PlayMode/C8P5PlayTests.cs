@@ -127,6 +127,87 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator GardenDetailFollowsCropsReflectionsAndTheFoldedPlan()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            Mesh Detail(GameObject root,string id)
+            {
+                var t=root.transform.Find(id);
+                Assert.IsNotNull(t,root.name+"/"+id);
+                Assert.IsNull(t.GetComponent<Collider>());
+                Assert.AreEqual("GardenCraft",t.GetComponent<MeshRenderer>().sharedMaterial.name);
+                return t.GetComponent<MeshFilter>().sharedMesh;
+            }
+            var c=yard.tunnel;
+            var d=yard.leaf;
+            var vault=Detail(c.Of(Piece.Passage).solid,"Moss vault");
+            Assert.AreSame(vault,Detail(d.Of(Piece.Passage).solid,"Moss vault"));
+            Assert.IsFalse(vault.vertices.Any(v=>v.y>.045f && v.y<2 && Mathf.Abs(v.z)<1.2f));
+            var blade=Detail(d.Of(Piece.Leaf).solid,"Leaf venation");
+            Assert.AreSame(blade,Detail(d.Of(Piece.Leaf).source,"Leaf venation"));
+            Assert.AreEqual(16.5f,blade.bounds.size.x,.003f);
+            Assert.IsTrue(c.TryCommit(Piece.Passage));
+            Assert.IsTrue(d.TryCommit(Piece.Leaf));
+            CheckSolid(c,Piece.Passage);
+            CheckSolid(d,Piece.Leaf);
+            Assert.IsTrue(d.TryCommit(Piece.None));
+            Assert.IsFalse(d.Of(Piece.Leaf).solid.activeSelf);
+            Assert.IsTrue(c.TryCommit(Piece.None));
+
+            var f=yard.moon;
+            var step=Detail(f.Of(Piece.Night).solid,"Stair inlay");
+            Assert.AreSame(step,Detail(f.Of(Piece.NightBack).solid,"Stair inlay"));
+            var mirror=yard.transform.Find("NightReflection");
+            var reflected=mirror.GetComponentsInChildren<MeshRenderer>(true)
+                .Where(r=>r.sharedMaterial.name=="GardenCraft").ToArray();
+            Assert.IsNotEmpty(reflected);
+            Assert.IsTrue(reflected.All(r=>r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off));
+            Assert.IsTrue(reflected.Any(r=>r.GetComponent<MeshFilter>().sharedMesh==step));
+            Assert.IsEmpty(mirror.GetComponentsInChildren<Collider>(true));
+            Assert.IsNotNull(f.ring.Find("Moon inlay"));
+            foreach(var w in new[]{c,d,f,yard.pavilion,yard.model})
+                foreach(var o in w.crops)
+                    Assert.IsFalse(o.preview.GetComponentsInChildren<Renderer>(true)
+                        .Any(r=>r.sharedMaterial.name=="GardenCraft"));
+
+            var h=yard.model;
+            var plan=Detail(h.Of(Piece.Garden).source,"Folded gallery");
+            Assert.AreSame(plan,Detail(h.Of(Piece.Garden).solid,"Folded gallery"));
+            Assert.AreSame(plan,Detail(h.Of(Piece.GardenSide).solid,"Folded gallery"));
+            Assert.AreEqual(39.2f,plan.bounds.max.z,.002f);
+
+            // The water surface, stone rim and underside form the first connected
+            // component. Every edge of this shell must have two incident faces.
+            var pond=h.Of(Piece.Garden).solid.transform.Find("Geometry/Garden pond");
+            var triangles=pond.GetComponent<MeshFilter>().sharedMesh.triangles;
+            var connected=new System.Collections.Generic.HashSet<int>{triangles[0]};
+            var edges=new System.Collections.Generic.Dictionary<(int,int),int>();
+            for(int i=0;i<triangles.Length;i+=3)
+            {
+                if(!connected.Contains(triangles[i]) && !connected.Contains(triangles[i+1]) &&
+                    !connected.Contains(triangles[i+2])) continue;
+                for(int k=0;k<3;k++)
+                {
+                    int a=triangles[i+k],b=triangles[i+(k+1)%3];
+                    connected.Add(a);
+                    var key=a<b?(a,b):(b,a);
+                    edges.TryGetValue(key,out int count);
+                    edges[key]=count+1;
+                }
+            }
+            Assert.IsTrue(edges.Values.All(count=>count==2),"Open or overlapping pond rim");
+            var single=Detail(h.Of(Piece.Single).solid,"Single gallery");
+            Assert.AreEqual(19.2f,single.bounds.max.z,.002f);
+            Assert.IsTrue(h.TryCommit(Piece.Single));
+            CheckSolid(h,Piece.Single);
+            Assert.IsTrue(h.TryCommit(Piece.None));
+            Assert.IsFalse(h.Of(Piece.Single).solid.activeSelf);
+            Assert.IsFalse(h.Of(Piece.GardenSide).solid.activeSelf);
+            Assert.IsFalse(h.Of(Piece.Garden).solid.activeSelf);
+        }
+
+        [UnityTest]
         public IEnumerator CampaignMeshesFollowWindowTransactionsAndKeepTheGap()
         {
             yield return LoadAndSettle();

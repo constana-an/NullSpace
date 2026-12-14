@@ -31,24 +31,6 @@ namespace NullSpace.EditorTools
                 art.Place(go.transform,"Garden",new(1.25f,.24f,0),new(-24.2f,.66f,-17),
                     new(2.33f,.82f,1.84f),-90,n=>n.Contains("ThreeBores"));
 
-            // Only the borrowed passage has full-size arches. The outer stone and
-            // cutaway previews have their own silhouettes and must not inherit the trim.
-            foreach (var window in new[]{court.tunnel,court.leaf})
-            {
-                var t=window.Of(C8Window.Piece.Passage).solid.transform;
-                foreach(float x in new[]{.032f,2.468f})
-                foreach(int side in new[]{-1,1})
-                {
-                    var face=Group("Arch spring",t);
-                    face.SetLocalPositionAndRotation(new(x,0,0),Quaternion.Euler(0,90,0));
-                    for(int i=0;i<8;i++)
-                    {
-                        float a=(i+.5f)*11.25f;
-                        var at=Quaternion.Euler(0,0,a*side)*Vector3.right*side*.4f;
-                        Member(face,"stone",at+Vector3.up*.418f,new(.119f,.078f,.073f),a*side);
-                    }
-                }
-            }
             art.Place(yard,"Garden",new(36,-3,2),select:n=>n.Contains("SouthRange"),vista:true);
             // A foundation below the high path and a bank below each return station.
             foreach (float x in new[]{33f,40,61})
@@ -151,17 +133,6 @@ namespace NullSpace.EditorTools
                     Member(t,"lacquer",new(7.15f,4.99f+s*1.34f,0),new(.1f,.12f,3.1f));
                     Member(t,"bronze",new(7.13f,4.99f,s*.65f),new(.076f,1.64f,.064f));
                 }
-            }
-            // Fixtures inherit the same tilt, turn and lifetime as their stair.
-            foreach (var lamp in yard.GetComponentsInChildren<Transform>(true).Where(t=>t.name=="LeaningLantern"))
-            {
-                if (lamp.IsChildOf(reflection)) continue;
-                foreach(int s in new[]{-1,1})
-                foreach(int k in new[]{-1,1})
-                    Member(lamp,"bronze",new(.16f*s,0,.16f*k),new(.023f,.57f,.023f));
-                Member(lamp,"lacquer",new(0,-.43f,0),new(.056f,.27f,.056f));
-                if (lamp.parent==yard && lamp.localPosition.y>10 && lamp.localPosition.z>8)
-                    foreach (var r in lamp.GetComponentsInChildren<Renderer>()) r.gameObject.layer=1;
             }
         }
 

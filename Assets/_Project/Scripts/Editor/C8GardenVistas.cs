@@ -85,6 +85,16 @@ namespace NullSpace.EditorTools
                 Vector3 end=new(x-sign*.14f,-1.28f,5.19f+.23f*sign);
                 Sheet(shelf+Vector3.forward*.48f+Vector3.up*.16f,end,width*1.13f,.34f+.28f*sign,true);
                 Sheet(shelf+new Vector3(.44f*sign,.11f,.33f),end+new Vector3(sign*.55f,0,.23f),.55f,.93f,true);
+                // The lower fall strikes the projecting ledge before the pool.
+                // Keep the spray on the water mesh so its edges move with the current.
+                for(int i=0;i<5;i++)
+                {
+                    float a=sign*1.31f+i*2.4f;
+                    Vector3 hit=shelf+new Vector3(Cos(a)*width*.36f,.21f+.11f*Sin(2*a),-.64f+.36f*Sin(a));
+                    Spray(hit,new Vector3(.44f,0,Sin(a)*.4f),new Vector3(.13f*Cos(a),.57f,0),1);
+                    Spray(end+new Vector3(.63f*Cos(a),.55f,.58f*Sin(a)),new Vector3(.55f,0,.22f*Sin(a)),
+                        new Vector3(.15f*Sin(a),.73f,0),1);
+                }
                 end.y=-1.025f;
                 Spray(end,Vector3.right*1.55f,Vector3.forward*1.94f,.7f);
                 Spray(end+Vector3.up*.29f,Vector3.right*1.32f,Vector3.up*.98f,1);

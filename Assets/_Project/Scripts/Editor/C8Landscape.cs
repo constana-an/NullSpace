@@ -162,7 +162,11 @@ namespace NullSpace.EditorTools
                 float a=phase+1.57f*k;
                 var knee=At(.36f*Cos(a),-.03f,.39f*Sin(a));
                 Branch(At(.09f,.27f,0),knee,.11f);
-                Branch(knee,At(.68f*Cos(a),-.47f,.71f*Sin(a)),.072f);
+                var ankle=At(.68f*Cos(a),-.47f,.71f*Sin(a));
+                Branch(knee,ankle,.072f);
+                var fork=Vector3.Lerp(knee,ankle,.41f);
+                Branch(fork,At(.83f*Cos(a+.39f),-.43f,.86f*Sin(a+.39f)),.041f);
+                Branch(knee,At(.6f*Cos(a-.42f),-.22f,.63f*Sin(a-.42f)),.032f);
             }
             Vector3 elbow=At(.61f,1.41f,0), joint=At(.39f,2.21f,.07f);
             Branch(At(0,-.36f,0),elbow,.184f);

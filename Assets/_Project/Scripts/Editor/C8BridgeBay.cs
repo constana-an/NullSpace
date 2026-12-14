@@ -39,14 +39,14 @@ namespace NullSpace.EditorTools
             }
             var bay=Group("Bay joinery",bridge);
             bay.localPosition=new((BayStart+BayEnd)*.5f,0,0);
-            if (!bridgeJoinery) bridgeJoinery=new BridgeJoinery(this).Build();
+            if (!bridgeJoinery) bridgeJoinery=new GardenJoinery(this,fineRings:true).Build();
             bay.gameObject.AddComponent<MeshFilter>().sharedMesh=bridgeJoinery;
             bay.gameObject.AddComponent<MeshRenderer>().sharedMaterial=art.Surface("BridgeBay");
         }
 
         // Assemble in metres around the midpoint. Bevels are actual faces, even
         // along the narrow brass mouldings. Stamp all members into one mesh.
-        sealed class BridgeJoinery
+        sealed partial class GardenJoinery
         {
             readonly C8P0aBuilder builder;
             readonly List<Vector3> points=new();
@@ -61,7 +61,12 @@ namespace NullSpace.EditorTools
                 Bronze=new(158,99,43,85), Brass=new(214,165,85,85),
                 Stone=new(127,134,129,170), Slate=new(76,86,87,170);
 
-            public BridgeJoinery(C8P0aBuilder builder) { this.builder=builder; }
+            readonly bool fineRings;
+            public GardenJoinery(C8P0aBuilder builder,bool fineRings=false)
+            {
+                this.builder=builder;
+                this.fineRings=fineRings;
+            }
 
             void Block(Vector3 at,Vector3 size,Color32 finish,Quaternion? rotation=null)
             {
@@ -100,7 +105,10 @@ namespace NullSpace.EditorTools
             // radius, so the same rings form rail caps, nail heads and petals.
             void Turn(Vector3 origin,Vector3 axis,Color32 finish,float flat,params Vector2[] rings)
             {
-                const int steps=16;
+                // Tiny pins and leaf ribs do not need the handrail tessellation.
+                float radius=0;
+                foreach(var ring in rings) radius=Max(radius,ring.y);
+                int steps=fineRings || radius>.106f ? 16 : radius>.037f ? 10 : 6;
                 var across=Vector3.Cross(axis,Abs(axis.y)>.9f?Vector3.forward:Vector3.up).normalized;
                 var high=Vector3.Cross(axis,across);
                 int first=points.Count;
@@ -302,13 +310,19 @@ namespace NullSpace.EditorTools
                     Railing(side);
                 }
                 Soffit();
-                var mesh=new Mesh { name="Covered bridge centre bay" };
+                return Bake("Covered bridge centre bay");
+            }
+
+            public Mesh Bake(string name)
+            {
+                var mesh=new Mesh { name=name };
+                if(points.Count>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(points);
                 mesh.SetUVs(0,grain);
                 mesh.SetColors(finishes);
                 mesh.SetTriangles(triangles,0);
                 mesh.RecalculateNormals();
-                mesh.RecalculateTangents();
+                if(fineRings) mesh.RecalculateTangents();
                 return mesh;
             }
         }
