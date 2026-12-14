@@ -127,6 +127,51 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator LakeWalkKeepsSixMirroredLanternsAndClearWalkingSurfaces()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var outside=yard.Find("Outer scenery");
+            foreach(var name in new[]{"Lamp walk","Lake screens","Under the gallery","Landing stone"})
+            {
+                var t=outside.Find(name);
+                Assert.IsNotNull(t,name);
+                Assert.AreEqual(1,t.gameObject.layer,name);
+                Assert.IsNull(t.GetComponent<Collider>(),name);
+                Assert.AreEqual("LampCourt",t.GetComponent<MeshRenderer>().sharedMaterial.name);
+                foreach(var v in t.GetComponent<MeshFilter>().sharedMesh.vertices)
+                {
+                    bool path=v.x>0 && v.x<3 && v.z>0 && v.z<8;
+                    bool landing=v.x>0 && v.x<15 && v.z>=8 && v.z<14;
+                    if((path || landing) && v.y>.045f && v.y<2)
+                        Assert.Fail($"{name} intrudes on the walk at {v}");
+                }
+            }
+            MeshRenderer[] Lamps(string path) => yard.Find(path).GetComponentsInChildren<MeshRenderer>(true)
+                .Where(r=>r.name=="Bank lantern").OrderBy(r=>r.transform.position.z).ToArray();
+            var lights=Lamps("NightGarden");
+            var copies=Lamps("NightReflection");
+            Assert.AreEqual(6,lights.Length);
+            Assert.AreEqual(lights.Length,copies.Length);
+            for(int i=0;i<lights.Length;i++)
+            {
+                var lamp=lights[i];
+                var mirror=copies[i];
+                var source=new Vector3(64.22f,4.64f,3.54f+1.29f*i);
+                Assert.Less(Vector3.Distance(lamp.transform.position,source),.001f);
+                source.y=6.7f-source.y;
+                Assert.Less(Vector3.Distance(mirror.transform.position,source),.001f);
+                Assert.AreSame(lamp.sharedMaterial,mirror.sharedMaterial);
+                Assert.AreEqual("LampCourt",lamp.sharedMaterial.name);
+                Assert.AreSame(lamp.GetComponent<MeshFilter>().sharedMesh,mirror.GetComponent<MeshFilter>().sharedMesh);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off,mirror.shadowCastingMode);
+            }
+            foreach(var option in Yard.moon.crops)
+                Assert.IsFalse(option.solid.GetComponentsInChildren<MeshRenderer>(true)
+                    .Any(r=>r.sharedMaterial.name=="LampCourt"));
+        }
+
+        [UnityTest]
         public IEnumerator GardenDetailFollowsCropsReflectionsAndTheFoldedPlan()
         {
             yield return LoadAndSettle();

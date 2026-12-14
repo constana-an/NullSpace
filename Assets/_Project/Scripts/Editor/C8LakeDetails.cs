@@ -12,8 +12,21 @@ namespace NullSpace.EditorTools
         void LakeDetails(C8Courtyard court,HashSet<Transform> previews)
         {
             var reflection=yard.Find("NightReflection");
+            var courtFinish=art.Surface("LampCourt");
+            // The existing slab remains behind the new courses as recessed
+            // mortar. Only adjust its decorative twin under Geometry.
+            foreach(string slab in new[]{"NightPath","NightCourt"})
+            {
+                var bed=yard.Find("Geometry/"+slab);
+                bed.GetComponent<MeshRenderer>().sharedMaterial=art.Surface("tile");
+                bed.localPosition-=Vector3.up*.015f;
+            }
+            var bank=yard.Find("NightGarden");
+            var imageBank=reflection.Find("NightGarden(Clone)");
             var lamp=Craft("Silk lantern",j=>j.Lantern());
+            var standard=Craft("Bank lantern",j=>j.BankLantern());
             var hanger=Craft("Lamp suspension",j=>j.Hanger());
+            var lowStandard=Craft("Bank silhouette",j=>j.BankLantern(true));
             var distant=Craft("Lantern silhouette",j=>j.DistantLantern());
             foreach(var t in yard.GetComponentsInChildren<Transform>(true).Where(t=>t.name=="LeaningLantern").ToArray())
             {
@@ -25,8 +38,17 @@ namespace NullSpace.EditorTools
                     if(r.name is "Light" or "Rim") Object.DestroyImmediate(r.gameObject);
                 bool high=t.parent==yard && t.localPosition.y>10 && t.localPosition.z>8;
                 bool image=t.IsChildOf(reflection);
-                var head=Install(t,lamp,backdrop:high,reflected:image);
-                var low=Install(t,distant,backdrop:high,reflected:image);
+                bool fixedLight=(t.parent==bank || t.parent==imageBank) && t.localPosition.x<65;
+                var head=Install(t,fixedLight?standard:lamp,backdrop:high,reflected:image);
+                var low=Install(t,fixedLight?lowStandard:distant,backdrop:high,reflected:image);
+                // Only the fixed bank lamps have a paved surround. Borrowable
+                // lights, including the leaning stair lamp, keep their own finish.
+                if(fixedLight)
+                {
+                    Object.DestroyImmediate(geometry.Find("Stem").gameObject);
+                    head.GetComponent<MeshRenderer>().sharedMaterial=courtFinish;
+                    low.GetComponent<MeshRenderer>().sharedMaterial=courtFinish;
+                }
                 var lod=t.gameObject.AddComponent<LODGroup>();
                 lod.SetLODs(new[]{
                     new LOD(.045f,new[]{head.GetComponent<MeshRenderer>()}),
@@ -54,7 +76,15 @@ namespace NullSpace.EditorTools
             var moon=Craft("Moon inlay",j=>j.Moon());
             Install(court.moon.ring,moon,new(0,0,.04f));
             Install(yard.Find("GalleryMoon"),moon,new(0,0,.02f),1.22f);
-            Install(scenery,Craft("Lamp walk",j=>j.LampWalk()),new(64,3.6f,3),backdrop:true);
+            void Fit(string name,System.Action<GardenJoinery> draw)
+            {
+                var node=Install(scenery,Craft(name,draw),new(64,3.6f,3),backdrop:true);
+                node.GetComponent<MeshRenderer>().sharedMaterial=courtFinish;
+            }
+            Fit("Lamp walk",j=>j.LampWalk());
+            Fit("Landing stone",j=>j.NightLanding());
+            Fit("Lake screens",j=>j.LakeScreens());
+            Fit("Under the gallery",j=>j.GallerySoffit());
             var bay=Craft("Gallery rafters",j=>j.Gallery());
             for(int i=0;i<19;i++)
             {
@@ -175,29 +205,6 @@ namespace NullSpace.EditorTools
                 Rod(Vector3.up*.35f,Vector3.up*.59f,.016f,Bronze);
                 Block(new(0,.551f,0),new(.18f,.086f,.19f),Teal);
                 Rod(Vector3.down*.46f,Vector3.down*.517f,.014f,Red);
-            }
-
-            public void LampWalk()
-            {
-                for(int i=0;i<12;i++)
-                {
-                    float z=(i+.5f)*8/12;
-                    foreach(float x in new[]{.157f,2.85f})
-                    {
-                        Block(new(x,-.047f,z),new(.29f,.105f,.656f),i%3==0?Stone:Slate);
-                        Block(new(x<1?.321f:2.68f,0,z),new(.023f,.011f,.655f),Bronze);
-                    }
-                }
-                for(int col=0;col<4;col++)
-                for(int j=0;j<10;j++)
-                    Block(new(.623f+col*.585f,-.031f,.4f+j*.8f),new(.578f,.075f,.792f),
-                        new(102,113,118,135));
-                for(int j=0;j<6;j++)
-                {
-                    float z=.54f+j*1.29f;
-                    Block(new(.22f,.015f,z),new(.296f,.024f,.31f),Ink);
-                    Band(new(.22f,.033f,z),Vector3.up,.116f,.017f,Bronze);
-                }
             }
 
             public void Gallery()

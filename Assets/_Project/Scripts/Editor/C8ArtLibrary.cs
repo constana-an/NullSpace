@@ -40,7 +40,7 @@ namespace NullSpace.EditorTools
                 "haze" or "mirror" or "cloud" or "inkstone" or "morning" or "needle" or "mountain" or "cascade" or "paint" => "M8",
                 "silk" or "lacquer" or "lakelet" => "M5",
                 "blue" or "paper" or "amber" or "luna" or "jadeleaf" or "karst" or "rib" => "M4",
-                "Ripples" or "NightPlaster" or "Cliff" or "CloudBank" or "Shallows" or "Cascade" or "Twilight" or "LandscapeScreen" or "BridgeBay" or "GardenCraft" => "P5",
+                "Ripples" or "NightPlaster" or "Cliff" or "CloudBank" or "Shallows" or "Cascade" or "Twilight" or "LandscapeScreen" or "BridgeBay" or "GardenCraft" or "LampCourt" or "HallPaper" => "P5",
                 _ => "M2"
             };
             var path = Root+version+"/"+tone+".mat";
@@ -75,6 +75,7 @@ namespace NullSpace.EditorTools
                     !mesh.HasVertexAttribute(e.tone=="paint" ? VertexAttribute.Color : VertexAttribute.TexCoord1))
                     throw new InvalidDataException("C8 mesh channels: "+e.name);
                 r.sharedMaterial = Surface(e.tone switch {
+                    "paper" when group=="Glow" => "HallPaper",
                     "wall" when group=="Bamboo" => "Limewash",
                     "jade" when e.name.Contains("SouthRange") || group=="Stone" => "mountain",
                     "karst" when group=="Stone" => "mountain",

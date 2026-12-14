@@ -48,7 +48,25 @@ Shader "NullSpace/C8/P5/Mirror Lake"
                 float reflection=exp2(-.57*abs(p.x-72+.55*flow)) * smoothstep(2,10,p.y);
                 lake+=sparkle*float3(.78,.79,.61)+reflection*smoothstep(.22,.82,wave)*float3(.52,.27,.044);
                 lake+=smoothstep(.88,1,shade)*float3(.065,.083,.066);
-                return half4(lake,saturate(.32+.18*grazing+.27*sparkle+.25*shade));
+                float opacity=.32+.18*grazing+.27*sparkle+.25*shade;
+                // Keep the stair in the centre of the lake clear. A darker band
+                // tucks the water under the west curb and the two gallery piers.
+                float west=(1-smoothstep(67.5,75,p.x))*smoothstep(.1,3,p.y)*(1-smoothstep(11,14,p.y));
+                if(west<=0) return half4(lake,saturate(opacity));
+                float roof=1-smoothstep(1.07,2.14,abs(p.y-8+.09*wave));
+                float edge=1-smoothstep(0,.83,shore+.045*wave);
+                float caustic=1-smoothstep(.01,.14,abs(shore-.11-.043*wave));
+                float3 eye=GetWorldSpaceNormalizeViewDir(i.world);
+                float3 reflected=reflect(-eye,normalize(float3(.015*flow,1,.027*wave)));
+                float2 light=p+reflected.xz*(1.29/max(.08,reflected.y));
+                float2 d=light-float2(64.22,3.54+1.29*clamp(round((light.y-3.54)/1.29),0,5));
+                float lamp=exp2(-6*dot(d,d))*smoothstep(.07,.19,reflected.y);
+                float3 deep=lerp(float3(.011,.076,.083),float3(.066,.194,.197),.54+wave*.35);
+                deep*=1-.37*roof-.53*edge;
+                deep+=float3(.16,.22,.19)*caustic*(.34+.29*wave)+sparkle*.22;
+                deep+=float3(.98,.41,.085)*lamp*(.45+.35*wave);
+                lake=lerp(lake,deep,west);
+                return half4(lake,saturate(opacity+west*(.12+.14*roof+.22*edge)));
             }
             ENDHLSL
         }
