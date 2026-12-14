@@ -8,6 +8,9 @@ namespace NullSpace.Playtests
         public Transform player;
         public Camera entrance;
         public Renderer screen;
+        public C8Courtyard court;
+        bool visible;
+        (C8Window.Piece, C8Window.Piece, C8Window.Piece, C8Window.Piece) captured;
         RenderTexture texture;
         Material material;
 
@@ -21,6 +24,7 @@ namespace NullSpace.Playtests
             if (!player || player.position.z<50) return false;
             if (!viewer) viewer=player.GetComponentInChildren<Camera>();
             if (!viewer) return true;
+            if (!viewer.isActiveAndEnabled) return false;
             if (viewer.transform.position.z<=screen.transform.position.z) return false;
             GeometryUtility.CalculateFrustumPlanes(viewer,planes);
             return GeometryUtility.TestPlanesAABB(planes,screen.bounds);
@@ -30,6 +34,7 @@ namespace NullSpace.Playtests
         {
             if (!InView())
             {
+                visible=false;
                 entrance.enabled=false;
                 return;
             }
@@ -40,7 +45,25 @@ namespace NullSpace.Playtests
                 material=screen.material;
                 material.mainTexture=texture;
             }
-            entrance.enabled=true;
+            // The fixed 42 m view reaches the first four landings. The player
+            // can turn or move on the summit without changing that projection.
+            // Refresh on every reveal, including after a restore or RT loss.
+            if (!court)
+            {
+                entrance.enabled=true;
+                return;
+            }
+            var pieces=(court.window.Current, court.secondWindow.Current,
+                court.tunnel.Current, court.leaf.Current);
+            entrance.enabled=!visible || !texture.IsCreated() || captured!=pieces;
+            visible=true;
+            captured=pieces;
+        }
+
+        void OnDisable()
+        {
+            visible=false;
+            if (entrance) entrance.enabled=false;
         }
 
         void OnDestroy()

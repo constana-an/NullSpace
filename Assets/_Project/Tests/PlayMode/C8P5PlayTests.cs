@@ -109,21 +109,39 @@ namespace NullSpace.Tests.PlayMode
             Motor.Teleport(new Vector3(23.4f,8.02f,65),Quaternion.identity);
             FaceToward(pane);
             yield return null;
-            yield return null;
-            Assert.IsTrue(view.entrance.enabled);
+            Assert.IsTrue(view.entrance.enabled,"First view");
             Assert.Greater(Motor.FeetPosition.z,64);
             var texture=view.entrance.targetTexture;
             Assert.IsNotNull(texture);
             Assert.AreSame(texture,view.screen.sharedMaterial.mainTexture);
-            FaceToward(new Vector3(23.4f,8,71));
             yield return null;
+            Assert.IsFalse(view.entrance.enabled,"Reuse the fixed entrance while the window stays visible");
+
+            Assert.IsTrue(Yard.window.TryCommit(Piece.Bridge));
+            yield return null;
+            Assert.IsTrue(view.entrance.enabled,"Bridge changed while looking at the window");
+            yield return null;
+            Assert.IsFalse(view.entrance.enabled);
+            Assert.IsTrue(Yard.window.TryCommit(Piece.None));
+            yield return null;
+            Assert.IsTrue(view.entrance.enabled,"Bridge returned");
+            yield return null;
+            Assert.IsFalse(view.entrance.enabled);
+
+            texture.Release();
+            yield return null;
+            Assert.IsTrue(view.entrance.enabled,"Lost render texture");
+            yield return null;
+            Assert.IsFalse(view.entrance.enabled);
+            FaceToward(new Vector3(23.4f,8,71));
             yield return null;
             Assert.IsFalse(view.entrance.enabled,"Facing the pagoda");
             FaceToward(pane);
             yield return null;
-            yield return null;
-            Assert.IsTrue(view.entrance.enabled);
+            Assert.IsTrue(view.entrance.enabled,"Second view");
             Assert.AreSame(texture,view.entrance.targetTexture);
+            yield return null;
+            Assert.IsFalse(view.entrance.enabled);
         }
 
         [UnityTest]
@@ -248,6 +266,14 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreSame(plan,Detail(h.Of(Piece.Garden).solid,"Folded gallery"));
             Assert.AreSame(plan,Detail(h.Of(Piece.GardenSide).solid,"Folded gallery"));
             Assert.AreEqual(39.2f,plan.bounds.max.z,.002f);
+            foreach(var option in new[]{h.Of(Piece.Garden).source,h.Of(Piece.Garden).solid,h.Of(Piece.GardenSide).solid})
+            {
+                var pine=option.transform.Find("Study");
+                Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_timber"));
+                Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_stone"));
+                Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_masonry"));
+                Assert.IsEmpty(pine.GetComponentsInChildren<Collider>(true));
+            }
 
             // The water surface, stone rim and underside form the first connected
             // component. Every edge of this shell must have two incident faces.

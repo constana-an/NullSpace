@@ -31,7 +31,7 @@ namespace NullSpace.EditorTools
         public static void BuildFirstPlay() => Build(false,firstPlay:true);
         public static void BuildFirstPlayCapture() => Build(true,firstPlay:true);
 
-        [MenuItem("NULL SPACE/Levels/C8 P5.11/Build Mac")]
+        [MenuItem("NULL SPACE/Levels/C8 P5.12/Build Mac")]
         public static void BuildArtTrial() => Build(false,artTrial:true);
 
         // Same campaign scene and save handling, with capture hooks only in the probe player.
@@ -64,11 +64,11 @@ namespace NullSpace.EditorTools
             string identifier = PlayerSettings.GetApplicationIdentifier(target);
             var arch = UnityEditor.OSXStandalone.UserBuildSettings.architecture;
             var backend = PlayerSettings.GetScriptingBackend(target);
-            var folder = (artTrial ? "Builds/C8P511/" : firstPlay ? "Builds/C8P4/" : garden ? "Builds/C8P3/" : lake ? "Builds/C8P2/" : mountain ? "Builds/C8P1/" : "Builds/C8P0c/") + (capture ? "QA" : "Mac");
+            var folder = (artTrial ? "Builds/C8P512/" : firstPlay ? "Builds/C8P4/" : garden ? "Builds/C8P3/" : lake ? "Builds/C8P2/" : mountain ? "Builds/C8P1/" : "Builds/C8P0c/") + (capture ? "QA" : "Mac");
             Directory.CreateDirectory(folder);
             try
             {
-                PlayerSettings.productName = artTrial ? "Borrowed Garden P5.11" : capture ? "C8 Trial Capture" : firstPlay ? "Borrowed Garden P4" : garden ? "Borrowed Garden" : lake ? "Borrowed Lake" : mountain ? "Borrowed Mountain" : "Borrowed Scenery";
+                PlayerSettings.productName = artTrial ? "Borrowed Garden P5.12" : capture ? "C8 Trial Capture" : firstPlay ? "Borrowed Garden P4" : garden ? "Borrowed Garden" : lake ? "Borrowed Lake" : mountain ? "Borrowed Mountain" : "Borrowed Scenery";
                 PlayerSettings.SetApplicationIdentifier(target, artTrial ? "com.nullspace.c8p51" : capture ? "com.nullspace.c8capture" : firstPlay ? "com.nullspace.c8p4" : garden ? "com.nullspace.c8p3" : lake ? "com.nullspace.c8p2" : mountain ? "com.nullspace.c8p1" : "com.nullspace.c8p0c");
                 PlayerSettings.SetScriptingBackend(target,ScriptingImplementation.Mono2x);
                 UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.x64ARM64;

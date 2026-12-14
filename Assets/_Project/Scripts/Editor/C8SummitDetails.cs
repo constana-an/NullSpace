@@ -94,6 +94,8 @@ namespace NullSpace.EditorTools
                 Run(6,10.8f,17.6f,false);
                 Run(-.8f,29.2f,7.6f,true);
                 Run(0,30,9.2f,false);
+
+                PineSeat();
                 for(int i=0;i<5;i++)
                 foreach(int s in Signs)
                 {
@@ -106,6 +108,36 @@ namespace NullSpace.EditorTools
                     Block(new(x,2.28f,z),new(.238f,.114f,.246f),Teal);
                     foreach(int end in Signs)
                         Beam(new(x,2.22f,z),new(x,2.53f,z+end*.44f),.088f,.093f,Walnut);
+                }
+            }
+
+            void PineSeat()
+            {
+                // The H05 stone planter sits outside the walk. Carry its two
+                // bearers back to the last pier in the shared full-size plan.
+                Block(new(.91f,-.69f,37.04f),new(.27f,.24f,2.01f),Walnut);
+                foreach(float z in new[]{36.53f,37.71f})
+                {
+                    Block(new(2.17f,-.674f,z),new(3.48f,.20f,.21f),Walnut);
+                    Block(new(3.84f,-.674f,z),new(.067f,.214f,.224f),Bronze);
+                    Beam(new(.90f,-1.86f,36.2f),new(3.53f,-.73f,z),.185f,.19f,Red);
+                }
+
+                var center=new Vector3(3.03f,0,37.12f);
+                Block(center+Vector3.down*.061f,new(1.90f,.135f,2.11f),new(77,82,57,170));
+                foreach(int sign in Signs)
+                {
+                    Block(center+new Vector3(sign*.961f,.018f,0),new(.116f,.143f,2.28f),Slate);
+                    Block(center+new Vector3(0,.018f,sign*1.078f),new(1.81f,.143f,.116f),Slate);
+                    Block(center+new Vector3(0,-.13f,sign*1.109f),new(1.99f,.031f,.04f),Bronze);
+                }
+                // Low islands of moss between the exposed roots and the stone lip.
+                for(int i=0;i<17;i++)
+                {
+                    float r=.14f+.058f*Sin(7*i);
+                    var p=center+new Vector3(.68f*Cos(i*2.4f),-.014f,.79f*Sin(i*2.4f));
+                    Turn(p,Vector3.up,i%3==0?new Color32(99,121,65,215):Moss,.83f,
+                        new(0,r),new(.052f,r*.89f),new(.081f,r*.46f),new(.09f,.002f));
                 }
             }
 

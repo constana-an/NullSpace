@@ -240,6 +240,7 @@ namespace NullSpace.EditorTools
             art.Place(back,"Study",new(0,-1.46f,.19f),new(23.4f,8,21.83f),new(.61f,.85f,.69f),180,
                 n=>n.Contains("H02_"));
             var view=back.GetComponent<C8GardenView>();
+            view.court=court;
             view.entrance.clearFlags=CameraClearFlags.Skybox;
             // The entrance view stops long before the summit. The screen stays outside
             // every framing camera and cannot sample its own render target.
@@ -249,8 +250,9 @@ namespace NullSpace.EditorTools
             foreach (var model in new[]{court.model.crops[1].source,court.model.crops[1].solid,court.model.crops[2].solid})
             {
                 var t=model.transform;
-                art.Place(t,"Study",new(.021f,0,.373f),new(26.6f,8,24),Vector3.one*.009f,
-                    select:n=>n.Contains("H05_") && (n.EndsWith("timber") || n.EndsWith("leaf") || n.EndsWith("moss")));
+                // Clear the 16 mm walk even at the lowest spread of the crown.
+                art.Place(t,"Study",new(.031f,0,.373f),new(26.6f,8,24),Vector3.one*.009f,
+                    select:n=>n.Contains("H05_Pine_") && !n.EndsWith("_lakelet"));
                 art.Place(t,"Ring",new(0,.013f,.382f),new(21.2f,5.1f,12),Vector3.one*.0069f);
                 // Arched supports, lintels and end-grain trim are shared with the miniature.
                 foreach (var walk in t.Find("Geometry").Cast<Transform>().Where(c=>c.name=="Walk"))
