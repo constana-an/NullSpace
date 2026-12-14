@@ -13,6 +13,7 @@ namespace NullSpace.EditorTools
             WaterGarden(court);
             AboveLake(court);
             StudyAndTower(court);
+            DressLandscape();
         }
 
         void Gorge(C8Courtyard court)
@@ -49,11 +50,7 @@ namespace NullSpace.EditorTools
                 }
             }
             art.Place(yard,"Garden",new(36,-3,2),select:n=>n.Contains("SouthRange"),vista:true);
-            // Keep the near ridge below the return gallery and outside the two sight cones.
-            art.Place(yard,"Crags",new(48,-1,-24),scale:new(1.4f,1.68f,1),vista:true);
             art.Place(yard,"Stone",new(47,0,0),select:n=>n.Contains("Fall_cascade"),vista:true);
-            art.Place(yard,"Stone",new(47,-5,68),scale:new(1.1f,.74f,1.12f),
-                select:n=>n.EndsWith("Karst_jade"),vista:true);
             // A foundation below the high path and a bank below each return station.
             foreach (float x in new[]{33f,40,61})
                 Member(yard,"masonry",new(x,-5,x==33?-12.25f:0),new(3.58f,7.26f,2.9f),backdrop:true);
@@ -133,7 +130,7 @@ namespace NullSpace.EditorTools
             Plant("Willow",new(62.28f,3.37f,-5.51f),.81f);
             Plant("Willow",new(80.89f,3.43f,5.24f),.81f,150);
             Plant("Grass",new(66.97f,3.58f,2.8f),.62f);
-            Plant("Plum",new(88.2f,3.54f,3.82f),1.22f);
+            Plant("Plum",new(88.4f,3.54f,4.36f),.86f);
             art.Place(yard,"Banks",new(77,3.4f,-6.2f),new(6.4f,0,3),Vector3.one*.58f,
                 select:n=>n.Contains("D06_"),vista:true);
             // Border the lake with stone and reeds. Keep the vista from the E landing clear.
@@ -238,7 +235,6 @@ namespace NullSpace.EditorTools
 
             art.Place(yard,"Terrace",new(23.4f,8,69.6f),split:true);
             art.Place(yard,"Peak",new(23.4f,8,71),new(23.4f,8,69.5f),new(.954f,1,.954f));
-            art.Place(yard,"Mist",new(0,-5,66),vista:true);
             Member(yard,"masonry",new(23.4f,4.54f,69.6f),new(16.86f,5.34f,15.82f),backdrop:true);
             Plant("Plum",new(30,8,71),1.2f);
             Plant("Grass",new(29.23f,8,70.85f),1.37f);

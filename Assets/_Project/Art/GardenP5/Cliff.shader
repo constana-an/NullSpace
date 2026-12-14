@@ -1,0 +1,71 @@
+Shader "NullSpace/C8/Cleft limestone"
+{
+    Properties { _Rock("Weathered stone", 2D)="white"{} }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            TEXTURE2D(_Rock);
+            SAMPLER(sampler_Rock);
+            struct Varyings
+            {
+                float4 clip:SV_POSITION;
+                float3 p:TEXCOORD0;
+                half3 n:TEXCOORD1;
+                half tone:TEXCOORD2;
+            };
+            Varyings Vert(float3 p:POSITION,float3 n:NORMAL,half4 c:COLOR)
+            {
+                Varyings o;
+                o.p=TransformObjectToWorld(p);
+                o.clip=TransformWorldToHClip(o.p);
+                o.n=TransformObjectToWorldNormal(n);
+                o.tone=c.r;
+                return o;
+            }
+
+            half4 Frag(Varyings i):SV_Target
+            {
+                float3 p=i.p;
+                half3 n=normalize(i.n);
+                half3 w=abs(n);
+                w*=w;
+                // Erosion follows the grain on upright faces. On ledges use the top projection.
+                float2 k=float2(.28,.091);
+                half rock=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.zy*k).g*w.x+
+                    SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xz*.32).g*w.y+
+                    SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xy*k).g*w.z;
+                float2 joint=float2(.83*p.x+.63*p.z,p.y*.12+.046*p.x);
+                half strata=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,joint+.26*rock).g;
+                half grit=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xz*.79+p.y*float2(.16,.52)).g;
+                float2 shear=float2(.14*p.x-.22*p.z,p.y*.64+.12*p.z);
+                half detail=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,shear+rock*.42).g;
+                half edge=smoothstep(.21,.51,strata+.31*grit);
+                half lichen=smoothstep(.32,.54,rock+.16*n.y+.21*grit);
+                half3 pigment=lerp(half3(.056,.109,.115),half3(.47,.45,.355),saturate(1.32*rock+.42*edge));
+                pigment=lerp(pigment,half3(.132,.234,.086),lichen*.87);
+                Light sun=GetMainLight(TransformWorldToShadowCoord(p));
+                half diffuse=saturate(dot(n,sun.direction)*.81+.19)*sun.shadowAttenuation;
+                half3 lit=pigment*(half3(.52,.66,.72)+sun.color*diffuse*.83);
+                lit*=i.tone*(.55+1.52*rock+.63*grit+.28*edge);
+                float d=distance(_WorldSpaceCameraPos,p);
+                float bank=smoothstep(21,39,p.z);
+                half fracture=smoothstep(.017,.067,abs(frac(shear.y*.72+detail+.32*strata)-.5));
+                lit*=lerp(.78,1,fracture)*(.73+detail);
+                half cloud=bank*(1-smoothstep(-3.9,3.1,p.y+rock*1.6+sin(p.x*.37+p.z*.7)));
+                half air=1-exp2(-.019*max(0,d-8));
+                half3 veil=lerp(half3(.48,.64,.67),unity_FogColor.rgb,air);
+                return half4(lerp(lerp(lit,veil,air),half3(.73,.79,.765),cloud*.96),1);
+            }
+            ENDHLSL
+        }
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+    }
+}

@@ -83,6 +83,16 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(8,yard.GetComponentsInChildren<C8Window>(true).Length);
             Assert.AreEqual(39.2f,yard.tower.bounds.min.z-yard.study.bounds.max.z,.001f);
             Assert.IsNull(Object.FindAnyObjectByType<GardenM1>());
+            var outside=yard.transform.Find("Outer scenery");
+            Assert.IsNotNull(outside);
+            Assert.IsEmpty(outside.GetComponentsInChildren<Collider>(true));
+            Assert.IsEmpty(outside.GetComponentsInChildren<Camera>(true));
+            foreach (var r in outside.GetComponentsInChildren<MeshRenderer>(true))
+                Assert.AreEqual(1,r.gameObject.layer,"Scenery in a framing camera: "+r.name);
+            var clouds=outside.Find("Sea of clouds").GetComponent<MeshRenderer>().bounds;
+            Assert.Less(clouds.min.z,yard.study.bounds.min.z);
+            Assert.Greater(clouds.max.z,yard.tower.bounds.max.z);
+            Assert.Less(clouds.max.y,yard.study.bounds.min.y);
             var meshes=yard.GetComponentsInChildren<MeshRenderer>(true);
             Assert.AreEqual(1,meshes.Count(r=>r.name=="SM_C8_M3_B03_Fretwork_wall"));
             Assert.IsTrue(meshes.Any(r=>r.name.StartsWith("SM_C8_Bamboo_paint")));
