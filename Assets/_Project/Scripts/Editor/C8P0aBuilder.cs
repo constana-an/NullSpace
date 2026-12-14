@@ -16,6 +16,7 @@ namespace NullSpace.EditorTools
     public sealed partial class C8P0aBuilder
     {
         const string DataRoot = "Assets/_Project/Data/Prototypes/C8/";
+        public const string GardenScenePath = "Assets/_Project/Scenes/C8_P3.unity";
         public const string SpanScenePath = "Assets/_Project/Scenes/C8_P2Span.unity";
         public const string LakeScenePath = "Assets/_Project/Scenes/C8_P2.unity";
         public const string MountainScenePath = "Assets/_Project/Scenes/C8_P1.unity";
@@ -41,7 +42,8 @@ namespace NullSpace.EditorTools
         }
 
         Layout data;
-        bool Lake => data.levelId == "C8_P2";
+        bool Garden => data.levelId == "C8_P3";
+        bool Lake => Garden || data.levelId == "C8_P2";
         bool Mountain => Lake || data.levelId == "C8_P1";
         bool Dual => Mountain || data.levelId == "C8_P0b" || data.levelId == "C8_P0c";
         Material stone, ink, floor, wood, accent, water, ghost;
@@ -65,6 +67,10 @@ namespace NullSpace.EditorTools
         [MenuItem("NULL SPACE/Levels/C8 P2/Measure miniature span")]
         public static void OpenSpan() => OpenScene(SpanScenePath);
         public static void GenerateSpan() => GenerateScene(SpanScenePath);
+
+        [MenuItem("NULL SPACE/Levels/C8 P3/Generate and Open")]
+        public static void OpenGarden() => OpenScene(GardenScenePath);
+        public static void GenerateGarden() => GenerateScene(GardenScenePath);
 
         public static void GenerateLake() => GenerateScene(LakeScenePath);
 
@@ -165,7 +171,7 @@ namespace NullSpace.EditorTools
             if (probe) path = LakeScenePath;
             string file = DataRoot + Path.GetFileNameWithoutExtension(path).Substring("C8_".Length) + ".json";
             string json = File.ReadAllText(file);
-            data = path == LakeScenePath || path == MountainScenePath ? JsonUtility.FromJson<MountainLayout>(json) : JsonUtility.FromJson<Layout>(json);
+            data = path == GardenScenePath || path == LakeScenePath || path == MountainScenePath ? JsonUtility.FromJson<MountainLayout>(json) : JsonUtility.FromJson<Layout>(json);
             if (data.levelId != Path.GetFileNameWithoutExtension(path) || data.abilities == null || data.steps < 2)
                 throw new InvalidDataException(file);
             foreach (PlayerVerb verb in Enum.GetValues(typeof(PlayerVerb)))
@@ -223,7 +229,7 @@ namespace NullSpace.EditorTools
             if (path == TrialScenePath || Mountain)
             {
                 court.trial = yard.gameObject.AddComponent<C8Trial>();
-                court.trial.layout = (Lake ? "P2.1-" : Mountain ? "P1.1-" : "P0c.1-") + Hash128.Compute(JsonUtility.ToJson(data));
+                court.trial.layout = (Garden ? "P3.1-" : Lake ? "P2.1-" : Mountain ? "P1.1-" : "P0c.1-") + Hash128.Compute(JsonUtility.ToJson(data));
                 if (!Mountain) court.trial.platform = yard.Find("Collision/Platform").GetComponent<Collider>();
             }
             var bank = Group("BankPanel", yard);
@@ -233,6 +239,11 @@ namespace NullSpace.EditorTools
             {
                 BuildMountain(court,camera);
                 if (Lake) BuildLake(court,camera);
+                if (Garden)
+                {
+                    SpanCheck(court,player,camera);
+                    BuildGarden(court);
+                }
                 return;
             }
             var top = Group("PlatformPanels", yard);
@@ -283,10 +294,10 @@ namespace NullSpace.EditorTools
             // Keep the bearing surface at zero. Recess only its finish under the borrowed deck.
             if (Dual) Box(yard,"Paving",new(end+8,-1.012f,1),new(16,2,8),floor,false);
             Box(yard,"Water",new(end/2,-.55f,1),new(end,.1f,8),water,false);
-            Box(yard,"West",new(-8.15f,3,1),new(.3f,10,8),stone);
+            if (!Garden) Box(yard,"West",new(-8.15f,3,1),new(.3f,10,8),stone);
             if (!Mountain) Box(yard,"East",new(end+16.15f,3,1),new(.3f,10,8),stone);
-            Box(yard,"Back",new(10.5f,3,5.15f),new(38,10,.3f),null);
-            Box(yard,"Parapet",new(10.5f,-.45f,5.15f),new(38,2.1f,.3f),stone,false);
+            if (!Garden) Box(yard,"Back",new(10.5f,3,5.15f),new(38,10,.3f),null);
+            if (!Garden) Box(yard,"Parapet",new(10.5f,-.45f,5.15f),new(38,2.1f,.3f),stone,false);
             Box(yard,"Glass",new(10.5f,3,-3.1f),new(38,10,.2f),null);
             Box(yard,"Base",new(10.5f,-.2f,-3.1f),new(38,.6f,.2f),ink,false);
 

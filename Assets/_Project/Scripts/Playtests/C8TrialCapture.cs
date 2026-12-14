@@ -15,6 +15,8 @@ namespace NullSpace.Playtests
         string output;
         int frames;
         bool recording;
+        bool returned;
+        string GardenRoute => System.Environment.GetEnvironmentVariable("C8_GARDEN_ROUTE");
 
         internal void StartSpan(C8Courtyard span)
         {
@@ -52,7 +54,7 @@ namespace NullSpace.Playtests
                 File.WriteAllBytes(Path.Combine(output,$"{frames++:D5}.jpg"),image.EncodeToJPG(93));
             }
             Debug.Log($"[C8 capture] complete frames={frames} exit={yard.Reached}");
-            Application.Quit(yard.Reached && frames > 0 ? 0 : 1);
+            Application.Quit((yard.Reached || returned) && frames > 0 ? 0 : 1);
         }
 
         void KeyDown(params Key[] keys) => InputSystem.QueueStateEvent(keyboard,new KeyboardState(keys));
@@ -88,7 +90,7 @@ namespace NullSpace.Playtests
             float sign = Mathf.Sign(goal-Axis());
             yield return Look(z ? (sign > 0 ? 0 : 180) : 90*sign);
             KeyDown(Key.W);
-            float end = Time.time+7;
+            float end = Time.time+(Garden ? 26 : 7);
             while ((goal-Axis())*sign > .19f && Time.time < end) yield return null;
             KeyDown();
             yield return new WaitForSeconds(.32f);
@@ -167,6 +169,7 @@ namespace NullSpace.Playtests
             yield return Tap(Key.E);
             yield return Look(90);
             yield return Walk(111);
+            if (Garden) yield break;
             yield return new WaitForSeconds(1.8f);
             recording=false;
         }
@@ -201,11 +204,103 @@ namespace NullSpace.Playtests
             recording = false;
         }
 
+        IEnumerator EarlyVisit()
+        {
+            yield return Walk(-5.6f);
+            yield return Walk(18.25f,true);
+            yield return Walk(23.4f);
+            yield return Walk(20.9f,true);
+            yield return Look(0,-6);
+            yield return new WaitForSeconds(1);
+            yield return Look(-90,17);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(1);
+            yield return Tap(Key.D);
+            yield return new WaitForSeconds(2);
+            yield return Tap(Key.R);
+            if (yard.model.Current!=Piece.GardenSide) { Application.Quit(6); yield break; }
+            yield return Look(22,16);
+            yield return new WaitForSeconds(1);
+            yield return Look(113,0);
+            yield return new WaitForSeconds(1);
+            yield return Walk(18.25f,true);
+            yield return Walk(-5.6f);
+            yield return Walk(0,true);
+            yield return Walk(-1.38f);
+            yield return Look(180);
+            yield return Tap(Key.E);
+            yield return Tap(Key.D);
+            yield return Tap(Key.R);
+            yield return Walk(14);
+            returned=!yard.Reached && !yard.model.axis.Open && input.Motor.GroundCollider==yard.farBank;
+            recording=false;
+        }
+
+        IEnumerator Finale()
+        {
+            yield return Walk(8,true);
+            yield return Walk(28.4f);
+            yield return Walk(19.55f,true);
+            yield return Look(0,8);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(1.8f);
+            yield return Tap(Key.D);
+            yield return new WaitForSeconds(1.6f);
+            yield return Tap(Key.R);
+            if (!yard.model.axis.Aligned) { Application.Quit(7); yield break; }
+            yield return Walk(23.4f);
+            yield return Walk(20.9f,true);
+            yield return Look(-90,17);
+            yield return Tap(Key.E);
+            yield return new WaitForSeconds(1.4f);
+            yield return Tap(Key.D);
+            yield return new WaitForSeconds(1.8f);
+            yield return Tap(Key.R);
+            if (GardenRoute=="replace")
+            {
+                yield return Look(0,8);
+                yield return new WaitForSeconds(1);
+                yield return Look(-90,17);
+                yield return Tap(Key.E);
+                yield return Tap(Key.A);
+                yield return new WaitForSeconds(1.3f);
+                yield return Tap(Key.R);
+                if (yard.model.Current!=Piece.Single) { Application.Quit(8); yield break; }
+                yield return Walk(40,true);
+                yield return Look(0,20);
+                yield return new WaitForSeconds(1.5f);
+                yield return Walk(20.9f,true);
+                yield return Look(-90,17);
+                yield return Tap(Key.E);
+                yield return Tap(Key.D);
+                yield return new WaitForSeconds(1.2f);
+                yield return Tap(Key.R);
+            }
+            if (yard.model.Current!=Piece.Garden) { Application.Quit(9); yield break; }
+            yield return Walk(32.4f,true);
+            yield return Walk(29.4f);
+            yield return Walk(51.6f,true);
+            yield return Walk(23.4f);
+            yield return Walk(65,true);
+            yield return Look(0,-32);
+            yield return new WaitForSeconds(1.4f);
+            yield return Look(-143,5);
+            yield return new WaitForSeconds(2);
+            yield return Look(180,7);
+            yield return new WaitForSeconds(1.5f);
+            recording=false;
+        }
+
         IEnumerator Route(bool wrong)
         {
             yield return new WaitForSeconds(1.8f);
             if (yard.spanProbe) { yield return SpanWalk(); yield break; }
-            if (Lake)
+            if (Garden)
+            {
+                if (GardenRoute=="early") { yield return EarlyVisit(); yield break; }
+                yield return Walk(-1.38f);
+            }
+            if (Lake && !Garden)
             {
                 yield return LakeWalk();
                 yield break;
@@ -244,6 +339,13 @@ namespace NullSpace.Playtests
                 yield return FrameMountain(false);
                 yield return Walk(39.5f);
                 yield return FrameMountain(true);
+                if (Garden)
+                {
+                    yield return Walk(66.5f);
+                    yield return LakeWalk();
+                    yield return Finale();
+                    yield break;
+                }
                 yield return Walk(61.3f);
                 yield return new WaitForSeconds(2);
                 recording = false;

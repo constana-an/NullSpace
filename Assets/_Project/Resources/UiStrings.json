@@ -1,5 +1,10 @@
 {
   "entries": [
+    {"key": "c8.tower", "en": "Reach the tower beyond the clouds", "zh": "走到云外的孤塔前"},
+    {"key": "c8.summit", "en": "Tower reached · You can walk back", "zh": "已到塔前，可以原路返回"},
+    {"key": "c8.axis", "en": "Turn the miniature", "zh": "转动盆景"},
+    {"key": "c8.axisControls", "en": "{0}  Turn     {1}  Set and open passage     {2}  Cancel", "zh": "{0}  转向     {1}  确认并开门     {2}  取消"},
+    {"key": "c8.clear", "en": "Path width 1.6 m", "zh": "路宽 1.6 米"},
     {"key": "c8.lake", "en": "Reach the pine beyond the moon gate", "zh": "走到月门后的松树旁"},
     {"key": "c8.day", "en": "Day / Folded stair", "zh": "白天 / 收起的梯子"},
     {"key": "c8.night", "en": "Night / Open stair", "zh": "夜园 / 展开的梯子"},

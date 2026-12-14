@@ -15,17 +15,20 @@ namespace NullSpace.Playtests
         public string layout;
         public Collider platform, cliff;
         public Collider lakeBank, island, terrace, upper, hall, nightPath, nightCourt;
+        public Collider outside, high, longWalk, rear;
+        bool Garden => yard.Garden;
         bool Lake => yard.Lake;
         bool Mountain => yard.tunnel;
-        string Goal => Lake ? "c8.lake" : Mountain ? "c8.mountain" : "c8.goal";
-        public enum Zone { Near = 1, Far, Platform, Exit, Cliff, LakeBank, Island, Terrace, Upper, Hall, NightCourt }
+        string Goal => Garden ? "c8.tower" : Lake ? "c8.lake" : Mountain ? "c8.mountain" : "c8.goal";
+        public enum Zone { Near = 1, Far, Platform, Exit, Cliff, LakeBank, Island, Terrace, Upper, Hall, NightCourt, Outside, High, Study, Passage, Rear, Tower }
 
         [Serializable]
         struct Snapshot
         {
             public string layout, run;
             public Zone zone;
-            public Piece a, lastA, b, lastB, c, lastC, d, lastD, e, lastE, f, lastF, g, lastG;
+            public Piece a, lastA, b, lastB, c, lastC, d, lastD, e, lastE, f, lastF, g, lastG, h, lastH;
+            public bool open, aligned;
             public bool reached;
 
             static bool ValidWindow(Piece current, Piece last) =>
@@ -39,11 +42,15 @@ namespace NullSpace.Playtests
                 (current == Piece.None || current == last) &&
                 (last == Piece.None || (last >= lo && last <= hi));
 
-            public bool Valid(string version, bool mountain, bool lake) =>
+            public bool Valid(string version, bool mountain, bool lake, bool garden) =>
                 (string.IsNullOrEmpty(run) || Guid.TryParseExact(run,"N",out _)) &&
                 layout == version && !string.IsNullOrEmpty(version) &&
                 (zone is Zone.Near or Zone.Far or Zone.Platform or Zone.Exit || (mountain && zone == Zone.Cliff) ||
-                    (lake && zone >= Zone.LakeBank && zone <= Zone.NightCourt)) &&
+                    (lake && zone >= Zone.LakeBank && zone <= Zone.NightCourt) ||
+                    (garden && zone >= Zone.Outside && zone <= Zone.Tower)) &&
+                (garden ? Water(h,lastH,Piece.Single,Piece.Garden) && (!aligned || open) &&
+                    (lastH!=Piece.Garden || open) && (zone!=Zone.Tower || reached) :
+                    h==Piece.None && lastH==Piece.None && !open && !aligned) &&
                 (lake ? ValidWindow(e,lastE) && Water(f,lastF,Piece.DayBack,Piece.Night) &&
                     Water(g,lastG,Piece.Pavilion,Piece.Pavilion) &&
                     (zone != Zone.Hall || g == Piece.None) :
@@ -58,7 +65,8 @@ namespace NullSpace.Playtests
                 a == other.a && lastA == other.lastA && b == other.b && lastB == other.lastB &&
                 c == other.c && lastC == other.lastC && d == other.d && lastD == other.lastD &&
                 e == other.e && lastE == other.lastE && f == other.f && lastF == other.lastF &&
-                g == other.g && lastG == other.lastG;
+                g == other.g && lastG == other.lastG &&
+                h==other.h && lastH==other.lastH && open==other.open && aligned==other.aligned;
         }
 
 #if UNITY_EDITOR
@@ -91,9 +99,9 @@ namespace NullSpace.Playtests
             SetupPause();
             input = yard.window.input;
             input.LocalResetRequested += Restart;
-            SavePath = Path.Combine(Application.persistentDataPath, Lake ? "C8-P2.json" : Mountain ? "C8-P1.json" : "C8-P0c.json");
+            SavePath = Path.Combine(Application.persistentDataPath, Garden ? "C8-P3.json" : Lake ? "C8-P2.json" : Mountain ? "C8-P1.json" : "C8-P0c.json");
 #if UNITY_EDITOR
-            SavePath = TestPath ?? Path.Combine(Application.persistentDataPath, Lake ? "C8-P2-editor.json" : Mountain ? "C8-P1-editor.json" : "C8-P0c-editor.json");
+            SavePath = TestPath ?? Path.Combine(Application.persistentDataPath, Garden ? "C8-P3-editor.json" : Lake ? "C8-P2-editor.json" : Mountain ? "C8-P1-editor.json" : "C8-P0c-editor.json");
 #endif
 #if C8_TRIAL_CAPTURE
             StartCapture();
@@ -117,7 +125,7 @@ namespace NullSpace.Playtests
                 if (path != null)
                 {
                     var snapshot = JsonUtility.FromJson<Snapshot>(File.ReadAllText(path));
-                    if (!snapshot.Valid(layout,Mountain,Lake)) throw new InvalidDataException("Layout or window state mismatch");
+                    if (!snapshot.Valid(layout,Mountain,Lake,Garden)) throw new InvalidDataException("Layout or window state mismatch");
                     pending = snapshot;
                 }
             }
@@ -198,7 +206,7 @@ namespace NullSpace.Playtests
             welcome = false;
         }
 
-        Snapshot LakeStart() => new Snapshot {
+        Snapshot LakeStart() => Garden ? new Snapshot { layout=layout, zone=Zone.Outside } : new Snapshot {
             layout = layout, zone = Zone.LakeBank,
             a = Piece.Bridge, lastA = Piece.Bridge, b = Piece.Stairs, lastB = Piece.Stairs,
             c = Piece.Passage, lastC = Piece.Passage, d = Piece.Leaf, lastD = Piece.Leaf
@@ -212,7 +220,9 @@ namespace NullSpace.Playtests
             d = Mountain ? yard.leaf.Current : Piece.None, lastD = Mountain ? yard.leaf.LastBorrowed : Piece.None,
             e = Lake ? yard.crossing.Current : Piece.None, lastE = Lake ? yard.crossing.LastBorrowed : Piece.None,
             f = Lake ? yard.moon.Current : Piece.None, lastF = Lake ? yard.moon.LastBorrowed : Piece.None,
-            g = Lake ? yard.pavilion.Current : Piece.None, lastG = Lake ? yard.pavilion.LastBorrowed : Piece.None
+            g = Lake ? yard.pavilion.Current : Piece.None, lastG = Lake ? yard.pavilion.LastBorrowed : Piece.None,
+            h = Garden ? yard.model.Current : Piece.None, lastH = Garden ? yard.model.LastBorrowed : Piece.None,
+            open = Garden && yard.model.axis.Open, aligned = Garden && yard.model.axis.Aligned
         };
 
         void Apply(Snapshot state)
@@ -230,6 +240,11 @@ namespace NullSpace.Playtests
                 yard.moon.RestoreSnapshot(state.f,state.lastF);
                 yard.pavilion.RestoreSnapshot(state.g,state.lastG);
             }
+            if (Garden)
+            {
+                yard.model.axis.Set(state.open,state.aligned);
+                yard.model.RestoreSnapshot(state.h,state.lastH);
+            }
             yard.RestoreArrival(state.reached);
             SafeZone = state.zone;
             input.Motor.ClearInput();
@@ -243,6 +258,12 @@ namespace NullSpace.Playtests
         {
             // Only fixed points, clear of both possible solids. Never resume on borrowed support.
             Vector3 feet = zone switch {
+                Zone.Outside => new Vector3(-11,.02f,0),
+                Zone.High => new Vector3(6,8.02f,18.25f),
+                Zone.Study => new Vector3(23.4f,8.02f,20.9f),
+                Zone.Rear => new Vector3(28.4f,8.02f,19.55f),
+                Zone.Passage => new Vector3(64,8.02f,8),
+                Zone.Tower => new Vector3(23.4f,8.02f,64),
                 Zone.LakeBank => new Vector3(66.5f,3.62f,0),
                 Zone.NightCourt => new Vector3(69,3.62f,13),
                 Zone.Island => new Vector3(85.75f,3.62f,1.95f),
@@ -257,15 +278,21 @@ namespace NullSpace.Playtests
                 Zone.Exit => new Vector3(11.2f,3.62f,2.4f),
                 _ => new Vector3(-1.38f,.02f,0)
             };
-            float yaw = zone == Zone.LakeBank ? 65 : zone == Zone.Near ? 180 : Mountain || zone == Zone.Far ? 90 : -90;
+            float yaw = zone==Zone.Study || zone==Zone.Passage ? -90 : zone==Zone.Tower ? 180 :
+                zone==Zone.Rear ? 0 : zone == Zone.LakeBank ? 65 : zone == Zone.Near ? 180 : Mountain || zone == Zone.Far ? 90 : -90;
             input.Respawn.SetSpawn(feet,Quaternion.Euler(0,yaw,0));
         }
 
         void Restart()
         {
             var state = Current();
-            state.reached = false;
-            if (Lake && SafeZone >= Zone.Terrace && SafeZone <= Zone.Hall)
+            if (!Garden) state.reached = false;
+            if (Garden && SafeZone>=Zone.Outside)
+            {
+                if (SafeZone==Zone.Study || SafeZone==Zone.Rear)
+                    state.h=state.lastH=Piece.None;
+            }
+            else if (Lake && SafeZone >= Zone.Terrace && SafeZone <= Zone.Hall)
             {
                 state.zone = Zone.Terrace;
                 state.g = state.lastG = Piece.None;
@@ -300,6 +327,7 @@ namespace NullSpace.Playtests
                 var row = FormattableString.Invariant($"{Time.timeSinceLevelLoad-started:F2}\t{action}\t{SafeZone}\t{yard.window.Current}\t{yard.secondWindow.Current}\t{yard.Reached}\n");
                 if (Mountain) row = row.TrimEnd('\n') + $"\t{yard.tunnel.Current}\t{yard.leaf.Current}\n";
                 if (Lake) row = row.TrimEnd('\n') + $"\t{yard.crossing.Current}\t{yard.moon.Current}\t{yard.pavilion.Current}\n";
+                if (Garden) row = row.TrimEnd('\n') + $"\t{yard.model.Current}\t{yard.model.axis.Open}\t{yard.model.axis.Aligned}\n";
                 File.AppendAllText(journal,row);
             }
             catch (Exception e)
@@ -319,7 +347,7 @@ namespace NullSpace.Playtests
             if (frame && (frame != framing || selection != frame.Selection))
             {
                 selection = frame.Selection;
-                LogEvent($"preview {frame.Id} {selection}");
+                LogEvent($"preview {(frame.Turning ? "Axis" : frame.Id)} {selection}");
             }
             framing = frame;
             var motor = input.Motor;
@@ -329,7 +357,13 @@ namespace NullSpace.Playtests
                 var before = SafeZone;
                 var ground = motor.GroundCollider;
                 float radius = motor.Tuning.radius;
-                if (ground == yard.nearBank && feet.x <= -radius) SafeZone = Zone.Near;
+                if (Garden && ground==outside) SafeZone=Zone.Outside;
+                else if (Garden && ground==high) SafeZone=Zone.High;
+                else if (Garden && ground==yard.study) SafeZone=Zone.Study;
+                else if (Garden && ground==rear) SafeZone=Zone.Rear;
+                else if (Garden && ground==longWalk) SafeZone=Zone.Passage;
+                else if (Garden && ground==yard.tower && SafeZone!=Zone.Tower && yard.Reached && yard.Connected()) SafeZone=Zone.Tower;
+                else if (ground == yard.nearBank && feet.x <= -radius) SafeZone = Zone.Near;
                 else if (ground == yard.farBank && feet.x >= ground.bounds.min.x + radius) SafeZone = Zone.Far;
                 else if (Lake && ground == lakeBank) SafeZone = Zone.LakeBank;
                 else if (Lake && ground == island) SafeZone = Zone.Island;
@@ -450,7 +484,8 @@ namespace NullSpace.Playtests
             else if (input.ResetHoldProgress > 0)
                 heading = UiText.Get("hud.reset.hold",input.BindingLabel("ResetPuzzle")) +
                           $"   {input.ResetHoldProgress:P0}";
-            else if (yard.Reached) heading = UiText.Get("c8.exit");
+            else if (Garden && SafeZone==Zone.Tower) heading=UiText.Get("c8.summit");
+            else if (!Garden && yard.Reached) heading = UiText.Get("c8.exit");
             else if (GameClock.UnscaledTime < noticeUntil) heading = UiText.Get(notice);
         }
 

@@ -30,6 +30,16 @@ namespace NullSpace.Playtests
         public bool Zoom => HasOptions && first == Piece.Stone;
         public bool Dial => first == Piece.DayBack;
         public Transform ring;
+        public C8GardenAxis axis;
+        public bool Turning { get; private set; }
+        Piece Orientation => axis.Aligned ? Piece.Garden : Piece.GardenSide;
+
+        internal void FrameAxis()
+        {
+            if (!axis || !axis.CanInteract) return;
+            Turning = true;
+            Interact();
+        }
         bool turnHeld;
         bool forward;
         public static bool Reversed(Piece p) => p is Piece.NightBack or Piece.DayBack;
@@ -90,7 +100,9 @@ namespace NullSpace.Playtests
             if (Active) SetVisible(Active, false);
             turnHeld = true;
             forward = Current != Piece.None && !Reversed(Current);
-            if (HasOptions) Select(Current == Piece.None ? first : Current);
+            if (Turning) Select(Orientation);
+            else if (axis && (Current == Piece.Garden || Current == Piece.GardenSide)) Select(Orientation);
+            else if (HasOptions) Select(Current == Piece.None ? first : Current);
             else Select(Current == Piece.Stairs ? Piece.Bridge : Piece.Stairs);
         }
 
@@ -102,6 +114,7 @@ namespace NullSpace.Playtests
         void Select(Piece piece)
         {
             Selection = piece;
+            if (axis) axis.Show(Turning ? piece==Piece.Garden : axis.Aligned);
             ErrorKey = null;
             void Toggle(Option o, bool show)
             {
@@ -145,6 +158,18 @@ namespace NullSpace.Playtests
             if (!Framing || step == 0) return;
             if (HasOptions)
             {
+                if (axis)
+                {
+                    if (Turning) Select(Selection==Piece.Garden ? Piece.GardenSide : Piece.Garden);
+                    else
+                    {
+                        int countH = Current==Piece.None ? 2 : 3;
+                        int i = Selection==Piece.Single ? 0 : Selection==Piece.None ? 2 : 1;
+                        i=(i+countH+System.Math.Sign(step))%countH;
+                        Select(i==0 ? Piece.Single : i==1 ? Orientation : Piece.None);
+                    }
+                    return;
+                }
                 int stride = Dial ? 2 : 1;
                 int index = Selection == Piece.None ? -1 : ((int)Selection - (int)first)/stride;
                 int count = crops.Length/stride;
@@ -163,6 +188,7 @@ namespace NullSpace.Playtests
         public void Cancel()
         {
             if (!Framing) return;
+            Turning = false;
             Framing = false;
             Select(Piece.None);
             if (Active) SetVisible(Active, true);
@@ -175,6 +201,12 @@ namespace NullSpace.Playtests
 
         public void Confirm()
         {
+            if (Framing && Turning)
+            {
+                axis.Set(true,Selection==Piece.Garden);
+                Cancel();
+                return;
+            }
             if (Framing && (Selection == Current || TryCommit(Selection))) Cancel();
         }
 
@@ -192,6 +224,7 @@ namespace NullSpace.Playtests
             var motor = input.Motor;
             var old = Active;
             if (next == Current) return false;
+            if (axis && (next is Piece.Garden or Piece.GardenSide) && next != Orientation) return false;
             if (old && motor.GroundCollider && motor.GroundCollider.transform.IsChildOf(old.transform))
                 return Reject("c8.support", motor.FeetPosition);
 

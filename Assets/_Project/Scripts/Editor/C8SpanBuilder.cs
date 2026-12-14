@@ -25,20 +25,24 @@ namespace NullSpace.EditorTools
                 Vector3 Read(float[] v) => new(v[0],v[1],v[2]);
                 return Box(yard,id,Read(b.center),Read(b.size),floor);
             }
-            court.spanProbe = true;
-            court.nearBank = Plate("H01 Study");
-            court.farBank = Plate("I02 apron 3");
+            var study = Plate("H01 Study");
+            var tower = Plate("I02 apron 3");
+            court.spanProbe = !Garden;
+            if (Garden) { court.study = study; court.tower = tower; }
+            else { court.nearBank = study; court.farBank = tower; }
             Physics.SyncTransforms();
-            var edge = court.nearBank.bounds;
+            var edge = study.bounds;
             var anchor = new Vector3(edge.center.x,edge.max.y,edge.max.z);
-            var target = court.farBank.bounds;
+            var target = tower.bounds;
             Debug.Log($"[C8 span] origin={anchor:F4} goal={target.min.z:F4} gap={target.min.z-anchor.z:F4}");
-            player.transform.SetPositionAndRotation(new(23.4f,8.92f,20.9f),Quaternion.Euler(0,-90,0));
+            if (!Garden) player.transform.SetPositionAndRotation(new(23.4f,8.92f,20.9f),Quaternion.Euler(0,-90,0));
             PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
             var panel=Box(yard,"Miniature",new(21.38f,9.34f,20.94f),new(.6f,2.68f,1.45f),null);
             Box(yard,"Desk",new(21.38f,8.4f,21),new(.85f,.8f,.55f),ink,false);
             Box(yard,"Tray",new(21.38f,8.84f,21.0229f),new(.85f,.08f,.41438f),water,false);
-            var w = court.window = panel.gameObject.AddComponent<C8Window>();
+            var w = panel.gameObject.AddComponent<C8Window>();
+            if (Garden) court.model = w;
+            else court.window = w;
             w.input=player.GetComponent<PlayerInputController>();
             w.Id="H";
             w.landing=Group("Span",yard);
@@ -48,6 +52,14 @@ namespace NullSpace.EditorTools
             w.overview.transform.rotation=Quaternion.Euler(78,0,0);
             w.overview.transform.position=new Vector3(39,8,40)-w.overview.transform.forward*65;
             w.overview.orthographicSize=32;
+            if (Garden)
+            {
+                // Cut away lower levels so the displaced end stands out above the clouds.
+                w.overview.transform.SetPositionAndRotation(new(35.5f,73,41),Quaternion.Euler(90,0,0));
+                w.overview.farClipPlane=65.48f;
+                w.overview.orthographicSize=34;
+                w.overview.backgroundColor=Color.Lerp(camera.backgroundColor,stone.color,.42f);
+            }
             var inset=w.detail=Group("ModelView",yard).gameObject.AddComponent<Camera>();
             inset.enabled=false;
             inset.orthographic=true;
@@ -61,7 +73,7 @@ namespace NullSpace.EditorTools
             var garden=Group("ModelCorridor",yard);
             garden.position=new(21.38f,8.885f,20.827f);
             var single=Group("ModelBridge",yard);
-            single.position=new(21.27f,8.885f,20.975f);
+            single.position=new(21.27f,8.885f,Garden ? 21.105f : 20.975f);
             // Centre line: 100 + 60 + 192 + 60 + 100 mm. Butt seams at the bends.
             void Segment(Transform root,Vector3 mid,Vector3 extent,float clear)
             {
@@ -75,6 +87,8 @@ namespace NullSpace.EditorTools
             Segment(garden,new(.03f,0,.292f),new(.076f,.002f,.016f),.026f);
             Segment(garden,new(0,0,.346f),new(.016f,.002f,.092f),.026f);
 
+            if (Garden) ModelLandmarks(garden);
+
             C8Window.Option Bake(Transform source,float width,float angle,float depth)
             {
                 var solid=Object.Instantiate(source,w.landing,false);
@@ -84,6 +98,11 @@ namespace NullSpace.EditorTools
                 foreach (var shape in preview.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(shape);
                 foreach (var r in preview.GetComponentsInChildren<Renderer>())
                     r.sharedMaterial=r.name=="Ceiling" ? ghost : wood;
+                if (Garden)
+                {
+                    float k=source==single ? .25f : 1;
+                    Box(preview,"Tail",new(0,.03f*k,depth-.003f*k),new Vector3(.026f,.003f,.006f)*k,accent,false);
+                }
                 var mark=Group("Frame",yard);
                 mark.position=source.position+new Vector3(source==garden ? .03f : 0,0,depth/2);
                 foreach (int sign in new[]{-1,1})
@@ -95,7 +114,7 @@ namespace NullSpace.EditorTools
                     preview=preview.gameObject,outline=mark.gameObject,width=depth*.6f,focalPoint=mark.position };
             }
             w.crops=new[]{Bake(single,.025f,0,.048f),Bake(garden,.1f,90,.392f),Bake(garden,.1f,0,.392f)};
-            for (int i=0;i<7;i++)
+            if (!Garden) for (int i=0;i<7;i++)
                 Box(yard,"Pagoda",new(23.4f,9+2*i,72),new(7-i*.65f,1.83f,7-i*.65f),i%2==0 ? ink : wood,false);
         }
     }

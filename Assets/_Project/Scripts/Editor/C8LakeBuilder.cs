@@ -164,13 +164,18 @@ namespace NullSpace.EditorTools
             // The passage is physically bounded on both sides, including above the return panel.
             foreach (int sign in new[]{-1,1})
             {
-                Box(yard,"Cheek",new(109.65f,12.49f,sign*1.62f),new(6.7f,3.94f,.24f),stone);
+                if (Garden && sign>0)
+                {
+                    Box(yard,"Cheek",new(108.05f,12.49f,1.62f),new(3.5f,3.94f,.24f),stone);
+                    Box(yard,"Cheek",new(112.6f,12.49f,1.62f),new(.8f,3.94f,.24f),stone);
+                }
+                else Box(yard,"Cheek",new(109.65f,12.49f,sign*1.62f),new(6.7f,3.94f,.24f),stone);
                 Box(yard,"Parapet",new(105.05f,11.05f,sign*1.62f),new(2.5f,1.06f,.24f),stone);
                 Box(yard,"Rail",new(105.05f,11.61f,sign*1.62f),new(2.5f,.12f,.26f),ink);
                 for (int i=0;i<4;i++)
                     Box(yard,"Lattice",new(103.86f+.72f*i,12.64f,sign*1.62f),new(.08f,2.2f,.16f),ink);
                 Box(yard,"Jamb",new(106.5f,12.2f,sign*1.32f),new(.48f,2.8f,.36f),ink);
-                for (int i=0;i<4;i++)
+                for (int i=0;i<(Garden && sign>0 ? 2 : 4);i++)
                     Box(yard,"GalleryRib",new(107.8f+i*1.47f,12.2f,sign*1.43f),new(.13f,2.8f,.12f),ink,false);
             }
             Box(yard,"Soffit",new(108.4f,13.93f,0),new(9.2f,.5f,3.26f),ink);
