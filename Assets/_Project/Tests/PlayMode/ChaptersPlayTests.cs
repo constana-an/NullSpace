@@ -68,7 +68,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsFalse(MainMenu.ConfirmingNewGame);
                 Assert.AreSame(root.Q<Button>("menu-new"), root.focusController.focusedElement);
                 Assert.AreEqual(OperaSanctuaryProgress.Street, MainMenu.ContinueLevel);
-                Assert.AreEqual(4, OperaSanctuaryProgress.Load().moves);
+                Assert.AreEqual(0, OperaSanctuaryProgress.Load().moves);
+                Assert.AreEqual(4, GameProgress.Current.Record(OperaSanctuaryProgress.Opera).bestMoves);
             }
             MainMenu.ChooseNewGame();
             MainMenu.ConfirmNewGame();

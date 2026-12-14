@@ -20,6 +20,9 @@ namespace NullSpace.Playtests
         OperaSanctuaryProgress progress;
         ParadoxWalkRoute route;
         int nextLanding;
+        SanctuaryCurtain curtain;
+        public bool CurtainOpen => curtain == null || curtain.IsOpen;
+        public bool TryPullCurtain() => curtain?.TryPull() == true;
 
         VisualElement pauseLayer, summitLayer;
         Button explore, mainMenu, garden;
@@ -99,8 +102,16 @@ namespace NullSpace.Playtests
             if (OperaReviewProgress.Tracking) gameObject.AddComponent<OperaReviewLandings>().Begin(player);
 #else
             progress = OperaSanctuaryProgress.Load();
+            // A standalone chapter rehearsal has its own profile. Raw scene previews stay read-only.
+            if (progress == null && !Application.isEditor && GameProgress.FilePathOverride != null &&
+                LevelCommandLine.Find(System.Environment.GetCommandLineArgs()) == OperaSanctuaryProgress.Street)
+            {
+                OperaSanctuaryProgress.StartSanctuary();
+                progress = OperaSanctuaryProgress.Load();
+            }
             if (progress != null)
             {
+                progress.Resume();
                 route = Route;
                 int landing = System.Array.IndexOf(route.names, progress.landing);
                 if (landing >= 0 && landing + 1 < route.main.Length)
@@ -110,6 +121,12 @@ namespace NullSpace.Playtests
                     player.Teleport(feet, heading);
                     player.GetComponent<PlayerRespawn>().SetSpawn(feet, heading);
                     nextLanding = landing + 1;
+                }
+                else if (string.IsNullOrEmpty(progress.landing))
+                {
+                    var heading = Quaternion.Euler(0, 180, 0);
+                    player.Teleport(SanctuaryCurtain.Entrance, heading);
+                    player.GetComponent<PlayerRespawn>().SetSpawn(SanctuaryCurtain.Entrance, heading);
                 }
                 ReachedSummit = progress.Finished;
                 if (ReachedSummit) progress.Complete();
@@ -142,6 +159,8 @@ namespace NullSpace.Playtests
             cameraData = eye.GetUniversalAdditionalCameraData();
             MatchOcclusionResolution();
             var root = menu.rootVisualElement;
+            if (progress != null)
+                curtain = new SanctuaryCurtain(player, root, progress.opened);
             pauseLayer = root.Q("pause-layer");
             summitLayer = root.Q("summit");
             explore = root.Q<Button>("summit-explore");
@@ -226,6 +245,7 @@ namespace NullSpace.Playtests
 
         void ApplyTexts()
         {
+            curtain?.Refresh();
             summitLayer.Q<Label>("summit-title").text = UiText.Get("sanctuary.summit");
             explore.text = UiText.Get("sanctuary.explore");
             garden.text = UiText.Get("c8.enter");
@@ -256,9 +276,9 @@ namespace NullSpace.Playtests
             if (progress != null && !ReachedSummit && !GamePause.IsPaused)
             {
                 progress.seconds += Time.deltaTime;
-                if (player.IsGrounded) SaveLanding();
+                if (CurtainOpen && player.IsGrounded) SaveLanding();
             }
-            if (!ReachedSummit && !GamePause.IsPaused && summit.Contains(player.FeetPosition))
+            if (CurtainOpen && !ReachedSummit && !GamePause.IsPaused && summit.Contains(player.FeetPosition))
             {
                 ReachedSummit = true;
                 progress?.Complete();
@@ -277,6 +297,15 @@ namespace NullSpace.Playtests
                 summitLayer.AddToClassList("menu-layer--visible");
                 explore.Focus();
             }
+        }
+
+        void LateUpdate()
+        {
+            if (CurtainOpen) return;
+            curtain.Tick();
+            if (!CurtainOpen) return;
+            progress.opened = true;
+            progress.Save();
         }
 
         void SaveLanding()
@@ -308,6 +337,7 @@ namespace NullSpace.Playtests
                 UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
                 UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= OnEndCamera;
             }
+            curtain?.Dispose();
             foreach (Material material in streetMaterials)
                 if (material) Destroy(material);
             streetMaterials.Clear();

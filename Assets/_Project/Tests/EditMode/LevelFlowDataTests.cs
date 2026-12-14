@@ -147,6 +147,12 @@ namespace NullSpace.Tests.EditMode
         {
             foreach (string id in LevelSequence.Levels)
             {
+                if (id == OperaSanctuaryProgress.Street)
+                {
+                    Assert.IsTrue(File.Exists(OperaFinaleLook.StreetScene));
+                    Assert.IsTrue(UiText.Has("level." + id));
+                    continue; // The authored goal is exercised in ParadoxSanctuaryPlayTests.
+                }
                 LevelLayout level = Load(id);
                 Assert.AreEqual(id, level.levelId);
                 Assert.IsTrue(level.HasGoal, $"{id} has a goal");
@@ -352,14 +358,12 @@ namespace NullSpace.Tests.EditMode
         public void BuildOrder_MainMenuFirst_ThenTheSequence_ThenEverythingElse()
         {
             string S(string id) => $"{LevelSceneGenerator.ScenesFolder}/{id}.unity";
-            var sequence = LevelSequence.Levels.Select(S).ToArray();
+            var sequence = LevelSequence.Levels.Select(id => id == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene : S(id)).ToArray();
             var order = LevelSceneGenerator.BuildOrder(sequence.Reverse().Concat(new[]
             {
                 S("Prototype_01"), S("Sandbox_Greybox_01"), S(LevelSequence.MainMenuScene),
             }));
-            CollectionAssert.AreEqual(new[] { S(LevelSequence.MainMenuScene) }.Concat(
-                sequence.SelectMany(path => path == S("Level_C7_Opera")
-                    ? new[] { path, OperaFinaleLook.StreetScene } : new[] { path }))
+            CollectionAssert.AreEqual(new[] { S(LevelSequence.MainMenuScene) }.Concat(sequence)
                 .Concat(new[] { S("Prototype_01"), S("Sandbox_Greybox_01") }), order);
         }
 

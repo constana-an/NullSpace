@@ -9,7 +9,7 @@ namespace NullSpace.EditorTools
 {
     /// <summary>
     /// Editorial validation of Resources/Chapters.json (Chapters_Design §1): beyond the pure
-    /// <see cref="Chapters.Parse"/> checks, every chapter level must have a Data/Levels/*.json file, every style must
+    /// <see cref="Chapters.Parse"/> checks, each level needs a layout or the authored sanctuary scene, every style must
     /// be a name <see cref="LevelPresentationBuilder"/> can build, and both copy keys of every chapter must exist in
     /// UiStrings.json with non-empty English and Chinese. Runs at the start of scene generation, so a bad chapter
     /// config fails the build loudly instead of shipping a silently fallen-back game. The runtime never runs this:
@@ -46,6 +46,7 @@ namespace NullSpace.EditorTools
                 .Select(Path.GetFileNameWithoutExtension)
                 .ToList();
 
+            if (File.Exists(OperaFinaleLook.StreetScene)) levelIds.Add(OperaSanctuaryProgress.Street);
             Dictionary<string, CopyEntry> copy = ReadCopyTable();
             Chapters.ParseTable(json, levelIds, LevelStyleResolver.StyleNames, copy.Keys.ToList());
 

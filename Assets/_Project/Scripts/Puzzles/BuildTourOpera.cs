@@ -190,6 +190,16 @@ namespace NullSpace.Puzzles
             if (m_Failed) yield break;
             Debug.Log($"[Passage] inputMs={(Time.realtimeSinceStartup-start)*1000:F1}");
             yield return Wait(.75f);
+            var arrival = FindAnyObjectByType<ParadoxStreetArrival>();
+            if (!arrival.CurtainOpen)
+            {
+                if (photos) yield return Shot("curtain");
+                m_Held.Add(Key.E); QueueKeys();
+                yield return null;
+                m_Held.Clear(); QueueKeys();
+                yield return Until(() => arrival.CurtainOpen, "pull curtain");
+                if (m_Failed) yield break;
+            }
             if (photos) yield return Shot("street");
             var path=FindAnyObjectByType<ParadoxStreetArrival>().Route;
             m_Phase="street";

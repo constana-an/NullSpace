@@ -24,6 +24,8 @@ namespace NullSpace.Core
         public static void LoadLevel(string levelId, bool fadeIn = true)
         {
             GamePause.Resume();
+            if (levelId == OperaSanctuaryProgress.Street && OperaSanctuaryProgress.Load() == null)
+                OperaSanctuaryProgress.StartSanctuary();
             PendingFadeIn = fadeIn;
             Debug.Log($"[LevelFlow] Loading {levelId}");
             SceneManager.LoadScene(levelId);

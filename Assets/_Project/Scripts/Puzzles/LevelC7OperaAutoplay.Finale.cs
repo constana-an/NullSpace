@@ -179,6 +179,11 @@ namespace NullSpace.Puzzles
             m_Camera = m_Motor.GetComponentInChildren<PlayerCamera>();
             m_Motor.GetComponent<PlayerInputController>().enabled = false;
             var ending = FindAnyObjectByType<ParadoxStreetArrival>();
+            if (!ending.CurtainOpen)
+            {
+                if (!Check(ending.TryPullCurtain(), "pull the sanctuary curtain")) yield break;
+                yield return Until(() => ending.CurtainOpen, 4f);
+            }
             yield return Wait(1.2f);
             int count = 0;
             foreach (var (name, point) in route.Points(detours))

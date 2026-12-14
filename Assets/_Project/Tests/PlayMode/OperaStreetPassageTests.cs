@@ -194,7 +194,10 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.8f);
             Assert.IsFalse(LevelFlow.PendingFadeIn);
             Assert.IsNotNull(OperaSanctuaryProgress.Load(), "the painted door saves the street entrance");
-            Assert.IsFalse(GameProgress.Current.IsCompleted(OperaSanctuaryProgress.Opera));
+            Assert.IsTrue(GameProgress.Current.IsCompleted(OperaSanctuaryProgress.Opera));
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch7"));
+            Assert.IsFalse(GameProgress.Current.IsChapterCompleted("chSanctuary"));
+            Assert.IsFalse(GameProgress.Current.IsLevelUnlocked(C8Trial.LevelId));
             var soundOrigin = Object.FindAnyObjectByType<ParadoxStreetArrival>().transform;
             Assert.AreSame(streetSound, soundOrigin.Find("Street cart").GetComponent<AudioSource>(),
                 "keep the same passing cart through scene activation");
@@ -204,7 +207,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(Object.FindAnyObjectByType<ParadoxWalkTest>().enabled);
             Assert.That(Camera.Pitch,Is.EqualTo(12f).Within(.2f),"no pitch snap at the street cut");
             var arrival = Motor.FeetPosition;
-            Assert.Less(Vector2.Distance(new Vector2(3.3f,26.15f), new Vector2(arrival.x,arrival.z)), 1f);
+            Assert.Less(Vector2.Distance(new Vector2(3.3f,30.33f), new Vector2(arrival.x,arrival.z)), 1f);
             Assert.Less(Motor.transform.forward.z, -0.9f, "looking toward the watercourt");
             Press(m_Keyboard.wKey);
             yield return WaitSeconds(0.5f);

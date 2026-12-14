@@ -39,6 +39,7 @@ namespace NullSpace.Core
         class Data
         {
             public int version = Version;
+            public bool separateSanctuary;
             /// <summary>The level Continue opens: the last one started or the next one after a completion.</summary>
             public string currentLevel;
             /// <summary>Legacy "the ending has played" flag; kept in sync so old builds reading this file see it too.</summary>
@@ -229,6 +230,18 @@ namespace NullSpace.Core
                     || (chapter.HasStructure
                         && data.levels.Find(r => r.levelId == chapter.LastFinale)?.completed == true))
                     data.chaptersCompleted.Add(chapter.Id);
+            }
+            // In combined saves ch7 could only finish at the bell. The old aggregate time
+            // cannot be split reliably. Preserve it on the original record, never invent a PB.
+            var sanctuary = Chapters.Of(OperaSanctuaryProgress.Street);
+            if (!data.separateSanctuary && sanctuary != null && data.chaptersCompleted.Contains("ch7")
+                && !data.chaptersCompleted.Contains(sanctuary.Id))
+            {
+                data.chaptersCompleted.Add(sanctuary.Id);
+                var street = data.levels.Find(r => r.levelId == OperaSanctuaryProgress.Street);
+                if (street == null) data.levels.Add(street = new LevelRecord { levelId = OperaSanctuaryProgress.Street });
+                street.completed = true;
+                street.completions = data.levels.Find(r => r.levelId == OperaSanctuaryProgress.Opera)?.completions ?? 0;
             }
             // Keep the legacy flag honest for old builds reading a migrated file: it mirrors the derived value.
             bool anyPlayable = false, allDone = true;
@@ -675,6 +688,7 @@ namespace NullSpace.Core
                     try { File.Copy(path, path + BackupSuffix, overwrite: true); }
                     catch (Exception e) { Debug.LogWarning($"[Progress] Could not back up {path}: {e.Message}"); }
                 }
+                m_Data.separateSanctuary = true;
                 SafeFile.WriteAtomic(path, JsonUtility.ToJson(m_Data, prettyPrint: true));
                 WriteFailed = false;
                 m_MainReadable = true;

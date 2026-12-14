@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using NullSpace.Core;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -190,7 +191,15 @@ namespace NullSpace.EditorTools
         /// <c>-level Sandbox_X</c> still works there.
         /// </summary>
         public static string[] PlayerScenes(IEnumerable<string> buildSettingsScenes, bool development) =>
-            buildSettingsScenes.Where(p => development || !IsSandbox(p)).ToArray();
+            buildSettingsScenes.Where(p => development || (!IsSandbox(p) && Published(p))).ToArray();
+
+        // A limited playtest can omit either chapter. Keep the menu backdrops and test prototype.
+        static bool Published(string path)
+        {
+            string id = Path.GetFileNameWithoutExtension(path);
+            return id != OperaSanctuaryProgress.Opera && id != OperaSanctuaryProgress.Street
+                && id != Playtests.C8Trial.LevelId || LevelSequence.Contains(id);
+        }
 
         public static bool IsSandbox(string scenePath) =>
             Path.GetFileNameWithoutExtension(scenePath).StartsWith(SandboxPrefix, StringComparison.Ordinal);
