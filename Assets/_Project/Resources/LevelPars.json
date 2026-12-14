@@ -52,13 +52,13 @@
     },
     {
       "levelId": "Level_C1M_A2_BoxOnly",
-      "parMoves": 1,
-      "source": "solver"
+      "parMoves": 0,
+      "source": "autoplay"
     },
     {
       "levelId": "Level_C1M_B1_Dump",
       "parMoves": 1,
-      "source": "solver"
+      "source": "autoplay"
     },
     {
       "levelId": "Level_C1M_C1_Conveyor",
