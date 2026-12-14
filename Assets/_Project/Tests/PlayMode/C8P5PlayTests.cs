@@ -72,6 +72,13 @@ namespace NullSpace.Tests.PlayMode
             CheckSolid(Yard.tunnel,Piece.Passage);
             CheckSolid(Yard.leaf,Piece.Leaf);
             CheckSolid(Yard.crossing,Piece.Bridge);
+            var restored=Yard.crossing.Active.transform.Find("Bay joinery");
+            Assert.IsTrue(restored.gameObject.activeInHierarchy);
+            Assert.IsTrue(Yard.crossing.TryCommit(Piece.None));
+            Assert.IsFalse(restored.gameObject.activeInHierarchy);
+            Assert.IsTrue(Yard.crossing.TryCommit(Piece.Bridge));
+            CheckSolid(Yard.crossing,Piece.Bridge);
+            Assert.IsTrue(restored.gameObject.activeInHierarchy);
             Assert.IsFalse(Yard.Reached);
         }
 
@@ -192,6 +199,25 @@ namespace NullSpace.Tests.PlayMode
                     .All(r=>r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off));
                 Assert.IsNotEmpty(o.solid.GetComponentsInChildren<Renderer>(true));
             }
+            Mesh sample=null;
+            foreach (var w in new[]{yard.window,yard.secondWindow,yard.crossing})
+            {
+                var option=w.bridge;
+                var bay=option.solid.transform.Find("Bay joinery");
+                Assert.IsNotNull(bay,w.Id);
+                Assert.AreEqual("BridgeBay",bay.GetComponent<MeshRenderer>().sharedMaterial.name);
+                Assert.IsEmpty(bay.GetComponentsInChildren<Collider>(true));
+                Assert.IsNull(option.source.transform.Find("Bay joinery"));
+                Assert.IsNull(option.preview.transform.Find("Bay joinery"));
+                var mesh=bay.GetComponent<MeshFilter>().sharedMesh;
+                if (sample) Assert.AreSame(sample,mesh);
+                sample=mesh;
+                Assert.AreEqual(new Vector3(6.5f,0,0),bay.localPosition);
+                Assert.AreEqual(2,option.solid.GetComponentsInChildren<MeshRenderer>(true).Count(r=>r.name=="Notch"));
+            }
+            // Nothing above the paving may narrow the original two-metre passage.
+            Assert.IsFalse(sample.vertices.Any(v=>v.y>.001f && v.y<2.1f && Mathf.Abs(v.z)<1f));
+            Assert.IsTrue(sample.vertices.Any(v=>Mathf.Abs(v.x)<1f && Mathf.Abs(v.z)<.7f && Mathf.Abs(v.y)<.0001f));
             var a=yard.window;
             Assert.IsTrue(a.TryCommit(Piece.Bridge));
             CheckSolid(a,Piece.Bridge);
@@ -202,6 +228,12 @@ namespace NullSpace.Tests.PlayMode
             a.Cancel();
             CheckSolid(a,Piece.Bridge);
             Motor.Teleport(new Vector3(4,.02f,0),Quaternion.identity);
+            yield return WaitSeconds(.35f);
+            Assert.IsTrue(Motor.GroundCollider.transform.IsChildOf(a.Active.transform));
+            Assert.IsFalse(a.TryCommit(Piece.Stairs));
+            Assert.IsFalse(a.TryCommit(Piece.None));
+            CheckSolid(a,Piece.Bridge);
+            Motor.Teleport(new Vector3(6.5f,.02f,0),Quaternion.identity);
             yield return WaitSeconds(.35f);
             Assert.IsTrue(Motor.GroundCollider.transform.IsChildOf(a.Active.transform));
             Assert.IsFalse(a.TryCommit(Piece.Stairs));

@@ -294,25 +294,31 @@ namespace NullSpace.EditorTools
                 Plant("Bamboo",new(20.3f+i*2,3.5f,3.77f),.95f+i*.1f,i*77);
             Plant("Grass",new(23.5f,3.6f,2.71f),.84f);
             Plant("Grass",new(23.2f,3.6f,-2.63f),.68f);
-            foreach(var tr in yard.GetComponentsInChildren<Transform>(true))
+            // A and B share their original bridge, but each has its own borrowed span.
+            void DressBridge(GameObject bridge,bool borrowed)
             {
-                if (tr.name is "Bridge" or "LakeBridge" or "Source_Bridge" or "Source_LakeBridge")
+                var tr=bridge.transform;
+                if (borrowed) FitBridgeBay(tr);
+                Eaves(tr,new(6.5f,3.4f,0),13.32f,3.2f,.88f);
+                foreach(int s in new[]{-1,1})
                 {
-                    Eaves(tr,new(6.5f,3.4f,0),13.32f,3.2f,.88f);
-                    foreach(int s in new[]{-1,1})
+                    Member(tr,"bronze",new(6.5f,2.88f,s*1.15f),new(13,.053f,.22f));
+                    Member(tr,"timber",new(6.5f,3.05f,s*1.15f),new(13,.28f,.22f));
+                    for(int i=0;i<6;i++)
                     {
-                        Member(tr,"bronze",new(6.5f,2.88f,s*1.15f),new(13,.053f,.22f));
-                        Member(tr,"timber",new(6.5f,3.05f,s*1.15f),new(13,.28f,.22f));
-                        for(int i=0;i<6;i++)
-                        {
-                            float x=.25f+i*2.5f;
-                            Member(tr,"stone",new(x,.14f,1.15f*s),new(.28f,.28f,.28f));
-                            Member(tr,"bronze",new(x,.32f,1.15f*s),new(.24f,.074f,.24f));
-                            Member(tr,"timber",new(x,2.78f,1.15f*s),new(.66f,.18f,.26f));
-                        }
+                        if (borrowed && (i==SampleBay || i==SampleBay+1)) continue;
+                        float x=.25f+i*2.5f;
+                        Member(tr,"stone",new(x,.14f,1.15f*s),new(.28f,.28f,.28f));
+                        Member(tr,"bronze",new(x,.32f,1.15f*s),new(.24f,.074f,.24f));
+                        Member(tr,"timber",new(x,2.78f,1.15f*s),new(.66f,.18f,.26f));
                     }
                 }
             }
+            DressBridge(court.window.bridge.source,false);
+            DressBridge(court.window.bridge.solid,true);
+            DressBridge(court.secondWindow.bridge.solid,true);
+            DressBridge(court.crossing.bridge.source,false);
+            DressBridge(court.crossing.bridge.solid,true);
         }
     }
 }
