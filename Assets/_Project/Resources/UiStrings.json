@@ -1,5 +1,12 @@
 {
   "entries": [
+    {"key": "c8.locate", "en": "Window {0}  ·  Aim at the frame", "zh": "花窗 {0}  ·  对准窗框"},
+    {"key": "c8.left", "en": "Turn left to face window {0}", "zh": "向左转，找到花窗 {0}"},
+    {"key": "c8.right", "en": "Turn right to face window {0}", "zh": "向右转，找到花窗 {0}"},
+    {"key": "c8.ahead", "en": "Window {0}  ·  Move closer", "zh": "花窗 {0}  ·  走近取景"},
+    {"key": "c8.cropGuide", "en": "{0}  Change frame width and compare the two views", "zh": "按 {0} 调整框宽，比较两边的画面"},
+    {"key": "c8.aimGuide", "en": "Look around with the mouse. Aim at a window and press {0}.", "zh": "移动鼠标转头，对准花窗按 {0} 取景"},
+    {"key": "c8.padGuide", "en": "Look around with the right stick. Aim at a window and press {0}.", "zh": "用右摇杆转头，对准花窗按 {0} 取景"},
     {"key": "c8.retryHere", "en": "Back at the checkpoint", "zh": "已回到本段起点"},
     {"key": "c8.saveQuit", "en": "Save and quit", "zh": "保存并退出"},
     {"key": "c8.keys", "en": "{0}  Scan     Hold {1}  Retry     {2}  Menu", "zh": "{0}  扫描     长按 {1}  重试     {2}  菜单"},

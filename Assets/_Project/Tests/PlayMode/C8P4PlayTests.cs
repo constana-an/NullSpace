@@ -213,6 +213,29 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BambooScanPointsAtTheWindowAndGuideStopsAfterChangingWidth()
+        {
+            yield return Load();
+            M.Teleport(new Vector3(23.14f,3.62f,-2.65f),Quaternion.Euler(0,90,0));
+            yield return new WaitForSeconds(.25f);
+            Assert.AreEqual(Zone.Platform,Trial.SafeZone);
+            yield return Tap(keys.tabKey);
+            var locator=Label("C8Locator");
+            Assert.AreEqual(DisplayStyle.Flex,locator.style.display.value);
+            StringAssert.Contains("C",locator.text);
+            M.Teleport(new Vector3(26.55f,3.62f,-1.64f),Quaternion.Euler(0,146,0));
+            yield return new WaitForSeconds(.25f);
+            yield return Tap(keys.eKey);
+            Assert.AreEqual(Piece.Stone,court.tunnel.Selection);
+            Assert.AreEqual(DisplayStyle.Flex,locator.style.display.value);
+            yield return Tap(keys.dKey);
+            Assert.AreEqual(Piece.Passage,court.tunnel.Selection);
+            Assert.AreEqual(DisplayStyle.None,locator.style.display.value);
+            Assert.AreEqual(Piece.None,court.tunnel.Current);
+            court.tunnel.Cancel();
+        }
+
+        [UnityTest]
         public IEnumerator OnlyCommittedChangesPlayTheirActionSound()
         {
             yield return Load();

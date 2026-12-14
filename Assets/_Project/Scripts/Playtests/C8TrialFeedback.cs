@@ -11,7 +11,8 @@ namespace NullSpace.Playtests
     {
         double wallStart;
         Button help;
-        Label controls, question, scan;
+        Label controls, question, scan, locator;
+        bool triedZoom;
         C8Window[] windows;
         C8Window previousSupport, shown, shownSupport;
         Piece shownPiece;
@@ -40,6 +41,18 @@ namespace NullSpace.Playtests
             style.color = NullSpacePalette.Ivory;
             style.display = DisplayStyle.None;
             yard.hud.rootVisualElement.Add(scan);
+            locator = new Label { name="C8Locator", pickingMode=PickingMode.Ignore };
+            var cue = locator.style;
+            cue.position = Position.Absolute;
+            cue.fontSize = 23;
+            cue.unityTextAlign = TextAnchor.MiddleCenter;
+            cue.color = NullSpacePalette.Navy;
+            cue.backgroundColor = NullSpacePalette.Salmon;
+            cue.paddingTop = cue.paddingBottom = 6;
+            cue.width = 360;
+            cue.marginLeft = -180;
+            cue.display = DisplayStyle.None;
+            yard.hud.rootVisualElement.Add(locator);
         }
 
         void Changed(C8Window window, string action)
@@ -77,6 +90,7 @@ namespace NullSpace.Playtests
 
         void ResetFeedback()
         {
+            triedZoom = yard.tunnel.LastBorrowed != Piece.None;
             previousSupport = null;
             shown = null;
         }
@@ -107,6 +121,52 @@ namespace NullSpace.Playtests
             _ => yard.model
         };
 
+        // Point to the physical frame. Never steer the camera or suggest a selection.
+        void Locate(C8Window focus)
+        {
+            locator.style.display = DisplayStyle.None;
+            if (GamePause.IsPaused || !input.HasFocus) return;
+            if (yard.Frame)
+            {
+                if (yard.Frame != yard.tunnel || triedZoom) return;
+                if (yard.Frame.Selection != Piece.Stone)
+                {
+                    triedZoom = true;
+                    return;
+                }
+                string control = input.ActiveScheme == NullSpace.Player.PlayerInputController.GamepadScheme
+                    ? input.BindingLabel("RotateCycle") : input.StrafeLabel;
+                locator.text = UiText.Get("c8.cropGuide",control);
+                locator.style.width = 650;
+                locator.style.marginLeft = -325;
+                locator.style.left = Length.Percent(50);
+                locator.style.top = Length.Percent(76);
+                locator.style.display = DisplayStyle.Flex;
+                return;
+            }
+            if (input.Interaction.CurrentTarget is C8ReturnPanel or C8GardenAxis) return;
+            var camera = input.PlayerCamera.ViewCamera;
+            var point = focus.transform.position;
+            var offset = point - camera.transform.position;
+            float distance = offset.magnitude;
+            if (!scanning && (distance > 4.5f || focus.Current != Piece.None)) return;
+            if (input.Interaction.CurrentTarget == focus) return;
+            var pos = camera.WorldToViewportPoint(point);
+            bool visible = pos.z > 0 && pos.x > .08f && pos.x < .92f && pos.y > .10f && pos.y < .9f;
+            if (scanning && distance > 14f) return;
+            string key = visible ? (distance > 3 ? "c8.ahead" : "c8.locate") :
+                Vector3.Dot(offset,camera.transform.right) >= 0 ? "c8.right" : "c8.left";
+            locator.text = UiText.Get(key,focus.Id);
+            locator.style.width = 360;
+            locator.style.marginLeft = -180;
+            float x = visible ? Mathf.Clamp(pos.x*100,16,84) : 50;
+            float y = visible ? Mathf.Clamp((1-pos.y)*100-13,16,72) : 72;
+            if (scanning && x<43 && y<58) y=66;
+            locator.style.left = Length.Percent(x);
+            locator.style.top = Length.Percent(y);
+            locator.style.display = DisplayStyle.Flex;
+        }
+
         void ObserveFeedback()
         {
             var motor = input.Motor;
@@ -128,13 +188,14 @@ namespace NullSpace.Playtests
                     LogEvent(step);
                 }
             }
-            if (!scanning) return;
             var focus = input.Interaction.CurrentTarget switch {
                 C8Window w => w,
                 C8ReturnPanel panel => panel.window,
                 C8GardenAxis axis => axis.window,
                 _ => support ? support : LocalWindow()
             };
+            Locate(focus);
+            if (!scanning) return;
             if (shown == focus && focus.Current == shownPiece && support == shownSupport &&
                 grounded == motor.IsGrounded) return;
             shown = focus;
@@ -198,6 +259,9 @@ namespace NullSpace.Playtests
             if (SaveFailed) caption.text = UiText.Get("save.progressError");
             controls.text = UiText.Get("c8.keys", input.BindingLabel("Scan"), input.BindingLabel("ResetPuzzle"),
                 input.BindingLabel("Pause"));
+            if (welcome)
+                controls.text += "\n" + UiText.Get(input.ActiveScheme == NullSpace.Player.PlayerInputController.GamepadScheme
+                    ? "c8.padGuide" : "c8.aimGuide", input.InteractLabel);
             help.style.display = welcome || SafeZone==Zone.Tower ? DisplayStyle.None : DisplayStyle.Flex;
             help.text = UiText.Get(asking ? "c8.hide" : "c8.hint");
             question.style.display = asking ? DisplayStyle.Flex : DisplayStyle.None;
