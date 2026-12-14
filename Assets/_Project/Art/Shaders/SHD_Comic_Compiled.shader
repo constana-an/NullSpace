@@ -21,6 +21,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
         [HideInInspector] _PrintY ("Paper Y", Vector) = (0,1,0,0)
         [HideInInspector] _PrintZ ("Paper Z", Vector) = (0,0,1,0)
         [HideInInspector] _PrintBox ("Paper bounds", Vector) = (0,0,0,0)
+        [HideInInspector] _ExitOpening ("Exit cutaway (Origami outro)", Float) = 0
         _LightMask ("Light mask (R: lit above 0.5)", 2D) = "white" {}
         _WorldThreshold ("World N.L lit above (mode 2)", Range(-1, 1)) = 0.1
         _ShadeMul ("Shade multiplier (display values)", Vector) = (0.79, 0.80, 0.93, 1)
@@ -41,7 +42,17 @@ Shader "NullSpace/SHD_Comic_Compiled"
             half _WorldThreshold;
             float4 _ShadeMul;
             half _ReceiveWorldShadows;
+            float _ExitOpening;
         CBUFFER_END
+        void ExitCutaway(float3 p)
+        {
+            #if defined(_EXIT_CUTAWAY)
+            // Open diagonally across the top. Below the lamp preserve all of the walls.
+            float2 delta = abs(p.xz - float2(36,10));
+            float gap = max(max(delta.x,delta.y), (delta.x + delta.y) * .72);
+            clip(max(7.27 - p.y, gap - _ExitOpening));
+            #endif
+        }
         TEXTURE2D(_LightMask);
         SAMPLER(sampler_LightMask);
         ENDHLSL
@@ -60,6 +71,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ _EXIT_CUTAWAY
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -150,6 +162,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                ExitCutaway(input.positionWS);
                 half lit = 1.0;
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
@@ -191,6 +204,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ _EXIT_CUTAWAY
 
             struct Attributes
             {
@@ -198,13 +212,17 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            float4 DepthVert(Attributes input) : SV_POSITION
+            struct DepthCutaway { float4 pos : SV_POSITION; float3 world : TEXCOORD0; };
+            DepthCutaway DepthVert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                return TransformObjectToHClip(input.positionOS.xyz);
+                DepthCutaway o;
+                o.world = TransformObjectToWorld(input.positionOS.xyz);
+                o.pos = TransformObjectToHClip(input.positionOS.xyz);
+                return o;
             }
 
-            half DepthFrag() : SV_Target { return 0; }
+            half DepthFrag(DepthCutaway i) : SV_Target { ExitCutaway(i.world); return 0; }
             ENDHLSL
         }
 
@@ -221,6 +239,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
             #pragma vertex NormalsVert
             #pragma fragment NormalsFrag
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ _EXIT_CUTAWAY
 
             struct Attributes
             {
@@ -235,6 +254,7 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
                 nointerpolation float id : TEXCOORD1;
+                float3 world : TEXCOORD2;
             };
 
             Varyings NormalsVert(Attributes input)
@@ -243,12 +263,14 @@ Shader "NullSpace/SHD_Comic_Compiled"
                 UNITY_SETUP_INSTANCE_ID(input);
                 o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.world = TransformObjectToWorld(input.positionOS.xyz);
                 o.id = input.uv1.x;
                 return o;
             }
 
             half4 NormalsFrag(Varyings input) : SV_Target
             {
+                ExitCutaway(input.world);
                 return half4(NormalizeNormalPerPixel(input.normalWS), input.id);
             }
             ENDHLSL

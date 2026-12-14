@@ -34,31 +34,36 @@ SOLVED = {'poses': {'Room_LT': 0}}
 U_OFFSET, U_SILL = -2.5, 4.1          # rear door (north wall), sill = 2F floor in pose 0
 F_OFFSET = 2.0                        # front door (north wall), floor level
 
-# Real raked seating (review 2026-12-08, user: collision + a rail on the top row): three rows against the north wall,
-# clear of the front door's trigger zone, so no row puts the rear door's sill (4.1) in reach in pose 0 (top row 1.35 + desk 0.78; a
-# jump from it ends below 3.3). Each row's block is tread + desk / bench volume (the seating is furniture, not a
-# stair: the lowest block, 1.23, is above a jump from the floor). The rail stands on the top row's back edge. All of it
-# clears both doors and both holes in every pose of the solution (start: a shelf 2.16 m up beside the entry; after
-# Z-: on the ceiling; upright: north of the walk to the front door). Art: Tools/Blender/school/lt_rework.
-SEAT_Z = (2.15, 3.85)                 # band off the north wall (1.7 deep)
-SEAT_ROWS = [('A', -0.48, 0.37, 0.45), ('B', -1.33, -0.48, 0.90), ('C', -2.18, -1.33, 1.35)]   # (row, x0, x1, tread top)
-SEAT_DESK = 0.78                      # desk / backrest height above the tread
-RAIL = (-2.21, -2.15, 1.0)            # x0, x1, height above the top row's tread
+# Real raked seating, V26 (adopted V25 r9, Tools/Visual25/Lecture/layout.py; supersedes the 2026-12-08 three-row
+# band): two banks of fixed desks either side of a 1.60 m central aisle, four rows each, rising 0.30 m per row, and
+# eight 0.15 m treads up the aisle to a 0.90 m landing. Desk / seat pairs leave 14 cm between them, too narrow for a
+# capsule, so each row is a desk block plus a taller backrest block. Checked in r9: 68 door / pose clearances
+# unchanged (parity.py), only pose 0 lets the beam through (trace), zone C solver tests green, and a jump from the top
+# row does not reach the rear door sill. Art: Tools/Blender/school/lt_rework (study_rake.py, the r9 mesh).
 LECTERN = ((2.75, 3.30), (-1.45, -0.25), 1.05)
 
 
+def _block(name, x0, x1, z0, z1, h):
+    def point(x, y, z):
+        return V(round(x, 6), round(y, 6), round(z, 6))
+    return {'id': 'LT_Seats_' + name, 'type': 'Block',
+            'center': point((x0 + x1) / 2, h / 2, (z0 + z1) / 2), 'size': point(x1 - x0, h, z1 - z0)}
+
+
 def seating_blocks():
-    z0, z1 = SEAT_Z
-    zc, zs = round((z0 + z1) / 2, 4), round(z1 - z0, 4)
     out = []
-    for row, x0, x1, top in SEAT_ROWS:
-        h = round(top + SEAT_DESK, 4)
-        out.append({'id': f'LT_Seats_{row}', 'type': 'Block', 'center': V(round((x0 + x1) / 2, 4), round(h / 2, 4), zc),
-                    'size': V(round(x1 - x0, 4), h, zs)})
-    x0, x1, rh = RAIL
-    top = SEAT_ROWS[-1][3] + rh
-    out.append({'id': 'LT_SeatRail', 'type': 'Block', 'center': V(round((x0 + x1) / 2, 4), round(top / 2, 4), zc),
-                'size': V(round(x1 - x0, 4), round(top, 4), zs)})
+    for row in range(4):
+        front = -.55 - row * .825
+        h = .30 * (row + 1)
+        for bank, z0, z1 in [('N', .80, 3.849), ('S', -3.849, -.80)]:
+            tag = bank + str(row + 1)
+            out.append(_block(tag + 'Desk', front - .437, front, z0, z1, h + .75))
+            out.append(_block(tag + 'Back', max(-3.849, front - .825), front - .437, z0, z1, h + .90))
+    x = -.90
+    for i in range(8):
+        end = x - 2.05 / 7 if i != 7 else -3.849
+        out.append(_block('Step' + str(i + 1), end, x, -.80, .80, .15 * (i + 1)))
+        x = end
     (lx0, lx1), (lz0, lz1), lh = LECTERN
     out.append({'id': 'LT_Lectern', 'type': 'Block', 'center': V((lx0 + lx1) / 2, lh / 2, (lz0 + lz1) / 2),
                 'size': V(round(lx1 - lx0, 4), lh, round(lz1 - lz0, 4))})

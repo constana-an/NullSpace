@@ -38,6 +38,48 @@ namespace NullSpace.Puzzles
         Quaternion m_LocalRotation;
         float m_FarClip, m_StartFieldOfView;
         Vector3 m_Start, m_Feet, m_Focus, m_Heading;
+        public const string ExitCutawayLevel = "Level_C3_F3_Origami";
+        const float CutawayRiseHeight = 22f;
+        bool m_CutawayArc;
+        /// <summary>The Origami exit roof is held open (tests).</summary>
+        public bool ExitCutawayOpen => m_Cutaway != null;
+        /// <summary>The pull-back rises to <see cref="CutawayRiseHeight"/> instead of the standard height (tests).</summary>
+        public bool HighArc => m_CutawayArc;
+        Renderer m_CutawayShell;
+        Material m_Cutaway, m_CutawayStock;
+        void StartExitCutaway()
+        {
+            // V26 (adopted V25 r2): the Origami pull-back opens the exit roof for 3.4 s and rises to 22 m,
+            // so neither the exit roof nor the 4 m higher neighbour fills the frame.
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!=ExitCutawayLevel) return;
+            foreach (var room in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
+            {
+                if (room.RoomId!="Room_Z" || (room.transform.position-new Vector3(36,4,10)).sqrMagnitude>.01f) continue;
+                var roof=room.transform.Find("Geometry/ComicShell");
+                if (roof==null) break;
+                foreach (Renderer r in roof.GetComponentsInChildren<Renderer>())
+                {
+                    if (!r.sharedMaterial || !r.sharedMaterial.HasProperty("_ExitOpening")) continue;
+                    m_CutawayShell=r;
+                    m_CutawayStock=r.sharedMaterial;
+                    m_Cutaway=new Material(m_CutawayStock);
+                    m_Cutaway.EnableKeyword("_EXIT_CUTAWAY");
+                    r.sharedMaterial=m_Cutaway;
+                    Debug.Log("[OutroCutaway] open "+r.name);
+                    return;
+                }
+            }
+            Debug.LogWarning("[OutroCutaway] missing exit shell");
+        }
+        void StopExitCutaway()
+        {
+            if (m_Cutaway==null) return;
+            if (m_CutawayShell && m_CutawayShell.sharedMaterial==m_Cutaway) m_CutawayShell.sharedMaterial=m_CutawayStock;
+            Destroy(m_Cutaway);
+            m_Cutaway=null;
+            Debug.Log("[OutroCutaway] restored");
+        }
+
         Quaternion m_StartRotation;
         float m_Radius;
         RoomVisibility m_Culling;
@@ -145,6 +187,8 @@ namespace NullSpace.Puzzles
                 return true;
             }
             m_Feet = player.FeetPosition;
+            StartExitCutaway();
+            m_CutawayArc = m_Cutaway != null;
             m_Heading = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up);
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
             if (m_Heading.sqrMagnitude < 1e-4f) m_Heading = Vector3.forward;
@@ -193,6 +237,7 @@ namespace NullSpace.Puzzles
         {
             if (!IsPlaying) return;
             IsPlaying = false;
+            StopExitCutaway();
             if (m_Camera != null)
             {
                 m_Camera.transform.SetParent(m_CameraParent, false);
@@ -238,7 +283,14 @@ namespace NullSpace.Puzzles
                 m_Camera.fieldOfView = cut ? Shot.FieldOfViewAt(Seconds) : m_StartFieldOfView;
                 return;
             }
-            Pose pose = PoseAt(m_Start, m_StartRotation, m_Feet, m_Focus, m_Radius, m_Heading, Seconds, out float fovBlend);
+            if (m_Cutaway)
+            {
+                float open = Mathf.SmoothStep(0f, 1f, (Seconds-(m_CutawayArc ? .16f : .55f))/.56f);
+                float close = Mathf.SmoothStep(0f, 1f, (Seconds-2.42f)/.96f);
+                m_Cutaway.SetFloat("_ExitOpening",5f*open*(1f-close));
+                if (Seconds>=3.4f) StopExitCutaway();
+            }
+            Pose pose = PoseAt(m_Start, m_StartRotation, m_Feet, m_Focus, m_Radius, m_Heading, Seconds, out float fovBlend, m_CutawayArc ? CutawayRiseHeight : RiseHeight);
             m_Camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
             m_Camera.fieldOfView = Mathf.Lerp(m_StartFieldOfView, FinalFieldOfView, fovBlend);
         }
@@ -290,14 +342,14 @@ namespace NullSpace.Puzzles
         /// <paramref name="fovBlend"/> 0..1 eases the lens to <see cref="FinalFieldOfView"/>.
         /// </summary>
         public static Pose PoseAt(Vector3 start, Quaternion startRotation, Vector3 feet, Vector3 focus, float radius,
-            Vector3 heading, float t, out float fovBlend)
+            Vector3 heading, float t, out float fovBlend, float riseHeight = RiseHeight)
         {
             float x = Mathf.Clamp01(t / MoveSeconds);
             float s = Smoother(x);
             fovBlend = s;
             float yaw = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg + YawOffset + OrbitDegreesPerSecond * t;
             Vector3 end = focus - Quaternion.Euler(Elevation, yaw, 0f) * Vector3.forward * OverviewDistance(radius);
-            Vector3 rise = start + Vector3.up * RiseHeight;
+            Vector3 rise = start + Vector3.up * riseHeight;
             Vector3 position = (1 - s) * (1 - s) * start + 2f * (1 - s) * s * rise + s * s * end;
 
             Vector3 target = Vector3.Lerp(feet, focus, Smooth(Mathf.Clamp01((t - RiseSeconds * 0.6f) / (MoveSeconds - RiseSeconds))));
