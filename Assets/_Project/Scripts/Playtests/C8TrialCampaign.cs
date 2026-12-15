@@ -89,7 +89,7 @@ namespace NullSpace.Playtests
             if (progress.CurrentLevel!=LevelId) progress.MarkReached(LevelId);
             if (state.reached)
             {
-                if (CompletionCount==previousCompletions) progress.MarkCompleted(LevelId,cp.seconds,moves);
+                if (CompletionCount==previousCompletions) progress.MarkCompleted(LevelId,cp.seconds,moves,advance:false);
                 if (!progress.IsChapterCompleted("ch8")) progress.MarkChapterCompleted("ch8");
             }
             if (!progress.RetrySave()) throw new System.IO.IOException("C8 progress");

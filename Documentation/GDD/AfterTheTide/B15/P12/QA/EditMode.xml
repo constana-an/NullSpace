@@ -1,0 +1,1168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="177" result="Passed" total="177" passed="177" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:09Z" duration="5.3469643">
+  <test-suite type="TestSuite" id="1000" name="NULL SPACE" fullname="NULL SPACE" runstate="Runnable" testcasecount="4720" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:09Z" duration="5.346964" total="177" passed="177" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="6087" name="NullSpace.Tests.EditMode.dll" fullname="/private/tmp/ATT12.SK61Zm/Test/Library/ScriptAssemblies/NullSpace.Tests.EditMode.dll" runstate="Runnable" testcasecount="4720" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:09Z" duration="5.320886" total="177" passed="177" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="67130" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="6088" name="NullSpace" fullname="NullSpace" runstate="Runnable" testcasecount="4720" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:09Z" duration="5.298726" total="177" passed="177" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="6089" name="Tests" fullname="NullSpace.Tests" runstate="Runnable" testcasecount="4720" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:09Z" duration="5.265412" total="177" passed="177" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="SetUpFixture" id="6086" name="EditMode" fullname="NullSpace.Tests.EditMode.ZzSuiteWideHook" classname="NullSpace.Tests.EditMode.ZzSuiteWideHook" runstate="Runnable" testcasecount="4718" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:09Z" duration="5.214521" total="177" passed="177" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1215" name="BuildScriptTests" fullname="NullSpace.Tests.EditMode.BuildScriptTests" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.062687" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1216" name="ReleaseBuilds_AreLz4HC_DevelopmentBuildsAreUncompressed" fullname="NullSpace.Tests.EditMode.BuildScriptTests.ReleaseBuilds_AreLz4HC_DevelopmentBuildsAreUncompressed" methodname="ReleaseBuilds_AreLz4HC_DevelopmentBuildsAreUncompressed" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="735595014" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.008149" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1217" name="ReleaseBuilds_LeaveOutSandboxes_KeepMenuSequenceAndPrototype" fullname="NullSpace.Tests.EditMode.BuildScriptTests.ReleaseBuilds_LeaveOutSandboxes_KeepMenuSequenceAndPrototype" methodname="ReleaseBuilds_LeaveOutSandboxes_KeepMenuSequenceAndPrototype" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="261483142" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.009998" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1218" name="ReleaseChecksEachLateChapterIndependently" fullname="NullSpace.Tests.EditMode.BuildScriptTests.ReleaseChecksEachLateChapterIndependently" methodname="ReleaseChecksEachLateChapterIndependently" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="444417168" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000452" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1226" name="SceneGuard_DayBackdrop_MainLightIsTheSunNotTheMoon" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_DayBackdrop_MainLightIsTheSunNotTheMoon" methodname="SceneGuard_DayBackdrop_MainLightIsTheSunNotTheMoon" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="140325366" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005079" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1223" name="SceneGuard_GlyphFills_NameLevelAndMark_ForMissingDuplicateAndUnstoredMarks" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_GlyphFills_NameLevelAndMark_ForMissingDuplicateAndUnstoredMarks" methodname="SceneGuard_GlyphFills_NameLevelAndMark_ForMissingDuplicateAndUnstoredMarks" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="887806894" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.003207" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1222" name="SceneGuard_GlyphFills_OnlyStoredWithHashAndKeyPass" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_GlyphFills_OnlyStoredWithHashAndKeyPass" methodname="SceneGuard_GlyphFills_OnlyStoredWithHashAndKeyPass" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="1421417014" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000576" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1224" name="SceneGuard_GlyphFillTable_MissingOrWithoutSourceFails" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_GlyphFillTable_MissingOrWithoutSourceFails" methodname="SceneGuard_GlyphFillTable_MissingOrWithoutSourceFails" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="1194859934" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.003188" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1221" name="SceneGuard_MirrorLights_FailMissingOrForeignReferences" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_MirrorLights_FailMissingOrForeignReferences" methodname="SceneGuard_MirrorLights_FailMissingOrForeignReferences" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="1242827028" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.011316" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1227" name="SceneGuard_MissingScene_AndAnyProblem_StopTheBuild" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_MissingScene_AndAnyProblem_StopTheBuild" methodname="SceneGuard_MissingScene_AndAnyProblem_StopTheBuild" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="723522827" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002077" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1220" name="SceneGuard_NamesTheComponentAndField_AndFailsANullOrForeignNightLight" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_NamesTheComponentAndField_AndFailsANullOrForeignNightLight" methodname="SceneGuard_NamesTheComponentAndField_AndFailsANullOrForeignNightLight" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="1014856457" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.004081" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1225" name="SceneGuard_NightBackdrop_MainLightMustBeThisScenesMoon" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_NightBackdrop_MainLightMustBeThisScenesMoon" methodname="SceneGuard_NightBackdrop_MainLightMustBeThisScenesMoon" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="711847550" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002591" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1219" name="SceneGuard_RecognisesUnitysLostReferenceMessage" fullname="NullSpace.Tests.EditMode.BuildScriptTests.SceneGuard_RecognisesUnitysLostReferenceMessage" methodname="SceneGuard_RecognisesUnitysLostReferenceMessage" classname="NullSpace.Tests.EditMode.BuildScriptTests" runstate="Runnable" seed="233977327" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000447" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1940" name="ChaptersDataTests" fullname="NullSpace.Tests.EditMode.ChaptersDataTests" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.090589" total="41" passed="41" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1980" name="ChapterAwareSave_StaleGameCompletedFlag_DoesNotCompleteAChapterPublishedLater" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ChapterAwareSave_StaleGameCompletedFlag_DoesNotCompleteAChapterPublishedLater" methodname="ChapterAwareSave_StaleGameCompletedFlag_DoesNotCompleteAChapterPublishedLater" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="53495866" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.009457" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1986" name="ChapterCopy_HasActualEnglishAndChineseRows_AndFormatsInBothLanguages" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ChapterCopy_HasActualEnglishAndChineseRows_AndFormatsInBothLanguages" methodname="ChapterCopy_HasActualEnglishAndChineseRows_AndFormatsInBothLanguages" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="326886288" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.006768" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1983" name="CheckpointStore_FailedWrite_ReportsFalse_AndKeepsTheOldFile" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.CheckpointStore_FailedWrite_ReportsFalse_AndKeepsTheOldFile" methodname="CheckpointStore_FailedWrite_ReportsFalse_AndKeepsTheOldFile" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="19931941" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.004467" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Checkpoint] Could not save /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-chapters-943a6e3dd73442a2b16fef5ec68a6980.checkpoint.json: Access to the path '/var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-chapters-943a6e3dd73442a2b16fef5ec68a6980.checkpoint.json.tmp' is denied.
+]]></output>
+              </test-case>
+              <test-case id="1985" name="GameCompleted_IsDerivedFromEveryPublishedChapter_EmptyChaptersDoNotBlockIt" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.GameCompleted_IsDerivedFromEveryPublishedChapter_EmptyChaptersDoNotBlockIt" methodname="GameCompleted_IsDerivedFromEveryPublishedChapter_EmptyChaptersDoNotBlockIt" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="860977895" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005702" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1979" name="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.018044" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1975" name="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(6,False,True)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(6,False,True)" methodname="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1002327520" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.006164" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1976" name="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(4,True,True)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(4,True,True)" methodname="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1732716754" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.004672" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1977" name="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(0,True,True)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(0,True,True)" methodname="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="397445270" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.003694" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1978" name="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(4,False,False)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords(4,False,False)" methodname="LegacySave_MigratesCompletedLevelsOrEndingFlag_WithoutLosingRecords" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1754819979" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002262" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1984" name="NewSave_OldSchemaIgnoresChapterField_AndRetainsLegacyProgress" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.NewSave_OldSchemaIgnoresChapterField_AndRetainsLegacyProgress" methodname="NewSave_OldSchemaIgnoresChapterField_AndRetainsLegacyProgress" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1290208761" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.004068" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1970" name="Override_RebuildsSequence_SkipsEmptyChapters_AndNullRestoresShippedData" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Override_RebuildsSequence_SkipsEmptyChapters_AndNullRestoresShippedData" methodname="Override_RebuildsSequence_SkipsEmptyChapters_AndNullRestoresShippedData" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1017675448" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002210" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1953" name="Parse_RejectsInvalidStructure_WithContext" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.009868" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1941" name="Parse_DuplicateChapterId" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_DuplicateChapterId" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="510222116" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001515" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1942" name="Parse_EmptyChapterId" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_EmptyChapterId" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1398026960" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000803" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1943" name="Parse_WhitespaceChapterId" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_WhitespaceChapterId" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1939786451" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000401" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1944" name="Parse_MissingChapterId" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_MissingChapterId" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="961990623" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000520" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1945" name="Parse_LevelInTwoChapters" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_LevelInTwoChapters" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1783397817" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000831" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1946" name="Parse_Missing_titleKey" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_Missing_titleKey" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="411219122" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000813" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1947" name="Parse_Missing_subtitleKey" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_Missing_subtitleKey" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1500390853" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000613" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1948" name="Parse_Missing_style" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_Missing_style" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1002422253" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000592" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1949" name="Parse_EmptyLevelId" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_EmptyLevelId" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1117392387" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000555" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1950" name="Parse_DuplicateLevelInSameChapter" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_DuplicateLevelInSameChapter" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="711562591" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000498" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1951" name="Parse_UnknownChapterKey" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_UnknownChapterKey" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1439391091" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000797" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1952" name="Parse_UnknownRootKey" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Parse_UnknownRootKey" methodname="Parse_RejectsInvalidStructure_WithContext" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="640062205" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000561" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1967" name="ParseAndParseTable_AcceptUnpublishedChapter_AndPreserveMetadata" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_AcceptUnpublishedChapter_AndPreserveMetadata" methodname="ParseAndParseTable_AcceptUnpublishedChapter_AndPreserveMetadata" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1676765759" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001195" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1961" name="ParseAndParseTable_RejectBadJson" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005623" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1954" name="ParseAndParseTable_RejectBadJson(null)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson(null)" methodname="ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1232019149" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000916" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1955" name="ParseAndParseTable_RejectBadJson(&quot;&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson(&quot;&quot;)" methodname="ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1540462939" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000576" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1956" name="ParseAndParseTable_RejectBadJson(&quot; &quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson(&quot; &quot;)" methodname="ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="738697293" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000542" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1957" name="ParseAndParseTable_RejectBadJson(&quot;not json&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson(&quot;not json&quot;)" methodname="ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="321686528" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000923" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1958" name="ParseAndParseTable_RejectBadJson(&quot;{\&quot;chapters\&quot;:[&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson(&quot;{\&quot;chapters\&quot;:[&quot;)" methodname="ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1679654830" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000652" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1959" name="ParseAndParseTable_RejectBadJson(&quot;{\&quot;chapters\&quot;:[{\&quot;id\&quot;:\&quot;ch1\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson(&quot;{\&quot;chapters\&quot;:[{\&quot;id\&quot;:\&quot;ch1\&quot;&quot;)" methodname="ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1409251916" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000489" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1960" name="ParseAndParseTable_RejectBadJson(&quot;[]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseAndParseTable_RejectBadJson(&quot;[]&quot;)" methodname="ParseAndParseTable_RejectBadJson" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1247061996" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000465" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1966" name="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseTable_RejectsMissingExternalReferences_WithChapterAndKey" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.003218" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1962" name="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;titleKey&quot;,&quot;chapter.ch1.title&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;titleKey&quot;,&quot;chapter.ch1.title&quot;)" methodname="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1588164976" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000999" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1963" name="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;subtitleKey&quot;,&quot;chapter.ch1.subtitle&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;subtitleKey&quot;,&quot;chapter.ch1.subtitle&quot;)" methodname="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="204624294" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000863" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1964" name="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;style&quot;,&quot;Art_v2&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;style&quot;,&quot;Art_v2&quot;)" methodname="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="43670091" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000510" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1965" name="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;level&quot;,&quot;Level_01_Entry&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ParseTable_RejectsMissingExternalReferences_WithChapterAndKey(&quot;level&quot;,&quot;Level_01_Entry&quot;)" methodname="ParseTable_RejectsMissingExternalReferences_WithChapterAndKey" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1988618088" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000350" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1982" name="Progress_MainFileMissing_LoadsTheCompleteTempFile" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Progress_MainFileMissing_LoadsTheCompleteTempFile" methodname="Progress_MainFileMissing_LoadsTheCompleteTempFile" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1844258168" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001097" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1981" name="SafeFile_ReplacesWithoutDeletingFirst_AndFallsBackToACompleteTempFile" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.SafeFile_ReplacesWithoutDeletingFirst_AndFallsBackToACompleteTempFile" methodname="SafeFile_ReplacesWithoutDeletingFirst_AndFallsBackToACompleteTempFile" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="177032663" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001340" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1969" name="Sequence_LegacyFixture_AllApisAndChapterNumbers_KeepTheirContract" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Sequence_LegacyFixture_AllApisAndChapterNumbers_KeepTheirContract" methodname="Sequence_LegacyFixture_AllApisAndChapterNumbers_KeepTheirContract" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1418830692" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001455" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1968" name="ShippedChapters_Validate_ContainLegacyLevels_AndFlattenPublishedChapters" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.ShippedChapters_Validate_ContainLegacyLevels_AndFlattenPublishedChapters" methodname="ShippedChapters_Validate_ContainLegacyLevels_AndFlattenPublishedChapters" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="884856625" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.007237" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1974" name="Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005250" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1971" name="Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules(&quot;Greybox&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules(&quot;Greybox&quot;)" methodname="Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1924844859" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002760" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1972" name="Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules(&quot;Art_v1&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules(&quot;Art_v1&quot;)" methodname="Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="1041486526" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000902" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1973" name="Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules(&quot;Art_v2&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersDataTests.Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules(&quot;Art_v2&quot;)" methodname="Styles_ChapterWinsOverTable_WhilePrototypeAndSandboxKeepTableRules" classname="NullSpace.Tests.EditMode.ChaptersDataTests" runstate="Runnable" seed="419040777" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000954" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1987" name="ChaptersV2Tests" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" testcasecount="81" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:05Z" duration="0.217773" total="81" passed="81" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2051" name="ArrayFinale_PreservesOrderAndCanonicalFlattening" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ArrayFinale_PreservesOrderAndCanonicalFlattening" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.008218" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2047" name="ArrayFinale_PreservesOrderAndCanonicalFlattening(1)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ArrayFinale_PreservesOrderAndCanonicalFlattening(1)" methodname="ArrayFinale_PreservesOrderAndCanonicalFlattening" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1002750609" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002876" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2048" name="ArrayFinale_PreservesOrderAndCanonicalFlattening(2)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ArrayFinale_PreservesOrderAndCanonicalFlattening(2)" methodname="ArrayFinale_PreservesOrderAndCanonicalFlattening" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1003756092" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001102" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2049" name="ArrayFinale_PreservesOrderAndCanonicalFlattening(3)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ArrayFinale_PreservesOrderAndCanonicalFlattening(3)" methodname="ArrayFinale_PreservesOrderAndCanonicalFlattening" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1342470640" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001453" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2050" name="ArrayFinale_PreservesOrderAndCanonicalFlattening(4)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ArrayFinale_PreservesOrderAndCanonicalFlattening(4)" methodname="ArrayFinale_PreservesOrderAndCanonicalFlattening" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1387277945" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001590" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2042" name="ChapterCompletion_PreservesOptionalWingCompletionCounts" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ChapterCompletion_PreservesOptionalWingCompletionCounts" methodname="ChapterCompletion_PreservesOptionalWingCompletionCounts" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="435318801" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005965" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2068" name="EmptyFinale_IsInvalidEvenInAnOtherwiseEmptyStructure" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.EmptyFinale_IsInvalidEvenInAnOtherwiseEmptyStructure" methodname="EmptyFinale_IsInvalidEvenInAnOtherwiseEmptyStructure" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1502653124" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001080" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2038" name="FinaleUnlock_TruthTable" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.075806" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2026" name="FinaleUnlock_Required0_Completed0" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required0_Completed0" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="130985974" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.004548" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2027" name="FinaleUnlock_Required0_Completed1" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required0_Completed1" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1483330825" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.006133" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2028" name="FinaleUnlock_Required0_Completed2" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required0_Completed2" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="74444322" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005914" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2029" name="FinaleUnlock_Required0_Completed3" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required0_Completed3" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1138374594" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.006155" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2030" name="FinaleUnlock_Required1_Completed0" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required1_Completed0" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="713526982" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002501" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2031" name="FinaleUnlock_Required1_Completed1" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required1_Completed1" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1949724157" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.006790" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2032" name="FinaleUnlock_Required1_Completed2" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required1_Completed2" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="945493794" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.006076" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2033" name="FinaleUnlock_Required1_Completed3" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required1_Completed3" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="313813844" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005815" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2034" name="FinaleUnlock_Required2_Completed0" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required2_Completed0" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1651438788" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.003840" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2035" name="FinaleUnlock_Required2_Completed1" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required2_Completed1" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="625986170" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.008740" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2036" name="FinaleUnlock_Required2_Completed2" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required2_Completed2" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1360810002" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.006322" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2037" name="FinaleUnlock_Required2_Completed3" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.FinaleUnlock_Required2_Completed3" methodname="FinaleUnlock_TruthTable" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="76469892" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.008869" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2045" name="GameCompleted_RemainsDerivedFromEveryPublishedChapter_RegardlessOfOptionalWings" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.GameCompleted_RemainsDerivedFromEveryPublishedChapter_RegardlessOfOptionalWings" methodname="GameCompleted_RemainsDerivedFromEveryPublishedChapter_RegardlessOfOptionalWings" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1932489439" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.005033" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2067" name="InvalidFinale_NamesChapterAndFinale" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.019224" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2052" name="InvalidFinale_NamesChapterAndFinale(&quot;[]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1977162137" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001703" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2053" name="InvalidFinale_NamesChapterAndFinale(&quot;\&quot;\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;\&quot;\&quot;&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="478916751" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000998" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2054" name="InvalidFinale_NamesChapterAndFinale(&quot;\&quot;  \&quot;&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;\&quot;  \&quot;&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1406256749" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001056" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2055" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;\&quot;]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;\&quot;]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="2138272239" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001634" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2056" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot; \&quot;]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot; \&quot;]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="491860581" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001766" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2057" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;f1\&quot;]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;f1\&quot;]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1108747422" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000759" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2058" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;t1\&quot;]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;t1\&quot;]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="389651506" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002129" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2059" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;b1\&quot;]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;b1\&quot;]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1260529096" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000708" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2060" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;absent\&quot;]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;absent\&quot;]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1150287614" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000572" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2061" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;f2\&quot;,\&quot;f3\&quot;,\&quot;f4\&quot;,\&quot;f5\&quot;]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,\&quot;f2\&quot;,\&quot;f3\&quot;,\&quot;f4\&quot;,\&quot;f5\&quot;]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1216734435" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000604" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2062" name="InvalidFinale_NamesChapterAndFinale(&quot;null&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;null&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1888674625" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000368" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2063" name="InvalidFinale_NamesChapterAndFinale(&quot;42&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;42&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1327603635" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000673" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2064" name="InvalidFinale_NamesChapterAndFinale(&quot;{}&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;{}&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="470553199" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000515" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2065" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,null]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,null]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="944181119" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000514" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2066" name="InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,42]&quot;)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.InvalidFinale_NamesChapterAndFinale(&quot;[\&quot;f1\&quot;,42]&quot;)" methodname="InvalidFinale_NamesChapterAndFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="2012301274" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000362" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2043" name="LegacyFinaleCompleted_MigratesLosslessly_LeavesAllWingsUnplayed_AndOldSchemaReadsNewSave" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.LegacyFinaleCompleted_MigratesLosslessly_LeavesAllWingsUnplayed_AndOldSchemaReadsNewSave" methodname="LegacyFinaleCompleted_MigratesLosslessly_LeavesAllWingsUnplayed_AndOldSchemaReadsNewSave" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="481655367" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.004657" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2044" name="LegacyMidTeaching_PreservesRecordsContinueAndLocks" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.LegacyMidTeaching_PreservesRecordsContinueAndLocks" methodname="LegacyMidTeaching_PreservesRecordsContinueAndLocks" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="92893811" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002417" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2071" name="MultiFinale_ContinueResumesFirstIncomplete_WithoutRewritingSaveOnLoad" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.MultiFinale_ContinueResumesFirstIncomplete_WithoutRewritingSaveOnLoad" methodname="MultiFinale_ContinueResumesFirstIncomplete_WithoutRewritingSaveOnLoad" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="558255917" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.004000" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2070" name="MultiFinale_FirstFinaleCompletedCannotBypassWingGateOrCompleteChapter" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.MultiFinale_FirstFinaleCompletedCannotBypassWingGateOrCompleteChapter" methodname="MultiFinale_FirstFinaleCompletedCannotBypassWingGateOrCompleteChapter" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="504083127" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001003" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2069" name="MultiFinale_GateAndLinearUnlocks_FlowCompletesOnlyAtLastFinale" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.MultiFinale_GateAndLinearUnlocks_FlowCompletesOnlyAtLastFinale" methodname="MultiFinale_GateAndLinearUnlocks_FlowCompletesOnlyAtLastFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1773225590" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.014784" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Playtest] chapter_complete level=f3 chapter=ch1 time=0.00 levels=10
+]]></output>
+              </test-case>
+              <test-case id="2072" name="MultiFinale_LastFinaleRecordMigratesChapter_CompletionMarksEveryFinaleWithoutFabricatingWingRecords" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.MultiFinale_LastFinaleRecordMigratesChapter_CompletionMarksEveryFinaleWithoutFabricatingWingRecords" methodname="MultiFinale_LastFinaleRecordMigratesChapter_CompletionMarksEveryFinaleWithoutFabricatingWingRecords" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1869795904" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002468" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2073" name="MultiFinale_WithoutWingsRunsStraightFromTeaching_AndAutoplayIncludesAllFinales" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.MultiFinale_WithoutWingsRunsStraightFromTeaching_AndAutoplayIncludesAllFinales" methodname="MultiFinale_WithoutWingsRunsStraightFromTeaching_AndAutoplayIncludesAllFinales" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="2091116754" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.002110" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2025" name="NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.007675" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2023" name="NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule(False)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule(False)" methodname="NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="531615170" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.003262" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2024" name="NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule(True)" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule(True)" methodname="NoStructure_AndJsonUtilityDefaultStructure_KeepEveryV1Rule" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="893531894" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.003586" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2021" name="ParseTable_PreservesStructureMetadataAndFlattenedLevels" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_PreservesStructureMetadataAndFlattenedLevels" methodname="ParseTable_PreservesStructureMetadataAndFlattenedLevels" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1092765531" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001127" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2020" name="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:05Z" duration="0.039615" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1988" name="ParseTable_FinaleOutsideLevels" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_FinaleOutsideLevels" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1184224860" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001551" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1989" name="ParseTable_FinaleInTeaching" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_FinaleInTeaching" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="587951081" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000669" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1990" name="ParseTable_FinaleInWing" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_FinaleInWing" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1033459310" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000665" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1991" name="ParseTable_TeachingRepeated" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_TeachingRepeated" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="550781196" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000744" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1992" name="ParseTable_TeachingAlsoInWing" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_TeachingAlsoInWing" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1572223049" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000936" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1993" name="ParseTable_LevelInTwoWings" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_LevelInTwoWings" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="808035802" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.001051" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1994" name="ParseTable_LevelRepeatedInWing" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_LevelRepeatedInWing" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1180301208" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:04Z" duration="0.000911" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1995" name="ParseTable_DuplicateWingId" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_DuplicateWingId" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1622558698" result="Passed" start-time="2026-12-15 11:12:04Z" end-time="2026-12-15 11:12:05Z" duration="0.001075" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1996" name="ParseTable_DuplicateLetter" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_DuplicateLetter" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="144986794" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001026" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1997" name="ParseTable_EmptyWingId_0" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_EmptyWingId_0" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="2045202786" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000472" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1998" name="ParseTable_EmptyLetter_0" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_EmptyLetter_0" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="312912043" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000472" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1999" name="ParseTable_EmptyWingId_2" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_EmptyWingId_2" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="135527661" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000662" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2000" name="ParseTable_EmptyLetter_2" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_EmptyLetter_2" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="529755598" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001791" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2001" name="ParseTable_MissingWingId" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_MissingWingId" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1087268183" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001160" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2002" name="ParseTable_MissingLetter" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_MissingLetter" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="484560556" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000769" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2003" name="ParseTable_InvalidLetter" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_InvalidLetter" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="341596179" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001061" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2004" name="ParseTable_EmptyWing" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_EmptyWing" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1518840725" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000833" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2005" name="ParseTable_EmptyWingLevelId" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_EmptyWingLevelId" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1489094501" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000385" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2006" name="ParseTable_RequiredNegative" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_RequiredNegative" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="2103701395" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000794" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2007" name="ParseTable_RequiredAboveCount" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_RequiredAboveCount" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="165056587" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001207" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2008" name="ParseTable_WingsWithoutTeaching" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_WingsWithoutTeaching" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="475661889" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001108" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2009" name="ParseTable_TeachingOutsideLevels" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_TeachingOutsideLevels" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1377640319" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000853" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2010" name="ParseTable_WingOutsideLevels" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_WingOutsideLevels" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1307517771" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001212" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2011" name="ParseTable_FlatLevelOutsideStructure" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_FlatLevelOutsideStructure" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="507416560" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001191" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2012" name="ParseTable_MissingFinale" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_MissingFinale" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="704539137" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000728" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2013" name="ParseTable_MissingWing_titleKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_MissingWing_titleKey" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="145036430" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000544" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2014" name="ParseTable_UnknownCopy_titleKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_UnknownCopy_titleKey" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="380171691" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000487" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2015" name="ParseTable_MissingWing_subtitleKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_MissingWing_subtitleKey" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1310239573" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000680" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2016" name="ParseTable_UnknownCopy_subtitleKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_UnknownCopy_subtitleKey" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="619000020" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001791" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2017" name="ParseTable_UnknownStructureKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_UnknownStructureKey" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="764036210" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.000765" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2018" name="ParseTable_UnknownWingKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_UnknownWingKey" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="2060477966" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001428" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2019" name="ParseTable_UnknownChapterKey" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ParseTable_UnknownChapterKey" methodname="ParseTable_RejectsStructureErrors_WithChapterWingAndKey" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1627514880" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001434" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2022" name="RolesSuccessorsAndDisplayNumbers_FollowEachPath_WithoutChangingFlatLegacyApis" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.RolesSuccessorsAndDisplayNumbers_FollowEachPath_WithoutChangingFlatLegacyApis" methodname="RolesSuccessorsAndDisplayNumbers_FollowEachPath_WithoutChangingFlatLegacyApis" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="783009890" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001948" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2046" name="ShippedCh1_StringFinaleStillMeansLevel06" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.ShippedCh1_StringFinaleStillMeansLevel06" methodname="ShippedCh1_StringFinaleStillMeansLevel06" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1395502216" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001877" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2041" name="StructuredChapterTeaching_RespectsPreviousPublishedChapterGate" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.StructuredChapterTeaching_RespectsPreviousPublishedChapterGate" methodname="StructuredChapterTeaching_RespectsPreviousPublishedChapterGate" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="113131160" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.003502" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2040" name="StructuredChapterWithoutWings_AdvancesStraightToFinale" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.StructuredChapterWithoutWings_AdvancesStraightToFinale" methodname="StructuredChapterWithoutWings_AdvancesStraightToFinale" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1612293965" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.002988" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2039" name="TeachingAndWings_UnlockLinearly_AndAllWingEntrancesOpenTogether" fullname="NullSpace.Tests.EditMode.ChaptersV2Tests.TeachingAndWings_UnlockLinearly_AndAllWingEntrancesOpenTogether" methodname="TeachingAndWings_UnlockLinearly_AndAllWingEntrancesOpenTogether" classname="NullSpace.Tests.EditMode.ChaptersV2Tests" runstate="Runnable" seed="1000134796" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.006191" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3160" name="LevelFlowDataTests" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:06Z" duration="1.946147" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="3173" name="Abilities_FollowTheLevelTable" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.015036" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3166" name="Abilities_FollowTheLevelTable(&quot;Level_01_Entry&quot;,True,False,False)" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable(&quot;Level_01_Entry&quot;,True,False,False)" methodname="Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="508838125" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001785" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3167" name="Abilities_FollowTheLevelTable(&quot;Level_02_Rotation&quot;,True,True,False)" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable(&quot;Level_02_Rotation&quot;,True,True,False)" methodname="Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1401714817" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.002206" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3168" name="Abilities_FollowTheLevelTable(&quot;Level_03_Connection&quot;,True,False,True)" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable(&quot;Level_03_Connection&quot;,True,False,True)" methodname="Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="150771156" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001867" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3169" name="Abilities_FollowTheLevelTable(&quot;Level_04_Gravity&quot;,True,True,False)" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable(&quot;Level_04_Gravity&quot;,True,True,False)" methodname="Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1297420971" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001162" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3170" name="Abilities_FollowTheLevelTable(&quot;Level_05_Recursion&quot;,True,False,True)" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable(&quot;Level_05_Recursion&quot;,True,False,True)" methodname="Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1211117587" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001008" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3171" name="Abilities_FollowTheLevelTable(&quot;Level_C1M_02_ShedHall&quot;,True,False,False)" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable(&quot;Level_C1M_02_ShedHall&quot;,True,False,False)" methodname="Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1896405583" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.002707" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3172" name="Abilities_FollowTheLevelTable(&quot;Level_C1M_09_Penrose&quot;,True,False,False)" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Abilities_FollowTheLevelTable(&quot;Level_C1M_09_Penrose&quot;,True,False,False)" methodname="Abilities_FollowTheLevelTable" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="965377603" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001315" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3181" name="BuildOrder_MainMenuFirst_ThenTheSequence_ThenEverythingElse" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.BuildOrder_MainMenuFirst_ThenTheSequence_ThenEverythingElse" methodname="BuildOrder_MainMenuFirst_ThenTheSequence_ThenEverythingElse" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="984102856" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.001988" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3163" name="CheckpointRetry_RetainsLatestFailedSnapshotUntilSuccessOrClear" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.CheckpointRetry_RetainsLatestFailedSnapshotUntilSuccessOrClear" methodname="CheckpointRetry_RetainsLatestFailedSnapshotUntilSuccessOrClear" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="198007302" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:05Z" duration="0.003001" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Checkpoint] Could not save /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-77832a1dc37e40c7bada2f47facb0d40.checkpoint.json: Access to the path '/var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-77832a1dc37e40c7bada2f47facb0d40.checkpoint.json.tmp' is denied.
+[Checkpoint] Could not save /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-77832a1dc37e40c7bada2f47facb0d40.checkpoint.json: Access to the path '/var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-77832a1dc37e40c7bada2f47facb0d40.checkpoint.json.tmp' is denied.
+[Checkpoint] Could not save /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-77832a1dc37e40c7bada2f47facb0d40.checkpoint.json: Access to the path '/var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-77832a1dc37e40c7bada2f47facb0d40.checkpoint.json.tmp' is denied.
+]]></output>
+              </test-case>
+              <test-case id="3165" name="EverySequenceLevel_HasJson_AName_AndAGoal" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.EverySequenceLevel_HasJson_AName_AndAGoal" methodname="EverySequenceLevel_HasJson_AName_AndAGoal" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="83955850" result="Passed" start-time="2026-12-15 11:12:05Z" end-time="2026-12-15 11:12:06Z" duration="1.872897" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3164" name="FailedWrites_OnlyClearOnSuccessfulRetryForTheirOwnFile" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.FailedWrites_OnlyClearOnSuccessfulRetryForTheirOwnFile" methodname="FailedWrites_OnlyClearOnSuccessfulRetryForTheirOwnFile" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1501790525" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.006106" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Progress] Could not save /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-bccede0a7f3143acad5c99632bc38b2f.json: The file '/var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-bccede0a7f3143acad5c99632bc38b2f.json' already exists.
+[Checkpoint] Could not save /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-bccede0a7f3143acad5c99632bc38b2f.checkpoint.json: The file '/var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-bccede0a7f3143acad5c99632bc38b2f.checkpoint.json' already exists.
+]]></output>
+              </test-case>
+              <test-case id="3175" name="HintForADisabledVerb_IsRejected" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.HintForADisabledVerb_IsRejected" methodname="HintForADisabledVerb_IsRejected" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="953231993" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.001152" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3176" name="Level01_TwoCorridors_FourAlignedWindowPairs_A02Sealed" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Level01_TwoCorridors_FourAlignedWindowPairs_A02Sealed" methodname="Level01_TwoCorridors_FourAlignedWindowPairs_A02Sealed" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1511872022" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.003429" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3177" name="Level02_RotatableCube_R02FixedCeilingHatchAlreadyLinkedToX" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Level02_RotatableCube_R02FixedCeilingHatchAlreadyLinkedToX" methodname="Level02_RotatableCube_R02FixedCeilingHatchAlreadyLinkedToX" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1528277904" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.001902" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3178" name="Level03_FourRedDoors_NoLinks_WindowsAsDesigned" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Level03_FourRedDoors_NoLinks_WindowsAsDesigned" methodname="Level03_FourRedDoors_NoLinks_WindowsAsDesigned" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1834848063" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.003087" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3174" name="MissingAbilitiesAndHints_MeanEverythingEnabled_AndThePrototypeHints" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.MissingAbilitiesAndHints_MeanEverythingEnabled_AndThePrototypeHints" methodname="MissingAbilitiesAndHints_MeanEverythingEnabled_AndThePrototypeHints" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="876086489" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.001496" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3180" name="Progress_CorruptFile_StartsFresh" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Progress_CorruptFile_StartsFresh" methodname="Progress_CorruptFile_StartsFresh" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1686532364" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.001529" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Progress] Could not read /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-c08705571f9b4ed9b5a39e16ad781f9c.json: JSON parse error: Missing a name for object member.. Starting with no progress.
+]]></output>
+              </test-case>
+              <test-case id="3179" name="Progress_ReachCompleteAndUnlock_SurviveAReload" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Progress_ReachCompleteAndUnlock_SurviveAReload" methodname="Progress_ReachCompleteAndUnlock_SurviveAReload" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="1765537857" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.017864" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3161" name="Progress_ReadStatusDistinguishesMissingCorruptAndRecovered" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Progress_ReadStatusDistinguishesMissingCorruptAndRecovered" methodname="Progress_ReadStatusDistinguishesMissingCorruptAndRecovered" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="2058625005" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.006401" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Progress] Could not read /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-7a331f2ba8444332ba7a2e7c3e00b659.json: JSON parse error: Missing a name for object member.. Starting with no progress.
+[Progress] Could not read /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-7a331f2ba8444332ba7a2e7c3e00b659.json: JSON parse error: Missing a name for object member.. Starting with no progress.
+[Progress] Could not read /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-7a331f2ba8444332ba7a2e7c3e00b659.json: JSON parse error: Missing a name for object member.. Restored progress from /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-7a331f2ba8444332ba7a2e7c3e00b659.json.bak.
+]]></output>
+              </test-case>
+              <test-case id="3162" name="Retry_PreservesOldSaveAndCommitsCompletionOnce_WithoutCrossingProfiles" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Retry_PreservesOldSaveAndCommitsCompletionOnce_WithoutCrossingProfiles" methodname="Retry_PreservesOldSaveAndCommitsCompletionOnce_WithoutCrossingProfiles" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="584433867" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.004271" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Progress] Could not save /var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-e3e55770c0784157930baad065acc65c.json: Access to the path '/var/folders/zt/l22yfyps16b9m_4f4qgy1w100000gn/T/nullspace-progress-e3e55770c0784157930baad065acc65c.json.tmp' is denied.
+]]></output>
+              </test-case>
+              <test-case id="3182" name="Sequence_NextAndNumbers" fullname="NullSpace.Tests.EditMode.LevelFlowDataTests.Sequence_NextAndNumbers" methodname="Sequence_NextAndNumbers" classname="NullSpace.Tests.EditMode.LevelFlowDataTests" runstate="Runnable" seed="306124199" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.001446" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3250" name="LevelParsTests" fullname="NullSpace.Tests.EditMode.LevelParsTests" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:07Z" duration="0.011150" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3262" name="DuplicateLevel_NamesItsLevel" fullname="NullSpace.Tests.EditMode.LevelParsTests.DuplicateLevel_NamesItsLevel" methodname="DuplicateLevel_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="1397829082" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.000384" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3251" name="EveryPublishedAndChapterTwoThreeLevel_HasNonnegativePar" fullname="NullSpace.Tests.EditMode.LevelParsTests.EveryPublishedAndChapterTwoThreeLevel_HasNonnegativePar" methodname="EveryPublishedAndChapterTwoThreeLevel_HasNonnegativePar" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="1048054839" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:06Z" duration="0.003159" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3261" name="InvalidEntry_NamesItsLevel" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-15 11:12:06Z" end-time="2026-12-15 11:12:07Z" duration="0.004456" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3253" name="InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:-1,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:-1,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="739499750" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000291" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3254" name="InvalidEntry_NamesItsLevel(&quot;\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="847701461" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000063" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3255" name="InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:1.5,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:1.5,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="8177846" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000056" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3256" name="InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:\&quot;0\&quot;,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:\&quot;0\&quot;,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="57415966" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3257" name="InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0,\&quot;source\&quot;:\&quot;other\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0,\&quot;source\&quot;:\&quot;other\&quot;&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="286734564" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000056" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3258" name="InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="1365571303" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000047" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3259" name="InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0,\&quot;source\&quot;:\&quot;solver\&quot;,\&quot;typo\&quot;:1&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0,\&quot;source\&quot;:\&quot;solver\&quot;,\&quot;typo\&quot;:1&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="338557835" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3260" name="InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0,\&quot;parMoves\&quot;:1,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" fullname="NullSpace.Tests.EditMode.LevelParsTests.InvalidEntry_NamesItsLevel(&quot;\&quot;parMoves\&quot;:0,\&quot;parMoves\&quot;:1,\&quot;source\&quot;:\&quot;solver\&quot;&quot;)" methodname="InvalidEntry_NamesItsLevel" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="659799632" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000052" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3252" name="ZeroIsARealPar_AndSourceCanBeAutoplay" fullname="NullSpace.Tests.EditMode.LevelParsTests.ZeroIsARealPar_AndSourceCanBeAutoplay" methodname="ZeroIsARealPar_AndSourceCanBeAutoplay" classname="NullSpace.Tests.EditMode.LevelParsTests" runstate="Runnable" seed="722449745" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.000095" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3263" name="LicenseRegisterTests" fullname="NullSpace.Tests.EditMode.LicenseRegisterTests" classname="NullSpace.Tests.EditMode.LicenseRegisterTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.178101" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3265" name="Assets_ContainNoAudioOutsideRegisteredSelections" fullname="NullSpace.Tests.EditMode.LicenseRegisterTests.Assets_ContainNoAudioOutsideRegisteredSelections" methodname="Assets_ContainNoAudioOutsideRegisteredSelections" classname="NullSpace.Tests.EditMode.LicenseRegisterTests" runstate="Runnable" seed="1577787039" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.169226" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3264" name="DistributionNotices_ContainEveryKenneyLicenseInFull" fullname="NullSpace.Tests.EditMode.LicenseRegisterTests.DistributionNotices_ContainEveryKenneyLicenseInFull" methodname="DistributionNotices_ContainEveryKenneyLicenseInFull" classname="NullSpace.Tests.EditMode.LicenseRegisterTests" runstate="Runnable" seed="1444202558" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.007062" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="5901" name="TideCampaignTests" fullname="NullSpace.Tests.EditMode.TideCampaignTests" classname="NullSpace.Tests.EditMode.TideCampaignTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:09Z" duration="2.151552" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="5902" name="AnOldEndingDoesNotAwardTheNewChapter" fullname="NullSpace.Tests.EditMode.TideCampaignTests.AnOldEndingDoesNotAwardTheNewChapter" methodname="AnOldEndingDoesNotAwardTheNewChapter" classname="NullSpace.Tests.EditMode.TideCampaignTests" runstate="Runnable" seed="298637410" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.004773" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="5903" name="GardenRemainsTheGate" fullname="NullSpace.Tests.EditMode.TideCampaignTests.GardenRemainsTheGate" methodname="GardenRemainsTheGate" classname="NullSpace.Tests.EditMode.TideCampaignTests" runstate="Runnable" seed="890216611" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:07Z" duration="0.001660" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="5904" name="GeneratorAndAutoplayKeepTheAuthoredSceneOnce" fullname="NullSpace.Tests.EditMode.TideCampaignTests.GeneratorAndAutoplayKeepTheAuthoredSceneOnce" methodname="GeneratorAndAutoplayKeepTheAuthoredSceneOnce" classname="NullSpace.Tests.EditMode.TideCampaignTests" runstate="Runnable" seed="1439535946" result="Passed" start-time="2026-12-15 11:12:07Z" end-time="2026-12-15 11:12:09Z" duration="2.142859" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="5905" name="UiStringsTests" fullname="NullSpace.Tests.EditMode.UiStringsTests" classname="NullSpace.Tests.EditMode.UiStringsTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-15 11:12:09Z" end-time="2026-12-15 11:12:09Z" duration="0.023324" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="5911" name="EveryLevelInTheSequence_HasABilingualDisplayName" fullname="NullSpace.Tests.EditMode.UiStringsTests.EveryLevelInTheSequence_HasABilingualDisplayName" methodname="EveryLevelInTheSequence_HasABilingualDisplayName" classname="NullSpace.Tests.EditMode.UiStringsTests" runstate="Runnable" seed="862556612" result="Passed" start-time="2026-12-15 11:12:09Z" end-time="2026-12-15 11:12:09Z" duration="0.002844" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="5906" name="EveryRow_HasAKey_AndNonEmptyEnglishAndChinese" fullname="NullSpace.Tests.EditMode.UiStringsTests.EveryRow_HasAKey_AndNonEmptyEnglishAndChinese" methodname="EveryRow_HasAKey_AndNonEmptyEnglishAndChinese" classname="NullSpace.Tests.EditMode.UiStringsTests" runstate="Runnable" seed="1070510021" result="Passed" start-time="2026-12-15 11:12:09Z" end-time="2026-12-15 11:12:09Z" duration="0.003597" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="5907" name="EveryRow_HasTheSamePlaceholderIndexSet_InBothLanguages" fullname="NullSpace.Tests.EditMode.UiStringsTests.EveryRow_HasTheSamePlaceholderIndexSet_InBothLanguages" methodname="EveryRow_HasTheSamePlaceholderIndexSet_InBothLanguages" classname="NullSpace.Tests.EditMode.UiStringsTests" runstate="Runnable" seed="260829810" result="Passed" start-time="2026-12-15 11:12:09Z" end-time="2026-12-15 11:12:09Z" duration="0.008867" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="5910" name="MissingChinese_FallsBackToEnglish_AndFormatsArguments" fullname="NullSpace.Tests.EditMode.UiStringsTests.MissingChinese_FallsBackToEnglish_AndFormatsArguments" methodname="MissingChinese_FallsBackToEnglish_AndFormatsArguments" classname="NullSpace.Tests.EditMode.UiStringsTests" runstate="Runnable" seed="57290648" result="Passed" start-time="2026-12-15 11:12:09Z" end-time="2026-12-15 11:12:09Z" duration="0.002090" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="5908" name="SourceRows_HaveNoDuplicateKeys_AndMatchTheRuntimeKeySet" fullname="NullSpace.Tests.EditMode.UiStringsTests.SourceRows_HaveNoDuplicateKeys_AndMatchTheRuntimeKeySet" methodname="SourceRows_HaveNoDuplicateKeys_AndMatchTheRuntimeKeySet" classname="NullSpace.Tests.EditMode.UiStringsTests" runstate="Runnable" seed="1448717622" result="Passed" start-time="2026-12-15 11:12:09Z" end-time="2026-12-15 11:12:09Z" duration="0.002713" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="5909" name="UnknownKey_ReturnsHashPrefixedKey_InBothLanguagesAndTheCurrentLanguage" fullname="NullSpace.Tests.EditMode.UiStringsTests.UnknownKey_ReturnsHashPrefixedKey_InBothLanguagesAndTheCurrentLanguage" methodname="UnknownKey_ReturnsHashPrefixedKey_InBothLanguagesAndTheCurrentLanguage" classname="NullSpace.Tests.EditMode.UiStringsTests" runstate="Runnable" seed="1446630113" result="Passed" start-time="2026-12-15 11:12:09Z" end-time="2026-12-15 11:12:09Z" duration="0.000199" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/shijiean/Library/Application Support/NullSpace/NULL SPACE/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

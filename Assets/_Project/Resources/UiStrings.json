@@ -1,5 +1,13 @@
 {
   "entries": [
+    {"key": "chapter.ch9.title", "en": "AFTER THE TIDE", "zh": "退潮之后"},
+    {"key": "chapter.ch9.subtitle", "en": "A CITY BENEATH THE WAVES", "zh": "海面之下，还有一座城"},
+    {"key": "level.Level_C9_AfterTheTide", "en": "AFTER THE TIDE", "zh": "退潮之后"},
+    {"key": "c9.next", "en": "Next chapter · After the Tide", "zh": "下一章 · 退潮之后"},
+    {"key": "c9.home", "en": "B  Main menu", "zh": "B  回到标题画面"},
+    {"key": "c9.retry", "en": "Save failed. Press B to retry.", "zh": "保存失败，按 B 重试"},
+    {"key": "c9.preview", "en": "Preview only. Progress will not be saved.", "zh": "预览中，不保存进度"},
+    {"key": "c9.done", "en": "Chapter complete", "zh": "本章已通关"},
     {"key": "chapter.ch8.title", "en": "BORROWED SCENERY", "zh": "借景"},
     {"key": "chapter.ch8.subtitle", "en": "A GARDEN IN A WINDOW", "zh": "窗中一园"},
     {"key": "level.Level_C8_BorrowedScenery", "en": "BORROWED SCENERY", "zh": "借景"},

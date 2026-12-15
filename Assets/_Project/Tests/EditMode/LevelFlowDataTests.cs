@@ -147,6 +147,13 @@ namespace NullSpace.Tests.EditMode
         {
             foreach (string id in LevelSequence.Levels)
             {
+                if (id == TideCampaign.LevelId)
+                {
+                    Assert.IsTrue(File.Exists(TideCampaign.ScenePath));
+                    Assert.IsTrue(UiText.Has("level." + id));
+                    Assert.IsTrue(LevelPars.TryGetPar(id, out var target) && target > 0);
+                    continue;
+                }
                 if (id == OperaSanctuaryProgress.Street)
                 {
                     Assert.IsTrue(File.Exists(OperaFinaleLook.StreetScene));
@@ -358,7 +365,7 @@ namespace NullSpace.Tests.EditMode
         public void BuildOrder_MainMenuFirst_ThenTheSequence_ThenEverythingElse()
         {
             string S(string id) => $"{LevelSceneGenerator.ScenesFolder}/{id}.unity";
-            var sequence = LevelSequence.Levels.Select(id => id == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene : S(id)).ToArray();
+            var sequence = LevelSequence.Levels.Select(id => id == TideCampaign.LevelId ? TideCampaign.ScenePath : id == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene : S(id)).ToArray();
             var order = LevelSceneGenerator.BuildOrder(sequence.Reverse().Concat(new[]
             {
                 S("Prototype_01"), S("Sandbox_Greybox_01"), S(LevelSequence.MainMenuScene),

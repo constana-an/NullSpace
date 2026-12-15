@@ -513,6 +513,16 @@ namespace NullSpace.Playtests
                 fresh = Item(NewTrial);
                 SetupProfiles(Item);
             }
+            if (campaign)
+            {
+                nextTide = Item(() => {
+                    if (!yard.Reached || !trackProgress) return;
+                    Flush(true);
+                    if (!SaveFailed) TideCampaign.Enter();
+                });
+                nextTide.name = "NextTide";
+                nextTide.style.display = DisplayStyle.None;
+            }
             resume = Item(Continue);
             resume.name = "Continue";
             if (yard.firstPlay) AddHelp(Item);
@@ -543,6 +553,8 @@ namespace NullSpace.Playtests
             if (Application.isEditor && !campaign) quit.style.display = DisplayStyle.None;
         }
 
+        Button nextTide;
+
         internal void Hints(ref string heading, ref string prompt)
         {
             bool entering = GamePause.IsPaused && shade.style.display.value == DisplayStyle.None;
@@ -560,6 +572,9 @@ namespace NullSpace.Playtests
                 quit.text = UiText.Get(yard.firstPlay && !welcome ? "c8.saveQuit" : "menu.quit");
                 if (campaign)
                 {
+                    nextTide.text = UiText.Get("c9.next");
+                    nextTide.style.display = yard.Reached && trackProgress && GameProgress.Current.IsLevelUnlocked(TideCampaign.LevelId)
+                        && Application.CanStreamedLevelBeLoaded(TideCampaign.LevelId) ? DisplayStyle.Flex : DisplayStyle.None;
                     if (yard.Reached) caption.text = UiText.Get("c8.finished");
                     fresh.text = UiText.Get(confirming ? "c8.confirmChapter" : "c8.restartChapter");
                     quit.text = UiText.Get(trackProgress ? "c8.menu" : "pause.mainMenu");

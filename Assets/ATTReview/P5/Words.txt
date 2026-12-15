@@ -1,0 +1,79 @@
+title|退潮之后    /    正午|AFTER THE TIDE    /    NOON
+pause|退潮之后    /    已暂停|AFTER THE TIDE    /    PAUSED
+walk|WASD  行走      鼠标  转头      E  操作      Q  备用操作|WASD  Move      Mouse  Look      E  Use      Q  Alternate
+prefs|H  提示      M  低动态      V  水面细节      N  静音      L  English|H  Hints      M  Reduce motion      V  Water detail      N  Mute      L  中文
+resume|Esc  继续      F5  读取进度      F6  回到退潮前|Esc  Resume      F5  Load      F6  Before the ebb
+restart|按住 R 两秒，从海滨住宅重新开始|Hold R for two seconds to start again at the house
+reset|继续按住 R 将重开章节|Keep holding R to restart the chapter
+muted|已静音|Sound off
+sound|声音已打开|Sound on
+normal|正常动态|Full motion
+still|低动态|Reduced motion
+low|简化水面|Simple water
+high|完整水面|Full water
+english|中文|English
+guide|靠近红门，对准铜轮。站在地上的铜线后面。|Approach the brass wheel by the red door. Stay behind the brass strip.
+use|E  转动手轮|E  Turn the wheel
+leave|退回铜线后面，再转动手轮。|Step back behind the brass strip to turn the wheel.
+open|穿过白拱，沿码头去船闸。|Cross the bridge and follow the pier to the lock.
+back|E  让海水重新竖起|E  Raise the wall of water
+start|WASD  行走      鼠标  转头      Esc  设置|WASD  Move      Mouse  Look      Esc  Settings
+水墙正在翻转|水墙正在翻转|The sea is turning
+码头尽头左转，前往船闸|码头尽头左转，前往船闸|Turn left at the end of the pier for the lock
+低动态已开启|低动态已开启|Reduced motion on
+低动态已关闭|低动态已关闭|Reduced motion off
+简化倒影|已简化水面和倒影|Simple water and reflections
+完整倒影|已恢复水面和倒影细节|Full water and reflections
+还没有退潮前的记录|还没有退潮前的记录|No save from before the ebb
+记录无法读取，已保留原文件|记录无法读取，已保留原文件|Could not load. The original save is intact.
+写入失败，原存档已保留|写入失败，原存档已保留|Could not save. The previous save is intact.
+已回到上一个落脚点|已回到上一个落脚点|Back on solid ground
+沿白色石阶下到海边，穿过左侧的门|沿白色石阶下到海边，穿过左侧的门|Follow the white steps down to the sea. Take the door on the left.
+退潮之后     /     已通关       F6 回到退潮前|退潮之后    /    已通关       F6 回到退潮前|After the Tide    /    Complete       F6  Before the ebb
+退潮之后|退潮之后|After the Tide
+铜轮调潮，红轮牵船。去仓库要先解开低拱下的短缆|铜轮调潮，红轮牵船。先解开低拱下的短缆。|The brass wheel controls the tide. The red wheel hauls the boat. Untie the stern line under the low arch.
+闸轮     Q  排水     E  注水|闸轮     Q  排水     E  注水|Q  Drain      E  Fill
+E  转动绞盘|E  转动绞盘|E  Haul the boat
+E  解开船尾短缆|E  解开船尾短缆|E  Untie the stern line
+E  拔开门栓|E  拔开门栓|E  Slide the bolt
+E  拉长链|E  拉长链|E  Pull the long chain
+Q  拉短链|Q  拉短链|Q  Pull the short chain
+E  放下吊梯|E  放下吊梯|E  Lower the ladder
+E  沿梯子上楼|E  沿梯子上楼|E  Climb up
+E  沿梯子下去|E  沿梯子下去|E  Climb down
+E  坐下掌舵|E  坐下掌舵|E  Take the helm
+Q  打开侧闸|Q  打开侧闸|Q  Open the side gate
+W  前进     E  离座|W  前进     E  离座|W  Ahead      E  Stand up
+W  前进     S  倒船|W  前进     S  倒船|W  Ahead      S  Reverse
+先合上仓库侧闸|先合上仓库侧闸|Close the warehouse gate first
+先退回闸台|先退回闸台|Return to the controls
+已经到头了|水位已到极限|At the limit
+闸板还没合上|闸板还没合上|Wait for the gate to close
+船尾还系着绳|船尾还系着绳|The stern line is still tied
+船已靠岸|船已靠岸|Already moored
+水线还没对上导轨|水线还没对上导轨|Match the water to the rail
+短缆已解开|短缆已解开|Stern line released
+先站到甲板中央|先站到甲板中央|Stand in the middle of the deck
+上方有遮挡，拉短链退水|上方有遮挡，拉短链退水|Blocked overhead. Pull the short chain to drain.
+链条拉不动了|链条拉不动了|The chain is taut
+吊梯已放下|吊梯已放下|Ladder lowered
+先放下回程梯|先放下回程梯|Lower the return ladder first
+水线还没齐平|水线还没齐平|The waterlines do not match
+船身仍在门内|船身仍在门内|The boat is still in the doorway
+侧闸已打开|侧闸已打开|Side gate open
+侧闸已关闭|侧闸已关闭|Side gate closed
+靠回下层泊位才能离座|靠回下层泊位才能离座|Return to the lower berth to stand up
+出口有障碍，先退回去|出口有障碍，先退回去|Exit blocked. Back up first.
+已回到闸台|已回到闸台|Back at the controls
+上方受阻     Q  退水|上方受阻     Q  退水|Blocked overhead      Q  Drain
+牵引中|正在牵船|Hauling
+闸板已闭|闸板已闭|Gate closed
+船尾未离开，闸门锁定|船尾未离开，闸门锁定|Gate locked until the stern clears
+门已接到后巷|门已接到后巷|Door connected to the alley
+门已接到四楼阳台|门已接到四楼阳台|Door connected to the fourth floor
+后巷不通，按 S 倒回仓库|后巷不通，按 S 倒回仓库|Dead end. Hold S to return to the warehouse.
+后巷没有泊位    S 倒回仓库|后巷没有泊位    S 倒回仓库|No berth here      S  Back to the warehouse
+E 离座    沿船头上岸|E 离座    沿船头上岸|E  Stand up and step ashore over the bow
+后巷    F 改接红框    E 开关侧闸|后巷    F 改接红框    E 开关侧闸|Alley      F  Switch destination      E  Side gate
+四楼阳台    F 改接红框    E 开关侧闸|四楼阳台    F 改接红框    E 开关侧闸|Fourth floor      F  Switch destination      E  Side gate
+桌上少了一只杯子    沿原路返回闸台|桌上少了一只杯子。沿原路返回闸台。|A cup is missing. Retrace your steps to the lock.

@@ -224,6 +224,10 @@ namespace NullSpace.Puzzles
                     yield return UntilGameClock(() => ActiveScene == level, 3f);
                     if (ActiveScene != level) LevelFlow.LoadLevel(level, fadeIn: false);
                 }
+                else if (level == TideCampaign.LevelId && previous == Playtests.C8Trial.LevelId)
+                {
+                    if (!TideCampaign.Enter()) { Fail("Tide chapter entry failed"); yield break; }
+                }
                 else if (previous != null && Chapters.NextLevel(previous) == level)
                 {
                     Debug.Log($"[Autoplay] Waiting for the level flow to move on to {level}");
@@ -263,6 +267,17 @@ namespace NullSpace.Puzzles
                     yield return null;
                     yield return garden.AutoplayGarden();
                     if (!garden.AutoplayPassed) { Fail("Garden route or tower checkpoint failed"); yield break; }
+                    m_PassedLevels.Add(level);
+                    continue;
+                }
+                if (level == TideCampaign.LevelId)
+                {
+                    yield return UntilRealtime(() => ActiveScene == level, LoadTimeout);
+                    yield return null;
+                    var tide = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ITideRoute>().FirstOrDefault();
+                    if (tide == null) { Fail("Tide chapter did not load"); yield break; }
+                    yield return tide.PlayRoute();
+                    if (!tide.RoutePassed) { Fail("Tide chapter route or checkpoint failed"); yield break; }
                     m_PassedLevels.Add(level);
                     continue;
                 }

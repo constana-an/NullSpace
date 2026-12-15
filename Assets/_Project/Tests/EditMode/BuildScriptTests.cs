@@ -25,7 +25,7 @@ namespace NullSpace.Tests.EditMode
         [Test]
         public void ReleaseBuilds_LeaveOutSandboxes_KeepMenuSequenceAndPrototype()
         {
-            string Scene(string id) => id == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene
+            string Scene(string id) => id == TideCampaign.LevelId ? TideCampaign.ScenePath : id == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene
                 : $"{LevelSceneGenerator.ScenesFolder}/{id}.unity";
             string[] all = LevelSceneGenerator.BuildOrder(new[] { LevelSceneGenerator.MainMenuScenePath, Scene("Prototype_01"),
                     Scene("Sandbox_Rotation_01"), Scene("Sandbox_Paper_01") }

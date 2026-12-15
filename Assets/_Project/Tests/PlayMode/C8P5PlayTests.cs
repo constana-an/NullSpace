@@ -755,6 +755,38 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator GardenOffersTideAfterWinAndOnlyChangesCheckpointOnSubmit()
+        {
+            var progress = GameProgress.Current;
+            progress.MarkChapterCompleted(Chapters.Of(OperaSanctuaryProgress.Street).Id);
+            Assert.IsFalse(TideCampaign.Enter());
+            Assert.IsTrue(LevelFlow.EnterGarden());
+            yield return Settle(SceneName);
+            Motor.Teleport(new Vector3(28.4f,8.02f,19.55f),Quaternion.identity);
+            yield return WaitSeconds(.35f);
+            var h = Yard.model;
+            h.axis.Interact();
+            h.Cycle(1);
+            h.Confirm();
+            Assert.IsTrue(h.TryCommit(Piece.Garden));
+            yield return null;
+            Motor.Teleport(new Vector3(23.4f,8.02f,64),Quaternion.identity);
+            yield return WaitSeconds(.6f);
+            Assert.IsTrue(Yard.Reached);
+            GamePause.Pause();
+            yield return GameClock.WaitUnscaled(.2f);
+            Assert.AreEqual(SceneName,LevelFlow.ContinueTarget);
+            Assert.IsTrue(CheckpointStore.TryLoad(SceneName,Yard.trial.layout,out _));
+            Submit(Yard.hud.rootVisualElement.Q<Button>("NextTide"));
+            yield return Settle(TideCampaign.LevelId);
+            Assert.IsFalse(GamePause.IsPaused);
+            Assert.AreEqual(TideCampaign.LevelId,LevelFlow.ContinueTarget);
+            Assert.IsTrue(CheckpointStore.TryLoad(TideCampaign.LevelId,"ATT.12.1",out _));
+            Assert.AreEqual(1,GameProgress.Current.Record(SceneName).completions);
+            Assert.IsFalse(GameProgress.Current.GameCompleted);
+        }
+
+        [UnityTest]
         public IEnumerator LegacyOperaSaveWinsOnceAcrossReloadAndLevelSelectReplays()
         {
             File.WriteAllText(GameProgress.FilePath,
@@ -785,7 +817,10 @@ namespace NullSpace.Tests.PlayMode
             Motor.Teleport(new Vector3(23.4f,8.02f,64),Quaternion.identity);
             yield return WaitSeconds(.6f);
             Assert.IsTrue(Yard.Reached);
-            Assert.IsTrue(GameProgress.Current.GameCompleted);
+            Assert.IsTrue(GameProgress.Current.IsChapterCompleted("ch8"));
+            Assert.IsTrue(GameProgress.Current.IsLevelUnlocked(TideCampaign.LevelId));
+            Assert.IsFalse(GameProgress.Current.GameCompleted);
+            Assert.AreEqual(SceneName, LevelFlow.ContinueTarget);
             Assert.AreEqual(1,GameProgress.Current.Record(SceneName).completions);
             Assert.AreEqual(2,GameProgress.Current.Record(SceneName).bestMoves);
             yield return SaveExit();

@@ -32,7 +32,8 @@ namespace NullSpace.Tests.EditMode
         internal static void AssertRegisteredAudioPath(string path)
         {
             path = path.Replace('\\', '/');
-            if (path == "Assets/_Project/Resources/C7_NightStreet.wav")
+            if (path == "Assets/_Project/Resources/C7_NightStreet.wav" ||
+                Regex.IsMatch(path, @"\AAssets/ATTReview/P6/Sound/(Breeze|Drop|Horn|Latch|Linen|Quay|Spoon|Vault)\.wav\z"))
             {
                 string entry = File.ReadLines(Register).Single(line => line.StartsWith("| " + path + " |", StringComparison.Ordinal));
                 using var stream = File.OpenRead(path);
