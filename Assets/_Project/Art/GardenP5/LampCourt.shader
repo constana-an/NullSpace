@@ -110,8 +110,9 @@ Shader "NullSpace/C8/P5/LampCourt"
                 }
                 else if(kind<.48)
                 {
-                    metal=1;
+
                     float patina=smoothstep(.46,.84,.74*fold+.26*fine)*(1-.78*edge);
+                    metal=1-.88*patina;
                     albedo=lerp(albedo,float3(.024,.079,.067),patina)*(.64+.76*edge+.16*fine);
                 }
                 else
@@ -158,7 +159,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                     float energy=saturate(1-dist2*.071)/(.22+dist2);
                     diffuse+=(.086+.914*saturate(dot(n,l)))*energy;
                     float rd=dot(r,l);
-                    float cone=exp2((rd-1)*lerp(27,131,wet));
+                    float cone=exp2((rd-1)*(lerp(27,131,wet)+metal*64));
                     spec+=cone*energy*saturate(dot(n,l)*5);
                 }
                 float fresnel=pow(1-saturate(dot(v,n)),4);
@@ -182,9 +183,9 @@ Shader "NullSpace/C8/P5/LampCourt"
                 // The raised sill keeps a thin contact shadow under the wood.
                 float sill=1-smoothstep(.0,.093,abs(p.y-.915));
                 ao*=1-.62*sill*(1-smoothstep(0,.19,abs(p.x)));
-                float3 lit=albedo*(sky+direct*.61+amber*diffuse*1.35)*ao;
+                float3 lit=albedo*(sky+(direct*.61+amber*diffuse*1.35)*(1-.52*metal))*ao;
                 lit+=float3(.029,.019,.009)*albedo*smoothstep(1.5,3,p.y);
-                lit+=amber*spec*(.048+metal*.44+wet*.55)*(.53+.47*fresnel);
+                lit+=amber*spec*(.048+metal*(.21+albedo)+wet*.55)*(.53+.47*fresnel);
                 lit+=float3(.26,.34,.41)*saturate(.42+r.y)*fresnel*(.09+metal*.42);
 
                 if(wet>.001)

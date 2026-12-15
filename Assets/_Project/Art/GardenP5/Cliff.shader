@@ -50,6 +50,11 @@ Shader "NullSpace/C8/Cleft limestone"
                 // Break up bedding planes with long vertical joints and patches of moss.
                 float2 shear=float2(.27*p.x-.32*p.z,p.y*.19+.05*p.z);
                 half pocket=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xz*.073+p.y*float2(.012,.048)).g;
+                float eyeDepth=-TransformWorldToView(p).z;
+                half3 distant=lerp(half3(.075,.122,.131),half3(.38,.36,.29),saturate(rock*1.8+strata*.35));
+                half sunlit=saturate(dot(n,_MainLightPosition.xyz)*.84+.16);
+                half3 farLit=GardenAir(distant*i.tone*(GardenSky(n)+_MainLightColor.rgb*sunlit*.8),p);
+                UNITY_BRANCH if(eyeDepth>80) return half4(farLit,1);
                 half detail=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,shear+rock*.42).g;
                 half edge=smoothstep(.21,.51,strata+.31*grit);
                 // Rain cuts channels through softer strata. Moss gathers in
@@ -98,7 +103,7 @@ Shader "NullSpace/C8/Cleft limestone"
                 half cloud=1-smoothstep(-.65,3.92+wisps+1.9*pocket,h);
                 lit=GardenAir(lit,p);
                 UNITY_BRANCH if (cloud>0) lit=lerp(lit,GardenMist(p),cloud);
-                return half4(lit,1);
+                return half4(lerp(lit,farLit,smoothstep(58,80,eyeDepth)),1);
             }
             ENDHLSL
         }

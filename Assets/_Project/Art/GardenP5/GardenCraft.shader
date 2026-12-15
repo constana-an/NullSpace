@@ -19,6 +19,7 @@ Shader "NullSpace/C8/P5/GardenCraft"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "C8Mist.hlsl"
             #include "C8Daylight.hlsl"
+            #include "C8Surface.hlsl"
             TEXTURE2D(_Wood); SAMPLER(sampler_Wood);
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Bump); SAMPLER(sampler_Bump);
@@ -56,7 +57,8 @@ Shader "NullSpace/C8/P5/GardenCraft"
                 half edge=smoothstep(.41,.50,max(abs(i.uv.z),abs(i.uv.w)));
                 half grit=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,uv*2.1).g;
                 half weather=CloudNoise(uv*17)+.35*CloudNoise(uv*69);
-                half metal=0,glaze=0;
+                half metal=0,glaze=0,rough=.64;
+                float relief=0;
                 if(kind>.94)
                 {
                     // Light fades at the edges of each silk panel and along its horizontal ribs.
@@ -68,14 +70,20 @@ Shader "NullSpace/C8/P5/GardenCraft"
                 {
                     half fibre=SAMPLE_TEXTURE2D(_Wood,sampler_Wood,uv*float2(.55,1.74)).r;
                     base*=clamp(.49+fibre*2.74+grit*.34,.56,1.52)*(.78+.29*weather+.13*edge);
-                    glaze=.19;
+                    half wear=saturate(edge*.53+fibre*.27+.43*(1-weather));
+                    rough=.72-.34*wear;
+                    relief=.0019*fibre+.00037*grit;
+                    glaze=.11+.23*wear;
                 }
                 else if(kind<.48)
                 {
-                    metal=1;
-                    base=lerp(base,half3(.033,.125,.107),.78*smoothstep(.99,1.37,weather+grit)*(1-edge));
+                    half patina=smoothstep(.96,1.34,weather+grit)*(1-edge);
+                    base=lerp(base,half3(.033,.125,.107),.82*patina);
+                    metal=1-.9*patina;
+                    rough=.49+.3*patina-.18*edge;
+                    relief=.00072*(grit-patina);
                     base*=(.68+.58*edge)*(.67+.49*weather);
-                    glaze=.65;
+                    glaze=.47+.32*metal;
                 }
                 else if(kind<.79)
                 {
@@ -95,6 +103,7 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     base*=(1-.35*damp+.15*wear);
                     n=normalize(n+.12*chip*(bump.x*axis+bump.y*cross(axis,n)));
                     glaze=.09+.19*wear+.23*damp;
+                    rough=clamp(.81-.26*wear-.42*damp,.32,.83);
                 }
                 else
                 {
@@ -104,14 +113,17 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     base*=(.66+.36*tissue+.28*weather)*(1-.21*edge);
                     glaze=.32;
                 }
+                n=GrainNormal(i.world,n,relief);
                 Light sun=GardenSun(i.world);
                 half diffuse=saturate(dot(n,sun.direction))*sun.shadowAttenuation;
                 half3 ambient=GardenSky(n)+.034*abs(n.z);
-                half3 c=base*(ambient*(1-.42*metal)+sun.color*diffuse*.82);
-                half spec=pow(saturate(dot(n,SafeNormalize(view+sun.direction))),44);
+                half3 c=base*(ambient*(1-.42*metal)+sun.color*diffuse*(.82-.61*metal));
+                half3 spec=GardenHighlight(base,n,view,sun.direction,metal,rough);
                 half sky=smoothstep(-.1,.21,reflect(-view,n).y);
                 half rim=pow(1-saturate(dot(n,view)),4);
-                c+=glaze*(sun.color*spec*diffuse+.15*rim+sky*(.041+.083*metal)*(.5+.63*weather));
+                c+=sun.color*spec*diffuse*.78;
+                c+=glaze*(.15*rim+sky*(.041+.083*metal)*(.5+.63*weather));
+                c+=metal*base*lerp(half3(.23,.15,.10),half3(.49,.58,.65),sky);
                 if(kind>.49 && kind<.58)
                 {
                     // Six fixed lanterns above the wet paving. Confine the pool to

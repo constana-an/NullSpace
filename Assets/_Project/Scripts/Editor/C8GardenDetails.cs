@@ -374,7 +374,12 @@ namespace NullSpace.EditorTools
             {
                 var detail=new GardenTrim();
                 detail.Gallery(i);
-                detail.Finish(scenery,paint,"Gallery fretwork "+i);
+                string label="Gallery fretwork "+i;
+                detail.Finish(scenery,paint,label);
+                var screen=scenery.Find(label);
+                var lod=screen.gameObject.AddComponent<LODGroup>();
+                lod.SetLODs(new[]{new LOD(.14f,new[]{screen.GetComponent<MeshRenderer>()})});
+                lod.RecalculateBounds();
             }
         }
     }

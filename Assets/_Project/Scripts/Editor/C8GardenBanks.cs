@@ -95,7 +95,9 @@ namespace NullSpace.EditorTools
             for(int i=0;i<19;i++)
             {
                 float x=.54f+i*.658f;
-                Rock(x,4.83f,.58f,.49f,-.51f+.23f*Sin(i*5),-1.21f);
+                float lip=-.51f+.23f*Sin(i*5);
+                Rock(x,4.83f,.58f,.49f,lip,-1.21f);
+                if (lip>-.53f) Understory(new(x,lip-.075f,4.75f),.67f+.24f*Cos(i),i);
                 if(i%3==1) BankPlant("Grass",new(x,-.38f,4.54f),.51f,i*37);
             }
             Lotus(3,4,-.5f,11);
@@ -167,6 +169,12 @@ namespace NullSpace.EditorTools
                 Rock(x,-9.57f,1.33f,2.31f,h);
                 if (i==0 || i==4) Pine(x,h,-9.32f,.72f,116*i);
             }
+            Ledge(43.32f,3.72f,-9.61f,1.86f,1.21f,2);
+            Ledge(46.74f,6.84f,-12.76f,2.12f,1.91f,3);
+            Ledge(50.17f,2.91f,-10.29f,2.97f,1.61f,5);
+            Ledge(54.96f,4.1f,-10.26f,3.7f,1.55f,8);
+            Ledge(57.33f,5.91f,-12.58f,2.14f,1.47f,4);
+            Ledge(60.12f,6.37f,-7.94f,2.4f,1.61f,12);
             BankPlant("Plum",new(47.04f,7.41f,-12.9f),.95f,32);
             BankPlant("Plum",new(57.12f,6.19f,-12.7f),.81f,58);
             FlushLandscape("Ravine");
@@ -307,6 +315,7 @@ namespace NullSpace.EditorTools
                 float x=62.2f+1.42f*i;
                 float h=3.34f+.41f*Cos(i*6);
                 Rock(x,-8.17f,.98f,.77f,h,-2);
+                if (h>3.32f) Understory(new(x,h-.04f,-8.06f),.81f,i*3.29f);
                 if (i%3==0) BankPlant("Grass",new(x,h,-8.12f),.71f,47*i);
             }
             FlushLandscape("Mirror Lake");

@@ -90,7 +90,7 @@ namespace NullSpace.EditorTools
             {
                 var parts=Install(scenery,bay,new(31.4f+i*3.6f,8,8),backdrop:true);
                 var lod=parts.gameObject.AddComponent<LODGroup>();
-                lod.SetLODs(new[]{new LOD(.054f,new[]{parts.GetComponent<MeshRenderer>()})});
+                lod.SetLODs(new[]{new LOD(.085f,new[]{parts.GetComponent<MeshRenderer>()})});
                 lod.RecalculateBounds();
             }
         }

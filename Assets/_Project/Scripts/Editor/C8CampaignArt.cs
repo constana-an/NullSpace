@@ -35,7 +35,6 @@ namespace NullSpace.EditorTools
                 RenderSettings.fogColor = new(.715f,.81f,.846f);
                 var shade=yard.gameObject.AddComponent<C8ContactShade>();
                 shade.viewer=player;
-                shade.material=art.Surface("ContactShade");
                 player.clearFlags = CameraClearFlags.Skybox;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(player);
                 foreach (var c in yard.GetComponentsInChildren<Camera>(true))
@@ -80,6 +79,7 @@ namespace NullSpace.EditorTools
                 MountainDetails(court);
                 LakeDetails(court,previews);
                 SummitDetails(court);
+                shade.material=new C8GardenBounce().Bake(yard,sun,art.Surface("ContactShade"));
             }
             finally { art.Finish(); }
         }

@@ -17,8 +17,8 @@ namespace NullSpace.EditorTools
         };
 
         readonly SortedDictionary<(int,int),PineCrown> crowns=new();
-        Mesh leaningCrown;
-        Material spray;
+        Mesh leaningCrown, rootFan;
+        Material spray,bark;
 
         void LeaningPine(Transform parent,Vector3 at,bool lake)
         {
@@ -39,7 +39,46 @@ namespace NullSpace.EditorTools
                 }
                 leaningCrown=crown.Bake("H05 needle sprays");
             }
+            if (!bark)
+            {
+                bark=new Material(art.Surface("paint")) { name="Pine bark" };
+                bark.SetFloat("_Bark",1);
+            }
+            root.Find("SM_C8_M5_H05_Pine_timber").GetComponent<MeshRenderer>().sharedMaterial=bark;
+            if (!rootFan) rootFan=Craft("H05 root fan",j=>j.RootFan());
+            Install(root,rootFan,backdrop:lake);
             PlantCrown(root,leaningCrown,lake);
+        }
+
+        sealed partial class GardenJoinery
+        {
+            public void RootFan()
+            {
+                // Local pivot of the H05 timber, above its existing stone socket.
+                var foot=new Vector3(.30f,.05f,-.08f);
+                for(int i=0;i<8;i++)
+                {
+                    float a=i*2.4f;
+                    var radial=new Vector3(Cos(a),0,Sin(a));
+                    var side=Vector3.Cross(radial,Vector3.up);
+                    var start=foot+Vector3.up*(.44f+.13f*Cos(i*5));
+                    var knee=foot+.31f*radial+.056f*side+Vector3.up*(.29f+.052f*Sin(i*7));
+                    var heel=knee+.26f*radial-.08f*side-.17f*Vector3.up;
+                    Rod(start,knee,.109f,Walnut,.61f);
+                    Rod(knee,heel,.068f,Walnut,.57f);
+                    Rod(heel,heel+.19f*radial-.18f*Vector3.up,.041f,Ebony,.26f);
+                    Rod(knee,knee+.28f*side+.17f*radial-.18f*Vector3.up,.037f,Walnut,.33f);
+                    if(i%3==0) continue;
+                    var soil=foot+radial*.78f;
+                    for(int j=0;j<9;j++)
+                    {
+                        var dir=Quaternion.AngleAxis(j*137,Vector3.up)*side;
+                        var stalk=dir*.17f+Vector3.up*(.29f+.11f*Sin(i+j*5));
+                        Turn(soil-.1f*Vector3.up,stalk.normalized,Moss,.22f,
+                            new(0,.006f),new(.63f*stalk.magnitude,.023f),new(stalk.magnitude,.001f));
+                    }
+                }
+            }
         }
 
         void PlantCrown(Transform parent,Mesh mesh,bool backdrop)

@@ -88,13 +88,17 @@ namespace NullSpace.EditorTools
         static void Outcrop(LandscapeMesh mesh, float x, float z, float rx, float rz,
             float top, float foot, float crown, Color tint, float lean=0)
         {
-            int sides=rx<1 ? 8 : rx>2.4f && rz>2.4f ? 25 : 17;
+            int sides=rx<1 ? 8 : rx>2.4f && rz>2.4f ? 32 : 18;
             float seed=x*1.31f+z*3.47f;
             // Stagger the seam height and cut one shoulder lower. Keep the
             // original foot and crest so banks still meet their plant sockets.
             float shelf=.095f*Sin(seed*1.8f);
             float bevel=.5f+.5f*Cos(seed*.73f);
             float cut=seed*2.33f;
+            // A sloping limestone bed breaks into upright slabs. Sharper corners
+            // on its cross section leave flat planes between the gullies.
+            float fault=seed*.78f;
+            float bedding=.13f+.14f*bevel;
             for (int j=0; j<=8; j++)
             {
                 if (sides==8 && j is 1 or 3 or 4 or 5 or 7) continue;
@@ -120,7 +124,7 @@ namespace NullSpace.EditorTools
                     }
                     // Cut flutes into the larger shoulders. Stay inside the
                     // original radius and preserve the crown and planting sites.
-                    if (sides==25 && j>0)
+                    if (sides==32 && j>0)
                     {
                         float cleft=Max(0,Cos(6*a+seed+.41f*Sin(4*t+seed)));
                         float face=SmoothStep(0,1,InverseLerp(.23f,.74f,t));
@@ -129,6 +133,20 @@ namespace NullSpace.EditorTools
                         if (j>=5) r*=1-.16f*bevel;
                         level-=face*(.083f*recess+.038f*cleft)*(j==8?.37f:1);
                         notch+=face*(.47f*cleft+.2f*recess);
+                    }
+                    if (sides>8)
+                    {
+                        float strike=a-fault;
+                        float slab=Max(Abs(Cos(strike)),Abs(Sin(strike)));
+                        float cleave=Max(0,Cos(5*strike+.5f*t));
+                        float channel=cleave*cleave*cleave*cleave;
+                        float split=SmoothStep(0,1,InverseLerp(.17f,.71f,t))*channel;
+                        float cant=Sin(strike)*bedding;
+                        level+=cant*t*(1-t)*.69f;
+                        // A narrow recess leaves a lip with an unlit underside.
+                        float ledge=j==4 || j==6 ? 1 : 0;
+                        r*=Lerp(1,.81f/slab,.61f)*(1-.26f*split-.075f*ledge);
+                        notch+=split*.75f+ledge*.52f;
                     }
                     float y=Lerp(foot,top,level);
                     mesh.Point(new Vector3(x+lean*t+r*Cos(a)*rx,y,z+r*Sin(a)*rz),
@@ -141,6 +159,25 @@ namespace NullSpace.EditorTools
 
         void Rock(float x,float z,float rx,float rz,float top,float foot=-16,float lean=0) =>
             Outcrop(Patch(cliffs,x,z),x,z,rx,rz,top,foot,.03f,Color.white,lean);
+
+        // Buttress the two exposed walls with overlapping broken strata.
+        // All offshoots grow into the existing face, well outside the walk.
+        void Ledge(float x,float y,float z,float width,float depth,float seed)
+        {
+            var patch=Patch(cliffs,x,z);
+            for(int j=0;j<5;j++)
+            {
+                float a=seed+j*2.41f;
+                float u=(j-2)*.31f*width;
+                float top=y-.22f*Abs(u)+.21f*Sin(a);
+                float w=width*(.27f+.09f*Sin(5*a));
+                float v=z+.18f*depth*Sin(a);
+                float drop=1.3f+.91f*Cos(7*a);
+                Outcrop(patch,x+u,v,w,depth,top,top-drop,.06f,
+                    Color.white*(.77f+.16f*Cos(a)),.13f*Sin(a));
+                if (j%2==0) Understory(new(x+u,top-.08f,v),.53f+.24f*Cos(3*a),a);
+            }
+        }
 
         // Wind-shaped pines with tapering trunks and staggered fans of needles.
         void Pine(float x,float y,float z,float size,float yaw)
@@ -161,18 +198,39 @@ namespace NullSpace.EditorTools
                 Vector3 axis=Vector3.Cross(delta,Vector3.forward);
                 if (axis.sqrMagnitude<.001f) axis=Vector3.right;
                 axis.Normalize();
-                for (int k=0;k<2;k++)
+                int sides=thickness>.08f ? 10 : 5;
+                int spans=thickness>.08f ? 4 : 1;
+                float seed=phase+a.x*3.71f+a.z;
+                var bend=Vector3.Cross(delta,axis)*(.13f*Sin(seed)*Vector3.Distance(a,b));
+                for (int k=0;k<=spans;k++)
                 {
+                    float t=(float)k/spans;
+                    var spine=Vector3.Lerp(a,b,t)+bend*Sin(PI*t);
+                    float girth=size*thickness*(1-.37f*t+.12f*Cos(5*t+seed));
                     int first=needles.Count;
-                    for (int i=0;i<6;i++)
-                        needles.Point((k==0?a:b)+Quaternion.AngleAxis(i*(-60),delta)*axis*
-                            (size*thickness*(k==0?1:.63f)),bark*(.91f+.13f*Sin(i*7+phase)));
-                    if (k==1) needles.Strip(first,6,true);
+                    for (int i=0;i<sides;i++)
+                    {
+                        float rib=Cos(i*7+seed+1.4f*t);
+                        var normal=Quaternion.AngleAxis(-360f*i/sides+15*t,delta)*axis;
+                        needles.Point(spine+normal*(girth*(1+.12f*rib)),
+                            bark*(.88f+.21f*rib+.09f*t));
+                    }
+                    if (k>0) needles.Strip(first,sides,true);
                 }
             }
             // Anchor the roots on broken ledges, including leeward slopes.
             Outcrop(Patch(cliffs,x,z),x,z,.72f*size,.68f*size,y+.02f*size,
                 y-1.36f*size,.08f*size,new Color(.79f,.79f,.79f));
+            if (size>.61f)
+            {
+                // Mount low plants on the same rock socket as the roots.
+                for (int k=0;k<3;k++)
+                {
+                    float angle=phase+2.4f*k;
+                    var p=root+new Vector3(.32f*Cos(angle),-.16f,.31f*Sin(angle))*size;
+                    Understory(p,size*(.63f+.14f*k),angle);
+                }
+            }
             // The roots fork over the rock before diving into it.
             for (int k=0;k<4;k++)
             {
@@ -204,7 +262,43 @@ namespace NullSpace.EditorTools
                     float r=size*(.49f+.146f*Cos(j*3+i+phase));
                     var p=end+new Vector3(Cos(a)*.51f,.22f*Sin(a*4),Sin(a)*.38f)*size;
                     Branch(end,p,.039f);
-                    crown.Bough(p,r*1.32f,a,8);
+                    crown.Bough(p,r*1.32f,a,size<1 ? 5 : 7);
+                }
+            }
+        }
+
+        // Folded leaves, small rock flakes and dark axils at the waterline.
+        // Share the existing patch batches, including their visibility bounds.
+        void Understory(Vector3 root,float scale,float seed)
+        {
+            var leaf=Patch(pines,root.x,root.z);
+            for (int j=0;j<3;j++)
+            {
+                float a=seed+2.4f*j;
+                var stone=root+scale*new Vector3(.21f*Cos(a),0,.16f*Sin(a));
+                Outcrop(Patch(cliffs,stone.x,stone.z),stone.x,stone.z,.19f*scale,.14f*scale,
+                    stone.y+scale*(.13f+.057f*Sin(5*a)),stone.y-.33f*scale,.03f*scale,
+                    new Color(.74f,.75f,.66f),scale*.067f*Cos(a));
+            }
+            for(int i=0;i<17;i++)
+            {
+                float a=i*2.4f+seed;
+                float length=scale*(.37f+.18f*Sin(17*a));
+                var side=new Vector3(-Sin(a),0,Cos(a));
+                var stem=new Vector3(Cos(a),.44f+.43f*Sin(7*a),Sin(a))*length;
+                var mid=root+stem*.55f+Vector3.up*(.33f*scale);
+                var tip=root+stem+Vector3.up*(scale*.22f);
+                var tone=Color.Lerp(new(.19f,.36f,.27f),new(.55f,.63f,.23f),.48f+.46f*Cos(5*a));
+                int v=leaf.Count;
+                leaf.Point(root,tone*.45f);
+                leaf.Point(mid-side*(.054f*scale),tone);
+                leaf.Point(mid+Vector3.up*(.039f*scale),tone*1.16f);
+                leaf.Point(mid+side*(.054f*scale),tone*.85f);
+                leaf.Point(tip,tone*1.09f);
+                for(int j=1;j<=2;j++)
+                {
+                    leaf.Triangle(v,v+j+1,v+j);
+                    leaf.Triangle(v+4,v+j,v+j+1);
                 }
             }
         }
@@ -277,6 +371,8 @@ namespace NullSpace.EditorTools
             Pine(11,8,73,1.45f,174);
             Rock(6,60,5.4f,5.9f,6.1f,-13,1);
             Pine(7,6,60,.8f,132);
+            Ledge(8.4f,4.1f,60.6f,3.4f,1.4f,6);
+            Ledge(7.1f,5.36f,61.2f,1.9f,1.26f,7);
             Rock(46,57,6,7,7,-14,-3);
             Rock(50,63,6.4f,7.1f,11,-17,-2);
             Pine(48,10.93f,63,.92f,42);
@@ -291,6 +387,8 @@ namespace NullSpace.EditorTools
             Rock(37.6f,55,2.14f,3.65f,9.21f,-13,1.67f);
             Rock(36.3f,53,1.26f,1.45f,5.71f,-9,.63f);
             Pine(39.27f,9.19f,55,.84f,153);
+            Ledge(38.97f,8.37f,55.4f,1.97f,1.29f,1);
+            Ledge(37.58f,6.88f,54.8f,2.52f,1.73f,2);
             for (int i=0;i<13;i++)
             {
                 float x=15.4f+i*1.33f;

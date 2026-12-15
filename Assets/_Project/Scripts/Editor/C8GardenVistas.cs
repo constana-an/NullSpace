@@ -9,7 +9,7 @@ namespace NullSpace.EditorTools
         // trees or platforms. The high side of each ridge faces a different way.
         static void RidgePeak(LandscapeMesh mesh,float x,float z,float rx,float rz,float height,float seed)
         {
-            const int sides=27;
+            int sides=rx>=9 ? 17 : 24;
             float bearing=seed*2.4f;
             float neck=.34f+.14f*Sin(seed*11);
             float tilt=.47f*Cos(seed*5);
@@ -38,13 +38,18 @@ namespace NullSpace.EditorTools
                     float saddle=Max(0,Cos(2*a+seed));
                     float loss=.21f*shoulder*shoulder+.12f*saddle*saddle+.052f*cleft;
                     float h=t-loss*t*t*(1-.4f*table)+.036f*Sin(2*a+seed)*Sin(PI*t);
-                    float light=.74f+.26f*t+.34f*flute-.21f*cleft;
+                    // A tilted crest fractures along the same strike down the face.
+                    float fault=Max(0,Cos(3*a+bearing+.53f*t));
+                    float gap=fault*fault*fault;
+                    r*=1-.32f*gap-.12f*Abs(Cos(a-bearing));
+                    h-=.13f*gap*t*t*(1-.85f*SmoothStep(0,1,InverseLerp(.91f,1f,t)));
+                    float light=.74f-.23f*gap+.26f*t+.34f*flute-.21f*cleft;
                     mesh.Point(new(x+rx*(tilt*t+r*Cos(a)),Lerp(-12,height,h),
                         z+rz*(r*Sin(a)+rake*t)),Color.white*light);
                 }
                 if(j>0) mesh.Strip(start,sides,true);
             }
-            mesh.Lid(sides,new(x+rx*tilt,height+.25f,z+rz*rake),Color.white);
+            mesh.Lid(sides,new(x+rx*tilt,height-.41f,z+rz*rake),Color.white);
         }
 
         // Follow the rock shelf behind the gallery, then spill through the

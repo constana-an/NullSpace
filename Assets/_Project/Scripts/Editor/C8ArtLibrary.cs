@@ -133,8 +133,8 @@ namespace NullSpace.EditorTools
                 {
                     var lod=anchor.gameObject.AddComponent<LODGroup>();
                     lod.SetLODs(detail.Length==trim.Length
-                        ? new[]{new LOD(.13f,trim)}
-                        : new[]{new LOD(.42f,detail),new LOD(.13f,trim)});
+                        ? new[]{new LOD(.17f,trim)}
+                        : new[]{new LOD(.49f,detail),new LOD(.17f,trim)});
                     lod.RecalculateBounds();
                     // Long galleries stretch one bay across several spans. Measure
                     // the detail against the roof depth, not its full ridge length.
@@ -145,7 +145,7 @@ namespace NullSpace.EditorTools
             if (split && vista && group=="Grass")
             {
                 var lod=anchor.gameObject.AddComponent<LODGroup>();
-                lod.SetLODs(new[]{new LOD(.068f,anchor.GetComponentsInChildren<MeshRenderer>())});
+                lod.SetLODs(new[]{new LOD(.091f,anchor.GetComponentsInChildren<MeshRenderer>())});
                 lod.RecalculateBounds();
             }
             if (anchor.childCount==0) throw new InvalidDataException("Empty C8 selection "+group);

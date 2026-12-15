@@ -2,6 +2,7 @@ Shader "NullSpace/C8/P5/GardenInk"
 {
     Properties
     {
+        [HideInInspector] _Bark ("Bark", Float) = 0
         _Stone ("Limestone", 2D) = "white" {}
     }
     SubShader
@@ -19,6 +20,7 @@ Shader "NullSpace/C8/P5/GardenInk"
             #include "C8Mist.hlsl"
             #include "C8Daylight.hlsl"
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
+            half _Bark;
             struct Pigment
             {
                 float4 clip:SV_POSITION;
@@ -33,7 +35,9 @@ Shader "NullSpace/C8/P5/GardenInk"
                 o.world=TransformObjectToWorld(p);
                 o.clip=TransformWorldToHClip(o.world);
                 o.normal=TransformObjectToWorldNormal(n);
-                o.tint=tint.rgb;
+                // H05 is an unpainted timber mesh. Supply bark pigment here
+                // so that imported colour defaults cannot turn it into stone.
+                o.tint=lerp(tint.rgb,half3(.37,.265,.195),_Bark);
                 return o;
             }
 
@@ -52,13 +56,24 @@ Shader "NullSpace/C8/P5/GardenInk"
                     t=lerp(half3(.013,.047,.048),half3(.151,.311,.078),smoothstep(.28,.84,broad+.18*n.y));
                 #endif
                 half rock=1-smoothstep(.07,.19,(max(t.r,max(t.g,t.b))-min(t.r,min(t.g,t.b)))/max(.03,t.g));
-                half3 w=n*n;
-                half stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,p.xy*.83).g*w.z+
-                    SAMPLE_TEXTURE2D(_Stone,sampler_Stone,p.zy*.83).g*w.x+
-                    SAMPLE_TEXTURE2D(_Stone,sampler_Stone,p.xz*.83).g*w.y;
-                half moss=smoothstep(.41,.77,.67*stone+.46*broad+.24*n.y);
-                half3 mineral=lerp(t*(.39+stone*1.65),half3(.078,.138,.048),moss*.76);
-                t=lerp(t,mineral,rock)*(.69+.45*broad+.18*grain);
+                UNITY_BRANCH if(rock<.01 && t.r>t.g*1.18 && t.g>t.b && i.tint.r<.58)
+                {
+                    float2 bark=float2((p.x+.83*p.z)*18,p.y*3.3);
+                    float fracture=CloudNoise(bark+1.87*broad);
+                    float groove=1-smoothstep(.014,.16,abs(fracture-.53));
+                    t*=.73+.64*fracture+.26*grain-.49*groove;
+                }
+                UNITY_BRANCH if(rock>.001)
+                {
+                    half3 w=n*n;
+                    half stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,p.xy*.83).g*w.z+
+                        SAMPLE_TEXTURE2D(_Stone,sampler_Stone,p.zy*.83).g*w.x+
+                        SAMPLE_TEXTURE2D(_Stone,sampler_Stone,p.xz*.83).g*w.y;
+                    half moss=smoothstep(.41,.77,.67*stone+.46*broad+.24*n.y);
+                    half3 mineral=lerp(t*(.39+stone*1.65),half3(.078,.138,.048),moss*.76);
+                    t=lerp(t,mineral,rock);
+                }
+                t*=.69+.45*broad+.18*grain;
                 Light sun=GardenSun(p);
                 half leaf=smoothstep(.012,.082,t.g-max(t.r,t.b));
                 // Keep larger clusters readable after the fine needle texture

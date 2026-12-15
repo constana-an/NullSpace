@@ -153,6 +153,16 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotNull(shade);
             Assert.AreSame(Yard.window.input.GetComponentInChildren<Camera>(),shade.viewer);
             Assert.AreEqual("NullSpace/C8/P5/ContactShade",shade.material.shader.name);
+            var field=shade.material.GetTexture("_Bounce") as Texture3D;
+            Assert.IsNotNull(field,"The campaign must serialize its baked light volume");
+            Assert.AreEqual(TextureWrapMode.Clamp,field.wrapMode);
+            var origin=shade.material.GetVector("_Origin");
+            var inverse=shade.material.GetVector("_InvSize");
+            foreach(var p in new[]{Yard.study.bounds.center,Yard.tower.bounds.center,Yard.window.transform.position})
+            {
+                var coord=Vector3.Scale(p-(Vector3)origin,(Vector3)inverse);
+                for(int axis=0;axis<3;axis++) Assert.That(coord[axis],Is.InRange(.01f,.99f));
+            }
             Assert.AreEqual("NullSpace/C8/P5/MorningSky",RenderSettings.skybox.shader.name);
             Assert.AreEqual(FogMode.ExponentialSquared,RenderSettings.fogMode);
             Assert.IsTrue(RenderSettings.fog);
@@ -281,6 +291,11 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_timber"));
                 Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_stone"));
                 Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_masonry"));
+                Assert.AreEqual(1f,pine.Find("SM_C8_M5_H05_Pine_timber")
+                    .GetComponent<MeshRenderer>().sharedMaterial.GetFloat("_Bark"));
+                var roots=pine.Find("H05 root fan").GetComponent<MeshFilter>();
+                var tree=option.transform.worldToLocalMatrix*roots.transform.localToWorldMatrix;
+                Assert.IsTrue(roots.sharedMesh.vertices.All(v=>tree.MultiplyPoint3x4(v).x>.008f));
                 var crown=pine.Find("H05 needle sprays").GetComponent<MeshFilter>();
                 var local=option.transform.worldToLocalMatrix*crown.transform.localToWorldMatrix;
                 float nearest=crown.sharedMesh.vertices.Min(v=>local.MultiplyPoint3x4(v).x);

@@ -11,6 +11,7 @@ Shader "NullSpace/C8/P5/Shallows"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "C8Daylight.hlsl"
+            #include "C8Mist.hlsl"
             struct Varyings { float4 clip:SV_POSITION; float3 world:TEXCOORD0; };
             Varyings Vert(float3 p:POSITION)
             {
@@ -38,12 +39,14 @@ Shader "NullSpace/C8/P5/Shallows"
                 float t=_Time.y;
                 bool court=p.x<25;
                 float edge=court ? min(min(p.x,13-p.x),min(5-p.y,p.y+3)) : min(18-abs(p.x-47),9.5-abs(p.y));
-                float ripple=.53*sin(14*p.y+sin(3.2*p.x+.45*t)+t)+.28*sin(23*p.y-1.3*t+3*p.x)
+                float eddy=CloudNoise(p*.84+t*float2(.09,-.14));
+                float ripple=.53*sin(14*p.y+sin(3.2*p.x+.45*t)+eddy*4+t)+.28*sin(23*p.y-1.3*t+3*p.x)
                     +.19*sin(34*p.y+8*p.x+sin(5*p.x)-.87*t);
                 float3 v=normalize(GetWorldSpaceViewDir(i.world));
                 float nearby=1-smoothstep(9,27,distance(i.world,_WorldSpaceCameraPos));
                 float rings=Rain(p*.54,t)*nearby*.75;
-                float shadow=MainLightRealtimeShadow(TransformWorldToShadowCoord(i.world));
+                Light sun=GardenSun(i.world);
+                float shadow=sun.shadowAttenuation;
                 float bank=smoothstep(.04,1.64,edge+ripple*.13);
                 float3 jade=lerp(float3(.016,.066,.064),float3(.054,.221,.226),bank);
                 float facing=pow(1-saturate(v.y),3);
@@ -51,6 +54,15 @@ Shader "NullSpace/C8/P5/Shallows"
                 float3 water=lerp(jade,float3(.54,.726,.68),wash*bank)*(.57+.43*shadow);
                 float light=smoothstep(.76,.96,ripple+.21*rings)*nearby*shadow;
                 water+=float3(.74,.68,.415)*(.14*light+.12*max(0,rings));
+                // Break up repeated wave bands at the stones. Reflect a cooler
+                // sky at grazing angles, warmer light near the sun.
+                half3 n=normalize(half3(.084*(eddy-.5+rings),1,.103*ripple+.052*rings));
+                half3 ray=reflect(-v,n);
+                half rim=1-saturate(dot(n,v));
+                float foam=(1-smoothstep(.015,.12,abs(edge-.17+.078*ripple)))*smoothstep(.28,.74,eddy);
+                half sparkle=pow(saturate(dot(ray,sun.direction)),86);
+                water=lerp(water,unity_FogColor.rgb,.48*rim*rim*rim*bank*(.34+.66*shadow));
+                water+=sun.color*shadow*min(.62,sparkle)+foam*half3(.06,.11,.10);
                 return half4(GardenAir(water,i.world),1);
             }
             ENDHLSL
