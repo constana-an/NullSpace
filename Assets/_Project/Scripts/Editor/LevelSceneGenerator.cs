@@ -217,6 +217,7 @@ namespace NullSpace.EditorTools
                     OperaFinaleLook.Build(ctx);
                     OperaBackstage.Build(ctx);
                 }
+                if (style is OperaLevelStyle && OperaPropCollision.Build(ctx) is string opera) Debug.Log(opera); // compiled furniture
                 AnamorphGameplayBuilder.BakePaint(ctx); // Ch5 §2.3: onto the final render meshes (no-op without figures)
                 GlyphFillBake.Bake(ctx); // Ch5 flow marks: the compiled walls' light at each mark (no-op without marks)
                 if (style is SchoolLevelStyle && SchoolProps.Build(ctx) is string props) Debug.Log(props); // ch4 interactive props (own colliders)

@@ -271,6 +271,7 @@ namespace NullSpace.EditorTools
                             spawn.position != new Vector3(-11,0,0) || spawn.yawDegrees != 90)
                             throw new InvalidDataException("C8 campaign endpoints disagree with the garden");
                         DressCampaign(court,camera,sun);
+                        Debug.Log(C8PropCollision.Build(yard));
                     }
                 }
                 return;

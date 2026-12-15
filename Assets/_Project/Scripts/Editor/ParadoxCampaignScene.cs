@@ -23,6 +23,19 @@ namespace NullSpace.EditorTools
             return id;
         }
 
+        /// <summary>Gives the saved street scene the detail colliders <see cref="ParadoxWalkFinish"/> now mounts, without a
+        /// rebuild (same lighting, same everything else). Idempotent. Batch: -executeMethod ...ParadoxCampaignScene.AddSolidDetails</summary>
+        [MenuItem("NULL SPACE/Levels/Add street detail colliders to the Paradox Sanctuary scene")]
+        public static void AddSolidDetails()
+        {
+            var scene = EditorSceneManager.OpenScene(Path, OpenSceneMode.Single);
+            var root = scene.GetRootGameObjects().Single(go => go.name == "Paradox Sanctuary V10.3").transform;
+            int added = ParadoxWalkFinish.SolidDetails(root.Find("Walk details"), record: true)
+                + ParadoxWalkFinish.SolidArt(root.Find("ParadoxV103"), record: true);
+            if (added > 0 && !EditorSceneManager.SaveScene(scene)) throw new IOException(Path);
+            Debug.Log($"[ParadoxCampaignScene] street detail colliders added: {added}");
+        }
+
         [MenuItem("NULL SPACE/Levels/Update Paradox Sanctuary campaign scene")]
         public static void Build()
         {

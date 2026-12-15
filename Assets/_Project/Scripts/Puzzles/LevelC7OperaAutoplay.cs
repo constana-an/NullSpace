@@ -83,7 +83,7 @@ namespace NullSpace.Puzzles
             AtClipDoor = new Vector3(17.05f, 0.85f, 51.6f), ClipDoorAim = new Vector3(18.1f, 1.8f, 51.6f),
             WingRAtWorkDoor = new Vector3(14.0f, 0.85f, 46.9f), BeyondWorkDoorW = new Vector3(10.8f, 0.85f, 46.9f),
             StageAtPitDoor = new Vector3(4.25f, 0.85f, 46.0f), BeyondStageS = new Vector3(4.25f, 0.85f, 43.4f),
-            FoyerSouthWest = new Vector3(-1.3f, 0f, 3.6f), AtRack = new Vector3(-9.2f, 0f, 1.3f), RackAim = new Vector3(-10.1f, 1.2f, 1.3f),
+            FoyerSouthWest = new Vector3(-1.3f, 0f, 3.6f), RackApproach = new Vector3(-8.4f, 0f, 2.7f), AtRack = new Vector3(-9.2f, 0f, 1.3f), RackAim = new Vector3(-10.1f, 1.2f, 1.3f),
             FoyerSouthEast = new Vector3(9.0f, 0f, 3.6f), AtGreenDoor = new Vector3(9.3f, 0f, 7.85f), BeyondGreenDoor = new Vector3(12.4f, 0f, 7.85f),
             AtHolder2 = new Vector3(14.25f, 0f, 9.95f), Holder2Aim = new Vector3(15.2f, 1.86f, 9.95f),
             AtHiddenDoor = new Vector3(14.3f, 0f, 6.85f), BeyondHiddenDoor = new Vector3(16.9f, 0f, 6.85f),
@@ -96,7 +96,7 @@ namespace NullSpace.Puzzles
         /// <summary>Act 1 world points (gen_c7_opera.py: box level 3.2, LOGE13 floor 7.6, gallery 7.9, pit -2.15, stage 0.85).</summary>
         public static readonly Vector3
             AtDoor02 = new Vector3(-11.75f, 3.2f, 24.0f), InBox02 = new Vector3(-8.6f, 3.2f, 24.0f),
-            Box02Peek = new Vector3(-8.5f, 3.2f, 25.4f), Box03BackPeek = new Vector3(-11.65f, 4.3f, 29.0f), Box02Back_ = new Vector3(-9.6f, 3.2f, 24.0f), OutOfBox02 = new Vector3(-13.0f, 3.2f, 24.0f),
+            Box02Peek = new Vector3(-9.35f, 3.2f, 25.9f), Box03BackPeek = new Vector3(-11.65f, 4.3f, 29.11f), Box02Back_ = new Vector3(-9.6f, 3.2f, 24.0f), OutOfBox02 = new Vector3(-13.0f, 3.2f, 24.0f),
             InCorridor02 = new Vector3(-12.8f, 3.2f, 24.0f), IntoBox03 = new Vector3(-8.0f, 3.2f, 24.0f),
             Box03Mid = new Vector3(-9.8f, 3.2f, 28.3f), Box03North = new Vector3(-9.8f, 3.2f, 29.0f), BeyondBox03N = new Vector3(-9.8f, 3.2f, 31.5f),
             XAt13 = new Vector3(-42.7f, 3.2f, 31.9f), BeyondX13 = new Vector3(-39.5f, 3.2f, 31.9f),
@@ -130,7 +130,7 @@ namespace NullSpace.Puzzles
             NicheAim = new Vector3(-13.19f, 1.42f, 10.05f),
             CloakInside = new Vector3(-13.18f, 0f, 6.0f), BeyondCloakS = new Vector3(-13.18f, 0f, 2.6f),
             LobbyEast = new Vector3(-12.0f, 0f, 3.48f), BeyondWcE = new Vector3(-8.5f, 0f, 3.48f),
-            AtGate = new Vector3(0f, 0f, 6.6f), GateAim = new Vector3(0f, 1.05f, 7.6f),
+            StairFootE = new Vector3(-4.0f, 0f, 3.6f), AtGate = new Vector3(0f, 0f, 6.6f), GateAim = new Vector3(0f, 1.05f, 7.6f),
             PastGate = new Vector3(1.3f, 0f, 8.6f), BeforeStalls = new Vector3(0f, 0f, 9.5f), BeyondStalls = new Vector3(0f, 0f, 15.5f),
             StallsLookout = new Vector3(2f, 0f, 16.9f),
             StallsInside = new Vector3(0f, 0f, 15.4f), BeyondStallsS = new Vector3(0f, 0f, 9.0f),
@@ -202,6 +202,8 @@ namespace NullSpace.Puzzles
             yield return WalkTo(LobbyEast, 0.3f, 8f);
             yield return WalkThrough(BeyondWcE, m_Traversal.TraversalCount + 1, 10f);
             if (!Check(InRoom("Room_FOYER"), $"back in the foyer (in {PlayerRoomId})")) yield break;
+            // Round the foot of the west stair: its balustrade is solid (walk clip fix 2026-12-15).
+            yield return WalkTo(StairFootE, 0.3f, 8f);
             yield return Use(AtGate, GateAim, () => carry.ItemIn(Gate) == Ticket, "ticket in the gate");
             if (Passed == false) yield break;
             yield return Until(() => m_Graph.Graph.Socket(StallsDoor).IsPowered, 2f);
@@ -489,8 +491,11 @@ namespace NullSpace.Puzzles
             Step("I-7. The programme from the rack by the entrance; into the green salon; the programme into the middle holder");
             yield return WalkTo(PastGateW, 0.3f, 8f);
             yield return WalkTo(FoyerSouthWest, 0.3f, 8f);
+            // North of the sign stand by the rack (solid since the walk clip fix 2026-12-15).
+            yield return WalkTo(RackApproach, 0.3f, 8f);
             yield return Use(AtRack, RackAim, () => carry.Held == Programme, "the programme taken");
             if (Passed == false) yield break;
+            yield return WalkTo(RackApproach, 0.3f, 8f);
             yield return WalkTo(FoyerSouthWest, 0.3f, 10f);
             yield return WalkTo(FoyerSouthEast, 0.3f, 10f);
             yield return Through(AtGreenDoor, BeyondGreenDoor, "Room_GREEN");
@@ -566,7 +571,8 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             Step("P3-2. Box 02: box 03's red back door through the partition window");
             yield return WalkTo(Box02Peek, 0.25f, 8f);
-            // the north half of the door: the line through both partition panes (its centre grazes box 03's pane frame)
+            // the north half of the door: the line through both partition panes (its centre grazes box 03's pane frame).
+            // Stand west of the loge chairs (solid since the walk clip fix 2026-12-15), close to the north pane.
             yield return Aim(Box03BackPeek);
             yield return Until(() => g.Socket(Box03Back).IsDiscovered, 3f);
             m_Camera.SetPitch(0f);

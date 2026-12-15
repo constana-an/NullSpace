@@ -81,6 +81,55 @@ namespace NullSpace.EditorTools
             return material;
         }
 
+        /// <summary>Street-level details the player can walk up to: exact mesh colliders, so nothing is walked through
+        /// (the opera front's water tables, plinths, piers and arch were missing: walk clip audit 2026-12-14).</summary>
+        static readonly string[] Solid =
+        {
+            "Gate footing mortar bed", "Inspection cast feed bend",
+            "Nave stair handrail", "Nave stair lower rail",
+            "Service stair well invert", "Service stair trench grate",
+            "Opera street foundation", "Opera foyer masonry", "Opera StreetVestibuleClosedDoors_GalleryWalnut",
+            "Opera east water table", "Opera west water table", "Opera east plinth", "Opera west plinth",
+            "Opera StreetArch_Ivory", "Opera StreetArchTrim_Brass", "Opera StreetArchTrim_Gold",
+        };
+
+        /// <summary>Adds the colliders; returns how many were new. Idempotent.</summary>
+        internal static int SolidDetails(Transform details, bool record)
+        {
+            int added = 0;
+            var parts = Solid.Select(details.Find).ToList();
+            if (parts.Any(p => !p)) throw new InvalidDataException("Missing walk detail(s): " +
+                string.Join(", ", Solid.Where(n => !details.Find(n))));
+            parts.AddRange(details.Cast<Transform>().Where(t => t.name.StartsWith("Opera pier ", StringComparison.Ordinal)));
+            foreach (var part in parts)
+            {
+                if (!part.TryGetComponent<MeshCollider>(out var collider))
+                {
+                    collider = part.gameObject.AddComponent<MeshCollider>();
+                    added++;
+                }
+                collider.sharedMesh = part.GetComponent<MeshFilter>().sharedMesh;
+                if (record) PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
+            }
+            return added;
+        }
+
+        /// <summary>The street's window sills and wall lamps stand proud of the structural collision mesh.</summary>
+        internal static int SolidArt(Transform art, bool record)
+        {
+            var part = art.Find("SM_PS_Street_Bronze_Lamps_And_Windows")
+                ?? throw new InvalidDataException("Missing SM_PS_Street_Bronze_Lamps_And_Windows");
+            int added = 0;
+            if (!part.TryGetComponent<MeshCollider>(out var collider))
+            {
+                collider = part.gameObject.AddComponent<MeshCollider>();
+                added++;
+            }
+            collider.sharedMesh = part.GetComponent<MeshFilter>().sharedMesh;
+            if (record) PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
+            return added;
+        }
+
         static void MountDetails(Transform root)
         {
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(Model) ?? throw new FileNotFoundException(Model);
@@ -91,17 +140,7 @@ namespace NullSpace.EditorTools
                 instance.name = "Walk details";
             }
             // Give accessible metalwork the same physical outline as the visible mesh.
-            foreach (var name in new[] { "Gate footing mortar bed", "Inspection cast feed bend",
-                "Nave stair handrail", "Nave stair lower rail",
-                "Service stair well invert", "Service stair trench grate",
-                "Opera street foundation", "Opera foyer masonry", "Opera StreetVestibuleClosedDoors_GalleryWalnut" })
-            {
-                var part = instance.Find(name);
-                if (!part.TryGetComponent<MeshCollider>(out var collider))
-                    collider = part.gameObject.AddComponent<MeshCollider>();
-                collider.sharedMesh = part.GetComponent<MeshFilter>().sharedMesh;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
-            }
+            SolidDetails(instance, record: true);
             var slots = new Dictionary<string, Material> {
                 ["ChannelStone"] = Existing("M_PS_LimestoneCool"),
                 ["ChannelCoping"] = Existing("M_PS_LimestonePale"),
@@ -413,6 +452,7 @@ namespace NullSpace.EditorTools
             skin.shadowCastingMode = ShadowCastingMode.Off;
             PrefabUtility.RecordPrefabInstancePropertyModifications(skin);
             MountDetails(root);
+            SolidArt(art, record: true);
             SetTowerFinish(art);
         }
 
