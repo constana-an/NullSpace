@@ -84,7 +84,17 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     float3 axis=abs(n.y)>.94 ? float3(1,0,0) : normalize(cross(n,half3(0,1,0)));
                     n=normalize(n+.16*(bump.x*axis+bump.y*cross(axis,n)));
                     base*=(.28+grain*1.35+grit*.91)*(.62+.4*weather)*(1-.27*edge);
-                    glaze=.12+.32*smoothstep(.64,1,weather);
+                    // Water remains at the mortar, but foot traffic wears
+                    // the middle of an upward-facing slab pale and satin.
+                    half top=smoothstep(.71,.99,n.y);
+                    half border=smoothstep(.35,.5,max(abs(i.uv.z),abs(i.uv.w)));
+                    half chip=smoothstep(.69,1.08,weather+.45*grain)*border;
+                    half damp=saturate(.45*border+.52*chip+.34*(1-top));
+                    half wear=top*(1-border)*smoothstep(.34,.96,weather);
+                    base=lerp(base,half3(.092,.113,.085),damp*.26);
+                    base*=(1-.35*damp+.15*wear);
+                    n=normalize(n+.12*chip*(bump.x*axis+bump.y*cross(axis,n)));
+                    glaze=.09+.19*wear+.23*damp;
                 }
                 else
                 {

@@ -162,8 +162,7 @@ namespace NullSpace.EditorTools
             art.Place(yard,"Stone",new(172,-3,-1),scale:new(1.2f,.66f,1),yaw:-90,
                 select:n=>n.EndsWith("Karst_jade"),vista:true);
             Eaves(yard,new(108.4f,14.18f,0),9.38f,3.74f,.79f);
-            art.Place(yard,"Study",new(115,10.45f,0),new(26.6f,8,24),yaw:90,
-                select:n=>n.Contains("H05_"),vista:true);
+            LeaningPine(yard,new(115,10.45f,0),true);
             Eaves(yard,new(6.7f,11.065f,18.25f),27.1f,3.36f,.9f);
             for(int i=0;i<5;i++)
                 Eaves(yard,new(34.48f+i*14.56f,11.35f,8),14.56f,3.02f,.76f);
@@ -251,8 +250,7 @@ namespace NullSpace.EditorTools
             {
                 var t=model.transform;
                 // Clear the 16 mm walk even at the lowest spread of the crown.
-                art.Place(t,"Study",new(.031f,0,.373f),new(26.6f,8,24),Vector3.one*.009f,
-                    select:n=>n.Contains("H05_Pine_") && !n.EndsWith("_lakelet"));
+                LeaningPine(t,new(.031f,0,.373f),false);
                 art.Place(t,"Ring",new(0,.013f,.382f),new(21.2f,5.1f,12),Vector3.one*.0069f);
                 // Arched supports, lintels and end-grain trim are shared with the miniature.
                 foreach (var walk in t.Find("Geometry").Cast<Transform>().Where(c=>c.name=="Walk"))

@@ -9,30 +9,42 @@ namespace NullSpace.EditorTools
         // trees or platforms. The high side of each ridge faces a different way.
         static void RidgePeak(LandscapeMesh mesh,float x,float z,float rx,float rz,float height,float seed)
         {
-            const int sides=19;
+            const int sides=27;
             float bearing=seed*2.4f;
-            float neck=.43f+.155f*Sin(seed*11);
+            float neck=.34f+.14f*Sin(seed*11);
             float tilt=.47f*Cos(seed*5);
-            for(int j=0;j<=8;j++)
+            float rake=.31f*Sin(seed);
+            // A summit can be a spur or a broad tilted table. Two narrow
+            // setbacks expose ledges without widening the valley floor.
+            float table=.5f+.5f*Sin(seed*4);
+            float breakAt=.55f+.12f*Cos(seed*3);
+            for(int j=0;j<=10;j++)
             {
                 int start=mesh.Count;
-                float t=j*.125f;
+                float t=j switch { 0=>0,1=>.24f,2=>.37f,3=>breakAt,4=>breakAt+.017f,
+                    5=>.735f,6=>.81f,7=>.83f,8=>.915f,9=>.975f,_=>1 };
                 float span=j switch {
-                    0=>1.27f,1=>1.02f,2=>.96f,3=>.82f,4=>.79f,5=>.72f,
-                    6=>neck+.21f,7=>neck,_=>neck*(.64f+.25f*Cos(seed*4)) };
+                    0=>1.27f,1=>1.03f,2=>.96f,3=>.93f,4=>.77f,5=>.73f,
+                    6=>.69f,7=>.55f,8=>neck+.08f,9=>neck,_=>neck*(.37f+.48f*table) };
                 for(int i=0;i<sides;i++)
                 {
                     float a=2*PI*i/sides;
-                    float flute=.16f*Sin(5*a+seed)+.1f*Cos(9*a-seed)+.1f*Sin(3*a+2*t);
-                    float r=span*(1+flute+.04f*Cos(j*7+i*13));
+                    float flute=.114f*Sin(5*a+seed)+.066f*Cos(9*a-seed)+.1f*Sin(3*a+2*t);
+                    float cleft=Max(0,Cos(4*a+bearing+.37f*t));
+                    float r=span*(1+flute+.041f*Cos(j*7+i*13)-.23f*cleft*cleft);
+                    // Vary the elevation along the crest. The notch continues
+                    // down the face as a crease instead of ending at the rim.
                     float shoulder=Max(0,Cos(a-bearing));
-                    float h=t*(1-(.34f*shoulder+.062f*(1+Sin(3*a+seed)))*span);
+                    float saddle=Max(0,Cos(2*a+seed));
+                    float loss=.21f*shoulder*shoulder+.12f*saddle*saddle+.052f*cleft;
+                    float h=t-loss*t*t*(1-.4f*table)+.036f*Sin(2*a+seed)*Sin(PI*t);
+                    float light=.74f+.26f*t+.34f*flute-.21f*cleft;
                     mesh.Point(new(x+rx*(tilt*t+r*Cos(a)),Lerp(-12,height,h),
-                        z+rz*(r*Sin(a)+.31f*t*Sin(seed))),Color.white*(.78f+.22f*t+.27f*flute));
+                        z+rz*(r*Sin(a)+rake*t)),Color.white*light);
                 }
                 if(j>0) mesh.Strip(start,sides,true);
             }
-            mesh.Lid(sides,new(x+rx*tilt,height+.25f,z+rz*.31f*Sin(seed)),Color.white);
+            mesh.Lid(sides,new(x+rx*tilt,height+.25f,z+rz*rake),Color.white);
         }
 
         // Follow the rock shelf behind the gallery, then spill through the

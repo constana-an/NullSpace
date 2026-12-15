@@ -168,7 +168,12 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(mirror.GetComponentsInChildren<MeshRenderer>(true)
                 .All(r=>r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off));
             Assert.IsTrue(meshes.Any(r=>r.sharedMaterial.name=="GardenInk"));
-            Assert.IsTrue(meshes.Any(r=>r.sharedMaterial.name=="PineInk"));
+            var sprays=meshes.Where(r=>r.sharedMaterial.shader.name=="NullSpace/C8/P5/PineSpray").ToArray();
+            Assert.IsTrue(sprays.Any(r=>r.transform.IsChildOf(yard.Find("Outer scenery"))));
+            var material=sprays.First().sharedMaterial;
+            Assert.IsTrue(sprays.All(r=>r.sharedMaterial==material));
+            Assert.Greater(material.mainTexture.mipmapCount,1);
+            Assert.IsFalse(sprays.Any(r=>r.transform.IsChildOf(mirror)));
         }
 
         [UnityTest]
@@ -266,12 +271,20 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreSame(plan,Detail(h.Of(Piece.Garden).solid,"Folded gallery"));
             Assert.AreSame(plan,Detail(h.Of(Piece.GardenSide).solid,"Folded gallery"));
             Assert.AreEqual(39.2f,plan.bounds.max.z,.002f);
+            var crowns=yard.GetComponentsInChildren<MeshFilter>(true)
+                .Where(m=>m.name=="H05 needle sprays").ToArray();
+            Assert.AreEqual(4,crowns.Length,"Lake, model and two orientations");
+            Assert.IsTrue(crowns.All(m=>m.sharedMesh==crowns[0].sharedMesh));
             foreach(var option in new[]{h.Of(Piece.Garden).source,h.Of(Piece.Garden).solid,h.Of(Piece.GardenSide).solid})
             {
                 var pine=option.transform.Find("Study");
                 Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_timber"));
                 Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_stone"));
                 Assert.IsNotNull(pine.Find("SM_C8_M5_H05_Pine_masonry"));
+                var crown=pine.Find("H05 needle sprays").GetComponent<MeshFilter>();
+                var local=option.transform.worldToLocalMatrix*crown.transform.localToWorldMatrix;
+                float nearest=crown.sharedMesh.vertices.Min(v=>local.MultiplyPoint3x4(v).x);
+                Assert.Greater(nearest,.008f,"Pine enters the 16 mm model walk");
                 Assert.IsEmpty(pine.GetComponentsInChildren<Collider>(true));
             }
 

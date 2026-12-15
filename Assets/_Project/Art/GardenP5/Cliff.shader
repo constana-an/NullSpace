@@ -52,9 +52,18 @@ Shader "NullSpace/C8/Cleft limestone"
                 half pocket=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xz*.073+p.y*float2(.012,.048)).g;
                 half detail=SAMPLE_TEXTURE2D(_Rock,sampler_Rock,shear+rock*.42).g;
                 half edge=smoothstep(.21,.51,strata+.31*grit);
-                half lichen=smoothstep(.36,.55,pocket+.22*n.y+.27*grit+.12*rock);
+                // Rain cuts channels through softer strata. Moss gathers in
+                // broken pockets on the upper shoulders and on narrow ledges.
+                float2 ledge=float2(.71*p.x+.49*p.z,p.y*1.91+.24*p.x-.13*p.z);
+                float strataNoise=CloudNoise(ledge*float2(.37,.57)+detail*.49);
+                float vein=abs(strataNoise+.19*detail+.083*grit-.56);
+                float footprint=max(fwidth(ledge.y),fwidth(ledge.x));
+                half weather=1-smoothstep(.15,.91,footprint);
+                half bedding=(1-smoothstep(.004,.044,vein))*weather*smoothstep(.16,.36,grit+.37*rock);
+                half streak=smoothstep(.22,.72,CloudNoise(float2(shear.x*15,p.y*.39)+detail*.4));
+                half lichen=smoothstep(.40,.56,pocket+.19*n.y+.24*grit+.21*rock+.074*streak);
                 half3 pigment=lerp(half3(.056,.109,.115),half3(.47,.45,.355),saturate(1.32*rock+.42*edge));
-                pigment=lerp(pigment,half3(.105,.209,.055),lichen*.92);
+                pigment=lerp(pigment,half3(.083,.168,.061),lichen*.88);
                 // Vertical joints and inclined beds continue over the entire
                 // face. Use their height gradient for raking light, not dark
                 // stripes painted down the rock irrespective of orientation.
@@ -62,14 +71,17 @@ Shader "NullSpace/C8/Cleft limestone"
                 float split=CloudNoise(wall+float2(detail,.14*shear.x));
                 float bed=CloudNoise(float2(.28*shear.x,p.y*.83+.21*p.z)+pocket);
                 float seam=smoothstep(.02,.16,abs(split-.46)+.06*bed);
-                float height=.135*split+.087*seam+.052*bed+.031*strata;
+                float height=.159*split+.098*seam+.074*bed+.036*strata
+                    +weather*(.032*streak+.023*grit)-.015*bedding;
                 float3 dx=ddx(p),dy=ddy(p);
                 float3 u=cross(dy,n),v=cross(n,dx);
                 float det=dot(dx,u);
                 float3 gradient=(ddx(height)*u+ddy(height)*v)*sign(det)/max(1e-7,abs(det));
-                float rough=1-smoothstep(18,56,distance(p,_WorldSpaceCameraPos));
+                float rough=1-smoothstep(24,67,distance(p,_WorldSpaceCameraPos));
                 n=normalize(n-rough*gradient*rsqrt(1+dot(gradient,gradient)));
-                pigment*=lerp(.54,1.08,seam)*(.71+.52*bed);
+                half runoff=streak*(1-abs(n.y))*(1-lichen);
+                pigment*=lerp(.48,1.12,seam)*(.69+.63*bed)*(1-.33*bedding-.26*runoff);
+                pigment+=half3(.083,.074,.051)*smoothstep(.63,.88,strataNoise)*seam*(1-lichen);
                 Light sun=GardenSun(p);
                 half diffuse=saturate(dot(n,sun.direction)*.88+.12)*sun.shadowAttenuation;
                 half3 lit=pigment*(GardenSky(n)+sun.color*diffuse*.83);

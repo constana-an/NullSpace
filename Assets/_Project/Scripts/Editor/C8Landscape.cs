@@ -88,7 +88,7 @@ namespace NullSpace.EditorTools
         static void Outcrop(LandscapeMesh mesh, float x, float z, float rx, float rz,
             float top, float foot, float crown, Color tint, float lean=0)
         {
-            int sides=rx<1 ? 8 : 17;
+            int sides=rx<1 ? 8 : rx>2.4f && rz>2.4f ? 25 : 17;
             float seed=x*1.31f+z*3.47f;
             // Stagger the seam height and cut one shoulder lower. Keep the
             // original foot and crest so banks still meet their plant sockets.
@@ -120,10 +120,15 @@ namespace NullSpace.EditorTools
                     }
                     // Cut flutes into the larger shoulders. Stay inside the
                     // original radius and preserve the crown and planting sites.
-                    if (rx>2.4f && rz>2.4f && j>0 && j<8)
+                    if (sides==25 && j>0)
                     {
                         float cleft=Max(0,Cos(6*a+seed+.41f*Sin(4*t+seed)));
-                        r*=1-.185f*cleft*cleft*SmoothStep(0,1,InverseLerp(.23f,.74f,t));
+                        float face=SmoothStep(0,1,InverseLerp(.23f,.74f,t));
+                        float recess=Max(0,Sin(3*a+seed*1.74f));
+                        r*=1-face*(.24f*cleft*cleft+.16f*recess);
+                        if (j>=5) r*=1-.16f*bevel;
+                        level-=face*(.083f*recess+.038f*cleft)*(j==8?.37f:1);
+                        notch+=face*(.47f*cleft+.2f*recess);
                     }
                     float y=Lerp(foot,top,level);
                     mesh.Point(new Vector3(x+lean*t+r*Cos(a)*rx,y,z+r*Sin(a)*rz),
@@ -141,6 +146,8 @@ namespace NullSpace.EditorTools
         void Pine(float x,float y,float z,float size,float yaw)
         {
             var needles=Patch(pines,x,z);
+            var tile=(FloorToInt(x/18),FloorToInt(z/18));
+            if (!crowns.TryGetValue(tile,out var crown)) crowns.Add(tile,crown=new PineCrown());
             float phase=x*.71f+z*1.27f;
             float wind=.97f+.39f*Sin(phase);
             float height=.95f+.16f*Cos(phase*3);
@@ -163,6 +170,9 @@ namespace NullSpace.EditorTools
                     if (k==1) needles.Strip(first,6,true);
                 }
             }
+            // Anchor the roots on broken ledges, including leeward slopes.
+            Outcrop(Patch(cliffs,x,z),x,z,.72f*size,.68f*size,y+.02f*size,
+                y-1.36f*size,.08f*size,new Color(.79f,.79f,.79f));
             // The roots fork over the rock before diving into it.
             for (int k=0;k<4;k++)
             {
@@ -194,29 +204,7 @@ namespace NullSpace.EditorTools
                     float r=size*(.49f+.146f*Cos(j*3+i+phase));
                     var p=end+new Vector3(Cos(a)*.51f,.22f*Sin(a*4),Sin(a)*.38f)*size;
                     Branch(end,p,.039f);
-                    // Jagged leaf sprays, lit tips and a shaded underside. Avoid a
-                    // flat open base when the canopy is seen from the valley floor.
-                    Color green=Color.Lerp(new(.096f,.197f,.157f),new(.37f,.51f,.198f),
-                        .38f+.25f*Cos(a)+.14f*Sin(phase)+.04f*i);
-                    int start=needles.Count;
-                    needles.Point(p-Vector3.up*(r*.23f),green*.65f);
-                    const int tips=16;
-                    for (int k=0;k<tips;k++)
-                    {
-                        float b=k*(2*PI/tips);
-                        float spread=r*(.94f+.14f*Sin(a+3*b)+.19f*Cos(k*PI)+.085f*Sin(7*b+phase));
-                        var ray=new Vector3(1.36f*Cos(b),.22f*Sin(a+4*b)+.09f*Cos(7*b+i),Sin(b));
-                        needles.Point(p+spread*ray,green*(.87f+.23f*Cos(k+a)));
-                        needles.Triangle(start,start+1+k,start+1+(k+1)%tips);
-                    }
-                    for (int k=0;k<tips;k++)
-                    {
-                        float b=k*(2*PI/tips);
-                        var rim=new Vector3(.84f*Cos(b),.23f+.21f*Cos(a+3*b),.59f*Sin(b));
-                        needles.Point(p+r*rim,green*(1.04f+.12f*Cos(b*5)));
-                    }
-                    needles.Strip(start+1+tips,tips,true);
-                    needles.Lid(tips,p+Vector3.up*(r*.48f),green*1.19f);
+                    crown.Bough(p,r*1.32f,a,8);
                 }
             }
         }
@@ -254,6 +242,8 @@ namespace NullSpace.EditorTools
                 float z=131+17*Cos(i*7);
                 float top=Abs(x-23)<19 ? 5 : 12+8*Sin(i*9)+4*Sin(i*2);
                 RidgePeak(distant,x,z,15+4*Sin(i*5),12,top,i+1);
+                if (Abs(x-23)>28 && top>15)
+                    RidgePeak(distant,x+6,z-6,4.6f,7,top-3.5f,i+31);
             }
             for (int i=0;i<44;i++)
             {
@@ -306,7 +296,7 @@ namespace NullSpace.EditorTools
                 float x=15.4f+i*1.33f;
                 float h=7.39f+.38f*Sin(i*24);
                 Rock(x,61.9f,.88f,1.15f,h,2);
-                if (i==1) Pine(x,h-.46f,61.24f,.43f,90);
+                if (i==1) Pine(x,h-.46f,60.99f,.43f,90);
             }
             // Lower spurs split the silhouettes; leave the upper window clear.
             for (int i=0;i<12;i++)
@@ -325,6 +315,8 @@ namespace NullSpace.EditorTools
                 float h=11+6*Cos(i*5+side)+3*Sin(i*7);
                 RidgePeak(Patch(cliffs,x,z),x,z,5.4f+Sin(i),5.4f,h,11*i+side);
                 RidgePeak(Patch(cliffs,x,z),x+side*3,z+3,3.48f,4.2f,h*.79f,i*4+side);
+                if (i%2==0)
+                    RidgePeak(Patch(cliffs,x,z),x-side*3.6f,z-2.4f,2.1f,2.6f,h*.82f,i*7+side);
             }
             FlushLandscape("Summit");
 
@@ -363,6 +355,9 @@ namespace NullSpace.EditorTools
             foreach (var tile in pines)
                 tile.Value.Emit(scenery,$"{name} pine {tile.Key}",art.Surface("paint"),true);
             pines.Clear();
+            foreach (var tile in crowns)
+                PlantCrown(scenery,tile.Value.Bake($"{name} sprays {tile.Key}"),true);
+            crowns.Clear();
             foliage.Emit(scenery,name+" canopy",art.Surface("paint"),true);
         }
 

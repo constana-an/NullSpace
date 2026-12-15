@@ -92,7 +92,7 @@ namespace NullSpace.EditorTools
 
         // Authoring batches have a common origin. Rebuild the path to each mesh so that
         // no neighbouring mesh, animation, physics component or stale GI index is copied.
-        public void Place(Transform parent, string group, Vector3 at, Vector3 pivot=default,
+        public Transform Place(Transform parent, string group, Vector3 at, Vector3 pivot=default,
             Vector3 scale=default, float yaw=0, Func<string,bool> select=null, bool split=false, bool vista=false)
         {
             var source = Load(group,split);
@@ -149,6 +149,7 @@ namespace NullSpace.EditorTools
                 lod.RecalculateBounds();
             }
             if (anchor.childCount==0) throw new InvalidDataException("Empty C8 selection "+group);
+            return anchor;
         }
     }
 }
