@@ -63,6 +63,7 @@ namespace NullSpace.EditorTools
         /// player prefab and shared assets as last generated).</summary>
         public static string GenerateOne(string levelId)
         {
+            if (levelId == TideCampaign.LevelId && File.Exists(TideCampaign.ScenePath)) return TideCampaign.ScenePath;
             var shared = new LevelGameplayBuilder.SharedAssets
             {
                 PlayerPrefab = Load<GameObject>(PlayerPrefabPath),
@@ -106,7 +107,8 @@ namespace NullSpace.EditorTools
             foreach (string jsonPath in Directory.GetFiles(LevelsFolder, "*.json").OrderBy(p => p))
                 generated.Add(GenerateScene(jsonPath.Replace('\\', '/'), shared, styleFor));
             foreach (string levelId in LevelSequence.Levels)
-                if (levelId == OperaSanctuaryProgress.Street ? !File.Exists(OperaFinaleLook.StreetScene)
+                if (levelId == TideCampaign.LevelId ? !File.Exists(TideCampaign.ScenePath)
+                    : levelId == OperaSanctuaryProgress.Street ? !File.Exists(OperaFinaleLook.StreetScene)
                     : !generated.Contains($"{ScenesFolder}/{levelId}.unity"))
                     throw new FileNotFoundException($"LevelSequence lists '{levelId}' but there is no {LevelsFolder}/{levelId}.json.");
             generated.Insert(0, GenerateMainMenu(shared.HudPanelSettings));
@@ -130,6 +132,12 @@ namespace NullSpace.EditorTools
                 if (!File.Exists(OperaFinaleLook.StreetScene)) throw new FileNotFoundException(OperaFinaleLook.StreetScene);
                 all.Add(OperaFinaleLook.StreetScene);
             }
+            if (LevelSequence.Contains(TideCampaign.LevelId) && !all.Contains(TideCampaign.ScenePath)
+                && all.Contains($"{ScenesFolder}/{Playtests.C8Trial.LevelId}.unity"))
+            {
+                if (!File.Exists(TideCampaign.ScenePath)) throw new FileNotFoundException(TideCampaign.ScenePath);
+                all.Add(TideCampaign.ScenePath);
+            }
             var ordered = new List<string>();
             void Take(string path)
             {
@@ -138,7 +146,8 @@ namespace NullSpace.EditorTools
             Take(MainMenuScenePath);
             foreach (string levelId in LevelSequence.Levels)
             {
-                Take(levelId == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene : $"{ScenesFolder}/{levelId}.unity");
+                Take(levelId == TideCampaign.LevelId ? TideCampaign.ScenePath :
+                    levelId == OperaSanctuaryProgress.Street ? OperaFinaleLook.StreetScene : $"{ScenesFolder}/{levelId}.unity");
             }
             ordered.AddRange(all.OrderBy(p => p, StringComparer.Ordinal));
             return ordered;

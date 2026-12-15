@@ -172,3 +172,18 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | [Wood Table 001 · Diffuse 2K](https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_001/wood_table_001_diff_2k.png) | Dimitrios Savva（摄影）、Rico Cilliers（处理） | [CC0 1.0](https://polyhaven.com/license) | `42a0ed3b3ec0c47b6b7dc7c4a996d3827cd5abdefd76bd4baab15fb938682f7d` | 转 8 位并调为胡桃木色，用于 13 号、02 号和西弧廊的固定木作 |
 | [Wood Table 001 · Normal GL 2K](https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_001/wood_table_001_nor_gl_2k.png) | Dimitrios Savva（摄影）、Rico Cilliers（处理） | [CC0 1.0](https://polyhaven.com/license) | `989b53757e5555c5c06f12622efc2d1ac2fc8a2ffa40088f44bc130495281879` | 转 8 位，保留 OpenGL Y+，用于同一批木作 |
 | [Wood Table 001 · Rough 2K](https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_001/wood_table_001_rough_2k.png) | Dimitrios Savva（摄影）、Rico Cilliers（处理） | [CC0 1.0](https://polyhaven.com/license) | `56e67514689acae42cbf3c0e7d168614f79713ba8c8e05d1f8bcc884d87bfaf0` | 压到家具漆面所需的粗糙度范围，转为 URP 遮罩 A 通道，用于同一批木作 |
+
+## 《退潮之后》自制音频
+
+八段声音由[合成脚本](../GDD/AfterTheTide/B09/P6/Art/sound.py)使用振荡器和固定种子的噪声生成，未使用外部采样。B11 复查时逐字节比对了重新合成的音频与 P6 原件。均为单声道、24 kHz、16 位 PCM。
+
+| 文件 | 声音来源 | SHA-256 |
+|---|---|---|
+| Assets/ATTReview/P6/Sound/Breeze.wav | 项目自制。海风，长 12 秒。 | `c8ccb27570025ad6fc47d04819642b183a893416b530531889ce4849a4d606b6` |
+| Assets/ATTReview/P6/Sound/Drop.wav | 项目自制。滴水，长 2.8 秒。 | `f10639428820ee85394fd0305cf1ec684f8889d7e7176717596bcf69b3c432f2` |
+| Assets/ATTReview/P6/Sound/Horn.wav | 项目自制。总闸汽笛，长 6.5 秒。 | `c56eb56b254c43acf0ad0a4b367d4ef5594ea1beb671581f6df7207f4021772f` |
+| Assets/ATTReview/P6/Sound/Latch.wav | 项目自制。系泊与锁桥，长 2.8 秒。 | `e2a2bf8d211bb697db6c5e0e7f9b9f0af2baaf8702524dcb85123c5451913900` |
+| Assets/ATTReview/P6/Sound/Linen.wav | 项目自制。晾衣绳，长 12 秒。 | `d48c0b2c03a323da17ed8a64ac861cb7909f863f93430c63279cab9ee66e4226` |
+| Assets/ATTReview/P6/Sound/Quay.wav | 项目自制。近岸回声，长 12 秒。 | `27cdb7ca37868b193fc7a5ebffff27dd340d617aa71367980be33c35a0d6e321` |
+| Assets/ATTReview/P6/Sound/Spoon.wav | 项目自制。杯勺碰响，长 2.8 秒。 | `8e7c7f3fb7258936f0763b2979f1c39984853516adb27253a322004192fe87d6` |
+| Assets/ATTReview/P6/Sound/Vault.wav | 项目自制。倒港水下闷响，长 12 秒。 | `314dd3c3499455dc1ee4b95fbaf3077b39e9958b3215d3ce75f4e0e519619dc5` |

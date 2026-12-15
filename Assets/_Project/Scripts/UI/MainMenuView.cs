@@ -580,6 +580,8 @@ namespace NullSpace.UI
         {
             if (!IsUnlocked(levelId)) return false;
             Debug.Log($"[MainMenu] Select {levelId}");
+            if (levelId == TideCampaign.LevelId)
+                return TideCampaign.Enter(fromSelection: true);
             // Continue keeps a completed garden for exploration. Selecting it again replays it.
             if (levelId == NullSpace.Playtests.C8Trial.LevelId)
                 return LevelFlow.EnterGarden(replay: GameProgress.Current.IsCompleted(levelId));

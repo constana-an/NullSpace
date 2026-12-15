@@ -1,0 +1,10 @@
+ATT_P12_SCENES 54 levels=35 last=Level_C9_AfterTheTide
+  Pass ForwardLit (fp, metal) finished in 0.04 seconds. Local cache hits 32 (0.10s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+  Pass ForwardLit (fp, metal) finished in 0.03 seconds. Local cache hits 128 (0.12s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+  Pass ForwardLit (fp, metal) finished in 0.01 seconds. Local cache hits 32 (0.02s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+ATT_P12_VARIANTS Vertex 64 -> 50 exp2=2
+ATT_P12_VARIANTS Fragment 3072 -> 2340 exp2=36
+  Pass ForwardLit (fp, metal) finished in 0.28 seconds. Local cache hits 2340 (1.07s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+  Pass ForwardLit (fp, metal) finished in 0.01 seconds. Local cache hits 20 (0.02s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+  Pass ForwardLit (fp, metal) finished in 0.00 seconds. Local cache hits 8 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants.
+ATT_P12_BUILD 1015443511

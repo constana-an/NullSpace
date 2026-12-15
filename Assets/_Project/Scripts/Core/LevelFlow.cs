@@ -117,6 +117,7 @@ namespace NullSpace.Core
             LoadLevel(OperaReviewProgress.ResumeScene);
 #else
             if (ContinueTarget == NullSpace.Playtests.C8Trial.LevelId) EnterGarden();
+            else if (ContinueTarget == TideCampaign.LevelId) TideCampaign.Enter();
             else LoadLevel(ContinueTarget);
 #endif
         }

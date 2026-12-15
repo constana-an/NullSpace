@@ -1,0 +1,192 @@
+PackageQA / entry
+ATT_P12_ID 2d9ae606971945118ceba13528037851 entry Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK fresh-lock
+ATT_P12_CHECK before-garden
+ATT_P12_CHECK garden-remains-current
+ATT_P12_CHECK chapter-button
+ATT_P12_CHECK localized-selector
+ATT_P12_CHECK choose
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK first-checkpoint
+ATT_P4_STEP Main Home 0 (-212.00, 35.02, 155.00) Home
+ATT_P4_STEP Main Cafe 3091 (-200.06, 3.31, 3.96) Cafe
+ATT_P12_CHECK cafe-saved
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_PASS entry
+PackageQA / cafe
+ATT_P12_ID 2d9ae606971945118ceba13528037851 cafe Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK continue-target
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK cafe-restored
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_PASS cafe
+PackageQA / finish
+ATT_P12_ID 2d9ae606971945118ceba13528037851 finish Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK continue-target
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK resume-before-route
+ATT_P12_CHECK restart-chapter
+ATT_P4_STEP Main Home 0 (-212.00, 35.02, 155.00) Home
+ATT_P4_STEP Main Cafe 3091 (-200.06, 3.31, 3.96) Cafe
+ATT_P4_STEP Main Lock 5009 (-128.00, 1.81, 38.52) quay_1
+ATT_P4_STEP Main Winch 5678 (-129.05, 0.04, 55.49) arch_0
+ATT_P4_STEP Main Waterline 7084 (-122.67, 3.31, 47.87) store_2
+ATT_P4_STEP Main Canal 7148 (-122.67, 3.31, 47.87) store_2
+ATT_P4_STEP Main Pools 8103 (-80.00, 12.31, 85.17) Station
+ATT_P4_STEP Main Port 9672 (-40.08, 3.31, 107.00) Bell
+ATT_P4_STEP Main Bay 11543 (0.00, 6.31, 126.22) Bay
+ATT_P4_STEP Main Church 12510 (0.00, 6.31, 163.92) Church
+ATT_P4_STEP Main Loop 16613 (179.92, 24.01, 84.00) Bend0_0
+ATT_P4_STEP Main Tower 20811 (235.72, 36.01, 67.42) Tower
+ATT_P4_STEP Main Link 21603 (234.18, 23.05, 66.40) Middle
+ATT_P4_STEP Main ShoreDoor 21827 (225.51, 25.41, 61.26) ShoreDoor
+ATT_P4_STEP Main SeaLens 22104 (-78.64, -5.39, -122.13) Sea
+ATT_P4_STEP Main SeaReturn 22450 (-87.92, -2.99, -127.73) SeaDoor
+ATT_P4_STEP Main Ebb 23575 (235.65, 36.01, 67.38) Aligned
+ATT_P4_STEP Main Descent 25507 (235.65, 36.01, 67.38) Dusk
+ATT_P4_STEP Main Town 28506 (159.57, -28.99, 21.50) Dry
+ATT_P4_STEP Main Last 32920 (-88.65, -29.91, -128.17) Last
+ATT_P4_STEP Main Done 33064 (-201.94, 3.31, 4.77) End
+ATT_P12_CHECK finish-once
+ATT_P12_CHECK action-par-38
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_CHECK english-complete
+ATT_P12_PASS finish
+PackageQA / recover
+ATT_P12_ID 2d9ae606971945118ceba13528037851 recover Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK continue-target
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK resume-end-once
+ATT_P12_CHECK read-only-ebb
+ATT_P12_CHECK pull
+ATT_P12_CHECK replay-preserves-both-files
+ATT_P12_CHECK resume-without-duplicate
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_PASS recover
+PackageQA / complete
+ATT_P12_ID 2d9ae606971945118ceba13528037851 complete Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK continue-target
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK resume-end-once
+ATT_P12_CHECK read-only-ebb
+ATT_P12_CHECK pull
+ATT_P12_CHECK replay-preserves-both-files
+ATT_P12_CHECK resume-without-duplicate
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_PASS complete
+PackageQA / repeat
+ATT_P12_ID 2d9ae606971945118ceba13528037851 repeat Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK select-again
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK replay-keeps-best
+ATT_P4_STEP Visit Home 0 (-212.00, 35.02, 155.00) Home
+ATT_P4_STEP Visit Cafe 3091 (-200.06, 3.31, 3.96) Cafe
+ATT_P4_STEP Visit Lock 5009 (-128.00, 1.81, 38.52) quay_1
+ATT_P4_STEP Visit Salt 5678 (-129.05, 0.04, 55.49) arch_0
+ATT_P4_STEP Visit Winch 5870 (-129.00, 0.04, 63.92) Salt
+ATT_P4_STEP Visit Ladder 7289 (-122.41, 3.31, 45.35) store_2
+ATT_P4_STEP Visit Alley 7571 (-122.67, 3.31, 47.87) store_2
+ATT_P4_STEP Visit Waterline 8966 (-122.68, 3.31, 47.86) store_2
+ATT_P4_STEP Visit Canal 9030 (-122.68, 3.31, 47.86) store_2
+ATT_P4_STEP Visit Pools 9985 (-80.00, 12.31, 85.17) Station
+ATT_P4_STEP Visit Lift 11554 (-40.08, 3.31, 107.00) Bell
+ATT_P4_STEP Visit Port 12670 (-40.00, 3.31, 106.92) LiftBase
+ATT_P4_STEP Visit Bay 14542 (0.00, 6.31, 126.22) Bay
+ATT_P4_STEP Visit Laundry 15911 (0.00, 6.31, 163.92) Church
+ATT_P4_STEP Visit Church 16568 (-0.08, 6.31, 164.00) Church
+ATT_P4_STEP Visit Loop 20673 (179.92, 24.01, 84.00) Bend0_0
+ATT_P4_STEP Visit Tower 24787 (235.72, 36.01, 67.42) Tower
+ATT_P4_STEP Visit Link 25579 (234.18, 23.05, 66.40) Middle
+ATT_P4_STEP Visit ShoreDoor 25803 (225.51, 25.41, 61.26) ShoreDoor
+ATT_P4_STEP Visit SeaLens 26080 (-78.64, -5.39, -122.13) Sea
+ATT_P4_STEP Visit SeaReturn 26426 (-87.92, -2.99, -127.73) SeaDoor
+ATT_P4_STEP Visit Ebb 27551 (235.65, 36.01, 67.38) Aligned
+ATT_P4_STEP Visit Descent 29483 (235.65, 36.01, 67.38) Dusk
+ATT_P4_STEP Visit Town 32482 (159.57, -28.99, 21.50) Dry
+ATT_P4_STEP Visit Last 36896 (-88.65, -29.91, -128.17) Last
+ATT_P4_STEP Visit Done 37040 (-201.94, 3.31, 4.77) End
+ATT_P12_CHECK side-route-slower-keeps-best
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_PASS repeat
+PackageQA / preview
+ATT_P12_ID 2d9ae606971945118ceba13528037851 preview Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK direct-scene-read-only
+ATT_P12_PASS preview
+PackageQA / rehearsal
+ATT_P12_ID 2d9ae606971945118ceba13528037851 rehearsal Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK rehearsal-isolated
+ATT_P12_PASS rehearsal
+Views / entry
+ATT_P12_ID 2d9ae606971945118ceba13528037851 entry Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK fresh-lock
+ATT_P12_CHECK before-garden
+ATT_P12_CHECK garden-remains-current
+ATT_P12_CHECK chapter-button
+ATT_P12_CHECK localized-selector
+ATT_P12_CHECK choose
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK first-checkpoint
+ATT_P4_STEP Main Home 0 (-212.00, 35.02, 155.00) Home
+ATT_P4_STEP Main Cafe 3091 (-200.06, 3.31, 3.96) Cafe
+ATT_P12_CHECK cafe-saved
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_PASS entry
+Views / cafe
+ATT_P12_ID 2d9ae606971945118ceba13528037851 cafe Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK continue-target
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK cafe-restored
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_PASS cafe
+Views / finish
+ATT_P12_ID 2d9ae606971945118ceba13528037851 finish Apple M3
+ATT_P12_CHECK boot
+ATT_P12_CHECK continue-target
+ATT_P12_CHECK in-campaign
+ATT_P12_CHECK resume-before-route
+ATT_P12_CHECK restart-chapter
+ATT_P4_STEP Main Home 0 (-212.00, 35.02, 155.00) Home
+ATT_P4_STEP Main Cafe 3091 (-200.06, 3.31, 3.96) Cafe
+ATT_P4_STEP Main Lock 5009 (-128.00, 1.81, 38.52) quay_1
+ATT_P4_STEP Main Winch 5678 (-129.05, 0.04, 55.49) arch_0
+ATT_P4_STEP Main Waterline 7084 (-122.67, 3.31, 47.87) store_2
+ATT_P4_STEP Main Canal 7148 (-122.67, 3.31, 47.87) store_2
+ATT_P4_STEP Main Pools 8103 (-80.00, 12.31, 85.17) Station
+ATT_P4_STEP Main Port 9672 (-40.08, 3.31, 107.00) Bell
+ATT_P4_STEP Main Bay 11543 (0.00, 6.31, 126.22) Bay
+ATT_P4_STEP Main Church 12510 (0.00, 6.31, 163.92) Church
+ATT_P4_STEP Main Loop 16613 (179.92, 24.01, 84.00) Bend0_0
+ATT_P4_STEP Main Tower 20811 (235.72, 36.01, 67.42) Tower
+ATT_P4_STEP Main Link 21603 (234.18, 23.05, 66.40) Middle
+ATT_P4_STEP Main ShoreDoor 21827 (225.51, 25.41, 61.26) ShoreDoor
+ATT_P4_STEP Main SeaLens 22104 (-78.64, -5.39, -122.13) Sea
+ATT_P4_STEP Main SeaReturn 22450 (-87.92, -2.99, -127.73) SeaDoor
+ATT_P4_STEP Main Ebb 23575 (235.65, 36.01, 67.38) Aligned
+ATT_P4_STEP Main Descent 25507 (235.65, 36.01, 67.38) Dusk
+ATT_P4_STEP Main Town 28506 (159.57, -28.99, 21.50) Dry
+ATT_P4_STEP Main Last 32920 (-88.65, -29.91, -128.17) Last
+ATT_P4_STEP Main Done 33064 (-201.94, 3.31, 4.77) End
+ATT_P12_CHECK finish-once
+ATT_P12_CHECK action-par-38
+ATT_P12_CHECK back
+ATT_P12_CHECK menu-restored
+ATT_P12_CHECK english-complete
+ATT_P12_PASS finish

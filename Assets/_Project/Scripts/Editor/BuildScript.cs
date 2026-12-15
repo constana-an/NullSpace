@@ -198,7 +198,7 @@ namespace NullSpace.EditorTools
         {
             string id = Path.GetFileNameWithoutExtension(path);
             return id != OperaSanctuaryProgress.Opera && id != OperaSanctuaryProgress.Street
-                && id != Playtests.C8Trial.LevelId || LevelSequence.Contains(id);
+                && id != Playtests.C8Trial.LevelId && id != TideCampaign.LevelId || LevelSequence.Contains(id);
         }
 
         public static bool IsSandbox(string scenePath) =>

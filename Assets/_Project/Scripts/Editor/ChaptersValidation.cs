@@ -47,6 +47,7 @@ namespace NullSpace.EditorTools
                 .ToList();
 
             if (File.Exists(OperaFinaleLook.StreetScene)) levelIds.Add(OperaSanctuaryProgress.Street);
+            if (File.Exists(TideCampaign.ScenePath)) levelIds.Add(TideCampaign.LevelId);
             Dictionary<string, CopyEntry> copy = ReadCopyTable();
             Chapters.ParseTable(json, levelIds, LevelStyleResolver.StyleNames, copy.Keys.ToList());
 

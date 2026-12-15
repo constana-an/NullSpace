@@ -211,6 +211,11 @@
       "source": "autoplay"
     },
     {
+      "levelId": "Level_C9_AfterTheTide",
+      "parMoves": 38,
+      "source": "autoplay"
+    },
+    {
       "levelId": "Level_C8_BorrowedScenery",
       "parMoves": 11,
       "source": "autoplay"
