@@ -178,15 +178,25 @@ def frame_bar(width, depth, length, inner_bevel, edge_bevel, flush=False):
     return m
 
 
+def door_lining(length):
+    """Door frame bar (2026-12-15, ch1 door pass): same 0.15 × 0.35 envelope as before, but stepped like the room's
+    cornice: a lining (big bevel on the opening side +x) set 1.5 cm back, with a 4.5 cm fillet along the outer edge
+    standing full depth. Under the outline the frame reads as two bands instead of one flat bar. The fillet's outer
+    face sits 5 mm outside the lining's, so the two never share a plane (no z-fighting)."""
+    return layered([
+        (-0.070, 0.075, -0.160, 0.160, (FRAME_INNER_BEVEL, FRAME_EDGE_BEVEL, FRAME_EDGE_BEVEL, FRAME_INNER_BEVEL)),
+        (-0.075, -0.030, -0.175, 0.175, (0.008, 0.0, 0.0, 0.008)),
+    ], -length / 2, length / 2)
+
+
 def door_jamb():
-    return frame_bar(0.15, 0.35, 2.35, FRAME_INNER_BEVEL, FRAME_EDGE_BEVEL)
+    return door_lining(2.35)
 
 
 def door_head():
     """Lintel between the jambs (2.2 long, opening side +x = downwards once placed) plus a header cap that runs over
     both jambs (2.5 m) and stands 2.5 cm proud of both faces: reads as a lintel, not a fourth frame bar (C-11)."""
-    m = frame_bar(0.15, 0.35, 2.2, FRAME_INNER_BEVEL, FRAME_EDGE_BEVEL)
-    return m
+    return door_lining(2.2)
 
 
 def door_head_cap():
@@ -459,6 +469,16 @@ def arch_architrave():
     return layered([(-0.06, 0.06, 0.0, 0.06, (0.025, 0.01, 0.0, 0.0))])
 
 
+def arch_door_corner_block():
+    """Corner block at the top corners of a door surround (2026-12-15): 0.32 square (x across, y up), 0.08 proud
+    (above the 0.06 architrave and the 0.075 lintel cap, so their ends die inside the block), front edges chamfered, with a raised 0.14 square
+    boss 0.09 proud in the middle. Same Navy as the pilaster plinths that now stand at the foot of the surround."""
+    m = MeshData()
+    m.extrude_profile(chamfered_rect(-0.16, 0.16, 0.0, 0.08, (0.012, 0.012, 0.0, 0.0)), -0.16, 0.16)
+    m.extrude_profile(chamfered_rect(-0.07, 0.07, 0.0, 0.09, (0.012, 0.012, 0.0, 0.0)), -0.07, 0.07)
+    return m
+
+
 def arch_sill():
     """Window ledge: 0.05 thick (x = up), 0.09 proud, chamfered top front edge."""
     return layered([(-0.025, 0.025, 0.0, 0.09, (0.012, 0.006, 0.0, 0.0))])
@@ -499,6 +519,7 @@ def main():
         ("SM_Arch_Belt", arch_belt(), 1),
         ("SM_Arch_Beam", arch_beam(), 1),
         ("SM_Arch_Architrave", arch_architrave(), 1),
+        ("SM_Arch_DoorCornerBlock", arch_door_corner_block(), 1),
         ("SM_Arch_Sill", arch_sill(), 1),
         ("SM_Arch_Trim", arch_trim(), 1),
     ]

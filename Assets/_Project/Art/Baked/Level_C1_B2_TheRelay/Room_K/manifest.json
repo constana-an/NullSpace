@@ -1,20 +1,20 @@
 {
  "level": "Level_C1_B2_TheRelay",
  "room": "Room_K",
- "hash": "c696f83110709e453e281c2d241cc610",
+ "hash": "baecc2d881a6381ea7f810d53f0afd0e",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 18.87,
+ "texelsPerMetre": 18.86,
  "mean": [
-  0.08159631490707397,
-  0.03003445267677307,
-  0.02257898449897766
+  0.08053172379732132,
+  0.029649697244167328,
+  0.022278254851698875
  ],
- "coverage": 0.8629417419433594,
- "bakeSeconds": 13.9,
- "denoiseSeconds": 0.8,
- "totalSeconds": 15.0,
- "targetTriangles": 2324,
- "occluderTriangles": 18810
+ "coverage": 0.8674468994140625,
+ "bakeSeconds": 55.8,
+ "denoiseSeconds": 3.1,
+ "totalSeconds": 59.7,
+ "targetTriangles": 2588,
+ "occluderTriangles": 20430
 }

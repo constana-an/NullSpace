@@ -1,20 +1,20 @@
 {
  "level": "Level_C2_B2_TwoTurns",
  "room": "Room_D",
- "hash": "4818ff21a51eec27954d218992e4e997",
+ "hash": "367ae97b72a788e8f7f4c83131da4ad8",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 15.44,
+ "texelsPerMetre": 15.24,
  "mean": [
-  0.03535791113972664,
-  0.012390149757266045,
-  0.009645625948905945
+  0.032660119235515594,
+  0.011362826451659203,
+  0.008815623819828033
  ],
- "coverage": 0.8212623596191406,
- "bakeSeconds": 38.0,
- "denoiseSeconds": 1.9,
- "totalSeconds": 40.4,
- "targetTriangles": 3051,
- "occluderTriangles": 21528
+ "coverage": 0.8014335632324219,
+ "bakeSeconds": 32.2,
+ "denoiseSeconds": 1.0,
+ "totalSeconds": 33.8,
+ "targetTriangles": 3204,
+ "occluderTriangles": 22388
 }

@@ -1,20 +1,20 @@
 {
  "level": "Level_C1M_07_WayBack",
  "room": "Room_G",
- "hash": "b913ea98a4bda2f314190e6c8d782fe0",
+ "hash": "cbce427eab3b7a7172628d0c164df073",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
  "texelsPerMetre": 18.92,
  "mean": [
-  0.07990085333585739,
-  0.029458554461598396,
-  0.022414064034819603
+  0.07798825204372406,
+  0.028742365539073944,
+  0.021859146654605865
  ],
- "coverage": 0.8441390991210938,
- "bakeSeconds": 463.9,
- "denoiseSeconds": 5.3,
- "totalSeconds": 470.6,
- "targetTriangles": 2052,
- "occluderTriangles": 15002
+ "coverage": 0.8637733459472656,
+ "bakeSeconds": 41.2,
+ "denoiseSeconds": 6.9,
+ "totalSeconds": 52.5,
+ "targetTriangles": 2206,
+ "occluderTriangles": 15602
 }

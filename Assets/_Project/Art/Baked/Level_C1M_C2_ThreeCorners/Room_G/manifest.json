@@ -1,20 +1,20 @@
 {
  "level": "Level_C1M_C2_ThreeCorners",
  "room": "Room_G",
- "hash": "08f63257cfaa43dffc42bdded0e72720",
+ "hash": "4a0795cf8d28a70f1a2e75769425bd6e",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
  "texelsPerMetre": 18.92,
  "mean": [
-  0.08568446338176727,
-  0.03284545987844467,
-  0.025100024417042732
+  0.08356406539678574,
+  0.03205246850848198,
+  0.024494802579283714
  ],
- "coverage": 0.8425025939941406,
- "bakeSeconds": 46.8,
- "denoiseSeconds": 2.8,
- "totalSeconds": 51.1,
- "targetTriangles": 2052,
- "occluderTriangles": 19864
+ "coverage": 0.8637733459472656,
+ "bakeSeconds": 38.6,
+ "denoiseSeconds": 0.8,
+ "totalSeconds": 40.2,
+ "targetTriangles": 2206,
+ "occluderTriangles": 21304
 }

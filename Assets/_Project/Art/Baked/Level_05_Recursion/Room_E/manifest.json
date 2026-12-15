@@ -1,20 +1,20 @@
 {
  "level": "Level_05_Recursion",
  "room": "Room_E",
- "hash": "f15b149e7eb7470c8c4fa10e4229c456",
+ "hash": "a995f9bba22d3df675c5c84bfbb6c933",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 15.23,
+ "texelsPerMetre": 14.98,
  "mean": [
-  0.04361573979258537,
-  0.015298549085855484,
-  0.011442548595368862
+  0.042583953589200974,
+  0.014944080263376236,
+  0.011188545264303684
  ],
- "coverage": 0.8337593078613281,
- "bakeSeconds": 14.6,
- "denoiseSeconds": 0.7,
- "totalSeconds": 15.8,
- "targetTriangles": 3046,
- "occluderTriangles": 14552
+ "coverage": 0.8197479248046875,
+ "bakeSeconds": 33.1,
+ "denoiseSeconds": 0.9,
+ "totalSeconds": 34.8,
+ "targetTriangles": 3354,
+ "occluderTriangles": 15452
 }

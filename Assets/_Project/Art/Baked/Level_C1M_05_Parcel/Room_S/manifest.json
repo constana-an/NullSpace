@@ -1,20 +1,20 @@
 {
  "level": "Level_C1M_05_Parcel",
  "room": "Room_S",
- "hash": "dfb96b2a4ee3349b1432728227e05020",
+ "hash": "11ffbbb8196fc04516beb65720e7bc5a",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 16.85,
+ "texelsPerMetre": 16.8,
  "mean": [
-  0.07824535667896271,
-  0.031174391508102417,
-  0.02355215884745121
+  0.07696365565061569,
+  0.030609814450144768,
+  0.023068273440003395
  ],
- "coverage": 0.7969551086425781,
- "bakeSeconds": 61.1,
- "denoiseSeconds": 3.8,
- "totalSeconds": 69.2,
- "targetTriangles": 2666,
- "occluderTriangles": 16092
+ "coverage": 0.8275947570800781,
+ "bakeSeconds": 63.7,
+ "denoiseSeconds": 3.3,
+ "totalSeconds": 72.0,
+ "targetTriangles": 2822,
+ "occluderTriangles": 17072
 }

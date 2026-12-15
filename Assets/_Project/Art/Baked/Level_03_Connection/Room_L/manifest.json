@@ -1,20 +1,20 @@
 {
  "level": "Level_03_Connection",
  "room": "Room_L",
- "hash": "5c4c8f7c3a9d3c982fa93d9ea0842de6",
+ "hash": "e693694f17d72e1af137d644eaeae252",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 18.35,
+ "texelsPerMetre": 18.37,
  "mean": [
-  0.061622925102710724,
-  0.024521930143237114,
-  0.01841999962925911
+  0.061260100454092026,
+  0.02435212954878807,
+  0.01828920468688011
  ],
- "coverage": 0.8324470520019531,
- "bakeSeconds": 35.2,
- "denoiseSeconds": 0.8,
- "totalSeconds": 36.3,
- "targetTriangles": 2442,
- "occluderTriangles": 14844
+ "coverage": 0.8456878662109375,
+ "bakeSeconds": 50.4,
+ "denoiseSeconds": 1.4,
+ "totalSeconds": 54.6,
+ "targetTriangles": 2558,
+ "occluderTriangles": 15564
 }

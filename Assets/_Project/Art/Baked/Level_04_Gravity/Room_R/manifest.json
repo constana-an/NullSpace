@@ -1,20 +1,20 @@
 {
  "level": "Level_04_Gravity",
  "room": "Room_R",
- "hash": "a0659f45e05021f8561e399b47a1b5a2",
+ "hash": "809f8e8dde363de18d5a54d32a490dcd",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 15.04,
+ "texelsPerMetre": 14.81,
  "mean": [
-  0.004400776699185371,
-  0.002651366638019681,
-  0.0019712601788342
+  0.004338280763477087,
+  0.0026122310664504766,
+  0.0019424615893512964
  ],
- "coverage": 0.726226806640625,
- "bakeSeconds": 8.8,
- "denoiseSeconds": 0.7,
- "totalSeconds": 9.8,
- "targetTriangles": 2502,
- "occluderTriangles": 4982
+ "coverage": 0.6982231140136719,
+ "bakeSeconds": 43.8,
+ "denoiseSeconds": 1.4,
+ "totalSeconds": 45.6,
+ "targetTriangles": 2596,
+ "occluderTriangles": 5122
 }

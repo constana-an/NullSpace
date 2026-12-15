@@ -1,20 +1,20 @@
 {
  "level": "Level_C1_B1_BurnTheBridge",
  "room": "Room_A",
- "hash": "abbc56247d0e652cf8c530ac6995ac76",
+ "hash": "7d44bb6c31368284261a2d90e2495090",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
- "texelsPerMetre": 19.3,
+ "texelsPerMetre": 19.21,
  "mean": [
-  0.03464116156101227,
-  0.0120340371504426,
-  0.00931715127080679
+  0.03483051061630249,
+  0.012081854045391083,
+  0.009374734945595264
  ],
- "coverage": 0.8487167358398438,
- "bakeSeconds": 19.8,
- "denoiseSeconds": 0.8,
- "totalSeconds": 20.9,
- "targetTriangles": 2242,
- "occluderTriangles": 21094
+ "coverage": 0.8402748107910156,
+ "bakeSeconds": 42.4,
+ "denoiseSeconds": 2.3,
+ "totalSeconds": 50.4,
+ "targetTriangles": 2358,
+ "occluderTriangles": 22354
 }

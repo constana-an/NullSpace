@@ -14,7 +14,8 @@ namespace NullSpace.EditorTools
     /// - Navy pilasters on the 2 m panel grid (corners always, then every ≥ 3.5 m where the wall is free), on plinths;
     /// - a Navy stepped cornice under the ceiling and a belt course just below the window sills (chair rail at 1 m in
     ///   rooms without windows), Navy sill ledges under the windows;
-    /// - raised wall-coloured surrounds round doors and windows (deeper reveals, C-6 / C-11);
+    /// - raised wall-coloured surrounds round doors and windows (deeper reveals, C-6 / C-11); door surrounds stand on Navy
+    ///   plinths and carry Navy corner blocks (2026-12-15);
     /// - Navy ceiling beams on the 2 m grid (coffers when the room is wide enough), hanging under the skylight;
     /// - outside: a Navy parapet, a base band and pilasters on the facade seen through other rooms' windows (C-1).
     /// Hard limits: nothing protrudes more than <see cref="MaxRelief"/> into a room; rotatable rooms (every rotating face
@@ -38,6 +39,7 @@ namespace NullSpace.EditorTools
         const string SM_Architrave = "SM_Arch_Architrave";
         const string SM_Sill = "SM_Arch_Sill";
         const string SM_Trim = "SM_Arch_Trim";
+        const string SM_DoorCornerBlock = "SM_Arch_DoorCornerBlock";
 
         const float PilasterWidth = 0.36f;
         const float PilasterMinSpacing = 3.5f;
@@ -47,6 +49,7 @@ namespace NullSpace.EditorTools
         const float DoorSurround = 0.30f;
         const float WindowSurround = 0.20f;
         const float SurroundDepth = 0.06f;
+        const float BlockOverlap = 0.01f;
         const float SillThickness = 0.05f;
         const float TrimWidth = 0.34f;
         const float AxisFrameWidth = 0.24f;
@@ -95,7 +98,7 @@ namespace NullSpace.EditorTools
                 Pilasters(relief, room, wall, beltTop);
                 Rail(relief, wall, SM_Cornice, room.size.y - CorniceHeight * 0.5f, CorniceHeight, true);
                 Rail(relief, wall, SM_Belt, beltTop - BeltHeight * 0.5f, BeltHeight, false);
-                foreach (DoorLayout door in room.doors.Where(d => d.Side == wall.Side)) DoorSurroundMesh(surrounds, wall, door);
+                foreach (DoorLayout door in room.doors.Where(d => d.Side == wall.Side)) DoorSurroundMesh(surrounds, relief, wall, door);
                 foreach (WindowLayout window in room.windows.Where(w => w.Side == wall.Side)) WindowSurroundMesh(surrounds, relief, wall, window);
             }
             if (room.ceiling) Beams(relief, room, skylightHole);
@@ -233,19 +236,32 @@ namespace NullSpace.EditorTools
             }
         }
 
-        void DoorSurroundMesh(PartMeshBuilder b, Wall w, DoorLayout d)
+        /// <summary>
+        /// Door casing (2026-12-15 ch1 door pass): wall-coloured architrave legs and head between Navy blocks that tie
+        /// the door to the room's pilaster system: a pilaster plinth at the foot of each leg and a corner block with a
+        /// square boss at each top corner. Blocks overlap the legs / head by <see cref="BlockOverlap"/> and the frame
+        /// by the same, so every abutting end dies inside a block (no coplanar faces).
+        /// </summary>
+        void DoorSurroundMesh(PartMeshBuilder b, PartMeshBuilder navy, Wall w, DoorLayout d)
         {
             ArtKit.Module m = m_Kit.Get(SM_Architrave);
+            ArtKit.Module plinth = m_Kit.Get(SM_PilasterBase), corner = m_Kit.Get(SM_DoorCornerBlock);
             float inner = d.width * 0.5f + d.frameThickness, top = d.height + d.frameThickness;
+            float plinthH = plinth.Bounds.size.y, blockW = DoorSurround + 2f * BlockOverlap;
+            float legY0 = plinthH - BlockOverlap, legY1 = top + BlockOverlap;
             foreach (float sign in new[] { -1f, 1f })
             {
                 float u = d.offset + sign * (inner + DoorSurround * 0.5f);
                 // Opening side (+x of the module) towards the door.
-                b.Add(m, P(w, u, top * 0.5f), AxisMap.Fitted(-sign * w.Tangent, DoorSurround, 0.03f),
-                    AxisMap.Fitted(Vector3.up, top, 0f), AxisMap.Raw(w.Inward));
+                b.Add(m, P(w, u, (legY0 + legY1) * 0.5f), AxisMap.Fitted(-sign * w.Tangent, DoorSurround, 0.03f),
+                    AxisMap.Fitted(Vector3.up, legY1 - legY0, 0f), AxisMap.Raw(w.Inward));
+                navy.Add(plinth, P(w, u, plinthH * 0.5f), AxisMap.Fitted(w.Tangent, blockW, 0.03f), AxisMap.Raw(Vector3.up),
+                    AxisMap.Raw(w.Inward));
+                navy.Add(corner, P(w, u, top + DoorSurround * 0.5f), AxisMap.Fitted(w.Tangent, blockW, 0.03f),
+                    AxisMap.Fitted(Vector3.up, blockW, 0.03f), AxisMap.Raw(w.Inward));
             }
             b.Add(m, P(w, d.offset, top + DoorSurround * 0.5f), AxisMap.Fitted(Vector3.down, DoorSurround, 0.03f),
-                AxisMap.Fitted(w.Tangent, 2f * (inner + DoorSurround), 0f), AxisMap.Raw(w.Inward));
+                AxisMap.Fitted(w.Tangent, 2f * inner, 0f), AxisMap.Raw(w.Inward));
         }
 
         void WindowSurroundMesh(PartMeshBuilder surround, PartMeshBuilder relief, Wall w, WindowLayout win)

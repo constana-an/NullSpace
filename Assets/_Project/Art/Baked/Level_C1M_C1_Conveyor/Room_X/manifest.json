@@ -1,20 +1,20 @@
 {
  "level": "Level_C1M_C1_Conveyor",
  "room": "Room_X",
- "hash": "2ceb34bdb647b76be1feb2fd80c14ac3",
+ "hash": "ab63ee0c68935aac4bc0215c8c176961",
  "version": "art-bake-3",
  "lightmap": 512,
  "samples": 512,
  "texelsPerMetre": 15.68,
  "mean": [
-  0.10219869017601013,
-  0.03641369938850403,
-  0.026985514909029007
+  0.10199502855539322,
+  0.03649800270795822,
+  0.027073871344327927
  ],
- "coverage": 0.8299598693847656,
- "bakeSeconds": 40.9,
- "denoiseSeconds": 2.3,
- "totalSeconds": 45.4,
- "targetTriangles": 2994,
- "occluderTriangles": 20058
+ "coverage": 0.8238372802734375,
+ "bakeSeconds": 44.6,
+ "denoiseSeconds": 1.5,
+ "totalSeconds": 47.0,
+ "targetTriangles": 3110,
+ "occluderTriangles": 21478
 }
