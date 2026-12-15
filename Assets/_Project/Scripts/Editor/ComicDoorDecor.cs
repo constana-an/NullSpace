@@ -134,12 +134,32 @@ namespace NullSpace.EditorTools
                 return;
             }
 
-            // lintel cap and ink corner blocks (above 2.2 m: no clearance concern)
+            // Casing details (2026-12-15 ch2 door pass, ligne claire): plinth blocks at the foot, casing-coloured corner
+            // blocks with a cream diamond boss (the ink blocks read as holes), a cream frieze between the head and a
+            // deeper cap. All above 2.2 m or outside the opening (no clearance concern). Every piece keeps the
+            // DoorFrame_<socket>_ prefix, so it flashes with the casing and hides with a concealed door. Depths (proud
+            // of each wall face) all differ, and every abutting end dies inside a larger piece: no coplanar faces.
             float f = door.frameThickness, t = room.wallThickness, w = door.width, h = door.height;
-            Box(geometry, prefix + "Cap", o + up * (h + f + 0.04f), r, new Vector3(w + 2f * f + 0.14f, 0.08f, t + 0.16f), casing);
+            Material cream = mat("Plate");
+            const float gap = 0.004f, plinthH = 0.30f, plinthOut = 0.05f, block = 0.06f;
+            const float friezeH = 0.06f, capH = 0.09f, capOver = 0.10f;
             foreach (int side in new[] { -1, 1 })
-                Box(geometry, prefix + (side < 0 ? "CornerL" : "CornerR"), o + up * (h + f * 0.5f) + right * (side * (w * 0.5f + f * 0.5f)),
-                    r, new Vector3(f + 0.004f, f + 0.004f, t + 0.12f), mat("Ink"));
+            {
+                string lr = side < 0 ? "L" : "R";
+                float x0 = w * 0.5f + gap;                         // opening-side face, 4 mm behind the jamb's
+                float px1 = w * 0.5f + f + plinthOut;
+                Box(geometry, prefix + "Plinth" + lr, o + up * (plinthH * 0.5f) + right * (side * (x0 + px1) * 0.5f), r,
+                    new Vector3(px1 - x0, plinthH, t + 0.14f), casing);
+                float bx1 = w * 0.5f + f + block + gap, by0 = h + gap, by1 = h + f + block + gap;
+                Vector3 bc = o + up * ((by0 + by1) * 0.5f) + right * (side * (x0 + bx1) * 0.5f);
+                Box(geometry, prefix + "Corner" + lr, bc, r, new Vector3(bx1 - x0, by1 - by0, t + 0.15f), casing);
+                Box(geometry, prefix + "Corner" + lr + "_Boss", bc, r * Quaternion.Euler(0f, 0f, 45f),
+                    new Vector3(0.085f, 0.085f, t + 0.18f), cream);
+            }
+            float fy0 = h + f - gap, fy1 = h + f + friezeH + 0.005f;
+            Box(geometry, prefix + "Frieze", o + up * ((fy0 + fy1) * 0.5f), r, new Vector3(w + 0.04f, fy1 - fy0, t + 0.11f), cream);
+            Box(geometry, prefix + "Cap", o + up * (h + f + friezeH + capH * 0.5f), r,
+                new Vector3(w + 2f * (f + capOver), capH, t + 0.19f), casing);
         }
 
         static int Dominant(Vector3 v)
@@ -180,7 +200,7 @@ namespace NullSpace.EditorTools
             float leafW = w * 0.5f - 0.006f, leafH = h - 0.012f;
             var hinges = new List<Transform>();
             var angles = new List<float>();
-            Material[] mats = { mat("DoorWood"), mat("Ink") };
+            Material[] mats = { mat("DoorWood"), mat(door.IsHatch ? "Ink" : "DoorBrass") };
             foreach (int side in new[] { -1, 1 })
             {
                 var hinge = new GameObject($"{LeavesPrefix}{door.socketId}_Hinge{(side < 0 ? "L" : "R")}").transform;
@@ -266,6 +286,8 @@ namespace NullSpace.EditorTools
                 Slab(1, hx - 0.02f, hx + 0.02f, 0.86f, 1.06f, -T - 0.055f, -T - 0.035f, false);
                 foreach (float y in new[] { 0.32f, lh - 0.42f })
                     Slab(1, 0.0f, 0.05f, y, y + 0.16f, -T - 0.012f, -T + 0.002f, false);
+                // brass kick plate under the lower panel (2026-12-15)
+                Slab(1, 0.07f, lw - 0.05f, 0.04f, 0.17f, -T - 0.006f, -T, false);
             }
             else
             {

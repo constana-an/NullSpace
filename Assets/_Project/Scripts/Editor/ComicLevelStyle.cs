@@ -50,7 +50,7 @@ namespace NullSpace.EditorTools
         public static readonly Color SensorRing = Hex("#F2C53D"), SensorEye = Hex("#FFF3B8"), ShaftTint = Hex("#FFF09A");
         public static readonly Color Crate = Hex("#D99A4E"), Bench = Hex("#B8743C"), MembraneRim = Hex("#BFEDEB"), MembraneCore = Hex("#FFFFF4");
         public static readonly Color MembraneRing = Hex("#8FD6D6"), Patch = Hex("#FFD24A"), SkylightSky = Hex("#BFE6EE");
-        public static readonly Color DoorWood = Hex("#E2AE6A"), DoorPanel = Hex("#C98A42"), Paper = Hex("#FBF5E4"), PaperFold = Hex("#E7D7B4");
+        public static readonly Color DoorWood = Hex("#E2AE6A"), DoorPanel = Hex("#C98A42"), DoorLeafPanel = Hex("#F0C788"), DoorBrass = Hex("#EDBA3E"), Paper = Hex("#FBF5E4"), PaperFold = Hex("#E7D7B4");
 
         readonly Dictionary<string, Material> m_Mats = new Dictionary<string, Material>();
         int m_NextId;
@@ -89,13 +89,16 @@ namespace NullSpace.EditorTools
             // Comic_v3 doors (ComicDoorDecor): wooden leaves (raised panels in the alt tone), fold sheets of paper (the
             // folded half in the alt tone), casings in Navy / Signal Red with a wooden lining (alt) facing the opening.
             float wood = NextId(), panel = NextId(), paper = NextId(), paperFold = NextId();
-            ToonIds("DoorWood", DoorWood, DoorPanel, wood, panel);
+            // 2026-12-15: leaf panels a lit shade lighter than the stiles (the brown panels read as holes), brass hardware
+            ToonIds("DoorWood", DoorWood, DoorLeafPanel, wood, panel);
             ToonIds("Paper", Paper, PaperFold, paper, paperFold);
             ToonIds("CasingNavy", Navy, DoorPanel, m_Mats["FrameNavy"].GetFloat("_ComicId"), panel);
             ToonIds("CasingRed", Red, DoorPanel, m_Mats["FrameRed"].GetFloat("_ComicId"), panel);
             // Comic_v4 polish: the swing vestibule (ComicDoorDecor.Vestibule) is navy like MembraneOffline (its back face)
             // but its sides (base) and floor / ceiling (alt) carry their own ids, so its inner corners are inked.
             ToonIds("Vestibule", Navy, Navy, NextId(), NextId()).SetFloat("_Unlit", 1f);
+            // 2026-12-15 brass door hardware: last, so every earlier id stays where it was
+            Toon("DoorBrass", DoorBrass);
 
             Material glass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Glass", ShaftShader);
             glass.SetColor("_Color", new Color(1f, 1f, 1f, 0.06f));
