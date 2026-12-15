@@ -22,10 +22,11 @@ namespace NullSpace.EditorTools
                     Box(section,"Seam",delta*(i/run)-down*.003f,new(.047f,.005f,2.4f),ink,false,angle);
             }
 
-            trial.outside=Deck("Outside",-10.5f,0,0,5,5);
+            // Keep the same checkpoint collider all the way to the courtyard walls.
+            trial.outside=Campaign ? Deck("Outside",-11.5f,0,0,7,13.7f) : Deck("Outside",-10.5f,0,0,5,5);
             RainGate(court);
-            Box(yard,"Back",new(12.65f,3,5.15f),new(33.7f,10,.3f),null);
-            Box(yard,"Parapet",new(12.65f,-.45f,5.15f),new(33.7f,2.1f,.3f),stone,false);
+            if (!Campaign) Box(yard,"Back",new(12.65f,3,5.15f),new(33.7f,10,.3f),null);
+            Box(yard,"Parapet",new(12.65f,-.45f,5.15f),new(33.7f,2.1f,.3f),stone,Campaign);
             Box(yard,"WestWing",new(-7.6f,1.4f,5),new(1.55f,3.8f,.26f),ink);
             Slope(new(-5.6f,0,5),-90,12,8);
             trial.high=Deck("High",7.3f,8,18.25f,25.8f,2.5f);
@@ -145,6 +146,25 @@ namespace NullSpace.EditorTools
             cam.farClipPlane=42;
             cam.depth=-3;
             cam.transform.SetPositionAndRotation(new(-11.62f,1.61f,0),Quaternion.Euler(0,90,0));
+        }
+
+        // Collision belongs to the visible stone and wood. There is no full-height
+        // plane above the handrail or between the two banks.
+        void BankRail(Vector3 center,float length,float yaw=0)
+        {
+            var root=Group("Bank rail",yard);
+            root.SetPositionAndRotation(center,Quaternion.Euler(0,yaw,0));
+            Box(root,"Base",new(0,-.19f,0),new(length,.62f,.2f),stone);
+            Box(root,"Rail",new(0,.82f,0),new(length,.1f,.16f),wood);
+            Box(root,"Rail",new(0,.35f,0),new(length,.07f,.09f),wood);
+            int bays=Mathf.CeilToInt(length/1.8f);
+            for(int i=0;i<=bays;i++)
+            {
+                float x=(length-.16f)*(i/(float)bays-.5f);
+                Box(root,"Post",new(x,.445f,0),new(.12f,.65f,.12f),accent);
+                Box(root,"StoneSill",new(x,.19f,0),new(.16f,.14f,.16f),stone,false);
+                Box(root,"Rim",new(x,.735f,0),new(.132f,.036f,.132f),wood,false);
+            }
         }
 
         void RainGate(C8Courtyard court)

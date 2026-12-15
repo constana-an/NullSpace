@@ -4,6 +4,7 @@ using NullSpace.Playtests;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
 
 namespace NullSpace.EditorTools
@@ -35,6 +36,13 @@ namespace NullSpace.EditorTools
                 RenderSettings.fogColor = new(.715f,.81f,.846f);
                 var shade=yard.gameObject.AddComponent<C8ContactShade>();
                 shade.viewer=player;
+                // Only the walking view needs edge filtering. Framing and reflection
+                // cameras can change discontinuously and feed the main view.
+                var view=player.GetUniversalAdditionalCameraData();
+                view.renderPostProcessing=true;
+                view.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
+                if (PrefabUtility.IsPartOfPrefabInstance(view))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(view);
                 player.clearFlags = CameraClearFlags.Skybox;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(player);
                 foreach (var c in yard.GetComponentsInChildren<Camera>(true))
@@ -262,7 +270,10 @@ namespace NullSpace.EditorTools
             Eaves(entry,new(0,3.2f,0),5,2.8f);
             foreach (int s in new[]{-1,1})
             {
-                Member(entry,"Limewash",new(s*4.34f,1.46f,0),new(5.18f,2.92f,.32f));
+                var wing=new Vector3(s*4.34f,1.46f,0);
+                var size=new Vector3(5.18f,2.92f,.32f);
+                Member(entry,"Limewash",wing,size);
+                Box(entry,"Gate wing",wing,size,null);
                 Member(entry,"masonry",new(s*4.34f,.17f,0),new(5.2f,.34f,.38f));
                 Eaves(entry,new(s*4.62f,2.91f,0),5.62f,.72f,.29f);
             }

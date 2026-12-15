@@ -179,7 +179,8 @@ namespace NullSpace.EditorTools
                     Box(yard,"GalleryRib",new(107.8f+i*1.47f,12.2f,sign*1.43f),new(.13f,2.8f,.12f),ink,false);
             }
             Box(yard,"Soffit",new(108.4f,13.93f,0),new(9.2f,.5f,3.26f),ink);
-            Box(yard,"EndGlass",new(113,12.29f,0),new(.12f,3.1f,3),null);
+            if (Campaign) BankRail(new(113.04f,10.8f,0),3,90);
+            else Box(yard,"EndGlass",new(113,12.29f,0),new(.12f,3.1f,3),null);
             Ring("GalleryMoon",new(106.21f,12.15f,0),1.37f,wood).rotation=Quaternion.Euler(0,90,0);
             var pine=Group("BentPine",yard);
             pine.position=new(115,10.46f,0);

@@ -327,8 +327,18 @@ namespace NullSpace.EditorTools
             if (!Mountain) Box(yard,"East",new(end+16.15f,3,1),new(.3f,10,8),stone);
             if (!Garden) Box(yard,"Back",new(10.5f,3,5.15f),new(38,10,.3f),null);
             if (!Garden) Box(yard,"Parapet",new(10.5f,-.45f,5.15f),new(38,2.1f,.3f),stone,false);
-            Box(yard,"Glass",new(10.5f,3,-3.1f),new(38,10,.2f),null);
-            Box(yard,"Base",new(10.5f,-.2f,-3.1f),new(38,.6f,.2f),ink,false);
+            if (Campaign)
+            {
+                // Leave the channel open. B and C already have solid window frames.
+                BankRail(new(-4,0,-3.1f),8);
+                BankRail(new(17.55f,0,-3.1f),4.5f);
+                BankRail(new(22.42f,data.rise,-3.1f),5.24f);
+            }
+            else
+            {
+                Box(yard,"Glass",new(10.5f,3,-3.1f),new(38,10,.2f),null);
+                Box(yard,"Base",new(10.5f,-.2f,-3.1f),new(38,.6f,.2f),ink,false);
+            }
 
             Box(yard,"Garden",new(4,-.7f,-15),new(25,1.4f,Dual ? 6 : 5),floor);
             Box(yard,"Screen",new(4,2.6f,Dual ? -23 : -18),new(Dual ? 37 : 25,7,.25f),Tone("Paper",Color.Lerp(Ivory,Membrane,.18f),true));
@@ -344,7 +354,7 @@ namespace NullSpace.EditorTools
             var panel = Box(yard,"Window_" + id,new(x,1.4f+h,z),new(2*halfWidth,2.8f,.12f),null);
             var frame = Group("Lattice_" + id,yard);
             frame.position = panel.transform.position;
-            if (id == "A") Box(yard,"Reveal",new(x,3,-2.2f),new(2*halfWidth,10,1.56f),null);
+            if (!Campaign && id == "A") Box(yard,"Reveal",new(x,3,-2.2f),new(2*halfWidth,10,1.56f),null);
             Box(yard,"UpperGlass",new(x,5.4f+h,z),new(2*halfWidth,5.2f,.12f),null);
             Box(frame,"Sill",new(0,-1.25f,0),new(2*halfWidth,.3f,.13f),ink,false);
             Box(frame,"Crown",new(0,1.32f,0),new(2*halfWidth,.16f,.13f),ink,false);

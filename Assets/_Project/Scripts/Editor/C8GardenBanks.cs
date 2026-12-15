@@ -11,7 +11,7 @@ namespace NullSpace.EditorTools
         void BankPlant(string piece, Vector3 at, float size, float yaw=0) =>
             art.Place(scenery,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
 
-        void Wall(float x,float z,float run,float top,float foot,bool alongZ=false)
+        void Wall(float x,float z,float run,float top,float foot,bool alongZ=false,bool solid=false)
         {
             var wall=Group("Courtyard wall",scenery);
             wall.SetLocalPositionAndRotation(new(x,foot,z),Quaternion.Euler(0,alongZ?90:0,0));
@@ -20,6 +20,8 @@ namespace NullSpace.EditorTools
             Member(wall,"masonry",new(0,.18f,0),new(run+.02f,.42f,.42f),backdrop:true);
             Member(wall,"stone",new(0,.41f,0),new(run+.05f,.08f,.46f),backdrop:true);
             Member(wall,"timber",new(0,height-.07f,0),new(run+.03f,.17f,.38f),backdrop:true);
+            if (solid) Box(yard,"Court wall",new(x,foot+height*.5f,z),
+                alongZ ? new(.31f,height,run) : new(run,height,.31f),null);
             int bays=CeilToInt(run/5);
             for (int i=0;i<bays;i++)
                 art.Place(wall,"Roof",new(-run/2+(i+.5f)*run/bays,height,0),
@@ -31,22 +33,25 @@ namespace NullSpace.EditorTools
         {
             // West entrance and the watercourse seen through A. The early ascent
             // runs from z=5 to 17 at x=-5.6; keep both ends of that ramp open.
-            Wall(-15,0,15,3.06f,-.36f,true);
+            Wall(-15,0,15,3.06f,-.36f,true,true);
             foreach(int sign in new[]{-1,1})
             {
-                Wall(-11.6f,sign*6.85f,6.93f,2.93f,-.38f);
-                Bank("masonry",-11.46f,sign*4.74f,7.25f,4.55f,-.14f);
-                BankPlant("Bamboo",new(-13.91f,-.19f,sign*3.75f),1.25f,sign*83);
-                BankPlant("Grass",new(-11,-.09f,sign*3.62f),.68f,sign*71);
+                Wall(-11.6f,sign*6.85f,6.93f,2.93f,-.38f,solid:true);
+                // The paving is now continuous. Only the raised planting bed
+                // and the visible wings beside the gate interrupt it.
+                Box(yard,"Planting bed",new(-12.15f,.205f,sign*4.97f),new(3.66f,.41f,3.16f),null);
+                Member(yard,"masonry",new(-12.15f,.19f,sign*4.97f),new(3.6f,.38f,3.1f));
+                Member(yard,"stone",new(-12.15f,.38f,sign*4.97f),new(3.66f,.06f,3.16f));
+                BankPlant("Bamboo",new(-13.61f,.34f,sign*3.75f),1.25f,sign*83);
+                BankPlant("Grass",new(-11,.38f,sign*3.62f),.68f,sign*71);
                 Rock(-12.17f,sign*4.97f,1.34f,1.24f,1.46f);
             }
-            Bank("stone",-14,0,2.05f,5.14f,-.15f);
             Bank("masonry",-8.78f,0,11.33f,6.2f,-.44f);
             Wall(-7.91f,-12.14f,11.2f,3.73f,-.72f,true);
             Wall(4.49f,-19.31f,26,4,-.92f);
             Wall(18.44f,-15.7f,7.88f,3.91f,-.94f,true);
-            Wall(7.6f,5.39f,23.51f,2.78f,-.53f);
-            Wall(23.64f,5.48f,8.55f,6.18f,3.1f);
+            Wall(7.6f,5.39f,23.51f,2.78f,-.53f,solid:true);
+            Wall(23.64f,5.48f,8.55f,6.18f,3.1f,solid:true);
             Bank("masonry",7.5f,-19,31,3,-.71f);
             Bank("masonry",4,6.26f,31,2.36f,-.5f);
             Bank("masonry",24,4.9f,8,2.4f,3.48f);

@@ -55,6 +55,38 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator WalkBackToTheCourtyardWallThenBehindWindowA()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            yield return WalkTo(new(-14.4f,0,-.3f),.14f);
+            Assert.Less(Motor.FeetPosition.x,-14);
+            Assert.AreSame(yard.trial.outside,Motor.GroundCollider);
+            yield return WalkTo(new(-14.3f,0,.72f),.15f);
+            Assert.AreSame(yard.trial.outside,Motor.GroundCollider);
+            yield return WalkTo(new(-9,0,0),.22f);
+            yield return WalkTo(new(-4,0,0),.22f);
+            yield return WalkTo(new(-3.2f,0,-2.25f),.18f);
+            yield return WalkTo(new(-1,0,-2.25f),.18f);
+            Assert.AreSame(yard.nearBank,Motor.GroundCollider);
+            Assert.AreEqual(C8Trial.Zone.Near,yard.trial.SafeZone);
+            Assert.Less(Motor.FeetPosition.z,-1.9f);
+            Assert.Greater(Motor.FeetPosition.x,-1.5f);
+            Assert.IsFalse(Physics.Raycast(new Vector3(-1.85f,1.6f,-2.7f),Vector3.back,1));
+            Assert.IsTrue(Physics.Raycast(new Vector3(-1.85f,.82f,-2.7f),Vector3.back,out var hit,1));
+            Assert.AreEqual("Rail",hit.collider.name);
+            Assert.IsTrue(hit.collider.transform.parent.parent.Find("Geometry/Rail"));
+            Assert.IsFalse(Physics.Raycast(new Vector3(6,1,-2.7f),Vector3.back,1));
+            yield return WalkTo(new(-3.3f,0,-2.25f),.2f);
+            yield return WalkTo(new(-3.3f,0,0),.2f);
+            yield return WalkTo(new(-1.4f,0,0),.2f);
+            Assert.IsTrue(yard.window.TryCommit(Piece.Bridge));
+            yield return WalkTo(new(2,0,0),.2f);
+            Assert.IsTrue(Motor.GroundCollider.transform.IsChildOf(yard.window.Active.transform));
+            Assert.IsFalse(yard.window.TryCommit(Piece.None));
+        }
+
+        [UnityTest]
         public IEnumerator GreyboxCheckpointRestoresFiveBorrowedPiecesAtLakeBank()
         {
             // Captured after E in an isolated run of the pre-art campaign on 00bf6ff4.
