@@ -270,6 +270,14 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(2, Puzzle.Connects, "E_r -> S_r scouting, R_r -> Q_r for the light");
             Assert.AreEqual(2, Puzzle.Folds);
             Assert.AreEqual(1, Puzzle.Cuts);
+            // V26 (V25 r2): the pull-back opens the exit roof, rises high, and closes the roof within 3.4 s.
+            var outro = Object.FindAnyObjectByType<ChapterOutroDirector>();
+            Assert.IsNotNull(outro, "chapter outro director");
+            yield return WaitUntil(() => outro.IsPlaying, 10f);
+            Assert.IsTrue(outro.ExitCutawayOpen, "exit roof opens for the pull-back");
+            Assert.IsTrue(outro.HighArc, "the Origami pull-back takes the high arc");
+            yield return WaitUntil(() => !outro.ExitCutawayOpen, 6f);
+            Assert.IsTrue(outro.IsPlaying, "the roof closes while the overview is still playing");
         }
 
         [UnityTest, Timeout(900000), AllowStuck("Q with no light chain: X's exit can never be powered")]

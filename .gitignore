@@ -109,3 +109,7 @@ __pycache__/
 
 # Keep the original reference video local (see Documentation/ThirdPartyLicenses)
 /Tools/Blender/ch7/References/OperaHouse_Rednote_Reference.mp4
+
+# V26: regenerated from Art/SchoolLecture/rake.bytes by LectureRake at scene generation
+/Assets/_Project/Art/SchoolLecture/Rake.asset
+/Assets/_Project/Art/SchoolLecture/Rake.asset.meta

@@ -37,6 +37,7 @@ Shader "NullSpace/SHD_School_Compiled"
         [NoScaleOffset] _Tex5 ("Desk wood", 2D) = "white" {}
         [NoScaleOffset] _Tex6 ("Blackboard", 2D) = "white" {}
         _Exposure ("Exposure", Range(0.1, 8)) = 1.6
+        [HideInInspector] _LTKeep ("Lecture shell", Float) = 0
         _ClipMin ("Hidden box min (world; keyword _CLIPBOX)", Vector) = (0, 0, 0, 0)
         _ClipMax ("Hidden box max (world; keyword _CLIPBOX)", Vector) = (0, 0, 0, 0)
         _Emissive ("Emissive multiplier (mode 1)", Range(0, 20)) = 4
@@ -69,6 +70,7 @@ Shader "NullSpace/SHD_School_Compiled"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
+            half _LTKeep;
             half _Exposure;
             float4 _ClipMin;
             float4 _ClipMax;
@@ -92,6 +94,19 @@ Shader "NullSpace/SHD_School_Compiled"
             half4 _ShadeColor;
             float4 _Light_TexelSize;
         CBUFFER_END
+
+    // Static neighbouring masonry can enter the cube's corners mid-turn.
+    // Leave the rotating shell, its openings and the rest of the campus intact.
+    float4x4 _LTWorldToRoom;
+    float4 _LTBox;
+    void ClipLecture(float3 positionWS)
+    {
+        UNITY_BRANCH if (_LTBox.w > 0 && _LTKeep < 0.5)
+        {
+            float3 local = mul(_LTWorldToRoom, float4(positionWS,1)).xyz - _LTBox.xyz;
+            if (all(abs(local) < _LTBox.w)) discard;
+        }
+    }
         TEXTURE2D(_Light); SAMPLER(sampler_Light);
         TEXTURE2D(_ShadeMask);
         TEXTURE2D(_Tex0); SAMPLER(sampler_Tex0);
@@ -236,6 +251,7 @@ Shader "NullSpace/SHD_School_Compiled"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 SCHOOL_CLIPBOX(input.positionWS);
+                ClipLecture(input.positionWS);
                 float3 toCam = _WorldSpaceCameraPos - input.positionWS;
                 float dist = length(toCam);
                 float3 view = toCam / max(dist, 1e-4);
@@ -387,6 +403,7 @@ Shader "NullSpace/SHD_School_Compiled"
             half DepthFrag(DepthVaryings input) : SV_Target
             {
                 SCHOOL_CLIPBOX(input.positionWS);
+                ClipLecture(input.positionWS);
                 return 0;
             }
             ENDHLSL
@@ -433,6 +450,7 @@ Shader "NullSpace/SHD_School_Compiled"
             half4 NormalsFrag(Varyings input) : SV_Target
             {
                 SCHOOL_CLIPBOX(input.positionWS);
+                ClipLecture(input.positionWS);
                 return half4(NormalizeNormalPerPixel(input.normalWS), 0);
             }
             ENDHLSL

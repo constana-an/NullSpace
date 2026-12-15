@@ -73,6 +73,8 @@ namespace NullSpace.Playtests
 
         static double Now => System.Diagnostics.Stopwatch.GetTimestamp() * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 
+        public NullSpace.Rendering.SanctuaryTerraces Terraces { get; private set; }
+
         void Awake()
         {
             var watch = Timing ? System.Diagnostics.Stopwatch.StartNew() : null;
@@ -80,6 +82,9 @@ namespace NullSpace.Playtests
             remainingFade = crossing ? LevelFlow.FadeInSeconds : 0f;
             if (crossing) fromStage = incoming;
             incoming = null;
+            // V26: canyon, terraces and aqueduct around the water court (V20 study7, adopted).
+            if (gameObject.scene.name == NullSpace.Rendering.SanctuaryTerraces.CampaignScene)
+                Terraces = NullSpace.Rendering.SanctuaryTerraces.Install(gameObject.scene);
             if (watch != null)
                 Debug.Log($"[V12Opera] awake frame={Time.frameCount} crossing={crossing} ms={watch.Elapsed.TotalMilliseconds:F2}");
         }
@@ -152,6 +157,8 @@ namespace NullSpace.Playtests
             if (timer != null) teleportMs = timer.Elapsed.TotalMilliseconds - progressMs - audioMs;
             var lightStats = timer != null ? new OperaStreetLight.Stats() : null;
             if (NoMasonry) Debug.LogWarning("[V12Opera] -v12operaNoMasonry: diagnostic run, stone keeps URP/Lit (picture differs)");
+            // The scene's own lighting settings are applied after Awake when it loads as the active scene.
+            if (Terraces) RenderSettings.skybox = Terraces.Sky;
             OperaStreetLight.Apply(gameObject.scene, streetMaterials, lightStats, !NoMasonry);
             gameObject.AddComponent<V12AmbientFx>(); // V12 step 06: lamp dust + fall mist (-nov12fx / -nov12dust / -nov12mist)
             if (timer != null) lightMs = timer.Elapsed.TotalMilliseconds - progressMs - audioMs - teleportMs;

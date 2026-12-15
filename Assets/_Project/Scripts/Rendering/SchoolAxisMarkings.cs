@@ -90,13 +90,34 @@ namespace NullSpace.Rendering
         /// <summary>Current disc scale (1 = full size), for tests.</summary>
         public float DiscScale => m_DiscScale;
 
-        void LateUpdate()
+        static readonly int LectureMatrix = Shader.PropertyToID("_LTWorldToRoom");
+    static readonly int LectureBox = Shader.PropertyToID("_LTBox");
+    bool m_Clipping;
+
+    void OnDisable() => ClipNeighbours(false);
+
+    void ClipNeighbours(bool turning)
+    {
+        if (!turning && !m_Clipping) return;
+        m_Clipping = turning;
+        if (turning)
+        {
+            var center = m_Shell.LocalPivot;
+            Shader.SetGlobalMatrix(LectureMatrix, transform.worldToLocalMatrix);
+            // Include the reveal and portal surface beyond the inner wall.
+            Shader.SetGlobalVector(LectureBox, new Vector4(center.x, center.y, center.z, center.y + m_Shell.WallThickness + .12f));
+        }
+        else Shader.SetGlobalVector(LectureBox, Vector4.zero);
+    }
+
+    void LateUpdate()
         {
             Refresh();
             if (m_Shell == null) m_Shell = GetComponent<NullSpace.Rooms.RoomShell>();
             if (m_Controller == null) m_Controller = FindAnyObjectByType<NullSpace.Rooms.RoomRotationController>();
             bool active = m_Controller != null && m_Controller.Mode != NullSpace.Rooms.RotateMode.Idle && m_Controller.Room == m_Shell;
-            float goal = active ? PreviewDiscScale : RestDiscScale;
+            ClipNeighbours(active && m_Shell != null && m_Controller.Mode == NullSpace.Rooms.RotateMode.Rotating);
+        float goal = active ? PreviewDiscScale : RestDiscScale;
             if (Mathf.Approximately(m_DiscScale, goal) && discs != null && discs.Length > 0 && discs[0] != null
                 && Mathf.Approximately(discs[0].localScale.x, goal)) return;
             m_DiscScale = Application.isPlaying ? Mathf.MoveTowards(m_DiscScale, goal, DiscScalePerSecond * Time.unscaledDeltaTime) : goal;

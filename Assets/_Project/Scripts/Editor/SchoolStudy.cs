@@ -32,6 +32,7 @@ namespace NullSpace.EditorTools
                 }
                 if (room.roomId == "Room_LT")
                 {
+                    LectureRake.Install(ctx.Rooms[room.roomId]);
                     Lecture(s);
                     WindowLight(ctx.Rooms[room.roomId]);
                 }
@@ -99,89 +100,13 @@ namespace NullSpace.EditorTools
                        cool, clear);
             light.Quad(light.P(-2.42f,2.29f), light.P(2.42f,2.29f),
                        light.P(2.53f,2.89f), light.P(-2.53f,2.89f), pale, new Color32(255,230,164,0));
-            light.Face(new Vector3(0, 0, 3.828f), Vector3.right, Vector3.up);
-            for (int i = 0; i < 3; i++)
+            // Flush shadow at the two first risers. Window sun on the seats is in the mesh shader.
+            foreach (float side in new[] { -1f, 1f })
             {
-                float x = .37f - i*.85f, y = .45f * (i+1);
-                light.Quad(light.P(x-.85f, y), light.P(x, y),
-                           light.P(x, y+.98f), light.P(x-.85f, y+.98f), cool, clear);
+                light.Quad(new Vector3(-.544f,.012f,side*.8f), new Vector3(-.544f,.012f,side*3.82f),
+                    new Vector3(-.303f,.012f,side*3.82f), new Vector3(-.303f,.012f,side*.74f), cool, clear);
             }
-            SeatingShadows(light);
-            RakedLight(light);
             light.Save(room, "Lectern", true, group: "SchoolStudy");
-        }
-
-        // SchoolStudy and the seating use the same room-local coordinates.
-        // The desk dimensions follow build_lt_final.py. Keep the wash on the
-        // wood, below the books, and off the rotation rails on the back wall.
-        static void RakedLight(PaintedSheet light)
-        {
-            Color amber = new Color32(255, 192, 100, 103);
-            Color pale = new Color32(255, 231, 163, 135);
-            Color shade = new Color32(51, 36, 42, 142);
-            Color clear = new Color32(51, 36, 42, 0);
-            for (int row = 0; row < 3; ++row)
-            {
-                float x = .37f - .85f * row, h = .45f * (row + 1);
-                float start = 2.31f + .17f * row;
-                Vector3 Top(float u, float z) => new Vector3(x + u, h + .7765f, z);
-                Vector3 Front(float v, float z) => new Vector3(x - .072f, h + v, z);
-                // Two panes separated by a narrow mullion. Continue the same
-                // edges over the lip and down the apron of each writing desk.
-                foreach (float z in new[] { start, start + .48f })
-                {
-                    const float width = .37f;
-                    light.Quad(Top(-.509f, z), Top(-.509f, z + width),
-                        Top(-.069f, z + width + .15f), Top(-.069f, z + .15f), amber, pale);
-                    light.Quad(Front(.73f, z + .15f), Front(.73f, z + width + .15f),
-                        Front(.314f, z + width + .21f), Front(.314f, z + .21f),
-                        new Color32(255, 199, 114, 92), new Color32(255, 186, 88, 17));
-                }
-                light.Quad(Front(.738f, 2.263f), Front(.738f, 3.737f),
-                    Front(.664f, 3.737f), Front(.664f, 2.263f), shade, clear);
-
-                // Warm reflected light behind the bench, occlusion towards
-                // the riser. The highest patch ends below the LT-1 sign.
-                Vector3 Wall(float u, float height) => new Vector3(x + u, h + height, 3.826f);
-                light.Quad(Wall(-.85f, .28f), Wall(0, .28f), Wall(0, 1.24f), Wall(-.85f, 1.24f),
-                    new Color32(212, 138, 67, 105), new Color32(240, 179, 112, 0));
-                Vector3 Step(float u, float height) => new Vector3(x + u, height, 2.098f);
-                light.Quad(Step(-.84f, .012f), Step(-.01f, .012f),
-                    Step(-.01f, .31f), Step(-.84f, .31f), shade, clear);
-            }
-            // The rake casts a widening shadow from the first step to the rail.
-            light.Quad(new Vector3(.37f,.011f,2.106f), new Vector3(-2.18f,.011f,2.106f),
-                new Vector3(-2.66f,.011f,1.38f), new Vector3(.23f,.011f,1.90f), shade, clear);
-        }
-
-        // Ground the three stepped desks in the same local space as the lectern.
-        // The shadow fades away from the join, including when a wall becomes the floor.
-        static void SeatingShadows(PaintedSheet light)
-        {
-            Color dark = new Color32(45, 36, 42, 142), clear = new Color32(63, 53, 65, 0);
-            void Contact(float x0, float x1, float z, float depth, float y)
-            {
-                light.Quad(new Vector3(x0,y,z), new Vector3(x1,y,z),
-                    new Vector3(x1+.03f,y,z-depth), new Vector3(x0-.03f,y,z-depth), dark, clear);
-            }
-            Contact(-2.21f, .39f, 2.112f, .37f, .009f);
-            light.Quad(new Vector3(.365f,.009f,2.1f), new Vector3(.365f,.009f,3.84f),
-                new Vector3(.64f,.009f,3.84f), new Vector3(.64f,.009f,2.1f), dark, clear);
-            for (int row = 0; row < 3; row++)
-            {
-                float x = .37f - row * .85f, y = .45f * (row + 1) + .004f;
-                light.Quad(new Vector3(x-.81f,y,3.847f), new Vector3(x-.05f,y,3.847f),
-                    new Vector3(x-.05f,y,3.56f), new Vector3(x-.81f,y,3.56f), dark, clear);
-                for (int i = 0; i < 3; i++)
-                {
-                    float z = 2.29f + i * .71f;
-                    Contact(x-.205f, x-.05f, z+.02f, .14f, y);
-                    Contact(x-.64f, x-.55f, z+.02f, .10f, y);
-                }
-            }
-            // A narrow shade under the chalk tray leaves the board and axis free.
-            light.Quad(new Vector3(3.811f,.86f,-2.21f), new Vector3(3.811f,.86f,2.4f),
-                new Vector3(3.811f,.69f,2.44f), new Vector3(3.811f,.69f,-2.17f), dark, clear);
         }
 
         static void Lecture(PaintedSheet s)
@@ -226,7 +151,7 @@ namespace NullSpace.EditorTools
                 s.Line(x + j * .21f, -.44f, x - j * .21f, .44f, .013f, .009f, Chalk);
                 s.Arc(x, 0, .025f, 0, 0, 360, .011f, Gold);
             }
-            // A brass reading rail, a small school seal and the three stepped desks.
+            // A brass reading rail, a small school seal on the lectern.
             s.Rail(0, .73f, 4.84f, .068f, .104f, .14f, Ink);
             s.Panel(0, .715f, 4.67f, .021f, .107f, Page);
             Book(s, new Vector3(3.025f, 1.05f, -.88f), Vector3.left, 1);
@@ -237,19 +162,6 @@ namespace NullSpace.EditorTools
             {
                 s.Line(0, -.052f, .096f*k, -.009f, .015f, .008f, Page);
                 s.Line(0, -.012f, .096f*k, .031f, .015f, .008f, Gold);
-            }
-            for (int j = 0; j < 3; ++j)
-            {
-                float x = .37f - j * .85f, h = (j + 1) * .45f;
-                Book(s, new Vector3(x - .29f, h + .775f, 2.65f), Vector3.right, j + 1);
-                s.Face(new Vector3(x - .425f, h + .047f, 2.101f), Vector3.right, Vector3.up);
-                s.Panel(0, -.037f, .83f, .066f, 0, Ink);
-                s.Panel(0, -.025f, .75f, .016f, .003f, Gold);
-                float length = h - .093f;
-                for (int k = -2; k <= 2; k++)
-                    s.Rail(k * .15f, -.08f - .5f * length, .021f, length, .009f, .012f, Ink);
-                s.Rail(.27f, -.185f, .18f, .08f, .018f, .015f, Gold);
-                for (int i = 0; i <= j; i++) s.Panel(.27f + .027f * (i - j * .5f), -.185f, .011f, .047f, .021f, Ink);
             }
         }
     }

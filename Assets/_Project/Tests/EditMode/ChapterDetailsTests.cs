@@ -98,13 +98,29 @@ namespace NullSpace.Tests.EditMode
                 {
                     var light = sheets.Single().GetComponent<MeshFilter>().sharedMesh;
                     Assert.AreEqual(1, light.subMeshCount);
-                    for (int row = 0; row < 3; ++row)
+                    // The old three floating panes must be gone. Validate both banks, including collisions.
+                    Assert.AreEqual(4, light.vertices.Count(v => Mathf.Abs(v.x+.544f)<.001f && v.y<.02f));
+                    var room = sheets.Single().transform.parent;
+                    var mesh = room.Find("Geometry/LT Fixed Rake").GetComponent<MeshFilter>().sharedMesh;
+                    Assert.AreEqual(1, mesh.subMeshCount);
+                    Assert.Less(mesh.triangles.Length/3, 16000);
+                    var colliders = room.GetComponentsInChildren<BoxCollider>(true);
+                    for (int row=0; row<4; ++row)
                     {
-                        float x = .37f - .85f * row, top = .45f * (row + 1) + .775f;
-                        var panes = light.vertices.Where(v => v.y > top && v.y < top + .003f &&
-                            v.x > x - .52f && v.x < x - .06f).ToArray();
-                        Assert.AreEqual(8, panes.Length, "two panes on the writing surface");
-                        Assert.IsTrue(panes.All(v => v.z > 2.25f && v.z < 3.75f), "desk edges");
+                        float h = (row+1)*.30f+.75f;
+                        foreach (int sign in new[] {-1,1})
+                        {
+                            Assert.IsTrue(mesh.vertices.Any(v => Mathf.Abs(v.y-h)<.001f && sign*v.z>3.65f
+                                && Mathf.Abs(v.x+.71f+row*.825f)<.18f));
+                            string id = "LT_Seats_"+(sign<0?"S":"N")+(row+1)+"Desk";
+                            Assert.IsTrue(colliders.Any(c => c.name.Contains(id)),id);
+                        }
+                    }
+                    for (int i=1;i<=8;i++)
+                    {
+                        var tread=colliders.Single(c => c.name.Contains("LT_Seats_Step"+i));
+                        Assert.AreEqual(.15f*i,room.InverseTransformPoint(tread.transform.TransformPoint(
+                            tread.center+Vector3.up*tread.size.y*.5f)).y,.002f);
                     }
                 }
                 foreach (var sheet in sheets)
