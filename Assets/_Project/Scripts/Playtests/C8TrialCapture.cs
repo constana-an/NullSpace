@@ -36,6 +36,10 @@ namespace NullSpace.Playtests
                 Application.runInBackground = true;
                 Debug.Log($"[C8 QA] {Screen.width}x{Screen.height} {SystemInfo.graphicsDeviceName} {SavePath}");
                 profiling = System.Environment.GetEnvironmentVariable("C8_P4_PROFILE")=="1";
+                if (System.Environment.GetEnvironmentVariable("C8_QA_ZH")=="1")
+                    UiText.UseInMemoryLanguage(UiLanguage.Chinese);
+                Debug.Log($"[C8 QA] language={UiText.Language}");
+                tour = !profiling && GardenRoute=="tour";
                 if (!profiling) StartCoroutine(Record());
                 yield return Route(GardenRoute=="wrong");
                 yield return null;
@@ -95,6 +99,19 @@ namespace NullSpace.Playtests
             StartCoroutine(Route(System.Environment.GetEnvironmentVariable("C8_WRONG") == "1"));
         }
 
+        // These samples arrive several frames late. Keep the hardware timestamp
+        // separate from the frame we received it on. Write only after the route.
+        readonly FrameTiming[] frameSample = new FrameTiming[1];
+        readonly List<(int frame, FrameTiming sample, Vector3 feet, int collections)> devices = new(16000);
+        // macOS reports CPU consumed by this thread only. A frame can be
+        // long in wall time even if the main thread did little CPU work.
+#if UNITY_STANDALONE_OSX
+        [System.Runtime.InteropServices.DllImport("libSystem.B.dylib")]
+        static extern ulong clock_gettime_nsec_np(int clockId);
+        const int ThreadCpuClock = 16; // Darwin CLOCK_THREAD_CPUTIME_ID
+        ulong lastCpu;
+        readonly List<(int frame,double ms)> cpu = new(16000);
+#endif
         double lastTime;
         readonly List<(int frame,double ms)> timings = new(16000);
         readonly List<(int frame,string action)> marks = new(128);
@@ -102,6 +119,7 @@ namespace NullSpace.Playtests
         partial void Measure(string action)
         {
             if (profiling) marks.Add((Time.frameCount,action));
+            else if (tour) Debug.Log($"[C8 tour] {frames} {action}");
         }
 
         // Early Update to early Update, wall clock, with no ReadPixels, JPEG or trace writes en route.
@@ -111,8 +129,26 @@ namespace NullSpace.Playtests
             double now = Time.realtimeSinceStartupAsDouble;
             if (lastTime>0) timings.Add((Time.frameCount-1,(now-lastTime)*1000));
             lastTime = now;
+#if UNITY_STANDALONE_OSX
+            ulong ticks = clock_gettime_nsec_np(ThreadCpuClock);
+            if (lastCpu!=0) cpu.Add((Time.frameCount-1,(ticks-lastCpu)*.000001));
+            lastCpu=ticks;
+#endif
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1,frameSample)>0)
+                devices.Add((Time.frameCount,frameSample[0],input.Motor.FeetPosition,System.GC.CollectionCount(0)));
             if (recording) return;
             profiling = false;
+            using (var trace = new StreamWriter(Path.Combine(output,"devices.tsv")))
+            {
+                trace.WriteLine("receivedFrame\tstart\tmainMs\trenderMs\tgpuMs\twaitMs\tx\ty\tz\tgc");
+                foreach (var (frame,s,feet,gc) in devices)
+                    trace.WriteLine(System.FormattableString.Invariant($"{frame}\t{s.frameStartTimestamp}\t{s.cpuMainThreadFrameTime:F4}\t{s.cpuRenderThreadFrameTime:F4}\t{s.gpuFrameTime:F4}\t{s.cpuMainThreadPresentWaitTime:F4}\t{feet.x:F3}\t{feet.y:F3}\t{feet.z:F3}\t{gc}"));
+            }
+#if UNITY_STANDALONE_OSX
+            using (var trace = new StreamWriter(Path.Combine(output,"thread.tsv")))
+                foreach (var t in cpu) trace.WriteLine(System.FormattableString.Invariant($"{t.frame}\t{t.ms:F4}"));
+#endif
             using (var trace = new StreamWriter(Path.Combine(output,"frames.tsv")))
                 foreach (var t in timings) trace.WriteLine(System.FormattableString.Invariant($"{t.frame}\t{t.ms:F4}"));
             using (var trace = new StreamWriter(Path.Combine(output,"events.tsv")))
@@ -121,6 +157,7 @@ namespace NullSpace.Playtests
             if (!campaign) Application.Quit(yard.Reached ? 0 : 1);
         }
 
+        bool tour;
         IEnumerator Record()
         {
             yield return null;
@@ -130,7 +167,7 @@ namespace NullSpace.Playtests
             while (recording)
             {
                 yield return end;
-                if (campaign && Time.frameCount % 4 != 0) continue;
+                if (campaign && Time.frameCount % (tour ? 2 : 4) != 0) continue;
                 image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
                 File.WriteAllBytes(Path.Combine(output,$"{frames++:D5}.jpg"),image.EncodeToJPG(93));
             }
@@ -158,6 +195,9 @@ namespace NullSpace.Playtests
             float angle = Mathf.DeltaAngle(input.Motor.transform.eulerAngles.y,yaw);
             float initial = cam.Pitch;
             int n = Mathf.Max(10,Mathf.CeilToInt(Mathf.Abs(angle)/4));
+#if C8_TRIAL_CAPTURE
+            if (tour) n=Mathf.Max(27,Mathf.CeilToInt(Mathf.Abs(angle)*.86f));
+#endif
             float prev = 0;
             for (int i=1;i<=n;i++)
             {
@@ -300,8 +340,11 @@ namespace NullSpace.Playtests
 
         IEnumerator EarlyVisit()
         {
+            // The octagonal study post occupies the centre line of the high
+            // walk. Use the opening between it and the last rain post both ways.
+            float approach=campaign ? 18.86f : 18.25f;
             yield return Walk(-5.6f);
-            yield return Walk(18.25f,true);
+            yield return Walk(approach,true);
             yield return Walk(23.4f);
             yield return Walk(20.9f,true);
             yield return Look(0,-6);
@@ -317,7 +360,7 @@ namespace NullSpace.Playtests
             yield return new WaitForSeconds(1);
             yield return Look(113,0);
             yield return new WaitForSeconds(1);
-            yield return Walk(18.25f,true);
+            yield return Walk(approach,true);
             yield return Walk(-5.6f);
             yield return Walk(0,true);
 #if C8_TRIAL_CAPTURE
@@ -340,8 +383,31 @@ namespace NullSpace.Playtests
 
         IEnumerator Finale()
         {
-            yield return Walk(8,true);
+#if C8_TRIAL_CAPTURE
+            if (tour)
+            {
+                yield return Look(88,-12);
+                yield return Look(10,9);
+                yield return Walk(8,true);
+                yield return Look(-50,20);
+                yield return Look(-95,6);
+                yield return Walk(100);
+                yield return Look(81,-4);
+                yield return Look(-90,4);
+                yield return Walk(34);
+            }
+            else
+#endif
+                yield return Walk(8,true);
             yield return Walk(28.4f);
+#if C8_TRIAL_CAPTURE
+            if (tour)
+            {
+                yield return Walk(13,true);
+                yield return Look(52,-9);
+                yield return Look(-32,11);
+            }
+#endif
             yield return Walk(19.55f,true);
             yield return Look(0,8);
             yield return Tap(Key.E);
@@ -352,6 +418,9 @@ namespace NullSpace.Playtests
             if (!yard.model.axis.Aligned) { FailRoute(7); yield break; }
             yield return Walk(23.4f);
             yield return Walk(20.9f,true);
+#if C8_TRIAL_CAPTURE
+            if (tour) yield return Look(92,0);
+#endif
             yield return Look(-90,17);
             yield return Tap(Key.E);
             yield return new WaitForSeconds(1.4f);
@@ -382,6 +451,23 @@ namespace NullSpace.Playtests
             if (yard.model.Current!=Piece.Garden) { FailRoute(9); yield break; }
             yield return Walk(32.4f,true);
             yield return Walk(29.4f);
+#if C8_TRIAL_CAPTURE
+            if (GardenRoute=="edge")
+            {
+                // Reach both sides using the motor, stop, look down, then
+                // retrace the same stretch before rejoining the main route.
+                yield return Walk(28.96f);
+                yield return Walk(40.2f,true);
+                yield return Look(-102,37);
+                yield return new WaitForSeconds(1);
+                yield return Walk(29.84f);
+                yield return Walk(44,true);
+                yield return Look(92,21);
+                yield return Walk(36,true);
+                yield return Look(-61,24);
+                yield return Walk(29.4f);
+            }
+#endif
             yield return Walk(51.6f,true);
             yield return Walk(23.4f);
             yield return Walk(65,true);

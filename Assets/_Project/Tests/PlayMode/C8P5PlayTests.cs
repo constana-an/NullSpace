@@ -264,6 +264,200 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator FixedCourtCapsFollowTheirBedsAndLeaveTheBridgeClear()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var outer=yard.Find("Outer scenery");
+            var ramp=outer.Find("Ramp paving").GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            var sky=ramp.GetTexture("_SkyNoise");
+            Assert.IsNotNull(sky);
+            Assert.AreEqual(0,ramp.GetFloat("_Court"));
+            foreach (var id in new[]{"Outside","Near","Paving","Bamboo","Cliff","Gate",
+                                     "LakeBank","Island","Terrace","Upper"})
+            {
+                var cap=outer.Find("Flags "+id);
+                Assert.IsNotNull(cap,id);
+                var flags=cap.GetComponent<MeshRenderer>();
+                var bed=yard.Find("Geometry/"+id).GetComponent<MeshRenderer>().bounds;
+                Assert.AreEqual(1,cap.gameObject.layer);
+                Assert.IsEmpty(cap.GetComponentsInChildren<Collider>(true),id);
+                Assert.AreEqual(bed.max.y+.018f,flags.bounds.max.y,.001f,id);
+                Assert.AreEqual(bed.min.x,flags.bounds.min.x,.005f,id);
+                Assert.AreEqual(bed.max.x,flags.bounds.max.x,.005f,id);
+                Assert.AreEqual(bed.min.z,flags.bounds.min.z,.005f,id);
+                Assert.AreEqual(bed.max.z,flags.bounds.max.z,.005f,id);
+                Assert.AreSame(sky,flags.sharedMaterial.GetTexture("_SkyNoise"));
+                Assert.AreEqual(1,flags.sharedMaterial.GetFloat("_Court"));
+            }
+            Assert.AreEqual(-.012f,outer.Find("Flags Paving").position.y,.001f);
+            Assert.AreEqual(0,outer.Find("Flags Near").position.y,.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator SpanBatchesStayWithTheirSourceAndShareTheWetStoneFinish()
+        {
+            yield return LoadAndSettle();
+            foreach (var window in new[]{Yard.window,Yard.crossing})
+            {
+                var source=window.bridge.source.transform;
+                var bars=source.Find("Geometry").GetComponentsInChildren<MeshRenderer>(true)
+                    .Where(r=>r.name=="Bar").ToArray();
+                Assert.AreEqual(1,bars.Length,window.Id);
+                Assert.Greater(bars[0].bounds.size.x,10,window.Id);
+                Assert.IsNull(bars[0].GetComponent<Collider>());
+                Assert.AreEqual(2,source.GetComponentsInChildren<MeshRenderer>(true)
+                    .Count(r=>r.name=="Notch"),window.Id);
+            }
+            var yard=Yard.transform;
+            var material=yard.Find("Outer scenery/Ramp paving").GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            Assert.IsTrue(material.GetTexture("_Polish"));
+            foreach (var id in new[]{"PineHall","CloudLanding","StudyWalk","Outer scenery/Gallery paving 4"})
+                Assert.IsTrue(yard.Find(id).GetComponentsInChildren<MeshRenderer>()
+                    .Any(r=>r.sharedMaterial==material),id);
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnPassageKeepsFloorsAndMovingScreenSeparate()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            foreach (var path in new[]{"PineHall","StudyWalk","CloudLanding","Shortcut/SlidingLeaf"})
+            {
+                var group=yard.Find(path);
+                Assert.IsNotNull(group,path);
+                Assert.IsEmpty(group.GetComponentsInChildren<Collider>(true),path);
+                var parts=group.GetComponentsInChildren<MeshRenderer>(true);
+                Assert.IsNotEmpty(parts,path);
+                Assert.IsTrue(parts.All(r=>r.gameObject.layer==1 && r.sharedMaterial),path);
+            }
+            Assert.AreSame(Yard.model.axis.shutter.transform,yard.Find("Shortcut/SlidingLeaf").parent);
+            foreach (var name in new[]{"Hall","East","EastTurn","BackLane","Rear"})
+            {
+                Assert.IsNotNull(yard.Find("Collision/"+name).GetComponent<BoxCollider>(),name);
+                Assert.IsNull(yard.Find("Geometry/"+name),name);
+            }
+            Assert.AreSame(Yard.model.axis.rear,yard.Find("Collision/Rear").GetComponent<BoxCollider>());
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnGalleryKeepsTheStationsAndRampClear()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var scenery=yard.Find("Outer scenery");
+            var panels=yard.GetComponentsInChildren<C8ReturnPanel>();
+            var backs=scenery.GetComponentsInChildren<MeshRenderer>()
+                .Where(r=>r.name=="Terrace screens").ToArray();
+            Assert.AreEqual(3,backs.Length);
+            foreach (var station in new[]{"TerraceBridge","TerraceStair","GatePavilion"})
+            {
+                var panel=panels.Single(r=>r.Station==station);
+                var collider=panel.GetComponent<BoxCollider>();
+                var back=backs.Single(r=>Mathf.Abs(r.bounds.center.x-collider.bounds.center.x)<.01f);
+                Assert.Greater(back.bounds.min.z,collider.bounds.min.z,station);
+                Assert.IsTrue(collider.enabled,station);
+                Assert.AreEqual(1,back.gameObject.layer,station);
+            }
+            var portal=scenery.Find("Gallery portal").GetComponent<MeshFilter>();
+            foreach (var v in portal.sharedMesh.vertices)
+                Assert.IsFalse(v.y<2 && Mathf.Abs(v.z)<1.14f,"Low gallery member at "+v);
+            var incline=yard.GetComponentsInChildren<Transform>()
+                .Single(t=>t.name=="Incline" && t.localPosition.x>100);
+            var ramp=incline.Find("Collision/Ramp").GetComponent<BoxCollider>();
+            var paving=scenery.Find("Ramp paving").GetComponentInChildren<MeshFilter>();
+            float highest=float.NegativeInfinity;
+            foreach (var v in paving.sharedMesh.vertices)
+            {
+                var local=ramp.transform.InverseTransformPoint(paving.transform.TransformPoint(v));
+                highest=Mathf.Max(highest,local.y-ramp.center.y-ramp.size.y*.5f);
+            }
+            Assert.AreEqual(0,highest,.001f,"Paving must meet the original incline");
+            Assert.AreEqual("NullSpace/C8/Return stone",paving.GetComponent<MeshRenderer>().sharedMaterial.shader.name);
+        }
+
+        [UnityTest]
+        public IEnumerator GalleryFlagsFollowTheContinuousDeckAndKeepTheReturnClear()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var outer=yard.Find("Outer scenery");
+            var support=outer.Find("Study foundation").GetComponent<MeshRenderer>();
+            Assert.AreEqual(1,support.gameObject.layer);
+            Assert.Less(support.bounds.min.y,-10);
+            Assert.That(support.bounds.max.y,Is.InRange(7.63f,7.8f));
+            var deck=Yard.trial.longWalk.bounds;
+            var paving=outer.GetComponentsInChildren<MeshRenderer>()
+                .Where(r=>r.transform.parent.name.StartsWith("Gallery paving "))
+                .OrderBy(r=>r.bounds.min.x).ToArray();
+            Assert.AreEqual(5,paving.Length);
+            float edge=deck.min.x;
+            foreach (var stone in paving)
+            {
+                Assert.AreEqual(edge,stone.bounds.min.x,.009f,"Gap between groups");
+                Assert.AreEqual(deck.max.y,stone.bounds.max.y,.001f);
+                Assert.AreEqual(deck.min.z,stone.bounds.min.z,.005f);
+                Assert.AreEqual(deck.max.z,stone.bounds.max.z,.005f);
+                Assert.AreEqual("NullSpace/C8/Return stone",stone.sharedMaterial.shader.name);
+                Assert.AreEqual(1,stone.gameObject.layer);
+                edge=stone.bounds.max.x;
+            }
+            Assert.AreEqual(deck.max.x,edge,.005f);
+            var posts=yard.Find("Geometry").GetComponentsInChildren<MeshRenderer>()
+                .Where(r=>r.transform.parent.name.StartsWith("Gallery posts ")).ToArray();
+            Assert.That(posts.Length,Is.InRange(5,10));
+            foreach (var post in posts)
+            {
+                Assert.AreEqual(1,post.gameObject.layer);
+                foreach (var v in post.GetComponent<MeshFilter>().sharedMesh.vertices)
+                    Assert.Greater(Mathf.Abs(post.transform.TransformPoint(v).z-deck.center.z),1.09f);
+            }
+            Assert.AreEqual(40,yard.Find("Collision").Cast<Transform>().Count(t=>t.name=="Bay"));
+            foreach (string bank in new[]{"scarp","crest"})
+            {
+                var beds=outer.GetComponentsInChildren<MeshRenderer>()
+                    .Where(r=>r.name.StartsWith("South range "+bank)).OrderBy(r=>r.bounds.min.x).ToArray();
+                Assert.Greater(beds.Length,1);
+                foreach(var bed in beds)
+                {
+                    Assert.AreEqual("Cliff",bed.sharedMaterial.name);
+                    Assert.Greater(bed.bounds.size.z,20);
+                    Assert.Less(bed.bounds.max.z,-20);
+                    Assert.Less(bed.bounds.min.y,-10);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WalkBothSidesOfTheReturnRampAndBack()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var ramp=yard.GetComponentsInChildren<Transform>()
+                .Single(t=>t.name=="Incline" && t.localPosition.x>100).Find("Collision/Ramp");
+            // Approach the hall through fixed checkpoints. A single jump from
+            // the rain court would exceed the player's normal respawn radius.
+            foreach (var feet in new[]{new Vector3(28.4f,8.02f,19.55f),
+                new Vector3(64,8.02f,8),new Vector3(109.3f,10.82f,0)})
+            {
+                Motor.Teleport(feet,Quaternion.identity);
+                yield return WaitSeconds(.35f);
+                Assert.Less(Vector3.Distance(feet,Motor.FeetPosition),.1f);
+            }
+            yield return WalkTo(new(111,10.8f,0),.1f);
+            yield return WalkTo(new(111,10.8f,7.37f),.09f);
+            yield return WalkTo(new(103,9.4f,7.37f),.09f);
+            Assert.AreSame(ramp,Motor.GroundCollider.transform);
+            yield return WalkTo(new(97,8,7.37f),.09f);
+            Assert.AreSame(Yard.trial.longWalk,Motor.GroundCollider);
+            yield return WalkTo(new(97,8,8.63f),.08f);
+            yield return WalkTo(new(103,9.4f,8.63f),.09f);
+            Assert.AreSame(ramp,Motor.GroundCollider.transform);
+            yield return WalkTo(new(109,10.8f,8.63f),.12f);
+            Assert.AreSame(yard.Find("Collision/EastTurn"),Motor.GroundCollider.transform);
+        }
+
+        [UnityTest]
         public IEnumerator GardenDetailFollowsCropsReflectionsAndTheFoldedPlan()
         {
             yield return LoadAndSettle();
@@ -386,6 +580,14 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Less(patch.bounds.size.x,60f,patch.name);
             var sea=outside.Find("Sea of clouds").GetComponent<MeshRenderer>();
             Assert.AreEqual("CloudBank",sea.sharedMaterial.name);
+            var lattice=sea.sharedMaterial.GetTexture("_GardenGrid");
+            Assert.IsNotNull(lattice);
+            Assert.AreEqual(TextureWrapMode.Repeat,lattice.wrapMode);
+            foreach(var surface in new[]{RenderSettings.skybox,sea.sharedMaterial,patches[0].sharedMaterial})
+            {
+                Assert.IsTrue(surface.IsKeywordEnabled("_GARDEN_GRID"),surface.name);
+                Assert.AreSame(lattice,surface.GetTexture("_GardenGrid"),surface.name);
+            }
             foreach (string name in new[]{"Rain court tracery","Night hall and quay","Reeds"})
                 Assert.IsNotNull(outside.Find(name).GetComponent<MeshRenderer>(),name);
             Assert.AreEqual(5,outside.GetComponentsInChildren<MeshRenderer>()
@@ -396,6 +598,21 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(falls.bounds.min.y,-1.05f,"The falls must reach the ravine pool");
             var panels=outside.Find("East abutment/Stone and bronze panels").GetComponent<MeshRenderer>();
             Assert.GreaterOrEqual(panels.bounds.min.x,91.8f,"Carving protrudes into island path");
+            foreach (string part in new[]{"Rain gallery frame","Bamboo retaining courses",
+                "Pavilion retaining courses","Study foundation"})
+            {
+                var frame=outside.Find(part);
+                Assert.IsNotNull(frame,part);
+                Assert.IsTrue(frame.GetComponent<MeshFilter>().sharedMesh.vertexCount>24,part);
+                Assert.IsEmpty(frame.GetComponentsInChildren<Collider>(true),part);
+            }
+            var gallery=outside.Find("Rain gallery frame").GetComponent<MeshFilter>();
+            foreach (var vertex in gallery.sharedMesh.vertices)
+            {
+                var v=gallery.transform.TransformPoint(vertex);
+                if (v.x>-6.78f && v.x<20.2f && v.y>8.045f && v.y<10)
+                    Assert.IsFalse(v.z>17.12f && v.z<19.44f,"Gallery blocks passage at "+v);
+            }
             var clouds=sea.bounds;
             Assert.Less(clouds.min.z,yard.study.bounds.min.z);
             Assert.Greater(clouds.max.z,yard.tower.bounds.max.z);
@@ -409,6 +626,12 @@ namespace NullSpace.Tests.PlayMode
                 var pond=root.transform.Find("Geometry/Garden pond");
                 Assert.IsNotNull(pond);
                 Assert.IsEmpty(pond.GetComponentsInChildren<Collider>(true));
+                var mask=pond.GetComponent<MeshFilter>().sharedMesh.uv;
+                var wet=mask.Where(v=>v.y< -1).ToArray();
+                Assert.Greater(wet.Length,0);
+                Assert.Less(wet.Min(v=>v.x),.05f,"Missing shallow stone edge");
+                Assert.Greater(wet.Max(v=>v.x),.95f,"Missing pool centre");
+                Assert.IsTrue(mask.Skip(wet.Length).All(v=>v.y==0),"Water spilled onto stone or foliage");
                 Assert.Less(pond.GetComponent<MeshRenderer>().bounds.max.y,root.transform.position.y);
             }
             Assert.AreEqual("LandscapeScreen",meshes.Single(r=>r.name=="StairStop").sharedMaterial.name);

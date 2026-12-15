@@ -58,11 +58,22 @@ namespace NullSpace.EditorTools
                         Board(s*.54f,2.326f,length/2,.091f,.018f,length,Brass);
                         Board(s*.81f,2.476f,length/2,.094f,.082f,length,Teal);
                     }
+                    // Bed timbers and a returned fascia, tucked below the walking surface.
+                    foreach(int side in Signs)
+                    {
+                        Board(side*.707f,-.308f,length*.5f,.213f,.232f,length,Walnut);
+                        Board(side*.825f,-.206f,length*.5f,.069f,.119f,length,Red);
+                        Board(side*.821f,-.373f,length*.5f,.051f,.035f,length,Bronze);
+                        Board(side*.826f,2.604f,length*.5f,.115f,.185f,length,Walnut);
+                        Board(side*.872f,2.679f,length*.5f,.114f,.067f,length,Slate);
+                    }
                     // Open sides with a low sill. No rail across the perpendicular path.
                     int posts=Max(1,RoundToInt(length/3.08f));
                     for(int k=0;k<posts;k++)
                     {
                         float v=(k+.5f)*length/posts;
+                        Board(0,-.182f,v,1.99f,.275f,.237f,Walnut);
+                        Board(0,-.336f,v,1.94f,.044f,.256f,Teal);
                         Board(0,2.376f,v,1.84f,.176f,.144f,Walnut);
                         Board(0,2.282f,v,1.86f,.026f,.153f,Gold);
                         foreach(int s in Signs)
@@ -96,6 +107,83 @@ namespace NullSpace.EditorTools
                 Run(0,30,9.2f,false);
 
                 PineSeat();
+                // A continuous lower chord ties the two bends and carries the pool.
+                // All dimensions use the unfolded, full-size garden, including the
+                // split tenon at the near left springing. No visual pier touches ground.
+                foreach(float z in new[]{10.4f,19,27.6f})
+                {
+                    Block(new(6,-2.28f,z),new(2.36f,.29f,.79f),Slate);
+                    Block(new(6,-2.466f,z),new(2.02f,.094f,.61f),Stone);
+                }
+                foreach(int sign in Signs)
+                {
+                    float x=6+sign*.89f;
+                    Block(new(x,-2.28f,19),new(.235f,.24f,17.2f),Walnut);
+                    foreach(float center in new[]{14.7f,23.3f})
+                    foreach(int end in Signs)
+                    {
+                        float foot=center+4.3f*end;
+                        Beam(new(x,-2.24f,foot),new(x,-.43f,center+1.2f*end),.235f,.204f,Red);
+                        Beam(new(x,-2.24f,foot),new(x,-.38f,foot-end*1.24f),.183f,.156f,Walnut);
+                    }
+                }
+                // Return the lower chord round both corners. The transverse
+                // frame and its knees travel with the loan in either orientation.
+                foreach(int side in Signs)
+                {
+                    float bend=19.6f+9.6f*side;
+                    float support=19+8.6f*side;
+                    float anchor=19+17.2f*side;
+                    foreach(int edge in Signs)
+                    {
+                        float x=.72f*edge;
+                        float z=bend+.69f*edge;
+                        Block(new(x,-2.245f,(anchor+bend)*.5f),new(.192f,.213f,Abs(anchor-bend)+1.54f),Walnut);
+                        Beam(new(x,-2.18f,bend),new(x,-.356f,bend+side*2.49f),.19f,.207f,Red);
+                        Block(new(3,-2.236f,z),new(7.61f,.237f,.217f),Walnut);
+                        Block(new(6+.72f*edge,-2.248f,(support+bend)*.5f),new(.213f,.212f,Abs(bend-support)+1.54f),Walnut);
+                        foreach(float foot in new[]{0f,6f})
+                        {
+                            Block(new(foot+.72f*edge,-1.32f,bend),new(.213f,1.91f,.232f),Red);
+                            Beam(new(foot,-2.19f,z),new(foot==0?2.33f:3.67f,-.37f,z),.194f,.19f,Red);
+                        }
+                    }
+                    Block(new(0,-2.35f,bend),new(1.96f,.247f,1.94f),Slate);
+                }
+                // Seat the model lake on transverse bearers instead of leaving it
+                // as a free disc alongside the bridge. Brackets meet the same truss.
+                // Set the outer shoulders back under the tapered bowl. The
+                // crossheads terminate at the inner stringer, with short through tenons.
+                foreach(float z in new[]{15.86f,19,22.14f})
+                {
+                    float left=z==19?1.16f:1.77f;
+                    const float right=5.34f;
+                    float half=(left+right)*.5f;
+                    Block(new(half,-2.61f,z),new(right-left,.236f,.261f),Walnut);
+                    Block(new(half,-2.46f,z),new(right-left-.082f,.078f,.315f),Red);
+                    Block(new(left+.048f,-2.61f,z),new(.081f,.246f,.274f),Bronze);
+                    Beam(new(left+.28f,-2.685f,z),new(5.08f,-3.52f,19),.172f,.18f,Walnut);
+                    foreach(float x in new[]{2.04f,3.35f})
+                    {
+                        Block(new(x,-2.366f,z),new(.27f,.16f,.47f),Slate);
+                        Block(new(x,-2.226f,z),new(.34f,.122f,.59f),Stone);
+                    }
+                }
+                foreach(float x in new[]{2.04f,3.35f})
+                    Block(new(x,-2.356f,19),new(.21f,.217f,7.37f),Walnut);
+                Block(new(5.11f,-2.94f,19),new(.29f,1.38f,.32f),Walnut);
+                Beam(new(5.11f,-3.53f,19),new(6.88f,-2.27f,19),.23f,.207f,Walnut);
+                foreach(int side in Signs)
+                {
+                    float z=side==1?36.2f:1.8f;
+                    Block(new(0,-2.268f,z),new(2.33f,.243f,.79f),Slate);
+                    foreach(int edge in Signs)
+                    {
+                        float x=edge*.88f;
+                        Beam(new(x,-2.19f,z),new(x,-.36f,z+side*1.54f),.18f,.16f,Walnut);
+                        Beam(new(x,-2.19f,z),new(x,-.36f,z-side*4.04f),.232f,.186f,Red);
+                    }
+                }
                 for(int i=0;i<5;i++)
                 foreach(int s in Signs)
                 {
@@ -143,24 +231,13 @@ namespace NullSpace.EditorTools
 
             public void PondBlossoms()
             {
-                // Load the closed bowl onto the inner middle pier (2.5, -1, 0
-                // in pond space). Keep the cradle entirely below the stone lip.
-                Block(new(2.49f,-.89f,0),new(.58f,.46f,.84f),Slate);
-                Block(new(2.46f,-.987f,0),new(.664f,.057f,.866f),Bronze);
-                Block(new(.42f,-1.38f,0),new(3.21f,.24f,.42f),Slate);
-                Block(new(.24f,-1.35f,0),new(.4f,.29f,6.52f),Stone);
-                foreach(int s in Signs)
-                {
-                    var foot=new Vector3(.22f,-1.36f,s*2.96f);
-                    Beam(new(2.47f,-.91f,s*.25f),foot,.22f,.27f,Slate);
-                    Block(foot,new(.53f,.31f,.47f),Ink);
-                    Block(foot+Vector3.up*.165f,new(.6f,.063f,.55f),Bronze);
-                    Beam(foot,new(-.94f,-.72f,s*3.21f),.21f,.226f,Stone);
-                }
+                // The common frame below the bent gallery now carries the bowl.
                 for(int i=0;i<6;i++)
                 {
                     var p=new Vector3(.72f*Sin(3.9f*i),.078f,-3.51f+i*1.38f);
-                    Band(p,Vector3.up,.2f+.053f*Cos(i*7),.028f,Moss);
+                    // A small cupped leaf at the root of each flower.
+                    p.y=.028f;
+                    Turn(p,Vector3.up,Moss,.96f,new(0,.008f),new(.003f,.122f),new(.014f,.178f),new(.018f,.159f),new(.006f,.008f));
                     if(i%2==0) continue;
                     var center=p+new Vector3(.14f,.23f,0);
                     Rod(p+Vector3.down*.13f,center,.019f,Moss);

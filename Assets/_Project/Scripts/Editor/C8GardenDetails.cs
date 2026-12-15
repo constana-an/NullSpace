@@ -225,9 +225,12 @@ namespace NullSpace.EditorTools
 
             // The desk garden is 1:100. Draw in metres so the lake keeps its
             // silhouette at both sizes. All banks sit below the folded walk.
+            // One radial depth coordinate per wet vertex, in insertion order.
+            public readonly System.Collections.Generic.List<Vector2> WaterMask=new();
+
             public void ModelPond()
             {
-                const int n=56;
+                const int n=96;
                 Vector3 Edge(float a)
                 {
                     float r=1+.064f*Cos(3*a)+.052f*Sin(7*a);
@@ -235,20 +238,34 @@ namespace NullSpace.EditorTools
                 }
                 // Lid appends its centre after the first ring.
                 int previous=mesh.Count;
-                for(int j=0;j<5;j++)
+                // Follow the same closed bank through the waterline, undercut
+                // and tapered keel. Keep a single watertight shell at both scales.
+                float[] widths={.32f,.70f,.961f,1,1.041f,1.065f,1.018f,.955f,.78f,.61f};
+                for(int j=0;j<widths.Length;j++)
                 {
                     int start=mesh.Count;
-                    float width=j switch { 0=>.53f, 1=>.99f, 2=>1.07f, 3=>1.09f, _=>.72f };
                     for(int i=0;i<n;i++)
                     {
-                        float a=2*PI*i/n;
-                        float y=j switch { 0 or 1=>0, 2=>.13f+.085f*Sin(9*a), 3=>-.25f, _=>-1.22f };
+                        float a=i*2*PI/n;
+                        float vein=.48f*Sin(7*a)+.32f*Sin(13*a+1)+.2f*Sin(21*a+.7f);
+                        float h=j switch {
+                            0 or 1 or 2=>0,3=>.036f,4=>.098f+.064f*vein,5=>.057f+.08f*vein,
+                            6=>-.14f+.067f*vein,7=>-.26f+.057f*vein,8=>-.68f+.11f*vein,_=>-.915f};
+                        float variation=.88f+.105f*vein+.057f*Sin(a*19+j*.4f);
                         var color=j switch {
-                            0=>new Color(.32f,.68f,.68f), 1=>blue*.77f,
-                            2=>grey*(.94f+.19f*Sin(14*a)), 3=>grey*.66f, _=>dark };
-                        mesh.Point(Edge(a)*width+Vector3.up*y,color);
+                            0=>new Color(.22f,.433f,.447f),1=>new Color(.246f,.48f,.437f),
+                            2=>new Color(.112f,.232f,.203f),3=>grey*.48f,4=>grey*variation,
+                            5=>grey*(.79f*variation),6=>grey*(.48f*variation),
+                            7=>grey*(.65f*variation),8=>grey*(.55f*variation),_=>grey*.35f};
+                        mesh.Point(Edge(a)*widths[j]+Vector3.up*h,color);
+                        if(j<3)
+                            WaterMask.Add(new(j==0?.89f+.07f*vein:j==1?.49f+.16f*vein:.016f,-2));
                     }
-                    if (j==0) mesh.Lid(n,Vector3.zero,new(.51f,.77f,.73f));
+                    if(j==0)
+                    {
+                        mesh.Lid(n,Vector3.zero,new(.192f,.393f,.413f));
+                        WaterMask.Add(new(1,-2));
+                    }
                     // Rings run from the centre out, opposite to an ascending cliff.
                     else for(int i=0;i<n;i++)
                     {
@@ -259,28 +276,74 @@ namespace NullSpace.EditorTools
                     previous=start;
                 }
                 int bottom=mesh.Count;
-                mesh.Point(Vector3.down*1.35f,dark);
+                mesh.Point(Vector3.down*1.013f,dark);
                 for(int i=0;i<n;i++)
                 {
                     mesh.Triangle(bottom-n+i,bottom-n+(i+1)%n,bottom);
                     var p=Edge(2*PI*i/n);
-                    float size=.225f+.14f*Cos(i*2.42f);
-                    Outcrop(mesh,p.x,p.z,size,size*1.31f,.13f+.68f*size,-.35f,.033f,grey,0);
-                    if(i%9==3) Reeds(.92f*p.x,.04f,.92f*p.z,3,.58f);
+                    if(i%17==3) Reeds(.924f*p.x,.017f,.924f*p.z,4,.39f);
                 }
-                // The near lip meets the centre pier below the paving.
-                Outcrop(mesh,2.33f,.54f,.72f,.79f,.32f,-1.15f,.06f,grey,0);
-                for(int i=0;i<15;i++)
+                // Split stone coping. A low, dark continuous wet joint is
+                // visible in the gaps. The pressure shell above remains welded.
+                for(int start=0;start<n;)
                 {
-                    var center=Edge(.39f+2.91f*(i%2)+.055f*i)*(.52f+.24f*Cos(i*4));
-                    center.y=.02f+.003f*i;
-                    for(int j=0;j<9;j++)
+                    int span=Min(n-start,2+(start*7+1)%3);
+                    if(n-start-span==1) span++;
+                    float top=.145f+.048f*Sin(1.32f*start)+.032f*Cos(start*5.21f);
+                    float width=.102f+.025f*Cos(3*start);
+                    Color face=grey*(.89f+.16f*Sin(5.73f*start));
+                    int first=mesh.Count;
+                    // Follow the exact curve of the bank, including concave sections.
+                    for(int i=0;i<=span;i++)
                     {
-                        float a=2*PI*j/9;
-                        mesh.Point(center+new Vector3(Cos(a),.018f,Sin(a))*(.17f+.057f*Sin(4*i)),
-                            new(.44f,.61f,.24f));
+                        float a=(start+i+(i==0?.026f:i==span?-.026f:0))*2*PI/n;
+                        var lip=Edge(a);
+                        var radial=lip.normalized;
+                        float y=top+.014f*Sin(41*a)+.012f*Sin(17*a);
+                        int b=mesh.Count;
+                        void Cut(float offset,float h,float value) =>
+                            mesh.Point(lip+radial*offset+Vector3.up*h,face*value);
+                        Cut(-width,-.087f,.36f);
+                        Cut(-width-.012f,y-.045f,.61f);
+                        Cut(-width+.019f,y,.98f);
+                        Cut(width*.91f,y-.012f,1.06f);
+                        Cut(width+.037f,y-.048f,.81f);
+                        Cut(width+.026f,-.132f,.49f);
+                        if(i>0) mesh.Strip(b,6,true);
                     }
-                    mesh.Lid(9,center,new(.26f,.47f,.19f));
+                    for(int j=1;j<5;j++)
+                    {
+                        mesh.Triangle(first,first+j,first+j+1);
+                        int last=mesh.Count-6;
+                        mesh.Triangle(last,last+j+1,last+j);
+                    }
+                    start+=span;
+                }
+
+                // Float the lobed leaves just above the water. A shallow cup,
+                // a slit and ribs in the pigment replace the old flat discs.
+                for(int i=0;i<19;i++)
+                {
+                    var center=Edge(.39f+2.91f*(i%2)+.068f*i)*(.50f+.26f*Cos(i*4));
+                    center.y=.014f+.004f*(i%4);
+                    float radius=.148f+.064f*Sin(4*i);
+                    Color pad=new Color(.338f,.541f,.197f)*(.93f+.14f*Sin(5*i));
+                    int root=mesh.Count;
+                    mesh.Point(center,pad*.74f);
+                    for(int j=0;j<=24;j++)
+                    {
+                        float a=(2*PI-.32f)*j/24+1.88f*i;
+                        var dir=new Vector3(Cos(a),0,Sin(a));
+                        float rim=radius*(.944f+.051f*Cos(7*a+i));
+                        var raised=Vector3.up*(.014f+.011f*Sin(3*a)+.006f*Cos(9*a));
+                        int b=mesh.Count;
+                        mesh.Point(center+dir*(rim*.67f)+raised*.25f,pad*(j%3==0?1.14f:.98f));
+                        mesh.Point(center+dir*rim+raised,pad*1.11f);
+                        if(j==0) continue;
+                        mesh.Triangle(root,b,b-2);
+                        mesh.Triangle(b-2,b,b+1);
+                        mesh.Triangle(b-2,b+1,b-1);
+                    }
                 }
             }
 
@@ -317,6 +380,12 @@ namespace NullSpace.EditorTools
             trim.ModelPond();
             trim.Finish(lake.parent,art.Surface("paint"),"Garden pond");
             var pond=lake.parent.Find("Garden pond");
+            // Mark the first three rings only. Keep the bank welded to the water,
+            // and exclude reeds, lilies and the underside from the sky reflection.
+            var shell=pond.GetComponent<MeshFilter>().sharedMesh;
+            var mask=new Vector2[shell.vertexCount];
+            trim.WaterMask.CopyTo(mask);
+            shell.uv=mask;
             pond.gameObject.layer=lake.gameObject.layer;
             pond.localPosition=lake.localPosition;
             pond.localScale=Vector3.one*.01f;

@@ -1,11 +1,13 @@
 Shader "NullSpace/C8/P5/CloudBank"
 {
+    Properties { [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {} }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
         Pass
         {
             HLSLPROGRAM
+            #pragma shader_feature_local_fragment _GARDEN_GRID
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -20,7 +22,7 @@ Shader "NullSpace/C8/P5/CloudBank"
             }
             half4 Frag(Varyings i):SV_Target
             {
-                return half4(GardenMist(i.world),1);
+                return half4(GardenMist(i.clip),1);
             }
             ENDHLSL
         }

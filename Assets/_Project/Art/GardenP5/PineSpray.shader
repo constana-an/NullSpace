@@ -20,6 +20,10 @@ Shader "NullSpace/C8/P5/PineSpray"
         {
             SamplePoint o;
             o.p=TransformObjectToWorld(p);
+            float phase=dot(o.p,float3(.91,.54,.62));
+            float gust=sin(phase+1.48*_Time.y)+.41*sin(phase*2.55+2.72*_Time.y);
+            float size=saturate(length(TransformObjectToWorldDir(float3(1,0,0),false)));
+            o.p+=float3(.024,-.006,.011)*(size*uv.y*uv.y*gust);
             o.n=TransformObjectToWorldNormal(n);
             o.clip=TransformWorldToHClip(o.p);
             o.uv=uv;
@@ -29,7 +33,7 @@ Shader "NullSpace/C8/P5/PineSpray"
         half Needles(float2 uv)
         {
             half4 shoot=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,uv);
-            clip(shoot.a-.33h);
+            clip(shoot.a-.39h);
             return saturate(shoot.r/max(shoot.a,.55h));
         }
         ENDHLSL

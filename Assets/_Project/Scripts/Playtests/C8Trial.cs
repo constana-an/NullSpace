@@ -170,6 +170,7 @@ namespace NullSpace.Playtests
 
         void PauseChanged(bool paused)
         {
+            if (paused && breeze) breeze.volume=stream.volume=falls.volume=0;
             if (yard.firstPlay) ClearHelp();
             if (!welcome) LogEvent(paused ? "pause" : "play");
             confirming = false;
@@ -462,6 +463,7 @@ namespace NullSpace.Playtests
 
         void Notify(string key, float duration)
         {
+            receipt=null;
             notice = key;
             noticeUntil = GameClock.UnscaledTime + duration;
         }
@@ -574,7 +576,9 @@ namespace NullSpace.Playtests
                           $"   {input.ResetHoldProgress:P0}";
             else if (Garden && SafeZone==Zone.Tower) heading=UiText.Get("c8.summit");
             else if (!Garden && yard.Reached) heading = UiText.Get("c8.exit");
-            else if (GameClock.UnscaledTime < noticeUntil) heading = UiText.Get(notice);
+            else if (string.IsNullOrEmpty(heading) && receipt!=null && GameClock.UnscaledTime<receiptUntil)
+                heading=UiText.Get(receipt,receiptWindow,Name(receiptPiece));
+            else if (string.IsNullOrEmpty(heading) && GameClock.UnscaledTime < noticeUntil) heading = UiText.Get(notice);
         }
 
         void OnApplicationQuit()
@@ -589,6 +593,7 @@ namespace NullSpace.Playtests
         }
         void OnDestroy()
         {
+            ReleaseGardenSound();
             if (input) input.ScanToggled -= ToggleScan;
             GamePause.Changed -= PauseChanged;
             if (GamePause.BackHandler == Back) GamePause.BackHandler = null;

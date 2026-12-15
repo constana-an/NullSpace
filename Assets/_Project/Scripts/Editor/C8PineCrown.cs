@@ -116,23 +116,27 @@ namespace NullSpace.EditorTools
                     var width=(side+Vector3.up*(.52f*Sin(3*angle)))*(.42f*scale);
                     int start=points.Count;
                     float tone=.82f+.19f*Sin(angle*7)+.15f*rise;
-                    for(int row=0;row<=2;row++)
+                    for(int row=0;row<=3;row++)
                     {
-                        float t=row*.5f;
+                        float t=row/3f;
                         var center=Vector3.Lerp(tip-axis*scale*.17f,end,t)
                             +Vector3.up*(scale*(t*t-.84f*t)*.40f);
-                        for(int k=0;k<2;k++)
+                        // Raise the spine, droop the tips and fold the outer
+                        // needles away from the midrib even when viewed edge on.
+                        float arch=Sin(PI*t);
+                        for(int k=0;k<3;k++)
                         {
-                            float sign=k*2-1;
-                            points.Add(center+sign*width);
-                            normals.Add((Vector3.up+axis*(.25f+t*.46f)+side*sign*.49f).normalized);
-                            uv.Add(new(k,t));
+                            float sign=k-1;
+                            var spread=sign*width*(.81f+.19f*arch);
+                            points.Add(center+spread-Vector3.up*(Abs(sign)*scale*(.045f+.094f*arch)));
+                            normals.Add((Vector3.up+axis*(.25f+t*.46f)+side*sign*(.36f+.32f*arch)).normalized);
+                            uv.Add(new(k*.5f,t));
                             tones.Add(Color.white*(tone*(.56f+.54f*t)));
+                            if(row==0 || k==0) continue;
+                            int a=start+row*3+k;
+                            faces.Add(a-4); faces.Add(a-1); faces.Add(a-3);
+                            faces.Add(a-3); faces.Add(a-1); faces.Add(a);
                         }
-                        if(row==0) continue;
-                        int a=start+row*2;
-                        faces.Add(a-2); faces.Add(a); faces.Add(a-1);
-                        faces.Add(a-1); faces.Add(a); faces.Add(a+1);
                     }
                 }
             }
@@ -140,6 +144,7 @@ namespace NullSpace.EditorTools
             public Mesh Bake(string name)
             {
                 var mesh=new Mesh {name=name};
+                if(points.Count>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(points);
                 mesh.SetNormals(normals);
                 mesh.SetUVs(0,uv);

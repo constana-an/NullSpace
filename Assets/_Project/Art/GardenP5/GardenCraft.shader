@@ -2,6 +2,7 @@ Shader "NullSpace/C8/P5/GardenCraft"
 {
     Properties
     {
+        [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {}
         _Wood ("Timber", 2D) = "white" {}
         _Stone ("Limestone", 2D) = "white" {}
         [Normal] _Bump ("Stone grain", 2D) = "bump" {}
@@ -12,6 +13,7 @@ Shader "NullSpace/C8/P5/GardenCraft"
         Pass
         {
             HLSLPROGRAM
+            #pragma shader_feature_local_fragment _GARDEN_GRID
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -62,7 +64,8 @@ Shader "NullSpace/C8/P5/GardenCraft"
                 if(kind>.94)
                 {
                     // Light fades at the edges of each silk panel and along its horizontal ribs.
-                    half glow=.82+.18*cos(i.uv.z*4.7);
+                    half frame=smoothstep(.31,.5,abs(i.uv.w));
+                    half glow=(.82+.18*cos(i.uv.z*4.7))*(1-.21*frame);
                     half rib=1-.12*smoothstep(.75,1,cos(uv.x*153));
                     return half4(GardenAir(base*(1.3-.39*edge)*glow*rib*(.96+.12*weather),i.world),1);
                 }
@@ -71,7 +74,9 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     half fibre=SAMPLE_TEXTURE2D(_Wood,sampler_Wood,uv*float2(.55,1.74)).r;
                     base*=clamp(.49+fibre*2.74+grit*.34,.56,1.52)*(.78+.29*weather+.13*edge);
                     half wear=saturate(edge*.53+fibre*.27+.43*(1-weather));
-                    rough=.72-.34*wear;
+                    half endGrain=smoothstep(.38,.5,abs(i.uv.z))*(1-fibre);
+                    base*=1-.17*endGrain;
+                    rough=.72-.34*wear+.13*endGrain;
                     relief=.0019*fibre+.00037*grit;
                     glaze=.11+.23*wear;
                 }
@@ -97,7 +102,8 @@ Shader "NullSpace/C8/P5/GardenCraft"
                     half top=smoothstep(.71,.99,n.y);
                     half border=smoothstep(.35,.5,max(abs(i.uv.z),abs(i.uv.w)));
                     half chip=smoothstep(.69,1.08,weather+.45*grain)*border;
-                    half damp=saturate(.45*border+.52*chip+.34*(1-top));
+                    half runoff=CloudNoise(i.world.xz*1.38+i.world.y*.085);
+                    half damp=saturate(.45*border+.52*chip+(.18+.33*runoff)*(1-top));
                     half wear=top*(1-border)*smoothstep(.34,.96,weather);
                     base=lerp(base,half3(.092,.113,.085),damp*.26);
                     base*=(1-.35*damp+.15*wear);

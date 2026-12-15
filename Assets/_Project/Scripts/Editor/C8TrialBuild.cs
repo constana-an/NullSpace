@@ -31,11 +31,22 @@ namespace NullSpace.EditorTools
         public static void BuildFirstPlay() => Build(false,firstPlay:true);
         public static void BuildFirstPlayCapture() => Build(true,firstPlay:true);
 
-        [MenuItem("NULL SPACE/Levels/C8 P5.20/Build Mac")]
+        [MenuItem("NULL SPACE/Levels/C8 P20b/Build Mac")]
         public static void BuildArtTrial() => Build(false,artTrial:true);
 
         // Same campaign scene and save handling, with capture hooks only in the probe player.
         public static void BuildCampaignCapture()
+        {
+            var timing = PlayerSettings.enableFrameTimingStats;
+            try
+            {
+                PlayerSettings.enableFrameTimingStats = true;
+                BuildTimedProbe();
+            }
+            finally { PlayerSettings.enableFrameTimingStats = timing; }
+        }
+
+        static void BuildTimedProbe()
         {
             var scene = LevelSceneGenerator.GenerateOne(NullSpace.Playtests.C8Trial.LevelId);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
@@ -64,11 +75,11 @@ namespace NullSpace.EditorTools
             string identifier = PlayerSettings.GetApplicationIdentifier(target);
             var arch = UnityEditor.OSXStandalone.UserBuildSettings.architecture;
             var backend = PlayerSettings.GetScriptingBackend(target);
-            var folder = (artTrial ? "Builds/C8P520/" : firstPlay ? "Builds/C8P4/" : garden ? "Builds/C8P3/" : lake ? "Builds/C8P2/" : mountain ? "Builds/C8P1/" : "Builds/C8P0c/") + (capture ? "QA" : "Mac");
+            var folder = (artTrial ? "Builds/C8P20b/" : firstPlay ? "Builds/C8P4/" : garden ? "Builds/C8P3/" : lake ? "Builds/C8P2/" : mountain ? "Builds/C8P1/" : "Builds/C8P0c/") + (capture ? "QA" : "Mac");
             Directory.CreateDirectory(folder);
             try
             {
-                PlayerSettings.productName = artTrial ? "Borrowed Garden P5.20" : capture ? "C8 Trial Capture" : firstPlay ? "Borrowed Garden P4" : garden ? "Borrowed Garden" : lake ? "Borrowed Lake" : mountain ? "Borrowed Mountain" : "Borrowed Scenery";
+                PlayerSettings.productName = artTrial ? "Borrowed Garden P20b" : capture ? "C8 Trial Capture" : firstPlay ? "Borrowed Garden P4" : garden ? "Borrowed Garden" : lake ? "Borrowed Lake" : mountain ? "Borrowed Mountain" : "Borrowed Scenery";
                 PlayerSettings.SetApplicationIdentifier(target, artTrial ? "com.nullspace.c8p51" : capture ? "com.nullspace.c8capture" : firstPlay ? "com.nullspace.c8p4" : garden ? "com.nullspace.c8p3" : lake ? "com.nullspace.c8p2" : mountain ? "com.nullspace.c8p1" : "com.nullspace.c8p0c");
                 PlayerSettings.SetScriptingBackend(target,ScriptingImplementation.Mono2x);
                 UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.x64ARM64;

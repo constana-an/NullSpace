@@ -45,6 +45,13 @@ Shader "NullSpace/C8/P5/Shallows"
                 float3 v=normalize(GetWorldSpaceViewDir(i.world));
                 float nearby=1-smoothstep(9,27,distance(i.world,_WorldSpaceCameraPos));
                 float rings=Rain(p*.54,t)*nearby*.75;
+                // Two impact points, drifting outward from the feet of the falls.
+                float2 d=p-float2(54.84,5.19);
+                float radius=min(length(d-float2(1.10,.23)),length(d+float2(1.10,.23)));
+                float surge=(1-smoothstep(.48,4.3,radius))*(.83+.17*sin(t*2.7));
+                float crest=sin(10.5*radius-3.62*t+eddy*2.2);
+                rings+=surge*crest;
+                ripple+=.31*surge*crest;
                 Light sun=GardenSun(i.world);
                 float shadow=sun.shadowAttenuation;
                 float bank=smoothstep(.04,1.64,edge+ripple*.13);
@@ -59,7 +66,7 @@ Shader "NullSpace/C8/P5/Shallows"
                 half3 n=normalize(half3(.084*(eddy-.5+rings),1,.103*ripple+.052*rings));
                 half3 ray=reflect(-v,n);
                 half rim=1-saturate(dot(n,v));
-                float foam=(1-smoothstep(.015,.12,abs(edge-.17+.078*ripple)))*smoothstep(.28,.74,eddy);
+                float foam=surge*smoothstep(.54,.91,eddy+.34*crest)+(1-smoothstep(.015,.12,abs(edge-.17+.078*ripple)))*smoothstep(.28,.74,eddy);
                 half sparkle=pow(saturate(dot(ray,sun.direction)),86);
                 water=lerp(water,unity_FogColor.rgb,.48*rim*rim*rim*bank*(.34+.66*shadow));
                 water+=sun.color*shadow*min(.62,sparkle)+foam*half3(.06,.11,.10);

@@ -11,12 +11,18 @@ namespace NullSpace.EditorTools
         {
             int sides=rx>=9 ? 17 : 24;
             float bearing=seed*2.4f;
-            float neck=.34f+.14f*Sin(seed*11);
+            // Alternate broad, sheared beds with thinner needles, preserving
+            // the foot and the location of the high point.
+            float needle=.5f+.5f*Sin(seed*3.29f);
+            float neck=Lerp(.155f,.56f,needle);
             float tilt=.47f*Cos(seed*5);
             float rake=.31f*Sin(seed);
             // A summit can be a spur or a broad tilted table. Two narrow
             // setbacks expose ledges without widening the valley floor.
             float table=.5f+.5f*Sin(seed*4);
+            // Four different crest profiles. Keep the root ring and the
+            // pagoda sightline, sculpt only the upper part of each outcrop.
+            int form=FloorToInt(4*Repeat(Abs(seed)*.618034f+.17f,1));
             float breakAt=.55f+.12f*Cos(seed*3);
             for(int j=0;j<=10;j++)
             {
@@ -31,25 +37,61 @@ namespace NullSpace.EditorTools
                     float a=2*PI*i/sides;
                     float flute=.114f*Sin(5*a+seed)+.066f*Cos(9*a-seed)+.1f*Sin(3*a+2*t);
                     float cleft=Max(0,Cos(4*a+bearing+.37f*t));
-                    float r=span*(1+flute+.041f*Cos(j*7+i*13)-.23f*cleft*cleft);
+                    float taper=1-.31f*(1-needle)*SmoothStep(0,1,InverseLerp(.36f,.85f,t));
+                    float r=taper*span*(1+flute+.041f*Cos(j*7+i*13)-.23f*cleft*cleft);
                     // Vary the elevation along the crest. The notch continues
                     // down the face as a crease instead of ending at the rim.
                     float shoulder=Max(0,Cos(a-bearing));
                     float saddle=Max(0,Cos(2*a+seed));
-                    float loss=.21f*shoulder*shoulder+.12f*saddle*saddle+.052f*cleft;
+                    float loss=(.14f+.21f*needle)*shoulder*shoulder+.14f*saddle*saddle+.052f*cleft;
                     float h=t-loss*t*t*(1-.4f*table)+.036f*Sin(2*a+seed)*Sin(PI*t);
                     // A tilted crest fractures along the same strike down the face.
                     float fault=Max(0,Cos(3*a+bearing+.53f*t));
                     float gap=fault*fault*fault;
                     r*=1-.32f*gap-.12f*Abs(Cos(a-bearing));
                     h-=.13f*gap*t*t*(1-.85f*SmoothStep(0,1,InverseLerp(.91f,1f,t)));
-                    float light=.74f-.23f*gap+.26f*t+.34f*flute-.21f*cleft;
-                    mesh.Point(new(x+rx*(tilt*t+r*Cos(a)),Lerp(-12,height,h),
+                    // Beds cant in the direction of the dip and break into
+                    // shoulders at different heights along the same fault.
+                    float dip=Cos(a-bearing+.35f*t);
+                    float bed=SmoothStep(0,1,InverseLerp(.48f+.18f*table,.68f+.18f*table,t));
+                    float shear=bed*dip*(1-t)*(.19f+.46f*needle);
+                    r*=1+shear-.12f*gap*bed;
+                    h-=.087f*bed*Max(0,-dip)*(.52f+.48f*Cos(5*a+seed));
+                    float crown=SmoothStep(0,1,InverseLerp(.42f,1,t));
+                    float spur=Cos(a-bearing+1.1f);
+                    float axis=Sin(a-bearing+1.1f);
+                    float shoulderCut=Max(0,-spur);
+                    float run=0;
+                    switch(form)
+                    {
+                        case 0: // Long sloping shoulder, shallow upper bench.
+                            r*=1+crown*(.37f-.62f*Abs(axis));
+                            h-=.19f*crown*shoulderCut;
+                            run=.17f*crown;
+                            break;
+                        case 1: // Narrow, leaning spur with a broken lip.
+                            r*=1-.43f*crown;
+                            run=-.28f*crown;
+                            h-=.14f*crown*gap;
+                            break;
+                        case 2: // Flat bed with a pair of incised gullies.
+                            r*=1+crown*(.43f-.37f*gap);
+                            h=Lerp(h,t-.08f*gap,.63f*crown);
+                            break;
+                        default: // Stepped crag, sheared down one face.
+                            r*=1-.33f*bed*shoulderCut;
+                            h-=.13f*bed*Abs(axis);
+                            run=.12f*bed;
+                            break;
+                    }
+                    float light=.74f+.17f*shear-.23f*gap+.26f*t+.34f*flute-.21f*cleft;
+                    mesh.Point(new(x+rx*(tilt*t+run+r*Cos(a)),Lerp(-12,height,h),
                         z+rz*(r*Sin(a)+rake*t)),Color.white*light);
                 }
                 if(j>0) mesh.Strip(start,sides,true);
             }
-            mesh.Lid(sides,new(x+rx*tilt,height-.41f,z+rz*rake),Color.white);
+            float offset=form switch {0=>.17f,1=>-.28f,2=>0,_=>.12f};
+            mesh.Lid(sides,new(x+rx*(tilt+offset),height-.41f,z+rz*rake),Color.white);
         }
 
         // Follow the rock shelf behind the gallery, then spill through the

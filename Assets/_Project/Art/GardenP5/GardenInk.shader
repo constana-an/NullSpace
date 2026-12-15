@@ -2,6 +2,7 @@ Shader "NullSpace/C8/P5/GardenInk"
 {
     Properties
     {
+        [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {}
         [HideInInspector] _Bark ("Bark", Float) = 0
         _Stone ("Limestone", 2D) = "white" {}
     }
@@ -12,6 +13,7 @@ Shader "NullSpace/C8/P5/GardenInk"
         {
             HLSLPROGRAM
             #pragma shader_feature_local_fragment _PINE_CLUMPS
+            #pragma shader_feature_local_fragment _GARDEN_GRID
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -27,9 +29,10 @@ Shader "NullSpace/C8/P5/GardenInk"
                 float3 world:TEXCOORD0;
                 half3 normal:TEXCOORD1;
                 half3 tint:COLOR;
+                half2 pool:TEXCOORD2;
             };
 
-            Pigment Vert(float3 p:POSITION,half3 n:NORMAL,half4 tint:COLOR)
+            Pigment Vert(float3 p:POSITION,half3 n:NORMAL,half4 tint:COLOR,float2 uv:TEXCOORD0)
             {
                 Pigment o;
                 o.world=TransformObjectToWorld(p);
@@ -38,6 +41,7 @@ Shader "NullSpace/C8/P5/GardenInk"
                 // H05 is an unpainted timber mesh. Supply bark pigment here
                 // so that imported colour defaults cannot turn it into stone.
                 o.tint=lerp(tint.rgb,half3(.37,.265,.195),_Bark);
+                o.pool=half2(uv.x,saturate(-uv.y-1));
                 return o;
             }
 
@@ -83,6 +87,32 @@ Shader "NullSpace/C8/P5/GardenInk"
                 half facing=dot(n,sun.direction);
                 half direct=saturate(.12+.88*facing)+leaf*.24*saturate(-facing);
                 half3 c=t*(GardenSky(n)+sun.color*direct*sun.shadowAttenuation*.76);
+                // The three marked rings encode the shallows and deep centre.
+                // Thin moving ripples refract the stone bed most near the edge.
+                UNITY_BRANCH if(i.pool.y>.4 && i.tint.b>i.tint.r && i.tint.g>i.tint.r && n.y>.35)
+                {
+                    float time=_Time.y;
+                    float phase=dot(p.xz,float2(7.6,15.1))-time*1.36+2*broad;
+                    float crossWave=dot(p.xz,float2(-19.1,5.6))+time*1.89;
+                    half wave=sin(phase)+.53*sin(crossWave);
+                    half3 view=normalize(GetWorldSpaceViewDir(p));
+                    half3 ripple=normalize(half3(.033*wave,1,.047*cos(phase)+.024*cos(crossWave)));
+                    half depth=saturate(i.pool.x+.112*(broad-.5)+.019*wave);
+                    float2 bedUV=p.xz*1.4+ripple.xz*(.19+.24*depth);
+                    half stone=SAMPLE_TEXTURE2D(_Stone,sampler_Stone,bedUV).g;
+                    half lace=1-smoothstep(.02,.23,abs(wave+.62*cos(phase*.71-crossWave*.52)));
+                    half light=sun.shadowAttenuation;
+                    half3 sand=half3(.207,.294,.194)*(.43+1.52*stone+.29*broad+.19*lace*light);
+                    half3 water=lerp(sand,half3(.008,.081,.088),smoothstep(.019,.79,depth));
+                    water*=.49+.51*light;
+                    half rim=1-saturate(dot(view,ripple));
+                    half flash=pow(saturate(dot(reflect(-view,ripple),sun.direction)),105);
+                    half3 sky=lerp(half3(.17,.37,.46),unity_FogColor.rgb,saturate(.45+.29*wave));
+                    water=lerp(water,sky,(.036+.48*rim*rim)*(.44+.56*light));
+                    water+=flash*sun.color*.36*light;
+                    water*=.46+.54*smoothstep(.01,.14,depth);
+                    c=lerp(c,water,smoothstep(.41,.99,i.pool.y));
+                }
                 half amber=smoothstep(.88,.97,i.tint.r)*smoothstep(.58,.74,i.tint.g)*(1-smoothstep(.48,.56,i.tint.b));
                 c+=amber*half3(1.41,.57,.13);
                 return half4(GardenAir(c,p),1);

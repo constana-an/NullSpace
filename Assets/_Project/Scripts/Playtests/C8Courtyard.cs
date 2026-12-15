@@ -37,6 +37,8 @@ namespace NullSpace.Playtests
             foreach (PlayerVerb verb in System.Enum.GetValues(typeof(PlayerVerb)))
                 Debug.Assert(LevelInfo.IsAllowed(input.Level,verb)==(firstPlay && verb==PlayerVerb.Scan), $"C8: unexpected {verb} setting");
             var root = hud.rootVisualElement;
+            // The garden owns its HUD and bypasses HUDController.Start.
+            if (firstPlay) NullSpace.UI.GlyphPrewarm.Warm(root);
             root.style.alignItems = Align.Center;
             dot = new VisualElement();
             dot.AddToClassList("crosshair");

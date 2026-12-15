@@ -17,6 +17,22 @@ namespace NullSpace.EditorTools
         const string Root = "Assets/_Project/Art/Garden";
         readonly Dictionary<string,Material> surfaces = new();
         readonly Dictionary<(string group,bool split),Transform> models = new();
+        [Serializable] internal sealed class Mass
+        {
+            public Vector3 center = default, size = default;
+            public string tone = null;
+        }
+
+        [Serializable] sealed class Passage
+        {
+            public GardenM1.Piece[] geometry = null;
+            public Vector3[] lights = null;
+            public Mass[] solids = null;
+        }
+
+        readonly Passage passage;
+        public IEnumerable<Mass> PassageMasses => passage.solids;
+        public IEnumerable<Vector3> PassageLights => passage.lights;
         readonly Transform staging;
         readonly GardenM1.Piece[] catalogue, parts;
 
@@ -24,13 +40,40 @@ namespace NullSpace.EditorTools
         {
             staging = new GameObject("C8 import").transform;
             catalogue = Read("M9/GardenM9");
-            parts = Read("P5/P5");
+            passage = JsonUtility.FromJson<Passage>(File.ReadAllText(Root+"P6/P6.json"));
+            parts = Read("P5/P5").Concat(passage.geometry).ToArray();
         }
 
         static GardenM1.Piece[] Read(string path) =>
             JsonUtility.FromJson<GardenM1.Data>(File.ReadAllText(Root+path+".json")).geometry;
 
         public void Finish() => Object.DestroyImmediate(staging.gameObject);
+
+        // Bake the scalar lattice once per scene. Bilinear filtering then
+        // replaces four hashes per octave without baking the animated clouds.
+        Texture2D lattice;
+        static Texture2D NoiseLattice()
+        {
+            const int size=512;
+            var table=new Texture2D(size,size,TextureFormat.R8,false,true) {
+                name="Garden noise lattice",filterMode=FilterMode.Bilinear,
+                wrapMode=TextureWrapMode.Repeat,anisoLevel=0
+            };
+            var values=new byte[size*size];
+            float Frac(float v) => v-Mathf.Floor(v);
+            for(int y=0;y<size;y++)
+            for(int x=0;x<size;x++)
+            {
+                int u=x<size/2 ? x : x-size;
+                int v=y<size/2 ? y : y-size;
+                float a=Frac(u*.109f), b=Frac(v*.137f), c=Frac(u*.123f);
+                float d=a*(b+19.19f)+b*(c+19.19f)+c*(a+19.19f);
+                values[x+y*size]=(byte)Mathf.RoundToInt(255*Frac(((a+d)+(b+d))*(c+d)));
+            }
+            table.SetPixelData(values,0);
+            table.Apply(false,true);
+            return table;
+        }
 
         public Material Surface(string tone)
         {
@@ -50,6 +93,14 @@ namespace NullSpace.EditorTools
             var path = Root+version+"/"+tone+".mat";
             m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!m || !m.shader || ShaderUtil.ShaderHasError(m.shader)) throw new InvalidDataException(path);
+            if(m.HasProperty("_GardenGrid"))
+            {
+                // Leave shared project materials and the studio views alone.
+                if(!lattice) lattice=NoiseLattice();
+                m=new Material(m){name=m.name};
+                m.SetTexture("_GardenGrid",lattice);
+                m.EnableKeyword("_GARDEN_GRID");
+            }
             surfaces.Add(tone,m);
             return m;
         }
@@ -57,7 +108,7 @@ namespace NullSpace.EditorTools
         Transform Load(string group, bool split)
         {
             if (models.TryGetValue((group,split),out var result)) return result;
-            string file = (split ? new[]{"P5"} : new[]{"M9","M8","M7","M6"})
+            string file = (split ? new[]{"P6","P5"} : new[]{"M9","M8","M7","M6"})
                 .Select(version => Root+version+"/"+group+".fbx").First(File.Exists);
             var importer = (ModelImporter)AssetImporter.GetAtPath(file);
             if (!importer.bakeAxisConversion || importer.generateSecondaryUV || !importer.preserveHierarchy ||

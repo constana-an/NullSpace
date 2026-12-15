@@ -134,9 +134,18 @@ namespace NullSpace.EditorTools
                 float x=42+i*2.52f;
                 float h=4.86f+3.4f*Sin(i*1.12f);
                 Rock(x,-12.8f,3.39f,4.61f,h);
-                Rock(x,-18,4.3f,6,10.6f+5*Cos(i));
+                // Step down towards the water, leaving an uneven skyline behind C/D.
+                Rock(x,-18,4.3f,6,7.2f+2.28f*Cos(i));
                 if(i==1 || i==7) Pine(x,h-.06f,-12.8f,1.05f,51*i);
             }
+            // Narrow fluted pinnacles above the broader base. The notch is
+            // visible both from the lake and over the shoulder of the high walk.
+            RidgePeak(Patch(cliffs,42,-22),42,-22,5,5.71f,13.7f,51);
+            RidgePeak(Patch(cliffs,45,-21),45,-21,3.19f,3.71f,16.2f,17);
+            RidgePeak(Patch(cliffs,51,-23),51,-23,6.89f,5.41f,10.8f,11);
+            RidgePeak(Patch(cliffs,58,-21),58,-21,4.5f,5.3f,14.83f,52);
+            Rock(57,-18,2.6f,2.34f,11.3f,-9,1.81f);
+            Pine(58.81f,11.21f,-18,.86f,-29);
             Rock(29,3.65f,2.48f,2.37f,3.19f);
             Rock(28,-3.94f,1.89f,2.04f,3.45f);
             foreach(float x in new[]{40f,61f})
@@ -290,6 +299,12 @@ namespace NullSpace.EditorTools
             Pine(111,11.29f,-9,1.51f,31);
             Rock(114,0,4.11f,6.7f,10.05f);
             Rock(110,6.27f,4.65f,5.23f,10.32f);
+            // Broken shoulders beneath the landing. The crown stays clear
+            // of both the ramp and the sightline to the pine at the turn.
+            Rock(112.85f,8.36f,1.96f,2.72f,10.41f);
+            Rock(108.48f,10.81f,2.49f,2.73f,9.64f);
+            Rock(105.74f,12.42f,1.75f,1.89f,9.08f);
+            Pine(105.74f,9.02f,12.42f,.94f,127);
             Rock(107,15.49f,9,6.22f,10.14f);
             Rock(97,14,6.38f,7.13f,7.47f);
             Pine(107,10.03f,15.49f,1.7f,194);

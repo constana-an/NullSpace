@@ -91,7 +91,17 @@ namespace NullSpace.EditorTools
                     foreach(float y in new[]{.12f,.53f,1.78f})
                         Block(new(5,y,1.36f*s),new(10,.08f,.12f),y<1?Slate:Stone);
                     for(int i=0;i<10;i++)
+                    {
                         Block(new(i+.5f,.017f,s*.84f),new(.99f,.034f,.22f),i%3==1?Stone:Slate);
+                        // Lip and scupper cuts keep the blue marks readable in shadow.
+                        Block(new(i+.5f,.018f,s*1.189f),new(.97f,.04f,.071f),Slate);
+                        Block(new(i+.5f,.016f,s*.983f),new(.982f,.033f,.042f),Ash);
+                        // The channel continues behind the rib bases. Recess a
+                        // pair of short stone covers into each lip, clear of the path.
+                        foreach(float offset in new[]{.218f,.782f})
+                            Block(new(i+offset,.026f,s*1.083f),new(.108f,.026f,.176f),Slate);
+                        Block(new(i+.5f,.683f,s*1.363f),new(.988f,.052f,.109f),Ash);
+                    }
                 }
                 // Each wedge is tangent to the elliptical vault. The ribs carry
                 // past the flat soffit at the portals and continue down to the plinth.

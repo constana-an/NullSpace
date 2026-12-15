@@ -73,7 +73,7 @@ namespace NullSpace.EditorTools
         // Keep each outcrop and its crown intact. No cuts through shared rings,
         // no cracks, and a view of one shore no longer submits the whole ridge.
         readonly SortedDictionary<(int x,int z),LandscapeMesh> cliffs=new(), pines=new();
-        readonly LandscapeMesh foliage=new(), distant=new();
+        readonly LandscapeMesh foliage=new();
 
         static LandscapeMesh Patch(SortedDictionary<(int x,int z),LandscapeMesh> tiles,float x,float z)
         {
@@ -319,12 +319,22 @@ namespace NullSpace.EditorTools
                     float swell=PerlinNoise(18+x*.054f,42+z*.081f);
                     float grain=PerlinNoise(70+x*.148f,91+z*.219f);
                     float outer=SmoothStep(0,1,InverseLerp(20,39,z));
-                    float y=Lerp(-11.7f,-4.4f,outer)+(swell-.43f)*5.4f+grain*1.56f;
+                    float y=Lerp(-12.25f,-5.26f,outer)+(swell-.43f)*4.74f+grain*1.36f;
                     sea.Point(new(x,y,z),Color.white);
                 }
                 if (row>0) sea.Strip(start,width,false);
             }
             sea.Emit(scenery,"Sea of clouds",art.Surface("CloudBank"));
+
+            // Cull intact groups of peaks, including their lower shoulders,
+            // without seams or distance switches in the middle of a view.
+            var skyline=new SortedDictionary<(int x,int z),LandscapeMesh>();
+            LandscapeMesh Sector(float x,float z)
+            {
+                var key=(FloorToInt((x+10)/58),FloorToInt(z/84));
+                if(!skyline.TryGetValue(key,out var m)) skyline.Add(key,m=new LandscapeMesh());
+                return m;
+            }
 
             // Open the skyline directly behind the pagoda. Separate the nearer,
             // asymmetric shoulders from the pale mass of the far mountains.
@@ -335,9 +345,9 @@ namespace NullSpace.EditorTools
                 float x=-145+12*i;
                 float z=131+17*Cos(i*7);
                 float top=Abs(x-23)<19 ? 5 : 12+8*Sin(i*9)+4*Sin(i*2);
-                RidgePeak(distant,x,z,15+4*Sin(i*5),12,top,i+1);
+                RidgePeak(Sector(x,z),x,z,15+4*Sin(i*5),12,top,i+1);
                 if (Abs(x-23)>28 && top>15)
-                    RidgePeak(distant,x+6,z-6,4.6f,7,top-3.5f,i+31);
+                    RidgePeak(Sector(x,z),x+6,z-6,4.6f,7,top-3.5f,i+31);
             }
             for (int i=0;i<44;i++)
             {
@@ -346,10 +356,84 @@ namespace NullSpace.EditorTools
                 float z=35+Sin(a)*(64+11*Cos(3*a));
                 if (z<26 || (z>74 && Abs(x-23)<17)) continue;
                 float peak=14+11*Sin(i*7)+4*Cos(i*3);
-                RidgePeak(distant,x,z,9+3*Cos(i),10,peak,i+33);
-                if(i%3==0) RidgePeak(distant,x+6,z-4,4,5,peak*.72f,i+12);
+                RidgePeak(Sector(x,z),x,z,9+3*Cos(i),10,peak,i+33);
+                if(i%3==0) RidgePeak(Sector(x,z),x+6,z-4,4,5,peak*.72f,i+12);
             }
-            distant.Emit(scenery,"Horizon",art.Surface("Cliff"));
+            // Lower spurs overlap the two separate massifs seen when looking
+            // across the switchback. Leave the valley under the tower open.
+            void Spur(float x,float z,float dx,float dz,float height,float seed)
+            {
+                for (int i=0;i<5;i++)
+                {
+                    float t=i*.25f;
+                    float r=Lerp(11,4,t);
+                    float h=height*(1-.74f*t)+2.15f*Sin(seed+10*t);
+                    RidgePeak(Sector(x,z),x+t*dx,z+t*dz+3*Sin(seed+5*t),r,r*.84f,h,seed+3*i);
+                }
+            }
+            Spur(-31,84,29,-19,17,46);
+            Spur(86,79,-35,-17,19,87);
+            Spur(-26,32,14,22,12,39);
+            foreach(var ridge in skyline.Values) ridge.Emit(scenery,"Horizon",art.Surface("Cliff"));
+        }
+
+        // The southern skyline seen over the return panels. Fold two continuous
+        // limestone beds along different spines. Their valleys never coincide.
+        void SouthRange()
+        {
+            void Crest(bool near, params Vector2[] profile)
+            {
+                const int steps=6;
+                // Split at the bends, with a shared ring on both sides of each cut.
+                for (int first=0;first<profile.Length-1;)
+                {
+                    int last=first+1;
+                    while(last+1<profile.Length && profile[last+1].x-profile[first].x<54) last++;
+                    Section(first,last);
+                    first=last;
+                }
+
+                void Section(int first,int last)
+                {
+                    int width=(last-first)*steps+1;
+                    var ridge=new LandscapeMesh();
+                    // Back slope, scarp, two shelves and the submerged foot.
+                    foreach (var (depth,fraction) in new (float,float)[] {
+                        (-13,0),(-7,.63f),(-2,.94f),(0,1),(1.4f,.945f),(2.2f,.78f),
+                        (4.6f,.74f),(5.1f,.59f),(8.3f,.5f),(13,0) })
+                    {
+                        int start=ridge.Count;
+                        for(int j=0;j<width;j++)
+                        {
+                            int k=Min(first+j/steps,profile.Length-2);
+                            var point=Vector2.Lerp(profile[k],profile[k+1],(j-(k-first)*steps)/(float)steps);
+                            float x=point.x;
+                            float phase=near ? 1.7f : 5.1f;
+                            float fault=Sin(.49f*x+phase+fraction*.83f);
+                            float cut=Pow(Max(0,fault),6);
+                            float fold=Sin(.152f*x+phase);
+                            float z=(near ? -48 : -77)+6*fold+depth+2.4f*Sin(.28f*x+phase)-2.6f*cut;
+                            float h=Lerp(-15,point.y,fraction)+fraction*(.84f*Sin(x*1.43f)-1.9f*cut);
+                            float light=.61f+.36f*fraction-.23f*cut+.04f*fold;
+                            ridge.Point(new(x+fraction*1.84f*fold,h,z),Color.white*light);
+                        }
+                        if(start!=0) ridge.Strip(start,width,false);
+                    }
+                    ridge.Emit(scenery,"South range "+(near?"scarp ":"crest ")+first,art.Surface("Cliff"));
+                }
+            }
+            Crest(false,new(-92,7),new(-54,21),new(-41,16),new(-24,28),new(-21,23),
+                new(-2,12),new(14,22),new(19,20),new(28,30),new(36,16),new(54,12),
+                new(71,21),new(83,24),new(97,17),new(115,27),new(129,15),new(179,9));
+            Crest(true,new(-90,4),new(-47,10),new(-25,9),new(-10,17),new(-5,16),
+                new(6,7),new(23,14),new(32,9),new(44,6),new(56,14),new(62,15),
+                new(67,20),new(70,12),new(81,6),new(96,13),new(108,8),new(119,17),new(166,4));
+            // Isolated blades break away from the fault towards the lake.
+            foreach (var (x,z,r,h) in new (float,float,float,float)[] {
+                (3,-36,4,13),(24,-42,4.5f,15),(53,-38,6.3f,12),
+                (63,-41,4.9f,20),(67,-39,3.1f,14),(92,-36,6.4f,9),(114,-41,6,14) })
+                RidgePeak(Patch(cliffs,x,z),x,z,r,r*1.28f,h,x*.51f);
+            FlushLandscape("South spur");
         }
 
         void Summit()
@@ -427,14 +511,35 @@ namespace NullSpace.EditorTools
                 Rock(x,19+.7f*Cos(i),3.16f,4.27f,6.94f+.58f*Sin(i*7));
                 if (i<8 && i%3==0) Pine(x,6.36f+.58f*Sin(i*7),21.29f,.87f,-43);
             }
-            for (int i=0;i<19;i++)
+            // Long beds lead to a broken crest, then drop to a saddle above
+            // the lake. The low course seals the far edge of the basin.
+            for (int i=0;i<12;i++)
             {
-                float x=34+i*4.2f;
-                float z=24+Sin(i)*1.55f;
-                float top=10+3*Sin(i*7)+1.7f*Cos(i*5);
-                Rock(x,z,5.62f,5.36f,top);
-                if (i%2==1) Pine(x,top-.12f,z,1.1f+.36f*Sin(i),97*i);
+                float x=34+i*6.75f;
+                Rock(x,24.8f+1.4f*Sin(i*5),6.7f,5.16f,5.31f+1.24f*Cos(2*i));
             }
+            void Crag(float x,float z,float width,float depth,float top,float lean,float tree=0)
+            {
+                Rock(x,z,width,depth,top,-10,lean);
+                if (tree>0) Pine(x+lean,top-.13f,z,tree,x*51);
+            }
+            Crag(36,25,5,4.8f,10.3f,1,.87f);
+            Crag(42,24,6.3f,5,8.4f,1.4f);
+            Crag(49,27,7.4f,5,13.83f,-2,.92f);
+            Crag(52,24,3.4f,3.2f,11.31f,-1);
+            Crag(58,27,5,4.6f,9.7f,-1,.68f);
+            Crag(66,25,7,5,8.29f,1.85f);
+            Crag(72,26,4.2f,3,12.14f,1.49f,1.21f);
+            Crag(77,28,6,6,14.21f,2);
+            Crag(82,25,3.6f,4.45f,11.62f,1.71f);
+            Crag(86,22.7f,4.1f,3.09f,8.51f,1,.89f);
+            // Second shoulder across the open notch, well behind the lake.
+            RidgePeak(Patch(cliffs,79,37),79,37,8.4f,7.9f,10.05f,6);
+            RidgePeak(Patch(cliffs,85,38),85,38,4.82f,5.75f,8.29f,12);
+            Crag(94,25,6,4,7.03f,-2);
+            Crag(100,27,4.22f,5,10.39f,-2,.69f);
+            Crag(109,25.5f,7.46f,6.42f,8.2f,-1.85f);
+            Crag(113,27,3.8f,3.51f,12.32f,1.23f,1.12f);
             for (int i=0;i<16;i++)
             {
                 float x=-9+4.2f*i;
@@ -463,6 +568,7 @@ namespace NullSpace.EditorTools
         {
             scenery=Group("Outer scenery",yard);
             CloudSea();
+            SouthRange();
             Summit();
             CourtEdges();
             Ravine();

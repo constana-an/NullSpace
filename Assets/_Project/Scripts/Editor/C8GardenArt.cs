@@ -31,7 +31,6 @@ namespace NullSpace.EditorTools
                 art.Place(go.transform,"Garden",new(1.25f,.24f,0),new(-24.2f,.66f,-17),
                     new(2.33f,.82f,1.84f),-90,n=>n.Contains("ThreeBores"));
 
-            art.Place(yard,"Garden",new(36,-3,2),select:n=>n.Contains("SouthRange"),vista:true);
             // A foundation below the high path and a bank below each return station.
             foreach (float x in new[]{33f,40,61})
                 Member(yard,"masonry",new(x,-5,x==33?-12.25f:0),new(3.58f,7.26f,2.9f),backdrop:true);
@@ -49,8 +48,11 @@ namespace NullSpace.EditorTools
         void NightHall(Transform night)
         {
             ShutterBays(night);
+            // Combine only the stationary trim, in local space. The mirrored
+            // parent still owns its negative scale and shadow settings.
+            var frame=Group("Hall frame",night);
             void Trim(string finish, Vector3 at, Vector3 size) =>
-                Member(night,finish,at,size,backdrop:true);
+                Member(frame,finish,at,size,backdrop:true);
 
             Trim("NightPlaster",new(72,8,19.25f),new(19.96f,11.98f,3.6f));
             Trim("masonry",new(72,2.85f,19.1f),new(20.3f,1.5f,4.2f));
@@ -86,6 +88,8 @@ namespace NullSpace.EditorTools
                     Trim("timber",new(x+sign*2,6,z),new(.15f,4.8f,.2f));
                 Trim("stone",new(x,3.77f,14.6f),new(4,.34f,.28f));
             }
+            for (int i=0;i<6;i++)
+                Trim("timber",new(62.15f+3.94f*i,8,17.3f),new(.22f,12.1f,.52f));
         }
 
         void WaterGarden(C8Courtyard court)
@@ -102,8 +106,6 @@ namespace NullSpace.EditorTools
             foreach (var night in new[]{yard.Find("NightGarden"),reflection.Find("NightGarden(Clone)")})
             {
                 NightHall(night);
-                for (int i=0;i<6;i++)
-                    Member(night,"timber",new(62.15f+3.94f*i,8,17.3f),new(.22f,12.1f,.52f),backdrop:true);
                 art.Place(night,"Glow",new(72,3.58f,15.48f),new(0,0,9.2f),new(.55f,.58f,.41f),vista:true);
                 Eaves(night,new(76.7f,9.36f,12),3.36f,3,.56f);
             }
@@ -144,16 +146,24 @@ namespace NullSpace.EditorTools
                          .GroupBy(r=>r.sharedMaterial).ToArray())
             {
                 if (batch.Count()<2) continue;
-                var mesh=new Mesh { name=root.name+" "+batch.Key.name };
-                mesh.CombineMeshes(batch.Select(r=>new CombineInstance {
-                    mesh=r.GetComponent<MeshFilter>().sharedMesh,
-                    transform=Matrix4x4.TRS(r.transform.localPosition,r.transform.localRotation,r.transform.localScale)
-                }).ToArray());
-                var part=Group(batch.Key.name,root).gameObject;
-                part.AddComponent<MeshFilter>().sharedMesh=mesh;
-                part.AddComponent<MeshRenderer>().sharedMaterial=batch.Key;
-                foreach (var r in batch) Object.DestroyImmediate(r.gameObject);
+                CombineMembers(root,batch.Key.name,batch,batch.Key);
             }
+        }
+
+        static MeshRenderer CombineMembers(Transform root,string label,
+            System.Collections.Generic.IEnumerable<MeshRenderer> members,Material material)
+        {
+            var mesh=new Mesh { name=root.name+" "+label };
+            mesh.CombineMeshes(members.Select(r=>new CombineInstance {
+                mesh=r.GetComponent<MeshFilter>().sharedMesh,
+                transform=Matrix4x4.TRS(r.transform.localPosition,r.transform.localRotation,r.transform.localScale)
+            }).ToArray());
+            var part=Group(label,root).gameObject;
+            part.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var renderer=part.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial=material;
+            foreach (var r in members) Object.DestroyImmediate(r.gameObject);
+            return renderer;
         }
 
         void AboveLake(C8Courtyard court)
@@ -186,10 +196,11 @@ namespace NullSpace.EditorTools
                 JoinDetails(beam);
             }
             Eaves(yard,new(28.12f,11.96f,15.81f),13.44f,3.81f,.72f,90);
+            var ties=Group("Study ties",yard);
             for(int i=0;i<4;i++)
             {
-                Member(yard,"timber",new(28.1f,11.52f,10.1f+3.52f*i),new(3.12f,.26f,.2f));
-                Member(yard,"timber",new(29.69f,9.76f,10.1f+3.52f*i),new(.24f,4.39f,.21f));
+                Member(ties,"timber",new(28.1f,11.52f,10.1f+3.52f*i),new(3.12f,.26f,.2f));
+                Member(ties,"timber",new(29.69f,9.76f,10.1f+3.52f*i),new(.24f,4.39f,.21f));
             }
             Member(yard,"bronze",new(28.4f,10.92f,21.67f),new(2.68f,.092f,.096f));
         }

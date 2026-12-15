@@ -87,9 +87,105 @@ namespace NullSpace.EditorTools
                 MountainDetails(court);
                 LakeDetails(court,previews);
                 SummitDetails(court);
-                shade.material=new C8GardenBounce().Bake(yard,sun,art.Surface("ContactShade"));
+                var stone=ReturnPassage();
+                shade.material=new C8GardenBounce().Bake(yard,sun,art.Surface("ContactShade"),art.PassageMasses);
+                PaveBanks(stone);
+                BatchGalleryPosts();
+                BatchJoinery(previews);
+                // The bake needs the individual posts and shutters, not the
+                // bounding box of the whole facade. Batch only after baking.
+                foreach (var path in new[]{"NightGarden","NightReflection/NightGarden(Clone)"})
+                {
+                    var frame=yard.Find(path+"/Hall frame");
+                    JoinDetails(frame);
+                    foreach (Transform part in frame)
+                    {
+                        part.gameObject.layer=1;
+                        if (path.StartsWith("NightReflection"))
+                            part.GetComponent<MeshRenderer>().shadowCastingMode=ShadowCastingMode.Off;
+                    }
+                }
             }
             finally { art.Finish(); }
+        }
+
+        // From the return landing both bridges, the dial, and the bank are
+        // in view together. Combine only the repeated chamfered members of
+        // one assembly, after baking. Its pivot, render layer and visibility
+        // switch still belong to that assembly. Leave markers and colliders alone.
+        void BatchJoinery(HashSet<Transform> previews)
+        {
+            var members=profiles.Values.ToHashSet();
+            bool Eligible(MeshRenderer r)
+            {
+                var t=r.transform;
+                if (t.childCount!=0 || !r.enabled || !t.gameObject.activeSelf) return false;
+                if (t.parent.name=="Geometry")
+                {
+                    if (r.name is not ("Bar" or "Rail" or "Post" or "Segment" or "Diamond" or
+                        "Slat" or "RainPost" or "StoneSill" or "Rim" or "Seam" or "Pier")) return false;
+                }
+                else if (t.parent.name is not ("Source_Bridge" or "Source_LakeBridge") ||
+                         r.name is not ("bronze" or "timber" or "stone")) return false;
+                for (var root=t.parent;root && root!=yard;root=root.parent)
+                    if (previews.Contains(root)) return false;
+                var mesh=t.GetComponent<MeshFilter>().sharedMesh;
+                // The smaller dial uses plain blocks for its brass rim.
+                return members.Contains(mesh) || (r.name=="Segment" && mesh.isReadable);
+            }
+
+            var groups=yard.GetComponentsInChildren<MeshRenderer>(true).Where(Eligible)
+                .GroupBy(r=>(r.transform.parent,r.name,r.sharedMaterial,r.gameObject.layer,
+                             r.shadowCastingMode,r.receiveShadows)).ToArray();
+            foreach (var group in groups)
+            {
+                if (group.Count()<3) continue;
+                var key=group.Key;
+                var renderer=CombineMembers(key.parent,key.name,group,key.sharedMaterial);
+                renderer.gameObject.layer=key.layer;
+                renderer.shadowCastingMode=key.shadowCastingMode;
+                renderer.receiveShadows=key.receiveShadows;
+            }
+        }
+
+        Material ReturnPassage()
+        {
+            // Only replace the visual siblings. The support planes, the
+            // shutter trigger and the axis remain owned by BuildGarden.
+            var geometry=yard.Find("Geometry");
+            foreach (var r in geometry.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (r.name is "Hall" or "GalleryRib" or "East" or "EastTurn" or "Rear" or "BackLane" or "RearSide" or "Partition" ||
+                    r.name=="Cheek" && r.transform.localPosition.x>106)
+                    Object.DestroyImmediate(r.gameObject);
+            }
+
+            var flags=PassageStone();
+            ReturnGallery(flags);
+            foreach (var group in new[]{"PineHall","CloudLanding","StudyWalk","SlidingLeaf"})
+            {
+                var parent=group=="SlidingLeaf" ? yard.Find("Shortcut") : yard;
+                var batch=art.Place(parent,group,Vector3.zero,split:true);
+                // Keep the new architecture out of the orthographic puzzle views.
+                foreach (Transform part in batch)
+                {
+                    part.gameObject.layer=1;
+                    if (part.name.EndsWith("_stone")) part.GetComponent<MeshRenderer>().sharedMaterial=flags;
+                }
+            }
+
+            foreach (var center in art.PassageLights)
+            {
+                var lamp=Group("Passage lantern",yard);
+                lamp.localPosition=center;
+                var light=lamp.gameObject.AddComponent<Light>();
+                light.type=LightType.Point;
+                light.color=new(1,.72f,.43f);
+                light.intensity=1.54f;
+                light.range=3.25f;
+                light.shadows=LightShadows.None;
+            }
+            return flags;
         }
 
         // Small chamfers catch grazing light. UV0 follows the physical length of each face

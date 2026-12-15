@@ -20,7 +20,7 @@ namespace NullSpace.EditorTools
             new(.18f,.21f,.23f), new(.74f,.68f,.55f), new(.42f,.13f,.052f)
         };
 
-        public Material Bake(Transform yard,Light sun,Material template)
+        public Material Bake(Transform yard,Light sun,Material template,IEnumerable<C8ArtLibrary.Mass> passage)
         {
             var moving=new HashSet<Transform> { yard.Find("NightReflection") };
             foreach(var window in yard.GetComponentsInChildren<C8Window>(true))
@@ -40,19 +40,12 @@ namespace NullSpace.EditorTools
                 return true;
             }
             int contributors=0;
-            foreach(var r in yard.GetComponentsInChildren<MeshRenderer>())
+            void Fill(Bounds b,string tone)
             {
-                if(!r.enabled || !r.sharedMaterial || !Fixed(r.transform)) continue;
-                byte kind=r.sharedMaterial.name switch {
+                byte kind=tone switch {
                     "timber"=>1, "masonry" or "stone" or "paver"=>2,
                     "tile"=>3, "Limewash" or "wall"=>4, "lacquer"=>5, _=>0 };
-                if(kind==0) continue;
-                var b=r.bounds;
-                var size=b.size;
-                // Bound only opaque slabs, beams and columns. Hollow groups
-                // (whole halls, fretwork, roofs with trim) cannot be solid boxes.
-                if(size.sqrMagnitude<.64f || Min(size.x,Min(size.y,size.z))>1.6f ||
-                    (r.name.StartsWith("SM_") && !r.name.EndsWith("_Roof_tile_0"))) continue;
+                if(kind==0) return;
                 var lo=(b.min-Origin)/Cell;
                 var hi=(b.max-Origin)/Cell;
                 for(int z=Max(0,FloorToInt(lo.z));z<Min(Z,CeilToInt(hi.z));z++)
@@ -61,6 +54,21 @@ namespace NullSpace.EditorTools
                     matter[x+y*X+z*Slice]=kind;
                 contributors++;
             }
+            foreach(var r in yard.GetComponentsInChildren<MeshRenderer>())
+            {
+                if(!r.enabled || !r.sharedMaterial || !Fixed(r.transform)) continue;
+                var b=r.bounds;
+                var size=b.size;
+                // Bound only opaque slabs, beams and columns. Hollow groups
+                // (whole halls, fretwork, roofs with trim) cannot be solid boxes.
+                if(size.sqrMagnitude<.64f || Min(size.x,Min(size.y,size.z))>1.6f ||
+                    (r.name.StartsWith("SM_") && !r.name.EndsWith("_Roof_tile_0"))) continue;
+                Fill(b,r.sharedMaterial.name);
+            }
+            // FBX batches span both sides of the corridor. Use the individual
+            // solids from Blender so the open windows still receive daylight.
+            foreach(var solid in passage)
+                Fill(new Bounds(solid.center,solid.size),solid.tone);
             Illuminate(-sun.transform.forward,sun.color.linear*sun.intensity);
             var pixels=new Color32[Count];
             var light=new Vector3[Count];

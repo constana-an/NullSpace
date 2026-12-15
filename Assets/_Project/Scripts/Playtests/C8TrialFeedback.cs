@@ -19,8 +19,120 @@ namespace NullSpace.Playtests
         bool scanning, asking, grounded;
         partial void Measure(string action);
 
+        AudioSource breeze, stream, falls;
+        AudioClip airBed, waterBed;
+        float musicDelay;
+        int phrase;
+        string receipt;
+        string receiptWindow;
+        Piece receiptPiece;
+        float receiptUntil;
+
+        // Generate two mono beds once on entry. Crossfade the extra tail
+        // into the start so the filter is already warm on the first sample.
+        static AudioClip GardenBed(bool water)
+        {
+            const int rate=22050, count=rate*6, fade=rate/2;
+            var samples=new float[count];
+            var noise=new System.Random(water ? 3107 : 2749);
+            float lo=0, hi=0, spray=0;
+            for (int i=0;i<count+fade;i++)
+            {
+                float n=(float)noise.NextDouble()*2-1;
+                lo+=.014f*(n-lo);
+                hi+=(water ? .29f : .057f)*(n-hi);
+                spray+=.74f*(n-spray);
+                float v=water ? .84f*(hi-lo)+.13f*(spray-hi) : 2.1f*(hi-lo);
+                v=Mathf.Clamp(v,-1,1);
+                if (i<count) samples[i]=v;
+                else samples[i-count]=Mathf.Lerp(v,samples[i-count],(i-count)/(float)fade);
+            }
+            var clip=AudioClip.Create(water ? "Stream" : "Pine wind",count,1,rate,false);
+            clip.SetData(samples,0);
+            return clip;
+        }
+
+        AudioSource Bed(AudioClip clip,Vector3 point,float pitch,float spatial)
+        {
+            var node=new GameObject(clip.name);
+            node.transform.SetParent(transform,false);
+            node.transform.position=point;
+            var source=node.AddComponent<AudioSource>();
+            source.playOnAwake=false;
+            source.clip=clip;
+            source.volume=0;
+            source.dopplerLevel=0;
+            source.spatialBlend=spatial;
+            source.rolloffMode=AudioRolloffMode.Linear;
+            source.minDistance=6;
+            source.maxDistance=32;
+            source.pitch=pitch;
+            source.loop=true;
+            source.Play();
+            return source;
+        }
+
+        void GardenSound()
+        {
+            // The common footstep driver already follows the player's gait.
+            // Override only known treads, leaving collision and timing intact.
+            foreach (var c in yard.GetComponentsInChildren<Collider>(true))
+            {
+                bool wood=c==hall;
+                if (!wood && c.name!="Deck" && c.name!="Groove" && c!=yard.study && c!=yard.tower && c!=longWalk &&
+                    c!=rear && c.name!="Walk") continue;
+                if (!c.TryGetComponent<NullSpace.Player.FootstepSurfaceTag>(out _))
+                    c.gameObject.AddComponent<NullSpace.Player.FootstepSurfaceTag>().surface=
+                        wood ? NullSpace.Player.FootstepSurface.Wood : NullSpace.Player.FootstepSurface.Stone;
+            }
+            if (Application.isBatchMode) return;
+            airBed=GardenBed(false);
+            waterBed=GardenBed(true);
+            breeze=Bed(airBed,Vector3.zero,.92f,0);
+            stream=Bed(waterBed,new Vector3(7,0,2),.71f,.78f);
+            falls=Bed(waterBed,new Vector3(54.84f,2.46f,9.51f),1.12f,.89f);
+            musicDelay=2.25f;
+        }
+
+        void MixGarden(Vector3 feet)
+        {
+            if (!breeze) return;
+            bool quiet=GamePause.IsPaused || !input.HasFocus || welcome;
+            float t=Time.timeSinceLevelLoad;
+            float gain=quiet ? 0 : AudioBus.Effective(AudioBusId.Ambient)*(yard.Frame ? .44f : 1f);
+            float ramp=1-Mathf.Exp(-Time.unscaledDeltaTime*3);
+            float exposure=Mathf.InverseLerp(1,9,feet.y)*Mathf.InverseLerp(19,31,feet.z);
+            float shelter=SafeZone is Zone.Hall or Zone.Study or Zone.Rear ? .44f : 1;
+            float wind=(.071f+.093f*exposure+.027f*Mathf.Sin(t*.54f)+.014f*Mathf.Sin(t*1.27f))*shelter;
+            void Level(AudioSource source,float target) =>
+                source.volume=quiet ? 0 : Mathf.Lerp(source.volume,target*gain,ramp);
+            Level(breeze,wind);
+            Level(stream,.176f+.02f*Mathf.Sin(t*1.75f));
+            Level(falls,.32f+.04f*Mathf.Sin(t*.83f));
+            if (quiet || yard.Frame || (musicDelay-=Time.deltaTime)>0) return;
+            // Leave space between two short phrases. Never play over framing.
+            var note=phrase switch {
+                1 or 4 => SoundId.MonumentHarpA4,
+                2 => SoundId.ChamberFluteE5,
+                _ => SoundId.MonumentHarpD4
+            };
+            SoundPlayer.Play2D(note,phrase==2 ? .105f : .21f,1,AudioBusId.Music);
+            musicDelay=phrase switch { 2 => 32f, 5 => 47f, 1 or 3 => 1.56f, _ => .84f };
+            phrase=(phrase+1)%6;
+        }
+
+        void ReleaseGardenSound()
+        {
+            if (breeze) breeze.Stop();
+            if (stream) stream.Stop();
+            if (falls) falls.Stop();
+            if (airBed) Destroy(airBed);
+            if (waterBed) Destroy(waterBed);
+        }
+
         void SetupFeedback()
         {
+            if (Garden) GardenSound();
             windows = new[] { yard.window, yard.secondWindow, yard.tunnel, yard.leaf,
                 yard.crossing, yard.moon, yard.pavilion, yard.model };
             foreach (var window in windows) window.Feedback = Changed;
@@ -61,19 +173,29 @@ namespace NullSpace.Playtests
             if (campaign && !yard.Reached && !action.StartsWith("reject",StringComparison.Ordinal)) moves++;
             Measure(change);
             LogEvent("action " + change);
+            receipt = action switch {
+                "borrow" => "c8.placed", "return" => "c8.returned",
+                "replace" => "c8.changed", "turn" => "c8.rotated", _ => null
+            };
+            receiptWindow=window.Id;
+            receiptPiece=action=="return" ? window.LastBorrowed : window.Current;
+            receiptUntil=GameClock.UnscaledTime+1.55f;
+            musicDelay=Mathf.Max(musicDelay,2.1f);
             SoundPlayer.Play2D(action switch {
                 "borrow" => SoundId.MonumentHarpA4,
                 "replace" => SoundId.ChamberMarimbaF4,
                 "return" => SoundId.MonumentHarpD4,
                 "turn" => SoundId.ChamberGlockG5,
                 _ => SoundId.Reject
-            },.65f);
+            },.65f,action=="return" ? .94f : 1f);
             shown = null;
         }
 
         void Summit()
         {
             LogEvent("summit");
+            phrase=4;
+            musicDelay=.93f;
             SoundPlayer.Play2D(SoundId.ChamberGlockC6,.8f);
         }
 
@@ -91,6 +213,7 @@ namespace NullSpace.Playtests
 
         void ResetFeedback()
         {
+            receipt=null;
             triedZoom = yard.tunnel.LastBorrowed != Piece.None;
             previousSupport = null;
             shown = null;
@@ -123,41 +246,40 @@ namespace NullSpace.Playtests
         };
 
         // Point to the physical frame. Never steer the camera or suggest a selection.
-        void Locate(C8Window focus)
+        bool PositionLocator(C8Window focus)
         {
-            locator.style.display = DisplayStyle.None;
-            if (GamePause.IsPaused || !input.HasFocus) return;
+            if (GamePause.IsPaused || !input.HasFocus) return false;
             if (yard.Frame)
             {
-                if (yard.Frame != yard.tunnel || triedZoom) return;
+                if (!string.IsNullOrEmpty(yard.Frame.ErrorKey)) return false;
+                if (yard.Frame != yard.tunnel || triedZoom) return false;
                 if (yard.Frame.Selection != Piece.Stone)
                 {
                     triedZoom = true;
-                    return;
+                    return false;
                 }
                 string control = input.ActiveScheme == NullSpace.Player.PlayerInputController.GamepadScheme
                     ? input.BindingLabel("RotateCycle") : input.StrafeLabel;
-                locator.text = UiText.Get("c8.cropGuide",control);
+                SetLocatorText("c8.cropGuide",control);
                 locator.style.width = 650;
                 locator.style.marginLeft = -325;
                 locator.style.left = Length.Percent(50);
                 locator.style.top = Length.Percent(76);
-                locator.style.display = DisplayStyle.Flex;
-                return;
+                return true;
             }
-            if (input.Interaction.CurrentTarget is C8ReturnPanel or C8GardenAxis) return;
+            if (input.Interaction.CurrentTarget is C8ReturnPanel or C8GardenAxis) return false;
             var camera = input.PlayerCamera.ViewCamera;
             var point = focus.transform.position;
             var offset = point - camera.transform.position;
             float distance = offset.magnitude;
-            if (!scanning && (distance > 4.5f || focus.Current != Piece.None)) return;
-            if (ReferenceEquals(input.Interaction.CurrentTarget,focus)) return;
+            if (!scanning && (distance > 4.5f || focus.Current != Piece.None)) return false;
+            if (ReferenceEquals(input.Interaction.CurrentTarget,focus)) return false;
             var pos = camera.WorldToViewportPoint(point);
             bool visible = pos.z > 0 && pos.x > .08f && pos.x < .92f && pos.y > .10f && pos.y < .9f;
-            if (scanning && distance > 14f) return;
+            if (scanning && distance > 14f) return false;
             string key = visible ? (distance > 3 ? "c8.ahead" : "c8.locate") :
                 Vector3.Dot(offset,camera.transform.right) >= 0 ? "c8.right" : "c8.left";
-            locator.text = UiText.Get(key,focus.Id);
+            SetLocatorText(key,focus.Id);
             locator.style.width = 360;
             locator.style.marginLeft = -180;
             float x = visible ? Mathf.Clamp(pos.x*100,16,84) : 50;
@@ -165,12 +287,24 @@ namespace NullSpace.Playtests
             if (scanning && x<43 && y<58) y=66;
             locator.style.left = Length.Percent(x);
             locator.style.top = Length.Percent(y);
-            locator.style.display = DisplayStyle.Flex;
+            return true;
+        }
+
+        // A moving cue needs a fresh position, not a new formatted
+        // string and two display transitions per frame.
+        (string key,string argument,UiLanguage language) lastCue;
+        void SetLocatorText(string key,string argument)
+        {
+            var cue=(key,argument,UiText.Language);
+            if (cue==lastCue) return;
+            lastCue=cue;
+            locator.text=UiText.Get(key,argument);
         }
 
         void ObserveFeedback()
         {
             var motor = input.Motor;
+            if (Garden) MixGarden(motor.FeetPosition);
             C8Window support = null;
             if (motor.IsGrounded && motor.GroundCollider)
                 foreach (var window in windows)
@@ -195,7 +329,8 @@ namespace NullSpace.Playtests
                 C8GardenAxis axis => axis.window,
                 _ => support ? support : LocalWindow()
             };
-            Locate(focus);
+            var display=PositionLocator(focus) ? DisplayStyle.Flex : DisplayStyle.None;
+            if (locator.style.display.value!=display) locator.style.display=display;
             if (!scanning) return;
             if (shown == focus && focus.Current == shownPiece && support == shownSupport &&
                 grounded == motor.IsGrounded) return;

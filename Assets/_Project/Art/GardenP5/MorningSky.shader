@@ -1,5 +1,6 @@
 Shader "NullSpace/C8/P5/MorningSky"
 {
+    Properties { [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {} }
     SubShader
     {
         Tags { "Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" }
@@ -7,6 +8,7 @@ Shader "NullSpace/C8/P5/MorningSky"
         Pass
         {
             HLSLPROGRAM
+            #pragma shader_feature_local_fragment _GARDEN_GRID
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
