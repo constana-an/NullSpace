@@ -54,6 +54,24 @@
     ],
     "EditMode": ["ParadoxGalleryWallTests.GalleryFinish_KeepsTopologyUvsAndCollision"]
   },
+  "sanctuary-cinematic-r7": {
+    "replay": "从北廊走入塔门，侧望真实梯间和桥。开廊范围内两层旧砌石不能遮回去，从桥右侧和上层廊贴边还能走到原落日事件。",
+    "watch": [
+      "Art/ParadoxSanctuary/Level_ParadoxSanctuary.unity",
+      "Art/ParadoxSanctuary/V10_3/Lookdev/CinematicR7/*",
+      "Scripts/Editor/ParadoxCampaignScene.cs",
+      "Scripts/Editor/ParadoxCinematicR7*.cs",
+      "Tests/EditMode/ParadoxCinematicR7Tests.cs"
+    ],
+    "EditMode": [
+      "ParadoxCinematicR7Tests.BridgeView_ExteriorFinishDoesNotCoverApprovedOpening",
+      "ParadoxCinematicR7Tests.CampaignUsesApprovedCinematicTowerWithoutNewCollision"
+    ],
+    "PlayMode": [
+      "ParadoxSanctuaryPlayTests.PauseAtStreet_SummitRingsOnce_ThenReturnToMenu",
+      "ParadoxSanctuaryPlayTests.SelectSanctuary_WalkIntoClosedCurtain_PullAndWalkThrough"
+    ]
+  },
   "save-recovery": {
     "replay": "仅用临时存档。连续保存两次，损坏主档后验证备份、损坏副本和再次保存。主动删档时不恢复旧进度。",
     "watch": [

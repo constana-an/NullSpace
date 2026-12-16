@@ -92,6 +92,7 @@ namespace NullSpace.EditorTools
                 menu.AddComponent<ParadoxStreetArrival>().Configure(motor, goal, document,
                     AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Art/ParadoxSanctuary/V10_3/UnityRoute.json"));
                 ParadoxArcadeLamp.Place(campaign);
+                ParadoxCinematicR7.Apply(campaign.GetRootGameObjects().Single(go => go.name == "Paradox Sanctuary V10.3").transform);
                 if (!EditorSceneManager.SaveScene(campaign)) throw new IOException(Path);
             }
             finally { EditorSceneManager.CloseScene(campaign, true); }

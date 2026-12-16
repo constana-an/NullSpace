@@ -23,3 +23,11 @@
 - 记录只覆盖本段，不包含整章重跑、真人盲测或帧率结论。视频无音轨，钟声保留由游戏日志调用和原登顶菜单证明。正式场景未改，未合入主线。
 
 重建和取证见 `Tools/ArtAudit/ParadoxFacadeR7/README.md`。
+
+## 已批准的正式接入
+
+正式战役场景接入的是上文的 `terrace` 加 R6 的 `high` 高钟楼。装配与战役重建入口见 `Assets/_Project/Scripts/Editor/ParadoxCinematicR7.cs`；可见模型、材质和保留 UV 的裁剪网格在 `V10_3/Lookdev/CinematicR7`。没有录入 R5 中殿或废弃窗型。原 66 个碰撞件逐项比较 GUID、变换、类型和属性，位置、形体、朝向均不变。R7 本次由正式场景打出，不使用预览开关。
+
+正式 Mac 验证包在本地 `Builds/SanctuaryCinematicR7/production/SanctuaryR7ProductionCheck.app`。在同一五个原生机位与被批准的前一版逐帧核对，平均每通道像素差不超过 0.29%（含时间差，排除开发水印），人工对照确认屋檐、室内、塔钟和落日一致。证据、走位和本章回归日志留在 `production`；正式游戏包的全项目发行未执行。
+
+更新原塔楼几何时，应以未切割的源墙/檐顶重生成 R7 的七种裁剪网格，再跑相同的原生路线。不要把开发包的开关、灰盒或被淘汰的试验包带回正式场景。
