@@ -25,6 +25,7 @@ namespace NullSpace.EditorTools
             // This clone is bound only to the shaft. Keep the common mortar used by the rest of the chapter.
             var shaft = root.Find("ParadoxV103/SM_PS_Tower_Shaft_Masonry_And_Stone_Cornice").GetComponent<MeshRenderer>();
             SetMortar(shaft, 0, "TowerNorth_Mortar", new Color(1.65f, 1.5f, 1.29f), 0.13f, 0.2f);
+            ParadoxGalleryWallImporter.Apply(root);
         }
 
         static void Tune(Transform bank, string name, float intensity, Vector3? position = null, Vector3? target = null,

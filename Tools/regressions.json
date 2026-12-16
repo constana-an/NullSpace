@@ -44,6 +44,16 @@
       "CoplanarFaceTests.Opera_NoCoplanarRuntimeFaces"
     ]
   },
+  "sanctuary-gallery-wall": {
+    "replay": "从圣殿北塔首跑上到低梁平台，向右侧移后再回主路。右墙只换十九块石作的面材，门套、圆盘、原三角面、烘焙 UV 和碰撞不能跟着改。",
+    "watch": [
+      "Art/ParadoxSanctuary/V10_3/Lookdev/TowerGallery.gallerywall",
+      "Scripts/Editor/ParadoxCinematicLook.cs",
+      "Scripts/Editor/ParadoxGalleryWallImporter.cs",
+      "Tests/EditMode/ParadoxGalleryWallTests.cs"
+    ],
+    "EditMode": ["ParadoxGalleryWallTests.GalleryFinish_KeepsTopologyUvsAndCollision"]
+  },
   "save-recovery": {
     "replay": "仅用临时存档。连续保存两次，损坏主档后验证备份、损坏副本和再次保存。主动删档时不恢复旧进度。",
     "watch": [
