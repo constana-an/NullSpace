@@ -1,27 +1,22 @@
 # 美术任务 C6-03：第 6 章主线五间 + 客房廊北墙，第二遍（2026-12-05）
 
-C6-02 已合进 main：五间房从灰盒变成了正式房间，技术自检全过；但画面还没到第 5 章的水平。这一遍只改画面，范围相同。沿用同一个 worktree；lead 已从 main 切出 `art/c6-03`。Codex 以**完全权限**运行：
-
-```bash
-cd ~/Dev/NullSpace-art-c6-bath
-codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-approvals-and-sandbox \
-  "$(sed -n '/^~~~text$/,/^~~~$/p' ~/Dev/NullSpace/Documentation/ArtBible/briefs/C6_03_MainRooms_pass2_prompt.md | sed '1d;$d')" </dev/null > Logs/codex-c6-03.log 2>&1
-```
-
-## 提示词
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。
 
 ~~~text
-你是 NULL SPACE 的美术代理。这是任务 C6-02（第 6 章雪宿主线五间 Room_HALL / Room_LANE / Room_UP / Room_BATHG / Room_SVC + Room_GUESTC 北墙）的第二遍。C6-02 已经合进 main，你上一份提示词 ~/Dev/NullSpace/Documentation/ArtBible/briefs/C6_02_MainRooms_prompt.md 的第 1–5、7–9 节全部继续有效（必读、质量线、玩法禁区、候选库用法、六个房间的留空和可布置区、自检、提交、禁止），只有下面写明的地方例外。所有文档和 HANDOFF 用中文写。中途不用停下等批准：做完、自检通过、提交、写 HANDOFF 后停止。
+/goal 只修 C6-02 五间室内和 GUESTC 北墙的画面。逐房验证长墙层次、中景陈设、地面明暗和机关可辨性，原通路与碰撞不变。沿用 C6_02_MainRooms_prompt.md 第 1–5、7–9 节，以下例外优先。
+在指定独立工作树按 AGENTS.md 和审阅记录复核。只提交本轮路径，不切换分支、不合并、不推送。交中文 HANDOFF。
+按 Documentation/ArtBible/briefs/C6_03_MainRooms_pass2_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
 
-==================== 0. 位置 ====================
-cd ~/Dev/NullSpace-art-c6-bath（分支 art/c6-03，lead 已从 main 切好，Library 已导入）。只在这里读写和提交；不碰主工作区，不切换分支，不合并，不推送。看状态用 git status --short -uall。
+## 规格与原始对照
 
-==================== 1. 这一遍之前已经变了的东西 ====================
+~~~plain
+1. C6-02 之后的原始变更
 - 关卡里现在有陈设的碰撞：lead 把你在 c6_bath_guestc_collision.json 和 c6_02_collision.json 里提的 16 个盒子，加进了关卡生成脚本 Tools/LevelSolver/gen_c6_snowinn.py 的 DRESSING_BLOCKS（关卡 JSON 里是 Dressing_* 的 Block fixtures）。你仍然不能改关卡 JSON 或这个脚本。
   所以：这一遍移动、换掉或新增的陈设，碰撞提案要跟着更新（同一个 c6_02_collision.json，写全量，不是增量），lead 合并时同步进脚本。已有盒子对应的件如果没动，提案里保持原样。
 - 机位文件 Tools/ArtShots/c6_02.json 的参照图换了：原来指向的第 5 章图是地面特写，没法比房间。现在都指向 Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg / ch5_B_2.jpg（第 5 章室内全景）。先打开这两张看清楚：墙有分层的石砌和深色腰线，天花有退台，光从顶部斜射下来，地面有明显的光斑，墙角和顶部偏暗。这就是要对齐的完成度。
 
-==================== 2. lead 对 C6-02 的验收意见（这一遍要解决的） ====================
+【2. lead 对 C6-02 的验收意见（这一遍要解决的）】
 1) 太空。陈设小、矮、缩在墙角，墙面大面积空白灰泥；大堂读不出「有人在经营的旅馆」，客房廊北墙只有约 0.7 m 高的一条腰板，仍然像缺了东西。
    要求：
    - 每个房间的每一面长墙（≥ 6 m）至少有一组「高件」（顶部 ≥ 1.6 m）：高而浅的格架 / 吊柜（深 ≤ 0.45 m，不能是方箱，见上一份提示词第 3 节）、挂轴、壁挂架、衣桁、屏风（实心画面板，不能有障子那样的格子纸面）、空白的木招牌（不写字）。
@@ -39,7 +34,7 @@ cd ~/Dev/NullSpace-art-c6-bath（分支 art/c6-03，lead 已从 main 切好，Li
 4) 编译器哈希：现在房间的哈希包含整份关卡 JSON，玩法上随便改一个别的房间（这次 lead 只加了碰撞盒），7 个已编译房间就全部过期、要重烘。
    要求：查清 compile_inn_room.py 对一个房间到底读了关卡 JSON 的哪些部分（本房间条目、邻房？门、窗、pools、fixtures……），让 ihash.py 和 SnowInnLevelStyle.cs 的 HashOf 只哈希这些部分（规范化后），两边仍然必须一致。如果编译时读了 fixtures，Block 类的 Dressing_* 碰撞盒不应影响烘焙结果，可以排除。改完后所有已编译房间按新哈希重编，全部 FRESH；在 HANDOFF 里写清楚现在哈希包含什么。
 
-==================== 3. 做法 ====================
+【3. 做法】
 1) 基线：Tools/art_shots.sh Tools/ArtShots/c6_02.json --out Screenshots/art_shots/c6_03/baseline（基线就是 C6-02 的结果）。
 2) 改编译器 / 哈希（第 2 节 3）、4)）→ 改陈设（1)、2)）→ 编译：
    Tools/Blender/ch6/inn/compile_level.sh Level_C6_SnowInn Room_HALL Room_LANE Room_UP Room_BATHG Room_SVC Room_GUESTC
@@ -49,8 +44,7 @@ cd ~/Dev/NullSpace-art-c6-bath（分支 art/c6-03，lead 已从 main 切好，Li
 4) 自检四项（上一份第 7 节），QA 结果写到 Tools/Blender/ch6/inn/props/AssetQA_c6_03.json；碰撞指纹的「改前」用 lead 切分支时的提交（git merge-base HEAD main）。
 5) 碰撞提案更新 c6_02_collision.json（全量）。
 
-==================== 4. 交付 ====================
-- 在 art/c6-03 上提交，逐个 git add 明确路径。
+【4. 交付】
 - Tools/Blender/ch6/inn/briefs/HANDOFF_c6_03.md（一页）：逐条回应第 2 节 1)–4)（做了什么，没做到的写原因）；每个房间新增 / 换掉的陈设和面数；新的哈希包含什么；大堂东门亮斑的原因；三联图路径和逐张说明；四项自检；碰撞提案相对 C6-02 改了哪些盒子。
 - 写完停止，等 lead 验收。
 ~~~

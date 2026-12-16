@@ -1,14 +1,7 @@
-# A1（Gemini）· 看图给 04 / 05 的美术意见
+# A1　夜街、水庭和开场画面审阅
 
-你能读图片。请读并仔细看：
-- `~/Dev/NullSpace/Builds/Visual11/Review/Street.png`（夜街）、`Court.png`（水庭）、`Shed.png`（开场小屋与城市天际线）、`Ice.png`、`Washroom.png`。
-- 背景文字：`~/Dev/NullSpace/Documentation/Testing/Visual11.md`、`~/Dev/NullSpace/Documentation/Handoff/Visual12/README.md` 的 04、05 两节。
+只审图，唯一输出为本轮指定的中文美术意见。原稿在 `Documentation/Handoff/Visual12/orders/A1_art_notes.md`，复核原稿时按要求更新该文件，其他情况保留原记录。不要改资产、代码或其他报告。
 
-参考作品的特点（我们无法让你直接看视频）：近景主体、街角和远楼分层清楚；同一座桥和圆顶从远景逐步变成路标；路灯能把湿石板照出层次；有可辨认的店面、路口和街边物件让玩家认路。
+先对照 `Documentation/Testing/Visual11.md` 和 Visual12 README 的 04、05 节，逐张打开 `Builds/Visual11/Review/` 下的 Street.png、Court.png、Shed.png、Ice.png、Washroom.png。若已换版本，标出实际文件和差异。无法访问的图片列为未看。参考描述只能用作构图意图，不能写成已看过的视频。
 
-请写 `~/Dev/NullSpace/Documentation/Handoff/Visual12/orders/A1_art_notes.md`（中文，简洁，可执行）：
-1. 每张图：最弱的三处（具体到画面位置，如「左侧 1/3 处二层窗带」），为什么弱（构图、明度层次、重复、材质、光）。
-2. 夜街 / 水庭：哪一侧适合做有用途的建筑细节（剧院侧门 / 票窗 / 封闭店面），哪一侧应留暗面；前中远三层各一条最值得做的改动；怎样让圆顶 / 桥更早成为路标。
-3. 小屋：天际线哪里重复最严重；一处可在回身时被认出的轮廓应放在哪个方位、什么形态；不要抢门楣半轮太阳。
-4. 冰面图：你看到的最可能在转头时闪动的细节（细线、边缘、亮斑）。
-只读不改任何文件，除了写这一个 md。
+每张图指出最影响判断的位置、原因和可执行改法。重点看构图、明暗、重复、材质与光照。夜街确定街角细节与暗面的方位，说明湿石、拱门、桥和圆顶如何引导前进。小屋找出重复的天际线，给出一个回头能认出的地标，保留门楣半轮太阳。冰面标注可能闪动的边缘、细线和亮斑，交移动录像复核，静态图不能证实闪烁。

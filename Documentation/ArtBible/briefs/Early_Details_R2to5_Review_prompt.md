@@ -1,5 +1,11 @@
 # 给 dot：前几章细节件 R2–R5 审阅结论与下一步（2026-12-07，lead）
 
+## 本轮复用入口
+
+按已记录的裁定逐批验收 R2–R5 和 R1 返修。核实批准范围、依赖顺序与后续结果，保留停止项，分批交证据。
+
+先看 §7 的后续裁定，再查 §1–5 对应条目。§6 只记录早期顺序。原批准仅适用于所列对象和意见，改了摆位或扩大范围先补审。原分支、剩余磁盘和清理指令不代表当前工作树状态。先辨认本轮改动和已有成果，不清理其他会话的文件。
+
 先读 `Documentation/ArtBible/Blender_Asset_Pipeline.md` §7，今天新加了 **§7.2b 摆位**和 §7.5 的**批准记录**一行，第 4 章材质那一格也改了。
 
 **本文件就是 R2–R5 灰盒构图的批准记录。** 下表写「通过」的件，可以按附带的意见做正式件；写「不做」的件停手。以后只认写进审阅文件或 lead brief 的批准，提交信息和 HANDOFF 里不要写「lead 已批准」（R4 正式件提交时仓库里没有批准记录，这次补上，下不为例）。
@@ -15,7 +21,7 @@ R1 的 13 件已单独验收：**3 件接受、3 件返修、7 件不做**。lea
 | 返修（见 §2b） | C3 果盘、C4 军绿书包、C4 扫帚和簸箕 |
 
 - 暖水瓶的小问题（不挡合入，下次碰到时顺手改）：掉瓷是满身均匀的斑点，应该集中在杯口卷边和磕碰处。
-- **R2、R3、R5 分支从现在的 main 重新切**（它们还没有提交，把灰盒改动搬过去即可）；R4 rebase 到 main，`ArtParts.json` 顶部会有一处小冲突（紧挨被删的风口那一行），手工合并。
+- 复核 R2、R3、R5 基线是否包含已接入的三件。R4 的 ArtParts 冲突保留两边已核实的条目。按本轮分支安排处理。
 - 之后各轮**分别**交付：一轮一个分支，`Tools/verify.sh auto` 全绿。不要把几轮攒成一个分支。
 
 ## 2. 逐件结论
@@ -55,10 +61,8 @@ R1 的 13 件已单独验收：**3 件接受、3 件返修、7 件不做**。lea
 
 ## 5. 清理（都不要提交）
 
-- 各 worktree 里 Unity 自动改写的约 98 个 `.meta`、`Tools/test_timings.json`：`git restore` 掉。
-- `Assets/**/EarlyR{2..5}Proxy/` 灰盒代理件：正式件提交时不能带进去，不做的件直接删。
-- 各 worktree 里 untracked 的旧 `Tools/Blender/EarlyChapterDetails{,2..5}/{export,review,Textures,*_Preview.jpg,qa.py}` 副本：删掉。main 工作区里的原件 lead 已经打包存档（`~/Dev/NullSpace-archive/`）并删除了；第 4、5 批的未修改副本也在那个存档里。
-- `~/Dev/NullSpace-art-c6-bath` 里和这几轮无关的文件（`Tools/ArtShots/c6_e3b_gate.json`、`Tools/Blender/ch6/inn/briefs/*`、`build_c6_quiet_details.py`、`ch6/inn/props/*`）：不要带进 R2 的提交；如果是别的任务的东西，在 HANDOFF 里列出来。
+- Unity 自动改写的无关 .meta、Tools/test_timings.json、原灰盒 EarlyR{2..5}Proxy 和未跟踪的旧副本均排除在交付外。核对来源，只清理本轮生成且明确可丢弃的临时件。
+- 原 C6 工作树里和这几轮无关的文件（`Tools/ArtShots/c6_e3b_gate.json`、`Tools/Blender/ch6/inn/briefs/*`、`build_c6_quiet_details.py`、`ch6/inn/props/*`）：不要带进 R2 的提交；如果是别的任务的东西，在 HANDOFF 里列出来。
 - 交付前用 `git status --untracked-files=all` 自查，提交时逐个 `git add` 明确路径。
 
 ## 6. 交付顺序
@@ -71,8 +75,8 @@ R1 的 13 件已单独验收：**3 件接受、3 件返修、7 件不做**。lea
 
 16:47–17:27 你另开了 4 轮新灰盒（`NullSpace-art-early-r6`、`NullSpace-art-c6-village-details`、`-r2`、`-r3`），而上面 §1–§6 一条都还没动。**新轮次全部暂停**，按这个顺序做：
 
-1. **R4**：布兔、木尺按 §2 修好，rebase 到 main，删掉 `EarlyR4Proxy/`，跑 `Tools/verify.sh auto`，交 lead。
-2. **R2 / R3 / R5**：从 main 重新切分支，交摆位表 + 新灰盒（§3），等 lead 批准。
+1. **R4**：布兔、木尺按 §2 修好，对齐本轮验收基线，交付排除 `EarlyR4Proxy/`，跑 `Tools/verify.sh auto`，交 lead。
+2. **R2 / R3 / R5**：核对分支基线，交摆位表 + 新灰盒（§3），等 lead 批准。
 3. **R1 返修三件**（§2b）。
 4. **清理**（§5）：旧 worktree 里的 `.meta`、`test_timings.json`、旧副本、c6-bath 里不相关的文件。
 5. 以上做完，再回到新的 4 轮，按下面的意见改。

@@ -2,18 +2,23 @@
 
 [回到计划](README.md) · [分工和提示词](PROMPTS.md) · [当前状态](STATUS.md)
 
-下列示例适用于当前 Mac 的 zsh，均从实际工程根目录执行。各节按需运行。命令中会启动窗口或写入工作区，先核对路径和权限。基线已在本机存在，本手册不依赖上个会话的临时目录或脚本。
+本手册保留 V12 的复测口径。按任务选用各节，从已核对的正式工作树根目录运行 zsh。V11.3 及 V12.0.1 为历史对照示例。先确认包、源码、签名和存档位置。若旧包已清理，注明缺失或标为重建对照，不沿用旧版实测结论。
 
 ## A　开工前检查
 
 ```zsh
-cd "$HOME/Dev/NullSpace" || exit 1
 pwd -P
 git rev-parse --show-toplevel
 git status --short --branch
 git rev-parse HEAD
 df -h .
 cat ProjectSettings/ProjectVersion.txt
+
+```
+
+仅复测原始 V11.3 且已定位对应版本时，再单独核对以下路径。其他版本使用各自标签、版本文件与基线清单。
+
+```zsh
 cat Builds/Visual11/version.txt
 shasum -a 256 -c Documentation/Handoff/Visual12/V11.3.sha256
 test -x 'Builds/Visual11/NullSpace.app/Contents/MacOS/NULL SPACE'
@@ -23,39 +28,35 @@ ls -l 'Builds/Visual11/Review/NullSpace-V11.html'
 - **仓库现状**　V11.3 对应本地 `main` 的提交 `2087afa9`，没有同名 Git 标签。用 `git merge-base --is-ancestor 2087afa9 HEAD` 确认当前分支包含该提交。若本机以外的副本找不到它，先核对副本来源和同步状态。`V11.3.sha256` 只覆盖关键来源、测试和工具。哈希不同先查差异，可能是后续有效工作，禁止用旧文件覆盖。
 - **路径**　不要回到同步盘下同名旧项目。`Builds`、`Logs`、部分场景和生成物受忽略规则影响。新工作树不会自动带上当前未提交改动。先在同一份工作区只读确认所有权，再决定隔离方式。若使用副本，保留当前工程的 `Assets`、`Packages`、`ProjectSettings`、`Tools`、`LocalFonts`、相关文档及未跟踪源文件，再核对散列。没有 Git 元数据的普通副本不适合运行依赖 Git 的自动影响分析。若使用 Git worktree，按桌面工作区规则创建和关联，再显式带入并核对所需改动。
 - **空间和并发**　交接时约剩 11 GiB。开工时重查。优先单份编译、单路录制，先用 `SHARDS=1`。同一工程同一时间只允许一个 Unity 实例占用。发现锁先确认归属，别删锁或结束用户的进程。原始帧和缓存按轮次隔离。不得清理用户既有存档、旧包和不明来源目录。
-- **工具**　先读 [CLAUDE.md](../../../CLAUDE.md)，核对 [GDD 修订](../../GDD/GDD_v1.1_amendments.md)、[美术管线](../../ArtBible/Blender_Asset_Pipeline.md)、[剧院房间契约](../../Architecture/C7_Opera_Compiled_Contract.md)和 [V11 报告](../../Testing/Visual11.md)。Unity 6000.3.28f1，URP，手写 HLSL，UI Toolkit，Mono。当前 V11 的临时打包和统计脚本不视为仓库工具。重建时可从 `Tools/Round8/package.py` 和 V11 的八个启动器读出已验证的参数，修改为独立 V12 存档目录。
+- **工具**　查 [AGENTS.md](../../../AGENTS.md) 和[测试分级](../../Testing/Verification.md)，核对 [GDD 修订](../../GDD/GDD_v1.1_amendments.md)、[美术管线](../../ArtBible/Blender_Asset_Pipeline.md)、[剧院房间契约](../../Architecture/C7_Opera_Compiled_Contract.md)和 [V11 报告](../../Testing/Visual11.md)。Unity 6000.3.28f1，URP，手写 HLSL，UI Toolkit，Mono。当前 V11 的临时打包和统计脚本不视为仓库工具。重建时可从 `Tools/Round8/package.py` 和 V11 的八个启动器读出已验证的参数，修改为独立 V12 存档目录。
 - **保护现场**　保存启动时的 `git status`、本次要碰的文件副本、SHA-256 和生成前后的差异。跟踪新增文件及 `.meta`。不要使用全量暂存、重置、清理、跨分支覆盖。多人协作只回传自己负责的差异。若用户另有指令，以其指定的工作流和权限为准。
 - **用户的工作约定**　写中文产品文案和文档前先读 `/Users/shijiean/.codex/skills/shuorenhua/SKILL.md`，交付前再按该技能审稿。如需 Blender，在 macOS 沙箱外运行 `/Applications/Blender.app/Contents/MacOS/Blender`。若既无法提权又无完整权限，停止这项操作，写明“Blender 没跑成”。不能改用内置 Python 或自行解析 FBX 充当验证。
 
 ## B　从同一份代码构建
 
-编辑器关闭后，从实际开发副本执行。每个候选使用不同标签。下例为首次内部测试包，成功后检查输出日志和签名。不要让另一个任务同步改脚本、导入资源或重建场景。
+编辑器关闭后，从实际开发副本执行。每个候选使用不同标签。下例用项目构建脚本独占验证锁，运行前换成未占用的本轮标签。检查输出日志、实际版本和签名。不要让另一个任务同步改脚本、导入资源或重建场景。
 
 ```zsh
-set -eu
-unity_editor="/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity"
-tag="v12.0.1"
-dest="Builds/Visual12/$tag"
-test -x "$unity_editor"
-test -f ProjectSettings/ProjectVersion.txt
-test ! -e Temp/UnityLockfile
-test ! -e "$dest"
-mkdir -p "$dest" Logs
-"$unity_editor" -batchmode -quit -projectPath "$PWD" \
-  -executeMethod NullSpace.EditorTools.BuildScript.BuildMacOS \
-  -buildVersion "$tag" -buildOutput "$dest/NullSpace.app" \
-  -logFile "$PWD/Logs/build-$tag.log"
-grep -F '[BuildScript] Succeeded' "Logs/build-$tag.log"
-test "$(cat "$dest/version.txt")" = "$tag"
-test -x "$dest/NullSpace.app/Contents/MacOS/NULL SPACE"
-codesign --verify --deep --strict "$dest/NullSpace.app"
+(
+  set -eu
+  tag="v12.0.1"
+  dest="Builds/Visual12/$tag"
+  test ! -e "$dest"
+  test ! -e Temp/UnityLockfile
+  mkdir -p Logs
+  Tools/Visual12/build.sh "$tag"
+  grep -F '[BuildScript] Succeeded' "Logs/build-$tag.log"
+  test "$(cat "$dest/version.txt")" = "$tag"
+  test -x "$dest/NullSpace.app/Contents/MacOS/NULL SPACE"
+  codesign --verify --deep --strict "$dest/NullSpace.app"
+)
 ```
 
 `BuildScript` 会先执行 `BuildSceneGuard.GenerateAndCheck`。美术层通过生成器和运行时呈现控制，禁止手改 `.unity` 或 `.prefab`。若涉及可走区域附近的美术，在改动前后各运行一次 `NullSpace.EditorTools.LevelSceneFingerprint.GenerateAndDumpBatch`，传入不同的 `-fingerprintOut` 目录。检查文件非空、场景集合完整，再逐场景比较 `Collision` 行和门框、Socket。正式水庭副本和运行时添加的对象另查碰撞、层级、烘焙引用，不能仅凭生成器指纹判定。
 
 ## C　运行独立游戏包
 
-在同一个 zsh 会话内先执行本节，再执行 D 或 E。重开终端时重新执行本节，记下新的 `out`。基线用 `A`，候选用 `B`，后者路径对应 B 节示例。若只跑基线，暂不需要候选包。
+在同一个 zsh 会话内先执行本节，再执行 D 或 E。先将 A 和 B 替换为实际包路径，脚本会在运行时用 caffeinate 临时保持唤醒。重开终端时重新执行本节，记下新的 `out`。基线用 `A`，候选用 `B`，后者路径对应 B 节示例。若只跑基线，暂不需要候选包。
 
 ```zsh
 set -eu
@@ -65,22 +66,10 @@ B="$PWD/Builds/Visual12/v12.0.1/NullSpace.app/Contents/MacOS/NULL SPACE"
 out="$(mktemp -d /private/tmp/nullspace-v12.XXXXXXXX)"
 echo "$out"
 ns12_tour() {
-  local player="$1" dir="$2" level="$3" mode="$4"
-  shift 4
-  test -x "$player" || return 1
-  test ! -e "$dir" || return 1
-  mkdir -p "$dir/profile" || return 1
-  "$player" -operaCandidateProfile "$dir/profile" -level "$level" \
-    -tour "$mode" -tourOut "$dir" -screen-fullscreen 0 \
-    -screen-width 1920 -screen-height 1080 -frametimes \
-    -logFile "$dir/run.log" "$@" >"$dir/console.txt" 2>&1 || return 1
-  grep -Fq '[Tour] PASS' "$dir/run.log" || return 1
-  grep -Fq '[Tour] start 1920x1080 vSync=1' "$dir/run.log" || return 1
-  if grep -E 'reason=paused|focus=False|focus=lost|\[Tour\] FAIL|^Shader error|^ERROR:|^[A-Za-z.]+Exception:' "$dir/run.log"; then
-    echo "Discard this sample and rerun in a fresh folder: $dir" >&2
-    return 1
-  fi
-  echo "Checked $dir"
+  local sample_dir="$2"
+  Tools/Visual12/ns12_tour.sh "$@" || return 1
+  grep -Eq '^rc=0 ' "$sample_dir/meta.txt" || return 1
+  grep -Fq '[Tour] start 1920x1080 vSync=1' "$sample_dir/run.log" || return 1
 }
 ```
 
@@ -118,7 +107,14 @@ ns12_tour "$A" "$out/diagnostic/hold-01" Level_C7_Opera opera -tourInput stop
 | 大厅 | `[FrameTimes] segment=Room_HALL` 的帧数、均值、P95、P99、最大值、`over33` | `ALL` 混入入场过程。`over33` 按探针定义统计 |
 | 长帧 | `spike` 的帧号、所在房间、时间与相邻事件 | 录像里的帧时含图片写盘。与不录屏数据分表 |
 
-V11 的 [timing.csv](../../../Builds/Visual11/Review/timing.csv) 可作表头参考。每条新记录另加完整构建号、运行顺序、是否首次、开关、路线哈希、有效性、无效原因和日志相对路径。若 `gpuMs` 一直为 0，写“没有有效 GPU 计时”。
+保留每次的 `run.log` 与 `meta.txt`。原 V11 的 `Builds/Visual11/Review/timing.csv` 若仍在，可作表头参考。每条新记录另加完整构建号、运行顺序、是否首次、开关、路线哈希、有效性、无效原因和日志相对路径。若 `gpuMs` 一直为 0，写“没有有效 GPU 计时”。
+
+汇总时只传本轮不录屏的测量目录。示例给 A 版，B 版同样处理。按 `-01`、`-02` 等命名区分首次和复跑。核对实际启动顺序，不能把失效的首次试验改成下一次有效样本。需要更正分类时在对应 meta.txt 显式记录 isFirst 和依据。保留原始表，只有有效且已分类的样本进入统计。
+
+```zsh
+python3 Tools/Visual12/collect_timing.py "$out/A" > "$out/timing-A.csv"
+python3 Tools/Visual12/collect_timing.py "$out/A" --summary > "$out/summary-A.csv"
+```
 
 ## E　固定步长画面与运动检查
 

@@ -1,1 +1,3 @@
-P0a 单窗和 P0b 双窗灰盒均已完成。请读取并执行 Documentation/GDD/c8/C8_P0b_START.txt，按同目录的 C8_P0b_HANDOFF.md 复核。由你自行选择工作树和分支，可以继续用 main，也可以新建分支。确认当前版本包含 P0b 实现提交 b431613c 和最新交接文档。保留本地改动，停在 P0c 前。
+仅复核《借景》P0a 单窗时，按同目录 C8_P0a_HANDOFF.md 和 C8_P0a_RESULTS.md 对照现有实现。由你自行选择分支和工作树，保留现场改动。核对原物、还景、取消、支撑保护和重复生成，检查 C8P0aPlayTests 本轮 XML。
+
+需要接手双窗时按 Documentation/GDD/c8/C8_P0b_START.txt 复核，确认当前版本含 b431613c 和交接文档。只补缺项，不推送，停在 P0c 前。正式战役任务从对应阶段的结果继续。

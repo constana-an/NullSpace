@@ -1,5 +1,15 @@
 # 美术任务 C1-F1：第 1 章三个新节拍 + 两轮试玩修复的美术（2026-12-07）
 
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。
+
+~~~text
+/goal 补齐第一章三个空间节拍、1-02 院门与 1-09 立门的正式美术。按 c1_f1.json 对照入口、跨门和回看，玩法路线与碰撞不变，重烘无 STALE。
+在指定独立工作树按 AGENTS.md 和审阅记录复核。只提交本轮路径，不切换分支、不合并、不推送。交中文 HANDOFF。
+按 Documentation/ArtBible/briefs/C1_F1_NewBeats_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
+
+## 规格与原始对照
+
 第 1 章两轮资深玩家试玩（`Documentation/Testing/Playtest_Ch1_ExpertReview_v1.md`、`_v2.md`）之后，玩法已经改完，都在 main：
 
 - 1-02 院门改成立在花园里、面朝小屋，花园围上 1.0 m 矮墙加栏杆（到 1.7 m）。
@@ -9,28 +19,21 @@
   - 翼 A 1-A2：只许箱子的楼梯电梯。
   - 终章 1-F：外立面顶门通到楼顶上的 1-02 院子复制品，结局镜头先拍院子再拍楼。
 
-这些新几何现在都是灰盒或临时件，需要 dot 做正式美术。用户要求的质量线不变：只拿第 5 章 Boullée 作基准。
+原任务以第五章 Boullée 为完成度参照。以下是此次复核的边界。
 
-lead 在 dot 的 worktree 里切好分支 `art/c1-f1`（从 main），再按 C6 系列的方式用 codex 运行下面的提示词。
-
-## 提示词
-
-~~~text
-你是 NULL SPACE 的美术代理（dot）。任务 C1-F1：第 1 章（Art_v2 风格）三个新"不可能空间"节拍和两轮试玩修复的美术。所有文档用中文写。中途不用停下等批准：做完、自检通过、提交、写 HANDOFF 后停止。
-
-==================== 0. 位置和分工 ====================
-在 lead 给你的 worktree 里、分支 art/c1-f1 上工作；不切分支，不合并，不推送。看状态用 git status --short -uall。
+~~~plain
+【0. 文件范围】
 - 可以改：Data/Styles/ArtParts.json 里下面这些关卡的条目（Level_C1M_02_ShedHall、Level_C1M_09_Penrose、Level_C1M_A2_BoxOnly、Level_C1M_B1_Dump、Level_06_Outside 的 Room_FY 和 Room_O 顶门一带）；Data/Styles/LevelMoods.json 里这些关卡的行；Tools/Blender/ch1_redo/ 下你的包（C1M_ImpossibleFinish、EachInsideTheOther、ImpossibleTrailerKit 等）和新包；Art/Models/Parts/ 下对应 FBX。
 - 不能改：关卡 JSON、玩法代码（Scripts/ 下除 Editor 的外观代码以外）、碰撞。外观只加渲染器；ArtParts 的 hide 可以关掉生成零件的渲染器，但要保留它们的碰撞（这是现有做法，比如 1-02 的 Fixture_Garden_Rail_* 就是"碰撞在、渲染器被 hide"）。
 - 每次改了某关的外观几何，跑 Tools/Blender/art_bake/bake_all.sh（Editor 必须关闭）重烘那一关，否则会报 [ArtBake] … STALE。
 
-==================== 1. 质量线和约束 ====================
+【1. 质量线和约束】
 - 参照第 5 章（Documentation/ArtBible/img/c3_comic/ch5_B_1.jpg、ch5_B_2.jpg）和第 1 章已有的好镜头（1-02 小屋、1-09 楼梯间的 SM_TR_PenroseFlights）。前、中、远三层；每间房有一个视觉中心。
 - Art_v2 色板（NullSpacePalette：Navy / Peach / Salmon / Ivory / SignalRed）。门膜、门框颜色由运行时按名字改，不要在 FBX 里烘死。
 - 每件 ≤ 3000 面；每关新增合计 ≤ 40000 面。
 - 门洞前后 1.5 m、压板、舱口、箱子路线、立门前后 1.5 m 一律留空。
 
-==================== 2. 要做的事（按优先级） ====================
+【2. 要做的事（按优先级）】
 1) 终章 1-F（Level_06_Outside）：
    a. 楼顶院子 Room_FY：1-02 院子的复制品，物理上放在楼顶，房间原点约 (−12, 22.3, 12)。
       - 现在用的是 1-02 的 ArtParts 复制件。从结局镜头往下看，院子地面（EachInsideTheOther/SM_IO_Courtyard 的深色条纹）读成一排天窗，整个院子像另一栋楼的屋顶，小屋只是一个小白点（试玩 v2 #4）。
@@ -56,7 +59,7 @@ lead 在 dot 的 worktree 里切好分支 `art/c1-f1`（从 main），再按 C6 
    c. 大厅 Room_HALL 偏暗（试玩 v1 I4 后半）。用 LevelMoods 或烘焙参数提亮，不改几何的话不用重做件。
 5) 1-09（Level_C1M_09_Penrose）：3F 台上的出口立门 EXIT_DOOR（中心 (−2.5, 3.0, 0.7)，面朝东）和它脚下的踏步要有正式门框。从出生点 (9, 0, 0) 朝西看要能读到它（2F 楼层牌已经挪开让出视线）。
 
-==================== 3. 做法和自检 ====================
+【3. 做法和自检】
 - 先建机位 Tools/ArtShots/c1_f1.json：每一项至少 2 个机位，包括上面写明的那几张，外加 1-02 出柱子门那一帧和 1-09 出生点那一帧。跑 Tools/art_shots.sh Tools/ArtShots/c1_f1.json --out Screenshots/art_shots/c1_f1/baseline 。
 - 做完：Tools/art_shots.sh Tools/ArtShots/c1_f1.json --before-dir Screenshots/art_shots/c1_f1/baseline/after --out Screenshots/art_shots/c1_f1/final ，逐张打开看，不达标就回去改。
 - 自检：
@@ -65,9 +68,8 @@ lead 在 dot 的 worktree 里切好分支 `art/c1-f1`（从 main），再按 C6 
   - 碰撞指纹（LevelSceneFingerprint，只比 Collision/ 行）必须和 main 完全一致。
   - 改过的关卡烘焙都是新的，没有 STALE。
 - 测试：Tools/verify.sh auto。至少要包括 LevelC1M*PlayTests、Level06PlayTests、ExteriorArtPlayTests 全绿。
-- 外部素材可以下载（CC0 优先），规则见 CLAUDE.md「外部素材」。
+- 外部素材可以下载（CC0 优先），规则见 Documentation/ArtBible/Blender_Asset_Pipeline.md 外部素材。
 
-==================== 4. 交付 ====================
-- 在 art/c1-f1 上提交，逐个 git add 明确路径。
+【4. 交付】
 - 写 Tools/Blender/ch1_redo/HANDOFF_c1_f1.md：每一项做了什么、前后对照图路径、面数、没做到的和原因、需要 lead 配合的（比如要改碰撞或关卡数据的地方）。
 ~~~

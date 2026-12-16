@@ -1,29 +1,27 @@
-# 美术任务 Early-R1：前几章细节件返修、补流程（给 dot，2026-12-07）
+# 美术任务 Early-R1：前几章细节件返修、补流程（2026-12-07）
 
-dot 在 main 工作区里做了五批「前几章细节件」：`Tools/Blender/EarlyChapterDetails{,2,3,4,5}/`，都没有入库。lead 开子代理审了前三批 13 件：几何是干净的，QA 也可信，但以第 5 章为线整体没有达标。具体问题见下面提示词第 1 节。
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。
+
+~~~text Early-R1
+/goal 按原审阅复核前三批 13 件，交入关三联图、QA、碰撞和取舍理由。第 4、5 批只列自查问题。已有后续裁定的件按裁定处理，不重做被否决的内容。
+在指定独立工作树按 AGENTS.md 和审阅记录复核。只提交本轮路径，不切换分支、不合并、不推送。交中文 HANDOFF。
+按 Documentation/ArtBible/briefs/Early_Details_R1_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
+
+## 规格与原始对照
+
+制作方在 main 工作区里做了五批「前几章细节件」：`Tools/Blender/EarlyChapterDetails{,2,3,4,5}/`，都没有入库。负责人开子代理审了前三批 13 件：几何是干净的，QA 也可信，但以第 5 章为线整体没有达标。具体问题见下面提示词第 1 节。
 
 这一轮做三件事：
-1. 把文件搬进 dot 自己的 worktree；
+1. 核对本轮独立工作树中的原始文件和权限。
 2. 按审阅意见返修前三批 13 件，并真正接进关卡、出引擎三联图；
 3. 第 4、5 批先不做新的，按新清单自查后列出问题。
 
-**长期规则**已经写进 `Documentation/ArtBible/Blender_Asset_Pipeline.md` §7「小道具 / 细节件：常见问题和处理办法」（提交 `7d72092d`）。以后所有细节件都按它做，提示词里也要求 dot 先读它。
+章节材质、摆位和书面批准要求见 `Documentation/ArtBible/Blender_Asset_Pipeline.md` §7。原规则版本为 `7d72092d`。
 
-lead 已在 dot 的 worktree 从 main `7d72092d` 切好 `art/early-details-r1`。运行：
-
-```bash
-cd ~/Dev/NullSpace-art-c6-bath
-codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-approvals-and-sandbox \
-  "$(sed -n '/^~~~text Early-R1$/,/^~~~$/p' ~/Dev/NullSpace/Documentation/ArtBible/briefs/Early_Details_R1_prompt.md | sed '1d;$d')" </dev/null > Logs/codex-early-r1.log 2>&1
-```
-
-## 提示词
-
-~~~text Early-R1
-你是 NULL SPACE 的美术代理（dot）。任务 Early-R1：返修你做的「前几章细节件」，并把流程补齐。所有文档用中文写。中途不用停下等批准：做完、自检、提交、写 HANDOFF 后停止。
-
-==================== 0. 先读，再动手 ====================
-1) ~/Dev/NullSpace/CLAUDE.md。
+~~~plain
+【0. 先读，再动手】
+1) AGENTS.md 和 Documentation/Architecture/Engineering.md。
 2) Documentation/ArtBible/Blender_Asset_Pipeline.md 全文，尤其是新加的 §7「小道具 / 细节件：常见问题和处理办法」。这是以后所有细节件的长期规则，不只是这一轮。读完在 HANDOFF 开头用三五句话复述：以后再接到「做几件小东西」这类需求，你会按什么顺序做。
 3) 各章方向文档：
    - Chapter3_Comic_Direction.md
@@ -33,7 +31,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
    - 第 1 章 Art_v2 的配色用 NullSpacePalette。
 4) 第 5 章入库参照集 Documentation/ArtBible/img/ch5_bar/。
 
-==================== 1. lead 的审阅结论（前三批 13 件） ====================
+【1. lead 的审阅结论（前三批 13 件）】
 做得好的：
 - 13 件都没有非流形、退化面、重复顶点，缩放已应用，FBX 轴向对，你的 AssetQA.json 数字经复算可信。
 - 陶鸟（Early3_C3_CeramicBird）的配色和表情是这批里最好的：赭黄短嘴、深蓝颈纹、墨色眼睛，远看就有表情。用户最喜欢它。
@@ -67,17 +65,16 @@ D) 技术：
    - 每批的 *_Kit.zip 约 11 MB，不能入库。
 E) 圆润形体用了平直着色：陶鸟 20 段、仙人掌。进了第 3 章的卡通着色器，暗步交界会是锯齿。
 
-==================== 2. 位置和边界 ====================
-- 工作区：cd ~/Dev/NullSpace-art-c6-bath，分支 art/early-details-r1（lead 已从 main 的 7d72092d 切好）。只在这里读写和提交。不切分支、不合并、不推送。
+【2. 位置和边界】
 - 看状态用 git status --short -uall。提交时逐个 git add 明确路径。Unity 自动改写、和本任务无关的 .meta 不提交。
-- 第一步，把 ~/Dev/NullSpace/Tools/Blender/EarlyChapterDetails{,2,3,4,5}/ **复制**到本 worktree 的同名路径：
+- 核对 Tools/Blender/EarlyChapterDetails{,2,3,4,5}/ 来源，缺少时从经确认的原件复制到本工作树同名路径，保留已有工作。
   - *_Kit.zip 和 __pycache__ 不复制；
-  - **不要删除、不要修改 main 工作区里的原件**，在 HANDOFF 里列出 main 里要删的路径，由 lead 删。
+  - 不删除、不修改其他工作树的原件。疑似重复文件在 HANDOFF 中列给负责人。
 - **不改**：关卡 JSON、玩法代码、生成器、碰撞、门膜和门框颜色、编译房间、共享着色器。
 - 接进关卡只通过 Data/Styles/ArtParts.json 加条目 + Art/Models/Parts/<包>/ 放 FBX（Blender_Asset_Pipeline.md §4 第 3 步）。
 - **这一轮不做新的件**。第 4、5 批（8 件）只做自查，见第 3 节第 5 条。
 
-==================== 3. 要做的事 ====================
+【3. 要做的事】
 1) brief：写 Documentation/ArtBible/briefs/Early_Details_R1_brief.md，13 件每件一段：
    - 放进哪一关、哪个房间（用章节表里的正式关卡；第 1 章 Art_v2、第 3 章 Comic_v2、第 4 章 Level_C4_School、第 5 章 Level_C5_Monument），具体靠哪面墙、窗台或角落；
    - 玩家在多远、从哪里看到它；
@@ -88,7 +85,7 @@ E) 圆润形体用了平直着色：陶鸟 20 段、仙人掌。进了第 3 章�
    - 不挡门、窗、机关、光路、推箱路线和视线发现；
    - 成组靠墙、靠窗、靠工作区，不在房间中间散放；
    - 不放在可旋转房间里（旋转后会悬空）。
-   写好后直接做下一步（这一轮不用停下等批准），但 lead 验收时摆位不合理会退回。
+   已获本轮摆位批准的部分继续，其他部分先交灰盒。复核每件摆位是否合理。
 
 2) 机位：写 Tools/ArtShots/early_r1.json。每件至少两个玩家眼高 1.6 m 的机位，一个近（1–2 m）、一个远（≥ 5 m），ref 用 img/ch5_bar 或本章最好的完成房间。可以按关卡分成多个机位文件，art_shots.sh 一次只跑一关的话就分文件。
 
@@ -132,8 +129,8 @@ E) 圆润形体用了平直着色：陶鸟 20 段、仙人掌。进了第 3 章�
    - 每件给一句结论：可以按本轮方法修 / 要重做 / 建议不做；
    - **不要动手修**，lead 看完自查再派下一轮。
 
-==================== 4. 交付 ====================
-- 在 art/early-details-r1 上提交。可以分几个提交，但每个提交都要能独立通过 art_check。逐个 git add 明确路径；zip、预览拼图、__pycache__ 不入库。
+【4. 交付】
+- 在指定的本地分支提交。可以分几个提交，但每个提交都要能独立通过 art_check。逐个 git add 明确路径；zip、预览拼图、__pycache__ 不入库。
 - 写 Tools/Blender/EarlyChapterDetails3/HANDOFF_early_r1.md（中文），内容依次是：
   1. 开头复述你以后做细节件的流程（见第 0 节第 2 条）；
   2. 13 件逐件表：关卡 / 房间、改了什么、面数和预算、三联图路径、结论（自认达标 / 仍有问题）；
@@ -141,6 +138,5 @@ E) 圆润形体用了平直着色：陶鸟 20 段、仙人掌。进了第 3 章�
   4. 第 4、5 批的自查表；
   5. main 工作区里要删的路径清单；
   6. 没做完的和原因。
-- 不要用 pgrep -fl / ps 打印命令行，不要 pkill。Blender 或 Unity 跑不起来就如实写「没跑成」，不要绕过或伪造。
 - 写完停止。
 ~~~

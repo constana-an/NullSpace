@@ -1,42 +1,36 @@
 # 美术任务 C6-02：第 6 章主线五个室内房间 + 客房廊北墙（2026-12-04）
 
-接在 C6-01 后面，沿用同一个 worktree（Library 已导入，省掉几个小时）。lead 已经在那里从 main 切出新分支 `art/c6-02`。Codex 要以**完全权限**运行（Blender 在沙盒里会因 Metal 被拦而崩溃，exit 139）：
-
-```bash
-cd ~/Dev/NullSpace-art-c6-bath
-codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-approvals-and-sandbox \
-  "$(sed -n '/^~~~text$/,/^~~~$/p' ~/Dev/NullSpace/Documentation/ArtBible/briefs/C6_02_MainRooms_prompt.md | sed '1d;$d')" </dev/null > Logs/codex-c6-02.log 2>&1
-```
-交互式 Codex 也可以：先切到完全权限（full access），再把下面整段贴进去。
-
-## 提示词
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。
 
 ~~~text
-你是 NULL SPACE（Unity 6000.3.28f1 URP 第一人称空间解谜游戏）的美术代理。上一个任务 C6-01（内汤 Room_BATH + 客房廊 Room_GUESTC）已经验收并合进 main。这次任务 C6-02：把第 6 章「雪宿」主线上的五个室内房间编译成正式房间并放上陈设，同时补好客房廊空白的北墙。所有文档和 HANDOFF 用中文写。这次不用中途停下等批准：做完、自检通过、提交、写 HANDOFF 后再停止。
+/goal 把 HALL、LANE、UP、BATHG、SVC 五间主线室内和 GUESTC 北墙做完整。核对六处同机位实景、通路、编译哈希及碰撞，交可重建的陈设和逐房证据。
+前置为 C6-01 的 BATH 和 GUESTC 成果。核对当前编译器及房间哈希。
+在指定独立工作树按 AGENTS.md 和审阅记录复核。只提交本轮路径，不切换分支、不合并、不推送。交中文 HANDOFF。
+按 Documentation/ArtBible/briefs/C6_02_MainRooms_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
 
-==================== 0. 位置 ====================
-cd ~/Dev/NullSpace-art-c6-bath（分支 art/c6-02，lead 已从 main 切好；Library 已导入，不用再跑 verify.sh generate）。
-只在这里读写和提交。不碰 ~/Dev/NullSpace 主工作区，不切换分支，不合并，不推送。
-看状态一律用 git status --short -uall。props/qa/*.fbx 是 C6-01 留下的质检文件，未跟踪、不提交，可以覆盖。
-Logs/step2-stage/ 是 C6-01 的临时基线副本（约 3 GB），已不需要，可以删掉腾磁盘。
+## 规格与原始对照
 
-==================== 1. 必读 ====================
-1. CLAUDE.md：「关卡数据与房间坐标约定」「外观层契约」、手工部件 / ArtParts 段、「已知坑」
+~~~plain
+原 C6-01 的 props/qa/*.fbx 只用于质检。另存本轮结果，不把临时质检文件提交。
+
+【1. 对照资料】
+1. Documentation/Architecture/Engineering.md：「关卡数据与房间坐标约定」「外观层契约」、手工部件 / ArtParts 段、「已知坑」
 2. Documentation/ArtBible/Blender_Asset_Pipeline.md 和 Ch5_A4_Blender_Lookdev_Rules.md
 3. Documentation/ArtBible/Chapter6_SnowInn_Direction.md（色板、建筑语汇、光照）
 4. Documentation/GDD/c6/zones/Act1_*.md、Act2_*.md、Act3_*.md 里这几个房间的玩法（Room_HALL、Room_LANE、Room_UP、Room_BATHG、Room_SVC）
-5. 你在 C6-01 写的东西：Tools/Blender/ch6/inn/briefs/HANDOFF.md、SnowInnDressing.json 的写法、iparts.py 里从 props/*.blend append 的函数
-6. 你做的候选库：Tools/Blender/ch6/inn/overnight_candidates/ 下的 SELECTION.md、README.md、ASSET_INVENTORY.csv、PROVENANCE.md
+5. C6-01 的产物：Tools/Blender/ch6/inn/briefs/HANDOFF.md、SnowInnDressing.json 的写法、iparts.py 里从 props/*.blend append 的函数
+6. 原候选库：Tools/Blender/ch6/inn/overnight_candidates/ 下的 SELECTION.md、README.md、ASSET_INVENTORY.csv、PROVENANCE.md
 7. 机位文件 Tools/ArtShots/c6_02.json（lead 写好，11 个机位），以及每个机位 "ref" 指向的第 5 章截图（用图片查看工具实际打开看）
 
-==================== 2. 质量线（和 C6-01 相同） ====================
+【2. 质量线（和 C6-01 相同）】
 - 低多边形 + 平直着色，颜色只用编译器色板 ipal.py 的键（需要新颜色按方向文档 §2 加键）。
 - 房间壳由编译器生成并烘光，陈设放进编译器和房间一起烘光（不用 ArtParts），有接触阴影，不悬空、不和地面共面。
 - 陈设按功能成组、靠墙靠门，讲得出谁在这里做什么；不散放在房间中间。
 - 同机位和第 5 章参照图并排不掉档。几何 QA 全过但画面掉档 = 不合格。
 - 预算：每件 ≤ 3000 三角面；每个房间陈设合计 ≤ 25000。
 
-==================== 3. 第 6 章的玩法禁区（所有房间通用） ====================
+【3. 第 6 章的玩法禁区（所有房间通用）】
 本章玩家靠这些东西解谜，陈设不能长得像它们，否则会被当成线索：
 - 不放行灯、灯笼、烛台或任何发光件（行灯是玩法道具，也是夜里唯一的暖光）。
 - 不放边长 0.7–1.3 m、方方正正的木箱 / 箱形家具（会被认成可推的 Box_1）。
@@ -46,13 +40,13 @@ Logs/step2-stage/ 是 C6-01 的临时基线副本（约 3 GB），已不需要�
 - 朱红只给可重连门框（红框门）。
 - 不加水、声音、粒子和动画；不加文字。
 
-==================== 4. 候选库的用法 ====================
+【4. 候选库的用法】
 - 从候选库的单件 .blend 取模型（不要从图库连灯、墙、底座一起拿），按 C6-01 的方式复制成 Tools/Blender/ch6/inn/props/<名称>.blend（每件一个对象，原点在底面中心，Z 向上、−Y 为正面，米制），在 SnowInnDressing.json 里写 { "id", "source": "props/<名称>.blend", "position", "yaw" }。
 - 候选里没有、但房间需要的件（例如下足箱、帐场的矮台、挂衣钩、长凳），自己建模，或按已允许的方式下载（许可允许商用和修改，CC0 优先，CC-BY 要署名；下载当时就在 Documentation/ThirdPartyLicenses/README.md 登记 URL、作者、许可、SHA-256、修改情况、使用范围；原件放 Tools/Blender/third_party/<名称>/）。
 - 候选库里的室外件（低篱、枯草、冻土、雪石沿、雨链、手橇、干柿）这次不用，留给之后的室外批次。
 - 用到的候选件，在 SELECTION.md 末尾加一节「C6-02 已采用」，写清用在哪个房间。
 
-==================== 5. 六个房间 ====================
+【5. 六个房间】
 坐标都是房间局部坐标：原点 = 地板顶面中心，北 = +Z，东 = +X；门洞净宽、净高都是 2.2 m；墙门的「中心」= 沿墙方向的 offset（南北墙沿 +X，东西墙沿 +Z）。
 每个房间通用的留空规则：每扇门内侧 1.5 m 深、门宽两侧各加 0.4 m 的范围；门和门之间的步行通道（宽 ≥ 2.2 m）；关卡 JSON 里的 iceFloors、fixtures（Tray / Plate）四周 1.0 m；存档出生点周围 1.5 m。下面每个房间给出的「必须留空」「可布置区」是这些规则落到具体坐标的结果，以它为准；如果你算出来和关卡 JSON 不一致，以关卡 JSON 为准并在 HANDOFF 里写明。
 
@@ -102,7 +96,7 @@ Room_GUESTC 北墙 —— 补 C6-01 合并后留下的空白
 - 必须留空：灯座 LS_GUESTC_N 周围 1.2 m；你在 C6-01 摆的西北矮柜组保持不动。
 - 改完重编 Room_GUESTC。
 
-==================== 6. 做法和顺序 ====================
+【6. 做法和顺序】
 1) 基线截图（改动之前）：Tools/art_shots.sh Tools/ArtShots/c6_02.json --out Screenshots/art_shots/c6_02/baseline
 2) 按第 5 节给每个房间在 SnowInnDressing.json 里加 "kind"（需要新的房间类型就在编译器里加，比如大堂 / 后勤）和 "props"，先选件、摆位，编译：
    Tools/Blender/ch6/inn/compile_level.sh Level_C6_SnowInn Room_HALL Room_LANE Room_UP Room_BATHG Room_SVC Room_GUESTC
@@ -111,26 +105,25 @@ Room_GUESTC 北墙 —— 补 C6-01 合并后留下的空白
 4) 如果改了 compile_inn_room.py / iparts.py / ipal.py / igeom.py / ihash.py：Assets/_Project/Art/CompiledSnowInn/ 下所有已编译的房间都会过期，要 FORCE=1 全部重编（包括 Room_BATH 和各个沙盒），最后全部 FRESH。哈希仍然要 ihash.py 和 SnowInnLevelStyle.cs 的 HashOf 两边一致。
 5) 碰撞提案：按实际外形写 Tools/Blender/ch6/inn/briefs/c6_02_collision.json（高于 0.3 m、占地超过 0.4 × 0.4 m、玩家走得到的件都要有盒子，房间局部坐标，按关卡 JSON 里 Block 的写法）。你不能改关卡 JSON，由 lead 加。
 
-==================== 7. 自检（四项结果都写进 HANDOFF） ====================
+【7. 自检（四项结果都写进 HANDOFF）】
 1) Blender 质检：每件新用的陈设导出到 Tools/Blender/ch6/inn/props/qa/<名称>.fbx（只用于质检，不提交），运行
    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Tools/Blender/qa/nullspace_asset_qa.py -- \
      --fbx <这次新用的 qa/*.fbx> --max-tris 3000 --out Tools/Blender/ch6/inn/props/AssetQA_c6_02.json
    ERROR 必须清零；「flat colour only」在第 6 章是预期结果，统一说明一次；其余警告要么修，要么逐条写理由。
 2) python3 Tools/art_check.py 必须 ok。
-3) 碰撞指纹：在 main 的提交 2353bb4e（用临时 worktree 或 git stash）和现在各跑一次
+3) 碰撞指纹。对照原基线 2353bb4e 或本轮指定的改前版本，独立保存输入，改前改后各跑一次
    unity run "$PWD" --editor-version 6000.3.28f1 -- -executeMethod NullSpace.EditorTools.LevelSceneFingerprint.GenerateAndDumpBatch -fingerprintOut <目录> -logFile Logs/fingerprint.log
    只 diff Collision/ 行，必须为空。
 4) 三联图：第 6 节 3) 的最终版，每张写一段说明：画面里有什么、每组陈设为什么在那里、有没有碰第 3 节和第 5 节的禁区、和参照图比还差什么。
 
-==================== 8. 提交与交付 ====================
-- 在 art/c6-02 上提交（可以分两三次），逐个 git add 明确路径，不要 git add -A / git add .。
+【8. 提交与交付】
+- 在指定的本地分支提交（可以分两三次），逐个 git add 明确路径。
   要包含：SnowInnDressing.json、props/*.blend、编译器和哈希的改动（如果有）、SnowInnLevelStyle.cs（如果改了）、重编后的 CompiledSnowInn 产物、third_party/ 原件和许可、ThirdPartyLicenses/README.md 的登记、碰撞提案、AssetQA_c6_02.json、SELECTION.md 的「C6-02 已采用」、HANDOFF_c6_02.md。
   不提交 Logs/、Screenshots/、props/qa/*.fbx。
 - Tools/Blender/ch6/inn/briefs/HANDOFF_c6_02.md（一页）：每个房间的陈设清单（来源：候选库 / 自建 / 下载 + 许可，三角面数）；三联图路径和逐张说明；四项自检结果；接受的警告及理由；碰撞提案摘要；没做完或拿不准的地方。
 - 写完就停止，等 lead 验收。
 
-==================== 9. 禁止 ====================
-- 在 ~/Dev/NullSpace 主工作区写任何文件；合并、推送、切换分支
+【9. 禁止】
 - 改关卡 JSON（Assets/_Project/Data/Levels/**）、生成脚本 Tools/LevelSolver/gen_c6_snowinn.py、玩法代码（Scripts/{Core,Player,Spatial,Rooms,Puzzles}/**）、测试、verify.sh；手改 .unity / .prefab
 - 改门膜、门框颜色；改名、删除、遮挡运行时按名字查找的对象（门框、膜、行灯、灯座、障子、托盘、压板、冰面）
 - 用许可不明、不允许商用或修改、或从其他游戏 / 影视扒出来的素材；下载了不登记；把下载的成品原样摆进房间

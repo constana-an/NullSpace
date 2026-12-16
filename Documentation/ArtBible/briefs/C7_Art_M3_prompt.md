@@ -1,5 +1,18 @@
-你在 NULL SPACE 继续做第七章歌剧院正式美术，这一轮是 M3：舞台区。规则和质量线与 M2 完全相同：先读 Documentation/ArtBible/briefs/C7_Art_M2_prompt.md，把其中「M2」换成「M3」、本线前缀换成下面给的前缀，其余（并行规则、能写的文件、质量线、验收、硬性禁止）全部照做。M2 的引擎内效果（用户已认可方向）：~/Dev/NullSpace/Screenshots/c7_m2_engine/**/*_compare.jpg（只读），尤其 aud/stalls_1_south_axis_compare.jpg（台口从池座看过去的样子，舞台必须接得上）。
+# 歌剧院 M3 · 舞台区
 
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。先在下方分工占位处填好本轮房间及前缀，再执行。
+
+~~~text
+/goal 交 M3 舞台区本线房间。沿用 M2 的文件归属和自检，重点核对所有活动件的完整行程、净空、A 档面数和运行时重叠。
+读取 Documentation/ArtBible/briefs/C7_Art_M2_prompt.md 的并行规则、可写文件、质量线、验收和禁止项。用本轮 M3 前缀。参照原 Screenshots/c7_m2_engine/ 机位。对照 aud/stalls_1_south_axis_compare.jpg 从池座检查台口衔接。
+在分配的独立工作树交编译产物和中文 HANDOFF，不合入、不推送。只交 Blender 成果时标明引擎内待验。
+按照当前指派填写本线的房间和前缀。缺分工时只核实已有材料，不动公共文件。
+按 Documentation/ArtBible/briefs/C7_Art_M3_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
+
+## 规格与原始对照
+
+~~~plain
 {{LANE}}
 
 【舞台区额外规则（重要）】
@@ -7,3 +20,4 @@
 - 运行时还有画景、换景提示的外观代码：Assets/_Project/Scripts/Editor/OperaStageCueLook.cs、OperaBackstage*.cs、OperaFinaleLook.cs（只读）。编译件不要和它们生成的东西重叠；有重叠就在 HANDOFF 里列出要 lead 关掉哪些运行时渲染器（按名字）。
 - 舞台的精细活（画门、换景细节）按计划留到 4 人首测之后，这轮把建筑、灯光、材料、台口、吊杆、侧台工作痕迹做到 M2 的质量线即可。
 - 舞台是 A 档（≤600k 三角面）。
+~~~

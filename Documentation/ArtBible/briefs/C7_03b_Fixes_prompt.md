@@ -1,33 +1,32 @@
-# 美术任务 C7-03b：C7-02 / C7-03 返工（给 dot，2026-12-06）
+# 美术任务 C7-03b：C7-02 / C7-03 返工（2026-12-06）
 
-C7-02（21 个 FBX）和 C7-03（48 个 FBX）都已交付，技术检查全部通过。lead 对照了审图和第 5 章基准：大部分可以接入，下面这几件要返工。
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。
+
+~~~text C7-03b
+/goal 仅返修审阅表点名的部件。按七条意见交对照图、面数和回读结果，已接入件的文件名、轴心、子物体名不变。
+只用 Blender，在分配的路径交模型、审图、回读证据和中文 HANDOFF 后停止。不开 Unity，不操作 Git。引擎验收由负责人另做。
+按 Documentation/ArtBible/briefs/C7_03b_Fixes_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
+
+## 规格与原始对照
+
+C7-02（21 个 FBX）和 C7-03（48 个 FBX）都已交付，技术检查全部通过。负责人 对照了审图和第 5 章基准：大部分可以接入，下面这几件要返工。
 
 | 结论 | 件 |
 |---|---|
 | 直接接入，不用改 | C7-02：钟、吊灯、灯柜、化妆镜、铁门、大幕、活门、提词箱、风声鼓、雷声板、节拍器、寄存格墙、节目单 / 戏票 / 乐谱精修、舞台监督台、景片车；C7-03：壁灯 ×3、栏杆、包厢栏板、门套和门牌、乐手椅和谱架灯、花钵、沙发 |
 | **返工** | C7-03：壁龛石像、池座椅（两版）、挂衣 ×3；C7-02：面具、服务铃（及衣帽间托盘）、号牌、色片 |
 
-lead 会同时开始把"直接接入"的件接进 Unity。所以返工**只能动下表里的件**，其他已交付 FBX 的文件名、轴心、子物体名都不能变。
+负责人 会同时开始把"直接接入"的件接进 Unity。所以返工**只能动下表里的件**，其他已交付 FBX 的文件名、轴心、子物体名都不能变。
 
-```bash
-cd ~/Dev/NullSpace
-codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-approvals-and-sandbox \
-  "$(sed -n '/^~~~text C7-03b$/,/^~~~$/p' Documentation/ArtBible/briefs/C7_03b_Fixes_prompt.md | sed '1d;$d')" </dev/null > Logs/codex-c7-03b.log 2>&1
-```
-
-## 提示词
-
-~~~text C7-03b
-你是 NULL SPACE 的美术代理（dot）。任务 C7-03b：返工你在 C7-02、C7-03 交付的几件模型。所有文档用中文写。只用 Blender，不开 Unity，不碰 git。做完、自检、写好 HANDOFF 以后停止。
-
-==================== 0. 边界 ====================
-- 工作目录 ~/Dev/NullSpace（main 工作区，别的会话也在用）。
+~~~plain
+【0. 边界】
 - 只能写：Tools/Blender/ch7/modules/、Tools/Blender/ch7/props2/；如果下载外部素材，另外可以写 Tools/Blender/third_party/<名称>/，并在 Documentation/ThirdPartyLicenses/README.md 末尾追加登记行（只追加）。
 - 规则同前两轮：读 Documentation/ArtBible/briefs/C7_02_03_MorePieces_prompt.md 的「两批共用的规则」。
 - lead 正在把其余已交付件接进 Unity。下面没列出的 FBX 一律不重新导出；列出的件，文件名、ROOT 轴心、活动子物体名（_Pivot / _Move / _Bulb_n / _Door_n）、材质槽名都保持不变，只改形状、UV 和贴图。确实必须改名或改轴心时，在 HANDOFF 里单列出来并说明原因。
 - 改完的件照旧要过一遍：asset QA 零错误、FBX 回读、UV2 不重叠、AO 顶点色、面数在上限内。
 
-==================== 1. C7-03 返工（Tools/Blender/ch7/modules/） ====================
+【1. C7-03 返工（Tools/Blender/ch7/modules/）】
 1) SM_C7_NicheStatue 壁龛缪斯【最重要】
    现状：脸是一团没有五官的面团，袖子和衣领是生硬的方块折面，竖琴弦像几根木签。近看比原场景还差。
    要求：
@@ -35,7 +34,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
    - 衣褶从肩部和腰带顺着重力垂下，要有连续的曲面和深浅变化，不能是平面折角。手要有手指的分组。
    - 竖琴：琴框是一条有粗细变化的曲线，弦细而均匀。
    - 面数上限仍是 8000，可以在 LOD0 里用到上限。法线平滑，只在衣褶的硬边处设锐边。
-   - 推荐做法：找一件 CC0 的古典立像扫描（例如 Smithsonian Open Access 里标了 CC0 的件，或博物馆扫描里明确标 CC0 的），减面、重拓扑、改成本章的大理石材质。许可必须允许商用和修改：CC BY-NC、"仅个人使用"、来源不明的都不能用。下载时就按 CLAUDE.md「外部素材」登记（来源 URL、作者、许可、SHA-256、修改、使用范围）。找不到合适的再自己雕。
+   - 推荐做法：找一件 CC0 的古典立像扫描（例如 Smithsonian Open Access 里标了 CC0 的件，或博物馆扫描里明确标 CC0 的），减面、重拓扑、改成本章的大理石材质。许可必须允许商用和修改：CC BY-NC、"仅个人使用"、来源不明的都不能用。下载时就按 Documentation/ArtBible/Blender_Asset_Pipeline.md 外部素材登记（来源 URL、作者、许可、SHA-256、修改、使用范围）。找不到合适的再自己雕。
    - 审图：c7m_statue 机位 before / after，加一张斜光近景（眼高 1.6 m，距离 0.8 m）和一张正面头部特写。
 
 2) SM_C7_StallSeat / SM_C7_StallSeat_Double 池座椅
@@ -56,7 +55,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
 
 沙发、花钵不用改。
 
-==================== 2. C7-02 返工（Tools/Blender/ch7/props2/） ====================
+【2. C7-02 返工（Tools/Blender/ch7/props2/）】
 4) SM_C7_Item_Mask 面具
    现状：中间多了一块白色的方块，像鸟嘴，看着别扭。
    要求：做成真正的威尼斯 colombina 半脸面具，只遮眼睛和颧骨，不遮鼻子。上沿做成金色卷草纹的浮雕边，面上加细的金线描饰和一点做旧，侧边带缎带。可拿件的轴心和 CarryLooks 偏移保持不变，面数上限 1500。
@@ -73,7 +72,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high --dangerously-bypass-ap
    现状：框还是一块平板，彩片是一整块均匀的平面。
    要求：框做成两片对扣的薄金属框，带铆钉和一个把手耳；彩片有轻微的起伏和边缘被夹住的褶，四角稍微烧焦变色（这是舞台灯色片的典型样子）。材质槽名 Gel 不变。
 
-==================== 3. 自检和交付 ====================
+【3. 自检和交付】
 - 每件 before（你上一轮交付的版本）/ after 成对出图，放进各自的 review/ 目录，文件名带 _03b。
 - 两个包分别更新 AssetQA.json、FBX_RoundTrip.json、面数表。
 - 写 Tools/Blender/ch7/modules/HANDOFF_c7_03b.md，按上面 7 条逐条写：改了什么、配图、面数、名字或轴心有没有变（有变就单列出来）、外部素材登记。

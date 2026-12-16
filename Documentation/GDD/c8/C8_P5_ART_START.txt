@@ -1,14 +1,14 @@
-请接手 NULL SPACE《借景》的 P5 正式美术接入，直接实现、测试并交付可玩的 Mac 战役包。把 V5 定稿和 M9 园林资产接到现有战役关卡 Level_C8_BorrowedScenery。玩家要能从雨庭门外一路借景到塔坪，回头认出自己走过的园子。先做雨庭和竹院，验证方法后继续做完其余区域。
+/goal 按《借景》P5 的验收范围补齐 Level_C8_BorrowedScenery 的正式美术，交可玩的本地 Mac 战役包。玩家从雨庭门外一路借景到塔坪，回头能认出走过的园子。先核对 C8_P5_ART_RESULTS.md 和后续相关记录，沿用已通过的成果。只修本轮仍存在的缺口，保留后续战役、章节顺序、入口和存档逻辑。
 
-从哪里开始
+版本与基线
 
-在 /Users/shijiean/Dev/NullSpace 运行 git worktree list。以包含 2598e59a、511ad4be 和本提示词的最新本地 main 为起点，自行选择干净的工作树和分支。核对当前分支、未提交改动、Unity 版本和 CLAUDE.md。保留其他人在做的章节调整，沿用当前战役的章节顺序、入口和存档逻辑。不要用旧工作树覆盖新代码，不推送。
+在正式工程自行选择工作树和分支。以包含 2598e59a、511ad4be 和本提示的本地 main 为起点，核对已有改动、Unity 版本和 AGENTS.md。保留其他会话的文件，不推送。按 Documentation/ArtBible/Blender_Asset_Pipeline.md 核对适用的灰盒批准和交付要求。
 
-先看 Documentation/GDD/c8/ 下的 Borrowed-Scenery-V5.png、C8_Blender_Plan_V5.md、C8_Gameplay_Plan_v0.2.md 的 M9 复用说明，以及 C8_P3_RESULTS.md 到 C8_P5_RESULTS.md。再看 Tools/Blender/ch8/garden/M9/ 下的 HANDOFF.md、review/index.html、M9.csv 和 Garden_V5_M9.blend。以 V5 决定画面，以当前 P5 实机决定尺寸、动线、交互和收尾。M9 的旧走查只供美术参考。
+先看 Documentation/GDD/c8/ 下的 Borrowed-Scenery-V5.png、C8_Blender_Plan_V5.md、C8_Gameplay_Plan_v0.2.md 的 M9 复用说明，以及 C8_P3_RESULTS.md 到 C8_P5_RESULTS.md。再看 Tools/Blender/ch8/garden/M9/ 下的 HANDOFF.md、review/index.html、M9.csv 和 Garden_V5_M9.blend。以 V5 决定画面，以本轮战役实机决定尺寸、动线、交互和收尾。M9 的旧走查只供美术参考。
 
 先在 Unity 生成并走一遍正式关卡。保存玩家视角截图、静态碰撞和活动件各状态的基线、可续玩的测试存档、关键操作帧耗时。核对 Assets/_Project/ 下的 Data/Levels/Level_C8_BorrowedScenery.json 和 Scripts/Editor/ 里的 LevelSceneGenerator、C8P0aBuilder.GenerateCampaign、C8MountainBuilder、C8LakeBuilder、C8GardenBuilder、C8SpanBuilder。查清每个区域、窗、借用件和回扣的位置、朝向、支撑面，逐项对照 M9，列清哪些可直接用，哪些要拆分或重做。
 
-怎样接入
+接入和检查顺序。先验证雨庭和竹院，再覆盖其余区域。
 
 1. 通过正式关卡生成器挂接美术。参考 GardenM2Builder 对 M6 至 M9 分区、材质、顶点色、UV 和光照图的加载方式。按 P5 落脚点分区对齐，保留 M9 原件和 P4.1 独立灰盒。不要整套叠加 M9 场景、碰撞、传送、调试热键或独立存档。不要手改生成的 .unity 和 .prefab。
 
@@ -20,11 +20,11 @@
 
 5. 保持 P5 玩家参数、A–H 窗规则、存档布局标识和通关判定。优先调整美术，避免栏杆穿人、装饰挡路、脚下悬空或看似能走却无支撑。保留必要的交互反馈，清掉玩家可见的占位几何。移动或重做过的静态件须复核烘焙，活动件不能把固定姿态的阴影留在地上。
 
-需要拆模、导出或验证时，在 macOS 沙箱外运行 /Applications/Blender.app/Contents/MacOS/Blender。另存源文件和脚本，用新 Blender 进程回读导出件并跑项目 QA。若无法获得运行权限，按项目要求停下并写明“Blender 没跑成”。不要用自带 Python 或自行解析 FBX 代替验证。
+需拆模、导出或验证时，按 AGENTS.md 在沙箱外运行 /Applications/Blender.app/Contents/MacOS/Blender。另存源文件和脚本，用新 Blender 进程回读并跑项目 QA。无权限时停止并报告“Blender 没跑成”。禁止用内置 Python 或自行解析 FBX 替代。
 
 怎样验收
 
 - 重复生成正式关卡，核对引用、碰撞、借景支撑面和读档。用真实 PF_Player 连续走完正常路线、提前到书斋再折返、借错后恢复三条路线。复查换景时脚下支撑保护、从塔坪走回书斋和读档后的美术状态。不要用跳机位代替走查。
-- 跑 Tools/verify.sh auto，另核对 C8、圣殿交接、章节入口和续玩测试的 XML。用隔离存档检查旧档进入、途中保存退出再继续、到塔只结算一次、重玩保留成绩。用新 Mac 战役包跑 -autoplay -level Level_C8_BorrowedScenery -operaChapterRoute（P5 用此参数组合隔离测试存档，先核对当前 AutoplaySession 实现），核对本轮日志和存档。P5 参考路线为 11 步、结算 1 次。
+- 按 Documentation/Testing/Verification.md 完成 Tools/verify.sh auto 和里程碑验证，另核对 C8、圣殿交接、章节入口和续玩测试的 XML。用隔离存档检查旧档进入、途中保存退出再继续、到塔只结算一次、重玩保留成绩。用新 Mac 战役包跑 -autoplay -level Level_C8_BorrowedScenery -operaChapterRoute（P5 用此参数组合隔离测试存档，先核对当前 AutoplaySession 实现），核对本轮日志和存档。P5 参考路线为 11 步、结算 1 次。
 - 同机位对比灰盒和正式画面，至少覆盖门楼初见、A 窗借桥前后、竹院 C 窗、镜湖倒影、还亭前后、书斋盆景、塔前回望。实看截图和连续走查录像，修好遮挡、穿插、闪烁和漏光。用同一设备和分辨率对比首借、换景、归还、月门预览、跨窗时的帧耗时，列出 P95 和最大值。
-- 交付 Mac 包、同机位对比图、走查录像、测试与性能记录，在 Documentation/GDD/c8/C8_P5_ART_RESULTS.md 写明复现方法、复用及新做的资产、未完成区域和未验证项。只提交本轮相关文件。两位新玩家此前共用过同一份进度，均未到还亭处。自动走通不能证明新玩家能自己发现还亭和认出原路，后续真人试玩请给每位玩家单独新建存档。
+- 交付 Mac 包、同机位对比图、走查录像、测试与性能记录，在本轮结果记录中写明复现方法、复用及新做的资产、未完成区域和未验证项。只提交本轮相关文件。原 P5 的两位新玩家共用一份进度，均未到还亭处。自动走通不能证明新玩家能自己发现还亭和认出原路，后续真人试玩请给每位玩家单独新建存档。

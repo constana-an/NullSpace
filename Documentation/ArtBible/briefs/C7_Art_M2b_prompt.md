@@ -1,6 +1,17 @@
-你在 NULL SPACE 继续做第七章歌剧院正式美术，这一轮是 M2b：M2 引擎内评审后的两处修补。中文写文档和 HANDOFF。用 blender-agent-skills（blender-hardsurface-modeling、blender-pbr-materials、blender-export-pipelines、blender-asset-qa）。
+# 歌剧院 M2b · 吊灯和追光灯
 
-【工作位置】git worktree ../NullSpace-art-c7m2b，分支 art/c7-m2b，基于 main（已含 M2 三条线）。规则同 M2（先读 Documentation/ArtBible/briefs/C7_Art_M2_prompt.md 的「并行规则」「质量线」「硬性禁止」，本轮本线前缀 m2b）。不碰主工作区，不合并、不推送，逐个 git add 明确路径。git 写不进去时用 bundle 交付到 /private/tmp/art-c7m2b.bundle。
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。
+
+~~~text
+/goal 只修前厅吊灯与追光灯。前厅只留指定的一盏灯并重编至 FRESH，追光灯在重导入后仍满足尺寸、轴向、枢轴和交互要求。
+在分配的独立工作树交编译产物和中文 HANDOFF，不合入、不推送。只交 Blender 成果时标明引擎内待验。
+按 Documentation/ArtBible/briefs/C7_Art_M2b_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
+
+## 规格与原始对照
+
+~~~plain
+以已含 M2 三条线的版本为基线。沿用 Documentation/ArtBible/briefs/C7_Art_M2_prompt.md 的并行规则、质量线与禁止项。本线前缀 m2b。
 本轮额外允许改：rooms/Room_FOYER.json、sets/m2foh_*.py（前厅线已结束，由你接手），以及 Art/CompiledOpera/Level_C7_Opera/Room_FOYER/**。
 
 【1. 前厅吊灯只留一盏，挂在用户定的位置】
@@ -19,3 +30,4 @@ Unity 坐标系导出（+Y 上、+Z 前，按 blender-export-pipelines 的 Unity
 【验收与交付】
 - FOYER：编译通过、ohash FRESH、四项自检。追光：blender-asset-qa 通过，Unity 预设导出后重导入检查轴向、枢轴、尺寸（写进 HANDOFF 的表格：每个网格的包围盒 min/max）。
 - HANDOFF：Tools/Blender/ch7/opera/HANDOFF_M2b.md，逐条写做法、自检、许可（下载了素材就登记）。
+~~~

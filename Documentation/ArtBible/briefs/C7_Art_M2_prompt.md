@@ -1,17 +1,30 @@
-你在 NULL SPACE 继续做第七章歌剧院正式美术，这一轮是 M2：序曲和第一幕的房间。M1 / M1b 的三间样板房（Room_LOGE13、Room_LCORR1、Room_LOGE02）已经被用户批准，是本轮的质量线和做法样板。中文写文档和 HANDOFF。用 blender-agent-skills（blender-lighting-lookdev、blender-texture-baking、blender-pbr-materials、blender-texturing、blender-hardsurface-modeling、blender-asset-qa）。
+# 歌剧院 M2 · 序曲和第一幕
 
-本轮拆成三条并行的线，各在自己的 worktree 里做。你只做「本线」一节写明的房间。
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。先在下方分工占位处填好本轮房间及前缀，再执行。
+
+~~~text
+/goal 交序曲和第一幕分配到本线的房间。沿用 M1b 样板，逐房交编译、预算、哈希和画面证据，公共脚本保持不变。
+按 M1b 已批准的 LOGE13、LCORR1、LOGE02 三间样板核对。
+在分配的独立工作树交编译产物和中文 HANDOFF，不合入、不推送。只交 Blender 成果时标明引擎内待验。
+按照当前指派填写本线的房间和前缀。缺分工时只核实已有材料，不动公共文件。
+按 Documentation/ArtBible/briefs/C7_Art_M2_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
+
+## 规格与原始对照
+
+~~~plain
+原任务按三条线分配。将下方占位符替换成本轮明确分配的房间及前缀，只做本线。
 
 {{LANE}}
 
-【工作位置】当前目录是你这条线的 git worktree，分支见上，基于 main。不碰主工作区 ~/Dev/NullSpace，不合并、不推送，逐个 git add 明确路径、分批提交。git 写不进去时用 bundle 交付到 /private/tmp/<分支名去掉斜杠>.bundle。
+按本线分批提交。无法写入共享仓库时保留差异，已提交内容可另存独立命名的 bundle。
 
 【必读】
 - Tools/Blender/ch7/opera/HANDOFF_M1.md、HANDOFF_M1b.md（样板房怎么做的）
 - Documentation/Architecture/C7_Opera_Compiled_Contract.md（冻结接口）
 - Documentation/ArtBible/Ch5_A4_Blender_Lookdev_Rules.md
 - Documentation/GDD/c7/C7_Art_Plan_v0.1.md
-- 用户批准的引擎内样板：~/Dev/NullSpace/Screenshots/c7_m1/engine3/*_compare.jpg（只读，中间一格是批准的效果）
+- 用户批准的引擎内样板：Screenshots/c7_m1/engine3/*_compare.jpg（只读，中间一格是批准的效果）
 
 【并行规则：哪些文件你能写】
 三条线同时改同一批公共脚本会互相冲突，而且公共脚本的指纹进每间房的哈希，改一次全章都要重编。所以：
@@ -42,4 +55,5 @@
 - 红色只给可重连门。不加会被误读成交互的发光件。网格里不放文字。
 - 不能有共面的两张面（Z-fighting，转视角时会闪成三角形）：装饰贴面、垫片、线脚、台面上的放置垫都要真正错开（≥2–5 mm）或做成嵌槽；也要查编译件和运行时件（插槽底座、门框、门牌、陈设）接触的地方，运行时件的顶面不要和编译件的台面 / 地面齐平。blender-asset-qa 的 z-fighting 检查必须跑，并在 HANDOFF 写明与运行时件的接触面核对结果。
 - 删除或改动不是你本次创建的文件（ThirdPartyLicenses 只追加）。
-- 外部素材：允许下载，条件见 CLAUDE.md「外部素材」一行（CC0 优先；下载当时就登记）。
+- 外部素材：允许下载，条件见 Documentation/ArtBible/Blender_Asset_Pipeline.md 外部素材一行（CC0 优先；下载当时就登记）。
+~~~

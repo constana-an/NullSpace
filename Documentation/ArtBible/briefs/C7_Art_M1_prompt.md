@@ -1,17 +1,23 @@
-你在 NULL SPACE（Unity 6.3 URP 第一人称空间解谜游戏）里做第七章歌剧院的正式美术。用中文写所有文档和 HANDOFF。这一轮是 M1：搭建编译管线，并做出三间样板房。
+# 歌剧院 M1 · 编译和样板房
 
-【Blender 技能】
-你装了 blender-agent-skills 插件。开工前读这几个 skill，按它们的做法做：blender-core、blender-pipeline-automation、blender-pbr-materials、blender-texture-baking、blender-lighting-lookdev、blender-export-pipelines、blender-game-optimization、blender-asset-qa。交付前必须过一遍 blender-asset-qa 这道关。
-Blender：/Applications/Blender.app/Contents/MacOS/Blender（5.2.3）。你是在沙盒外启动的，Blender 可以正常跑。跑不起来时，不许伪造结果，也不许用别的办法绕过：在 HANDOFF 里写「Blender 没跑成」，附上报错，然后停止。
+按[资产流程](../Blender_Asset_Pipeline.md)核实本轮版本、授权和审阅记录。旧交接仅作对照，沿用仍有效的验收结果。
 
-【工作位置】
-只在当前目录里工作（git worktree ../NullSpace-art-c7m1，分支 art/c7-m1）。不要读写 ~/Dev/NullSpace 主工作区，不要切换分支，不要合并，不要推送。
-在本分支提交时，逐个 git add 明确的路径，用 git status --short -uall 确认没有漏掉新文件。git 写不进去的话（共享 .git 的锁），就用 git bundle 交付到 /private/tmp/art-c7-m1.bundle，并在 HANDOFF 里说明。
+~~~text
+/goal 搭建歌剧院 M1 编译管线，交三间样板房。能重复编译、回读、检查哈希和预算，按指定机位与第五章完成度对照。
+按需查 Blender 的管线、材质、烘焙、灯光、导出与资产 QA 技能。运行工具前核实本机版本和插件，旧记录为 Blender 5.2.3。引擎按项目指定的 Unity 6.3 LTS。
+在分配的独立工作树交编译产物和中文 HANDOFF，不合入、不推送。只交 Blender 成果时标明引擎内待验。
+按 Documentation/ArtBible/briefs/C7_Art_M1_prompt.md 核对范围、验收和证据位置。只补本轮缺项，验收后停止。
+~~~
+
+## 规格与原始对照
+
+~~~plain
+按本轮路径逐个核对，git status --short -uall 查漏。共享仓库暂不可写时保留成果，已提交内容可用本轮独立命名的 bundle 交付，未提交内容单列。
 
 【开工前必读】
 1. Documentation/Architecture/C7_Opera_Compiled_Contract.md：接口契约，已冻结，逐条遵守。有不合理的地方写进 HANDOFF 的「契约问题」一节，不要自己改契约。
 2. Documentation/GDD/c7/C7_Art_Plan_v0.1.md：整体计划。
-3. CLAUDE.md：「关卡数据与房间坐标约定」「外观层契约」「已知坑」。
+3. Documentation/Architecture/Engineering.md：「关卡数据与房间坐标约定」「外观层契约」「已知坑」。
 4. Documentation/ArtBible/Blender_Asset_Pipeline.md（尤其 §1 质量线、§7.2b 摆位）和 Documentation/ArtBible/Ch5_A4_Blender_Lookdev_Rules.md。
 5. 参考地图：Tools/Blender/ch7/OperaReference/README.md、build_reference_opera.py、C7_OperaReference.blend（只读，冻结）、Assets/_Project/Art/Chapter7/OperaReference/SceneData.json（136 个材质、灯光）。
 6. 第 6 章编译管线作为写法参照（不要改它）：Tools/Blender/ch6/inn/compile_level.sh、compile_inn_room.py、ihash.py。
@@ -38,7 +44,7 @@ C. 三间样板房：Room_LOGE13（新房间，挂在吊杆区上方，西窗看
   - 引擎内的三联图由 lead 做（Unity 端的 Opera_v1 风格正在同时写）。你不用跑 Unity。
 
 D. 自检（结果写进 HANDOFF）
-  1) Blender -b --factory-startup --python-exit-code 1 -P Tools/Blender/qa/nullspace_asset_qa.py -- --fbx <三间的 Room.fbx> --out Tools/Blender/ch7/opera/AssetQA_M1.json。ERROR 必须清零，每条 warn 要么修，要么写明接受的理由。
+  1) /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Tools/Blender/qa/nullspace_asset_qa.py -- --fbx <同档 Room.fbx> --max-tris <该档预算> --out Tools/Blender/ch7/opera/AssetQA_M1.json。ERROR 必须清零，每条 warn 要么修，要么写明接受的理由。各档分别检查，合并前保留每份结果。
   2) 按 blender-asset-qa skill 的清单查：z-fighting、浮空件、法线、非流形、UV 重叠（uv1 图集不许重叠）、贴图色彩空间。
   3) 能站表面的高度检查：在 Blender 里按关卡 JSON 重建这三间房的碰撞盒（地板、fixtures），在能站的表面上每 0.25 m 向下打射线，测到 Shell 的距离，最大差值要 ≤ 0.03 m。写成脚本放 Tools/Blender/ch7/opera/check_walkable.py，以后每间房都会用。
   4) 三角形数、材质数、图集分辨率，对照契约 §5.7 的预算。
@@ -53,4 +59,5 @@ E. 交付
 - 红色只给可重连门。不加会被误读成交互的发光件。
 - 网格里不放文字。
 - 删除或改动不是你本次创建的文件。
-- 外部素材：允许下载，条件见 CLAUDE.md「外部素材」一行（CC0 优先；下载当时就在 Documentation/ThirdPartyLicenses/README.md 登记一行）。
+- 外部素材：允许下载，条件见 Documentation/ArtBible/Blender_Asset_Pipeline.md 外部素材一行（CC0 优先；下载当时就在 Documentation/ThirdPartyLicenses/README.md 登记一行）。
+~~~

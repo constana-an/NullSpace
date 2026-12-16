@@ -1,8 +1,11 @@
-# K1（Kimi）· PsoWarmup 测试与数据校验
+# K1　渲染管线预热校验
 
-先读 `_common.md`。在主工作区 `~/Dev/NullSpace` 直接工作，只新建下列文件，不提交。报告写 `~/Dev/NullSpace/Builds/Visual12/Evidence/01-pso-trace/REPORT_K1.md`。
+按[共用边界](_common.md)检查 `PsoWarmup`。只处理 `Assets/_Project/Tests/EditMode/PsoWarmupTests.cs` 和 `Tools/Visual12/pso_check.py`，报告写到 `Builds/Visual12/Evidence/01-pso-trace/REPORT_K1.md`。运行时代码和资源只读。
 
-背景：`Assets/_Project/Scripts/Rendering/PsoWarmup.cs`（新）用 `GraphicsStateCollection` 记录 / 预热各关首帧的渲染管线状态；数据文件在 `Assets/_Project/Resources/PSO/<levelId>_<GraphicsDeviceType>.graphicsstate`（JSON 文本）。调用点在 `Scripts/Puzzles/LevelFlowDirector.cs`（搜 `PsoWarmup.Prewarm`）。
+对照 `Assets/_Project/Scripts/Rendering/PsoWarmup.cs`、`Scripts/Puzzles/LevelFlowDirector.cs` 及实际 `Resources/PSO/*.graphicsstate` 文件。确认两套检查采用相同规则。
 
-1. `Assets/_Project/Tests/EditMode/PsoWarmupTests.cs`（命名空间照其他 EditMode 测试）：`ResourcePath` 格式；每个 `Resources/PSO/*.graphicsstate` 文件名的 levelId 对应 `Assets/_Project/Data/Levels/<levelId>.json` 存在、设备后缀是合法的 `GraphicsDeviceType` 名、内容是含 `m_VariantInfoMap` 的 JSON 且非空；`Prewarm(null/"")` 不抛异常；编辑器里 `Disabled` 为 true。只用 NUnit + UnityEngine/UnityEditor 公开 API。
-2. `Tools/Visual12/pso_check.py`：同样的文件校验 + 打印每个文件的变体 / 状态数，作为 verify 之外的快速检查；`python3 Tools/Visual12/pso_check.py` 退出码 0/1。自己运行通过。
+- 文件名为 `<levelId>_<GraphicsDeviceType>.graphicsstate`，设备后缀合法，关卡存在。通常查 `Assets/_Project/Data/Levels/<levelId>.json`。独立场景 `Level_ParadoxSanctuary` 按现有显式映射检查实际 .unity 文件，不放宽其他名称。
+- JSON 的 `m_VariantInfoMap` 非空。核对每项状态集合，输出各文件变体数和状态数。在临时样本验证未知关卡、错误设备、空集合或损坏输入不能通过。
+- EditMode 用 NUnit 与公开 API 覆盖 `ResourcePath`、`Prewarm(null)`、空字符串不抛错及编辑器内 `Disabled` 为真。
+
+运行 `python3 Tools/Visual12/pso_check.py`。有效输入退出 0，缺文件或无效输入退出 1。报告写实测文件数、结果和待跑的 EditMode 类，正式 Unity 验证交负责人。
