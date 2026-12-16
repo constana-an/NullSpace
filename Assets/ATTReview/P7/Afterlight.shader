@@ -12,6 +12,7 @@ Shader "ATT/Afterlight" {
  TEXTURE2D(_Glass7);SAMPLER(sampler_Glass7);
  TEXTURE2D(_Noon7);SAMPLER(sampler_Noon7);
  float _Kind,_Time6,_Day6,_Water7,_Cut7,_Ebb7;
+ #include "../P12/Canal/SaltCourse.hlsl"
  struct V{float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float3 color:TEXCOORD2;float4 screen:TEXCOORD3;float2 uv:TEXCOORD4;};
  V vert(float3 p:POSITION,float4 c:COLOR,float3 normal:NORMAL,float2 uv:TEXCOORD0){
     V o;
@@ -37,6 +38,7 @@ Shader "ATT/Afterlight" {
     c+=float3(2.5,2.2,1.34)*smoothstep(.99974,.99981,a);
     return c;
  }
+ #include "../P12/Canal/Pavement.hlsl"
  half4 frag(V i):SV_Target{
     float3 w=i.w,d=normalize(w-_WorldSpaceCameraPos);
     if(_Kind==3)return half4(dome(d),1);
@@ -49,31 +51,19 @@ Shader "ATT/Afterlight" {
     float haze=1-exp(-dist*.00174);
     float t=_Time6;
     if(_Kind==1||_Kind==2){
-       bool cobbles=_Kind==1;
-       float2 j=p*float2(1.14,1.87);
-       j.x+=frac(floor(j.y)*.619);
-       float2 edge=abs(frac(j)-.5);
-       float bevel=smoothstep(.413,.5,max(edge.x,edge.y))*(1-smoothstep(9,29,dist));
-       float grain=fb(p*2.91);
+       if(_Kind==1)return half4(tidalPaving(w,d,i.screen.xy/i.screen.w,dist),1);
        float2 rip=float2(noise(p*float2(1.3,6)+t*.183),noise(p*float2(.54,2.81)-t*.161))-.5;
        float3 v=reflect(d,float3(0,1,0));
        v.xz+=rip*.034;v.y+=rip.y*.123;
-       float2 uv=i.screen.xy/i.screen.w+rip*(cobbles?.018:.039);
+       float2 uv=i.screen.xy/i.screen.w+rip*.039;
        float4 r=SAMPLE_TEXTURE2D(_Glass7,sampler_Glass7,saturate(uv));
        float3 sky=dome(normalize(v));
        float3 wet=lerp(sky,r.rgb,r.a);
        float sun=pow(saturate(dot(normalize(v.xz),normalize(float2(-.82,-.57)))),96);
        float sparkle=pow(saturate(rip.y*1.8+.35),5)*sun;
-       float3 c=wet*(cobbles?.71:.62)+float3(.022,.042,.069)+float3(1,.49,.172)*sparkle;
-       if(cobbles){
-         float3 rock=float3(.39,.238,.217)*(.45+.48*noise(floor(j)*17)+grain*.65-bevel*.43);
-         rock*=.49+.59*(1-smoothstep(1.5,7,abs(p.x-0.1)));
-         float pool=smoothstep(.44,.58,fb(p*float2(.543,.932))+.137*(grain-.5)-bevel*.208);
-         c=lerp(rock*(.84+.25*noise(p*84)),c,pool*.78+.146);
-       }else{
+       float3 c=wet*.62+float3(.022,.042,.069)+float3(1,.49,.172)*sparkle;
          c=lerp(c,float3(.008,.092,.166),saturate(.49+.63*abs(d.y)));
          c+=float3(.79,.323,.177)*.25*sun*(.76+rip.x);
-       }
        return half4(lerp(c,fog,haze*.41),1);
     }
     if(_Kind==5)return half4(3.1,1.58,.49,1);
@@ -96,7 +86,18 @@ Shader "ATT/Afterlight" {
     if(_Kind==7||_Kind==0)c*=1+.41*grit-.21;
     c=lerp(c,c*float3(.23,.375,.39),stain*gray);
     c+=.074*pigment*float3(.334,.429,.74);
-    if(w.y<_Water7+.59+grit*.61)c*=.68;
+    float height=w.y-_Water7+.26*(blot-.5)+.092*(grit-.5);
+    float drying=smoothstep(-.06,2.64,height+.48*runoff);
+    c*=lerp(float3(.33,.54,.67),1,drying);
+    c+=float3(.32,.412,.406)*exp(-abs(height)*9)*grit;
+    if(_Kind==0&&w.y< -1){
+        float3 pivot=TransformObjectToWorld(float3(0,0,0));
+        float tone=frac(sin(dot(floor(pivot.xz),float2(17.91,7.017)))*289.91);
+        float roof=smoothstep(.4,.74,n.y)*smoothstep(.13,.28,i.color.r-i.color.b);
+        c=lerp(c,c*lerp(float3(.55,.68,.86),float3(1.13,1.03,.8),tone),roof);
+        c+=float3(.41,.212,.092)*(1-drying)*pow(saturate(dot(n,normalize(float3(-.82,.35,-.57)-d))),39);
+    }
+    if(_Kind==0 && w.y< -18)c=brine(c,w,n,-d);
     if(_Kind==7)c=c*1.44+.027;
     if(_Kind==8)c*=.43;
     return half4(lerp(c,fog,min(.53,haze)),1);

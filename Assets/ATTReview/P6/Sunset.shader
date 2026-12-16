@@ -7,6 +7,7 @@ Shader "ATT/Archipelago/Afterglow"{
  #pragma vertex vert
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ #include "../P12/Riviera/Estuary.hlsl"
  float _Day6,_Time6;
  struct V{float4 pos:SV_POSITION;float3 w:TEXCOORD0;};
  V vert(float3 p:POSITION){V o;o.pos=TransformObjectToHClip(p);o.w=TransformObjectToWorld(p);return o;}
@@ -22,7 +23,10 @@ Shader "ATT/Archipelago/Afterglow"{
    sky+=float3(1,.562,.271)*(.53*pow(sun,21)+.55*pow(sun,370)+1.62*smoothstep(.99942,.99972,sun));
    float q=sin(d.x*18+d.z*11)+.62*sin(d.x*47-d.z*14)+.39*cos(d.y*122+d.x*117);
    float cloud=smoothstep(1,1.82,q+sin(d.y*143+d.z*5+_Time6*.008))*(1-smoothstep(.14,.39,d.y));
-   return half4(lerp(sky,float3(1,.838,.742),.18*cloud),1);
+   sky=lerp(sky,float3(1,.838,.742),.18*cloud);
+   float mixBay=coastWeight();
+   if(mixBay>0)sky=lerp(sky,vespersSky(d,_Day6,_Time6),mixBay);
+   return half4(sky,1);
  }
  ENDHLSL
  }

@@ -41,6 +41,7 @@ public partial class Harbour {
     }
 }
 public partial class Afterlight {
+    float arrivedAt = float.NegativeInfinity;
     internal void Frame8(Harbour game,bool optimized,float second){
         time=second;
         game.Dress(optimized,Height);
@@ -48,10 +49,23 @@ public partial class Afterlight {
         if(C.salt)C.salt.Dress(C,time,Height);
         if(!testing)Eye.fieldOfView=C.District==1||C.District==10?57:66;
         if(!optimized){Paint();return;}
+        // Only a live crossing should brighten the room. Loading the completed
+        // save or replaying the morning visit must start at normal exposure.
+        if(late&&!Dusk&&C.Story.completed&&priorDetail>=0)arrivedAt=time;
+        if(!C.Story.completed || time<arrivedAt)arrivedAt=float.NegativeInfinity;
+        float adapt=C.Quiet5?0:1-Mathf.SmoothStep(0,1,(time-arrivedAt)/.61f);
+        Shader.SetGlobalFloat("_NoonAdapt",adapt);
         Switch(Dusk);
         if(C.lastLight){
             C.lastLight.Dusk11(late);
             if(late&&opened>=0)Window11();else priorDetail=-1;
+        }
+        if(adapt>0){
+            // Match the last view through the threshold, then settle at the
+            // saved pose. Only the render camera moves, never the motor.
+            var eye=Eye.transform;
+            eye.position=Vector3.Lerp(eye.position,CafeEye(lastViewer),adapt);
+            Eye.fieldOfView=57+8*adapt;
         }
         bool lake=S.lake.enabled&&(Eye.transform.position-Bay).sqrMagnitude<59*59;
         var state=C.Story.states[2];
@@ -78,7 +92,7 @@ public partial class Afterlight {
                 opened>=0&&opened<1.4f?(C.lastLight?.031f:0):.084f)){
                 Reflections();game.streets++;
             }
-        }else if(testing)Eye.fieldOfView=57;
+        }else if(testing)Eye.fieldOfView=57+8*adapt;
     }
 }
 }

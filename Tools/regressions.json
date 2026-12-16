@@ -1,4 +1,9 @@
 {
+  "tide-door": {
+    "replay": "从第九章海塔红门正前方靠近门环，再侧移并推门。确认左右门扇各有一个门环，门背跟随铰链转动。",
+    "watch": ["Tests/EditMode/TideCampaignTests.cs"],
+    "EditMode": ["TideCampaignTests.FinalDoorHasOnePairOfMovingKnockers"]
+  },
   "door-frame": {
     "replay": "问题 #33。沿 Level_05 的 E01、E02 门框两侧斜走，观察是否被凸起卡住。CONNECT 后再试旋转侧墙。",
     "watch": [

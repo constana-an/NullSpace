@@ -131,8 +131,9 @@ public partial class Afterlight:MonoBehaviour {
     }
     void CaptureNoon(){
         // Resolve the original noon scene once for the outside of the doorway.
+        Shader.SetGlobalFloat("_NoonAdapt",0);
         C.NoonShot7();
-        int w=C.lastLight?800:1200;
+        int w=C.lastLight?1280:1200;
         noonRT=new RenderTexture(w,w*4/5,24,RenderTextureFormat.ARGB32);
         noonRT.Create();
         Eye.transform.rotation=Quaternion.Euler(7,77,0);

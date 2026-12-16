@@ -61,6 +61,31 @@ namespace NullSpace.Tests.EditMode
             Assert.IsFalse(p.GameCompleted);
         }
 
+        [Test] public void FinalDoorHasOnePairOfMovingKnockers()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene(TideCampaign.ScenePath);
+            try
+            {
+                var panels = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<UnityEngine.MeshRenderer>(true))
+                    .Where(r => r.name == "Battente").ToArray();
+                Assert.AreEqual(2, panels.Length);
+                foreach (var old in panels)
+                {
+                    Assert.IsFalse(old.enabled, "Legacy knocker still visible under the bronze ring");
+                    var hinge = old.transform;
+                    var trim = hinge.Find("Seabed | LeafTrim");
+                    Assert.IsTrue(trim && trim.GetComponent<UnityEngine.MeshRenderer>().enabled);
+                    var back = hinge.Find("Noon | Cerniera");
+                    Assert.IsTrue(back && back.GetComponent<UnityEngine.MeshRenderer>().enabled);
+                    Assert.AreEqual(UnityEngine.Vector3.zero, back.localPosition);
+                    Assert.AreEqual(UnityEngine.Quaternion.identity, back.localRotation);
+                    Assert.IsNull(back.GetComponentInChildren<UnityEngine.Collider>());
+                }
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
         [Test] public void GeneratorAndAutoplayKeepTheAuthoredSceneOnce()
         {
             var order = LevelSceneGenerator.BuildOrder(LevelSceneGenerator.ExpectedScenePaths());

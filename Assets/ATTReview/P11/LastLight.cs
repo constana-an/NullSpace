@@ -69,16 +69,27 @@ public sealed class LastLight:MonoBehaviour {
 public partial class Afterlight {
     // Render a second view of the actual café. A dry-game save must never see
     // the noon water level, even if the offscreen pass is interrupted.
-    float sampledAt=-1,priorShift;
+    float sampledAt=-1;
+    Vector3 lastViewer;
     int priorDetail=-1;
+    static Vector3 CafeEye(Vector3 viewer){
+        var offset=new Vector3(viewer.x,viewer.y-.115f,Mathf.Clamp(3.10f+viewer.z,-2.35f,1.4f));
+        return Meridian.Entry+Vector3.up*1.66f+Quaternion.Euler(7,77,0)*offset;
+    }
     void Window11(){
         var e=Eye.transform;
         var pos=e.position;var rot=e.rotation;
-        float shift=Mathf.Clamp(Vector3.Dot(pos-noon.position,bearing*Vector3.right),-1.5f,1.5f);
-        // Only lateral travel changes this offscreen camera. Redraw at once on
-        // movement, otherwise keep the water and steam alive at up to 25 Hz.
-        if(priorDetail==coast.Detail7&&Mathf.Abs(shift-priorShift)<.005f&&
+        // Transform the observer, not the gaze, into the fixed aperture basis.
+        // A turn in place changes only the screen coverage of the portal quad.
+        var viewer=Quaternion.Inverse(bearing)*(pos-noon.position);
+        if(priorDetail==coast.Detail7&&(viewer-lastViewer).sqrMagnitude<.000001f&&
             time>=sampledAt&&time-sampledAt<.04f)return;
+        var half=noon.lossyScale*.5f;
+        float depth=Mathf.Max(.58f,-viewer.z);
+        float near=Eye.nearClipPlane;
+        float scale=near/depth;
+        var projection=Matrix4x4.Frustum((-half.x-viewer.x)*scale,(half.x-viewer.x)*scale,
+            (-half.y-viewer.y)*scale,(half.y-viewer.y)*scale,near,Eye.farClipPlane);
         var target=Eye.targetTexture;var aspect=Eye.aspect;var fov=Eye.fieldOfView;
         var mask=Eye.cullingMask;var seaPos=S.sea.position;
 
@@ -87,13 +98,17 @@ public partial class Afterlight {
             Switch(false);Eye.cullingMask&=~(1<<18);
             S.sea.position=P(0,-.12f,0);
             var q=Quaternion.Euler(7,77,0);
-            e.SetPositionAndRotation(Meridian.Entry+Vector3.up*1.65f+q*Vector3.right*(shift*.26f),q);
-            Eye.targetTexture=noonRT;Eye.aspect=1.25f;
+            // At normal viewing distance the centre ray lands on the End pose.
+            // Keep the virtual eye clear of the back wall at the interaction limit.
+            e.SetPositionAndRotation(CafeEye(viewer),q);
+            Eye.targetTexture=noonRT;Eye.aspect=half.x/half.y;
+            Eye.projectionMatrix=projection;
             coast.Draw7(time);
             Shader.SetGlobalFloat("_Day6",1);Shader.SetGlobalFloat("_Water7",0);
-            Eye.fieldOfView=63;Eye.Render();
-            sampledAt=time;priorShift=shift;priorDetail=coast.Detail7;
+            Eye.Render();
+            sampledAt=time;lastViewer=viewer;priorDetail=coast.Detail7;
         }finally{
+            Eye.ResetProjectionMatrix();
             Eye.targetTexture=target;Eye.aspect=aspect;Eye.fieldOfView=fov;Eye.cullingMask=mask;
             e.SetPositionAndRotation(pos,rot);S.sea.position=seaPos;
             Switch(true);

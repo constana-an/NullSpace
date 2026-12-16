@@ -1,14 +1,16 @@
 Shader "ATT/Archipelago/Tides" {
- Properties{_Mode("Plane",Float)=0 _View("Opposite bank",2D)="black"{} _Amplitude("Wakes",Float)=0}
+ Properties{ _Shelf("Western shore",2D)="black"{} _Mode("Plane",Float)=0 _View("Opposite bank",2D)="black"{} _Amplitude("Wakes",Float)=0}
  SubShader {
  Tags {"RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent-30"}
  Pass {
  Cull Back ZWrite On
  Blend SrcAlpha OneMinusSrcAlpha
  HLSLPROGRAM
+ #pragma target 3.5
  #pragma vertex vert
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ #include "../P12/Riviera/Bay.hlsl"
  TEXTURE2D(_View);SAMPLER(sampler_View);
  float _Time6,_Day6,_Mode,_Amplitude;
  struct V{float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float3 local:TEXCOORD2;float4 uv:TEXCOORD3;};
@@ -49,6 +51,8 @@ Shader "ATT/Archipelago/Tides" {
      float3 deep=lerp(float3(.024,.061,.132),float3(.018,.255,.319),_Day6);
      float3 basin=lerp(deep,sky,.055+.315*pow(1-abs(v.y),5));
      basin+=sky*(.047*strip+.33*sun*(.29+.93*strip)+.51*fade*crest);
+     float mixBay=coastWeight();
+     if(mixBay>0)basin=lerp(basin,bayLight(i.w,v,_Day6,t),mixBay);
      return half4(basin,1);
    }
    float rim=up>.5?0:smoothstep(.474,.499,i.local.y+.002*e);

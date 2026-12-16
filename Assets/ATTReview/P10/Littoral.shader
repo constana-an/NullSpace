@@ -10,6 +10,7 @@ Shader "ATT/Saltwind/Littoral" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  TEXTURE2D(_Grain);SAMPLER(sampler_Grain);
  float _Time6,_Day6,_Vault6,_Cut7,_Water7;
+ #include "../P12/Canal/SaltCourse.hlsl"
  struct V {float4 p:SV_POSITION;float3 w:TEXCOORD0;float3 n:TEXCOORD1;half4 tint:TEXCOORD2;float2 uv:TEXCOORD3;float3 local:TEXCOORD4;};
  V vert(float3 v:POSITION,float3 n:NORMAL,half4 c:COLOR,float2 uv:TEXCOORD0){
    V o;o.local=v;o.w=TransformObjectToWorld(v);
@@ -53,8 +54,13 @@ Shader "ATT/Saltwind/Littoral" {
       c=lerp(c,c*half3(.32,.57,.54)+half3(.011,.04,.043),salt*.91);
       c+=half3(.092,.084,.06)*(1-smoothstep(.009,.084,abs(h-1.13)));
       c+=half3(.3,.21,.19)*pow(spec,12)*salt;
-      c=lerp(c,c*half3(.34,.53,.69),1-smoothstep(-.2,.2,w.y-_Water7));
+      float freeboard=w.y-_Water7+.144*broad+.043*chip;
+      float drained=1-smoothstep(.02,2.32,freeboard+.37*grain(float2(p.x*6,p.y*.68)));
+      c=lerp(c,c*half3(.35,.56,.66)+sun*.174*pow(spec,28),drained);
+      c+=half3(.28,.33,.31)*exp(-abs(freeboard)*12)*(.57+fine);
+      c*=1-.17*(1-smoothstep(-20,-8,w.y))*smoothstep(0,.8,abs(n.x)+abs(n.z));
    }
+   if(w.y< -18 && tag==0)c=brine(c,w,n,v);
    if(_Vault6>.5 || tag==4){
       float2 q=p+.115*sin(p.yx*3.8+t);
       float a=sin(3*q.x+6*q.y+t)+cos(6.4*q.x-3.4*q.y-.72*t);

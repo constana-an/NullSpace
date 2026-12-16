@@ -23,6 +23,9 @@ Shader "ATT/Undertow" {
  }
  float noise(float2 p){return SAMPLE_TEXTURE2D(_Grain,sampler_Grain,p/256).x;}
  float fb(float2 p){return .52*noise(p)+.27*noise(2.07*p)+.14*noise(4.17*p)+.07*noise(8.14*p);}
+ float waveNoise(float2 p){
+    return noise(p)*.52+noise(p*2.17+13)*.29+noise(p*4.51)*.19;
+ }
  float3 dome(float3 d){
     float t=_Time6;
     float h=saturate(d.y*2.68);
@@ -60,19 +63,37 @@ Shader "ATT/Undertow" {
     float2 p=w.xz-_Hull11.xy;
     float2 x=_Hull11.zw,y=float2(-x.y,x.x);
     float2 s=float2(dot(p,x),dot(p,y));
-    float2 rip=float2(noise(s*float2(.81,4.3)+.14*_Time6),noise(s*float2(.27,2.8)-.23*_Time6))-.5;
-    float2 uv=i.screen.xy/i.screen.w+rip*.041;
+    // Long swell carries the reflected street. Short capillary waves break up the sun.
+    float2 phase=float2(.15,-.24)*_Time6;
+    float swell=waveNoise(s*float2(.22,.62)+phase*.53);
+    float2 rip=float2(waveNoise(s*float2(.62,2.7)+phase+swell),
+                     waveNoise(s*float2(.35,2.91)-phase+1.81*swell))-.5;
+    float comb=waveNoise(s*float2(2.51,11.63)+swell*3.55+phase*1.81);
+    rip.y+=.33*(comb-.5);
+    float2 uv=i.screen.xy/i.screen.w+rip*.026;
     float4 r=SAMPLE_TEXTURE2D(_Glass7,sampler_Glass7,saturate(uv));
     float3 v=reflect(d,float3(0,1,0));
     v.xz+=rip*.06;v.y+=rip.y*.18;
-    float3 ink=lerp(float3(.008,.17,.213),float3(.08,.053,.192),_Ebb7);
+    float3 ink=lerp(float3(.008,.159,.205),float3(.04,.049,.129),_Ebb7);
     float3 c=lerp(lerp(dome(normalize(v)),r.rgb,r.a)*.79,ink,saturate(.27+.77*abs(d.y)));
     float sun=pow(saturate(dot(normalize(v.xz),normalize(float2(-.82,-.57)))),117);
-    c+=float3(1,.52,.29)*sun*(.18+pow(saturate(rip.y*1.73+.41),6));
+    float dist=distance(w,_WorldSpaceCameraPos);
+    float sunlane=pow(sun,2.4)*smoothstep(.35,.82,comb+.68*rip.y);
+    c+=float3(1,.52,.29)*(sun*(.108+pow(saturate(rip.y*1.87+.41),6))+.93*sunlane);
+    float foamline=length(s/float2(6.21,1.62));
+    float contact=saturate(1-abs(foamline-1)*2.3);
+    c=lerp(c,c*float3(.24,.4,.49),contact*(1-smoothstep(12,12.9,_Ebb7*32)));
+    float horizon=smoothstep(139,511,dist);
+    c=lerp(c,float3(.467,.234,.319)+float3(.488,.207,.083)*pow(sun,.071),horizon*.79);
     float age=max(0,_Ebb7*32-12);
     float front=length(s/float2(6.61,1.88))-.93-age*.59+rip.x*.13;
     float froth=exp(-abs(front)*8)+.4*exp(-abs(front-.39)*14);
-    c+=float3(.72,.95,1)*froth*(.58+rip.y)*(1-smoothstep(.3,3.9,age));
+    float lace=smoothstep(.32,.77,comb+.41*swell);
+    c+=float3(.64,.907,1)*froth*(.33+lace*.64)*(1-smoothstep(.3,3.9,age));
+    // Two spreading, broken wakes remain on the surface after the hull stops.
+    float wake=length(s/float2(1.71,1))-.9*age-.51*(swell-.5);
+    float decay=smoothstep(0,.41,age)*(1-smoothstep(1.1,6.8,age));
+    c+=float3(.235,.48,.52)*lace*decay*(exp(-abs(wake-2.03)*3.67)+.56*exp(-abs(wake-2.7)*4));
     return half4(c,1);
  }
  ENDHLSL
