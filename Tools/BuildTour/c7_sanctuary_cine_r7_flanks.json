@@ -1,0 +1,26 @@
+{
+  "steps": [
+    "settle",
+    "tap E",
+    "wait 2.85",
+    "feet -41.1 10.525 -34.69 90 0",
+    "settle",
+    "walkto -29.61 10.500 -34.68 16",
+    "probe bridge-right",
+    "walkto -19.09 10.500 -34.69 15",
+    "walkto -15.4 10.500 -34.44 15",
+    "probe right-door",
+    "feet -10.54 16.525 -36.2 180 0",
+    "settle",
+    "walkto -10.57 16.500 -39.10 12",
+    "probe tucked-west-roof",
+    "look 279 -8",
+    "wait .43",
+    "shot edge-look",
+    "walkto -10.41 16.500 -42.1 13",
+    "probe tucked-west-end",
+    "walkto -9.6 16.500 -44.32 13",
+    "probe clear-sunset",
+    "expect nofall"
+  ]
+}

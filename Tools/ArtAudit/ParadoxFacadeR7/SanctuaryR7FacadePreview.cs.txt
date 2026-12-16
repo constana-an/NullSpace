@@ -1,0 +1,54 @@
+#if DEVELOPMENT_BUILD
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+internal static class SanctuaryR7FacadePreview
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Hook()
+    {
+        SceneManager.sceneLoaded+=(scene,_)=>{
+            if(scene.name!="Level_ParadoxSanctuary")return;
+            var args=Environment.GetCommandLineArgs();
+            int i=Array.IndexOf(args,"-sanctuaryR7");
+            string v=i<0?"base":args[i+1];
+            if(v is not ("stock" or "base" or "bay" or "loggia" or "terrace"))throw new ArgumentException(v);
+            var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+            var set=root.Find("R6 bell and belfry review");
+            if(!set)return;
+            Mesh get(string n)
+            {
+                var mesh=Resources.Load<Mesh>("R7Scratch/"+n);
+                if(!mesh)throw new InvalidOperationException(n);
+                return mesh;
+            }
+            if(set.GetComponentsInChildren<Collider>(true).Length>0)throw new InvalidOperationException("R7 adds no collisions.");
+            var art=root.Find("ParadoxV103");
+            if(v!="stock")
+            {
+                art.Find("SM_PS_V3_Tower_Crown_Belfry").GetComponent<MeshFilter>().sharedMesh=get("RetainedCrown");
+                art.Find("SM_PS_V3_Tower_Belfry_Bells_And_Sconces").GetComponent<MeshRenderer>().enabled=false;
+                root.GetComponentsInChildren<MeshFilter>(true).Single(f=>f.name=="TowerCrown").sharedMesh=get("RetainedFittings");
+                foreach(string n in new[]{"BelfryHigh","BellVoice","BellCrossBeam"})set.Find(n).gameObject.SetActive(true);
+            }
+            bool wall=v is "bay" or "loggia" or "terrace";
+            if(wall)
+            {
+                art.Find("SM_PS_Tower_Shaft_Masonry_And_Stone_Cornice").GetComponent<MeshFilter>().sharedMesh=get(v=="terrace"?"ShaftSkyOpen":"ShaftOpen");
+                root.GetComponentsInChildren<MeshFilter>(true).Single(f=>f.name=="TowerSunset").sharedMesh=get("InnerFriezeOpen");
+                foreach(var item in new[]{("Tower distant east ashlar","Ashlar"),("Tower recessed mortar bed","Mortar")})
+                {
+                    var f=root.GetComponentsInChildren<MeshFilter>(true).Single(m=>m.name==item.Item1);
+                    f.sharedMesh=get(item.Item2+(v=="terrace"?"SkyOpen":"Open"));
+                }
+                if(v=="terrace")
+                    art.Find("SM_PS_Tower_Landings_And_Stairs").GetComponent<MeshFilter>().sharedMesh=get("SkySoffitOpen");
+                set.Find(v=="bay"?"StairFacadeBay":v=="loggia"?"StairFacadeLoggia":"StairFacadeTerrace").gameObject.SetActive(true);
+            }
+            Debug.Log($"[R7 Facade] {v} actualR6Bell={v!="stock"} westFaceChanged={wall} addedColliders=0");
+        };
+    }
+}
+#endif
