@@ -12,6 +12,7 @@
 ## 怎样算通过
 
 - 游戏改动先复现，再沿同一存档、输入和路线复验，覆盖相邻行为、失败恢复及 Reset。保护玩家存档。按[测试分级](Documentation/Testing/Verification.md)跑 `Tools/verify.sh auto`，核实本轮实际执行的用例和日志。零用例或未命中目标均不能报通过。纯文档核对路径、命令和事实。
+- 修复时把原故障留成会失败的项目测试。按[回归清单](Tools/regressions.json)登记触发文件、复现路线和必跑用例。自动选测会核对本轮 XML。命中清单外的文件时按[验证手册](Documentation/Testing/Verification.md)指定案例。画面和手感另看实机。
 - 交一关或一章前覆盖该章慢档，里程碑跑 `SOLVER=1 Tools/verify.sh full`、实际构建和包内 `-autoplay`。画面看实际机位，音视频要回放。交付附可复验入口、结果与缺口，区分自动测试、目标机实测和真人试玩。
 - 美术按[资产流程](Documentation/ArtBible/Blender_Asset_Pipeline.md)核对授权、灰盒批准、资产 QA、碰撞指纹、实景对照和烘焙。Blender 用沙箱外的 `/Applications/Blender.app/Contents/MacOS/Blender`，有沙箱先申请提权。无法取得权限就停止并报告“Blender 没跑成”。禁止用内置 Python 或自行解析 FBX 替代。
 - 可直接下载明示允许商用和修改的素材。优先 CC0，CC-BY 须署名。拒用来源不明或从游戏、影视提取的资产。下载时在[许可表](Documentation/ThirdPartyLicenses/README.md)登记来源 URL、作者、许可、SHA-256、修改和用途。

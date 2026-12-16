@@ -1,0 +1,54 @@
+{
+  "door-frame": {
+    "replay": "问题 #33。沿 Level_05 的 E01、E02 门框两侧斜走，观察是否被凸起卡住。CONNECT 后再试旋转侧墙。",
+    "watch": [
+      "Scripts/Player/PlayerMotor.cs",
+      "Scripts/Rooms/GreyboxRoomBuilder.cs",
+      "Scripts/Rooms/GreyboxRoomSolver.cs",
+      "Scripts/Editor/LevelGameplayBuilder.cs",
+      "Data/Levels/Level_05_Recursion.json",
+      "Tests/EditMode/DoorFrameCollisionTests.cs",
+      "Tests/PlayMode/DoorFrameSlidePlayTests.cs"
+    ],
+    "EditMode": [
+      "DoorFrameCollisionTests.Frames_CollideFlush_KeepVisuals_Level_05_Recursion"
+    ],
+    "PlayMode": [
+      "DoorFrameSlidePlayTests.Level05_E01_PositiveSide",
+      "DoorFrameSlidePlayTests.Level05_E01_NegativeSide",
+      "DoorFrameSlidePlayTests.Level05_E02_PositiveSide",
+      "DoorFrameSlidePlayTests.Level05_E02_NegativeSide",
+      "DoorFrameSlidePlayTests.Connect_A01_PositiveSide",
+      "DoorFrameSlidePlayTests.Connect_A01_NegativeSide",
+      "DoorFrameSlidePlayTests.Connect_A03_Fixed_PositiveSide",
+      "DoorFrameSlidePlayTests.Connect_A03_Fixed_NegativeSide",
+      "DoorFrameSlidePlayTests.Connect_B02_RotatedLowWall_PositiveSide",
+      "DoorFrameSlidePlayTests.Connect_B02_RotatedLowWall_NegativeSide"
+    ]
+  },
+  "opera-flicker": {
+    "replay": "第七章检票口和 07 号柜的铭牌曾闪烁。验证共面检测器及场景，改画面后另沿原路线回放。",
+    "watch": [
+      "Scripts/Editor/CoplanarFaceCheck.cs",
+      "Scripts/Editor/LevelGameplayBuilder.Ch7*.cs",
+      "Data/Levels/Level_C7_Opera.json",
+      "Tests/EditMode/CoplanarFaceTests.cs"
+    ],
+    "EditMode": [
+      "CoplanarFaceTests.CheckFindsAPlateFlushWithItsStand",
+      "CoplanarFaceTests.Opera_NoCoplanarRuntimeFaces"
+    ]
+  },
+  "save-recovery": {
+    "replay": "仅用临时存档。连续保存两次，损坏主档后验证备份、损坏副本和再次保存。主动删档时不恢复旧进度。",
+    "watch": [
+      "Scripts/Core/GameProgress.cs",
+      "Tests/EditMode/ReleaseUpdateTests.cs"
+    ],
+    "EditMode": [
+      "ReleaseUpdateTests.Save_KeepsThePreviousGoodSaveAsBackup",
+      "ReleaseUpdateTests.CorruptSave_IsKeptAside_AndTheBackupIsLoaded",
+      "ReleaseUpdateTests.DeletedSave_StartsFresh_EvenWithABackupLeftOver"
+    ]
+  }
+}

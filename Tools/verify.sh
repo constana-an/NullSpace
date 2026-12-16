@@ -57,7 +57,13 @@ set -u
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.unity/bin:$PATH" UNITY_NON_INTERACTIVE=1 UNITY_NO_BANNER=1 UNITY_NO_CONSENT_PROMPT=1
 t(){ perl -e 'alarm shift; exec @ARGV' "$@" </dev/null; }
+# auto enforces the regressions affected by the change. REGRESSION=case-id[,case-id] also
+# covers fixes outside the watched paths. Unfiltered play/full require the complete fast catalog.
 MODE="${1:-edit}"
+REQUIRED_CASES=""
+if [ -n "${REGRESSION:-}" ] && [ "$MODE" != auto ]; then
+  echo "[verify] REGRESSION is for auto only"; exit 64
+fi
 ORIG_MODE="$MODE"
 FILTER_GIVEN="${FILTER:-}"
 FILTER="${FILTER:-NullSpace}"
@@ -249,6 +255,8 @@ fi
 echo "[verify] generate ok"
 
 RC=0
+if [ "$MODE" = play ] && [ "$FILTER" = NullSpace ]; then REQUIRED_CASES=all; fi
+REGRESSION_START=$(date +%s)
 if [ "$MODE" = edit ] || [ "$MODE" = play ] || [ "$MODE" = smoke ]; then
   EFILTER="$FILTER"; [ "$MODE" = smoke ] && EFILTER=NullSpace
   rm -f TestResults/EditMode.xml # never summarise a previous run's results if this one writes none
@@ -314,6 +322,14 @@ if [ "$MODE" = play ] || [ "$MODE" = play-only ] || [ "$MODE" = smoke ]; then
   echo "[verify] PlayMode wall time $(( $(date +%s) - START )) s"
 fi
 solver_report || RC=2
+# The lock still belongs to this run. Only pass XML paths that were cleared and rewritten above.
+if [ "$RC" = 0 ] && [ -n "$REQUIRED_CASES" ]; then
+  reports=(TestResults/EditMode.xml)
+  if [ "$MODE" != edit ]; then
+    for r in ${PLAYXML:-TestResults/PlayMode.xml}; do reports+=("$r"); done
+  fi
+  python3 -B Tools/regressions.py check --since "$REGRESSION_START" "$REQUIRED_CASES" "${reports[@]}" || RC=4
+fi
 if [ "$RC" = 0 ] && { [ "$ORIG_MODE" = auto ] || { [ "$MODE" = play ] && [ "$FILTER" = NullSpace ]; }; }; then
   # the base of the next auto run: only runs that covered the whole change set (auto, play, full) move it
   echo "$(git rev-parse HEAD) $(date +%s) $ORIG_MODE" > "$LAST_GREEN"

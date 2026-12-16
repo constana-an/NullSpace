@@ -227,6 +227,15 @@ def main():
         print(f"SOLVER_MODULES='{mods}'")
         return
     impact, picked, notes = decide(files)
+    import regressions
+    try:
+        impact, picked, required = regressions.select(
+            regressions.catalog(), files, os.environ.get("REGRESSION", ""), impact, picked)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"[impact] invalid regression plan: {exc}")
+    print(f"REQUIRED_CASES='{required}'")
+    if required:
+        notes.insert(0, f"required regressions: {required}")
     print(f"[impact] base {base[:10]}, {len(files)} changed file(s)", file=sys.stderr)
     for n in notes[:60]:
         print(f"[impact]   {n}", file=sys.stderr)

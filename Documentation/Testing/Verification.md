@@ -23,6 +23,14 @@
 SHARDS=1 FILTER='^NullSpace\.Tests\.PlayMode\.(InputHygienePlayTests|PlayerMovementTests)\.' Tools/verify.sh play-only
 ```
 
+## 修复后防止复发
+
+按项目原有测试写一条能抓住旧问题的断言，记录修前失败和修后通过。不能稳定自动复现时，在问题记录中保留输入、版本、路线、预期和复查证据，标注哪些还得靠人判断。
+
+快档用例写进 [regressions.json](../../Tools/regressions.json)。每个问题一个短 ID，填复现步骤、相对 `Assets/_Project/` 的触发路径和 NUnit 叶节点全名（去掉 `NullSpace.Tests.EditMode.` 或 `NullSpace.Tests.PlayMode.`）。参数化用例填实际展开名。慢档、探针和需要实机的检查按原分级另验。用 `python3 Tools/regressions.py list` 查看。
+
+`Tools/verify.sh auto` 会按改动补选用例。触发路径以外的修复也可以用 `REGRESSION=save-recovery Tools/verify.sh auto` 补选，多个 ID 用逗号分开。无过滤的 play 和 full 覆盖全部已登记快档。核对发生在释放锁和写绿色基线之前。漏跑、跳过、同名重复、旧结果或报告不完整都不能通过。单看历史 XML 用 `python3 Tools/regressions.py inspect save-recovery TestResults/EditMode.xml`，不更新基线。
+
 ## 核对证据
 
 1. 批处理前确认本工作树的 Editor 已关闭。首次导入先用 `Tools/verify.sh generate`。不要在验证过程中修改正在执行的脚本。`verify.sh` 和 `publish_itch.sh` 自行取锁。直接运行 Unity 批处理先独占 `Logs/.verify.lock`，写入 owner，结束只释放本次取得的锁。锁被占用就查归属，不强删。
