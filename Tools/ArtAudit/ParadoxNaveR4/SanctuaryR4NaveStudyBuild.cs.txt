@@ -1,0 +1,120 @@
+using System;
+using System.Linq;
+using UnityEditor.SceneManagement;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace NullSpace.EditorTools
+{
+    public static class SanctuaryR4NaveStudyBuild
+    {
+        const string Root = "Assets/_Project/Art/ParadoxSanctuary";
+        const string Review = Root+"/__R4ReviewOnly";
+        const string CopyScene = Review+"/Level_ParadoxSanctuary.unity";
+        const string CopyFBX = Review+"/ReadableLookdev.fbx";
+        const string SourceFBX = Root+"/V10_3/Lookdev/ParadoxV103_Lookdev.fbx";
+        const string Vault = "SM_PS_Sideways_Nave_Vault_Stone_Rings";
+        const string Backing = "SM_PS_Nave_Mortar_Backing";
+
+        public static void Build()
+        {
+            var args=Environment.GetCommandLineArgs();
+            var ix=Array.IndexOf(args,"-r4build");
+            if(ix<0||ix+1>=args.Length)throw new ArgumentException("R4 -r3build expected");
+            var prior=PlayerSettings.productName;
+            var platform=NamedBuildTarget.Standalone;
+            var priorId=PlayerSettings.GetApplicationIdentifier(platform);
+            if (AssetDatabase.IsValidFolder(Review))
+                throw new InvalidOperationException("R4 scratch folder exists already.");
+            AssetDatabase.CreateFolder(Root,"__R4ReviewOnly");
+            try
+            {
+                if(!AssetDatabase.CopyAsset(SourceFBX,CopyFBX) || !AssetDatabase.CopyAsset(ParadoxCampaignScene.Path,CopyScene))
+                    throw new InvalidOperationException("R4 review models and scene could not be copied.");
+                var import=(ModelImporter)AssetImporter.GetAtPath(CopyFBX);
+                import.isReadable=true;
+                import.SaveAndReimport();
+                var mesh=AssetDatabase.LoadAllAssetsAtPath(CopyFBX).OfType<Mesh>().ToArray();
+                var scene=EditorSceneManager.OpenScene(CopyScene);
+                var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+                var collider=root.Find("ParadoxV103_Collision/"+Vault).GetComponent<MeshCollider>();
+                var oldCollider=collider.sharedMesh;
+                foreach(string name in new[]{Vault,Backing})
+                {
+                    var mf=root.Find("ParadoxV103/"+name).GetComponent<MeshFilter>();
+                    var old=mf.sharedMesh;
+                    var review=mesh.Single(m=>m.name==old.name);
+                    if(!review.isReadable || !old.vertices.SequenceEqual(review.vertices)||!old.normals.SequenceEqual(review.normals)||
+                       !old.uv.SequenceEqual(review.uv)||!old.uv2.SequenceEqual(review.uv2)||!old.triangles.SequenceEqual(review.triangles))
+                        throw new InvalidOperationException("The copy changed render geometry: "+name);
+                    mf.sharedMesh=review;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(mf);
+                    GameObjectUtility.SetStaticEditorFlags(mf.gameObject,GameObjectUtility.GetStaticEditorFlags(mf.gameObject)&~StaticEditorFlags.BatchingStatic);
+                    Debug.Log($"[R4] exact readable clone {name} v={review.vertexCount}");
+                }
+                AttachPairs(root,args);
+                if(collider.sharedMesh!=oldCollider||!EditorSceneManager.SaveScene(scene))throw new InvalidOperationException("R4 isolated copy failed");
+                PlayerSettings.productName="NULL SPACE - window study";
+                PlayerSettings.SetApplicationIdentifier(platform,"com.nullspace.sanctuaryreview.r4");
+                var b=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+                    scenes=new[]{CopyScene},
+                    target=BuildTarget.StandaloneOSX,
+                    locationPathName=args[ix+1],
+                    options=BuildOptions.Development|BuildOptions.CompressWithLz4
+                }).summary;
+                if(b.result!=BuildResult.Succeeded||b.totalErrors!=0)throw new InvalidOperationException($"R4 {b.result} {b.totalErrors}");
+                Debug.Log($"[R4 Nave Build] SUCCESS {b.totalSize} bytes");
+            }
+            finally
+            {
+                PlayerSettings.productName=prior;
+                PlayerSettings.SetApplicationIdentifier(platform,priorId);
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+                AssetDatabase.DeleteAsset(Review);
+                AssetDatabase.SaveAssets();
+            }
+        }
+        static void AttachPairs(Transform root,string[] args)
+        {
+            const string SrcTrim=Root+"/V10_3/Lookdev/NaveReturn.fbx";
+            var path=Review+"/OriginalNaveTrim.fbx";
+            if(!AssetDatabase.CopyAsset(SrcTrim,path))throw new InvalidOperationException("R4 original trim copy required.");
+            var settings=(ModelImporter)AssetImporter.GetAtPath(path);
+            settings.isReadable=true;
+            settings.SaveAndReimport();
+            var target=root.Find("NaveReturn").GetComponent<MeshFilter>();
+            var source=AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().Single(m=>m.name==target.sharedMesh.name);
+            if(!source.vertices.SequenceEqual(target.sharedMesh.vertices)||!source.uv.SequenceEqual(target.sharedMesh.uv)||
+                !source.triangles.SequenceEqual(target.sharedMesh.triangles))throw new InvalidOperationException("R4 identical trim copy required.");
+            target.sharedMesh=source;
+            GameObjectUtility.SetStaticEditorFlags(target.gameObject,GameObjectUtility.GetStaticEditorFlags(target.gameObject)&~StaticEditorFlags.BatchingStatic);
+            var home=new GameObject("R4 comparison fixtures").transform;home.SetParent(root,false);
+            int at=Array.IndexOf(args,"-r4assets");
+            if(at<0||at+1>=args.Length)throw new ArgumentException("-r4assets required");
+            foreach(string key in new[]{"R4Legacy23","R4Quiet","R4Splay","R4Key","R4Rhythm","R4Arch","R4ArchRhythm"})
+            {
+                string dest=Review+"/"+key+".fbx";
+                System.IO.File.Copy(System.IO.Path.Combine(args[at+1],key+".fbx"),dest);
+                AssetDatabase.ImportAsset(dest,ImportAssetOptions.ForceSynchronousImport);
+                var im=(ModelImporter)AssetImporter.GetAtPath(dest);
+                im.isReadable=true;
+                im.materialImportMode=ModelImporterMaterialImportMode.None;
+                im.SaveAndReimport();
+                var mf=AssetDatabase.LoadAssetAtPath<GameObject>(dest).GetComponentInChildren<MeshFilter>();
+                var node=new GameObject(key,typeof(MeshFilter),typeof(MeshRenderer)).transform;
+                node.SetParent(home,false);
+                node.localPosition=mf.transform.position;
+                node.localRotation=mf.transform.rotation;
+                node.localScale=mf.transform.lossyScale;
+                node.GetComponent<MeshFilter>().sharedMesh=mf.sharedMesh;
+                var renderer=node.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials=target.GetComponent<MeshRenderer>().sharedMaterials;
+                renderer.shadowCastingMode=target.GetComponent<MeshRenderer>().shadowCastingMode;
+                node.gameObject.SetActive(false);
+                Debug.Log($"[R4] trial asset {key} verts={mf.sharedMesh.vertexCount} scale={node.localScale} bounds={mf.sharedMesh.bounds}");
+            }
+        }
+    }
+}

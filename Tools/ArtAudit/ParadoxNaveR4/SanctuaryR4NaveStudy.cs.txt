@@ -1,0 +1,266 @@
+#if DEVELOPMENT_BUILD
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+internal static class SanctuaryR4NaveStudy
+{
+    const string Vault = "SM_PS_Sideways_Nave_Vault_Stone_Rings";
+    const string Back = "SM_PS_Nave_Mortar_Backing";
+    const float StoneSeam = -27.0219f;
+    const float BackSeam = -27.004f;
+    const float BackNear = -26.016f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Register()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int at=Array.IndexOf(args,"-sanctuaryR4");
+        if(at<0)return;
+        if(at+1>=args.Length)throw new ArgumentException("Missing nave variant");
+        string key=args[at+1];
+        SceneManager.sceneLoaded+=(scene,_)=>{
+            if(scene.name!="Level_ParadoxSanctuary")return;
+            var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+            var art=root.Find("ParadoxV103");
+            var solid=root.Find("ParadoxV103_Collision/"+Vault).GetComponent<MeshCollider>();
+            var vault=art.Find(Vault).GetComponent<MeshFilter>();
+            var backing=art.Find(Back).GetComponent<MeshFilter>();
+            var colliderMesh=solid.sharedMesh;
+            var beforeVault=vault.sharedMesh;
+            var beforeBacking=backing.sharedMesh;
+            var config=key switch{
+                "baseline" => (0f,0f,0f,0f),
+                "jamb" => (.43f,0f,0f,0f),
+                "splay" => (.51f,.055f,0f,0f),
+                "sync-s" => (.37f,.045f,.30f,.03f),
+                "r3" or "quiet" or "section" or "key" or "rhythm" or "arch" or "arch-rhythm" or "bond-soft" or "bond-strong" => (.51f,.055f,.44f,.049f),
+                "sync-l" => (.58f,.055f,.55f,.049f),
+                _=>throw new ArgumentException(key)
+            };
+            int n=0,b=0;
+            if(config.Item1>0f)n=Deform(vault,p=>SplayStone(p,config.Item1,config.Item2));
+            if(config.Item3>0f)b=Deform(backing,p=>SplayBacking(p,config.Item3,config.Item4));
+            if(solid.sharedMesh!=colliderMesh || (n>0&&vault.sharedMesh==beforeVault) ||
+                (b>0&&backing.sharedMesh==beforeBacking) ||
+                (n>0&&solid.sharedMesh==vault.sharedMesh) ||
+                (config.Item1>0&&n==0) || (config.Item3>0&&b==0))
+                throw new InvalidOperationException("Expected exact separate visual meshes; collider touched or empty.");
+            if(key is "quiet" or "section" or "key" or "rhythm" or "arch" or "arch-rhythm") MountPair(root,key);
+            if(key is "bond-soft" or "bond-strong"){MountPair(root,"section");SurfaceBond(vault,key=="bond-strong");}
+            Debug.Log($"[R4 Anchor] {key} vault moved {n}; backing moved {b}; source collider retained={solid.sharedMesh.name}");
+        };
+    }
+
+    static void MountPair(Transform root,string key)
+    {
+        var stash=root.Find("R4 comparison fixtures");
+        var marker=stash.Find("R4Legacy23").GetComponent<MeshFilter>();
+        var orig=root.Find("NaveReturn").GetComponent<MeshFilter>();
+        var source=orig.sharedMesh;
+        if(!source.isReadable||!marker.sharedMesh.isReadable)throw new InvalidOperationException("R4 preview needs readable source and witness meshes.");
+        var window=key switch{
+            "quiet"=>"R4Quiet","section"=>"R4Splay","key"=>"R4Key","rhythm"=>"R4Rhythm","arch"=>"R4Arch","arch-rhythm"=>"R4ArchRhythm",_=>throw new ArgumentException(key)
+        };
+        var newPiece=stash.Find(window);
+        var world=source.vertices.Select(orig.transform.TransformPoint).ToArray();
+        var points=marker.sharedMesh.vertices.Select(marker.transform.TransformPoint).ToArray();
+        (int,int,int) Id(Vector3 p)=>(Mathf.RoundToInt(p.x*1000),Mathf.RoundToInt(p.y*1000),Mathf.RoundToInt(p.z*1000));
+        bool Aperture(Vector3 p,int bay,int j)
+        {
+            float anchor=-20.106f-1.976f*bay;
+            float x=(-p.x-75.61f)/17.76f,y=(p.y-14.62f)/7.66f;
+            float a=Mathf.Atan2(x,y),q=Mathf.Sqrt(x*x+y*y);
+            return anchor-1.082f<=p.z && p.z<=anchor+.139f &&
+                j*Mathf.PI/32f-.028f<=a && a<=(j+2)*Mathf.PI/32f+.028f && .953f<=q && q<=1.055f;
+        }
+        var groups=(key is "rhythm" or "arch-rhythm"?new[]{2,3}:new[]{3}).SelectMany(i=>new[]{9,23}.Select(j=>
+                new HashSet<(int,int,int)>(points.Where(p=>Aperture(p,i,j)).Select(Id)))).ToArray();
+        var refIds=world.Select(Id).ToArray();
+        if(groups.Any(g=>g.Count<160))throw new InvalidOperationException($"R4 source model position or units mismatch: {string.Join(",",groups.Select(x=>x.Count))}.");
+        var counts=new int[groups.Length];
+        var m=UnityEngine.Object.Instantiate(source);
+        m.name=source.name+" R4 "+key;
+        for(int k=0;k<source.subMeshCount;k++)
+        {
+            var src=source.GetIndices(k);
+            var body=new List<int>(src.Length);
+            for(int t=0;t<src.Length;t+=3)
+            {
+                int a=src[t],b=src[t+1],c=src[t+2];
+                int i=Array.FindIndex(groups,g=>g.Contains(refIds[a])&&g.Contains(refIds[b])&&g.Contains(refIds[c]));
+                if(i>=0)counts[i]++;
+                else {body.Add(a);body.Add(b);body.Add(c);}
+            }
+            m.SetIndices(body.ToArray(),MeshTopology.Triangles,k,false);
+        }
+        if(counts.Any(n=>n!=528))throw new InvalidOperationException("R4 witness mismatch "+string.Join(",",counts));
+        if(!source.vertices.SequenceEqual(m.vertices)||!source.uv.SequenceEqual(m.uv)||m.subMeshCount!=source.subMeshCount)
+            throw new InvalidOperationException("R4 source changed outside the confirmed old sections");
+        if(newPiece.GetComponent<MeshFilter>().sharedMesh==null || newPiece.GetComponentsInChildren<Collider>(true).Length!=0)
+            throw new InvalidOperationException("R4 masonry preview must be visual only.");
+        orig.sharedMesh=m;
+        newPiece.gameObject.SetActive(true);
+        var v=winnerTris(newPiece.GetComponent<MeshFilter>().sharedMesh);
+        Debug.Log($"[R4 Sections] key={key} old removed per window={string.Join(",",counts)} new triangles={v} original casing beyond the surveyed windows retained");
+    }
+
+    // A bay-wide matching color in the old ashlar, rather than a painted line or extra rib.
+    static void SurfaceBond(MeshFilter filter,bool strong)
+    {
+        var src=filter.sharedMesh;
+        var renderer=filter.GetComponent<MeshRenderer>();
+        var old=renderer.sharedMaterials;
+        var srcFinish=old.First(a=>a.name.Contains("Quiet_Limestone"));
+        var finish=new Material(srcFinish){name="R4 reversible limestone bond"};
+        var scale=strong?new Color(1.49f,1.43f,1.31f):new Color(1.16f,1.14f,1.10f);
+        var color=srcFinish.GetColor("_BaseColor")*scale;
+        finish.SetColor("_BaseColor",color);
+        if(finish.HasProperty("_Color"))finish.SetColor("_Color",color);
+        int slot=src.subMeshCount;
+        if(old.Length!=slot)throw new InvalidOperationException("R4 material order differs");
+        var edit=UnityEngine.Object.Instantiate(src);
+        edit.name="R4 — ashlar bay finish";
+        edit.subMeshCount=slot+1;
+        var world=src.vertices.Select(filter.transform.TransformPoint).ToArray();
+        var band=new List<int>();
+        bool InBand(Vector3 p)
+        {
+            float x=(-p.x-75.61f)/17.76f,y=(p.y-14.62f)/7.66f;
+            float angle=Mathf.Atan2(x,y);
+            return p.z>=-26.988f&&p.z<=-26.028f&&.666f<angle&&angle<2.579f&&
+                .961f<Mathf.Sqrt(x*x+y*y)&&Mathf.Sqrt(x*x+y*y)<1.08f;
+        }
+        for(int m=0;m<slot;m++)
+        {
+            var t=src.GetIndices(m);
+            var keep=new List<int>(t.Length);
+            for(int i=0;i<t.Length;i+=3)
+            {
+                int a=t[i],b=t[i+1],c=t[i+2];
+                var use=InBand(world[a])&&InBand(world[b])&&InBand(world[c])?band:keep;
+                use.Add(a);use.Add(b);use.Add(c);
+            }
+            edit.SetIndices(keep.ToArray(),MeshTopology.Triangles,m,false);
+        }
+        if(band.Count<90||band.Count>1900||!src.vertices.SequenceEqual(edit.vertices))
+            throw new InvalidOperationException($"R4 ashlar bounds from original render mesh {band.Count/3}");
+        edit.SetIndices(band.ToArray(),MeshTopology.Triangles,slot,false);
+        if(winnerTris(edit)!=winnerTris(src))throw new InvalidOperationException("R4 ashlar should move indices only");
+        renderer.sharedMaterials=old.Concat(new[]{finish}).ToArray();
+        filter.sharedMesh=edit;
+        Debug.Log($"[R4 Bond] {(strong?"strong":"soft")} reassigned {band.Count/3} original triangles; no geometry or new light");
+    }
+
+    static uint winnerTris(Mesh m)
+    {
+        uint n=0;
+        for(int i=0;i<m.subMeshCount;i++)n+=m.GetIndexCount(i)/3;
+        return n;
+    }
+
+    static Vector3 SplayStone(Vector3 p,float span,float shoulder)
+    {
+        float x=(-p.x-75.61f)/17.76f,y=(p.y-14.62f)/7.66f;
+        float phi=Mathf.Atan2(x,y), r=Mathf.Sqrt(x*x+y*y);
+        float w=Mathf.SmoothStep(0f,1f,Mathf.Clamp01((r-1.005f)/.058f));
+        if(w<=.000001f)return p;
+        if(Mathf.Abs(p.z-StoneSeam)<.009f && phi>2.15f && phi<2.55f) p.z-=span*w;
+        if(shoulder>0 && p.z>-26.987f && p.z<-26.028f && phi>2.247f && phi<2.305f)
+        {
+            phi-=shoulder*w;
+            p.x=-75.61f-17.76f*r*Mathf.Sin(phi);
+            p.y=14.62f+7.66f*r*Mathf.Cos(phi);
+        }
+        return p;
+    }
+
+    static Vector3 SplayBacking(Vector3 p,float span,float shoulder)
+    {
+        float x=(-p.x-75.60f)/18.29f,y=(p.y-14.62f)/8.11f;
+        float phi=Mathf.Atan2(x,y),r=Mathf.Sqrt(x*x+y*y);
+        float near=23f*Mathf.PI/32f, far=25f*Mathf.PI/32f;
+        bool atMouth=Mathf.Abs(p.z-BackNear)<.007f, atFar=Mathf.Abs(p.z-BackSeam)<.007f;
+        if(atFar && phi>=near-.007f && phi<=far+.007f)p.z-=span;
+        if((atMouth||atFar) && Mathf.Abs(phi-near)<.007f)
+        {
+            phi-=shoulder;
+            p.x=-75.60f-18.29f*r*Mathf.Sin(phi);
+            p.y=14.62f+8.11f*r*Mathf.Cos(phi);
+        }
+        return p;
+    }
+
+    static int Deform(MeshFilter target,Func<Vector3,Vector3> change)
+    {
+        var source=target.sharedMesh;
+        if(!source.isReadable)throw new InvalidOperationException(source.name+" not readable");
+        var original=source.vertices;
+        var newVerts=(Vector3[])original.Clone();
+        bool[] changed=new bool[original.Length],affected=new bool[original.Length];
+        int count=0;
+        for(int i=0;i<original.Length;i++)
+        {
+            var w=target.transform.TransformPoint(original[i]);
+            var q=change(w);
+            if((q-w).sqrMagnitude<.00000002f)continue;
+            if(q.z<-28.05f || q.z>-26.0f || q.x<-91.25f || q.x>-86.8f || q.y<8.1f || q.y>10.9f)
+                throw new InvalidOperationException("Deformation escaped the surveyed lower cleft: "+q);
+            changed[i]=true;
+            newVerts[i]=target.transform.InverseTransformPoint(q);
+            count++;
+        }
+        if(count>200)throw new InvalidOperationException("Patch should affect only a few neighboring vertices: "+count);
+        var tris=source.triangles;
+        float worst=1f;
+        for(int i=0;i<tris.Length;i+=3)
+        {
+            int a=tris[i],b=tris[i+1],c=tris[i+2];
+            if(!changed[a]&&!changed[b]&&!changed[c])continue;
+            var old=Vector3.Cross(original[b]-original[a],original[c]-original[a]);
+            var now=Vector3.Cross(newVerts[b]-newVerts[a],newVerts[c]-newVerts[a]);
+            if(old.sqrMagnitude<1e-12f || now.sqrMagnitude<1e-12f)
+                throw new InvalidOperationException($"Degenerate triangle around the original aperture, source={source.name} tri={i/3} old {old.sqrMagnitude} new {now.sqrMagnitude}");
+            var dot=Vector3.Dot(old.normalized,now.normalized);
+            if(dot<=0.03f)throw new InvalidOperationException("Flipped normal near new jamb, "+dot);
+            worst=Mathf.Min(worst,dot);
+            affected[a]=affected[b]=affected[c]=true;
+        }
+        Vector3[] baseFace=new Vector3[original.Length],newFace=new Vector3[original.Length];
+        for(int i=0;i<tris.Length;i+=3)
+        {
+            int a=tris[i],b=tris[i+1],c=tris[i+2];
+            if(!affected[a]&&!affected[b]&&!affected[c])continue;
+            var u=Vector3.Cross(original[b]-original[a],original[c]-original[a]);
+            var v=Vector3.Cross(newVerts[b]-newVerts[a],newVerts[c]-newVerts[a]);
+            foreach(int k in new[]{a,b,c}) if(affected[k]){baseFace[k]+=u;newFace[k]+=v;}
+        }
+        var m=UnityEngine.Object.Instantiate(source);
+        m.name=source.name+" R3 (review, render only)";
+        m.vertices=newVerts;
+        var normals=m.normals;
+        var tangents=m.tangents;
+        for(int i=0;i<original.Length;i++)
+        {
+            if(!affected[i] || baseFace[i].sqrMagnitude<1e-12f || newFace[i].sqrMagnitude<1e-12f)continue;
+            var rotation=Quaternion.FromToRotation(baseFace[i],newFace[i]);
+            if(normals.Length==original.Length)normals[i]=rotation*normals[i];
+            if(tangents.Length==original.Length)
+            {
+                var t=tangents[i]; var d=rotation*new Vector3(t.x,t.y,t.z);
+                tangents[i]=new Vector4(d.x,d.y,d.z,t.w);
+            }
+        }
+        if(normals.Length==original.Length)m.normals=normals;
+        if(tangents.Length==original.Length)m.tangents=tangents;
+        m.RecalculateBounds();
+        if(m.vertexCount!=source.vertexCount || m.subMeshCount!=source.subMeshCount || !source.uv.SequenceEqual(m.uv) || !source.uv2.SequenceEqual(m.uv2) || !tris.SequenceEqual(m.triangles))
+            throw new InvalidOperationException("Topology, UVs and submesh slots must be byte-identical.");
+        target.sharedMesh=m;
+        Debug.Log($"[R3 Splay] {target.name} v={m.vertexCount} moved={count} lowestOriginalFaceNormalDot={worst:f4}");
+        return count;
+    }
+}
+#endif
