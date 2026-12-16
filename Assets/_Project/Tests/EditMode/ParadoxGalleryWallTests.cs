@@ -49,14 +49,21 @@ namespace NullSpace.Tests.EditMode
                 {
                     var root = scene.GetRootGameObjects().Single(r=>r.name=="Paradox Sanctuary V10.3").transform;
                     var wall = root.Find("ParadoxV103/"+Gallery);
-                    Assert.AreSame(finish,wall.GetComponent<MeshFilter>().sharedMesh);
+                    var assigned = wall.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.True(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(finish,out string finishGuid,out long finishId),
+                        "The finish must be a persistent mesh asset.");
+                    Assert.True(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(assigned,out string assignedGuid,out long assignedId),scenePath);
+                    // Preview scene loading can give an imported subasset a different managed wrapper.
+                    Assert.AreEqual((finishGuid,finishId),(assignedGuid,assignedId),scenePath);
                     var mats = wall.GetComponent<MeshRenderer>().sharedMaterials;
                     Assert.AreEqual(finish.subMeshCount,mats.Length);
                     Assert.AreEqual("M_PS_LimestoneGrey",mats[1].name);
                     Assert.AreEqual("M_PS_BlueBasaltDoorway",mats[2].name);
                     Assert.AreEqual("M_PS_LimestoneCool",mats[9].name);
                     if (!reused) Assert.AreEqual("TowerGallery_Quiet",mats[mats.Length-1].name);
-                    Assert.False(root.GetComponentsInChildren<MeshCollider>(true).Any(c=>c.sharedMesh==finish));
+                    Assert.False(root.GetComponentsInChildren<MeshCollider>(true).Any(c=>
+                        AssetDatabase.TryGetGUIDAndLocalFileIdentifier(c.sharedMesh,out string guid,out long id)&&
+                        (guid,id)==(finishGuid,finishId)),scenePath);
                 }
                 finally { EditorSceneManager.ClosePreviewScene(scene); }
             }

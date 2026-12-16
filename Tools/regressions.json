@@ -61,11 +61,13 @@
       "Art/ParadoxSanctuary/V10_3/Lookdev/CinematicR7/*",
       "Scripts/Editor/ParadoxCampaignScene.cs",
       "Scripts/Editor/ParadoxCinematicR7*.cs",
-      "Tests/EditMode/ParadoxCinematicR7Tests.cs"
+      "Tests/EditMode/ParadoxCinematicR7Tests.cs",
+      "Tests/EditMode/NorthGalleryTests.cs"
     ],
     "EditMode": [
       "ParadoxCinematicR7Tests.BridgeView_ExteriorFinishDoesNotCoverApprovedOpening",
-      "ParadoxCinematicR7Tests.CampaignUsesApprovedCinematicTowerWithoutNewCollision"
+      "ParadoxCinematicR7Tests.CampaignUsesApprovedCinematicTowerWithoutNewCollision",
+      "NorthGalleryTests.NorthGallery_KeepsRouteAndLampDatum"
     ],
     "PlayMode": [
       "ParadoxSanctuaryPlayTests.PauseAtStreet_SummitRingsOnce_ThenReturnToMenu",
