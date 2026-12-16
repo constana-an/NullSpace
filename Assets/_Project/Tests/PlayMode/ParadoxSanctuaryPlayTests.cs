@@ -116,7 +116,15 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(GameProgress.Current.IsChapterCompleted("chSanctuary"));
             Assert.IsTrue(GameProgress.Current.IsLevelUnlocked(SceneName));
             Assert.IsFalse(GameProgress.Current.IsLevelUnlocked(C8Trial.LevelId));
+            var pavement = GameObject.Find("Night street damp reflections").GetComponent<PlanarMirror>();
+            var eye = Camera.ViewCamera;
+            Camera.SetPitch(0);
+            Assert.IsFalse(pavement.Gate(eye), "closed curtain hides the distant wet street");
+            Camera.SetPitch(65);
+            Assert.IsTrue(pavement.Gate(eye), "the paving at the player’s feet remains visible");
+            Camera.SetPitch(0);
             yield return Tap(m_Keyboard.eKey);
+            Assert.IsTrue(pavement.Gate(eye), "reflect as soon as the curtains start moving");
             yield return WaitUntil(() => arrival.CurtainOpen, 3f);
             Assert.IsTrue(OperaSanctuaryProgress.Load().opened);
             var route = arrival.Route;

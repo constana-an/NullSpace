@@ -77,6 +77,23 @@ namespace NullSpace.Playtests
             return box;
         }
 
+        // While the leaves meet, only the strip of wet paving on the player side
+        // can reflect. Keep it live when looking down, including oblique arrivals.
+        internal void LimitReflection(NullSpace.Rendering.PlanarMirror pavement)
+        {
+            Bounds strip = pavement.Pane.bounds;
+            Vector3 min = strip.min;
+            min.z = Mathf.Clamp(Arch.z + Front - .11f, min.z, strip.max.z); // Allow for the pleats.
+            strip.SetMinMax(min, strip.max);
+            var planes = new Plane[6];
+            pavement.Gate = viewer =>
+            {
+                if (moving || IsOpen) return true;
+                GeometryUtility.CalculateFrustumPlanes(viewer, planes);
+                return GeometryUtility.TestPlanesAABB(planes, strip);
+            };
+        }
+
         bool InReach()
         {
             Vector3 feet = player.FeetPosition - stage.position;

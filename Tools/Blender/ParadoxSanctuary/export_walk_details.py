@@ -409,7 +409,30 @@ def inspection_feed():
             k=(j+1)%n
             faces.append((row*n+j,row*n+k,(row+1)*n+k,(row+1)*n+j))
     faces+= [tuple(reversed(range(n))),tuple(range(len(verts)-n,len(verts)))]
-    surface("Inspection cast feed bend", verts, faces, "Patina")
+    bend_mesh = surface("Inspection cast feed bend", verts, faces, "Patina").data
+    # The original collision sleeve and its two planar end caps stay unchanged.
+    # Give the cast quarter bend a continuous radial normal across the UV seams.
+    uv = bend_mesh.uv_layers.active.data
+    # One wrap around the bore. Keep the seam against the back of the housing.
+    for face in bend_mesh.polygons:
+        rows = {v // n for v in face.vertices}
+        face.use_smooth = len(rows) > 1
+        if face.use_smooth:
+            cols = [(v + n//4) % n for v in face.vertices]
+            for index, v, col in zip(face.loop_indices, face.vertices, cols):
+                row = v // n
+                if col == 0 and n-1 in cols:
+                    col = n
+                x, z, a = rings[row]
+                length = (base-rings[0][1]) + bend*a
+                if row == 0:
+                    length = 0
+                if row == len(rings)-1:
+                    length += x - cx - bend
+                uv[index].uv = (col / n, length / (math.tau*.176))
+    for edge in bend_mesh.edges:
+        a, b = (v // n for v in edge.vertices)
+        edge.use_edge_sharp = a == b and a in (0, len(rings)-1)
     turned("Inspection floor gland", (cx,cy,-4.52), (0,0,1), (1,0,0),
            [(0,.260),(.054,.260),(.078,.225),(.095,.182)], "HardwareBronze")
     turned("Inspection socket flange", (22.635,cy,crown), (-1,0,0), (0,1,0),

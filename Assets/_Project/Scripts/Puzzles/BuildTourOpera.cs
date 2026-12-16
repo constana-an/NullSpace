@@ -194,10 +194,12 @@ namespace NullSpace.Puzzles
             if (!arrival.CurtainOpen)
             {
                 if (photos) yield return Shot("curtain");
+                m_Phase="curtain";
                 m_Held.Add(Key.E); QueueKeys();
                 yield return null;
                 m_Held.Clear(); QueueKeys();
                 yield return Until(() => arrival.CurtainOpen, "pull curtain");
+                m_Phase=null;
                 if (m_Failed) yield break;
             }
             if (photos) yield return Shot("street");

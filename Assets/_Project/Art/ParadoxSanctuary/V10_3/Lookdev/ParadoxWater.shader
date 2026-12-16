@@ -147,9 +147,10 @@ Shader "NullSpace/Paradox Walk/Water"
                     float catchLight = smoothstep(.53,.83,threads*.66+flecks*.34);
                     float lip = 1-smoothstep(0,.16,abs(flow.x-.44));
                     half3 stone = SampleSceneColor(saturate(uv+float2(drift-.5,threads-.5)*.003));
-                    half3 wet = stone*half3(.51,.65,.65)+half3(.012,.024,.025);
-                    wet += half3(.070,.104,.100)*catchLight*(.56+.62*lip);
-                    return half4(MixFog(wet,i.fog),edge*(.67+.17*catchLight));
+                    // Compress the grazing reflection over the two steps, retaining darker seams.
+                    half3 wet = stone/(1+stone*2.9)*half3(.43,.66,.71)+half3(.006,.021,.026);
+                    wet += half3(.070,.104,.100)*catchLight*(.51+.39*lip);
+                    return half4(MixFog(wet,i.fog),edge*(.845+.11*catchLight));
                 }
 
                 if (_Mode > 3.5)
@@ -246,6 +247,31 @@ Shader "NullSpace/Paradox Walk/Water"
                     half3 sky = lerp(_Deep.rgb, _Shallow.rgb, .52);
                     half3 surface = lerp(sky, mirror, nearReflection * _ReflectionOn);
                     color = lerp(body, surface, .19 + .65 * pow(1-ndv, 2)) + min(glint, .62);
+                    if (world.x < -49)
+                    {
+                        // Water approaches the court from the intake comb at the
+                        // west end. Shadow the banks beneath the dry stone lip.
+                        float intake=world.x+73.4;
+                        float bank=1.454-abs(world.y+11.79);
+                        float apron=smoothstep(49,54,-world.x);
+                        float shade=1-smoothstep(.014,.49,bank);
+                        float disturbed=exp2(-1.74*abs(intake));
+                        float2 advect=world-float2(t*.68,0);
+                        float swirl=Noise(advect*float2(2.7,5.4));
+                        float wave=cos(advect.x*11.8+swirl*6.21+sin(world.y*7.1)*1.2);
+                        float glimmer=smoothstep(.71,.98,wave)*smoothstep(.38,.73,swirl);
+                        float comb=pow(abs(cos((world.y+10.551)*29.36)),5);
+                        float foam=disturbed*smoothstep(.42,.8,swirl+.16*comb+.18*wave);
+                        float fine=1-smoothstep(.028,.091,footprint);
+                        half3 green=lerp(half3(.017,.092,.094),half3(.032,.154,.168),swirl);
+                        half3 through=lerp(body*half3(.39,.81,.77),green,.42+.27*coverage);
+                        half3 channel=lerp(through,surface*.84,.143+.58*pow(1-ndv,2));
+                        channel*=1-.49*shade;
+                        channel+=half3(.084,.149,.143)*glimmer*fine*(.29+disturbed);
+                        channel+=half3(.29,.43,.42)*foam*fine+min(glint,.23);
+                        return half4(MixFog(lerp(color,channel,apron),i.fog),
+                            lerp((.39+coverage*.53+fresnel*.08)*_Opacity,.855+.115*coverage,apron));
+                    }
                 }
                 if (_IndoorWater > .5)
                 {
@@ -261,10 +287,25 @@ Shader "NullSpace/Paradox Walk/Water"
                     float crest = smoothstep(.32,.94,cos(phase)) * reach * smoothstep(.18,.73,arc);
                     half3 transmission = behindColor * lerp(half3(.55,.68,.66),half3(.08,.18,.17),coverage)
                                        + tint * (.14 + .08*(1-coverage));
-                    float reflectedLight = .19 + .62*pow(1-ndv,1.65);
+                    float reflectedLight = .26 + .58*pow(1-ndv,1.55);
                     half3 surface = lerp(transmission,mirror*.75,reflectedLight*_ReflectionOn);
                     float splash = (1-smoothstep(.02,.14,radius)) * (.63+.25*sin(t*9.2));
                     surface += half3(.057,.092,.087) * (crest + splash) + min(glint,.075);
+                    // The basin is fed at the existing spout. Keep the contact wash
+                    // below the stone coping and break the edge around immersed piers.
+                    float edge = min(min(world.x+48.17,-world.x-33.19),min(world.y-.347,6.393-world.y));
+                    float wash = exp2(-4.8*max(edge,0))*(.3+.7*Noise(world*4.3+t*.157));
+                    float shallows = (1-smoothstep(.025,.42,thickness))*(.38+.62*disturbance);
+                    surface += half3(.003,.012,.013)*(wash+shallows)*(.38+.62*disturbance);
+                    surface += half3(.002,.008,.011)*coverage*(.48+.52*disturbance);
+                    // Reflected light between the submerged pier rows.
+                    // Break it up using the inlet disturbance already sampled.
+                    float2 bay=world-float2(-39.5,3.86);
+                    bay.x-=round(bay.x/4.4)*4.4;
+                    bay.y=max(bay.y,-2.93-bay.y);
+                    float pier=smoothstep(.43,1.24,max(abs(bay.x),abs(bay.y)));
+                    float band=exp2(-.39*bay.y*bay.y)*pier;
+                    surface+=half3(.003,.021,.027)*band*(.28+disturbance)*ndv;
                     return half4(MixFog(surface,i.fog),.91+.075*coverage);
                 }
                 if (_Bounds.w > .1 && _ChannelFlow < .5)

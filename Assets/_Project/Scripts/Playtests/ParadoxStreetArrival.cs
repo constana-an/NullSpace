@@ -159,7 +159,7 @@ namespace NullSpace.Playtests
             if (NoMasonry) Debug.LogWarning("[V12Opera] -v12operaNoMasonry: diagnostic run, stone keeps URP/Lit (picture differs)");
             // The scene's own lighting settings are applied after Awake when it loads as the active scene.
             if (Terraces) RenderSettings.skybox = Terraces.Sky;
-            OperaStreetLight.Apply(gameObject.scene, streetMaterials, lightStats, !NoMasonry);
+            var pavement = OperaStreetLight.Apply(gameObject.scene, streetMaterials, lightStats, !NoMasonry);
             gameObject.AddComponent<V12AmbientFx>(); // V12 step 06: lamp dust + fall mist (-nov12fx / -nov12dust / -nov12mist)
             if (timer != null) lightMs = timer.Elapsed.TotalMilliseconds - progressMs - audioMs - teleportMs;
             eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
@@ -167,7 +167,10 @@ namespace NullSpace.Playtests
             MatchOcclusionResolution();
             var root = menu.rootVisualElement;
             if (progress != null)
+            {
                 curtain = new SanctuaryCurtain(player, root, progress.opened);
+                if (pavement && !progress.opened) curtain.LimitReflection(pavement);
+            }
             pauseLayer = root.Q("pause-layer");
             summitLayer = root.Q("summit");
             explore = root.Q<Button>("summit-explore");
@@ -308,6 +311,7 @@ namespace NullSpace.Playtests
 
         void LateUpdate()
         {
+            if (Terraces) Terraces.UpdateServiceVisibility(eye);
             if (CurtainOpen) return;
             curtain.Tick();
             if (!CurtainOpen) return;

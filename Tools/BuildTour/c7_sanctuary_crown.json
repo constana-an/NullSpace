@@ -1,0 +1,32 @@
+{
+  "steps": [
+    "settle",
+    "tap E",
+    "wait 2.9",
+    "feet -28.2 -4.475 3.43 68 19",
+    "settle",
+    "look 68 19",
+    "wait .52",
+    "shot archbase",
+    "feet -24.0 -4.475 3.43 59 21",
+    "settle",
+    "look 59 21",
+    "wait .52",
+    "shot archside",
+    "feet -20.6 -4.475 3.43 46 29",
+    "settle",
+    "look 46 29",
+    "wait .52",
+    "shot archend",
+    "feet -17.55 -4.475 6.46 94 53",
+    "settle",
+    "look 94 53",
+    "wait .52",
+    "shot archlow",
+    "feet -14.52 -4.475 8.35 270 38",
+    "settle",
+    "look 270 38",
+    "wait .52",
+    "shot archcourt"
+  ]
+}

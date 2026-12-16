@@ -1,0 +1,32 @@
+{
+  "steps": [
+    "settle",
+    "tap E",
+    "wait 2.9",
+    "feet -55.32 7.525 -4.12 89 -41",
+    "settle",
+    "look 89 -41",
+    "wait .46",
+    "shot paving",
+    "feet -54.06 7.525 -4.19 57 -27",
+    "settle",
+    "look 57 -27",
+    "wait .46",
+    "shot socket",
+    "feet -74.33 7.525 -11.84 91 -42",
+    "settle",
+    "look 91 -42",
+    "wait .46",
+    "shot grille",
+    "feet -81.21 10.525 -33.31 332 -18",
+    "settle",
+    "look 332 -18",
+    "wait .46",
+    "shot postfoot",
+    "feet -70.51 10.525 -34.12 50 19",
+    "settle",
+    "look 50 19",
+    "wait .46",
+    "shot gear"
+  ]
+}

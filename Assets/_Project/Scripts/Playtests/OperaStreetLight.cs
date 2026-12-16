@@ -59,8 +59,9 @@ namespace NullSpace.Playtests
         // swapMasonry=false is the V12 diagnostic (-v12operaNoMasonry): lights, grade and
         // tints stay identical, only the stone keeps its URP/Lit source material. It changes
         // the picture and exists only to separate the masonry shader's first-draw cost.
-        internal static void Apply(Scene scene, List<Material> owned, Stats stats, bool swapMasonry)
+        internal static PlanarMirror Apply(Scene scene, List<Material> owned, Stats stats, bool swapMasonry)
         {
+            PlanarMirror pavement = null;
             var watch = stats != null ? System.Diagnostics.Stopwatch.StartNew() : null;
             double mark = 0;
             double Lap() { double now = watch.Elapsed.TotalMilliseconds, d = now - mark; mark = now; return d; }
@@ -151,7 +152,10 @@ namespace NullSpace.Playtests
                     // 1080p reflection detail on larger displays, without scaling the eye
                     // camera, slowing updates or changing the water in the court.
                     if (r.name == "Night street damp reflections" && r.TryGetComponent<PlanarMirror>(out var mirror))
+                    {
                         mirror.MaxTextureHeight = 486; // 1080 x the authored 0.45 scale
+                        pavement = mirror;
+                    }
                     Bounds b = r.bounds;
                     bool nearStreet = b.max.z >= 13f && b.min.z <= 29f && b.min.x <= 10 && b.max.x >= -4;
                     bool stonework = ready && (nearStreet ||
@@ -251,6 +255,7 @@ namespace NullSpace.Playtests
             rim.intensity = 3.6f;
             rim.shadows = LightShadows.None;
             if (stats != null) stats.TotalMs = watch.Elapsed.TotalMilliseconds;
+            return pavement;
         }
     }
 }

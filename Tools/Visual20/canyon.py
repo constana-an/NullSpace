@@ -12,6 +12,8 @@ from scipy.ndimage import map_coordinates
 
 terraces=False
 ridge=False
+escarpment=False
+district=False
 rng=random.Random(81502)
 U,choice=rng.uniform,rng.choice
 data=bytearray()
@@ -22,6 +24,7 @@ def shade(c,f):
 
 def quad(a,b,c,d,color,kind=0,scale=1):
     # world aligned texture coordinates across contiguous stone courses
+    if district and max(a[1],b[1],c[1],d[1]) < -11:return
     for (x,y,z),rgb in zip((a,b,c,d),color if isinstance(color,list) else [color]*4):
         data.extend(vertex.pack(x,y,z,*rgb,kind,(x+.72*z)*scale,(y+.13*z-.11*x)*scale))
 
@@ -165,12 +168,92 @@ def garden():
 
 
 
+def scarp(x,z,rx,rz,y,rocks,stone,steps):
+    """Continuous rim and dipping shale beds. All strips share the same sampled loops."""
+    # Work in polar coordinates so even the cut-back corners stay star shaped.
+    # A periodic cubic B-spline rounds the survey without flattening the spurs.
+    n=len(rocks)
+    def spline(i,t,k):
+        a,b,c,d=(rocks[j%n][k] for j in range(i-1,i+3))
+        return ((1-t)**3*a+(4-6*t*t+3*t**3)*b+(1+3*t+3*t*t-3*t**3)*c+t**3*d)/6
+    def section(j):
+        i,s=divmod(j,steps)
+        a=tau*j/(steps*n)
+        t=s/steps
+        f=math.hypot(spline(i,t,0),spline(i,t,1))
+        phase=x*.26+z*.11
+        fiss=sin(7*a+phase)+.37*sin(17*a-.8)+.21*cos(31*a+phase)
+        cleft=max(0,cos(12*a+1.2*fiss+phase))**4
+        fracture=.25*sin(24*a+phase)+.15*sin(39*a+fiss)+.075*cos(55*a+.8)
+        relief=.74*sin(4*a-phase)+.59*fiss+1.15*spline(i,t,2)+fracture-.41*cleft
+        return a,.46+.54*f+.043*fiss-.036*cleft,relief,cleft,fracture
+    def sample(section,depth,radius,light):
+        a,f,relief,cut,chip=section
+        # Erosion follows the strata. Keep deep courses sparser than the skyline.
+        ledge=sin(1.83*depth+.94*relief+.41*cos(4*a))
+        rib=cos(16*a-.21*depth+relief*.51)
+        r=radius*f+(.21*ledge+.18*rib+chip-.23*cut)/rx
+        h=y-depth+relief*(.7+.3*math.exp(-depth*.35))-.09*depth*sin(a+.5)
+        px=x+rx*r*cos(a)-depth*.034
+        pz=z+rz*r*sin(a)-depth*.021
+        # Keep the east shoulder behind the nave (westmost shell at -93.6).
+        # A smooth asymptote retains relief instead of slicing a vertical plane.
+        if (x,z)==(-100,-37) and px>-99:
+            px=-99+4.6*math.tanh((px+99)/4.6)
+        p=(px,h,pz)
+        key=1+.12*cos(a)+.13*sin(a)-.17*cut+.078*rib+.056*ledge+.16*chip
+        return p,shade(stone,key*light)
+    # Rounded weathered lip above darker recessed bedding. The top shares every
+    # vertex with the first skirt ring, also when seen from the tower.
+    profile=[(0,.762,1.13),(.14,.819,1.09),(.46,.872,1.04),(.88,.906,.98),
+             (1.04,.913,.93),(1.26,.906,.85),(1.67,.925,.89),(2.38,.952,.98),
+             (2.61,.957,.89),(2.8,.948,.79),(3.23,.951,.85),(4.4,.983,1.02),
+             (5.2,1,.98),(5.48,.99,.84),(6.3,.995,.94),(8.2,1.01,.92),
+             (10.6,1.035,.94),(11,1.02,.81),(12.2,1.028,.8),(15,1.045,.89),
+             (19,1.071,.81),(29,1.13,.74),(52,1.38,.72),(88,1.5,.67)]
+    if steps<5:profile=profile[::2]+[profile[-1]]
+    sections=[section(j) for j in range(steps*n)]
+    prev=None
+    for row in profile:
+        cur=[sample(s,*row) for s in sections]
+        if prev is None:
+            # One real quad per pair of edge segments. No collapsed triangles.
+            for i in range(0,len(cur),2):
+                pts=[((x,y+.53,z),shade(stone,1.11)),cur[i-2],cur[i-1],cur[i]]
+                quad(*(p for p,c in pts),[c for p,c in pts],14)
+        else:
+            for i in range(len(cur)):
+                pts=[prev[i-1],prev[i],cur[i],cur[i-1]]
+                quad(*(p for p,c in pts),[c for p,c in pts],14)
+        prev=cur
+        if y-row[0] < (-15 if district else -48):break
+
+
+
 def mesa(x,z,rx,rz,y,detail=16,stone=(59,69,79)):
     # Interlocking fault faces and strata, with projecting crowns and recessed joints.
     angles=[(i+U(-.18,.18))*tau/detail for i in range(detail)]
     rocks=[(cos(a)*U(.85,1.16),sin(a)*U(.88,1.16),U(-1,.4),U(.72,1.12)) for a in angles]
+    # Consume the same tint draws as the original study to keep all neighbouring
+    # buildings, trees and distant landmarks byte-for-byte stable.
+    samples=None
+    if escarpment:
+        samples={(-108,-8):8,(-100,-37):6,(-80,-54):4,(14,-56):4,(-62,-55):3,
+                 (-43,-55):3,(-96,-69):4,(-39,-76):4,(-28,-64):4,(-48,-64):4,
+                 (13,-73):4,(-102,14):4,(-86,26):4}.get((x,z))
+        # Silhouettes above the sunset walk and behind the aqueduct are further
+        # out. Only their highest ridges need a continuous crest.
+        if not samples and z < -46 and y > 6:samples=4
+    if district and samples is None and -115<x<39 and -75<z<55 and y>-12:
+        samples=4
+    if samples:scarp(x,z,rx,rz,y,rocks,stone,samples)
     prev=None
     for dy,rr in ((0,.89),(-1.25,.98),(-4,1),(-4.4,.965),(-10,.99),(-16,1.08),(-16.65,1.02),(-30,1.13),(-52,1.4),(-88,1.5)):
+        if samples:
+            if dy:
+                for _ in rocks:U(.92,1.10)
+            if y+dy < -48:break
+            continue
         cur=[(x+rx*dx*rr+dy*.026,y+dy+noise,z+rz*dz*rr+dy*.018) for dx,dz,noise,_ in rocks]
         if terraces:
             cur=[(a+rx*.091*sin(2.7*i+dy*.25),b+.61*cos(1.31*i+.14*dy),
@@ -323,6 +406,205 @@ def quayside():
         quad(b,c,(x+w*.62,y+.65,z+4),(x+w*.42,y-2,z+4),shade(color,.74),10)
 
 
+def panel_quad(pts,tone,kind):
+    for p,uv in zip(pts,((0,0),(1,0),(1,1),(0,1))):
+        data.extend(vertex.pack(*p,*tone,kind,*uv))
+
+
+def waterside(x,y,z,w,d,h,c,roof,peak):
+    """Deep sills, shutters and upper galleries on the inhabited bluffs."""
+    rand=random.Random(f'quay{x:.4f}:{z:.4f}')
+    e=y+h
+    trim=shade(c,1.37)
+    iron=(45,58,64)
+    # The staggered lots share retaining walls. Model only outward faces.
+    box(x,e-.45,z,w+.19,.13,d+.19,trim,8)
+    box(x,e-.30,z,w+.28,.14,d+.28,shade(c,.49),8)
+    box(x,peak-.04,z,w*.665,.15,.18,shade(roof,1.31),8)
+    if rand.random()<.5:
+        u=x-w*.23
+        box(u,e+.04,z,.53,peak-e+.75,.48,shade(c,.87))
+        box(u,peak+.72,z,.68,.17,.63,trim,8)
+    for nx,nz in ((1,0),(-1,0),(0,-1),(0,1)):
+        # Conserve the faces seen from the tower as well as the opposite canal.
+        if nx and (x+38)*nx>18 or nz and (z+10)*nz>17:continue
+        span,depth=(w,d) if nz else (d,w)
+        def pt(u,v,r):
+            return (x+nx*(depth/2+r)+nz*u,v,z+nz*(depth/2+r)-nx*u)
+        def slab(u,v,r,width,height,dep,tone):
+            X,Y,Z=pt(u,v,r)
+            box(X,Y,Z,width if nz else dep,height,dep if nz else width,tone,8)
+        bays=max(2,round(span/1.91))
+        floors=max(1,int((h+.15)/2.56))
+        shutter=rand.choice([(47,72,68),(59,76,88),(93,62,50)])
+        for j in range(floors):
+            b=e-2.22-j*2.6
+            if j==1:
+                slab(0,b-.36,.06,span+.1,.145,.25,trim)
+            for i in range(bays):
+                u=span*((i+.5)/bays-.5)
+                a=min(.56,.355*span/bays)
+                lit=rand.random()<.22
+                tone=rand.choice([(233,165,86),(237,187,119),(195,131,68)]) if lit else (41,57,69)
+                panel_quad([pt(u+t*a,b+v,.034) for t,v in [(-1,-.12),(1,-.12),(1,1.54),(-1,1.54)]],tone,17 if lit else 16)
+                slab(u,b-.16,.102,2*a+.13,.13,.34,trim)
+                if rand.random()<.41:
+                    for k in (-1,1):
+                        t=u+k*(a+.115)
+                        panel_quad([pt(t+s,b+v,.079) for s,v in [(-.11,0),(.11,0),(.11,1.36),(-.11,1.36)]],shutter,18)
+            if j==1 and rand.random()<.54:
+                length=span*.79
+                slab(0,b-.21,.36,length,.17,.88,trim)
+                slab(0,b+.57,.75,length,.09,.09,(142,110,71))
+                for i in range(9):
+                    slab(length*(i/8-.5),b-.08,.75,.063,.68,.067,iron)
+        # A dark gutter is visible against the quoins from below.
+        slab(span*.472,e-floors*2.6,.085,.095,floors*2.6-.18,.13,(61,74,74))
+
+
+def belfry(x,y,z,r,h,bell,c):
+    a=y+h
+    bronze=(159,121,67)
+    trim=shade(c,1.3)
+    for v,rad,ht,tone in [(-1.5,1.99,.13,trim),(-.42,1.85,.21,shade(c,.47)),(-.25,2.02,.16,trim),
+                          (1.43*r,1.99,.16,bronze),(1.64*r+.14,2.05,.15,trim)]:
+        box(x,a+v,z,r*rad,ht,r*rad,tone,8)
+    for nx,nz in ((1,0),(-1,0),(0,1),(0,-1)):
+        def pt(t,v,off):
+            return (x+(nx*off+nz*t)*r,a+v*r,z+(nz*off-nx*t)*r)
+        for side in (-1,1):
+            # Paired round-headed lights with separate stone archivolts.
+            t=.348*side
+            panel_quad([pt(t+s,v,.777) for s,v in [(-.25,.21),(.25,.21),(.25,1.34),(-.25,1.34)]],
+                       (245,180,97),19)
+            for k in range(8):
+                pts=[pt(t+rad*cos(j*pi/8),1.058+rad*sin(j*pi/8),.813)
+                     for j,rad in ((k,.208),(k+1,.208),(k+1,.288),(k,.288))]
+                quad(*pts,shade(trim,1 if k%2 else .86),8)
+            panel_quad([pt(t+s,v,.867) for s,v in [(-.118,-1.67),(.118,-1.67),(.118,-.79),(-.118,-.79)]],
+                       (40,51,59),16)
+        X,Y,Z=pt(0,.17,.80)
+        box(X,Y,Z,r*.122,r*1.02,r*.122,trim,8)
+        X,Y,Z=pt(0,1.12,.812)
+        box(X,Y,Z,r*.208,r*.104,r*.208,bronze,8)
+    cap=a+1.64*r
+    roundwork(x,cap,z,r,[(.28,1.107),(.41,1.11)],bronze,8,16)
+    fin=cap+(3.33*r if bell else r+2.21)
+    roundwork(x,fin,z,r,[(-.21,.023),(.01,.065),(.16,.051),(.88,.003)],bronze,8,8)
+
+
+
+def plunge_pool():
+    # Waterline below the lowest walking floor. The three impact centres follow
+    # the actual ribbons at y=-10.4, including their lateral drift and spread.
+    level=-10.4
+    rand=random.Random(9064)
+    shore=(63,80,83)
+    def rock(x,z,h,w):
+        phase=rand.uniform(0,tau)
+        prev=None
+        for y,rad,exposure in [(level-.65,1.20,.56),(level+.14,1.06,.72),
+                               (level+h*.76,.88,.95),(level+h,.62,1.23)]:
+            ring=[]
+            for i in range(8):
+                t=phase+i*pi/4
+                r=rad*w*(1+.16*sin(3*t+phase))
+                ring.append((x+r*cos(t)+.15*(y-level),y+.11*h*sin(t),z+r*.68*sin(t)))
+            if prev:
+                for i in range(8):
+                    quad(prev[i-1],prev[i],ring[i],ring[i-1],shade(shore,exposure*(.84+.21*cos(i*pi/4+phase))),14)
+            prev=ring
+        for i in range(0,8,2):
+            quad((x,level+h+.08,z),ring[i-2],ring[i-1],ring[i],shade(shore,1.25),14)
+    # Shingle spits curve out from the buttresses. Keep the centre channel open.
+    for x,z,r in [(-80,14,4),(-78,19,2.8),(-75,17,1.4),(-71,12,1.2),(-56,20,2.4),
+                  (-60,12,2.5),(-63,14,1.1),(-74,1,2),(-85,6,4),(-54,-49,3.7),
+                  (-44,-53,2.7),(-36,-51,1.5),(-29,-43,3),(-68,-51,2.7),(-21,-52,4.2)]:
+        rock(x,z,r*.89,r)
+        for j in range(6):
+            a=rand.uniform(0,tau)
+            k=rand.uniform(.64,1.74)*r
+            size=r*rand.uniform(.16,.48)
+            rock(x+k*cos(a),z+.84*k*sin(a),.29+size*.41,size)
+        if r>1.8:
+            for j in range(27):
+                t=j*2.39996
+                k=rand.uniform(.12,.46)*r
+                spray(x+k*cos(t),level+r*.92,z+.67*k*sin(t),.43,rand.uniform(.24,.84),.46,
+                      rand.choice([(59,86,57),(87,107,68),(45,74,60)]),rand)
+    # Place broken fans of standing waves into the water, not floating decals.
+    for x in (-70.9,-64.88,-58.86):
+        for j in range(4):
+            phase=rand.uniform(0,tau)
+            rows=[]
+            for i in range(33):
+                t=tau*i/32
+                r=(.69+j*.57)*(1+.19*sin(5*t+phase)+.13*sin(9*t))
+                edge=[]
+                for q,dy in [(.67,-.05),(.95,(.28-j*.065)*(.54+.73*cos(7*t+phase))), (1.13,-.06)]:
+                    edge.append((x+q*r*cos(t),level+dy,23.85-j*.53+q*r*.68*sin(t)))
+                rows.append(edge)
+            for a,b in zip(rows,rows[1:]):
+                if rand.random()<.26+j*.091:continue
+                for k in (0,1):
+                    quad(a[k],b[k],b[k+1],a[k+1],shade((171,210,207),rand.uniform(.82,1.14)),21)
+    # Short irregular tufts at the foot of the falls, above the foam.
+    for x in (-70.9,-64.88,-58.86):
+        for j in range(76):
+            t=rand.uniform(-pi,pi)
+            r=rand.uniform(.26,1.84)
+            spray(x+r*cos(t),level+.12,23.82+r*.54*sin(t),.28,rand.uniform(.08,.61),
+                  .21,(174,202,205),rand,21)
+    # Buttressed service wall under the former bedrock wedge, with run-off ports.
+    for i in range(8):
+        x=-56.4+i*4
+        # Keep the rear edges inside the cistern wall (z=13.84..14.25).
+        # The exposed face, cap overhang and drain positions stay fixed.
+        box(x,level-.6,15.15,4.03,7,2.1,(81,89,88))
+        box(x,level+6.25,15.1775,4.09,.35,2.355,(142,135,116),8)
+        box(x-1.92,level-.2,16.19,.69,6.47,1.24,(95,96,93))
+        box(x-1.92,level+5.65,16.19,.84,.32,1.43,(151,136,110),8)
+        box(x,level+.53,16.23,1.69,2.7,.24,(27,42,46),8)
+        box(x,level+3.19,16.29,2.2,.31,.59,(133,125,106),8)
+        for j in range(-3,4):
+            box(x+.228*j,level+.51,16.42,.067,2.71,.09,shore,8)
+    quad((-193,level,-165),(148,level,-165),(148,level,174),(-193,level,174),(50,98,105),20)
+
+
+def bridge_trim(pt,span,bays,y,r,levels):
+    # Dressed keystones cast a narrow shadow over the second course.
+    for j in range(bays):
+        u=(j+.5)*span
+        for side in (-1,1):
+            for h,d,w in [(1.23,2.02,.41),(1.63,2.1,.095)]:
+                quad(pt(u-span*.5,y+h,d*side),pt(u+span*.5,y+h,d*side),
+                     pt(u+span*.5,y+h+w,d*side),pt(u-span*.5,y+h+w,d*side),
+                     (79,86,84) if h<1.5 else (177,157,129),8)
+            # Dark coping under the cap and regular parapet supports.
+            for k in range(5):
+                m=u+span*(k/5-.5)
+                a,b,c=pt(m,y+1.12,side*2.01)
+                box(a,b,c,.44,.68,.47,(148,137,115),8)
+        for side in (-1,1):
+            for level in range(levels):
+                foot=y-level*(r+6)-1.71-r
+                for k in range(17):
+                    t0=(k+.024)*pi/17
+                    t1=(k+.976)*pi/17
+                    def p(t,w,d):
+                        return pt(u+(r+w)*cos(t),foot+(r+w)*sin(t),side*d)
+                    size=1.09 if k==8 else .78
+                    tone=(201,171,118) if k==8 else (160,146,126)
+                    quad(p(t0,-.03,2.13),p(t1,-.03,2.13),p(t1,size,2.13),p(t0,size,2.13),
+                         shade(tone,.92+.09*cos(k*3.51)),8)
+                    quad(p(t0,-.03,2.13),p(t1,-.03,2.13),p(t1,0,1.94),p(t0,0,1.94),(66,63,64),8)
+                    quad(p(t0,size,2.13),p(t1,size,2.13),p(t1,size,1.94),p(t0,size,1.94),(186,164,132),8)
+            for h,d,high,c in [(-.48,2.24,.21,(63,65,66)),(.75,2.04,.15,(186,165,130)),(.97,2.04,.09,(67,73,75))]:
+                quad(pt(u-span*.5,y+h,d*side),pt(u+span*.5,y+h,d*side),
+                     pt(u+span*.5,y+h+high,d*side),pt(u-span*.5,y+h+high,d*side),c,8)
+
+
+
 def house(x,y,z,w,d,h,rich=False):
     c=choice([(126,112,100),(100,105,114),(112,103,101),(156,133,109),(108,89,84),(130,124,122)])
     roof=choice([(50,63,81),(78,69,71),(63,71,84),(86,68,67)])
@@ -333,13 +615,14 @@ def house(x,y,z,w,d,h,rich=False):
     w2,d2=w*.54,d*.54
     p=[(x-w2,a,z-d2),(x+w2,a,z-d2),(x+w2,a,z+d2),(x-w2,a,z+d2)]
     ridge=[(x-w*.31,peak,z),(x+w*.31,peak,z)]
-    quad(p[0],p[1],ridge[1],ridge[0],roof,4)
-    quad(p[2],p[3],ridge[0],ridge[1],shade(roof,1.37),4)
+    quad(p[0],p[1],ridge[1],ridge[0],roof,22 if district else 4)
+    quad(p[2],p[3],ridge[0],ridge[1],shade(roof,1.37),22 if district else 4)
     for i in (0,1):quad(p[i],p[3-i],ridge[i],ridge[i],shade(c,.87),0)
     if rich or U(0,1)<.28:box(x+w*.28,peak-.8,z,.48,1.46,.48,shade(c,.83))
     close=terraces and -25<x<0 and 31<z<37
     hill=terraces and -125<x<-56 and 8<z<49 and w>3.18
-    if hill:hill_windows(x,y,z,w,d,h,c)
+    if district and not close:waterside(x,y,z,w,d,h,c,roof,peak)
+    elif hill:hill_windows(x,y,z,w,d,h,c)
     if close:palazzo(x,y,z,w,d,h,c)
     for side in (-1,1):
         for i in range(max(2,int(w/1.85))):
@@ -350,7 +633,7 @@ def house(x,y,z,w,d,h,rich=False):
                 b=z+side*(d*.5+.047)
                 light=U(0,1)<.22
                 col=choice([(241,179,106),(228,158,83),(206,130,70)]) if light else (34,47,60)
-                if close or hill:continue
+                if close or hill or district:continue
                 quad((u-.3,t,b),(u+.3,t,b),(u+.3,t+1.1,b),(u-.3,t+1.1,b),col,2 if light else 6)
 
 def spire(x,y,z,r,h,bell=True):
@@ -366,6 +649,7 @@ def spire(x,y,z,r,h,bell=True):
         for side in [-.31,.31]:
             u=x+side*r
             quad((u-.12*r,a+.51*r,b),(u+.12*r,a+.51*r,b),(u+.12*r,a+1.31*r,b),(u-.12*r,a+1.31*r,b),(218,159,85),2)
+    if district:belfry(x,y,z,r,h,bell,c)
     a+=1.64*r
     box(x,a-.24,z,r*1.96,.38,r*1.96,c)
     if bell:
@@ -457,6 +741,7 @@ def aqueduct(x,z,x2,z2,y,bays,levels=2):
                     quad(a,b,e,d,shade((146,136,124),U(.85,1.1)))
                     quad(d,e,pt(center+(r+band)*cos(t1),top,face),pt(center+(r+band)*cos(t0),top,face),shade(c,1 if side>0 else .81))
                 quad(arc(t0,r,-1.96),arc(t1,r,-1.96),arc(t1,r,1.96),arc(t0,r,1.96),shade((58,66,82),1+.24*cos(t0)))
+    if district:bridge_trim(pt,span,bays,y,r,levels)
     for j in (0,bays):
         a,b,d=pt(j*span,y,0)
         mesa(a,d,11,10,y-1.25)
@@ -617,7 +902,7 @@ def spillway():
                 cur=((a,y,z-s),(b,y,z-s))
                 if prev:
                     col=shade((119,166,173),tone*(1.29 if y>3 else 1))
-                    quad(*prev,cur[1],cur[0],col,3)
+                    quad(*prev,cur[1],cur[0],col,23 if district else 3)
                 prev=cur
     # Side parapets extend up to the older intake.
     for x in (-74.48,-56.51):
@@ -680,6 +965,7 @@ def limits():
         for j in range(5):
             cypress(x+U(-.64,.64)*r,y-.25,z+U(-.5,.5)*r,U(2.3,6.5))
     if terraces:spillway()
+    if district:plunge_pool()
     service_street()
     if ridge:garden()
     for x,z,r,y in [(-22,9,5,-7.7),(-32,10,7,-6.85),(-44,10,9,-7),(-52,9,7,-9),(-8,13,5,-9)]:
@@ -698,13 +984,62 @@ def noise():
     grid=sum(map_coordinates(g.standard_normal((n,n)),[y*n,x*n],order=3,mode='grid-wrap')*(n/6)**-.66 for n in [6,12,24,48,96,192,384])
     return np.clip(128+34*(grid-grid.mean())/grid.std(),0,255).astype('uint8').tobytes()
 
+def shore_field(points,kind):
+    """Distance from water to the actual intersections of the two triangles of each quad."""
+    from scipy.ndimage import distance_transform_edt
+    size=768
+    field=np.ones((size,size),dtype=bool)
+    pts=points[(kind!=20)&(kind!=21)&(kind!=23)]
+    pts=pts[(pts[:,:,1].min(axis=1)<-10.4)&(pts[:,:,1].max(axis=1)>-10.4)]
+    for tri in ((0,1,2),(0,2,3)):
+        for a,b,c in pts[:,tri,:]:
+            cuts=[]
+            for p,q in ((a,b),(b,c),(c,a)):
+                if (p[1]<-10.4)==(q[1]<-10.4):continue
+                hit=p+(q-p)*((-10.4-p[1])/(q[1]-p[1]))
+                cuts.append((hit[[0,2]]+[124,92])*(size/160))
+            if len(cuts)!=2:continue
+            u,v=cuts
+            n=int(max(abs(u-v)))+2
+            path=np.linspace(u,v,n).astype(int)
+            path=path[((path>=0)&(path<size)).all(axis=1)]
+            field[path[:,1],path[:,0]]=False
+    return np.clip(distance_transform_edt(field)*(160/size)*64,0,255).astype('u1').tobytes()
+
+
+
+def write_district(f):
+    """Pack whole quads into contiguous cells so Unity can cull them before vertex shading."""
+    vertex_format=np.dtype([('p','<f4',3),('rgb','u1',3),('kind','u1'),('uv','<f4',2)])
+    records=np.frombuffer(data,dtype=vertex_format).reshape(-1,4)
+    p=records['p']
+    x,y,z=p.mean(axis=1).T
+    east=np.clip(np.floor((x+139)/39),0,4).astype(int)
+    north=np.clip(np.floor((z+106)/39),0,4).astype(int)
+    cells=1+east+5*north
+    cells[records['kind'][:,0]==20]=0  # water spans the gorge
+    order=np.argsort(cells,kind='stable')
+    f.write(records[order].tobytes())
+    sizes=np.bincount(cells)
+    sizes=sizes[sizes!=0]*4
+    f.write(struct.pack('<i',len(sizes)))
+    f.write(sizes.astype('<i4').tobytes())
+    f.write(shore_field(p,records['kind'][:,0]))
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('output',type=Path)
     parser.add_argument('--terraces',type=float,metavar='RETURN_LIGHT',
                         help='second study with stair light intensity in [0,60]')
     parser.add_argument('--ridge',action='store_true',help='third study, with --terraces')
+    parser.add_argument('--escarpment',action='store_true',help='refine sanctuary cliff silhouettes, with --ridge')
+    parser.add_argument('--district',action='store_true',help='inhabited gorge and tailwater, with --escarpment')
     args=parser.parse_args()
+    district=args.district
+    if district and not args.escarpment:parser.error('--district needs --escarpment')
+    escarpment=args.escarpment
+    if escarpment and not args.ridge:parser.error('--escarpment needs --ridge')
     ridge=args.ridge
     if ridge and args.terraces is None:parser.error('--ridge needs --terraces')
     terraces=args.terraces is not None
@@ -712,8 +1047,9 @@ if __name__=='__main__':
     limits()
     assert len(data)%96==0
     with args.output.open('xb') as f:
-        f.write(struct.pack('<ii8f',202013 if terraces else 202012,len(data)//24,-.045,.083,-.995,.91,.00755,.90,.854,1 if ridge else .81))
+        f.write(struct.pack('<ii8f',202014 if district else 202013 if terraces else 202012,len(data)//24,-.045,.083,-.995,.91,.00755,.90,.854,1 if ridge else .81))
         if terraces:f.write(struct.pack('<f',args.terraces))
         f.write(noise())
-        f.write(data)
+        if district:write_district(f)
+        else:f.write(data)
     print('triangles',len(data)//48,'bytes',args.output.stat().st_size)

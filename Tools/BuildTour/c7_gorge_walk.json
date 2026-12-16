@@ -1,0 +1,30 @@
+{
+  "steps": [
+    "settle",
+    "tap E",
+    "wait 2.9",
+    "feet -58.42 7.525 -8.24 272 3",
+    "settle",
+    "wait 1",
+    "walkto -65 7.5 -8.24 60",
+    "expect nofall",
+    "look 348 -9",
+    "wait 1.7",
+    "walkto -68.5 7.5 -6.96 60",
+    "expect nofall",
+    "look 356 -28",
+    "wait 2.4",
+    "walkto -72.25 7.5 -7.14 60",
+    "expect nofall",
+    "look 12 -16",
+    "wait 1.9",
+    "walkto -75.75 7.5 -7.14 60",
+    "expect nofall",
+    "look 304 0",
+    "wait 2.1",
+    "look 330 -30",
+    "wait 1.8",
+    "look 10 -8",
+    "wait 1.8"
+  ]
+}

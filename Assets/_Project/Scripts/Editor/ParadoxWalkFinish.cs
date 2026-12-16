@@ -430,6 +430,8 @@ namespace NullSpace.EditorTools
             ParadoxWalkLookdev.FinishCisternWater(art, Point(45f,-1.55f,-5.09f));
             MountCisternReturnPlaque(root, art, basis);
             DressCourtPaving(art);
+            CourtSteps.Apply(root);
+            ParadoxArcadeLamp.Dress(root.gameObject.scene);
             Lamp("V4_Court_Gate_-7.63").intensity = 1.05f;
             Lamp("V4_Court_Gate_0.95").intensity = 1.05f;
             var lip = Lamp("V6_Fall_Volume_Key");

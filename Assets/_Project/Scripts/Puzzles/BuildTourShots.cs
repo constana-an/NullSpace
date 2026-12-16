@@ -151,6 +151,8 @@ namespace NullSpace.Puzzles
         // A meter includes the initiating input, not just the stationary view afterwards.
         // Reflection CPU submission is distinct from the whole frame and GPU time.
         BoulleeMirrorReflection[] m_MeterMirrors;
+        PlanarMirror[] m_PlanarMirrors;
+        int[] m_PlanarStart;
         int[] m_LastRenders;
         int m_Renders, m_StartReuse;
         double m_MaxSubmit;
@@ -228,6 +230,8 @@ namespace NullSpace.Puzzles
                 case "meter":
                     m_MeterMirrors = FindObjectsByType<BoulleeMirrorReflection>(FindObjectsSortMode.None);
                     m_LastRenders = m_MeterMirrors.Select(m => m.RenderCount).ToArray();
+                    m_PlanarMirrors = FindObjectsByType<PlanarMirror>(FindObjectsSortMode.None);
+                    m_PlanarStart = m_PlanarMirrors.Select(m => m.RenderCount).ToArray();
                     m_StartReuse = m_MeterMirrors.Sum(m => m.ReuseCount);
                     m_Renders = 0;
                     m_MaxSubmit = 0;
@@ -237,6 +241,13 @@ namespace NullSpace.Puzzles
                     SampleMirrors();
                     int reused = m_MeterMirrors.Where(m => m != null).Sum(m => m.ReuseCount) - m_StartReuse;
                     Debug.Log($"[Tour] meter {m_Phase} renders={m_Renders} reused={reused} maxSubmitMs={m_MaxSubmit:F3}");
+                    for (int i = 0; i < m_PlanarMirrors.Length; i++)
+                    {
+                        var mirror = m_PlanarMirrors[i];
+                        if (mirror) Debug.Log($"[Tour] planar {m_Phase} pane={mirror.name} renders={mirror.RenderCount - m_PlanarStart[i]}");
+                    }
+                    m_PlanarMirrors = null;
+                    m_PlanarStart = null;
                     m_MeterMirrors = null;
                     m_Phase = null;
                     break;
