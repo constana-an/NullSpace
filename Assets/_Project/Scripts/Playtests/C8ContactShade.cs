@@ -33,7 +33,7 @@ namespace NullSpace.Playtests
         sealed class ContactPass : ScriptableRenderPass
         {
             public Material material;
-            sealed class PassData { internal Material material; }
+            sealed class PassData { internal Material material; internal bool inStudy; }
 
             public ContactPass()
             {
@@ -48,10 +48,17 @@ namespace NullSpace.Playtests
                 if (!targets.cameraDepthTexture.IsValid() || targets.isActiveTargetBackBuffer) return;
                 using var builder=graph.AddRasterRenderPass<PassData>("Garden contact shade",out var data);
                 data.material=material;
+                var eye=frame.Get<UniversalCameraData>().camera.transform.position;
+                data.inStudy=Mathf.Abs(eye.x-23.4f)<5 && Mathf.Abs(eye.z-19.7f)<5 &&
+                    eye.y>7.9f && eye.y<12 && material.passCount>1;
                 builder.UseTexture(targets.cameraDepthTexture,AccessFlags.Read);
                 builder.SetRenderAttachment(targets.activeColorTexture,0,AccessFlags.ReadWrite);
                 builder.SetRenderFunc(static (PassData p,RasterGraphContext ctx) =>
-                    ctx.cmd.DrawProcedural(Matrix4x4.identity,p.material,0,MeshTopology.Triangles,3));
+                {
+                    ctx.cmd.DrawProcedural(Matrix4x4.identity,p.material,0,MeshTopology.Triangles,3);
+                    if(p.inStudy)
+                        ctx.cmd.DrawProcedural(Matrix4x4.identity,p.material,1,MeshTopology.Triangles,3);
+                });
             }
         }
     }

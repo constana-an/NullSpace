@@ -1,6 +1,6 @@
 Shader "NullSpace/C8/P5/CloudBank"
 {
-    Properties { [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {} }
+    Properties { [HideInInspector] _Valley ("Density and sunlight", 3D) = "" {}  [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {} }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -11,6 +11,8 @@ Shader "NullSpace/C8/P5/CloudBank"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #pragma target 3.5
+            #define C8_VALLEY
             #include "C8Mist.hlsl"
             struct Varyings { float4 clip:SV_POSITION; float3 world:TEXCOORD0; };
             Varyings Vert(float3 p:POSITION)
@@ -22,7 +24,7 @@ Shader "NullSpace/C8/P5/CloudBank"
             }
             half4 Frag(Varyings i):SV_Target
             {
-                return half4(GardenMist(i.clip),1);
+                return half4(ValleyLight(i.clip,150.,unity_FogColor.rgb),1);
             }
             ENDHLSL
         }

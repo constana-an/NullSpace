@@ -72,7 +72,7 @@ namespace NullSpace.EditorTools
 
         // Keep each outcrop and its crown intact. No cuts through shared rings,
         // no cracks, and a view of one shore no longer submits the whole ridge.
-        readonly SortedDictionary<(int x,int z),LandscapeMesh> cliffs=new(), pines=new();
+        readonly SortedDictionary<(int x,int z),LandscapeMesh> cliffs=new(), pines=new(), distantTrees=new();
         readonly LandscapeMesh foliage=new();
 
         static LandscapeMesh Patch(SortedDictionary<(int x,int z),LandscapeMesh> tiles,float x,float z)
@@ -88,7 +88,7 @@ namespace NullSpace.EditorTools
         static void Outcrop(LandscapeMesh mesh, float x, float z, float rx, float rz,
             float top, float foot, float crown, Color tint, float lean=0)
         {
-            int sides=rx<1 ? 8 : rx>2.4f && rz>2.4f ? 32 : 18;
+            int sides=rx<1 ? 8 : rx>2.4f && rz>2.4f ? 48 : 24;
             float seed=x*1.31f+z*3.47f;
             // Stagger the seam height and cut one shoulder lower. Keep the
             // original foot and crest so banks still meet their plant sockets.
@@ -99,6 +99,7 @@ namespace NullSpace.EditorTools
             // on its cross section leave flat planes between the gullies.
             float fault=seed*.78f;
             float bedding=.13f+.14f*bevel;
+            Color Limestone(float value)=>new(tint.r*value,.5f+.46f*Sin(fault),.28f+.49f*bevel,1);
             for (int j=0; j<=8; j++)
             {
                 if (sides==8 && j is 1 or 3 or 4 or 5 or 7) continue;
@@ -124,7 +125,7 @@ namespace NullSpace.EditorTools
                     }
                     // Cut flutes into the larger shoulders. Stay inside the
                     // original radius and preserve the crown and planting sites.
-                    if (sides==32 && j>0)
+                    if (sides==48 && j>0)
                     {
                         float cleft=Max(0,Cos(6*a+seed+.41f*Sin(4*t+seed)));
                         float face=SmoothStep(0,1,InverseLerp(.23f,.74f,t));
@@ -147,14 +148,32 @@ namespace NullSpace.EditorTools
                         float ledge=j==4 || j==6 ? 1 : 0;
                         r*=Lerp(1,.81f/slab,.61f)*(1-.26f*split-.075f*ledge);
                         notch+=split*.75f+ledge*.52f;
+                        if(x>40 && x<59 && Abs(z)<14)
+                        {
+                            // Secondary fault bends around the exposed shoulder.
+                            float joint=Max(0,Cos(4*strike+1.7f*level+bevel));
+                            r*=1-.23f*joint*joint*SmoothStep(0,1,t);
+                            notch+=joint*joint*.54f;
+                        }
+                    }
+                    if(sides>=24 && j>2)
+                    {
+                        // Break the upper shoulder into flaking plates. The
+                        // root, cap centre and all plant sockets stay in place.
+                        float cleave=Pow(Abs(Sin(6*a+fault+.65f*t)),12);
+                        float fade=Sin(PI*InverseLerp(.54f,1.02f,t));
+                        float face=Sin(13*a+seed+1.44f*t);
+                        r*=1-(.115f*cleave+.034f*face)*fade;
+                        level-=face*face*.015f*fade;
+                        notch+=fade*(.85f*cleave+.26f*face);
                     }
                     float y=Lerp(foot,top,level);
                     mesh.Point(new Vector3(x+lean*t+r*Cos(a)*rx,y,z+r*Sin(a)*rz),
-                        tint*(.67f+.32f*t+.084f*Cos(seed+i*5)-.13f*notch));
+                        Limestone(.67f+.32f*t+.084f*Cos(seed+i*5)-.18f*notch));
                 }
                 if (j!=0) mesh.Strip(first,sides,true);
             }
-            mesh.Lid(sides,new(x+lean,top+crown,z),tint);
+            mesh.Lid(sides,new(x+lean,top+crown,z),Limestone(1));
         }
 
         void Rock(float x,float z,float rx,float rz,float top,float foot=-16,float lean=0) =>
@@ -186,6 +205,7 @@ namespace NullSpace.EditorTools
             var tile=(FloorToInt(x/18),FloorToInt(z/18));
             if (!crowns.TryGetValue(tile,out var crown)) crowns.Add(tile,crown=new PineCrown());
             float phase=x*.71f+z*1.27f;
+            bool summit=z>33 && z<76;
             float wind=.97f+.39f*Sin(phase);
             float height=.95f+.16f*Cos(phase*3);
             var root=new Vector3(x,y,z);
@@ -235,7 +255,13 @@ namespace NullSpace.EditorTools
             for (int k=0;k<4;k++)
             {
                 float a=phase+1.57f*k;
-                var knee=At(.36f*Cos(a),-.03f,.39f*Sin(a));
+                var knee=At(.36f*Cos(a),summit?.106f+.057f*Sin(a):-.03f,.39f*Sin(a));
+                if (summit)
+                {
+                    Vector3 spur=At(.54f*Cos(a+.37f),.028f,.51f*Sin(a+.37f));
+                    Branch(knee,spur,.065f);
+                    Branch(spur,At(.69f*Cos(a+.63f),-.33f,.63f*Sin(a+.63f)),.038f);
+                }
                 Branch(At(.09f,.27f,0),knee,.11f);
                 var ankle=At(.68f*Cos(a),-.47f,.71f*Sin(a));
                 Branch(knee,ankle,.072f);
@@ -254,7 +280,31 @@ namespace NullSpace.EditorTools
                 float offset=i switch { 0=>1.99f,1=>-.96f,2=>.56f,3=>1.83f,4=>-.28f,_=>1 };
                 offset+=.26f*Sin(phase+i*7);
                 var end=At(offset,h,i==2?.96f:.56f*Sin(i*11+phase));
-                Branch(i<3?elbow:joint,end,.067f);
+                Vector3 basePoint=i<3?elbow:joint;
+                if(summit)
+                {
+                    Vector3 crook=Vector3.Lerp(basePoint,end,.55f)+
+                        size*new Vector3(.1f*Sin(phase+i),-.17f,.29f*Cos(phase+3*i));
+                    Branch(basePoint,crook,.083f);
+                    Branch(crook,end,.059f);
+                    if(i%2==0)
+                    {
+                        var bud=crook+rotation*(size*new Vector3(-.21f,.215f,.44f));
+                        Branch(crook,bud,.043f);
+                        crown.Bough(bud,.38f*size,phase+i,4);
+                    }
+                }
+                else if(size>.86f && z>3 && z<32)
+                {
+                    var joint2=Vector3.Lerp(basePoint,end,.63f)+rotation*
+                        new Vector3(.13f*Cos(phase+i),-.08f,.18f*Sin(phase+i))*size;
+                    Branch(basePoint,joint2,.076f);
+                    Branch(joint2,end,.051f);
+                    var spur=joint2+rotation*new Vector3(-.18f,.21f,.32f)*size;
+                    Branch(joint2,spur,.038f);
+                    crown.Bough(spur,.29f*size,phase+i,3);
+                }
+                else Branch(basePoint,end,.067f);
                 int fans=Cos(phase+i*11)>.23f ? 4 : 3;
                 for (int j=0;j<fans;j++)
                 {
@@ -303,10 +353,69 @@ namespace NullSpace.EditorTools
             }
         }
 
+        // A repeating volume of valley fog, baked once per generated garden.
+        // Channels carry extinction and transmittance towards the morning sun.
+        // The floor is dense at every XZ. Only the tops break into separate cells.
+        static Texture3D ValleyClouds()
+        {
+            const int n=160, levels=40;
+            const int row=n*levels;
+            var tex=new Texture3D(n,levels,n,TextureFormat.RG16,false) {
+                name="Valley cloud density and sunlight",filterMode=FilterMode.Bilinear,
+                wrapMode=TextureWrapMode.Repeat,wrapModeV=TextureWrapMode.Clamp
+            };
+            var voxels=new byte[2*row*n];
+            // Map x and z around a torus so every octave meets across both seams.
+            float Field(float x,float z,float y,float scale)
+            {
+                float a=Cos(x)*scale,b=Sin(x)*scale,c=Cos(z)*scale,d=Sin(z)*scale;
+                return .52f*PerlinNoise(29+a+.73f*d+y,31+c+.58f*b-.38f*y)
+                    +.48f*PerlinNoise(70+b-.72f*c-.48f*y,53+d+.6f*a+.85f*y);
+            }
+            for(int z=0;z<n;z++)
+            for(int x=0;x<n;x++)
+            {
+                float u=2*PI*x/n,v=2*PI*z/n;
+                float mass=Field(u,v,0,1.82f);
+                float hill=Field(u,v,1.47f,3.81f);
+                float summit=2.17f+11.67f*(mass-.5f)+7.9f*(hill-.5f);
+                for(int y=0;y<levels;y++)
+                {
+                    float h=(y+.5f)*.25f-3;
+                    float curl=Field(u+.041f*hill,v+.063f*mass,h*.39f,6.9f);
+                    float detail=Field(u,v,h*.97f,14.5f);
+                    float top=summit+5.46f*(curl-.5f)+2.44f*(detail-.5f);
+                    float density=SmoothStep(0,1,InverseLerp(-1.16f,1.64f,top-h));
+                    density*=1-SmoothStep(0,1,InverseLerp(5.25f,6.8f,h));
+                    voxels[2*(x+y*n+z*row)]=(byte)RoundToInt(255*density);
+                }
+            }
+            // Integrate in light space off-line. The runtime march needs only one
+            // filtered fetch per step and no secondary shadow rays.
+            for(int z=0;z<n;z++)
+            for(int y=0;y<levels;y++)
+            for(int x=0;x<n;x++)
+            {
+                float tau=0;
+                for(int k=1;k<=19 && y+k<levels;k++)
+                {
+                    int i=(x+(k+1)/3)%n+(y+k)*n+((z+k)%n)*row;
+                    tau+=voxels[2*i]*(.352f/255);
+                }
+                voxels[2*(x+y*n+z*row)+1]=(byte)RoundToInt(255*Exp(-tau));
+            }
+            tex.SetPixelData(voxels,0);
+            tex.Apply(false,true);
+            return tex;
+        }
+
         void CloudSea()
         {
             // The old Mist plane started behind the summit. A single rolling sheet now
             // runs under both shores, rising into cloud banks only outside the garden.
+            var volume=ValleyClouds();
+            art.Surface("Cliff").SetTexture("_Valley",volume);
+            art.Surface("CloudBank").SetTexture("_Valley",volume);
             var sea=new LandscapeMesh();
             const int width=108;
             for (int row=0;row<98;row++)
@@ -449,6 +558,14 @@ namespace NullSpace.EditorTools
                 float h=Abs(x-23.4f)<4 ? 6.74f : 7.14f+.84f*Sin(i*13);
                 Rock(x,z,2.33f+Sin(i),2.46f,h,-14,Sin(a));
             }
+            // Low flanking spurs at the foot of the terrace. Leave the
+            // octagonal window and its distant view of the study unobstructed.
+            Rock(15.1f,63.3f,2.27f,1.87f,8.47f);
+            Pine(15.08f,8.45f,63.22f,1.12f,204);
+            Ledge(15.25f,7.91f,62.84f,1.86f,1.23f,7);
+            Rock(32.39f,65.07f,1.99f,2.75f,8.73f);
+            Pine(32.5f,8.72f,65.16f,.94f,32);
+            Ledge(32.26f,8.1f,64.39f,1.56f,1.21f,4);
             Rock(33.7f,68,3.4f,5,7.7f);
             Pine(33.92f,7.64f,68,.86f,9);
             Rock(11,73,5,6,8.1f);
@@ -473,13 +590,45 @@ namespace NullSpace.EditorTools
             Pine(39.27f,9.19f,55,.84f,153);
             Ledge(38.97f,8.37f,55.4f,1.97f,1.29f,1);
             Ledge(37.58f,6.88f,54.8f,2.52f,1.73f,2);
-            for (int i=0;i<13;i++)
-            {
-                float x=15.4f+i*1.33f;
-                float h=7.39f+.38f*Sin(i*24);
-                Rock(x,61.9f,.88f,1.15f,h,2);
-                if (i==1) Pine(x,h-.46f,60.99f,.43f,90);
-            }
+            // Beds of unequal length under the terrace. Two deep breaks
+            // carry mist up between the projecting spurs. Keep every crest
+            // below the walking surface and the centre clear for the gallery.
+            foreach(var (x,z,w,d,h,lean) in new (float,float,float,float,float,float)[]{
+                (16,61.63f,2.19f,1.72f,7.83f,-.81f),(17,60.8f,1.27f,1.2f,5.69f,.27f),
+                (18.93f,61.9f,2.47f,1.03f,7.58f,.41f),(21.25f,62.5f,1.14f,1.36f,6.9f,-.57f),
+                (23.4f,62.17f,2.83f,1.4f,7.61f,.5f),(25.36f,61.5f,1.23f,1.47f,6.65f,-.49f),
+                (27.21f,61.87f,1.44f,1.38f,7.22f,.42f),(29.73f,61.85f,2.44f,1.7f,7.81f,-.4f),
+                (31.35f,60.69f,1.65f,1.5f,5.72f,.69f)})
+                Rock(x,z,w,d,h,-9,lean);
+            Ledge(16.4f,6.88f,60.32f,2.2f,1.11f,51);
+            Ledge(19.47f,4.9f,60.77f,1.61f,1.09f,83);
+            Ledge(29.07f,6.84f,60.79f,2.62f,1.33f,14);
+            Pine(16.73f,6.52f,60.28f,.75f,90);
+            Pine(19.06f,4.45f,60.47f,.52f,138);
+            Pine(30.4f,6.29f,60.66f,.88f,39);
+            // The northern escarpment has two long, dipping beds, a
+            // low saddle and three projecting shoulders below the terrace.
+            foreach(var (x,z,w,d,h,lean) in new (float,float,float,float,float,float)[]{
+                (12.2f,58.4f,2.96f,2.14f,6.43f,.67f),(14.7f,57.1f,1.56f,1.53f,5.59f,.45f),
+                (17.33f,58.3f,2.12f,2.32f,5.12f,-.61f),(19.1f,58,1.19f,1.4f,4.51f,-.76f),
+                (24.1f,59.9f,3.32f,2.06f,4.8f,.57f),(26.6f,59.1f,1.9f,1.4f,6.15f,-.32f),
+                (28.8f,57.6f,1.6f,1.82f,6.43f,-.6f),(31.31f,58.7f,2.02f,2.74f,4.6f,1.32f)})
+                Rock(x,z,w,d,h,-8,lean);
+            Ledge(27.65f,5.61f,57.5f,2.47f,.91f,27);
+            Ledge(13.8f,5.37f,57.71f,2.97f,.83f,52);
+            Pine(12.82f,6.42f,58.45f,.89f,98);
+            Pine(28.25f,6.39f,57.6f,.62f,213);
+            // Mid-distance silhouettes frame the tower without closing the
+            // upper gap or extending the landing into the borrowed span.
+            Rock(9.8f,48,2.9f,3.35f,11.46f,-14,-.8f);
+            Ledge(10.95f,9.71f,46.36f,1.97f,1.18f,33);
+            Pine(10.41f,9.39f,46.41f,1.05f,163);
+            Rock(12.62f,45,1.29f,2.2f,6.43f,-14,.56f);
+            Pine(13.12f,6.31f,45,.52f,55);
+            Rock(33.16f,49,2.31f,2.65f,7.64f,-13,.94f);
+            Rock(32.07f,46.52f,1.01f,1.24f,5.44f,-13,-.21f);
+            Pine(34.12f,7.61f,48.96f,1.16f,67);
+            Pine(31.81f,5.31f,46.49f,.56f,28);
             // Lower spurs split the silhouettes; leave the upper window clear.
             for (int i=0;i<12;i++)
             {
@@ -488,6 +637,12 @@ namespace NullSpace.EditorTools
                 float h=3.5f+3*Sin(i*13)+2.6f*Cos(i*5);
                 Rock(x+Sin(i*2)*3,z,3+Cos(i),5,h,-13,2*Sin(i));
             }
+            // Stepped saddles lead away from the centre line. Each cluster
+            // has a distinct skyline above a much broader shoulder.
+            RidgePeak(Patch(cliffs,2,71),2,71,7.8f,5.2f,16.9f,83);
+            RidgePeak(Patch(cliffs,4,68),4,68,4.2f,3.8f,12.2f,46);
+            RidgePeak(Patch(cliffs,45,86),45,86,7.8f,6.3f,19.5f,44);
+            RidgePeak(Patch(cliffs,40,79),40,79,4.4f,5.9f,13.8f,36);
             // Stagger the middle distance on the two sides of the crossing.
             foreach (int side in new[]{-1,1})
             for (int i=0;i<6;i++)
@@ -499,6 +654,17 @@ namespace NullSpace.EditorTools
                 RidgePeak(Patch(cliffs,x,z),x+side*3,z+3,3.48f,4.2f,h*.79f,i*4+side);
                 if (i%2==0)
                     RidgePeak(Patch(cliffs,x,z),x-side*3.6f,z-2.4f,2.1f,2.6f,h*.82f,i*7+side);
+            }
+            if (P32Composition)
+            {
+                // First reachable view from H: one low, asymmetrical marker
+                // in the white before the far tower foundation reappears.
+                // Solid green, not another tall silhouette on the skyline.
+                // Keep x=23.4 and the borrowed corridors entirely untouched.
+                Rock(18.41f,36.3f,4.45f,4.3f,7.61f,-14,-.79f);
+                Rock(17.28f,35.47f,2.04f,2.65f,6.24f,-12,.31f);
+                Ledge(18.03f,6.75f,34.89f,1.84f,.98f,21);
+                Pine(17.94f,7.44f,36.04f,.76f,181);
             }
             FlushLandscape("Summit");
 
@@ -575,6 +741,9 @@ namespace NullSpace.EditorTools
             LakeEdges();
             DetailBanks();
             TerraceFace();
+            foreach(var patch in distantTrees)
+                patch.Value.Emit(scenery,$"Ridge grove {patch.Key}",art.Surface("paint"));
+            distantTrees.Clear();
         }
     }
 }

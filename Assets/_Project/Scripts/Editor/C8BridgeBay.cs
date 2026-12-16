@@ -7,45 +7,28 @@ namespace NullSpace.EditorTools
 {
     public sealed partial class C8P0aBuilder
     {
-        // One centre bay, shared by the three movable bridges. Leave the originals
-        // across the water light and recognisable, and the framing ghosts untouched.
-        const int SampleBay = 2;
+        // The five bays travel as a single mesh, shared by A, B and E.
+        // The source across the water and the framing ghost keep their silhouettes.
         const float BayPitch = 2.5f;
-        const float BayStart = .25f + SampleBay * BayPitch;
-        const float BayEnd = BayStart + BayPitch;
         Mesh bridgeJoinery;
 
-        void FitBridgeBay(Transform bridge)
+        void FitBridgeBays(Transform bridge)
         {
+            // Preserve both red Notch renderers, stringers, roof and the separate
+            // collision hierarchy. The paving includes its own recessed bed.
             var geometry=bridge.Find("Geometry");
-            // Renderer and collider hierarchies are independent. The deck outside
-            // the bay keeps its original UV scale and finish on both approaches.
-            var deck=geometry.Find("Deck");
-            void Fit(Transform part,float left,float right)
-            {
-                part.localPosition=new((left+right)*.5f,-.15f,0);
-                part.localScale=new(right-left,.3f,2);
-                part.GetComponent<MeshFilter>().sharedMesh=Profile(part.localScale);
-            }
-            Fit(deck,0,BayStart);
-            var farDeck=Object.Instantiate(deck,geometry,false);
-            farDeck.name="Far deck";
-            Fit(farDeck,BayEnd,data.span);
             foreach(var child in geometry.Cast<Transform>().ToArray())
-            {
-                float x=child.localPosition.x;
-                if (x>=BayStart && x<=BayEnd && child.name is "Post" or "Bar" or "Rail")
+                if (child.name is "Deck" or "Post" or "Bar" or "Rail")
                     Object.DestroyImmediate(child.gameObject);
-            }
+
             var bay=Group("Bay joinery",bridge);
-            bay.localPosition=new((BayStart+BayEnd)*.5f,0,0);
+            bay.localPosition=new(data.span*.5f,0,0);
             if (!bridgeJoinery) bridgeJoinery=new GardenJoinery(this,fineRings:true).Build();
             bay.gameObject.AddComponent<MeshFilter>().sharedMesh=bridgeJoinery;
             bay.gameObject.AddComponent<MeshRenderer>().sharedMaterial=art.Surface("BridgeBay");
         }
 
-        // Assemble in metres around the midpoint. Bevels are actual faces, even
-        // along the narrow brass mouldings. Stamp all members into one mesh.
+        // Assemble in metres about the midpoint. Alpha encodes the finish.
         sealed partial class GardenJoinery
         {
             readonly C8P0aBuilder builder;
@@ -61,6 +44,7 @@ namespace NullSpace.EditorTools
                 Bronze=new(158,99,43,85), Brass=new(214,165,85,85),
                 Stone=new(127,134,129,170), Slate=new(76,86,87,170);
 
+            bool plainBay;
             readonly bool fineRings;
             public GardenJoinery(C8P0aBuilder builder,bool fineRings=false)
             {
@@ -71,7 +55,10 @@ namespace NullSpace.EditorTools
             void Block(Vector3 at,Vector3 size,Color32 finish,Quaternion? rotation=null)
             {
                 var orientation=rotation??Quaternion.identity;
-                var profile=builder.Profile(size);
+                // Keep the full chamfers for stone, columns and rails. On the
+                // flanking bays the thin inlays and slats have a square section.
+                var profile=plainBay && finish.a<160 && Min(size.x,Min(size.y,size.z))<.08f
+                    ? Resources.GetBuiltinResource<Mesh>("Cube.fbx") : builder.Profile(size);
                 int first=points.Count;
                 var vertices=profile.vertices;
                 var normals=profile.normals;
@@ -108,7 +95,7 @@ namespace NullSpace.EditorTools
                 // Tiny pins and leaf ribs do not need the handrail tessellation.
                 float radius=0;
                 foreach(var ring in rings) radius=Max(radius,ring.y);
-                int steps=fineRings || radius>.106f ? 16 : radius>.037f ? 10 : 6;
+                int steps=(fineRings && !plainBay) || radius>.106f ? 16 : radius>.037f ? 10 : 6;
                 var across=Vector3.Cross(axis,Abs(axis.y)>.9f?Vector3.forward:Vector3.up).normalized;
                 var high=Vector3.Cross(axis,across);
                 int first=points.Count;
@@ -140,14 +127,16 @@ namespace NullSpace.EditorTools
             void Stud(Vector3 center,int side) =>
                 Turn(center,Vector3.back*side,Brass,1,new(-.006f,.022f),new(.009f,.021f),new(.017f,.012f));
 
-            void Paving()
+            void Paving(float center)
             {
-                Block(new(0,-.17f,0),new(2.5f,.26f,2),new(49,52,50,170));
+                // Slight tonal variation ties the stones to the span, not to
+                // a repeating panel. All top faces remain at the walk plane.
                 // The gaps are below the walk plane. Narrow edge courses carry
                 // the drip line, and half stones stagger the three middle courses.
                 void Slab(float a,float b,float z,float width,int value)
                 {
-                    Block(new((a+b)*.5f,-.024f,z),new(b-a-.006f,.048f,width-.006f),
+                    value+=RoundToInt(6*Sin((center+a)*4.9f+z*7.2f));
+                    Block(new(center+(a+b)*.5f,-.024f,z),new(b-a-.006f,.048f,width-.006f),
                         new((byte)(value-6),(byte)value,(byte)(value+2),255));
                 }
                 for(int j=-1;j<=1;j++)
@@ -164,9 +153,9 @@ namespace NullSpace.EditorTools
                 }
             }
 
-            void Column(int end,int side)
+            void Column(float x,int side)
             {
-                float x=end*1.25f,z=side*1.15f;
+                float z=side*1.15f;
                 void Layer(float y,float h,float b,Color32 c) =>
                     Block(new(x,y,z),new(b,h,b),c);
                 Layer(.047f,.112f,.296f,Slate);
@@ -182,19 +171,25 @@ namespace NullSpace.EditorTools
                 Layer(2.569f,.08f,.253f,Teal);
                 Layer(2.632f,.054f,.283f,Walnut);
                 // Keep the red notch on the adjacent open bay completely visible.
-                if (!(end==-1 && side==1))
+                if (!(side==1 && (x==-1.25f || x==-3.75f)))
                 {
                     Layer(1,.182f,.216f,Walnut);
                     foreach(int s in Signs) Layer(1+s*.084f,.014f,.222f,Bronze);
                 }
                 // Stepped corbel and diagonal knee, facing down the bridge.
-                Block(new(x,2.733f,z),new(.49f,.166f,.296f),Red);
-                Block(new(x,2.83f,z),new(.68f,.049f,.312f),Teal);
-                Block(new(x,2.852f,z),new(.71f,.016f,.322f),Brass);
-                Strip(new(x,2.28f,z),new(x-end*.5f,2.79f,z),.107f,.178f,Walnut);
-                Strip(new(x-end*.08f,2.4f,z-side*.091f),new(x-end*.45f,2.776f,z-side*.091f),
-                    .023f,.016f,Bronze);
+                bool terminal=Abs(x)==6.25f;
+                Block(new(x,2.733f,z),new(terminal?.39f:.49f,.166f,.296f),Red);
+                Block(new(x,2.83f,z),new(terminal?.43f:.68f,.049f,.312f),Teal);
+                Block(new(x,2.852f,z),new(terminal?.45f:.71f,.016f,.322f),Brass);
+                foreach(int dir in Signs)
+                {
+                    if (x*dir>=6.25f) continue;
+                    Strip(new(x,2.28f,z),new(x+dir*.5f,2.79f,z),.107f,.178f,Walnut);
+                    Strip(new(x+dir*.08f,2.4f,z-side*.091f),new(x+dir*.45f,2.776f,z-side*.091f),
+                        .023f,.016f,Bronze);
+                }
                 // The copper pin sits proud of its square washer.
+                if (plainBay) return;
                 foreach(float y in new[]{.39f,2.735f})
                 {
                     float face=z-side*(y<1?.112f:.15f);
@@ -203,78 +198,124 @@ namespace NullSpace.EditorTools
                 }
             }
 
-            void Railing(int side)
+            void Railing(float center,int side)
             {
                 float z=side*1.15f;
                 void Rail(float y,float h,float d,Color32 c) =>
-                    Block(new(0,y,z),new(2.31f,h,d),c);
+                    Block(new(center,y,z),new(2.31f,h,d),c);
                 Rail(.132f,.108f,.131f,Walnut);
                 Rail(.196f,.027f,.142f,Teal);
                 Rail(.927f,.053f,.117f,Ebony);
                 Rail(.962f,.021f,.156f,Bronze);
                 Rail(1.012f,.095f,.158f,Walnut);
-                Turn(new(0,1.049f,z),Vector3.right,Cedar,.63f,
+                Turn(new(center,1.049f,z),Vector3.right,Cedar,.63f,
                     new(-1.11f,.055f),new(-1.03f,.069f),new(1.03f,.069f),new(1.11f,.055f));
                 Rail(2.357f,.083f,.104f,Teal);
                 Rail(2.306f,.021f,.115f,Bronze);
                 for(int i=0;i<4;i++)
                 {
-                    float u=-.75f+i*.5f;
-                    Block(new(u,1.534f,z),new(.052f,2.79f,.075f),Walnut);
+                    float u=center-.75f+i*.5f;
+                    if(plainBay && Abs(center)<4 && (i==1 || i==2))
+                    {
+                        Block(new(u,.532f,z),new(.052f,.779f,.075f),Walnut);
+                        Block(new(u,2.617f,z),new(.052f,.617f,.075f),Walnut);
+                    }
+                    else Block(new(u,1.534f,z),new(.052f,2.79f,.075f),Walnut);
+                    if (plainBay)
+                    {
+                        Block(new(u,1.103f,z),new(.078f,.061f,.095f),Bronze);
+                        Block(new(u,.241f,z),new(.078f,.078f,.095f),Red);
+                        continue;
+                    }
                     Block(new(u,1.092f,z),new(.093f,.031f,.111f),Ebony);
                     foreach(float y in new[]{.246f,.859f,1.122f,2.25f})
                         Block(new(u,y,z),new(.081f,.089f,.095f),y>1?Bronze:Red);
                 }
-                // Pierced lozenges, set above eye height. Keep the lower view open.
-                for(int i=-1;i<=1;i++)
-                foreach(int a in Signs)
-                foreach(int b in Signs)
-                    Strip(new(i*.5f,2.609f+a*.208f,z),new(i*.5f+b*.25f,2.609f,z),.037f,.065f,Red);
+                // The bank bays get a low comb. In the next pair the
+                // two middle bars stop at the sill, opening a moon fan.
+                if(plainBay && Abs(center)>4)
+                {
+                    foreach(int d in Signs)
+                    for(int k=0;k<3;k++)
+                    {
+                        float x=center+d*(.195f+.171f*k);
+                        Block(new(x,.556f,z),new(.027f,.69f,.046f),Teal);
+                    }
+                    Rail(.66f,.041f,.063f,Red);
+                }
+                if(plainBay && Abs(center)<4)
+                {
+                    Hoop(new(center,1.69f,z),.559f,.039f,.061f,Teal,24);
+                    Hoop(new(center,1.69f,z),.531f,.009f,.052f,Brass,24);
+                    foreach(int d in Signs)
+                    foreach(int e in Signs)
+                        Strip(new(center+d*.396f,1.69f+e*.396f,z),
+                            new(center+d*.75f,1.69f+e*.569f,z),.046f,.058f,Red);
+                }
+                // Pierced lozenges frame only the central lotus.
+                if (!plainBay)
+                {
+                    for(int i=-1;i<=1;i++)
+                    foreach(int a in Signs)
+                    foreach(int b in Signs)
+                        Strip(new(i*.5f,2.609f+a*.208f,z),new(i*.5f+b*.25f,2.609f,z),.037f,.065f,Red);
+                }
                 foreach(int s in Signs)
                 {
-                    float u=s*1.098f;
+                    float u=center+s*1.098f;
                     Block(new(u,1,z),new(.117f,.18f,.185f),Teal);
                     Block(new(u-s*.057f,1,z),new(.022f,.197f,.196f),Bronze);
+                    Strip(new(center+s*1.16f,.57f,z),new(center+s*.84f,.93f,z),.073f,.11f,Red);
+                    if (plainBay) continue;
                     Stud(new(u,1,z-side*.094f),side);
                     // Cap the end grain of the rolled handrail at the socket.
                     Turn(new(u,1.049f,z),Vector3.right*s,Bronze,.68f,
                         new(-.075f,.071f),new(-.056f,.082f),new(-.04f,.076f));
-                    Strip(new(s*1.16f,.57f,z),new(s*.84f,.93f,z),.073f,.11f,Red);
                 }
             }
 
-            void Soffit()
+            void Soffit(float center)
             {
                 for(int i=-5;i<=5;i++)
-                    Block(new(i*.22f,3.154f,0),new(.218f,.076f,2.15f),i%3==0?Walnut:Ebony);
+                    Block(new(center+i*.22f,3.154f,0),new(.218f,.076f,2.15f),i%3==0?Walnut:Ebony);
                 for(int i=-4;i<=4;i++)
-                    Block(new(i*.24f,3.071f,0),new(.076f,.111f,2.23f),Cedar);
-                foreach(int s in Signs)
+                    Block(new(center+i*.24f,3.071f,0),new(.076f,.111f,2.23f),Cedar);
+                foreach(int side in Signs)
                 {
-                    float x=s*1.25f;
-                    Block(new(x,2.878f,0),new(.206f,.246f,2.96f),Walnut);
-                    Block(new(x,2.766f,0),new(.223f,.064f,2.91f),Teal);
-                    Block(new(x,2.824f,0),new(.217f,.019f,2.96f),Brass);
-                    Block(new(0,2.982f,s*.632f),new(2.43f,.133f,.126f),Red);
-                    Block(new(0,2.917f,s*.632f),new(2.46f,.023f,.142f),Bronze);
-                    foreach(int side in Signs)
-                    {
-                        Block(new(x,2.679f,side*.958f),new(.197f,.126f,.59f),Red);
-                        Block(new(x,2.625f,side*.958f),new(.212f,.042f,.615f),Teal);
-                        Block(new(x,2.562f,side*.991f),new(.18f,.094f,.36f),Walnut);
-                        // Splayed bracket under the tie beam.
-                        Block(new(x,2.52f,side*.819f),new(.122f,.101f,.776f),Red,
-                            Quaternion.Euler(side*33,0,0));
-                        // Recessed chevron on the inner cheek of each bracket.
-                        var toe=new Vector3(x-s*.065f,2.35f,side*1.076f);
-                        var head=new Vector3(x-s*.065f,2.71f,side*.522f);
-                        Block((toe+head)*.5f,new(.018f,.041f,.655f),Teal,
-                            Quaternion.Euler(side*33,0,0));
-                        foreach(var pin in new[]{.12f,.84f})
-                            Turn(Vector3.Lerp(toe,head,pin),Vector3.left*s,Brass,1,
-                                new(0,.022f),new(.011f,.024f),new(.02f,.012f));
-                    }
+                    Block(new(center,2.982f,side*.632f),new(2.43f,.133f,.126f),Red);
+                    Block(new(center,2.917f,side*.632f),new(2.46f,.023f,.142f),Bronze);
                 }
+            }
+
+            // One tie per column pair. Adjacent bays meet on this same timber.
+            void Tie(float x)
+            {
+                int s=x<0 ? -1 : 1;
+                Block(new(x,2.878f,0),new(.206f,.246f,2.96f),Walnut);
+                Block(new(x,2.766f,0),new(.223f,.064f,2.91f),Teal);
+                Block(new(x,2.824f,0),new(.217f,.019f,2.96f),Brass);
+                foreach(int side in Signs)
+                {
+                    Block(new(x,2.679f,side*.958f),new(.197f,.126f,.59f),Red);
+                    Block(new(x,2.625f,side*.958f),new(.212f,.042f,.615f),Teal);
+                    Block(new(x,2.562f,side*.991f),new(.18f,.094f,.36f),Walnut);
+                    // Splayed bracket under the tie beam.
+                    Block(new(x,2.52f,side*.819f),new(.122f,.101f,.776f),Red,
+                        Quaternion.Euler(side*33,0,0));
+                    // Recessed chevron on the inner cheek of each bracket.
+                    var toe=new Vector3(x-s*.065f,2.35f,side*1.076f);
+                    var head=new Vector3(x-s*.065f,2.71f,side*.522f);
+                    Block((toe+head)*.5f,new(.018f,.041f,.655f),Teal,
+                        Quaternion.Euler(side*33,0,0));
+                    if (plainBay) continue;
+                    foreach(var pin in new[]{.12f,.84f})
+                        Turn(Vector3.Lerp(toe,head,pin),Vector3.left*s,Brass,1,
+                            new(0,.022f),new(.011f,.024f),new(.02f,.012f));
+                }
+            }
+
+            void Lotus()
+            {
                 // Inset octagonal panel echoes the framing window and gate rosette.
                 Block(new(0,2.994f,0),new(1.066f,.071f,1.066f),Teal);
                 for(int i=0;i<8;i++)
@@ -301,16 +342,46 @@ namespace NullSpace.EditorTools
                     new(0,.082f),new(.043f,.086f),new(.057f,.06f),new(.072f,.028f));
             }
 
-            public Mesh Build()
+            void Threshold(int end)
             {
-                Paving();
+                // Quarter-metre end stones sit between the last column and the
+                // bank. A short return closes the exposed end of the ceiling.
                 foreach(int side in Signs)
                 {
-                    foreach(int end in Signs) Column(end,side);
-                    Railing(side);
+                    Block(new(end*6.375f,-.024f,side*.5f),new(.244f,.048f,.994f),new(128,133,132,255));
+                    Block(new(end*6.375f,3.119f,side*.52f),new(.25f,.122f,1.04f),Walnut);
+                    Block(new(end*6.455f,2.88f,side*1.15f),new(.026f,.27f,.271f),Teal);
                 }
-                Soffit();
-                return Bake("Covered bridge centre bay");
+                Block(new(end*6.453f,3.056f,0),new(.072f,.087f,2.72f),Red);
+                Block(new(end*6.453f,3.013f,0),new(.076f,.018f,2.74f),Bronze);
+            }
+
+            public Mesh Build()
+            {
+                Block(new(0,-.17f,0),new(builder.data.span,.26f,2),new(49,52,50,170));
+                for(int i=-2;i<=2;i++)
+                {
+                    plainBay=i!=0;
+                    float center=i*BayPitch;
+                    Paving(center);
+                    Soffit(center);
+                    foreach(int side in Signs)
+                    {
+                        // The second bay is open on the two red markers' side.
+                        if (i==-1 && side==1) continue;
+                        Railing(center,side);
+                    }
+                    if (i==0) Lotus();
+                }
+                for(int i=0;i<6;i++)
+                {
+                    float x=(i-2.5f)*BayPitch;
+                    plainBay=Abs(x)>1.25f;
+                    foreach(int side in Signs) Column(x,side);
+                    Tie(x);
+                }
+                foreach(int end in Signs) Threshold(end);
+                return Bake("Covered bridge five bays");
             }
 
             public Mesh Bake(string name)

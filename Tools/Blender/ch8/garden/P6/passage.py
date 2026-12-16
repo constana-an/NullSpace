@@ -47,7 +47,7 @@ def run(x,z,along_z):
         else: box(t,x+u,y,z+offset,w,h,d)
     return member
 
-def wall(M,a,b,y,sign,windows):
+def wall(M,a,b,y,sign,windows,corner_reveal=None):
     # Openings are filled with through-lattices. Solid wall and skirt finish
     # behind the posts, not through the opening. Faces follow collision planes.
     length=b-a
@@ -62,8 +62,23 @@ def wall(M,a,b,y,sign,windows):
     M(dark,c,y+.372,-sign*.049,length,.37,.059)
     # Use a full-depth head and sill so the reveal reads when walking past it.
     for p,q in ((.65,.98),(2.28,3.68)):
-        M(pale,c,y+(p+q)/2,-sign*.083,length,q-p,.159)
+        if not corner_reveal:
+            M(pale,c,y+(p+q)/2,-sign*.083,length,q-p,.159)
+        else:
+            # Cut the same final bay from sill to exposed eave, rather than
+            # drawing another window at the normal shopfront sill height.
+            l,r=corner_reveal
+            for start,end in ((a,l),(r,b)):
+                M(pale,(end+start)/2,y+(p+q)/2,-sign*.083,end-start,q-p,.159)
+            if p>1:
+                crest=2.85
+                M(pale,(l+r)/2,y+(crest+q)/2,-sign*.083,r-l,q-crest,.159)
     last=a
+    if corner_reveal:
+        l,r=corner_reveal
+        assert a<l<r<windows[0][0]-windows[0][1]/2
+        M(pale,(l+a)/2,y+1.63,-sign*.083,l-a,1.30,.159)
+        last=r
     for u,width in windows:
         l,r=u-width/2,u+width/2
         if l>last: M(pale,(l+last)/2,y+1.63,-sign*.083,l-last,1.3,.159)
@@ -101,10 +116,16 @@ def post(M,u,y,s):
     for i in range(3):
         M(red if i==1 else wood,u,y+2.252+i*.086,s*(.047+.032*i),.24+.126*i,.082,.209+.051*i)
 
-def lamp(M,u,y,s,x,z):
-    # Enclosed wall lantern, with a short light radius and a shield above.
+def lamp(M,u,y,s,x,z,through_shade=False):
+    # On the study corner the same supported fixture now sits in a
+    # ventilated open bay. Reveal its silk side under the fixed hood;
+    # the original light source and the other four shades remain fixed.
     h=y+1.864
-    M(dark,u,h,s*.042,.37,.684,.098)
+    if through_shade:
+        u-=.134
+        M(dark,u,h+.272,s*.024,.37,.162,.098)
+    else:
+        M(dark,u,h,s*.042,.37,.684,.098)
     M('paper',u,h,s*.153,.268,.413,.179)
     for side in (-1,1):
         M(wood,u+side*.136,h,s*.155,.025,.438,.209)
@@ -213,7 +234,8 @@ floor(27.2,29.6,9.2,16.7,8,4,10)
 floor(26.6,29.6,16.7,22.4,8,5,8)
 east=run(29.6,0,True)
 west=run(26.76,0,True)
-wall(east,9.1,22.4,8,-1,[(11.83,1.94),(15.38,1.96),(18.91,1.98)])
+wall(east,9.1,22.4,8,-1,[(11.83,1.94),(15.38,1.96),(18.91,1.98)],
+     corner_reveal=(9.186,10.76))
 wall(west,8.88,18.3,8,1,[])
 wall(west,20.76,22.4,8,1,[])
 # The book presses occupy the existing 44 cm setback only, outside the lane.
@@ -247,7 +269,7 @@ for i in range(4):
         box(red,28.18+s*1.116,10.666,z,.598,.172,.188)
         box(trim,28.18+s*1.116,10.565,z,.468,.029,.207)
         box(wood,28.18+s*.998,10.526,z,.626,.095,.108,s*.59)
-    if i in (0,2,3): lamp(east,z,8,-1,29.202,z)
+    if i in (0,2,3): lamp(east,z,8,-1,29.202,z,through_shade=(i==0))
 for x in (27.41,28.87):
     box(red,x,11.097,15.762,.144,.195,13.171)
     box(trim,x,10.998,15.762,.17,.026,13.18)

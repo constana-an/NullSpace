@@ -8,6 +8,16 @@ namespace NullSpace.Playtests
         public C8Window window;
         public string Station;
 
+        // Both E stations watch the same loan, including restore and remote return.
+        public Renderer loanLights;
+
+        void LateUpdate()
+        {
+            if (!loanLights) return;
+            bool lit = window && Returning;
+            if (loanLights.enabled != lit) loanLights.enabled = lit;
+        }
+
         bool Returning => window.Current != C8Window.Piece.None;
         public bool CanInteract => isActiveAndEnabled && window.CanInteract &&
             (window.first != C8Window.Piece.Pavilion || window.input.Motor.FeetPosition.x < transform.position.x + 1.5f) &&

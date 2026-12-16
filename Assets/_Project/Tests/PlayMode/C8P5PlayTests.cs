@@ -55,6 +55,120 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ValleySharesOneVolumeAndOverlooksKeepTheDeckClear()
+        {
+            yield return LoadAndSettle();
+            var outer=Yard.transform.Find("Outer scenery");
+            var sea=outer.Find("Sea of clouds").GetComponent<MeshRenderer>();
+            var volume=sea.sharedMaterial.GetTexture("_Valley") as Texture3D;
+            Assert.IsNotNull(volume);
+            Assert.AreEqual(TextureWrapMode.Repeat,volume.wrapModeU);
+            Assert.AreEqual(TextureWrapMode.Clamp,volume.wrapModeV);
+            Assert.AreEqual(TextureWrapMode.Repeat,volume.wrapModeW);
+            var meshes=outer.GetComponentsInChildren<MeshRenderer>(true);
+            var rock=meshes.Where(r=>r.sharedMaterial.name=="Cliff").ToArray();
+            Assert.IsNotEmpty(rock);
+            foreach(var part in rock)
+                Assert.AreSame(volume,part.sharedMaterial.GetTexture("_Valley"),part.name);
+            Assert.IsTrue(meshes.Any(r=>r.name.StartsWith("Ridge grove ")));
+            var overlooks=meshes.Where(r=>r.name.StartsWith("Overlook ")).ToArray();
+            Assert.AreEqual(3,overlooks.Length);
+            foreach(var part in overlooks)
+            {
+                Assert.IsNull(part.GetComponent<Collider>());
+                var mesh=part.GetComponent<MeshFilter>().sharedMesh;
+                var v=mesh.vertices;
+                var faces=mesh.triangles;
+                for(int k=0;k<faces.Length;k+=3)
+                {
+                    var box=new Bounds(part.transform.TransformPoint(v[faces[k]]),Vector3.zero);
+                    box.Encapsulate(part.transform.TransformPoint(v[faces[k+1]]));
+                    box.Encapsulate(part.transform.TransformPoint(v[faces[k+2]]));
+                    if(box.min.y<10.1f && box.max.z>6.965f && box.min.z<9.035f)
+                        Assert.Fail(part.name+" intrudes into the high walk at "+box.center);
+                }
+            }
+        }
+
+
+        [UnityTest]
+        public IEnumerator CompletedGardenCheckpointRestoresTowerAndBorrowedGallery()
+        {
+            // P20b campaign save after the eleven-move walk.
+            const string snapshot = @"{""levelId"":""Level_C8_BorrowedScenery"",""layoutHash"":""C8.1-d0b6f509c9b8edf03524faeb318772c1"",""state"":{""layout"":""C8.1-d0b6f509c9b8edf03524faeb318772c1"",""run"":""f6038dbfb953420a8d189fe2e58919d4"",""zone"":17,""a"":2,""lastA"":2,""b"":1,""lastB"":1,""c"":4,""lastC"":4,""d"":5,""lastD"":5,""e"":0,""lastE"":2,""f"":9,""lastF"":9,""g"":0,""lastG"":10,""h"":13,""lastH"":13,""open"":true,""aligned"":true,""english"":false,""reached"":true},""previousCompletions"":0,""moves"":11,""seconds"":222.8531036376953}";
+            GameProgress.Current.MarkChapterCompleted(Chapters.Of(OperaSanctuaryProgress.Street).Id);
+            GameProgress.Current.MarkReached(SceneName);
+            Assert.IsTrue(CheckpointStore.Save(snapshot));
+            Assert.IsTrue(LevelFlow.EnterGarden());
+            yield return null;
+            yield return Settle(SceneName);
+            Assert.IsTrue(Yard.Reached);
+            Assert.AreEqual(C8Trial.Zone.Tower,Yard.trial.SafeZone);
+            CheckSolid(Yard.model,Piece.Garden);
+            Assert.AreEqual(Piece.None,Yard.crossing.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator StudyDetailsPreserveTheModelAndTheViewThroughTheWindow()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var grid=RenderSettings.skybox.GetTexture("_GardenGrid");
+            Assert.AreEqual(1,yard.GetComponent<C8ContactShade>().material.FindPass("Study air"));
+            foreach(var name in new[]{"Painted handscroll","Study archivolt","Study silk panels","Lamp fittings","Rear lattice"})
+            {
+                var detail=yard.Find(name);
+                Assert.IsNotNull(detail,name);
+                Assert.AreEqual(1,detail.gameObject.layer,name);
+                Assert.IsNull(detail.GetComponent<Collider>(),name);
+                var r=detail.GetComponent<MeshRenderer>();
+                Assert.AreSame(grid,r.sharedMaterial.GetTexture("_GardenGrid"),name);
+                if(name=="Rear lattice")
+                    Assert.Less(r.bounds.max.z,yard.Find("LookBack/RainCourt").position.z);
+                if(name=="Painted handscroll")
+                {
+                    var brushwork=r.sharedMaterial.GetTexture("_Wash");
+                    Assert.IsNotNull(brushwork);
+                    Assert.Greater(brushwork.mipmapCount,1);
+                    Assert.Less(r.bounds.max.z,20.79f,"Silk must not cover the miniature");
+                }
+                if(name=="Study archivolt")
+                {
+                    var mesh=r.GetComponent<MeshFilter>().sharedMesh;
+                    var vertices=mesh.vertices;
+                    var faces=mesh.triangles;
+                    for(int j=0;j<faces.Length;j+=3)
+                    {
+                        var b=new Bounds(vertices[faces[j]],Vector3.zero);
+                        b.Encapsulate(vertices[faces[j+1]]);
+                        b.Encapsulate(vertices[faces[j+2]]);
+                        if(b.min.x<.41f && b.max.x>-.41f && b.min.y<.51f && b.max.y> -1.47f)
+                            Assert.Fail($"Window decoration enters the central crossing at {b.center}");
+                    }
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ClosePlumsAndStudyFlagsStayOutsideFramingAndFooting()
+        {
+            yield return LoadAndSettle();
+            var meshes=Yard.GetComponentsInChildren<MeshFilter>(true);
+            var trees=meshes.Where(m=>m.name=="Plum branches and petals").ToArray();
+            Assert.AreEqual(2,trees.Length);
+            var flags=meshes.Single(m=>m.name=="Flags H01 Study");
+            foreach (var part in trees.Append(flags))
+            {
+                Assert.AreEqual(1,part.gameObject.layer);
+                Assert.IsNull(part.GetComponent<Collider>());
+                Assert.Greater(part.sharedMesh.vertexCount,0);
+            }
+            var floor=flags.GetComponent<MeshRenderer>();
+            Assert.AreEqual(8f,floor.bounds.max.y,.001f);
+            Assert.AreEqual(2f,floor.sharedMaterial.GetFloat("_Court"));
+        }
+
+        [UnityTest]
         public IEnumerator WalkBackToTheCourtyardWallThenBehindWindowA()
         {
             yield return LoadAndSettle();
@@ -341,6 +455,47 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ShoreFinishesKeepApertureStairAndReturnTargetsClear()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var rim=yard.Find("Lattice_A/Slider/Octagonal slide");
+            Assert.IsNotNull(rim);
+            foreach(var v in rim.GetComponent<MeshFilter>().sharedMesh.vertices)
+            {
+                float radius=Mathf.Max(Mathf.Abs(v.x),Mathf.Abs(v.y));
+                radius=Mathf.Max(radius,(Mathf.Abs(v.x)+Mathf.Abs(v.y))*.70710678f);
+                Assert.GreaterOrEqual(radius,.8899f,"A aperture");
+            }
+            var outer=yard.Find("Outer scenery");
+            var wall=outer.Find("Bamboo retaining courses").GetComponent<MeshRenderer>();
+            var b=Yard.secondWindow;
+            var steps=b.stairs.solid.transform.Find("Borrowed stair ends");
+            var detail=steps.GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreSame(detail,b.stairs.source.transform.Find(steps.name).GetComponent<MeshFilter>().sharedMesh);
+            Assert.IsFalse(detail.vertices.Any(v=>v.y>3.41f && v.z>.481f),"Notched top step");
+            Assert.IsFalse(b.stairs.preview.transform.Find(steps.name));
+            Assert.IsNull(steps.GetComponent<Collider>());
+            Assert.IsTrue(Yard.window.TryCommit(Piece.Bridge));
+            Assert.IsTrue(b.TryCommit(Piece.Stairs));
+            Assert.IsTrue(steps.gameObject.activeInHierarchy);
+            Assert.IsTrue(b.TryCommit(Piece.None));
+            Assert.IsFalse(steps.gameObject.activeInHierarchy);
+            Assert.IsTrue(wall.gameObject.activeInHierarchy && wall.enabled);
+            var frames=outer.GetComponentsInChildren<MeshFilter>().Where(m=>m.name=="Return station jambs").ToArray();
+            Assert.AreEqual(3,frames.Length);
+            foreach(var frame in frames)
+            {
+                Assert.AreEqual(1,frame.gameObject.layer);
+                Assert.IsNull(frame.GetComponent<Collider>());
+                Assert.IsFalse(frame.sharedMesh.vertices.Any(v=>Mathf.Abs(v.x)<.54f && Mathf.Abs(v.y)<.65f));
+            }
+            var kerb=outer.Find("Incline kerbs").GetComponent<MeshFilter>();
+            Assert.IsFalse(kerb.sharedMesh.vertices.Any(v=>Mathf.Abs(v.z-8)<.88f));
+            Assert.IsNull(outer.Find("Study lights and sill").GetComponent<Collider>());
+        }
+
+        [UnityTest]
         public IEnumerator ReturnGalleryKeepsTheStationsAndRampClear()
         {
             yield return LoadAndSettle();
@@ -391,10 +546,43 @@ namespace NullSpace.Tests.PlayMode
                 .Where(r=>r.transform.parent.name.StartsWith("Gallery paving "))
                 .OrderBy(r=>r.bounds.min.x).ToArray();
             Assert.AreEqual(5,paving.Length);
-            float edge=deck.min.x;
+            var bays=outer.GetComponentsInChildren<MeshFilter>().Where(f=>f.name=="Gallery rafters")
+                .OrderBy(f=>f.transform.position.x).ToArray();
+            Assert.AreEqual(19,bays.Length);
+            for(int i=0;i<bays.Length;i++)
+            {
+                Assert.AreSame(bays[0].sharedMesh,bays[i].sharedMesh);
+                Assert.AreEqual(31.4f+3.6f*i,bays[i].transform.position.x,.001f);
+                Assert.IsNull(bays[i].GetComponent<Collider>());
+            }
+            Assert.IsFalse(bays[0].sharedMesh.vertices.Any(v=>v.y<2.1f && Mathf.Abs(v.z)<1.035f));
+            var coping=outer.Find("Mirror lake coping");
+            Assert.IsNotNull(coping);
+            Assert.IsNull(coping.GetComponent<Collider>());
+            Assert.LessOrEqual(coping.GetComponent<MeshRenderer>().bounds.max.y,3.601f);
+            var arch=outer.GetComponentsInChildren<MeshFilter>().Where(f=>f.name=="Gorge arch stones").ToArray();
+            Assert.AreEqual(4,arch.Length);
+            Assert.IsTrue(arch.All(a=>a.sharedMesh==arch[0].sharedMesh && !a.GetComponent<Collider>()));
+            var turn=outer.Find("High gallery turning flags");
+            Assert.IsNotNull(turn,"The replaced west courses need their own continuous finish");
+            var turnStone=turn.GetComponent<MeshRenderer>();
+            Assert.IsNotNull(turnStone);
+            Assert.AreEqual(1,turn.gameObject.layer);
+            Assert.IsEmpty(turn.GetComponentsInChildren<Collider>(true));
+            Assert.AreEqual("NullSpace/C8/Return stone",turnStone.sharedMaterial.shader.name);
+            Assert.AreEqual(1f,turnStone.sharedMaterial.GetFloat("_TurnDressing"));
+            Bounds sill=turnStone.bounds;
+            // The shallow stone nose wraps the real edge without adding a raised or solid curb.
+            Assert.That(sill.min.x,Is.InRange(deck.min.x-.020f,deck.min.x));
+            Assert.That(sill.min.z,Is.InRange(deck.min.z-.020f,deck.min.z));
+            Assert.AreEqual(deck.max.z,sill.max.z,.006f);
+            Assert.AreEqual(deck.max.y,sill.max.y,.001f);
+            Assert.That(deck.max.y-sill.min.y,Is.InRange(.17f,.24f));
+            Assert.AreEqual(deck.min.x+4.2f,sill.max.x,.007f);
+            float edge=sill.max.x;
             foreach (var stone in paving)
             {
-                Assert.AreEqual(edge,stone.bounds.min.x,.009f,"Gap between groups");
+                Assert.AreEqual(edge,stone.bounds.min.x,.009f,"Gap between groups, including the dressed west turn");
                 Assert.AreEqual(deck.max.y,stone.bounds.max.y,.001f);
                 Assert.AreEqual(deck.min.z,stone.bounds.min.z,.005f);
                 Assert.AreEqual(deck.max.z,stone.bounds.max.z,.005f);
@@ -426,6 +614,18 @@ namespace NullSpace.Tests.PlayMode
                     Assert.Less(bed.bounds.min.y,-10);
                 }
             }
+
+            // Test the real edge rather than assuming the render mesh cannot be a barrier.
+            var feet=new Vector3(deck.min.x+2f,deck.max.y+.02f,deck.center.z);
+            Motor.Teleport(feet,Quaternion.Euler(0,270,0));
+            yield return WaitSeconds(.35f);
+            Assert.AreSame(Yard.trial.longWalk,Motor.GroundCollider);
+            FaceToward(new Vector3(deck.min.x-2f,deck.max.y,deck.center.z));
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(()=>Motor.FeetPosition.x<deck.min.x-.8f && !Motor.IsGrounded,2f);
+            Release(m_Keyboard.wKey);
+            Assert.Less(Motor.FeetPosition.x,deck.min.x-.8f,"The original west brink remains open");
+            Assert.IsFalse(Motor.IsGrounded,"The cap does not create a foothold beyond the original deck");
         }
 
         [UnityTest]
@@ -478,6 +678,20 @@ namespace NullSpace.Tests.PlayMode
             var blade=Detail(d.Of(Piece.Leaf).solid,"Leaf venation");
             Assert.AreSame(blade,Detail(d.Of(Piece.Leaf).source,"Leaf venation"));
             Assert.AreEqual(16.5f,blade.bounds.size.x,.003f);
+            var skin=blade.colors32;
+            var points=blade.vertices.Where((_,i)=>skin[i].a==216).ToArray();
+            Assert.AreEqual(4*32,points.Length);
+            for(int slice=0;slice<32;slice++)
+            {
+                float w=.64f+1.22f*Mathf.Sin(slice*Mathf.PI/31);
+                float edge=w-(slice is 11 or 12?.78f:0);
+                for(int i=0;i<4;i++)
+                {
+                    var v=points[4*slice+i];
+                    Assert.AreEqual((slice+i/2)*16.5f/32,v.x,.001f);
+                    Assert.AreEqual(i%2==0?-w:edge,v.z,.001f);
+                }
+            }
             Assert.IsTrue(c.TryCommit(Piece.Passage));
             Assert.IsTrue(d.TryCommit(Piece.Leaf));
             CheckSolid(c,Piece.Passage);
@@ -495,6 +709,15 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsNotEmpty(reflected);
             Assert.IsTrue(reflected.All(r=>r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off));
             Assert.IsTrue(reflected.Any(r=>r.GetComponent<MeshFilter>().sharedMesh==step));
+            var landing=yard.transform.Find("NightGarden/Landing brackets").GetComponent<MeshFilter>();
+            var image=mirror.Find("NightGarden(Clone)/Landing brackets").GetComponent<MeshFilter>();
+            Assert.AreSame(landing.sharedMesh,image.sharedMesh);
+            foreach(var v in landing.sharedMesh.vertices)
+            {
+                var p=landing.transform.TransformPoint(v);
+                p.y=6.7f-p.y;
+                Assert.Less(Vector3.Distance(p,image.transform.TransformPoint(v)),.001f);
+            }
             Assert.IsEmpty(mirror.GetComponentsInChildren<Collider>(true));
             Assert.IsNotNull(f.ring.Find("Moon inlay"));
             foreach(var w in new[]{c,d,f,yard.pavilion,yard.model})
@@ -557,6 +780,212 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(h.Of(Piece.Single).solid.activeSelf);
             Assert.IsFalse(h.Of(Piece.GardenSide).solid.activeSelf);
             Assert.IsFalse(h.Of(Piece.Garden).solid.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator SummitColumnFeetBearOnCrossheadsIncludingTheFourReturns()
+        {
+            yield return LoadAndSettle();
+            var h=Yard.model;
+            void Check(Piece loan,string name,int expected)
+            {
+                var mesh=h.Of(loan).solid.transform.Find(name).GetComponent<MeshFilter>().sharedMesh;
+                var v=mesh.vertices;
+                var color=mesh.colors32;
+                var indices=mesh.triangles;
+                // Recover the actual slate footprints independently of the station list.
+                var feet=new System.Collections.Generic.List<Bounds>();
+                for(int i=0;i<v.Length;i++)
+                {
+                    if(Mathf.Abs(v[i].y+.017f)>.0001f || color[i].a!=170 || color[i].r!=76) continue;
+                    int k=feet.FindIndex(b=>(b.center-v[i]).sqrMagnitude<.34f*.34f);
+                    if(k<0) feet.Add(new Bounds(v[i],Vector3.zero));
+                    else
+                    {
+                        var bounds=feet[k];
+                        bounds.Encapsulate(v[i]);
+                        feet[k]=bounds;
+                    }
+                }
+                Assert.AreEqual(expected,feet.Count,name);
+                var tops=new System.Collections.Generic.List<int>();
+                for(int i=0;i<indices.Length;i+=3)
+                {
+                    int a=indices[i],b=indices[i+1],c=indices[i+2];
+                    if(color[a].a!=0 || v[a].y<-.0171f || v[a].y>0 ||
+                        Mathf.Abs(v[b].y-v[a].y)>.0001f || Mathf.Abs(v[c].y-v[a].y)>.0001f) continue;
+                    if(Vector3.Cross(v[b]-v[a],v[c]-v[a]).y>0) tops.Add(i);
+                }
+                bool Inside(Vector3 a,Vector3 b,Vector3 p)=>Vector3.Cross(b-a,p-a).y>=-.000001f;
+                foreach(var foot in feet)
+                foreach(float x in new[]{-.085f,0,.085f})
+                foreach(float z in new[]{-.085f,0,.085f})
+                {
+                    var p=foot.center+new Vector3(x,0,z);
+                    Assert.IsTrue(tops.Any(i=>
+                    {
+                        var a=v[indices[i]];
+                        var b=v[indices[i+1]];
+                        var c=v[indices[i+2]];
+                        return Inside(a,b,p) && Inside(b,c,p) && Inside(c,a,p);
+                    }),$"{name} has no timber beneath the column at {p:F3}");
+                }
+            }
+            Check(Piece.Garden,"Folded gallery",42);
+            Check(Piece.Single,"Single gallery",12);
+        }
+
+
+        [UnityTest]
+        public IEnumerator FoldedGalleryKeepsTheWalkClearAndThePondAtBothScales()
+        {
+            yield return LoadAndSettle();
+            var h=Yard.model;
+            var front=h.Of(Piece.Garden);
+            var side=h.Of(Piece.GardenSide);
+            var plan=front.solid.transform.Find("Folded gallery").GetComponent<MeshFilter>().sharedMesh;
+            bool InWalk(Vector3 v) =>
+                (Mathf.Abs(v.x)<.799f && (v.z<10.8f || v.z>28.4f)) ||
+                (Mathf.Abs(v.x-6)<.799f && v.z>9.2f && v.z<30) ||
+                (v.x>-.799f && v.x<6.799f && (Mathf.Abs(v.z-10)<.799f || Mathf.Abs(v.z-29.2f)<.799f));
+            var points=plan.vertices;
+            Assert.IsFalse(points.Any(v=>v.y>.035f && v.y<2.01f && InWalk(v)),
+                "A foot or brace intrudes into the 1.6 m walk");
+            var colors=plan.colors32;
+            var top=points.Where((v,i)=>colors[i].a==194 && Mathf.Abs(v.y-.008f)<.001f).ToArray();
+            foreach(float x in new[]{0f,6f})
+            foreach(float z in new[]{10f,29.2f})
+                Assert.IsTrue(top.Any(p=>Mathf.Abs(p.x-x)<.46f && Mathf.Abs(p.z-z)<.46f),
+                    $"Missing corner stone at {x}, {z}");
+
+            // Both roof plans keep metric distances to the two ends of
+            // each copper plate, independent of the length of the gallery.
+            void CheckCopper(Mesh roof)
+            {
+                var uv=new System.Collections.Generic.List<Vector4>();
+                roof.GetUVs(0,uv);
+                var finish=roof.colors32;
+                var trim=uv.Where((p,i)=>finish[i].a==101).ToArray();
+                Assert.IsNotEmpty(trim);
+                Assert.IsTrue(trim.All(p=>Mathf.Abs(p.y)<.064f && p.z>=-.001f && p.w>=-.001f
+                    && p.z+p.w>.5f && p.z+p.w<3.5f),"Uncut or invalid copper strip");
+                Assert.IsTrue(trim.Any(p=>p.z<.001f) && trim.Any(p=>p.w<.001f),"Missing end seams");
+            }
+            CheckCopper(plan);
+            CheckCopper(h.Of(Piece.Single).solid.transform.Find("Single gallery").GetComponent<MeshFilter>().sharedMesh);
+
+            var original=new System.Collections.Generic.List<Vector4>();
+            foreach(var root in new[]{front.source,side.solid,front.solid})
+            {
+                var pond=root.transform.Find("Geometry/Garden pond");
+                Assert.IsNull(pond.GetComponent<Collider>());
+                var mesh=pond.GetComponent<MeshFilter>().sharedMesh;
+                var uv=new System.Collections.Generic.List<Vector4>();
+                mesh.GetUVs(0,uv);
+                Assert.AreEqual(mesh.vertexCount,uv.Count);
+                if(original.Count==0) original=uv;
+                else CollectionAssert.AreEqual(original,uv);
+            }
+            Assert.IsTrue(original.Any(p=>p.y==-2 && p.x<.05f),"Water at the stone foot");
+            Assert.IsTrue(original.Any(p=>p.y==-2 && p.x>.8f),"Deep water");
+            Assert.IsTrue(original.Any(p=>p.z==-6 && p.w<0),"Submerged rebate");
+            Assert.IsTrue(original.Any(p=>p.z==-6 && p.w>.15f),"Dry coping");
+            Assert.IsTrue(original.Any(p=>p.z< -8 && p.w>.8f),"Cupped leaf");
+        }
+
+
+        [UnityTest]
+        public IEnumerator BorrowedBridgeHasFiveFinishedBaysAndOneOpenSide()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            foreach(var window in new[]{yard.window,yard.secondWindow,yard.crossing})
+            {
+                var geometry=window.bridge.solid.transform.Find("Geometry");
+                foreach(string old in new[]{"Deck","Far deck","Post","Bar","Rail"})
+                    Assert.IsNull(geometry.Find(old),window.Id+" duplicate "+old);
+                var marks=geometry.Cast<Transform>().Where(t=>t.name=="Notch")
+                    .Select(t=>t.localPosition).OrderBy(v=>v.x).ToArray();
+                CollectionAssert.AreEqual(new[]{new Vector3(2.75f,1,1.15f),new Vector3(5.25f,1,1.15f)},marks);
+            }
+
+            var joinery=yard.window.bridge.solid.transform.Find("Bay joinery");
+            var mesh=joinery.GetComponent<MeshFilter>().sharedMesh;
+            var vertices=mesh.vertices;
+            var finish=mesh.colors32;
+            Assert.AreEqual(-6.5f,mesh.bounds.min.x,.001f);
+            Assert.AreEqual(6.5f,mesh.bounds.max.x,.001f);
+            for(int bay=0;bay<5;bay++)
+            {
+                float x=2.5f*(bay-2);
+                var span=Enumerable.Range(0,vertices.Length)
+                    .Where(k=>Mathf.Abs(vertices[k].x-x)<1.10f).ToArray();
+                Assert.IsTrue(span.Any(k=>finish[k].a==255 && Mathf.Abs(vertices[k].y)<.001f
+                    && Mathf.Abs(vertices[k].z)<.8f),"Missing paving "+bay);
+                Assert.IsTrue(span.Any(k=>vertices[k].y>3 && Mathf.Abs(vertices[k].z)<1.14f),
+                    "Missing rafters "+bay);
+                foreach(int side in new[]{-1,1})
+                {
+                    bool open=bay==1 && side==1;
+                    Assert.AreEqual(!open,span.Any(k=>vertices[k].z*side>1 &&
+                        vertices[k].y>.25f && vertices[k].y<2.14f),"Railing "+bay+" / "+side);
+                }
+            }
+
+            // In the campaign the second bridge is an intentional dead end.
+            // Swap it for the staircase without disturbing the first bridge.
+            Assert.IsTrue(yard.window.TryCommit(Piece.Bridge));
+            Assert.IsTrue(yard.secondWindow.TryCommit(Piece.Bridge));
+            CheckSolid(yard.secondWindow,Piece.Bridge);
+            Assert.IsTrue(yard.secondWindow.TryCommit(Piece.Stairs));
+            Assert.IsFalse(yard.secondWindow.bridge.solid.activeInHierarchy);
+            CheckSolid(yard.secondWindow,Piece.Stairs);
+            CheckSolid(yard.window,Piece.Bridge);
+        }
+
+        [UnityTest]
+        public IEnumerator CascadeClearsTheGalleryAndDoorPullsStayOnTheTower()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard.transform;
+            var falls=yard.Find("Outer scenery/Twin cascades").GetComponent<MeshFilter>();
+            var water=falls.sharedMesh.vertices.Select(p=>falls.transform.TransformPoint(p)).ToArray();
+            var deck=Yard.trial.longWalk.bounds;
+            // Include the slab and the rail, even between two successive rows
+            // of vertices on the overhanging sheet.
+            var indices=falls.sharedMesh.triangles;
+            float closest=float.PositiveInfinity;
+            for(int i=0;i<indices.Length;i+=3)
+            for(int edge=0;edge<3;edge++)
+            {
+                var a=water[indices[i+edge]];
+                var b=water[indices[i+(edge+1)%3]];
+                if(a.y<deck.min.y) continue;
+                closest=Mathf.Min(closest,a.z);
+                if(b.y<deck.min.y)
+                {
+                    float cut=Mathf.InverseLerp(a.y,b.y,deck.min.y);
+                    closest=Mathf.Min(closest,Mathf.Lerp(a.z,b.z,cut));
+                }
+            }
+            Assert.IsFalse(float.IsInfinity(closest));
+            Assert.Greater(closest,deck.max.z+.1f,"Water crosses the north rail");
+            var trim=yard.Find("Tower plinth");
+            Assert.IsNull(trim.GetComponent<Collider>());
+            var mesh=trim.GetComponent<MeshFilter>().sharedMesh;
+            var tags=mesh.colors32;
+            var vertices=mesh.vertices;
+            var normals=mesh.normals;
+            foreach(int side in new[]{-1,1})
+            {
+                var ring=Enumerable.Range(0,vertices.Length)
+                    .Where(i=>tags[i].a==94 && vertices[i].x*side>0).ToArray();
+                Assert.IsNotEmpty(ring);
+                Assert.Greater(ring.Max(i=>vertices[i].y)-ring.Min(i=>vertices[i].y),.26f);
+                Assert.Greater(ring.Max(i=>vertices[i].z)-ring.Min(i=>vertices[i].z),.038f);
+                Assert.IsTrue(ring.All(i=>normals[i].sqrMagnitude>.98f));
+                Assert.IsTrue(ring.Any(i=>normals[i].z>.95f) && ring.Any(i=>normals[i].z<-.95f));
+            }
         }
 
         [UnityTest]

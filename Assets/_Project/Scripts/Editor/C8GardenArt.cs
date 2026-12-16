@@ -114,7 +114,7 @@ namespace NullSpace.EditorTools
             Plant("Willow",new(62.28f,3.37f,-5.51f),.81f);
             Plant("Willow",new(80.89f,3.43f,5.24f),.81f,150);
             Plant("Grass",new(66.97f,3.58f,2.8f),.62f);
-            Plant("Plum",new(88.4f,3.54f,4.36f),.86f);
+            FloweringPlum(new(88.4f,3.54f,4.36f),.86f,17);
             art.Place(yard,"Banks",new(77,3.4f,-6.2f),new(6.4f,0,3),Vector3.one*.58f,
                 select:n=>n.Contains("D06_"),vista:true);
             // Border the lake with stone and reeds. Keep the vista from the E landing clear.
@@ -240,9 +240,20 @@ namespace NullSpace.EditorTools
             light.transform.position=new(21.45f,9.77f,21.86f);
 
             art.Place(yard,"Terrace",new(23.4f,8,69.6f),split:true);
-            art.Place(yard,"Peak",new(23.4f,8,71),new(23.4f,8,69.5f),new(.954f,1,.954f));
+            var peak=art.Place(yard,"Peak",new(23.4f,8,71),new(23.4f,8,69.5f),new(.954f,1,.954f));
+            // Only the tower carries this warm interior. The paper at hand
+            // height is dimmer than the silk seen through the high windows.
+            foreach(var part in peak.GetComponentsInChildren<MeshRenderer>())
+            {
+                bool paper=part.name.EndsWith("_paper");
+                if (!paper && !part.name.EndsWith("_silk") && !part.name.EndsWith("_amber")) continue;
+                var m=new Material(part.sharedMaterial) { name="Peak "+part.sharedMaterial.name };
+                m.SetColor("_EmissionColor",paper ? new Color(.56f,.218f,.049f) :
+                    part.name.EndsWith("_amber") ? new Color(2.49f,.43f,.084f) : new Color(1.65f,.673f,.145f));
+                part.sharedMaterial=m;
+            }
             Member(yard,"masonry",new(23.4f,4.54f,69.6f),new(16.86f,5.34f,15.82f),backdrop:true);
-            Plant("Plum",new(30,8,71),1.2f);
+            FloweringPlum(new(30,8,71),1.2f,53);
             Plant("Grass",new(29.23f,8,70.85f),1.37f);
             var back=yard.Find("LookBack");
             OctagonalRim(back,1.34f,.19f);
@@ -263,40 +274,37 @@ namespace NullSpace.EditorTools
                 // Clear the 16 mm walk even at the lowest spread of the crown.
                 LeaningPine(t,new(.031f,0,.373f),false);
                 art.Place(t,"Ring",new(0,.013f,.382f),new(21.2f,5.1f,12),Vector3.one*.0069f);
-                // Arched supports, lintels and end-grain trim are shared with the miniature.
-                foreach (var walk in t.Find("Geometry").Cast<Transform>().Where(c=>c.name=="Walk"))
+                // FoldedGallery owns the visible posts and ties. Keep the
+                // short pier, red chip and landing positions as puzzle cues.
+                var geometry=t.Find("Geometry");
+                foreach(var part in geometry.Cast<Transform>().ToArray())
                 {
-                    var a=walk.localPosition;
-                    bool longZ=walk.localScale.z>walk.localScale.x;
-                    float len=longZ?walk.localScale.z:walk.localScale.x;
-                    var section=Group("Folded bay",t);
-                    section.SetLocalPositionAndRotation(a,Quaternion.Euler(0,longZ?0:90,0));
-                    foreach(int s in new[]{-1,1})
+                    if (part.name=="Pier")
                     {
-                        Member(section,"bronze",new(.0078f*s,.0009f,0),new(.00032f,.00022f,len));
-                        Member(section,"lacquer",new(.008f*s,.026f,0),new(.0011f,.0012f,len));
+                        Object.DestroyImmediate(part.gameObject);
+                        continue;
                     }
-                    int count=Mathf.RoundToInt(len/.034f);
-                    for (int b=0;b<count;b++)
+                    // Recess only the visible bed beneath the individual pavers.
+                    if (part.name=="Walk")
                     {
-                        float z=((b+.5f)/count-.5f)*len;
-                        Member(section,"timber",new(0,.0255f,z),new(.019f,.0015f,.0013f));
-                        foreach (int s in new[]{-1,1})
-                            Member(section,"bronze",new(.0079f*s,.025f,z),new(.0024f,.001f,.002f));
+                        part.localScale-=Vector3.up*.0004f;
+                        part.localPosition-=Vector3.up*.0002f;
                     }
-                    JoinDetails(section);
                 }
                 var supports=Group("Folded piers",t);
                 for(int i=0;i<5;i++)
                 {
                     var pier=new Vector3(i==0 || i==4?0:.06f,0,.018f+.086f*i);
-                    Eaves(t,pier+Vector3.up*.027f,.026f,.013f,.005f);
+                    var cap=pier;
+                    if(i==1) cap.z=.10f;
+                    if(i==3) cap.z=.292f;
+                    Eaves(t,cap+Vector3.up*.027f,.026f,.013f,.005f);
                     foreach(int sign in new[]{-1,1})
                     {
                         float chip=i==0 && sign<0?.004f:0;
                         Member(supports,"masonry",pier+new Vector3(.009f*sign,-.012f,0),
                             new(.004f,.024f-chip,.006f));
-                        Member(supports,"bronze",pier+new Vector3(.009f*sign,.003f,0),new(.002f,.0006f,.002f));
+
                         for(int a=0;a<5;a++)
                         {
                             float angle=(a+.5f)*18*sign;

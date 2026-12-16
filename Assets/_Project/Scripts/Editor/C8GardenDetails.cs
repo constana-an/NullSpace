@@ -5,6 +5,11 @@ namespace NullSpace.EditorTools
 {
     public sealed partial class C8P0aBuilder
     {
+        // Flower stems and pads share a plan in metres, local to the pond.
+        static readonly Vector3[] LotusRoots={
+            new(-.37f,0,-2.42f),new(.74f,0,-.37f),new(-.42f,0,2.16f)
+        };
+
         // Group fixed detail by wall, shore or gallery. The miniature has its own mesh
         // in each borrowed copy, so its renderers follow the window transaction.
         sealed partial class GardenTrim
@@ -114,7 +119,33 @@ namespace NullSpace.EditorTools
                         Bar(At(-1.8f,8.572f),At(1.8f,8.572f),.028f,.085f,gold);
                         Bar(At(-1.8f,10.91f),At(1.8f,10.91f),.15f,.114f,blue);
                         Bar(At(-1.8f,10.82f),At(1.8f,10.82f),.032f,.118f,gold);
-                        for (int k=-2;k<=2;k++)
+                        // Water, bamboo, and pierced lozenges. Keep the view
+                        // out over the falls open between the narrow uprights.
+                        if(i<5)
+                        {
+                            for(int k=-3;k<=3;k++)
+                            {
+                                float u=.48f*k;
+                                Bar(At(u-.211f,8.355f),At(u+.211f,8.355f),.034f,.047f,blue);
+                                foreach(int d in new[]{-1,1})
+                                {
+                                    float v=u+d*.156f;
+                                    Bar(At(v,8.15f),At(v,8.56f),.037f,.05f,wood);
+                                    Bar(At(u,8.355f),At(u+d*.156f,8.355f+.19f*d),.029f,.041f,dark);
+                                }
+                            }
+                        }
+                        else if(i<=9)
+                        {
+                            Bar(At(-1.8f,8.291f),At(1.8f,8.291f),.039f,.049f,blue);
+                            for(int k=-2;k<=2;k++)
+                            foreach(int d in new[]{-1,1})
+                            {
+                                float u=.66f*k+.067f*d;
+                                Bar(At(u,8.139f),At(u,8.571f),.034f,.063f,wood);
+                            }
+                        }
+                        else for (int k=-2;k<=2;k++)
                         {
                             float dx=.61f*k;
                             Bar(At(dx,8.14f),At(dx,8.57f),.043f,.055f,wood);
@@ -204,9 +235,12 @@ namespace NullSpace.EditorTools
                     }
                     if (i%2==1)
                     {
-                        var top=root+size*new Vector3(.11f*Cos(a),1.09f+.16f*Sin(i),.1f*Sin(a));
+                        var top=root+size*new Vector3(.11f*Cos(a),1.02f+.22f*Sin(i+x),.1f*Sin(a));
                         Bar(root,top,.016f,.016f,blue);
-                        Bar(top,top+Vector3.up*(size*.18f),.046f,.043f,gold);
+                        var axis=new Vector3(.09f*Cos(a),1,.1f*Sin(a))*size;
+                        var ear=top+axis*(.12f+.035f*Cos(3*i+x));
+                        Bar(top,ear,.024f,.028f,new(.61f,.373f,.159f));
+                        Bar(ear,ear+axis*.059f,.009f,.01f,new(.79f,.614f,.35f));
                     }
                 }
             }
@@ -225,8 +259,62 @@ namespace NullSpace.EditorTools
 
             // The desk garden is 1:100. Draw in metres so the lake keeps its
             // silhouette at both sizes. All banks sit below the folded walk.
-            // One radial depth coordinate per wet vertex, in insertion order.
-            public readonly System.Collections.Generic.List<Vector2> WaterMask=new();
+            // xy: water depth and wet flag. zw: bank face and local height, or leaf UV.
+            public readonly System.Collections.Generic.List<Vector4> PondUV=new();
+
+            // Thin, curling blades with a folded midrib. Give the back its own
+            // normals so the two sides do not cancel in RecalculateNormals.
+            void Rushes(Vector3 root,float phase,float size)
+            {
+                for(int i=0;i<22;i++)
+                {
+                    float a=phase+i*2.4f;
+                    var outDir=new Vector3(Cos(a),0,Sin(a));
+                    var side=Vector3.Cross(Vector3.up,outDir);
+                    var basePoint=root+.075f*outDir-Vector3.up*.04f;
+                    float length=size*(.69f+.26f*Sin(phase+i*3.8f));
+                    float bend=.22f+.41f*Abs(Cos(i*2.77f));
+                    Color shade=Color.Lerp(new(.225f,.393f,.24f),new(.60f,.73f,.254f),.5f+.49f*Sin(a*7));
+                    for(int face=0;face<2;face++)
+                    for(int j=0;j<=4;j++)
+                    {
+                        float u=j*.25f;
+                        float w=.019f*(1-u*u)+.0006f;
+                        var c=basePoint+length*(outDir*(u*u*bend)+Vector3.up*(u-.69f*bend*u*u*u));
+                        var edge=w*(side+.49f*u*outDir);
+                        var color=shade*(.53f+.59f*u);
+                        mesh.Point(c-edge,color*.92f);
+                        mesh.Point(c+outDir*(w*.49f),color*1.33f);
+                        mesh.Point(c+edge,color);
+                        if(j==0) continue;
+                        for(int b=mesh.Count-3;b<mesh.Count-1;b++)
+                        {
+                            if(face==0) { mesh.Triangle(b-3,b,b+1);mesh.Triangle(b-3,b+1,b-2); }
+                            else { mesh.Triangle(b-3,b+1,b);mesh.Triangle(b-3,b-2,b+1); }
+                        }
+                    }
+                }
+                for(int i=0;i<2+(phase>50?1:0);i++)
+                {
+                    var lean=new Vector3(Cos(phase+2*i),0,Sin(phase+2*i));
+                    var tip=root+lean*.11f+Vector3.up*size*(.71f+.18f*Cos(phase+i));
+                    Bar(root-Vector3.up*.05f,tip,.009f,.009f,new(.39f,.47f,.21f));
+                    // Tapered cinnamon-coloured seed spikes.
+                    for(int j=0;j<4;j++)
+                    for(int k=0;k<6;k++)
+                    {
+                        float a=k*PI/3, h=.034f*j, r=j==0 || j==3?.006f:.017f;
+                        var c=tip+(Vector3.up+.18f*lean)*h;
+                        int n=mesh.Count;
+                        mesh.Point(c+new Vector3(Cos(a)*r,0,Sin(a)*r),
+                            Color.Lerp(new(.35f,.206f,.094f),new(.83f,.65f,.29f),j/3f));
+                        if(j==0) continue;
+                        int next=k==5?n-5:n+1;
+                        mesh.Triangle(n-6,n,next);
+                        mesh.Triangle(n-6,next,next-6);
+                    }
+                }
+            }
 
             public void ModelPond()
             {
@@ -236,6 +324,12 @@ namespace NullSpace.EditorTools
                     float r=1+.064f*Cos(3*a)+.052f*Sin(7*a);
                     return new(1.95f*r*Cos(a)+.23f*Sin(2*a),0,5.04f*r*Sin(a));
                 }
+                Vector3 Outward(float a)
+                {
+                    var tangent=Edge(a+.001f)-Edge(a-.001f);
+                    return new Vector3(tangent.z,0,-tangent.x).normalized;
+                }
+
                 // Lid appends its centre after the first ring.
                 int previous=mesh.Count;
                 // Follow the same closed bank through the waterline, undercut
@@ -249,7 +343,7 @@ namespace NullSpace.EditorTools
                         float a=i*2*PI/n;
                         float vein=.48f*Sin(7*a)+.32f*Sin(13*a+1)+.2f*Sin(21*a+.7f);
                         float h=j switch {
-                            0 or 1 or 2=>0,3=>.036f,4=>.098f+.064f*vein,5=>.057f+.08f*vein,
+                            0 or 1 or 2=>0,3=>.017f,4=>.056f+.021f*vein,5=>.026f+.022f*vein,
                             6=>-.14f+.067f*vein,7=>-.26f+.057f*vein,8=>-.68f+.11f*vein,_=>-.915f};
                         float variation=.88f+.105f*vein+.057f*Sin(a*19+j*.4f);
                         var color=j switch {
@@ -257,14 +351,23 @@ namespace NullSpace.EditorTools
                             2=>new Color(.112f,.232f,.203f),3=>grey*.48f,4=>grey*variation,
                             5=>grey*(.79f*variation),6=>grey*(.48f*variation),
                             7=>grey*(.65f*variation),8=>grey*(.55f*variation),_=>grey*.35f};
-                        mesh.Point(Edge(a)*widths[j]+Vector3.up*h,color);
+                        // Vary the shelf width without moving the shoreline. The
+                        // shallow ring is wider where the bank turns away.
+                        var point=Edge(a);
+                        float width=widths[j];
+                        float inlet=.5f+.32f*Cos(3*a+.64f)+.18f*Sin(7*a);
+                        if (j==1) width=.80f-.23f*inlet;
+                        if (j==2) width=.982f;
+                        var pos=point*width;
+                        if (j==4 || j==5) pos=point+Outward(a)*(j==4?.058f:.095f);
+                        mesh.Point(pos+Vector3.up*h,color);
                         if(j<3)
-                            WaterMask.Add(new(j==0?.89f+.07f*vein:j==1?.49f+.16f*vein:.016f,-2));
+                            PondUV.Add(new(j==0?.90f+.06f*vein:j==1?.62f-.34f*inlet+.055f*vein:.012f,-2,pos.x,pos.z));
                     }
                     if(j==0)
                     {
                         mesh.Lid(n,Vector3.zero,new(.192f,.393f,.413f));
-                        WaterMask.Add(new(1,-2));
+                        PondUV.Add(new(1,-2,0,0));
                     }
                     // Rings run from the centre out, opposite to an ascending cliff.
                     else for(int i=0;i<n;i++)
@@ -281,64 +384,135 @@ namespace NullSpace.EditorTools
                 {
                     mesh.Triangle(bottom-n+i,bottom-n+(i+1)%n,bottom);
                     var p=Edge(2*PI*i/n);
-                    if(i%17==3) Reeds(.924f*p.x,.017f,.924f*p.z,4,.39f);
+                    if(i==4 || i==18 || i==23 || i==49 || i==69 || i==78 || i==81)
+                        Rushes(p-Outward(i*2*PI/n)*.29f,i*1.37f,.54f+.14f*Sin(i*2));
                 }
-                // Split stone coping. A low, dark continuous wet joint is
-                // visible in the gaps. The pressure shell above remains welded.
-                for(int start=0;start<n;)
+                // Lay the coping out in metres. Subdivide the angular samples
+                // for arc length only; the welded bowl above keeps its topology.
+                const int samples=4*n;
+                var distance=new float[samples+1];
+                for (int i=1;i<=samples;i++)
+                    distance[i]=distance[i-1]+Vector3.Distance(Edge((i-1)*2*PI/samples),Edge(i*2*PI/samples));
+                float Angle(float d)
                 {
-                    int span=Min(n-start,2+(start*7+1)%3);
-                    if(n-start-span==1) span++;
-                    float top=.145f+.048f*Sin(1.32f*start)+.032f*Cos(start*5.21f);
-                    float width=.102f+.025f*Cos(3*start);
-                    Color face=grey*(.89f+.16f*Sin(5.73f*start));
-                    int first=mesh.Count;
-                    // Follow the exact curve of the bank, including concave sections.
-                    for(int i=0;i<=span;i++)
+                    int k=System.Array.BinarySearch(distance,d);
+                    if (k>=0) return 2*PI*k/samples;
+                    k=Clamp(~k,1,samples);
+                    return (k-1+InverseLerp(distance[k-1],distance[k],d))*2*PI/samples;
+                }
+                void Mark(float code,float v)
+                {
+                    while (PondUV.Count<mesh.Count-1) PondUV.Add(Vector4.zero);
+                    PondUV.Add(new(0,0,code,v));
+                }
+                // Hard edges between faces, not across them. A deep rebate
+                // under the cap reveals a strip of shadow above the water.
+                void StoneFace(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color color)
+                {
+                    int k=mesh.Count;
+                    void V(Vector3 p) { mesh.Point(p,color); Mark(-6,p.y); }
+                    V(a);V(b);V(c);V(d);
+                    mesh.Triangle(k,k+1,k+2);
+                    mesh.Triangle(k,k+2,k+3);
+                }
+                float perimeter=distance[samples];
+                float cursor=0;
+                for(int block=0;cursor<perimeter-.001f;block++)
+                {
+                    float a=Angle(cursor);
+                    float bend=Vector3.Angle(Outward(a),Outward(Angle(Min(perimeter,cursor+.54f))));
+                    float pitch=Lerp(.64f,.31f,InverseLerp(6,42,bend))+.058f*Sin(block*3.86f);
+                    float end=perimeter-cursor < pitch+.21f ? perimeter : cursor+pitch;
+                    float seed=Sin(block*5.21f+.82f);
+                    float top=.192f+.026f*seed+.012f*Cos(block*1.4f);
+                    float bevel=.025f+.009f*Cos(4.49f*block);
+                    float lift=.059f+.017f*Sin(block*1.68f);
+                    Color face=grey*(.95f+.111f*Cos(block*2.37f)+.07f*seed);
+                    // Make two cuts normal to the path. The ends taper on tight
+                    // bends and retain a narrow joint even on the short side.
+                    Vector3[] Section(float d)
                     {
-                        float a=(start+i+(i==0?.026f:i==span?-.026f:0))*2*PI/n;
-                        var lip=Edge(a);
-                        var radial=lip.normalized;
-                        float y=top+.014f*Sin(41*a)+.012f*Sin(17*a);
-                        int b=mesh.Count;
-                        void Cut(float offset,float h,float value) =>
-                            mesh.Point(lip+radial*offset+Vector3.up*h,face*value);
-                        Cut(-width,-.087f,.36f);
-                        Cut(-width-.012f,y-.045f,.61f);
-                        Cut(-width+.019f,y,.98f);
-                        Cut(width*.91f,y-.012f,1.06f);
-                        Cut(width+.037f,y-.048f,.81f);
-                        Cut(width+.026f,-.132f,.49f);
-                        if(i>0) mesh.Strip(b,6,true);
+                        float angle=Angle(d);
+                        var lip=Edge(angle);
+                        var normal=Outward(angle);
+                        float width=.163f+.021f*seed+.009f*Cos(3*d);
+                        float crown=top+.009f*Sin(6*d+block);
+                        Vector3 V(float x,float y)=>lip+x*normal+y*Vector3.up;
+                        return new[]{
+                            V(-width+.043f,-.105f),V(-width+.043f,lift),
+                            V(-width,lift+.022f),V(-width,crown-bevel),V(-width+bevel,crown),
+                            V(width-.012f,crown-.006f),V(width+.012f,crown-.006f-bevel),
+                            V(width+.012f,.072f),V(width-.013f,.052f),V(width-.013f,-.122f)
+                        };
                     }
-                    for(int j=1;j<5;j++)
+                    float[] values={.72f,.39f,.9f,1.16f,1,.99f,.8f,.56f,.63f,.36f};
+                    var first=Section(cursor+.009f);
+                    var last=Section(end-.009f);
+                    var mid=Section((end+cursor)*.5f);
+                    for(int k=0;k<first.Length;k++)
                     {
-                        mesh.Triangle(first,first+j,first+j+1);
-                        int last=mesh.Count-6;
-                        mesh.Triangle(last,last+j+1,last+j);
+                        int j=(k+1)%first.Length;
+                        StoneFace(first[k],mid[k],mid[j],first[j],face*values[k]);
+                        StoneFace(mid[k],last[k],last[j],mid[j],face*values[k]);
                     }
-                    start+=span;
+                    // End faces follow the stepped profile; they do not bridge the joint.
+                    for(int k=0;k<4;k++)
+                    {
+                        int j=9-k;
+                        StoneFace(first[k],first[k+1],first[j-1],first[j],face*.57f);
+                        StoneFace(last[j],last[j-1],last[k+1],last[k],face*.61f);
+                    }
+                    // Recessed mortar closes the narrow daylight slits between
+                    // stones without joining the coping to the sealed water shell.
+                    var joint=Edge(a);
+                    var outward=Outward(a);
+                    var tangent=Vector3.Cross(outward,Vector3.up);
+                    var grout=grey*.42f;
+                    foreach(int side in new[]{-1,1})
+                    {
+                        var foot=joint+side*.129f*outward;
+                        var u=side*.03f*tangent;
+                        StoneFace(foot-u-.135f*Vector3.up,foot-u+.126f*Vector3.up,
+                            foot+u+.126f*Vector3.up,foot+u-.135f*Vector3.up,grout);
+                    }
+                    var topJoint=joint+.126f*Vector3.up;
+                    var along=tangent*.03f;
+                    var across=outward*.129f;
+                    StoneFace(topJoint-along-across,topJoint+along-across,
+                        topJoint+along+across,topJoint-along+across,grout);
+                    cursor=end;
                 }
 
-                // Float the lobed leaves just above the water. A shallow cup,
-                // a slit and ribs in the pigment replace the old flat discs.
-                for(int i=0;i<19;i++)
+                // Leave open water between three asymmetrical clumps. Larger
+                // raised leaves shelter the buds; younger pads ride the water.
+                for(int i=0;i<22;i++)
                 {
-                    var center=Edge(.39f+2.91f*(i%2)+.068f*i)*(.50f+.26f*Cos(i*4));
-                    center.y=.014f+.004f*(i%4);
-                    float radius=.148f+.064f*Sin(4*i);
-                    Color pad=new Color(.338f,.541f,.197f)*(.93f+.14f*Sin(5*i));
+                    int group=i%LotusRoots.Length;
+                    int rank=i/LotusRoots.Length;
+                    float bearing=rank*2.4f+group*1.79f;
+                    float reach=.218f+.107f*rank;
+                    var center=LotusRoots[group]+new Vector3(reach*Cos(bearing),0,reach*Sin(bearing));
+                    bool lifted=rank==1 || rank==3;
+                    center.y=lifted?.111f+.042f*Cos(i):.013f+.003f*(i%3);
+                    float radius=(lifted?.222f:.171f)+.037f*Sin(4*i)-.008f*rank;
+                    var pad=Color.Lerp(new(.19f,.411f,.225f),new(.413f,.614f,.197f),.48f+.41f*Cos(5.74f*i));
+                    if(lifted) Bar(center-Vector3.up*.17f,center,.013f,.013f,dark);
                     int root=mesh.Count;
-                    mesh.Point(center,pad*.74f);
-                    for(int j=0;j<=24;j++)
+                    mesh.Point(center,pad*1.16f);
+                    Mark(-9,0);
+                    for(int j=0;j<=28;j++)
                     {
-                        float a=(2*PI-.32f)*j/24+1.88f*i;
+                        float a=(2*PI-.23f)*j/28+1.88f*i;
                         var dir=new Vector3(Cos(a),0,Sin(a));
-                        float rim=radius*(.944f+.051f*Cos(7*a+i));
-                        var raised=Vector3.up*(.014f+.011f*Sin(3*a)+.006f*Cos(9*a));
+                        float rim=radius*(.963f+.048f*Cos(7*a+i)+.042f*Sin(4*a));
+                        float incline=lifted?.06f*Cos(a+i):.009f*Cos(a+2*i);
+                        float fold=(lifted?.047f:.017f)+.016f*Sin(3*a)+.007f*Cos(9*a);
                         int b=mesh.Count;
-                        mesh.Point(center+dir*(rim*.67f)+raised*.25f,pad*(j%3==0?1.14f:.98f));
-                        mesh.Point(center+dir*rim+raised,pad*1.11f);
+                        mesh.Point(center+dir*(rim*.67f)+Vector3.up*(incline*.67f+fold*.22f),
+                            pad*(j%3==0?1.11f:.95f));
+                        Mark(-9+.67f*Cos(a),.67f*Sin(a));
+                        mesh.Point(center+dir*rim+Vector3.up*(incline+fold),pad*1.08f);
+                        Mark(-9+Cos(a),Sin(a));
                         if(j==0) continue;
                         mesh.Triangle(root,b,b-2);
                         mesh.Triangle(b-2,b,b+1);
@@ -383,9 +557,7 @@ namespace NullSpace.EditorTools
             // Mark the first three rings only. Keep the bank welded to the water,
             // and exclude reeds, lilies and the underside from the sky reflection.
             var shell=pond.GetComponent<MeshFilter>().sharedMesh;
-            var mask=new Vector2[shell.vertexCount];
-            trim.WaterMask.CopyTo(mask);
-            shell.uv=mask;
+            shell.SetUVs(0,trim.PondUV);
             pond.gameObject.layer=lake.gameObject.layer;
             pond.localPosition=lake.localPosition;
             pond.localScale=Vector3.one*.01f;
@@ -434,6 +606,13 @@ namespace NullSpace.EditorTools
             Edge(80.22f,5.15f,1.16f);
             Edge(84.09f,3.63f,.73f);
             Edge(87.68f,3.64f,.81f);
+            // Keep the island below the walkway. No new walkable surface.
+            for (int i=0;i<9;i++)
+            {
+                float a=i*2.4f;
+                float r=.29f+.09f*Sin(i*7);
+                Rock(88.4f+.54f*Cos(a),4.36f+.48f*Sin(a),r,r*.78f,3.63f+.13f*Cos(a*3),3.09f);
+            }
             Edge(65.81f,-3.85f,.76f);
             Edge(81.24f,-4.01f,.86f);
             Edge(73.54f,-7.61f,1.06f);

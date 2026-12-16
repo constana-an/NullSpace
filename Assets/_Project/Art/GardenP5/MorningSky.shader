@@ -29,13 +29,27 @@ Shader "NullSpace/C8/P5/MorningSky"
                 Light sun=GetMainLight();
                 float h=saturate(d.y);
                 float angle=length(d-sun.direction);
-                half3 blue=lerp(unity_FogColor.rgb,half3(.04,.18,.351),sqrt(h));
-                float2 p=d.xz/(.14+h)*float2(2.2,3.6)+_Time.y*.002;
-                float rolls=CloudNoise(p);
-                float cloud=.49*rolls+.28*CloudNoise(p*2.16+rolls)+.16*CloudNoise(p*4.5)+.07*CloudNoise(p*9);
-                half3 veil=lerp(half3(.39,.52,.63),half3(.99,.91,.77),smoothstep(.44,.80,cloud));
-                blue=lerp(blue,veil,.83*smoothstep(.42,.75,cloud)*smoothstep(0,.22,h));
-                blue+=sun.color*(.46*exp2(-6*angle)+.74*exp2(-28*angle)+1-smoothstep(.022,.024,angle));
+                // A band of low sun on the eastern horizon and a cooler clear zenith.
+                // The colour stays in sky space when the player turns to look back.
+                float east=saturate(dot(d,normalize(float3(.57,.18,.81))));
+                float bank=exp2(-4.6*(1-east)-8.5*(h-.18)*(h-.18));
+                half3 horizon=lerp(unity_FogColor.rgb,half3(1.74,.73,.281),.89*bank);
+                half3 blue=lerp(horizon,half3(.028,.091,.155),smoothstep(.0,.51,h));
+                float2 p=d.xz/(.18+h)*float2(3.31,2.3)+_Time.y*.0017;
+                float warp=CloudNoise(p*1.24);
+                p+=float2(.33,-.17)*warp;
+                float cloud=.47*CloudNoise(p)+.24*CloudNoise(p*2.17+warp)+.16*CloudNoise(p*4.85)
+                            +.08*CloudNoise(p*10.2)+.05*CloudNoise(p*21.4);
+                float glow=length(d-normalize(float3(.169,.246,.955)));
+                half silvery=smoothstep(.36,.53,cloud)*(1-smoothstep(.48,.66,cloud));
+                half3 veil=lerp(half3(.196,.309,.42),half3(.846,.53,.37),bank);
+                veil+=half3(.51,.361,.252)*silvery;
+                float opacity=.94*smoothstep(.404,.659,cloud)*smoothstep(.05,.17,h);
+                blue=lerp(blue,veil,opacity);
+                blue+=sun.color*(.28*exp2(-6*angle)+.69*exp2(-28*angle)+1-smoothstep(.022,.024,angle));
+                // Warm break in the overcast east of the tower.
+                blue+=half3(2.21,1.06,.41)*exp2(-9*glow)*(1-.71*opacity);
+                blue+=half3(.86,.534,.22)*exp2(-19*glow)*silvery;
                 return half4(blue,1);
             }
             ENDHLSL

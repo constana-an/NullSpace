@@ -309,7 +309,20 @@ namespace NullSpace.EditorTools
             Rock(97,14,6.38f,7.13f,7.47f);
             Pine(107,10.03f,15.49f,1.7f,194);
             Pine(97,7.29f,14,1.07f,116);
+            // Split the two blank slabs behind the returning stair.
+            Rock(105.83f,-3.94f,.95f,1.23f,9.41f,2,-.39f);
+            Rock(103.21f,-3.32f,1.34f,1.57f,7.48f,1,-.23f);
+            Rock(102.98f,3.61f,1.63f,1.69f,8.1f,1,.28f);
+            Ledge(103.27f,7.72f,3.64f,1.36f,1.14f,21);
+            Ledge(103.44f,7.06f,-3.42f,1.49f,.85f,9);
+            Pine(103.15f,8.05f,3.65f,.67f,56);
+            Pine(103.01f,7.44f,-3.33f,.56f,219);
             Rock(101,0,3.14f,4.02f,5.57f);
+            // The two shoulders break at different courses below the borrowed steps.
+            Rock(103.67f,1.82f,.86f,.87f,7.24f,3.36f,-.11f);
+            Rock(103.75f,-1.65f,.76f,.94f,6.38f,3.54f,.14f);
+            Ledge(103.57f,6.92f,1.92f,1.57f,.64f,13);
+            Ledge(103.44f,6.17f,-1.93f,1.36f,.52f,8);
             Rock(106,-3.42f,2.75f,3.54f,8.74f);
             Rock(102,6.11f,4.14f,4.5f,7.47f);
             for(int i=0;i<10;i++)

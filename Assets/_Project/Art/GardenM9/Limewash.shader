@@ -20,6 +20,7 @@ Shader "NullSpace/C8/M9/Limewash" {
       #pragma target 3.5
       #pragma vertex LitPassVertex
       #pragma fragment Plaster
+      #pragma shader_feature_local_fragment _C8_RETURN_BEND
       #define _NORMALMAP 1
       #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
       #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -85,6 +86,31 @@ Shader "NullSpace/C8/M9/Limewash" {
         lime+=float3(.14,.136,.113)*flakes*(.42+streaks);
         sd.albedo=lerp(sd.albedo,lime,1-smoothstep(.48,.94,abs(i.normalWS.y)));
         sd.smoothness=.18+.17*damp;
+        #if defined(_C8_RETURN_BEND)
+        // The deep return eave subdues the sun-side plaster. Give the
+        // inward rebate priority, not the sky or the whole facade.
+        float3 normal=normalize(i.normalWS);
+        float exterior=smoothstep(29.49,29.73,p.x)*smoothstep(.35,.9,normal.x);
+        exterior*=smoothstep(8.84,9.56,p.z)*(1-smoothstep(13.15,16.74,p.z));
+        float underEave=smoothstep(8.85,9.95,p.y)*(1-smoothstep(11.45,11.88,p.y));
+        sd.albedo*=1-exterior*underEave*(.285+.14*smoothstep(10.0,11.1,p.y));
+
+        // Hand the corner from its existing terminal silk shade to the
+        // first recessed wall lantern. Only the planes facing the shades
+        // pick up the warm transfer; no fixture or world light is added.
+        float3 t=float3(29.60,10.53,9.03)-p;
+        float3 w=float3(29.202,9.864,10.1)-p;
+        float d=dot(t,t), e=dot(w,w);
+        float aimT=saturate(.09+dot(normal,t)*rsqrt(max(.021,d)));
+        float aimW=saturate(.07+dot(normal,w)*rsqrt(max(.021,e)));
+        float tail=smoothstep(8.80,9.04,p.z)*(1-smoothstep(10.97,12.72,p.z));
+        float upright=(1-smoothstep(.44,.86,abs(normal.y)))*smoothstep(8.10,8.62,p.y);
+        float band=(1-smoothstep(10.57,11.60,p.y))*(.71+.29*smoothstep(.15,.67,grain));
+        float route=tail*upright*band;
+        float fillT=1.64*aimT*(1-smoothstep(1.75,5.60,d))/(.63+d);
+        float fillW=.94*aimW*(1-smoothstep(1.98,5.28,e))/(.72+e);
+        sd.emission+=float3(.54,.252,.083)*sd.albedo*route*(fillT+fillW);
+        #endif
         half4 c=UniversalFragmentPBR(lit,sd);
         return half4(MixFog(c.rgb,lit.fogCoord),1);
       }

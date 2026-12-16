@@ -22,18 +22,18 @@ namespace NullSpace.EditorTools
                 RenderSettings.skybox = art.Surface("MorningSky");
                 RenderSettings.sun = sun;
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = new(.59f,.71f,.84f);
-                RenderSettings.ambientEquatorColor = new(.44f,.51f,.59f);
-                RenderSettings.ambientGroundColor = new(.32f,.29f,.27f);
+                RenderSettings.ambientSkyColor = new(.53f,.65f,.798f);
+                RenderSettings.ambientEquatorColor = new(.371f,.456f,.56f);
+                RenderSettings.ambientGroundColor = new(.285f,.25f,.221f);
                 sun.transform.rotation = Quaternion.Euler(32,-48,0);
                 sun.color = new(1,.88f,.72f);
-                sun.intensity = 1.84f;
+                sun.intensity = 2.04f;
                 sun.shadowBias = .23f;
                 sun.shadowNormalBias = .27f;
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.ExponentialSquared;
                 RenderSettings.fogDensity = .016f;
-                RenderSettings.fogColor = new(.715f,.81f,.846f);
+                RenderSettings.fogColor = new(.668f,.776f,.82f);
                 var shade=yard.gameObject.AddComponent<C8ContactShade>();
                 shade.viewer=player;
                 // Only the walking view needs edge filtering. Framing and reflection
@@ -81,6 +81,7 @@ namespace NullSpace.EditorTools
                 }
                 RainAndBamboo(court);
                 BeyondCourt(court);
+                if (P32Light) art.Surface("GardenCraft").SetFloat("_P32Light",1);
                 DressModelLake(court.model.crops[1].source.transform);
                 DressModelLake(court.model.crops[1].solid.transform);
                 DressModelLake(court.model.crops[2].solid.transform);
@@ -92,6 +93,7 @@ namespace NullSpace.EditorTools
                 PaveBanks(stone);
                 BatchGalleryPosts();
                 BatchJoinery(previews);
+                FitMechanisms(court);
                 // The bake needs the individual posts and shutters, not the
                 // bounding box of the whole facade. Batch only after baking.
                 foreach (var path in new[]{"NightGarden","NightReflection/NightGarden(Clone)"})
@@ -148,6 +150,14 @@ namespace NullSpace.EditorTools
             }
         }
 
+        // The P32 sample can be generated in isolation as composition-only
+        // (1), light and finishes only (2), or combined (default; 3).
+        // No runtime flags and no changes to other scenes/checkpoint data.
+        static int P32Look => int.TryParse(System.Environment.GetEnvironmentVariable("NULLSPACE_C8_P32_PASS"),
+            out var bits) ? bits & 3 : 3;
+        static bool P32Composition => (P32Look & 1) != 0;
+        static bool P32Light => (P32Look & 2) != 0;
+
         Material ReturnPassage()
         {
             // Only replace the visual siblings. The support planes, the
@@ -161,11 +171,41 @@ namespace NullSpace.EditorTools
             }
 
             var flags=PassageStone();
+            if (P32Light) flags.SetFloat("_P32Light",1);
             ReturnGallery(flags);
             foreach (var group in new[]{"PineHall","CloudLanding","StudyWalk","SlidingLeaf"})
             {
                 var parent=group=="SlidingLeaf" ? yard.Find("Shortcut") : yard;
                 var batch=art.Place(parent,group,Vector3.zero,split:true);
+                if(group=="StudyWalk")
+                {
+                    Object.DestroyImmediate(batch.Find("SM_C8_P6_StudyWalk_silk").gameObject);
+                    var entryScreen=Install(scenery,Craft("Study lights and sill",j=>j.StudyScreens()),backdrop:true);
+                    if(P32Light)
+                    {
+                        // Only the existing return solids receive this
+                        // variant. Preserve names consumed by the indirect bake.
+                        void BendFinish(MeshRenderer renderer)
+                        {
+                            var material=new Material(renderer.sharedMaterial){name=renderer.sharedMaterial.name};
+                            material.EnableKeyword("_C8_RETURN_BEND");
+                            renderer.sharedMaterial=material;
+                        }
+                        BendFinish(batch.Find("SM_C8_P6_StudyWalk_Limewash").GetComponent<MeshRenderer>());
+                        BendFinish(entryScreen.GetComponent<MeshRenderer>());
+                    }
+                }
+                if(group=="SlidingLeaf" && P32Light)
+                {
+                    // Use the original moving paper slab. Its frame, parent,
+                    // collider, and open-state logic are unchanged.
+                    var paper=parent.Find("Geometry/Leaf").GetComponent<MeshRenderer>();
+                    var shader=AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Art/GardenP5/Study.shader");
+                    var sheath=new Material(shader) {name="H shutter / paper from behind"};
+                    sheath.SetFloat("_Finish",9);
+                    sheath.SetTexture("_GardenGrid",art.Surface("GardenCraft").GetTexture("_GardenGrid"));
+                    paper.sharedMaterial=sheath;
+                }
                 // Keep the new architecture out of the orthographic puzzle views.
                 foreach (Transform part in batch)
                 {
@@ -360,6 +400,17 @@ namespace NullSpace.EditorTools
         void RainAndBamboo(C8Courtyard court)
         {
             var entry=yard.Find("RainGate");
+            Install(entry,Craft("Gate shoes and brackets",j=>j.RainFootings()),backdrop:true);
+            var steps=Craft("Borrowed stair ends",j=>j.StairEnds(data.steps,data.run/data.steps,data.rise/data.steps));
+            foreach(var part in new[]{court.window.stairs.source,court.window.stairs.solid,court.secondWindow.stairs.solid})
+            {
+                foreach(var r in part.GetComponentsInChildren<MeshRenderer>(true))
+                    if(r.name.StartsWith("Tread_")) Object.DestroyImmediate(r.gameObject);
+                // Set the drawn stringer below the rear edge of the flags.
+                // The collision ramp remains tangent to the top landing.
+                part.transform.Find("Geometry/Spine").localPosition-=Vector3.up*.044f;
+                Install(part.transform,steps);
+            }
             Vector3 gate=new(-21,0,-16);
             foreach (var group in new[]{"Garden","Carved","Rain"})
                 art.Place(entry,group,Vector3.zero,gate,select:n=>n.Contains("A01_"));
@@ -381,7 +432,12 @@ namespace NullSpace.EditorTools
                 if (w.Id=="H") continue;
                 var mount=yard.Find("Lattice_"+w.Id);
                 float width=w.Id=="B"?3.9f:w.Id is "C" or "D"?3.05f:2.6f;
-                art.Place(mount,"Slider",new(0,-1.31f,0),new(-21,0,-4),new(width/2.51f,1.06f,.67f),180);
+                var slider=art.Place(mount,"Slider",new(0,-1.31f,0),new(-21,0,-4),new(width/2.51f,1.06f,.67f),180);
+                if(w.Id=="A")
+                {
+                    Object.DestroyImmediate(slider.Find("SM_C8_Proxy_B02_bronze").gameObject);
+                    Install(slider,Craft("Octagonal slide",j=>j.SliderRim()),new(0,1.25f,0));
+                }
                 Eaves(mount,new(0,1.46f,0),width+.58f,.94f,.4f);
                 foreach(int side in new[]{-1,1})
                     Member(mount,"bronze",new(0,side*1.18f,.092f),new(width,.036f,.045f));
@@ -390,7 +446,7 @@ namespace NullSpace.EditorTools
                 select:n=>n.Contains("B03_"),vista:true);
             Member(yard,"masonry",new(4,-4.36f,-23),new(37,7,.3f),backdrop:true);
             Member(yard,"masonry",new(4,-3.34f,-15),new(25,5.3f,6),backdrop:true);
-            Member(yard,"pool",new(6,-.58f,-8),new(41,.09f,10),backdrop:true);
+            Member(yard,"Shallows",new(6,-.58f,-8),new(41,.09f,10),backdrop:true);
             Plant("Bamboo",new(-6.52f,0,-2.47f),.91f);
             Plant("Bamboo",new(-7.1f,0,3.23f),1.12f,78);
             Plant("Bamboo",new(-9,0,2.68f),.85f,83);
@@ -411,15 +467,15 @@ namespace NullSpace.EditorTools
             void DressBridge(GameObject bridge,bool borrowed)
             {
                 var tr=bridge.transform;
-                if (borrowed) FitBridgeBay(tr);
+                if (borrowed) FitBridgeBays(tr);
                 Eaves(tr,new(6.5f,3.4f,0),13.32f,3.2f,.88f);
                 foreach(int s in new[]{-1,1})
                 {
                     Member(tr,"bronze",new(6.5f,2.88f,s*1.15f),new(13,.053f,.22f));
                     Member(tr,"timber",new(6.5f,3.05f,s*1.15f),new(13,.28f,.22f));
+                    if (borrowed) continue;
                     for(int i=0;i<6;i++)
                     {
-                        if (borrowed && (i==SampleBay || i==SampleBay+1)) continue;
                         float x=.25f+i*2.5f;
                         Member(tr,"stone",new(x,.14f,1.15f*s),new(.28f,.28f,.28f));
                         Member(tr,"bronze",new(x,.32f,1.15f*s),new(.24f,.074f,.24f));

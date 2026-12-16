@@ -12,7 +12,7 @@ namespace NullSpace.Playtests
         double wallStart;
         Button help;
         Label controls, question, scan, locator;
-        bool triedZoom;
+        bool triedZoom, gardenCue;
         C8Window[] windows;
         C8Window previousSupport, shown, shownSupport;
         Piece shownPiece;
@@ -154,6 +154,7 @@ namespace NullSpace.Playtests
             style.display = DisplayStyle.None;
             yard.hud.rootVisualElement.Add(scan);
             locator = new Label { name="C8Locator", pickingMode=PickingMode.Ignore };
+            gardenCue = yard.GetComponent<C8ContactShade>();
             var cue = locator.style;
             cue.position = Position.Absolute;
             cue.fontSize = 23;
@@ -264,7 +265,7 @@ namespace NullSpace.Playtests
                 locator.style.width = 650;
                 locator.style.marginLeft = -325;
                 locator.style.left = Length.Percent(50);
-                locator.style.top = Length.Percent(76);
+                locator.style.top = Length.Percent(80);
                 return true;
             }
             if (input.Interaction.CurrentTarget is C8ReturnPanel or C8GardenAxis) return false;
@@ -284,6 +285,8 @@ namespace NullSpace.Playtests
             locator.style.marginLeft = -180;
             float x = visible ? Mathf.Clamp(pos.x*100,16,84) : 50;
             float y = visible ? Mathf.Clamp((1-pos.y)*100-13,16,72) : 72;
+            // Leave the landscape inside the aperture clear. Follow the sill.
+            if (gardenCue && visible) y = Mathf.Clamp((1-pos.y)*100+24,58,79);
             if (scanning && x<43 && y<58) y=66;
             locator.style.left = Length.Percent(x);
             locator.style.top = Length.Percent(y);
@@ -330,6 +333,16 @@ namespace NullSpace.Playtests
                 _ => support ? support : LocalWindow()
             };
             var display=PositionLocator(focus) ? DisplayStyle.Flex : DisplayStyle.None;
+            if (display==DisplayStyle.Flex && gardenCue)
+            {
+                var cue = locator.style;
+                cue.backgroundColor = yard.Frame ? Color.clear : new Color(.06f,.116f,.124f,.91f);
+                cue.color = new Color(1,.91f,.73f);
+                cue.borderTopWidth = cue.borderBottomWidth = yard.Frame ? 0 : 1;
+                cue.borderLeftWidth = cue.borderRightWidth = yard.Frame ? 0 : 5;
+                cue.borderTopColor = cue.borderBottomColor = new Color(.83f,.64f,.38f);
+                cue.borderLeftColor = cue.borderRightColor = new Color(.78f,.225f,.115f);
+            }
             if (locator.style.display.value!=display) locator.style.display=display;
             if (!scanning) return;
             if (shown == focus && focus.Current == shownPiece && support == shownSupport &&

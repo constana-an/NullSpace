@@ -117,6 +117,10 @@ namespace NullSpace.Playtests
             return Joined(previous,tower.bounds);
         }
 
+        C8Picture picture;
+        bool inPicture;
+        void OnDestroy() => picture?.Dispose();
+
         void LateUpdate()
         {
             var motor = input.Motor;
@@ -167,7 +171,12 @@ namespace NullSpace.Playtests
             if (GamePause.IsPaused) prompt = input.BindingLabel("Pause") + "  " + UiText.Get("c8.resume");
             else if (framing)
             {
-                if (!frame.HasOptions || frame.Zoom) frame.overview.orthographicSize = frame.Zoom
+                if (GetComponent<C8ContactShade>())
+                {
+                    picture ??= new C8Picture(this);
+                    picture.Show(frame);
+                }
+                else if (!frame.HasOptions || frame.Zoom) frame.overview.orthographicSize = frame.Zoom
                     ? Mathf.Max(7.8f,(frame == tunnel ? 12f : 17f) / frame.overview.aspect)
                     : frame == secondWindow
                     ? Mathf.Max(12.5f, 19f / frame.overview.aspect)
@@ -212,6 +221,18 @@ namespace NullSpace.Playtests
             }
             else if (Time.time < arrivalUntil) heading = UiText.Get(gallery ? "c8.exit" : "c8.arrived");
 
+            if (!framing) picture?.Close();
+            if (picture!=null && framing!=inPicture)
+            {
+                inPicture = framing;
+                Color backing = framing ? Color.clear : NullSpacePalette.Navy;
+                title.style.backgroundColor = hint.style.backgroundColor = backing;
+                title.style.top = Length.Percent(framing ? 1.95f : 4);
+                hint.style.bottom = Length.Percent(framing ? 2.2f : 5);
+                title.style.fontSize = framing ? 33 : 30;
+                hint.style.fontSize = framing ? 27 : 24;
+                title.style.color = framing ? new Color(1,.86f,.59f) : NullSpacePalette.Ivory;
+            }
             if (trial && !framing) trial.Hints(ref heading,ref prompt);
             title.visible = heading.Length > 0;
             title.text = heading;

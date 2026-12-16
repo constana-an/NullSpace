@@ -98,6 +98,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                 float fine=CloudNoise(uv*98.5);
                 half3 albedo=i.tint.rgb*i.tint.rgb;
                 float metal=0,wet=0;
+                float turn=0,turnLight=0;
                 float3 micro=n;
                 if(kind>.94)
                     return half4(GardenAir(Paper(p,uv,n,v,fine),i.world),1);
@@ -126,6 +127,26 @@ Shader "NullSpace/C8/P5/LampCourt"
                     float2 w=p.xz*float2(1.36,1.62);
                     float rain=.69*CloudNoise(w)+.19*CloudNoise(4*w)+.12*fold;
                     wet=paving*(.28+.72*smoothstep(.34,.60,rain))*(1-.55*edge);
+                    // Fixed F court only: the walk rounds the pool after
+                    // the terminal paper lantern. Leave the rim wet; exposed
+                    // flag faces inside the bend are a little less reflective.
+                    if(!image && abs(kind-135.0/255)<.0019 && paving>.01)
+                    {
+                        float2 turnUV=(p.xz-float2(2.33,8.38))*float2(.54,.82);
+                        float tread=1-smoothstep(.48,1.52,length(turnUV));
+                        float outsideLip=max(1-smoothstep(2.40,2.98,p.x),smoothstep(8.12,8.63,p.z));
+                        turn=paving*tread*outsideLip*smoothstep(.71,1.17,p.x);
+                        float dry=turn*(.58+.42*smoothstep(.26,.72,grain+.24*fold));
+                        wet*=1-.61*dry;
+                        // Fold a soft downward lobe from the last existing
+                        // shade at (.22,1.04,6.99) into the approach. No
+                        // light component, spill into water, or screen glow.
+                        float3 fromShade=float3(.22,1.04,6.99)-p;
+                        float dist=dot(fromShade,fromShade);
+                        float forward=smoothstep(6.93,7.78,p.z);
+                        turnLight=turn*forward*4.5*(1-smoothstep(5.1,11.6,dist))
+                            *saturate(dot(n,fromShade)*rsqrt(max(.01,dist)))/(.56+dist);
+                    }
                     micro=normalize(n+relief*(.19-.16*wet));
                     n=normalize(n+.24*relief);
                     albedo*=clamp(.47+1.58*grain,.42,1.28)*(.64+.31*fold+.25*fine);
@@ -184,6 +205,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                 float sill=1-smoothstep(.0,.093,abs(p.y-.915));
                 ao*=1-.62*sill*(1-smoothstep(0,.19,abs(p.x)));
                 float3 lit=albedo*(sky+(direct*.61+amber*diffuse*1.35)*(1-.52*metal))*ao;
+                lit+=float3(1,.57,.25)*turnLight*albedo*ao;
                 lit+=float3(.029,.019,.009)*albedo*smoothstep(1.5,3,p.y);
                 lit+=amber*spec*(.048+metal*(.21+albedo)+wet*.55)*(.53+.47*fresnel);
                 lit+=float3(.26,.34,.41)*saturate(.42+r.y)*fresnel*(.09+metal*.42);
@@ -213,7 +235,7 @@ Shader "NullSpace/C8/P5/LampCourt"
                     windows*=1-smoothstep(.30,.49,pane.x);
                     windows*=smoothstep(-2,0,wall.x)*(1-smoothstep(16,18,wall.x));
                     windows*=smoothstep(.31,1.07,wall.y)*(1-smoothstep(5.6,6.6,front.y)*center);
-                    reflected+=amber*windows*(.28+hall*.51);
+                    reflected+=amber*windows*(.28+hall*.51)*(1-.73*turn);
                     float skyView=saturate(.62+.51*r.x)*(.26+.74*west)*(1-.74*shade);
                     reflected+=float3(.23,.34,.52)*skyView;
                     lit+=reflected*(.115+.62*fresnel)*wet*ao*sunlit;
