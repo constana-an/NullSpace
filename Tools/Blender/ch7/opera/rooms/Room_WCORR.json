@@ -300,11 +300,11 @@
         0.86
       ],
       "target": [
-        0.87,
+        2.38,
         0.1,
-        0.12
+        1.11
       ],
-      "watts": 96,
+      "watts": 154,
       "radius": 0.42,
       "color": "#FFE2BC",
       "angle": 68,
@@ -331,6 +331,29 @@
       "radius": 0.32,
       "color": "#FFE7CE",
       "angle": 62,
+      "blend": 0.65,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.25
+    },
+    {
+      "name": "Lyre",
+      "kind": "spot",
+      "position": [
+        -1.24,
+        3.39,
+        -0.44
+      ],
+      "target": [
+        -1.69,
+        2.01,
+        -1.754
+      ],
+      "watts": 129,
+      "radius": 0.21,
+      "color": "#FFE2BC",
+      "angle": 59,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -381,11 +404,11 @@
   ],
   "exposure": 1,
   "bake": {
-    "resolution": 2048,
-    "maxResolution": 2048,
+    "resolution": 4096,
+    "maxResolution": 4096,
     "margin": 4,
-    "texelsPerMetre": 46,
-    "samples": 40,
+    "texelsPerMetre": 76,
+    "samples": 64,
     "previewSamples": 32,
     "device": "METAL",
     "worldStrength": 0.066
@@ -509,6 +532,11 @@
       "maskMap": "",
       "smoothness": 0.17,
       "metallic": 0
+    },
+    "M_C7R_WestLacquer": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#234048",
+      "smoothness": 0.46
     }
   },
   "extraSources": [

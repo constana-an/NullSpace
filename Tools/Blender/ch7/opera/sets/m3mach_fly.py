@@ -80,3 +80,27 @@ def build(buffers, room, config, origin, sources):
     coil(mesh,-1.48,1.85,.468,.159,3)
     mesh.box((-1.51,2.015,.482),(.19,.121,.046),CLOTH,bevel=.019)
     lathe(mesh,(-1.54,1.84,.461),[(0,.041),(.019,.044),(.064,.033),(.075,.049)],IRON,12)
+    guide_shoes(mesh)
+
+
+def guide_shoes(mesh):
+    for i,x in enumerate((-1.19,-.79,-.39,.01,.41,.81,1.21)):
+        drop=1.53+.09*(i*5 % 7)
+        for side in (-1,1):
+            u=x+side*.095
+            mesh.box((u,2.719,1.952),(.044,.027,1.18),STEEL,bevel=.005)
+            for z in (1.43,2.469):
+                mesh.box((u,2.723,z),(.051,.101,.093),IRON,bevel=.007)
+                rod(mesh,(u,2.68,z),(u,2.652,z),.016,BRASS,8)
+            mesh.box((x+side*.058,2.675,drop),(.021,.064,.113),BRASS,bevel=.004)
+            rod(mesh,(x+side*.056,2.82,2.589),(x+side*.086,2.82,2.589),.036,BRASS,12)
+        for z in (drop-.060,drop+.060):
+            mesh.box((x,2.66,z),(.156,.036,.015),STEEL,bevel=.003)
+        mesh.box((x,2.87,1.384),(.177,.149,.081),IRON,bevel=.009)
+    # Rounded timber apron and drain lip, kept below the window's usable area.
+    mesh.box((1.619,0,1.053),(.087,2.731,.104),OAK,bevel=.018,grain_axis=1)
+    mesh.box((1.577,0,1.071),(.022,2.652,.022),BRASS,bevel=.004)
+    for y in (-1.07,0,1.07):
+        mesh.box((1.656,y,.937),(.106,.121,.229),IRON,bevel=.011)
+        for z in (.878,.976):
+            rod(mesh,(1.613,y,z),(1.581,y,z),.022,BRASS,10)

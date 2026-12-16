@@ -1,8 +1,8 @@
 {
-  "hash": "2399ba40522127deaaba9215121530b090c82bf5dfd7a3b16f0c935511ac2196",
+  "hash": "7784413be05c79dad54b3d270bb66b6442506e790b963bd6a083d35a0e43105c",
   "room": "Room_GALLERY",
-  "tris": 17492,
-  "texelsPerMetre": 31.1,
+  "tris": 39384,
+  "texelsPerMetre": 76.0,
   "exposure": 1.0,
   "materials": [
     {
@@ -49,6 +49,33 @@
       "smoothness": 0.48,
       "metallic": 0,
       "tint": "#DCC4AA"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_GalleryInk",
+      "smoothness": 0.46,
+      "metallic": 0,
+      "tint": "#162E39"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_GalleryJade",
+      "smoothness": 0.46,
+      "metallic": 0,
+      "tint": "#256264"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_GallerySilk",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "tint": "#E5BA84"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
@@ -196,7 +223,7 @@
         1.4,
         -1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -234,7 +261,7 @@
         1.4,
         -1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -272,7 +299,7 @@
         1.4,
         -1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -310,7 +337,7 @@
         1.4,
         -1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -348,7 +375,7 @@
         1.44,
         1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -386,7 +413,7 @@
         1.44,
         1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -424,7 +451,7 @@
         1.44,
         1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -462,7 +489,7 @@
         1.44,
         1.488
       ],
-      "color": "#FFE5CA",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
       "angle": 68,
@@ -496,14 +523,14 @@
         0.43
       ],
       "target": [
-        6.98,
-        1.7,
+        6.93,
+        1.97,
         0
       ],
-      "color": "#F5DAB5",
+      "color": "#FFCE91",
       "intensity": 0,
       "range": 4.0,
-      "angle": 50,
+      "angle": 65,
       "realtime": false
     }
   ],

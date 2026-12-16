@@ -106,5 +106,62 @@ def build(buffers, room, config, origin, sources):
         shell_face(shell,pose,door=next(openings(room,wall),None),upside_down=wall=="South")
     for side in (-1,1):
         shell_face(shell,Matrix.Rotation(-side*math.pi/2,3,"Y"),axial=True)
+        axis_collar(shell, side)
+        for turn in ((0, 2) if side > 0 else (1, 3)):
+            print_rails(shell, side, turn)
         for i in range(4):
             end_fittings(shell,glow,side,Matrix.Rotation(i*math.pi/2,3,"X"))
+
+
+def axis_collar(mesh, side):
+    # The red rotation disc occupies the full 600 mm radius. Frame its rim
+    # without painting over the signal, and index the four quarter stops.
+    def p(x, r, angle):
+        return PIVOT + Vector((side*x, r*math.cos(angle), r*math.sin(angle)))
+
+    def turning(section, material):
+        count = 64
+        verts = [p(x,r,i*math.tau/count) for i in range(count) for x,r in section]
+        n = len(section)
+        faces = []
+        for i in range(count):
+            for j in range(n):
+                a,b = i*n,(i+1)%count*n
+                k = (j+1)%n
+                f = (a+j,a+k,b+k,b+j)
+                faces.append(f if side>0 else tuple(reversed(f)))
+        mesh.part(verts,faces,material)
+
+    turning([(3.9991,.604),(3.987,.805),(3.961,.805),(3.948,.79),
+             (3.948,.628),(3.967,.604)],IRON)
+    turning([(3.962,.621),(3.96,.669),(3.925,.669),(3.921,.658),
+             (3.921,.628),(3.929,.621)],"SidePanelOchre")
+    turning([(3.957,.768),(3.956,.786),(3.935,.786),(3.935,.768)],STEEL)
+    for i in range(16):
+        a=i*math.tau/16
+        if i%4:
+            rod(mesh,p(3.955,.718,a),p(3.933,.718,a),.022,STEEL,8)
+        else:
+            rot=Matrix.Rotation(a,3,"X")
+            for depth,r,dimensions,mat in ((3.94,.824,(.089,.221,.19),IRON),
+                                           (3.89,.795,(.019,.134,.062),"SidePanelOchre")):
+                mesh.box((0,0,0),dimensions,mat,bevel=.006,
+                         transform=lambda v: p(depth,r,a)+rot@v)
+
+
+def print_rails(mesh, side, turn):
+    # One clamp pair per existing printed playbill. The turn is undone in
+    # the local end plane, matching the four runtime mounts in OperaBackstage.
+    rot = Matrix.Rotation(turn*math.pi/2,3,"X")
+
+    def p(x,y,z):
+        return PIVOT + rot @ Vector((side*x,y,z-2.38))
+
+    for height in (-.803,.803):
+        mesh.box((0,0,0),(.071,1.373,.078),IRON,bevel=.011,grain_axis=1,
+                 transform=lambda v:p(3.96,0,height)+rot@v)
+        mesh.box((0,0,0),(.018,1.203,.016),"SidePanelOchre",bevel=.004,
+                 transform=lambda v:p(3.924,0,height)+rot@v)
+        for y in (-.63,.63):
+            rod(mesh,p(3.937,y,height),p(3.904,y,height),.027,STEEL,10)
+            rod(mesh,p(3.912,y,height),p(3.899,y,height),.014,IRON,6)

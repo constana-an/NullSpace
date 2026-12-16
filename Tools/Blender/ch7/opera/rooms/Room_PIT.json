@@ -342,10 +342,10 @@
     }
   },
   "bake": {
-    "resolution": 2048,
-    "maxResolution": 2048,
+    "resolution": 4096,
+    "maxResolution": 4096,
     "margin": 2,
-    "texelsPerMetre": 43,
+    "texelsPerMetre": 54,
     "samples": 40,
     "previewSamples": 32,
     "device": "METAL",

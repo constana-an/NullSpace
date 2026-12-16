@@ -99,18 +99,18 @@
       "name": "Task_North_03",
       "kind": "spot",
       "position": [
-        -0.94,
-        2.45,
-        4.48
+        -0.96,
+        2.47,
+        4.24
       ],
       "target": [
-        -1.22,
-        0.99,
-        4.45
+        -1.21,
+        0.74,
+        4.63
       ],
-      "watts": 295,
+      "watts": 405,
       "radius": 0.082,
-      "color": "#F8E2B9",
+      "color": "#FFDC9C",
       "angle": 61,
       "blend": 0.63,
       "intensity": 0.56,
@@ -145,18 +145,18 @@
       "name": "Task_South_05",
       "kind": "spot",
       "position": [
-        7.27,
-        2.542,
-        -4.37
+        7.23,
+        2.5,
+        -4.22
       ],
       "target": [
-        7.11,
-        0.71,
-        -4.05
+        7.2,
+        0.86,
+        -3.86
       ],
-      "watts": 644,
+      "watts": 404,
       "radius": 0.082,
-      "color": "#DEDFF0",
+      "color": "#E1EDFF",
       "angle": 71,
       "blend": 0.63,
       "intensity": 0.56,
@@ -317,11 +317,11 @@
     }
   ],
   "bake": {
-    "resolution": 2048,
+    "resolution": 4096,
     "maxResolution": 4096,
     "margin": 3,
-    "texelsPerMetre": 37,
-    "samples": 48,
+    "texelsPerMetre": 46,
+    "samples": 64,
     "previewSamples": 24,
     "device": "METAL",
     "worldStrength": 0.037

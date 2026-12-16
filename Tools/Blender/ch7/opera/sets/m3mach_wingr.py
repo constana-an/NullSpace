@@ -59,3 +59,38 @@ def build(buffers, room, config, origin, sources):
         mesh.box((2.663,y,.990),(.439,.045,.026),IRON,bevel=.007)
     coil(mesh,2.664,3.545,1.444,.15,3)
     crate(mesh,2.642,4.045,1.431,.45,.392,.239)
+    screen_joinery(mesh)
+
+
+def screen_joinery(mesh):
+    # Match the three cloth faces and leave the east opening clear. Width is measured
+    # between the outer arrises. The original screens still own the collision.
+    def panel(x,y,width,angle,depth):
+        def at(v):
+            u,d,h=v
+            return (x-d,y+u,h) if angle else (x+u,y+d,h)
+        half=width/2
+        def trim(u,d,h,w,t,s,mat,grain=0):
+            mesh.box((u,d,h),(w,t,s),mat,bevel=min(.012,t*.19,s*.2,w*.2),
+                     grain_axis=grain,transform=at)
+        for u in (-half+.049,half-.049):
+            trim(u,0,1.16,.099,depth+.054,2.32,OAK,2)
+            trim(u,0,.080,.137,depth+.113,.167,IRON)
+            trim(u,0,.164,.141,depth+.079,.029,BRASS)
+            trim(u,0,2.30,.117,depth+.069,.065,OAK)
+            for z in (.224,2.184):
+                rod(mesh,at((u,-depth*.5-.024,z)),at((u,-depth*.5-.042,z)),.017,BRASS,10)
+        for h,s in ((.268,.118),(2.247,.115)):
+            trim(0,0,h,width-.152,depth+.031,s,OAK)
+        for face in (-1,1):
+            v=face*(depth*.5+.006)
+            for h in (.345,2.175):
+                trim(0,v,h,width-.192,.025,.023,BRASS)
+            for u in (-half+.119,half-.119):
+                trim(u,v,1.257,.021,.021,1.826,BRASS,2)
+            for u in (-half*.32,half*.32):
+                trim(u,v,1.264,.041,.037,1.907,OAK,2)
+        trim(0,0,.103,width-.179,depth+.006,.216,OAK)
+    panel(-1.94,.88,1.86,False,.10)
+    panel(-1.94,4.44,1.86,False,.12)
+    panel(-1.04,3.501,1.562,True,.10)

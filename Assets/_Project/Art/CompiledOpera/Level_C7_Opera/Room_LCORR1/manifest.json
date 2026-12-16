@@ -1,8 +1,8 @@
 {
-  "hash": "8e7103e9d9192daf139ccbdde9435f2852d11a4952905c28ef1071e896d336a7",
+  "hash": "2e268eb27d8fc0914f6e5d8dcf8e0a767974edc22036962542d74e84318dcdfc",
   "room": "Room_LCORR1",
-  "tris": 37966,
-  "texelsPerMetre": 36.2,
+  "tris": 50818,
+  "texelsPerMetre": 42.0,
   "exposure": 1.0,
   "materials": [
     {
@@ -177,7 +177,7 @@
         1.32,
         -1.49
       ],
-      "color": "#FFE0BC",
+      "color": "#FFD59D",
       "intensity": 0.0,
       "range": 3.0,
       "angle": 58,
@@ -215,7 +215,7 @@
         1.3299999999999998,
         1.54
       ],
-      "color": "#FFE0BC",
+      "color": "#FFD59D",
       "intensity": 0.0,
       "range": 3.0,
       "angle": 58,
@@ -253,7 +253,7 @@
         1.3,
         2.45
       ],
-      "color": "#FFE0BC",
+      "color": "#FFD59D",
       "intensity": 0.0,
       "range": 3.0,
       "angle": 58,
@@ -291,7 +291,7 @@
         1.3,
         -5.17
       ],
-      "color": "#FFE0BC",
+      "color": "#FFD59D",
       "intensity": 0.0,
       "range": 3.0,
       "angle": 58,
@@ -329,7 +329,7 @@
         1.3499999999999999,
         -5.18
       ],
-      "color": "#FFE0BC",
+      "color": "#FFD59D",
       "intensity": 0.0,
       "range": 3.0,
       "angle": 58,
@@ -367,7 +367,7 @@
         1.3299999999999998,
         5.35
       ],
-      "color": "#FFE0BC",
+      "color": "#FFD59D",
       "intensity": 0.0,
       "range": 3.0,
       "angle": 58,
@@ -389,7 +389,7 @@
       "color": "#FFE0B4",
       "intensity": 0.0,
       "range": 3.0,
-      "angle": 37,
+      "angle": 46,
       "realtime": false
     },
     {
@@ -408,7 +408,7 @@
       "color": "#FFD5A5",
       "intensity": 0.0,
       "range": 3.0,
-      "angle": 38,
+      "angle": 46,
       "realtime": false
     },
     {
@@ -427,7 +427,7 @@
       "color": "#F6DDC5",
       "intensity": 0.0,
       "range": 3.0,
-      "angle": 34,
+      "angle": 46,
       "realtime": false
     },
     {

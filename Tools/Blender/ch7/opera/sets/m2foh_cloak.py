@@ -74,6 +74,35 @@ def build(buffers, room, config, origin, sources):
     for x in (-1.90,-.64,.64,1.90):
         shell.box((x,0,3.601),(.133,4.96,.195),CEILING,bevel=.018)
     coat_rail(shell,room)
+    # The moving number plate and its travel are clear of the counter and ledge rails.
+    counter = next(b for b in room["fixtures"] if b["id"]=="CloakCounter")
+    x,y,_ = xyz(counter["center"])
+    w,d,_ = xyz(counter["size"])
+    front = y-d/2
+    for z,t,depth,mat in ((.121,.048,.062,EDGE),(.893,.019,.038,GILT),
+                          (.912,.028,.052,WALNUT),(.958,.016,.019,GILT)):
+        shell.box((x,front-.008,z),(w-(.079 if mat==WALNUT else .033),depth,t),mat,bevel=.003,grain_axis=0)
+    for i in range(6):
+        u = x+(i/5-.5)*(w-.061)
+        shell.box((u,front-.016,.499),(.059,.046,.716),EDGE,bevel=.006,grain_axis=2)
+        shell.box((u,front-.04,.518),(.017,.012,.662),GILT,bevel=.002)
+    # The runtime dividers end at y=1.880. Project 12 mm past them.
+    for i in range(-5,7):
+        u = .42*i
+        for z,h,mat in ((1.095,.362,EDGE),(1.905,.268,WALNUT),(2.116,.089,GILT)):
+            if i in (0,1) and z > 1.3:
+                continue
+            shell.box((u,1.94,z),(.029,.144,h),mat,bevel=.004,grain_axis=2)
+    for z,h,mat in ((.87,.044,EDGE),(.825,.027,GILT)):
+        shell.box((0,1.597,z),(5.06,.04,h),mat,bevel=.004,grain_axis=0)
+    for i in range(11):
+        u = .42*(i-5)+.21
+        shell.box((u,1.591,.433),(.389,.034,.647),EDGE,bevel=.007,grain_axis=2)
+        shell.box((u,1.571,.432),(.351,.021,.594),WALNUT,bevel=.006,grain_axis=2)
+    for y in (-.109,.51,1.131,1.751):
+        for off in (-.055,.055):
+            tube(shell,[(2.429,y,2.138+off),(2.403,y,2.138+off)],.012,GILT,8)
+        tube(shell,[(2.463,y,2.052),(2.367,y,2.044),(2.284,y,2.10)],.016,EDGE,8)
     # 营业时使用的夹册、浅托盘和黄铜桌铃散在台面两端。
     folios(shell,-1.80,-.23,1.0,0,stack=5)
     shell.box((.53,-.287,1.019),(.392,.277,.041),WALNUT,bevel=.011)

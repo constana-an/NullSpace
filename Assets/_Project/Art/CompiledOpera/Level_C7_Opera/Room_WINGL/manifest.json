@@ -1,8 +1,8 @@
 {
-  "hash": "8fcf1fd3e34f183719fa816951a2641a5ff7f8e0469415b8da4a0ba1ce16f079",
+  "hash": "77ed0c8f41286e091fbbfdb75bfcb7114b8a1e3cb7b6673a7f59b31b9fc3026f",
   "room": "Room_WINGL",
-  "tris": 20052,
-  "texelsPerMetre": 37.3,
+  "tris": 23784,
+  "texelsPerMetre": 52.0,
   "exposure": 1.0,
   "materials": [
     {
@@ -22,6 +22,15 @@
       "smoothness": 0.20999999999999996,
       "metallic": 0,
       "tint": "#718782"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachBrass",
+      "smoothness": 0.51,
+      "metallic": 1,
+      "tint": "#C8B48B"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",

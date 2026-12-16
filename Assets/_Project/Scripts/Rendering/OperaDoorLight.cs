@@ -48,6 +48,7 @@ namespace NullSpace.Rendering
             if (source != Door) return;
             // Keep the shared film and its rim intact. The amber veil over other stage
             // doors should not turn the blue street or the red carpet brown at a distance.
+            film.SetFloat("_StreetLanding", target == "Socket_STREET_S" ? 1f : 0f);
             film.SetFloat("_See", target == "Socket_STREET_S" ? .985f : .935f);
             film.SetFloat("_Tint", .055f);
         }

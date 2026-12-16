@@ -31,6 +31,31 @@ def build(buffers, room, config, origin, sources):
         lathe(shell,(x,y,z),[(0,.039),(.012,.043),(h-.012,.043),(h,.038)],OAK,20)
         lathe(shell,(x,y,z),[(.011,.032),(.020,.048),(h-.019,.048),(h-.011,.032)],
               "SideGoldCloth" if y<-1.1 else "SideBlueCloth",20)
+        lathe(shell,(x,y,z),[(h-.004,.016),(h+.006,.016)],IRON,12)
+        for t in (.028,h-.026):
+            lathe(shell,(x,y,z),[(t-.002,.052),(t+.002,.052)],OAK,20)
+    # A hanging cut edge follows the fold over the lip. Keep the page seat clear.
+    verts,faces = [],[]
+    for i in range(13):
+        y = -.89+(i-6)*.018
+        x = .697+.006*math.cos(i*1.52)
+        depth = .59+.012*math.cos(i*.83)-.032*(i/12)
+        if i in (0,12):
+            tube(shell,[(.791,y,.859),(x+.018,y,.858),(x-.001,y,.828),
+                        (x-.001,y,depth)],.004,"SideGoldCloth",6)
+        verts.extend([(.788,y,.862),(x+.018,y,.855),(x,y,.836),(x-.003,y,.795),
+                      (x-.006,y,depth+.018),(x-.011,y,depth)])
+        if i:
+            for k in range(5):
+                j = (i-1)*6+k
+                faces.append((j,j+1,j+7,j+6))
+    shell.part(verts,faces,"SideBlueCloth",smooth=True,uv_scale=.3)
+    for y in (-.54,.54):
+        shell.box((.811,y,.401),(.102,.107,.083),OAK,bevel=.011)
+        shell.box((.812,y,.419),(.129,.134,.012),BRASS,bevel=.003)
+        shell.box((.811,y,.063),(.106,.118,.127),IRON,bevel=.008)
+    shell.box((.753,0,.923),(.033,1.194,.025),BRASS,bevel=.004)
+    shell.box((.787,0,.884),(.061,1.129,.051),OAK,bevel=.009)
     # 一把裁布剪。用一对椭圆指环和相交的剪刃表现展开的姿势。
     for side in (-1,1):
         x,y,z=.773,-1.172+side*.034,.825+side*.004

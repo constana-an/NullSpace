@@ -1,8 +1,8 @@
 {
-  "hash": "967dbb43f80987f35357c05ef6719ed8a3da053e0159d672259b27b32e0a4ad7",
+  "hash": "178769e36c6cc37cedcbda3dbc4264231dd828bdbc117f89ccafe2df3b6759ba",
   "room": "Room_CUBE",
-  "tris": 11220,
-  "texelsPerMetre": 39.0,
+  "tris": 18804,
+  "texelsPerMetre": 52.0,
   "exposure": 1.0,
   "materials": [
     {
@@ -39,7 +39,7 @@
       "slot": "M_C7R_SideCubeBoard",
       "smoothness": 1,
       "metallic": 0,
-      "tint": "#A7B1A4"
+      "tint": "#BAAB94"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
@@ -48,7 +48,7 @@
       "slot": "M_C7R_SideCubeBoardAlt",
       "smoothness": 1,
       "metallic": 0,
-      "tint": "#909C93"
+      "tint": "#A5937E"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
@@ -57,7 +57,7 @@
       "slot": "M_C7R_SideCubeEdge",
       "smoothness": 1,
       "metallic": 0,
-      "tint": "#667D7A"
+      "tint": "#536468"
     },
     {
       "baseMap": "",

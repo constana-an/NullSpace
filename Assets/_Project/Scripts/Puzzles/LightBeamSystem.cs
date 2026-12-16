@@ -29,6 +29,32 @@ namespace NullSpace.Puzzles
         [SerializeField] RoomGraphManager graph;
         [SerializeField] Vector3 sunDirection = Vector3.down;
         [SerializeField] Material beamMaterial;
+        // Optional local receiver for a practical lamp. The near light moves with
+        // the lens. It replaces the floating decal only on this particular surface.
+        [Serializable]
+        sealed class NearLight
+        {
+            public FollowSpot source;
+            public Collider receiver;
+            public Light lamp;
+            public bool projectToBase;
+            [NonSerialized] public bool lit;
+        }
+        [SerializeField] List<NearLight> nearLights = new List<NearLight>();
+
+        public void ConfigureNearLight(FollowSpot source, Collider receiver, Light lamp, bool projectToBase = false)
+        {
+            nearLights.Add(new NearLight { source = source, receiver = receiver, lamp = lamp, projectToBase = projectToBase });
+        }
+
+        NearLight FindNearLight(IBeamSource source)
+        {
+            foreach (var entry in nearLights)
+                if (entry.lamp && entry.receiver && ReferenceEquals(source, entry.source)) return entry;
+            return null;
+        }
+
+        public Material BeamMaterial { get => beamMaterial; set => beamMaterial = value; }
         readonly List<BeamTrace> m_Traces = new List<BeamTrace>();
         readonly List<LightSensor> m_Sensors = new List<LightSensor>();
         readonly List<GameObject> m_Visuals = new List<GameObject>();
@@ -129,6 +155,7 @@ namespace NullSpace.Puzzles
                 }
             // Ch7 stage machinery §3: follow spots, each with its gel's colour; a sensor that asks for a colour only
             // takes a beam of that colour.
+            foreach (var entry in nearLights) entry.lit = false;
             foreach (IBeamSource source in s_Sources)
             {
                 if (source == null || !source.TryGetBeam(out Vector3 origin, out Vector3 dir, out string colour)) continue;
@@ -136,16 +163,41 @@ namespace NullSpace.Puzzles
                 m_Traces.Add(trace);
                 LightSensorHit(trace, colour);
                 int first = visualIndex;
+                var localLamp = FindNearLight(source);
+                bool hitsReceiver = localLamp != null && trace.Segments.Count == 1 && trace.LitSensor == null &&
+                    localLamp.receiver.bounds.SqrDistance(trace.Segments[0].To) < .0001f;
                 for (int i = 0; i < trace.Segments.Count; i++)
-                    DrawSegment(ref visualIndex, $"LightBeam_{source.Id}_{i}", trace.Segments[i]);
+                {
+                    // BeamSegment is a value type. Extend the visible prism back
+                    // to the glass without changing the trace or the sensor hit.
+                    var segment = trace.Segments[i];
+                    if (localLamp != null && i == 0) segment.From = localLamp.lamp.transform.position;
+                    if (hitsReceiver && localLamp.projectToBase)
+                    {
+                        // A slot's pick volume stands above the desk. Only extend the
+                        // drawn shaft to its base plane, leaving the ray hit intact.
+                        var seat = localLamp.receiver.transform;
+                        var plane = new Plane(seat.up, seat.position);
+                        if (plane.Raycast(new Ray(origin, dir), out float distance))
+                            segment.To = origin + dir * distance;
+                    }
+                    DrawSegment(ref visualIndex, $"LightBeam_{source.Id}_{i}", segment);
+                }
                 int pool = visualIndex;
-                if (trace.Segments.Count > 0)
+                if (hitsReceiver)
+                {
+                    localLamp.lit = true;
+                    localLamp.lamp.color = BeamColour(colour);
+                }
+                else if (trace.Segments.Count > 0)
                     DrawSpot(ref visualIndex, $"LightBeam_{source.Id}_Hit", trace, SpotPoolSize);
                 Tint(first, visualIndex, BeamColour(colour));
                 // slice fix 2026-12-08: the pool where a follow spot lands is large and dense, so an off-aim beam visibly
                 // lights some other surface (the target stays dark) and a wrong gel shows its colour on the target
                 if (visualIndex > pool) Tint(pool, visualIndex, PoolColour(colour));
             }
+            foreach (var entry in nearLights)
+                if (entry.lamp && entry.lamp.enabled != entry.lit) entry.lamp.enabled = entry.lit;
             for (int i = visualIndex; i < m_Visuals.Count; i++) m_Visuals[i].SetActive(false);
             foreach (LightSensor sensor in m_Sensors)
                 if (sensor != null)

@@ -47,16 +47,15 @@
       1.47,
       2.93,
       0.39
+    ],
+    [
+      "North",
+      -1.87,
+      3.11,
+      0.53
     ]
   ],
   "machMarks": [
-    [
-      "West",
-      0.64,
-      1.22,
-      "MachOchre",
-      0.61
-    ],
     [
       "North",
       1.64,
@@ -76,12 +75,12 @@
       ],
       "target": [
         -2.33,
-        0.53,
-        -0.57
+        0.72,
+        0.05
       ],
-      "watts": 240,
+      "watts": 168,
       "radius": 0.078,
-      "color": "#E1EDF9",
+      "color": "#FFD9A1",
       "angle": 67,
       "blend": 0.56,
       "intensity": 0.55,
@@ -102,10 +101,10 @@
         0,
         -0.9
       ],
-      "watts": 620,
+      "watts": 335,
       "radius": 0.078,
-      "color": "#EBF3FF",
-      "angle": 65,
+      "color": "#CCDDFD",
+      "angle": 68,
       "blend": 0.56,
       "intensity": 0.55,
       "range": 5.4,
@@ -125,10 +124,10 @@
         0.2,
         1.69
       ],
-      "watts": 430,
+      "watts": 296,
       "radius": 0.078,
-      "color": "#D7E6FF",
-      "angle": 75,
+      "color": "#FFE3BB",
+      "angle": 68,
       "blend": 0.56,
       "intensity": 0.55,
       "range": 5.4,
@@ -170,6 +169,75 @@
       "radius": 0.66,
       "color": "#D2DBED",
       "specular": 0.28
+    },
+    {
+      "name": "SheaveLamp",
+      "kind": "spot",
+      "position": [
+        -1.87,
+        2.75,
+        2.425
+      ],
+      "target": [
+        -1.94,
+        1.631,
+        2.784
+      ],
+      "watts": 66,
+      "radius": 0.115,
+      "color": "#FFD3A2",
+      "angle": 66,
+      "blend": 0.74,
+      "realtime": true,
+      "intensity": 0.51,
+      "range": 2.55,
+      "specular": 0.3
+    },
+    {
+      "name": "BenchBrick",
+      "kind": "spot",
+      "position": [
+        -2.39,
+        1.91,
+        0.31
+      ],
+      "target": [
+        -2.73,
+        1.24,
+        0.58
+      ],
+      "watts": 33,
+      "radius": 0.08,
+      "color": "#FFDAA6",
+      "angle": 89,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
+    },
+    {
+      "name": "RakingLight",
+      "kind": "spot",
+      "position": [
+        1.47,
+        2.57,
+        2.55
+      ],
+      "target": [
+        2.61,
+        0.43,
+        1.59
+      ],
+      "watts": 84,
+      "radius": 0.16,
+      "color": "#FFDCB5",
+      "angle": 65,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
     }
   ],
   "doorwayContext": true,
@@ -190,11 +258,11 @@
     }
   ],
   "bake": {
-    "resolution": 2048,
-    "maxResolution": 2048,
+    "resolution": 4096,
+    "maxResolution": 4096,
     "margin": 4,
-    "texelsPerMetre": 42,
-    "samples": 48,
+    "texelsPerMetre": 76,
+    "samples": 64,
     "previewSamples": 24,
     "device": "METAL",
     "worldStrength": 0.027
@@ -420,12 +488,25 @@
       "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
       "normalStrength": 0.55
+    },
+    "M_C7R_MachFlagstone": {
+      "source": "M_C7R_LandingLimestone",
+      "tint": "#969E9B",
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_Mask.png",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "normalStrength": 0.8
     }
   },
   "extraSources": [
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_Mask.png",
+    "Assets/_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_N.png",
     "Assets/_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak.png",
     "Assets/_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_Mask.png",
     "Assets/_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_DeckOak_N.png",

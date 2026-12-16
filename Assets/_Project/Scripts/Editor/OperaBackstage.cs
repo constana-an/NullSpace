@@ -58,6 +58,7 @@ namespace NullSpace.EditorTools
             }
 
             // West wall, south of door 406. Both pulls and their cloth stay in view from one standing spot.
+            var compiled = OperaLevelStyle.IsCompiled(ctx.Rooms["Room_WINGL"]);
             var frame = Mount(ctx.Rooms["Room_WINGL"], "SceneryLines", new Vector3(-2.93f,0f,-3.05f));
             frame.localRotation = Quaternion.Euler(0,-90,0);
             const float cx = .53f, width = 1.66f, height = 1.48f, cy = 1.66f;
@@ -73,12 +74,26 @@ namespace NullSpace.EditorTools
                     width/2, height, Plate(atlas,2,i));
                 float x = i == 0 ? -1.17f : -.65f;
                 int mark = i == 0 ? 2 : 1;
-                Part(frame, "Line_" + id, PrimitiveType.Cube, new Vector3(x,1.62f,-.1f), new Vector3(.026f,2.15f,.026f), trim);
+                // The baked rope wraps over the pulley above 2.24 m.
+                Part(frame, "Line_" + id, PrimitiveType.Cylinder, new Vector3(x,compiled ? 1.4f : 1.62f,-.1f),
+                    new Vector3(.026f,compiled ? .85f : 1.075f,.026f), TheatreMaterial("RigRope"));
                 Part(frame, "Mark_" + id, PrimitiveType.Cube, new Vector3(x,OperaFlyLine.MarkHeight(mark),-.05f),
                     new Vector3(.37f,.044f,.06f), trim);
                 var weight = Part(frame, "Weight_" + id, PrimitiveType.Cube, new Vector3(x,OperaFlyLine.MarkHeight(0),-.15f),
                     new Vector3(.18f,.23f,.15f), iron);
                 Part(weight, "Index", PrimitiveType.Cube, new Vector3(0,0,-.51f), new Vector3(.97f,.14f,.07f), trim);
+                // The index remains on the moving carriage. The stop projects past
+                // the guide on both sides, so it stays readable even at alignment.
+                foreach (int sign in new[] { -1,1 })
+                {
+                    Part(frame,"Stop tab",PrimitiveType.Cube,
+                        new Vector3(x+sign*.15f,OperaFlyLine.MarkHeight(mark),-.131f),
+                        new Vector3(.084f,.035f,.129f),trim);
+                    Part(weight,"Weight band",PrimitiveType.Cube,new Vector3(0,sign*.35f,-.49f),
+                        new Vector3(.92f,.113f,.096f),TheatreMaterial("RigSteel"));
+                    Part(weight,"Guide stud",PrimitiveType.Sphere,new Vector3(sign*.315f,.195f,-.506f),
+                        new Vector3(.106f,.084f,.11f),trim);
+                }
                 // The collider shares the moving weight; the player's ordinary interaction ray reaches it.
                 weight.gameObject.AddComponent<BoxCollider>();
                 weight.gameObject.AddComponent<OperaFlyLine>().Configure(id,mark,weight,cloth);

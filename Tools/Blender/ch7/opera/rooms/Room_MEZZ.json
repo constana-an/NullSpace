@@ -485,7 +485,7 @@
         0.12,
         -0.24
       ],
-      "watts": 108,
+      "watts": 127,
       "radius": 0.28,
       "color": "#FFE4C2",
       "angle": 71,
@@ -508,7 +508,7 @@
         0.12,
         -0.24
       ],
-      "watts": 126,
+      "watts": 149,
       "radius": 0.28,
       "color": "#FFE4C2",
       "angle": 71,
@@ -531,7 +531,7 @@
         0.12,
         -0.24
       ],
-      "watts": 137,
+      "watts": 162,
       "radius": 0.28,
       "color": "#FFE4C2",
       "angle": 71,
@@ -554,7 +554,7 @@
         0.12,
         -0.24
       ],
-      "watts": 113,
+      "watts": 133,
       "radius": 0.28,
       "color": "#FFE4C2",
       "angle": 71,
@@ -577,7 +577,7 @@
         0.12,
         -0.24
       ],
-      "watts": 126,
+      "watts": 149,
       "radius": 0.28,
       "color": "#FFE4C2",
       "angle": 71,
@@ -600,7 +600,7 @@
         0.12,
         -0.24
       ],
-      "watts": 106,
+      "watts": 125,
       "radius": 0.28,
       "color": "#FFE4C2",
       "angle": 71,
@@ -623,7 +623,7 @@
         0.12,
         -0.24
       ],
-      "watts": 80,
+      "watts": 94,
       "radius": 0.28,
       "color": "#FFE4C2",
       "angle": 71,
@@ -632,6 +632,98 @@
       "intensity": 0,
       "range": 5,
       "specular": 0.25
+    },
+    {
+      "name": "MedallionWest",
+      "kind": "spot",
+      "position": [
+        -12.64,
+        3.74,
+        -0.36
+      ],
+      "target": [
+        -14,
+        2.02,
+        0
+      ],
+      "watts": 222,
+      "radius": 0.17,
+      "color": "#FFDBA5",
+      "angle": 58,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0,
+      "range": 4,
+      "specular": 0.28
+    },
+    {
+      "name": "StoneWest",
+      "kind": "spot",
+      "position": [
+        -6.53,
+        3.68,
+        -1.1
+      ],
+      "target": [
+        -6.12,
+        0.01,
+        0.42
+      ],
+      "watts": 110,
+      "radius": 0.17,
+      "color": "#FFE5C8",
+      "angle": 45,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0,
+      "range": 4,
+      "specular": 0.28
+    },
+    {
+      "name": "MedallionEast",
+      "kind": "spot",
+      "position": [
+        12.64,
+        3.74,
+        -0.36
+      ],
+      "target": [
+        14,
+        2.02,
+        0
+      ],
+      "watts": 222,
+      "radius": 0.17,
+      "color": "#FFDBA5",
+      "angle": 58,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0,
+      "range": 4,
+      "specular": 0.28
+    },
+    {
+      "name": "StoneEast",
+      "kind": "spot",
+      "position": [
+        6.53,
+        3.68,
+        -1.1
+      ],
+      "target": [
+        6.12,
+        0.01,
+        0.42
+      ],
+      "watts": 110,
+      "radius": 0.17,
+      "color": "#FFE5C8",
+      "angle": 45,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0,
+      "range": 4,
+      "specular": 0.28
     }
   ],
   "contextLights": [
@@ -746,11 +838,11 @@
   ],
   "exposure": 1,
   "bake": {
-    "resolution": 2048,
-    "maxResolution": 2048,
+    "resolution": 4096,
+    "maxResolution": 4096,
     "margin": 4,
-    "texelsPerMetre": 46,
-    "samples": 40,
+    "texelsPerMetre": 70,
+    "samples": 64,
     "previewSamples": 32,
     "device": "METAL",
     "worldStrength": 0.095

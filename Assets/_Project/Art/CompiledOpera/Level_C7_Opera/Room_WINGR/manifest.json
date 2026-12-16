@@ -1,8 +1,8 @@
 {
-  "hash": "f44f03d4b1a5a74707233b19fdc317956935ffd40404ec1ab2160c149640e9c0",
+  "hash": "1432037598dcaedb8e446c6bf0d321353412964143984d8d3f1b46c552df2571",
   "room": "Room_WINGR",
-  "tris": 17736,
-  "texelsPerMetre": 39.5,
+  "tris": 22308,
+  "texelsPerMetre": 52.0,
   "exposure": 1.0,
   "materials": [
     {

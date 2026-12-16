@@ -3,7 +3,8 @@
   "intent": "常客把观剧镜放回打开的盒里，同行的观众把外套搭在南窗边的矮衣架上。",
   "sets": [
     "m2loge_dressing",
-    "m2loge_vista"
+    "m2loge_vista",
+    "p2_boxes"
   ],
   "logeDressing": "season",
   "logeTable": [
@@ -51,6 +52,7 @@
     ]
   ],
   "lights": [
+    {"name": "SillGrazing", "kind": "area", "position": [-0.14, 2.83, 0.33], "target": [1.14, 0.67, 0], "watts": 42, "radius": 0.42, "color": "#FFD8A9", "angle": 60, "blend": 0.77, "realtime": false, "intensity": 0, "range": 3},
     {
       "name": "Sconce_1",
       "kind": "point",

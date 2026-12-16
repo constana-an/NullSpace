@@ -1,8 +1,8 @@
 """楼座的栏口、深色格顶和引座员柜台。"""
 import math
 from geometry import WALLS, openings, xyz
-from interiors import holes_for, rail
-from sets.m2aud_common import (CEILING, ENAMEL, GILT, WALNUT, carpet,
+from interiors import holes_for, lathe, rail
+from sets.m2aud_common import (CEILING, CLOTH, ENAMEL, GILT, WALNUT, carpet, seat_skin, STONE,
                               practical, tube, wall_band, wall_panel)
 
 
@@ -32,6 +32,8 @@ def build(buffers, room, config, origin, sources):
             shell.box((u,y,h-.028),(1.68,1.103,.065),CEILING,bevel=.020,uv_scale=1.2)
 
     east_panel(shell,w/2)
+    paving(shell)
+    capitals(shell)
     rail(shell,room,"North",False,1.0)
     for lamp in config["practicals"]:
         wall = lamp["wall"]
@@ -39,6 +41,31 @@ def build(buffers, room, config, origin, sources):
                   xyz(room["size"])[WALLS[wall][0]]/2)
     desk = next(f for f in room["fixtures"] if f["id"]=="UsherDesk")
     usher_details(shell,room,desk)
+    row = next(f for f in room["fixtures"] if f["id"]=="GalleryRow")
+    x,y,_ = xyz(row["center"])
+    w,d,h = xyz(row["size"])
+    count = round(w/.56)
+    pitch = w/count
+    for i in range(count):
+        u = x-w/2+(i+.5)*pitch
+        cushion(shell,u,y-d/2,pitch)
+        # Raised seat welt, an arched back seam and separated apron panels.
+        tube(shell,[(u+a,y+d/2+.002,h-.029) for a in (-pitch*.437,pitch*.437)],.008,WALNUT,
+             guide=(0,1,0))
+        tube(shell,[(u+a,y-d/2+.095,b) for a,b in
+                    ((-.208,.494),(-.225,.774),(-.185,.804),(0,.819),
+                     (.185,.804),(.225,.774),(.208,.494))],.009,GILT,guide=(0,1,0))
+        shell.box((u,y+d/2+.004,.279),(pitch-.042,.033,.19),WALNUT,bevel=.014,grain_axis=2)
+        if i%2==0:
+            shell.box((u-pitch*.5,y+d/2+.016,.247),(.034,.044,.362),ENAMEL,bevel=.006)
+    # Keep the sill below the beam and the actuator. Shoulders outside the reveal.
+    for z,depth,t,mat in ((.361,.225,.107,WALNUT),(.422,.243,.028,GILT),(.463,.257,.054,ENAMEL)):
+        shell.box((-3.876,1.423,z),(1.97+depth,depth,t),mat,bevel=.006,grain_axis=0)
+    for u in (-5.416,-2.584):
+        shell.box((u,1.469,1.614),(.098,.127,2.361),ENAMEL,bevel=.009)
+        shell.box((u,1.398,1.66),(.036,.028,2.18),GILT,bevel=.004)
+    for z,t,mat in ((2.836,.132,WALNUT),(2.921,.042,GILT)):
+        shell.box((-4,1.427,z),(3.16-t,.218-t*.4,t),mat,bevel=.007,grain_axis=0)
 
 
 def muntins(mesh,room,wall):
@@ -57,22 +84,139 @@ def muntins(mesh,room,wall):
 
 
 
+def cushion(mesh,u,rear,pitch):
+    # Inset velvet inside the brass welt. Leave the walking face of the apron untouched.
+    seat_skin(mesh,(u,.645,-rear-.105),(pitch-.167,.282,.041),CLOTH,.047,.01,upright=True)
+    for side in (-1,1):
+        lathe(mesh,(0,0,0),[(0,.016),(.013,.019),(.019,.012)],GILT,10,
+              transform=lambda v:(u+side*.087-v[0],rear+.121+v[2],.652+v[1]))
+
+
+def paving(mesh):
+    # Two widths of stone between the carpet and the seats / window.
+    for sign,edge in ((1,1.394),(-1,.857)):
+        inner = .04+sign*.493
+        for step,width,mat in ((.046,.087,ENAMEL),(.104,.016,GILT)):
+            mesh.box((.05,inner+sign*step,.0005),(13.49,width,.019),mat)
+        lo = inner+sign*.124
+        hi = sign*edge
+        for i in range(15):
+            x = .05+(i-7)*.899
+            mesh.box((x,(lo+hi)/2,-.003),(.885,abs(hi-lo),.028),STONE,
+                     bevel=.005,uv_scale=1.2)
+            if sign > 0:
+                def rotated(v):
+                    a,b,z = v
+                    return (x+.707107*(a-b),1.015+.707107*(a+b),z)
+                for size,z,mat in ((.138,.009,ENAMEL),(.065,.0115,GILT)):
+                    mesh.box((0,0,z),(size,size,.009),mat,transform=rotated)
+
+
+def capitals(mesh):
+    # Bracket the transverse beams. Keep the sightline through the north window clear.
+    for x in (-5.93,-3.95,-1.98,0,1.98,3.95,5.93):
+        for sign in (-1,1):
+            if sign > 0 and x == -3.95:
+                continue  # Overhead clearance at the follow spot.
+            for z,w,d,h,mat in ((3.215,.127,.134,.272,WALNUT),(3.112,.169,.161,.042,GILT),
+                                (3.379,.205,.204,.101,ENAMEL),(3.446,.244,.245,.039,GILT)):
+                mesh.box((x,sign*(1.486+.031*(z-3.11)-d/2),z),(w,d,h),mat,bevel=.007)
+            tube(mesh,[(x,sign*y,z) for y,z in
+                       ((1.39,3.14),(1.318,3.18),(1.276,3.285),(1.219,3.387),
+                        (1.132,3.465),(.994,3.53),(.912,3.648))],.037,WALNUT,8,guide=(1,0,0))
+            for dx in (-.032,.032):
+                tube(mesh,[(x+dx,sign*y,z) for y,z in
+                           ((1.374,3.148),(1.297,3.20),(1.25,3.32),(1.144,3.452),
+                            (.98,3.52),(.912,3.638))],.009,GILT,6,guide=(1,0,0))
+    for x in (-5.416,-2.584):
+        for z in (.538,2.698):
+            mesh.box((x,1.423,z),(.155,.142,.116),WALNUT,bevel=.014)
+            mesh.box((x,1.404,z+.012),(.189,.121,.023),GILT,bevel=.005)
+
+
+
+def curve(points):
+    """Sample each span of a Catmull-Rom spline, preserving both attachment points."""
+    pts = [points[0],*points,points[-1]]
+    for i in range(len(points)-1):
+        for t in (0,.2,.4,.6,.8):
+            yield tuple(b+.5*t*((c-a)+t*((2*a-5*b+4*c-d)+t*(3*b-3*c+d-a)))
+                        for a,b,c,d in zip(*pts[i:i+4]))
+    yield points[-1]
+
+
 def east_panel(mesh,radius):
-    # 长过道在东端收住。小幅青釉扇纹和池座的包厢饰件同材。
-    wall_panel(mesh,"East",radius,-.923,.923,1.051,2.761,ENAMEL)
-    for u in (-.92,.92):
-        mesh.box((radius-.011,u,1.901),(.078,.067,1.77),WALNUT,bevel=.010,grain_axis=2)
-    for z in (1.051,2.762):
-        mesh.box((radius-.014,0,z),(.090,1.77,.071),WALNUT,bevel=.012,grain_axis=1)
-    for r,height,depth in ((.421,.367,.015),(.363,.305,.019)):
-        path=[(radius-depth,r*math.cos(t),1.928+height*math.sin(t))
-              for t in (i*math.tau/48 for i in range(48))]
-        tube(mesh,path,.016,GILT,sides=8,guide=(1,0,0),closed=True)
-    for i in range(7):
-        a=math.radians(34+i*19)
-        path=[(radius-.018,k*.35*math.cos(a),1.759+k*.47*math.sin(a))
-              for k in (.2,.60,.85,1)]
-        tube(mesh,path,.013,GILT,sides=6,guide=(1,0,0))
+    """Silk fan on blue lacquer. The flutes are folded in depth at every rib."""
+    def front(u,z,d):
+        return (radius-d,-u,z)
+    def boss(u,z,d,r,mat):
+        lathe(mesh,(0,0,0),[(0,r),(.014,r),(.023,r*.84)],mat,24 if r>.07 else 12,
+              transform=lambda v:front(u+v[0],z+v[1],d+v[2]))
+    def cord(points,r,mat=GILT):
+        tube(mesh,points,r,mat,8,guide=(1,0,0))
+    for w,h,d,mat in ((2.458,2.118,.032,WALNUT),(2.269,1.969,.049,GILT),
+                      (2.214,1.913,.061,"GalleryInk")):
+        mesh.box(front(0,2.099,d-.020),(.040,w,h),mat,bevel=.008)
+    for side in (-1,1):
+        mesh.box(front(side*1.17,2.1,.043),(.107,.086,2.168),ENAMEL,bevel=.014)
+        for z in (1.217,2.973):
+            boss(side*1.026,z,.057,.042,GILT)
+    for z in (1.025,3.179):
+        mesh.box(front(0,z,.048),(.126,2.526,.09),WALNUT,bevel=.013)
+        mesh.box(front(0,z,.114),(.018,2.401,.024),GILT,bevel=.004)
+    pivot = 1.55
+    def ray(angle,length,d):
+        return front(length*math.sin(angle),pivot+length*math.cos(angle),d)
+    n = 13
+    step = math.radians(128/n)
+    # One continuous folded skin. The decorative stripe shares its edge
+    # vertices with the silk, including the ridges between adjacent folds.
+    radii = (.354,.424,.94,1.024,1.155)
+    bands = ("GallerySilk","GalleryJade","GallerySilk","GalleryJade")
+    verts,faces,materials = [],[],[]
+    for i in range(2*n+1):
+        a = (i-n)*step/2
+        for d in (.056,.089):
+            verts.extend(ray(a,r*(1+.046*(i%2)),d+.021*(i%2)) for r in radii)
+    def face(indices,mat="GalleryJade"):
+        faces.append(indices)
+        materials.append(mat)
+    stride = 2*len(radii)
+    for i in range(2*n):
+        back = i*stride
+        fore = back+len(radii)
+        for j,mat in enumerate(bands):
+            a,b = back+j,fore+j
+            face((a,a+1,a+stride+1,a+stride))
+            face((b,b+stride,b+stride+1,b+1),mat)
+            if i == 0:
+                face((a,b,b+1,a+1))
+            if i == 2*n-1:
+                face(tuple(v+stride for v in (a,a+1,b+1,b)))
+        face((back,back+stride,fore+stride,fore))
+        face(tuple(v+len(radii)-1 for v in (back,fore,fore+stride,back+stride)))
+    mesh.part(verts,faces,"GalleryJade")
+    mesh.materials[-len(faces):] = materials
+    for i in range(n):
+        angle = (i-n/2)*step
+        cord([ray(angle,1.155,.091),ray(angle+.5*step,1.207,.112),
+              ray(angle+step,1.155,.091)],.012)
+        _,y,z = ray(angle+.5*step,.83,.105)
+        boss(-y,z,.099,.032,GILT)
+    for i in range(n+1):
+        a = (i-n/2)*step
+        cord([ray(a,.098,.084),ray(a,.362,.108),ray(a,1.159,.094)],.013 if 0<i<n else .025)
+    boss(0,pivot,.094,.146,GILT)
+    boss(0,pivot,.115,.102,ENAMEL)
+    boss(0,pivot,.135,.052,GILT)
+    for sign in (-1,1):
+        path = [(.119,1.526),(.362,1.36),(.597,1.336),(.805,1.394),(.92,1.527),
+                (.911,1.63),(.817,1.655),(.78,1.595),(.823,1.549)]
+        cord([front(sign*x,z,.081) for x,z in curve(path)],.015)
+        boss(sign*.823,1.549,.069,.03,GILT)
+        cord([front(sign*x,z,.077) for x,z in
+              curve([(.283,1.417),(.499,1.467),(.634,1.53),(.689,1.624)])],.01)
+
 
 def desk_top(mesh,room,x,y):
     lintel_left,_,_,_,frame,_ = next(h for h in openings(room,"North") if h[-1]=="windows")

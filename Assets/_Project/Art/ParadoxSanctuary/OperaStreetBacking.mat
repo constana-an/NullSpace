@@ -25,11 +25,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 1249253c409024103ab5ce8512012984, type: 3}
+        m_Texture: {fileID: 2800000, guid: ab32123f2e78a8c15a36e8530ba781d9, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LeftMap:
-        m_Texture: {fileID: 2800000, guid: 97fd877ca5c24dd3a5783b60e29fa597, type: 3}
+        m_Texture: {fileID: 2800000, guid: 3b42ff457a7d391aec355cd3ac0c4140, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -37,15 +37,15 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _PavingMap:
-        m_Texture: {fileID: 2800000, guid: 7a3b7014b06c45bc9467bbbf5bb567bb, type: 3}
+        m_Texture: {fileID: 2800000, guid: ce377495988788d1d19ef7f7286edb4c, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _RightMap:
-        m_Texture: {fileID: 2800000, guid: 680dfa07831349de9a38b3ce1600c089, type: 3}
+        m_Texture: {fileID: 2800000, guid: f5ea64cd307878dec35a1593a8c373ee, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SkyMap:
-        m_Texture: {fileID: 2800000, guid: 7ee52bd7099e42a6b219fb5ad19affea, type: 3}
+        m_Texture: {fileID: 2800000, guid: 2fcd6ae0b1b32464a2d07d976e4d77f3, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -69,7 +69,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _Eye: {r: 0, g: 1.65, b: -19, a: 0}
+    - _Eye: {r: 0, g: 1.65, b: -19.125, a: 0}
     - _Projection: {r: 0.367, g: 0.652, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

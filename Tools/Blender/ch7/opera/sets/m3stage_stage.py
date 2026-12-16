@@ -27,6 +27,7 @@ def build(buffers, room, config, origin, sources):
             backing = dict(room,size=dict(room["size"], x=4.938, y=4.141))
             wall(shell,backing,side,edge+.133,edge+.214,"m3stageBacking")
     proscenium(shell,room)
+    plinths(shell)
     fly_structure(shell)
     masking(shell)
     for side in ("West","East"):
@@ -59,7 +60,7 @@ def proscenium(mesh, room):
         x = side*5.88
         for y,z,w,d,h,material in [
             (-4.82,2.72,.66,.40,5.45,STONE),(-4.60,2.96,.39,.122,4.02,ENAMEL),
-            (-4.69,.356,.94,.58,.735,WALNUT),(-4.65,.748,.89,.61,.142,STONE),
+            (-4.69,.356,.94,.58,.735,WALNUT),(-4.65,.748,.934,.61,.142,STONE),
             (-4.57,.820,.74,.28,.062,GILT),(-4.811,5.296,.99,.47,.325,STONE),
             (-4.65,5.472,1.06,.60,.067,GILT),(-4.86,5.111,.82,.369,.081,WALNUT),
         ]:
@@ -284,3 +285,28 @@ def working_corner(mesh, sign):
             path=[(x+(.083+i*.028)*math.cos(a),y+(.086+i*.027)*math.sin(a),.705+(.017 if i%2 else .012))
                   for a in (j*math.tau/32 for j in range(32))]
             tube(mesh,path,.015,"m3stageRope",6,closed=True)
+
+
+def plinths(mesh):
+    # The right pilaster is offset to clear the work door.
+    for side in (-1,1):
+        x=side*5.88+(.22 if side>0 else 0)
+        for h,w,d,t,mat in ((.078,1.012,.672,.163,CAST),(.165,.985,.632,.042,METAL),
+                            (.209,.956,.606,.061,WALNUT),(.651,.971,.625,.058,WALNUT),
+                            (.684,.981,.636,.023,GILT)):
+            mesh.box((x,-4.67,h),(w,d,t),mat,bevel=min(.012,t*.21))
+        mesh.box((x,-4.396,.429),(.724,.061,.356),CAST,bevel=.014)
+        mesh.box((x,-4.367,.432),(.637,.048,.285),ENAMEL,bevel=.012)
+        for u in (-.394,.394):
+            mesh.box((x+u,-4.391,.432),(.071,.064,.417),WALNUT,bevel=.012,grain_axis=2)
+            for z in (.29,.569):
+                rod(mesh,(x+u,-4.368,z),(x+u,-4.346,z),.019,GILT,10)
+        path=[(x+.245*math.cos(a),-4.338,.433+.098*math.sin(a))
+              for a in (i*math.tau/36 for i in range(36))]
+        tube(mesh,path,.009,GILT,8,guide=(0,1,0),closed=True)
+        for j in range(-2,3):
+            h=.121-.032*abs(j)
+            mesh.box((x+j*.044,-4.336,.435),(.019,.025,h),GILT,bevel=.005)
+        for z in (1.087,4.76):
+            for dx in (-.14,.14):
+                rod(mesh,(side*5.88+dx,-4.532,z),(side*5.88+dx,-4.493,z),.033,GILT,12)

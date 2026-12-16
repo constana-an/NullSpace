@@ -1,0 +1,24 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1280, "height": 720,
+  "shots": [
+    {"name": "foyer_01", "room": "Room_FOYER", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": -3.5}, "yaw": 0, "pitch": 0, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"},
+    {"name": "foyer_02", "room": "Room_FOYER", "local": true, "eye": {"x": -5.9, "y": 1.6, "z": -3.0}, "yaw": 350, "pitch": -8, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"},
+    {"name": "foyer_03", "room": "Room_FOYER", "local": true, "eye": {"x": -6.5, "y": 4.800000000000001, "z": 4.5}, "yaw": 150, "pitch": -22, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"},
+    {"name": "foyer_n01", "room": "Room_FOYER", "local": true, "eye": {"x": 0.6, "y": 1.6, "z": 0.8}, "yaw": 342, "pitch": -22, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"},
+    {"name": "foyer_n02", "room": "Room_FOYER", "local": true, "eye": {"x": -6.6, "y": 1.6, "z": -1.9}, "yaw": 16, "pitch": -28, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"},
+    {"name": "lcorr1_14", "room": "Room_LCORR1", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": -4.8}, "yaw": 0, "pitch": -3, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"},
+    {"name": "lcorr1_15", "room": "Room_LCORR1", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": 2.0}, "yaw": 135, "pitch": -8, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"},
+    {"name": "lcorr1_n03", "room": "Room_LCORR1", "local": true, "eye": {"x": 0.45, "y": 1.6, "z": 0.15}, "yaw": 313, "pitch": -16, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"},
+    {"name": "lcorr1_n04", "room": "Room_LCORR1", "local": true, "eye": {"x": -0.05, "y": 1.6, "z": -0.85}, "yaw": 0, "pitch": -4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"},
+    {"name": "stage_22", "room": "Room_STAGE", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": -3.8}, "yaw": 0, "pitch": 4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"},
+    {"name": "stage_n11", "room": "Room_STAGE", "local": true, "eye": {"x": -3.4, "y": 1.6, "z": 1.5}, "yaw": 40, "pitch": -13, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"},
+    {"name": "stalls_10", "room": "Room_STALLS", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": -11.3}, "yaw": 0, "pitch": 6, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"},
+    {"name": "stalls_11", "room": "Room_STALLS", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": -4.4}, "yaw": 286, "pitch": -16, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"},
+    {"name": "stalls_n05", "room": "Room_STALLS", "local": true, "eye": {"x": 0.35, "y": 1.6, "z": -6.3}, "yaw": 55, "pitch": -25, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"},
+    {"name": "wingl_25", "room": "Room_WINGL", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": 3.6}, "yaw": 175, "pitch": -4, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"},
+    {"name": "wingl_n10", "room": "Room_WINGL", "local": true, "eye": {"x": 0.0, "y": 1.6, "z": -2.9}, "yaw": 180, "pitch": -14, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"},
+    {"name": "wingr_24", "room": "Room_WINGR", "local": true, "eye": {"x": -0.5, "y": 1.6, "z": -3.5}, "yaw": 340, "pitch": -5, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"},
+    {"name": "wingr_n07", "room": "Room_WINGR", "local": true, "eye": {"x": 0.9, "y": 1.6, "z": -1.5}, "yaw": 106, "pitch": -15, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_1of3_close.jpg"}
+  ]
+}

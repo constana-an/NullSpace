@@ -84,7 +84,7 @@
         1.1500000000000001,
         4.65
       ],
-      "watts": 69,
+      "watts": 107,
       "radius": 0.095,
       "color": "#F9DAB6",
       "angle": 66,
@@ -130,7 +130,7 @@
         1.95,
         2.01
       ],
-      "watts": 61,
+      "watts": 95,
       "radius": 0.095,
       "color": "#F9DAB6",
       "angle": 66,
@@ -176,7 +176,7 @@
         3.3900000000000006,
         -0.35
       ],
-      "watts": 53,
+      "watts": 82,
       "radius": 0.095,
       "color": "#F9DAB6",
       "angle": 66,
@@ -222,7 +222,7 @@
         4.890000000000001,
         -2.96
       ],
-      "watts": 44,
+      "watts": 68,
       "radius": 0.095,
       "color": "#F9DAB6",
       "angle": 66,
@@ -268,7 +268,7 @@
         5.19,
         -5.968
       ],
-      "watts": 49,
+      "watts": 76,
       "radius": 0.095,
       "color": "#F9DAB6",
       "angle": 66,
@@ -314,7 +314,7 @@
         1.5400000000000003,
         -1.45
       ],
-      "watts": 42,
+      "watts": 65,
       "radius": 0.095,
       "color": "#F9DAB6",
       "angle": 66,
@@ -360,7 +360,7 @@
         1.11,
         1.77
       ],
-      "watts": 53,
+      "watts": 82,
       "radius": 0.095,
       "color": "#F9DAB6",
       "angle": 66,
@@ -383,7 +383,7 @@
         0.37,
         3.31
       ],
-      "watts": 143,
+      "watts": 89,
       "radius": 0.47,
       "color": "#FFE4BC",
       "angle": 74,
@@ -406,7 +406,7 @@
         2.33,
         0.04
       ],
-      "watts": 108,
+      "watts": 67,
       "radius": 0.38,
       "color": "#F5DEC5",
       "angle": 69,
@@ -429,7 +429,7 @@
         3.94,
         -2.63
       ],
-      "watts": 93,
+      "watts": 58,
       "radius": 0.37,
       "color": "#F3E2C9",
       "angle": 71,
@@ -461,6 +461,144 @@
       "intensity": 0,
       "range": 5,
       "specular": 0.25
+    },
+    {
+      "name": "LyreLight",
+      "kind": "spot",
+      "position": [
+        0.78,
+        7.14,
+        -4.91
+      ],
+      "target": [
+        0.78,
+        5.91,
+        -5.93
+      ],
+      "watts": 86,
+      "radius": 0.16,
+      "color": "#FFE1AC",
+      "angle": 72,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
+    },
+    {
+      "name": "LowerRake",
+      "kind": "spot",
+      "position": [
+        -2.02,
+        3.05,
+        2.01
+      ],
+      "target": [
+        -0.89,
+        0.98,
+        1.82
+      ],
+      "watts": 80,
+      "radius": 0.16,
+      "color": "#FFDCAB",
+      "angle": 65,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
+    },
+    {
+      "name": "UpperRake",
+      "kind": "spot",
+      "position": [
+        -2.05,
+        4.54,
+        -0.35
+      ],
+      "target": [
+        -1.29,
+        2.45,
+        -0.6
+      ],
+      "watts": 79,
+      "radius": 0.16,
+      "color": "#FFDCAB",
+      "angle": 70,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
+    },
+    {
+      "name": "CrownRake",
+      "kind": "spot",
+      "position": [
+        -2.04,
+        6.03,
+        -2.96
+      ],
+      "target": [
+        -0.79,
+        4.23,
+        -2.71
+      ],
+      "watts": 68,
+      "radius": 0.16,
+      "color": "#FFDBB0",
+      "angle": 65,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
+    },
+    {
+      "name": "GalleryReturn",
+      "kind": "spot",
+      "position": [
+        1.53,
+        6.82,
+        -1.5
+      ],
+      "target": [
+        0.1,
+        3.48,
+        -1.92
+      ],
+      "watts": 95,
+      "radius": 0.49,
+      "color": "#DDDEFF",
+      "angle": 59,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
+    },
+    {
+      "name": "UnderLanding",
+      "kind": "spot",
+      "position": [
+        1.67,
+        3.78,
+        -1.65
+      ],
+      "target": [
+        1.19,
+        2.17,
+        -3.36
+      ],
+      "watts": 91,
+      "radius": 0.24,
+      "color": "#FFDAAB",
+      "angle": 62,
+      "blend": 0.74,
+      "realtime": false,
+      "intensity": 0,
+      "range": 5,
+      "specular": 0.3
     }
   ],
   "contextLights": [
@@ -531,11 +669,11 @@
   ],
   "exposure": 1,
   "bake": {
-    "resolution": 2048,
-    "maxResolution": 2048,
+    "resolution": 4096,
+    "maxResolution": 4096,
     "margin": 4,
-    "texelsPerMetre": 44,
-    "samples": 42,
+    "texelsPerMetre": 62,
+    "samples": 64,
     "previewSamples": 32,
     "device": "METAL",
     "worldStrength": 0.065
@@ -715,9 +853,6 @@
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png"
   ],
   "m2fohWallSwaps": {
-    "West": {
-      "DressingWallpaper": "BoxInteriorPlaster"
-    },
     "South": {
       "DressingWallpaper": "BoxInteriorPlaster"
     }

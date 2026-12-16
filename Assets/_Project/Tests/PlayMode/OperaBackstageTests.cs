@@ -24,10 +24,107 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator PitAndFlats_FittingsFollowTheFullStrokeWithoutExtraColliders()
+        {
+            yield return LoadAndSettle();
+            foreach (var id in new[] { "PitLift", "Fly_MoonL", "Fly_MoonR", "GrandCurtain" })
+            {
+                var drive = PlatformSystem.Find().Platform(id);
+                string[] names = id == "PitLift" ? new[] { "PitPlanks", "PitChannel", "PitStuds" } :
+                    id == "GrandCurtain" ? new[] { "Velvet and woven borders" } :
+                    new[] { "Scenic back rail", "Pick return", "Pick plate", "Pick pin" };
+                drive.Snap(0);
+                var fittings = drive.GetComponentsInChildren<MeshRenderer>(true)
+                    .Where(r => names.Contains(r.name)).ToArray();
+                Assert.AreEqual(names.Length * (id.StartsWith("Fly_") ? 2 : 1), fittings.Length, id);
+                foreach (var piece in fittings)
+                {
+                    Assert.IsNull(piece.GetComponent<Collider>(),piece.name);
+                    Assert.IsTrue(piece.enabled,piece.name);
+                }
+                var low = fittings.Select(r => r.bounds.center).ToArray();
+                var travel = drive.Motion.StopOffset(1) - drive.Motion.StopOffset(0);
+                foreach (float fraction in new[] { .5f, 1f, 0f })
+                {
+                    if (fraction == .5f) drive.Restore(travel * fraction,1);
+                    else drive.Snap((int)fraction);
+                    for (int i=0; i<fittings.Length; i++)
+                        Assert.Less(Vector3.Distance(low[i] + Vector3.up * (travel * fraction),
+                            fittings[i].bounds.center),.002f,id + " " + fittings[i].name);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WingCovers_SlideOnExistingPlatformsWithoutMovingTheCases()
+        {
+            yield return LoadAndSettle();
+            foreach (string id in new[] { "WinchCover", "PromptRoll" })
+            {
+                var drive = PlatformSystem.Find().Platform(id);
+                var leaf = drive.transform.Find("OperaCover_" + id + "Leaf");
+                Assert.IsNotNull(leaf, id);
+                var room = drive.GetComponentInParent<RoomShell>();
+                var frame = room.transform.Find("Geometry/OperaCover_" + id + "Case");
+                Assert.IsNotNull(frame, id);
+                Assert.IsNull(leaf.GetComponentInChildren<Collider>(true));
+                Assert.IsNull(frame.GetComponentInChildren<Collider>(true));
+                var renderer = leaf.GetComponent<MeshRenderer>();
+                Assert.AreEqual(3, renderer.sharedMaterials.Length);
+                Assert.IsFalse(drive.transform.Find($"Platform_{id}_Deck").GetComponent<MeshRenderer>().enabled);
+                var start = renderer.bounds;
+                var fixedStart = frame.position;
+                Assert.Less(Vector3.Distance(start.center, drive.Box.bounds.center), .05f, id);
+                Assert.Less((start.size - drive.Box.bounds.size).magnitude, .065f, id);
+                float travel = drive.Motion.StopOffset(1) - drive.Motion.StopOffset(0);
+                drive.Restore(travel * .5f, 1);
+                Assert.AreEqual(start.center.y + travel * .5f, renderer.bounds.center.y, .002f, id);
+                drive.Snap(1);
+                Assert.AreEqual(start.center.y + travel, renderer.bounds.center.y, .002f, id);
+                Assert.AreEqual(fixedStart, frame.position);
+                drive.Snap(0);
+                Assert.AreEqual(start.center.y, renderer.bounds.center.y, .002f, id);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WorkshopFinishes_AreBoundToTheIntendedSurfaces()
+        {
+            yield return Interval();
+            foreach (var (room, slot, mode) in new[]
+            {
+                ("Room_CUBE", "SideCubeBoard", 1), ("Room_CUBE", "SideCubeBoardAlt", 1),
+                ("Room_CUBE", "SideCubeEdge", 2), ("Room_CUBE", "SideRecessSteel", 3),
+                ("Room_CUBE", "SideBrick", 0), ("Room_STORE", "MachDeck", 5),
+                ("Room_XCORR", "MachDeck", 5), ("Room_UNDER", "m4backUnderStone", 4)
+            })
+            {
+                var materials = GameObject.Find(room).GetComponentsInChildren<MeshRenderer>(true)
+                    .SelectMany(r => r.sharedMaterials)
+                    .Where(m => m && m.name.Contains("_Shell_M_C7R_" + slot))
+                    .Distinct().ToArray();
+                Assert.IsNotEmpty(materials, room + " " + slot);
+                foreach (var material in materials)
+                {
+                    Assert.IsTrue(material.HasProperty("_WorkshopSurface"), material.name);
+                    Assert.AreEqual(mode, material.GetFloat("_WorkshopSurface"), .001f, material.name);
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FourQuarterTurns_ShowFourUprightPrints_AndReturnToTheStoreDoor()
         {
             yield return Interval();
             var cube = GameObject.Find("Room_CUBE").GetComponent<RoomShell>();
+            var boards = cube.GetComponentsInChildren<MeshRenderer>(true).Single(r =>
+                r.sharedMaterials.Any(m => m && m.name.EndsWith("_Shell_M_C7R_SideCubeEdge")));
+            Vector3 startNormal = boards.transform.up;
+            var signs = cube.GetComponentsInChildren<DoorNameplate>(true)
+                .Select(plate => plate.transform.Find("StylePlate")).ToArray();
+            Assert.AreEqual(2, signs.Length);
+            Assert.IsTrue(signs.All(sign => sign != null));
+            var anchors = signs.Select(sign => cube.transform.InverseTransformPoint(sign.position)).ToArray();
             var prints = cube.GetComponentsInChildren<TextMesh>()
                 .Where(text => text.transform.parent.name.StartsWith("Playbill_")).ToArray();
             Assert.AreEqual(4, prints.Length);
@@ -37,6 +134,15 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(.25f);
             for (int i = 0; i < 4; i++)
             {
+                for (int k = 0; k < signs.Length; k++)
+                {
+                    // The letters turn upright in world space, but the centre
+                    // must never swing back into the frame in room space.
+                    Vector3 actual = cube.transform.InverseTransformPoint(signs[k].position);
+                    Assert.Less(Vector3.Distance(actual, anchors[k]), .002f, $"sign {k}, turn {i}");
+                }
+                Assert.Greater(Vector3.Dot(boards.transform.up,
+                    Quaternion.AngleAxis(90f * i, Vector3.right) * startNormal), .999f);
                 var print = prints.Single(text => Vector3.Dot(text.transform.up,Vector3.up) > .99f);
                 Transform art = print.transform.parent.Find("Print");
                 Assert.Less(Mathf.Abs(art.position.y-floor.y-1.72f), .1f);

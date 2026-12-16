@@ -25,8 +25,11 @@ def build(buffers, room, config, origin, sources):
     orchestra_walls(mesh)
     walkable_fixtures(mesh,room)
     rail(mesh)
-    lift_well(mesh)
+    newels(mesh)
+    lift_well(mesh, room)
+    sound_screen(mesh)
     orchestra(mesh)
+    runners(mesh)
 
 
 def orchestra_walls(mesh):
@@ -36,6 +39,10 @@ def orchestra_walls(mesh):
         panels = ((-5.92,1.75),(-3.98,1.92),(-2.03,1.84),(-.16,1.63),(.99,.59))
         for x,w in panels:
             mesh.box((x,y,.941),(w,.108,1.694),WALNUT,bevel=.028,grain_axis=2)
+            for u in (x-w*.5+.096,x+w*.5-.096):
+                mesh.box((u,y-side*.086,.978),(.024,.039,1.295),WALNUT,bevel=.006,grain_axis=2)
+            mesh.box((x,y-side*.079,.201),(w-.034,.065,.114),WALNUT,bevel=.015)
+            mesh.box((x,y-side*.053,1.761),(w-.009,.093,.068),WALNUT,bevel=.014)
             mesh.box((x,y-side*.066,.971),(w-.153,.052,1.363),CAST,bevel=.024,grain_axis=2)
             for z in (.290,1.642):
                 mesh.box((x,y-side*.064,z),(w-.099,.054,.052),ENAMEL,bevel=.011)
@@ -113,13 +120,13 @@ def rail(mesh):
     path=[(-4.366,y,.978),(-4.25,y,1.058),(-1.531,y,2.823),(-1.287,y,3.008),(1.22,y,3.009)]
     tube(mesh,path,.037,GILT,10,guide=(0,1,0))
     tube(mesh,[(x-.015,v,z-.043) for x,v,z in path],.026,WALNUT,8,guide=(0,1,0))
-    for y in (.30,.57,.86,1.17,1.48,1.71):
+    for y in (.86,1.17,1.48,1.71):
         lathe(mesh,(1.297,y,-.009),[(0,.041),(.034,.046),(.064,.019),(.851,.024),(.905,.031)],IRON,10)
-    rod(mesh,(1.295,.273,.895),(1.295,1.748,.895),.033,GILT,10)
-    rod(mesh,(1.294,.271,.679),(1.294,1.747,.679),.018,IRON)
+    rod(mesh,(1.295,.833,.895),(1.295,1.748,.895),.033,GILT,10)
+    rod(mesh,(1.294,.831,.679),(1.294,1.747,.679),.018,IRON)
 
 
-def lift_well(mesh):
+def lift_well(mesh, room):
     for side in (-1,1):
         y=side*1.890
         mesh.box((4.292,y,.897),(5.732,.048,1.803),MASONRY,bevel=.006,uv_scale=1.2)
@@ -132,15 +139,19 @@ def lift_well(mesh):
     for y in (-1.28,1.31):
         mesh.box((7.142,y,1.554),(.059,.146,3.127),IRON,bevel=.006)
         mesh.box((7.119,y,1.581),(.025,.041,3.133),METAL,bevel=.004)
-    # 高处的楣梁和井架从静止房壳悬下，台板上方留足余量。
+    # Keep the girders above a standing rider at the upper stop, including
+    # the sideways walk across the lift to door 108.
+    lift=next(p for p in room["platforms"] if p["id"]=="PitLift")
+    high=lift["center"]["y"]+lift["size"]["y"]+max(lift["stops"])
+    beam_z=high+2.13
     for x in (2.83,5.67):
-        mesh.box((x,0,3.985),(.134,3.758,.174),IRON,bevel=.014)
+        mesh.box((x,0,beam_z),(.134,3.734,.174),IRON,bevel=.014)
         for y in (-1.77,1.78):
-            rod(mesh,(x,y,4.02),(x,y,5.51),.048,METAL)
-            mesh.box((x,y,4.105),(.31,.191,.065),METAL,bevel=.010)
-    rod(mesh,(1.62,-1.693,4.002),(7.15,-1.693,4.002),.031,IRON)
+            rod(mesh,(x,y,beam_z+.035),(x,y,5.51),.048,METAL)
+            mesh.box((x,y,beam_z+.114),(.31,.191,.065),METAL,bevel=.010)
+    rod(mesh,(1.62,-1.693,beam_z+.017),(7.15,-1.693,beam_z+.017),.031,IRON)
     for a,b in ((1.62,2.866),(5.635,7.15)):
-        rod(mesh,(a,1.693,4.002),(b,1.693,4.002),.031,IRON)
+        rod(mesh,(a,1.693,beam_z+.017),(b,1.693,beam_z+.017),.031,IRON)
 
 
 def orchestra(mesh):
@@ -151,13 +162,23 @@ def orchestra(mesh):
         for a in (.23,2.32,4.42):
             tip=(.255*math.cos(a),.255*math.sin(a),.033)
             rod(mesh,place((0,0,.124)),place(tip),.026,IRON)
-            lathe(mesh,place((tip[0],tip[1],0)),[(0,.036),(.027,.033)],IRON,10)
+            lathe(mesh,place((tip[0],tip[1],0)),
+                  [(-.005,.042),(.009,.046),(.014,.044),(.019,.032),(.026,.027)],IRON,12)
+            lathe(mesh,place((tip[0],tip[1],0)),[(.016,.043),(.022,.042),(.028,.031)],GILT,12)
+            rod(mesh,place((0,0,.247)),place((tip[0]*.68,tip[1]*.68,.064)),.011,METAL)
+        for z,r in ((.122,.053),(.236,.038),(.606,.043),(.971,.028)):
+            lathe(mesh,(x,y,z),[(0,r),(.009,r+.005),(.023,r),(.028,r-.004)],GILT,12)
+        rod(mesh,place((.018,0,.59)),place((.069,0,.59)),.013,METAL)
+        rod(mesh,place((.066,0,.564)),place((.066,0,.616)),.011,GILT)
         lathe(mesh,(x,y,0),[(.101,.056),(.158,.037),(.449,.028),(.552,.026),(.572,.040),
                              (.639,.038),(.674,.021),(.996,.021),(1.025,.031)],IRON,12)
         top=pose(x,y,1.095,angle,1.07)
         mesh.box((0,0,0),(.497,.358,.034),WALNUT,bevel=.014,transform=top,grain_axis=0)
-        mesh.box((0,-.176,.031),(.498,.040,.076),IRON,bevel=.008,transform=top)
+        mesh.box((0,-.176,.031),(.503,.040,.076),IRON,bevel=.008,transform=top)
         mesh.box((0,.013,-.032),(.245,.163,.048),METAL,bevel=.008,transform=top)
+        mesh.box((0,-.151,.055),(.48,.016,.023),GILT,bevel=.004,transform=top)
+        for u in (-.221,.221):
+            rod(mesh,top((u,.143,.012)),top((u,.143,.024)),.011,GILT,10)
         if open_score:
             for sign in (-1,1):
                 leaf = [(sign*.008,-.165,.019),(sign*.222,-.162,.032),
@@ -183,3 +204,77 @@ def orchestra(mesh):
                  bevel=.009)
     for i in range(2):
         mesh.box((x-.176+i*.008,y+.066-i*.009,.437+i*.012),(.126,.249,.014),PAPER,bevel=.003)
+
+
+def newels(mesh):
+    # Return the brass into the post. Leave the landing clear at the lift end.
+    for x,y,z in ((-4.25,-.735,1.058),(1.178,-.735,3.009),
+                  (1.297,.86,.895),(1.297,1.71,.895)):
+        lathe(mesh,(x,y,z),[(-.256,.022),(-.209,.043),(-.171,.045),(-.141,.059),
+                            (-.093,.052),(-.075,.041),(-.049,.053),(.043,.051)],WALNUT,16)
+        lathe(mesh,(x,y,z),[(.024,.055),(.042,.063),(.060,.061),(.072,.039),
+                            (.101,.049),(.124,.043),(.144,.025),(.150,.008)],GILT,16)
+        for dz in (-.174,-.078):
+            lathe(mesh,(x,y,z+dz),[(0,.051),(.011,.056),(.018,.049)],GILT,16)
+    tube(mesh,[(-4.335,-.735,1.0),(-4.39,-.735,.956),(-4.397,-.735,.908),
+               (-4.372,-.735,.868),(-4.33,-.735,.854),(-4.27,-.735,.858)],
+         .032,GILT,12,guide=(0,1,0))
+
+
+def runners(mesh):
+    # Bronze wear strips and the channel shoulders stay outside the moving deck.
+    for side in (-1,1):
+        for x in (1.64,2.83,5.67,6.87):
+            for dx in (-.068,.068):
+                mesh.box((x+dx,side*1.839,1.677),(.047,.093,3.339),IRON,bevel=.008)
+            mesh.box((x,side*1.837,1.673),(.029,.049,3.327),METAL,bevel=.005)
+            for z in (.312,1.376,2.689):
+                mesh.box((x,side*1.803,z),(.228,.047,.108),IRON,bevel=.009)
+                for dx in (-.078,.078):
+                    rod(mesh,(x+dx,side*1.791,z),(x+dx,side*1.769,z),.024,GILT,8)
+        for x,w in ((2.23,.95),(4.25,2.585),(6.27,.954)):
+            for z in (.197,1.683):
+                mesh.box((x,side*1.855,z),(w,.052,.064),IRON,bevel=.009)
+                mesh.box((x,side*1.826,z+.008),(w-.041,.027,.015),METAL,bevel=.003)
+    for y in (-1.302,-.441,.415,1.287):
+        mesh.box((1.416,y,-.065),(.131,.851,.132),IRON,bevel=.009)
+        mesh.box((1.444,y,.001),(.031,.814,.013),GILT,bevel=.003)
+    mesh.box((1.39,-1.308,2.027),(.136,1.123,.217),IRON,bevel=.012)
+    for z in (1.986,2.106):
+        mesh.box((1.455,-1.294,z),(.033,1.088,.024),GILT,bevel=.005)
+
+
+def sound_screen(mesh):
+    """A fluted sound screen behind the lift. Keep the relief east of x=7.03."""
+    # The lower panels meet the top stop. Both landings see part of the fan.
+    mesh.box((7.128,0,2.605),(.054,2.334,4.992),CAST,bevel=.012,grain_axis=2)
+    for side in (-1,1):
+        y=side*1.116
+        mesh.box((7.095,y,2.602),(.073,.111,5.029),WALNUT,bevel=.009,grain_axis=2)
+        mesh.box((7.058,y,2.608),(.018,.022,4.853),GILT,bevel=.005)
+    for z in (.219,2.871,5.015):
+        mesh.box((7.084,0,z),(.072,2.134,.119),WALNUT,bevel=.013,grain_axis=1)
+        mesh.box((7.047,0,z),(.017,2.121,.021),GILT,bevel=.004)
+    for y in (-.697,0,.697):
+        mesh.box((7.099,y,1.54),(.033,.657,2.465),ENAMEL,bevel=.012)
+        for k in range(-2,3):
+            length=2.177-.183*abs(k)
+            mesh.box((7.076,y+k*.117,1.538),(.039,.068,length),WALNUT,bevel=.011,grain_axis=2)
+        for z in (.487,2.599):
+            rod(mesh,(7.086,y,z),(7.048,y,z),.044,GILT,12)
+
+    # A stepped brass centre and scalloped tracery repeat the proscenium motif.
+    zc=3.96
+    def point(a,r,x):
+        return (x,r*math.cos(a),zc+r*math.sin(a))
+    rod(mesh,(7.116,0,zc),(7.085,0,zc),.99,ENAMEL,64)
+    for radius,gauge in ((.973,.023),(.878,.010),(.344,.016)):
+        tube(mesh,[point(i*math.tau/64,radius,7.075) for i in range(64)],
+             gauge,GILT,8,guide=(1,0,0),closed=True)
+    for k in range(16):
+        a=k*math.tau/16
+        rod(mesh,point(a,.325,7.067),point(a,.956,7.067),.014,GILT)
+        tube(mesh,[point(a+t*math.pi/16,.53+.266*math.sin(t*math.pi/2),7.069)
+                   for t in (0,.25,.5,.75,1,1.25,1.5,1.75,2)],.011,GILT,guide=(1,0,0))
+    for r,x,mat in ((.278,7.061,WALNUT),(.192,7.049,GILT),(.132,7.038,ENAMEL)):
+        rod(mesh,(x+.027,0,zc),(x,0,zc),r,mat,32)

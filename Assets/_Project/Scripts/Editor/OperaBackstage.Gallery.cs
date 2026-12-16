@@ -38,6 +38,20 @@ namespace NullSpace.EditorTools
             Block(footboard, "Tread", Vector3.zero, lift.Box.size, wood);
             Block(footboard, "Brass nosing", new Vector3(0,.065f,.78f), new Vector3(1.746f,.018f,.07f), brass); // ends inside the tread's
             Block(footboard, "Lamp bracket", new Vector3(1.05f,0,0), new Vector3(.85f,.13f,.25f), iron);
+            // Keep the shoe above the bottom stop. The outer rails carry the
+            // cantilever back into the wood without obstructing the rider.
+            foreach (int side in new[] { -1, 1 })
+            {
+                Block(footboard, "Apron", new Vector3(0,-.015f,side*.821f), new Vector3(1.76f,.112f,.039f), iron);
+                Block(footboard, "Bead", new Vector3(0,-.042f,side*.843f), new Vector3(1.744f,.015f,.013f), brass);
+                Block(footboard, "Cleat", new Vector3(side*.864f,-.012f,0), new Vector3(.044f,.104f,1.625f), iron);
+                var brace = Block(footboard, "Cantilever", new Vector3(1.138f,-.011f,side*.39f),
+                    new Vector3(.844f,.115f,.061f), iron);
+                brace.localRotation = Quaternion.Euler(0,side*46,0);
+                foreach (float z in new[] { -.732f, -.45f, .45f, .732f })
+                    Part(footboard, "Stud", PrimitiveType.Cylinder, new Vector3(side*.889f,-.009f,z),
+                        new Vector3(.041f,.009f,.041f), brass).localRotation = Quaternion.Euler(0,0,90);
+            }
             var chandelier = C7OperaDressing.SpawnProp("Chandelier", footboard).transform;
             chandelier.localScale = Vector3.one * .69f;
             chandelier.localPosition = new Vector3(1.65f,.84f,0);
@@ -52,9 +66,21 @@ namespace NullSpace.EditorTools
             Handle(rig,"GalleryCall",new Vector3(-.76f,height+1.23f,1.48f),lift,1);
             float deckY = height + .075f;
             Block(rig,"GalleryWalk",new Vector3(0,deckY,2.86f),new Vector3(1.75f,.14f,4.04f),wood,true);
+            // The fixed walk stays behind when the footboard descends. Keep
+            // the last stretcher clear of the moving platform at the top stop.
+            for (int bay = 0; bay < 4; bay++)
+            {
+                float z = 1.015f + bay*1.219f;
+                Block(rig,"Stretcher",new Vector3(0,deckY-.106f,z),new Vector3(1.685f,.096f,.089f),iron);
+                if (bay == 3) continue;
+                Block(rig,"Diagonal tie",new Vector3(0,deckY-.093f,z+.608f),
+                    new Vector3(1.94f,.064f,.06f),iron).localRotation = Quaternion.Euler(0,bay%2==0 ? 38 : -38,0);
+            }
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * .84f;
+                Block(rig,"Stringer",new Vector3(x,deckY-.088f,2.86f),new Vector3(.089f,.18f,4.024f),iron);
+                Block(rig,"Lower flange",new Vector3(x,deckY-.177f,2.86f),new Vector3(.112f,.021f,4.032f),brass);
                 for (int i = 0; i < 4; i++)
                     Block(rig,"Baluster",new Vector3(x,deckY+.58f,.96f+i*1.26f),new Vector3(.055f,1.02f,.055f),iron);
                 Block(rig,"Guard",new Vector3(x,deckY+.58f,2.86f),new Vector3(.045f,.055f,4.02f),brass,true);
@@ -102,14 +128,34 @@ namespace NullSpace.EditorTools
         {
             var nook = Mount(room,"DressingRoom",new Vector3(-1.94f,0,2.48f));
             var wood = TheatreMaterial("ScenicTimber");
-            var velvet = TheatreMaterial("Damask");
+            // The carved stiles live in the room shell. Leave the old screen boxes
+            // in place for collision, with the finer fabric stretched between them.
+            var fabric = new Material(TheatreMaterial("BoxSeatVelvet")) { name = "Dressing room velvet" };
+            fabric.SetColor("_BaseColor",new Color(.64f,.46f,.44f));
+            var velvet = OperaStageFinish.Asset("ScreenVelvet",fabric);
             var gilt = TheatreMaterial("Gold");
             var plaster = TheatreMaterial("Ivory");
             // A break in the east partition faces the right-wing passage.
-            Block(nook,"South screen",new Vector3(0,1.15f,-1.6f),new Vector3(1.86f,2.3f,.10f),velvet,true);
-            Block(nook,"East screen",new Vector3(.90f,1.15f,1.11f),new Vector3(.10f,2.3f,1.74f),velvet,true);
-            Block(nook,"Lintel",new Vector3(.90f,2.218f,-.68f),new Vector3(.12f,.156f,1.84f),wood); // top 4 mm under the screen tops
-            Block(nook,"Mirror wall",new Vector3(0,1.15f,1.96f),new Vector3(1.86f,2.3f,.12f),velvet,true);
+            void Screen(string name, Vector3 pos, Vector3 size)
+            {
+                var wall = Block(nook,name,pos,size,velvet,true);
+                if (!OperaLevelStyle.IsCompiled(room)) return;
+                wall.GetComponent<MeshRenderer>().enabled = false;
+                var panel = size - new Vector3(.008f,0,.008f);
+                panel.y = 1.92f;
+                if (name == "East screen")
+                {
+                    panel.z = 1.445f;
+                    pos.z -= .089f;
+                }
+                else panel.x = 1.744f;
+                pos.y = 1.26f;
+                Block(nook,name+" fabric",pos,panel,velvet);
+            }
+            Screen("South screen",new Vector3(0,1.15f,-1.6f),new Vector3(1.86f,2.3f,.10f));
+            Screen("East screen",new Vector3(.90f,1.15f,1.11f),new Vector3(.10f,2.3f,1.74f));
+            Block(nook,"Lintel",new Vector3(.90f,2.218f,-.68f),new Vector3(.12f,.156f,1.84f),wood);
+            Screen("Mirror wall",new Vector3(0,1.15f,1.96f),new Vector3(1.86f,2.3f,.12f));
             Block(nook,"Carpet",new Vector3(0,.012f,.12f),new Vector3(1.77f,.016f,3.36f),TheatreMaterial("Curtain"));
             Block(nook,"Dressing table",new Vector3(0,.85f,1.55f),new Vector3(1.72f,.11f,.67f),wood,true);
             foreach (float x in new[]{-.73f,.73f})
@@ -141,7 +187,7 @@ namespace NullSpace.EditorTools
             int[] arch = { 3, 4, 10, 11, 12, 9, 8 };
             tray.gameObject.AddComponent<OperaDressingMask>().Configure(mask,stand,
                 arch.Select(index => (Renderer)lamps[index]).ToArray(),TheatreMaterial("ChandelierFlame"));
-            PoolOfLight(nook,"Dressing lamp",new Vector3(-.25f,2.1f,.7f),3.2f,3.0f);
+            PoolOfLight(nook,"Dressing lamp",new Vector3(-.25f,2.1f,.7f),3.2f,2.15f);
         }
     }
 }

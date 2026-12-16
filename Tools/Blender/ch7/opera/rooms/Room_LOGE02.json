@@ -1,4 +1,5 @@
 {
+  "sets": ["p2_boxes"],
   "finish": "box",
   "intent": "东窗旁的小桌上搭着披肩，观众把眼镜盒掀开，把观剧镜搁在软垫上。两把椅子仍朝池座。",
   "sconces": [
@@ -33,6 +34,7 @@
     ]
   ],
   "lights": [
+    {"name": "SillGrazing", "kind": "area", "position": [-0.14, 2.83, -0.895], "target": [1.14, 0.67, -1.225], "watts": 42, "radius": 0.42, "color": "#FFD8A9", "angle": 60, "blend": 0.77, "realtime": false, "intensity": 0, "range": 3},
     {
       "name": "WallSconce_01",
       "kind": "point",

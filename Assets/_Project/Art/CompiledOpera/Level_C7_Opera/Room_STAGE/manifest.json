@@ -1,8 +1,8 @@
 {
-  "hash": "958266212d11980350f6bc8d718158afde16a0e8f4f12719df34f4b0f3baa134",
+  "hash": "8d9abc23a80bb09771a0ae45914f0679dc8e77620ea37b6dd270d63bcdd4de93",
   "room": "Room_STAGE",
-  "tris": 48356,
-  "texelsPerMetre": 42.2,
+  "tris": 51828,
+  "texelsPerMetre": 41.7,
   "exposure": 1.0,
   "materials": [
     {

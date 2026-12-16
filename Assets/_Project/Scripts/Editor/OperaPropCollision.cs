@@ -72,6 +72,13 @@ namespace NullSpace.EditorTools
             Vector3 half = size * 0.5f;
 
             // 0.1 m voxels in room-local space holding drawn triangles, each with the x/z extent drawn inside it.
+            var rows = root.name == "Room_STALLS"
+                ? collision.GetComponentsInChildren<BoxCollider>().Where(c => c.name.StartsWith("Fixture_Row", StringComparison.Ordinal))
+                    .Select(c => new Bounds(c.transform.localPosition + c.center, c.size)).ToArray()
+                : Array.Empty<Bounds>();
+            var fitted = new List<Bounds>();
+            var backs = new List<Bounds>();
+            Bounds? landingPost = null;
             var vox = new Dictionary<(int, int, int), Vector4>();   // min x, max x, min z, max z
             foreach (MeshRenderer src in Sources(root, mr))
             {
@@ -79,6 +86,26 @@ namespace NullSpace.EditorTools
                 Vector3[] verts = mesh.vertices;
                 Matrix4x4 toRoom = root.worldToLocalMatrix * src.transform.localToWorldMatrix;
                 for (int i = 0; i < verts.Length; i++) verts[i] = toRoom.MultiplyPoint3x4(verts[i]);
+                if (src == mr && rows.Length != 0)
+                    foreach (var row in rows)
+                        if (FitBacks(row, verts, backs)) fitted.Add(row);
+                // The newel starts above the floor-based scan band. Fit it separately
+                // to the landing's outer corner, clear of the lift and the 107 threshold.
+                if (src == mr && root.name == "Room_PIT" &&
+                    collision.Find("Fixture_PitLanding") is Transform landing)
+                {
+                    var bounds = landing.GetComponent<BoxCollider>().bounds;
+                    Vector3 corner = root.InverseTransformPoint(bounds.max);
+                    foreach (var v in verts)
+                    {
+                        if (v.y < corner.y || v.y > corner.y + 1.06f ||
+                            v.x < corner.x - .30f || v.x > corner.x - .14f ||
+                            Mathf.Abs(v.z - corner.z) > .08f) continue;
+                        var post = landingPost ?? new Bounds(v,Vector3.zero);
+                        post.Encapsulate(v);
+                        landingPost = post;
+                    }
+                }
                 Material[] mats = src.sharedMaterials;
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
@@ -141,6 +168,12 @@ namespace NullSpace.EditorTools
                     }
                     a = b + 1;
                     if (yTop < Band0) continue;
+                    // The original fixture carries the whole tread. Its curved
+                    // backs are fitted individually instead of bridging the gaps
+                    // and rounding their crests up to the next 10 cm voxel.
+                    if (fitted.Count > 0 && yTop <= 1f && fitted.Any(row =>
+                        x >= row.min.x - Cell && x <= row.max.x + Cell &&
+                        z >= row.min.z - Cell && z <= row.max.z + Cell)) continue;
                     cTop++;
                     if (yBot < 0.7f) yBot = 0f;
                     Vector3 probe = root.TransformPoint(new Vector3(x, Mathf.Max(yTop - 0.06f, 0.05f), z));
@@ -213,11 +246,51 @@ namespace NullSpace.EditorTools
                 bc.size = new Vector3(bx1 - bx0, y1 - y0, bz1 - bz0);
                 count++;
             }
+            if (landingPost is Bounds postBounds && postBounds.size.y > .8f)
+            {
+                var go = new GameObject("LandingNewel");
+                go.transform.SetParent(group,false);
+                var box = go.AddComponent<BoxCollider>();
+                box.center = postBounds.center;
+                box.size = postBounds.size;
+                count++;
+            }
+            foreach (var back in backs)
+            {
+                var go = new GameObject($"SeatBack_{count:000}");
+                go.transform.SetParent(group, false);
+                var box = go.AddComponent<BoxCollider>();
+                box.center = back.center;
+                box.size = back.size;
+                count++;
+            }
             if (count == 0) UnityEngine.Object.DestroyImmediate(group.gameObject);
             if (Verbose)
                 Debug.Log($"[OperaPropCollision] {root.name}: cells={cTop} existing={cExist} door={cDoor} interact={cInter} boxes={count} " +
                           string.Join(", ", interHits.OrderByDescending(h => h.Value).Take(6).Select(h => $"{h.Key}×{h.Value}")));
             return count;
+        }
+
+        static bool FitBacks(Bounds row, Vector3[] vertices, List<Bounds> result)
+        {
+            // Same pitch as stalls_row in m2aud_stalls.py. Read the actual
+            // outline from the imported shell, including both upholstered faces.
+            int count = Mathf.Max(1, Mathf.RoundToInt(row.size.x / .56f));
+            float pitch = row.size.x / count;
+            float left = row.min.x, rear = row.min.z, top = row.max.y;
+            var seats = new Bounds[count];
+            foreach (Vector3 v in vertices)
+            {
+                if (v.y <= top + .01f || v.y > top + .6f || v.z < rear || v.z > rear + .16f) continue;
+                int i = Mathf.FloorToInt((v.x - left) / pitch);
+                if (i < 0 || i >= count) continue;
+                if (seats[i].size == Vector3.zero) seats[i] = new Bounds(new Vector3(v.x, top, v.z), Vector3.zero);
+                seats[i].Encapsulate(v);
+            }
+            // Keep voxel collision for the entire row if any back is absent.
+            if (seats.Any(seat => seat.size.x <= .1f || seat.size.z <= .02f)) return false;
+            result.AddRange(seats);
+            return true;
         }
 
         /// <summary>The compiled shell plus fixed dressing placed in the room by the opera look scripts. Never anything

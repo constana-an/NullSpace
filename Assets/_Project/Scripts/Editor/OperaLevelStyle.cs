@@ -112,6 +112,13 @@ namespace NullSpace.EditorTools
             Mesh Part(string n) => model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == n)?.sharedMesh;
             Mesh baseMesh = Part("Base"), lampMesh = Part("Lamp"), lensMesh = Part("Lens");
             if (baseMesh == null || lampMesh == null || lensMesh == null) { Debug.LogWarning("[OperaLevelStyle] follow spot model lacks Base / Lamp / Lens"); return 0; }
+            // The physics trace and colour still belong to LightBeamSystem.
+            var beam = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "FollowSpotBeam", "NullSpace/SHD_OperaBeam");
+            var system = UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.LightBeamSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(s => s.gameObject.scene == ctx.Graph.gameObject.scene);
+            if (system) system.BeamMaterial = beam;
+            Material bronze = Lit("Yoke", Hex("#473931"), .43f, .48f);
+            Material cuff = Lit("Ferrule", Hex("#B38C52"), .51f, .50f);
             Material body = Lit("FollowSpot", Color.white, 0.5f);
             body.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(FollowSpotTextures + "Base.png"));
             body.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(FollowSpotTextures + "N.png"));
@@ -125,6 +132,45 @@ namespace NullSpace.EditorTools
             foreach (Transform spot in spots)
             {
                 string id = spot.name;
+                bool stageBox = id == "FollowSpot_Spot_13";
+                if (stageBox || id == "FollowSpot_Spot_Gallery")
+                {
+                    OperaFittings.Mount(spot, bronze, cuff);
+                    if (stageBox)
+                    {
+                        OperaFittings.GelTrays(spot.parent, bronze, cuff);
+                        foreach (var part in spot.GetComponentsInChildren<Renderer>(true))
+                        {
+                            if (part.name.StartsWith(id+"_PortArm", StringComparison.Ordinal)) part.sharedMaterial = bronze;
+                            // Seat the upright inside the rim, leaving its underside continuous.
+                            if (part.name == id+"_PortArm")
+                            {
+                                part.transform.localPosition += Vector3.up*.005f;
+                                part.transform.localScale -= Vector3.up*.01f;
+                            }
+                            if (part.name.StartsWith(id+"_PortRim", StringComparison.Ordinal)) part.sharedMaterial = cuff;
+                        }
+                    }
+                    var receiver = stageBox
+                        ? ctx.Rooms["Room_LOGE13"].Find($"{GreyboxRoomBuilder.InteractionPointsName}/ItemSlot_Seat_13")
+                        : ctx.Rooms["Room_GALLERY"].Find($"{GreyboxRoomBuilder.CollisionName}/Window_North_-4_FrameBottom");
+                    if (receiver && system)
+                    {
+                        var lens = spot.Find($"{id}_Head");
+                        var lamp = new GameObject(stageBox ? "Prompt light" : "Sill light").AddComponent<Light>();
+                        lamp.transform.SetParent(lens, false);
+                        lamp.transform.localPosition = Vector3.forward * lensMesh.bounds.max.z;
+                        lamp.type = LightType.Spot;
+                        lamp.range = stageBox ? 2.2f : 1.75f;
+                        lamp.intensity = stageBox ? 32 : 18;
+                        lamp.spotAngle = 18;
+                        lamp.innerSpotAngle = 9;
+                        lamp.shadows = LightShadows.None;
+                        lamp.enabled = false;
+                        system.ConfigureNearLight(spot.GetComponent<NullSpace.Puzzles.FollowSpot>(),
+                            receiver.GetComponent<Collider>(), lamp, stageBox);
+                    }
+                }
                 n += Swap(spot.Find(id + "_Base"), baseMesh, body);
                 n += Swap(spot.Find($"{id}_Head/{id}_Lamp"), lampMesh, body);
                 n += Swap(spot.Find($"{id}_Head/{id}_Lens"), lensMesh, null);
@@ -168,25 +214,63 @@ namespace NullSpace.EditorTools
 
         /// <summary>The runtime-built door frames, window frames, glass and nameplates of the compiled rooms take the
         /// theatre's materials: the reconfigurable red stays the most saturated thing on screen (a glossy lacquer), the
-        /// fixed navy becomes a near-black blue lacquer, window frames walnut, glass clear; nameplates get a walnut plaque
-        /// with a brass edge and warm ivory letters (NameplateDecor then skips its greybox board). Material swaps only:
+        /// fixed frames use a midnight blue lacquer with round brass studs, window frames walnut, glass clear; nameplates get a walnut plaque
+        /// with a brass edge and warm ivory letters (NameplateDecor then skips its greybox board). Red frames retain their original renderers:
         /// runtime look-ups by name and colour flashes (Renderer.material) keep working.</summary>
         static int RestyleRuntime(LevelBuildContext ctx, List<string> compiled)
         {
             if (compiled.Count == 0) return 0;
             Material red = Lit("ReconfigurableLacquer", Lacquer, 0.62f);
             Material navy = Lit("FixedLacquer", FixedLacquer, 0.5f);
-            Material walnut = Lit("WindowWalnut", Walnut, 0.42f);
-            Material brass = Lit("PlaqueBrass", Brass, 0.55f, 0.85f);
+            Material walnut = Lit("WindowWalnut", Hex("#E2CEC0"), .48f);
+            Material brass = Lit("PlaqueBrass", Hex("#E8BD73"), .51f, .38f);
+            const string textures = "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_";
+            Material carmine = Lit("Carmine", Hex("#CD2A3F"), .51f);
+            carmine.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "Wood.png"));
+            Material gold = Lit("FrameGold", Hex("#E9BB71"), .48f, .53f);
+            gold.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "Gold.png"));
+            var timber = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png");
+            var casements = new OperaFittings.Casements();
+            walnut.SetTexture("_BaseMap", timber);
+            Material board = Lit("PlateWalnut", Hex("#D4C2B1"), .33f);
+            board.SetTexture("_BaseMap", timber);
+            var plaque = OperaFittings.Plaque();
+            var pageBoard = OperaFittings.ClipMesh(false);
+            var pageSpring = OperaFittings.ClipMesh(true);
+            var trim = new OperaDoorTrim(carmine, walnut, gold);
+            Material midnight = Lit("MidnightBlue", Hex("#314E73"), .46f);
+            midnight.SetTexture("_BaseMap", carmine.GetTexture("_BaseMap"));
+            var sill = OperaFittings.Threshold();
+            var fixedTrim = new OperaDoorTrim(midnight, walnut, gold, fixedDoor: true);
+            foreach (var connect in UnityEngine.Object.FindObjectsByType<ConnectController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (connect.Graph == ctx.Graph) connect.FrameAccent = carmine;
             Material glass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Glass", GreyboxLevelStyle.GlassShader);
             // a box window has a pane on each side (the box's and the stalls'): keep each nearly clear (M2 review: haze)
-            glass.SetColor("_BaseColor", new Color(0.88f, 0.9f, 0.95f, 0.015f));
-            glass.SetColor("_RimColor", new Color(0.95f, 0.9f, 0.8f, 0.05f));
-            glass.SetColor("_StreakColor", new Color(1f, 1f, 1f, 0.03f));
+            glass.SetColor("_BaseColor", new Color(.52f, .68f, .82f, .019f));
+            glass.SetColor("_RimColor", new Color(.84f, .9f, 1f, .14f));
+            glass.SetColor("_StreakColor", new Color(.76f, .89f, 1f, .045f));
+            glass.SetVector("_StreakParams", new Vector4(.53f,.042f,.065f,-.22f));
             EditorUtility.SetDirty(glass);
+            // Looking across the stalls stacks four panes along a single ray.
+            var boxGlass = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "BoxGlass", GreyboxLevelStyle.GlassShader);
+            boxGlass.CopyPropertiesFromMaterial(glass);
+            boxGlass.SetColor("_BaseColor", new Color(.52f, .68f, .82f, .008f));
+            boxGlass.SetColor("_RimColor", new Color(.84f, .9f, 1f, .085f));
+            boxGlass.SetColor("_StreakColor", new Color(.76f, .89f, 1f, .023f));
+            EditorUtility.SetDirty(boxGlass);
             // M2 review: door films. Connected = a dim gilt veil over the partner room (thin warm edge, clear up close)
             // instead of the greybox peach; sealed = a dark walnut leaf. Whole level (the films are graph-wide).
-            ctx.Graph.MembraneSealed = Lit("SealedLeaf", Hex("#2B1B14"), 0.35f);
+            Material Leaf(string key, string stain, string inlay, bool offline)
+            {
+                var leaf = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + key, "NullSpace/SHD_OperaLeaf");
+                leaf.SetTexture("_BaseMap", timber);
+                leaf.SetColor("_BaseColor", Hex(stain));
+                leaf.SetColor("_Inlay", Hex(inlay));
+                leaf.SetFloat("_Offline", offline ? 1 : 0);
+                return leaf;
+            }
+            ctx.Graph.MembraneSealed = Leaf("SealedLeaf", "#43261C", "#B08558", false);
+            ctx.Graph.MembraneOffline = Leaf("UnpoweredLeaf", "#1F3051", "#98A7BA", true);
             Material film = ThroughViewSetup.Material(MaterialPrefix + "MembraneView", FilmLook);
             if (UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.MembraneThroughView>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                     .Any(v => v.gameObject.scene == ctx.Graph.gameObject.scene))
@@ -200,6 +284,7 @@ namespace NullSpace.EditorTools
                     if (!r.name.StartsWith("Membrane_", StringComparison.Ordinal) || r.sharedMaterial == null) continue;
                     string mn = r.sharedMaterial.name;
                     if (mn == "MAT_Greybox_Membrane") r.sharedMaterial = ctx.Graph.MembraneSealed;
+                    else if (mn == "MAT_Greybox_MembraneOffline") r.sharedMaterial = ctx.Graph.MembraneOffline;
                     else if (mn == "MAT_Greybox_MembraneOpen" || mn == StandingDoorThroughView.MaterialName) r.sharedMaterial = film;
                 }
             int n = 0;
@@ -213,16 +298,71 @@ namespace NullSpace.EditorTools
                     if (r.GetComponentInParent<NullSpace.Rooms.DoorNameplate>(true) != null) continue;
                     string mn = r.sharedMaterial != null ? r.sharedMaterial.name : "";
                     bool window = r.name.StartsWith("Window_", StringComparison.Ordinal) && r.name.Contains("_Frame");
-                    if (mn == "MAT_Greybox_SignalRed") { r.sharedMaterial = red; n++; }
-                    else if (window) { r.sharedMaterial = walnut; n++; }
+                    if (mn == "MAT_Greybox_SignalRed")
+                    {
+                        r.sharedMaterial = red;
+                        if (r.name.StartsWith("DoorFrame_", StringComparison.Ordinal)) trim.Apply(r);
+                        n++;
+                    }
+                    else if (r.name.StartsWith("ItemSlot_", StringComparison.Ordinal) &&
+                             (r.name.EndsWith("_Clip", StringComparison.Ordinal) ||
+                              r.name.EndsWith("_ClipBar", StringComparison.Ordinal)))
+                    {
+                        bool spring = r.name.EndsWith("_ClipBar", StringComparison.Ordinal);
+                        r.GetComponent<MeshFilter>().sharedMesh = spring ? pageSpring : pageBoard;
+                        r.sharedMaterials = new[] { board, brass };
+                        // Shelf_U faces south. Keep the pick box and page seat in place,
+                        // but put the clip behind the page as seen from the aisle.
+                        if (r.transform.parent.name == "ItemSlot_Shelf_U")
+                        {
+                            var p = r.transform.localPosition;
+                            r.transform.localPosition = new Vector3(p.x, p.y, -Mathf.Abs(p.z));
+                            r.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                        }
+                        n++;
+                    }
+                    else if (window) { casements.Finish(r, walnut); n++; }
                     else if (mn == "MAT_Greybox_Navy") { r.sharedMaterial = navy; n++; }
-                    else if (mn == "MAT_Greybox_Glass") { r.sharedMaterial = glass; n++; }
+                    else if (mn == "MAT_Greybox_Glass")
+                    {
+                        r.sharedMaterial = id == "Room_STALLS" || id.StartsWith("Room_LOGE", StringComparison.Ordinal)
+                            ? boxGlass : glass;
+                        n++;
+                    }
                 }
                 foreach (NullSpace.Rooms.DoorNameplate plate in root.GetComponentsInChildren<NullSpace.Rooms.DoorNameplate>(true))
-                    if (Plaque(plate.transform, walnut, brass)) n++;
+                    if (Plaque(plate.transform, plaque, board, brass, id == "Room_CUBE")) n++;
             }
-            return n + MatchNeighbourFrames(ctx, compiled, red, navy);
+            n += MatchNeighbourFrames(ctx, compiled, red, navy);
+            // Use the authored door kind. Stage landings and the painted door also start
+            // navy, but have their own finish and reveal sequence.
+            foreach (RoomLayout room in ctx.Level.rooms)
+            {
+                if (!ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                var geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+                foreach (DoorLayout door in room.doors)
+                {
+                    if ((door.IsFixed || door.IsReconfigurable) && !door.IsHatch && !door.concealed
+                        && compiled.Contains(room.roomId) && room.roomId != "Room_CUBE")
+                    {
+                        var socket = root.Find($"{GreyboxRoomBuilder.DoorSocketsName}/{door.socketId}");
+                        if (socket && Vector3.Dot(socket.up, root.up) > .999f)
+                            OperaFittings.FitThreshold(socket, door.width, room.wallThickness, sill, walnut, gold);
+                    }
+                    if (!door.IsFixed) continue;
+                    foreach (string suffix in door.IsHatch ? HatchBars : DoorBars)
+                    {
+                        var part = geometry.Find($"DoorFrame_{door.socketId}_{suffix}");
+                        if (part && part.TryGetComponent(out MeshRenderer renderer) && renderer.sharedMaterial == navy)
+                            fixedTrim.Apply(renderer, door.IsHatch);
+                    }
+                }
+            }
+            return n;
         }
+
+        static readonly string[] DoorBars = { "JambL", "JambR", "Head" };
+        static readonly string[] HatchBars = { "North", "South", "East", "West" };
 
         /// <summary>Z-fighting (2026-12-11): where two rooms' walls overlap at a connected pair (111 foyer / green room),
         /// both rooms' door frames stand in the same place and their jambs share planes. A Greybox neighbour's frame piece
@@ -260,7 +400,7 @@ namespace NullSpace.EditorTools
         public static ThroughViewSetup.Look FilmLook => new ThroughViewSetup.Look
         {
             Film = Hex("#B8925C"), Edge = Hex("#E2C48A"), Ring = Hex("#E2C48A"),
-            See = 0.7f, Tint = 0.25f, ClearNear = 1.6f, ClearFar = 6f, EdgeGlow = 0.25f, EdgeWidth = 0.04f, Sheen = 0.1f,
+            See = .86f, Tint = .15f, ClearNear = 1.6f, ClearFar = 6f, EdgeGlow = .42f, EdgeWidth = .062f, Sheen = .15f,
             Exposure = 0.9f, EdgeMode = 0,
         };
 
@@ -312,7 +452,7 @@ namespace NullSpace.EditorTools
             return n;
         }
 
-        static bool Plaque(Transform plate, Material board, Material edge)
+        static bool Plaque(Transform plate, Mesh mesh, Material board, Material edge, bool rotates)
         {
             Transform name = plate.Find(GreyboxRoomBuilder.NameplateNameLine);
             Transform link = plate.Find(GreyboxRoomBuilder.NameplateLinkLine);
@@ -323,31 +463,27 @@ namespace NullSpace.EditorTools
             foreach (Transform line in new[] { name, link })
                 if (line.TryGetComponent(out TextMesh text)) text.color = PlaqueText;
             float centre = (name.localPosition.y + link.localPosition.y) * 0.5f + 0.02f;
-            // 3 mm narrower each side than the greybox plate: its edge sat in the side plane of the green room's door casing
-            float w = GreyboxRoomBuilder.NameplateWidth - 0.006f, h = GreyboxRoomBuilder.NameplateHeight;
+            if (plate.GetComponent<DoorNameplate>().HideLink)
+                name.localPosition = new Vector3(name.localPosition.x, centre, name.localPosition.z);
+            if (rotates)
+            {
+                // DoorNameplate flips the whole sign to keep the number upright.
+                // A local offset on 404 would put its centre inside the lintel
+                // after a half turn. Move the pivot, preserving the initial pose.
+                Vector3 shift = Vector3.up * centre;
+                plate.localPosition += plate.localRotation * Vector3.Scale(shift, plate.localScale);
+                foreach (Transform child in plate) child.localPosition -= shift;
+                centre = 0f;
+            }
             var root = new GameObject(PlaqueName).transform;
             root.SetParent(plate, false);
             root.localPosition = new Vector3(0f, centre, 0.014f);
-            void Box(string n, Vector3 pos, Vector3 size, Material m)
-            {
-                var go = new GameObject(n);
-                go.transform.SetParent(root, false);
-                go.transform.localPosition = pos;
-                go.transform.localScale = size;
-                go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-                var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = m;
-                r.shadowCastingMode = ShadowCastingMode.Off;
-            }
-            const float e = 0.035f;   // brass edge
-            // Z-fighting (CoplanarFaceCheck): the board's sides stay 2 mm inside the brass frame, and no face of either lies
-            // in a plane of the compiled walls behind (wall face root +0.006, panel and moulding faces at +0.004 and
-            // -0.008, +0.0025; the green room's door trim at -0.015): board -0.0105..0, frame -0.0165..+0.001.
-            Box("Board", new Vector3(0f, 0f, -0.00525f), new Vector3(w - 0.004f, h - 0.004f, 0.0105f), board);
-            Box("EdgeTop", new Vector3(0f, (h - e) * 0.5f, -0.00775f), new Vector3(w, e, 0.0175f), edge);
-            Box("EdgeBottom", new Vector3(0f, -(h - e) * 0.5f, -0.00775f), new Vector3(w, e, 0.0175f), edge);
-            Box("EdgeLeft", new Vector3(-(w - e) * 0.5f, 0f, -0.00775f), new Vector3(e, h, 0.0175f), edge);
-            Box("EdgeRight", new Vector3((w - e) * 0.5f, 0f, -0.00775f), new Vector3(e, h, 0.0175f), edge);
+            var face = new GameObject(NameplateDecor.BoardName);
+            face.transform.SetParent(root, false);
+            face.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = face.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = new[] { board, edge };
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
             return true;
         }
 
@@ -448,6 +584,19 @@ namespace NullSpace.EditorTools
                         if (!mat || !mat.HasProperty("_FoyerOrigin")) continue;
                         mat.SetVector("_FoyerOrigin", new Vector4(p.x,p.y,p.z,1));
                         EditorUtility.SetDirty(mat);
+                    }
+                }
+                if (room.roomId == "Room_GREEN" && part == "Shell")
+                {
+                    int slot = Array.FindIndex(mats, m => m && m.name.EndsWith("_SideMirror", StringComparison.Ordinal));
+                    if (slot >= 0)
+                    {
+                        var silver = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "Vanity", "NullSpace/SHD_School_Mirror");
+                        silver.SetColor("_FallbackColor", Hex("#625C50"));
+                        silver.SetColor("_Tint", Hex("#E8E1D6"));
+                        silver.SetColor("_SheenColor", new Color(.96f, .86f, .72f, .028f));
+                        EditorUtility.SetDirty(silver);
+                        OperaFittings.Vanity(holder, go.GetComponent<MeshFilter>(), slot, silver);
                     }
                 }
                 r.sharedMaterials = mats;
@@ -620,12 +769,53 @@ namespace NullSpace.EditorTools
             mat.SetColor("_BaseColor", spec != null && ColorUtility.TryParseHtmlString(spec.tint, out Color c) ? c : Color.white);
             mat.SetFloat("_Metallic", spec?.metallic ?? 0f);
             mat.SetFloat("_Smoothness", spec?.smoothness ?? 0.3f);
+            // Material families only. Leave unclassified props, emissives, clues and vistas alone.
+            Vector4 finish = Vector4.zero;
+            if (part == "Shell")
+            {
+                if (slot.EndsWith("M2FohPavement", StringComparison.Ordinal)) finish.x = 2;
+                else if (slot.Contains("Breccia") || slot.Contains("Limestone")) finish.x = 1;
+                else if (slot.Contains("Walnut") || slot.Contains("Oak") || slot.Contains("SideDeck")) finish.y = 1;
+                else if (slot.Contains("Runner")) finish.z = 2;
+                else if (slot.Contains("Velvet")) finish.z = 1;
+                else if (slot.Contains("Gilt") || slot.Contains("Brass")) finish.w = 1;
+            }
+            mat.SetVector("_Finish", finish);
+            // Only the stage boards and the two open parts in the orchestra pit.
+            mat.SetFloat("_StageSurface", room == "Room_STAGE" && slot == "M_C7R_m3stageDeckOak" ? 1f :
+                room == "Room_PIT" && slot == "M_C7R_m3stagePaper" ? 2f : 0f);
+            // Only use metric joinery on the four sets whose UV basis is known.
+            float surface = 0;
+            if (part == "Shell")
+            {
+                if (room == "Room_CUBE")
+                {
+                    if (slot.StartsWith("M_C7R_SideCubeBoard", StringComparison.Ordinal)) surface = 1;
+                    else if (slot == "M_C7R_SideCubeEdge") surface = 2;
+                    else if (slot == "M_C7R_SideRecessSteel") surface = 3;
+                }
+                else if (room == "Room_UNDER" && slot == "M_C7R_m4backUnderStone") surface = 4;
+                else if ((room == "Room_STORE" || room == "Room_XCORR") && slot == "M_C7R_MachDeck") surface = 5;
+            }
+            mat.SetFloat("_WorkshopSurface", surface);
+            mat.SetFloat("_NormalStrength", finish.x > 0 || slot.Contains("Brick") ? 1.6f : finish.y > 0 ? 1.24f : 1f);
             mat.SetFloat("_HasNormal", string.IsNullOrEmpty(spec?.normalMap) ? 0f : 1f);
             // The importer swizzle runs before BC4 compression. Use the same
             // mapping on platforms which fall back to an uncompressed format.
             var importer = mask ? AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(mask)) as TextureImporter : null;
             mat.SetFloat("_HasMask", !mask ? 0f : importer && importer.swizzleR == TextureImporterSwizzle.A ? 2f : 1f);
-            mat.SetFloat("_Exposure", Manifest.exposure > 0 ? Manifest.exposure : 1f);
+            float exposure = Manifest.exposure > 0 ? Manifest.exposure : 1f;
+            // Keep the pile distinct from the dark facing wood under the balconies.
+            if (room == "Room_STALLS" && slot == "M_C7R_m2audOxbloodVelvet")
+            {
+                mat.SetColor("_BaseColor", mat.GetColor("_BaseColor") * new Color(1f, .78f, .79f));
+                exposure *= 1.48f;
+            }
+            bool seating = room == "Room_STALLS" && part == "Shell" &&
+                (slot == "M_C7R_m2audOxbloodVelvet" || slot == "M_C7R_m2audWalnut" ||
+                 slot == "M_C7R_BoxFasciaEnamel" || slot == "M_C7R_BoxFasciaGilt");
+            mat.SetVector("_SeatBounce", seating ? new Vector4(.29f, .205f, .15f, 0) : Vector4.zero);
+            mat.SetFloat("_Exposure", exposure);
             mat.SetFloat("_Mode", part == "Emissive" ? 1f : part == "Vista" ? 2f : part == "Glass" ? 3f : 0f);
             if (part == "Glass")
             {

@@ -9,7 +9,11 @@
     "m2foh_foyer",
     "m2b_foyer_chandelier"
   ],
-  "chandelierAnchor": [2.0, 4.0, 3.7],
+  "chandelierAnchor": [
+    2.0,
+    4.0,
+    3.7
+  ],
   "m2fohFloor": "M2FohPavement",
   "m2fohFloorRepeat": 2.66,
   "m2fohSconces": [
@@ -70,9 +74,9 @@
         2.87,
         -4.71
       ],
-      "watts": 12.719999999999999,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -94,9 +98,9 @@
         -5.018
       ],
       "watts": 118,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -116,9 +120,9 @@
         2.87,
         -4.71
       ],
-      "watts": 12.719999999999999,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -140,9 +144,9 @@
         -5.018
       ],
       "watts": 118,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -162,9 +166,9 @@
         2.9,
         0.97
       ],
-      "watts": 13.16,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -186,9 +190,9 @@
         0.97
       ],
       "watts": 129,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -208,9 +212,9 @@
         2.9,
         0.95
       ],
-      "watts": 13.16,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -232,9 +236,9 @@
         0.95
       ],
       "watts": 129,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -254,9 +258,9 @@
         2.92,
         4.71
       ],
-      "watts": 13.120000000000001,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -278,9 +282,9 @@
         5.018
       ],
       "watts": 128,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -300,9 +304,9 @@
         2.92,
         4.71
       ],
-      "watts": 13.120000000000001,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -324,9 +328,9 @@
         5.018
       ],
       "watts": 128,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -346,9 +350,9 @@
         3.55,
         4.71
       ],
-      "watts": 11.36,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -370,9 +374,9 @@
         5.018
       ],
       "watts": 84,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -392,9 +396,9 @@
         3.55,
         4.71
       ],
-      "watts": 11.36,
+      "watts": 16,
       "radius": 0.08,
-      "color": "#FFE4BB",
+      "color": "#FFCF95",
       "angle": 65,
       "blend": 0.65,
       "realtime": true,
@@ -416,9 +420,9 @@
         5.018
       ],
       "watts": 84,
-      "radius": 0.095,
-      "color": "#F9DAB6",
-      "angle": 66,
+      "radius": 0.066,
+      "color": "#FFD19A",
+      "angle": 56,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -438,9 +442,9 @@
         0,
         2.88
       ],
-      "watts": 565,
-      "radius": 0.72,
-      "color": "#FFE1B3",
+      "watts": 332,
+      "radius": 0.48,
+      "color": "#FFD493",
       "angle": 65,
       "blend": 0.65,
       "realtime": false,
@@ -484,9 +488,9 @@
         1.3,
         1.51
       ],
-      "watts": 450,
-      "radius": 2.0,
-      "color": "#FFE5C4",
+      "watts": 117,
+      "radius": 1.1,
+      "color": "#B2CCF3",
       "angle": 65,
       "blend": 0.65,
       "realtime": false,
@@ -507,9 +511,9 @@
         4.62,
         4.94
       ],
-      "watts": 451,
+      "watts": 82,
       "radius": 1.04,
-      "color": "#FFE4BE",
+      "color": "#FFDBAD",
       "angle": 65,
       "blend": 0.65,
       "realtime": false,
@@ -530,10 +534,10 @@
         1.62,
         2.49
       ],
-      "watts": 485,
-      "radius": 0.89,
-      "color": "#FFE2BE",
-      "angle": 57,
+      "watts": 602,
+      "radius": 0.34,
+      "color": "#ACCBF5",
+      "angle": 48,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -553,10 +557,10 @@
         1.62,
         2.49
       ],
-      "watts": 485,
-      "radius": 0.89,
-      "color": "#FFE0B3",
-      "angle": 57,
+      "watts": 602,
+      "radius": 0.34,
+      "color": "#ACCBF5",
+      "angle": 48,
       "blend": 0.65,
       "realtime": false,
       "intensity": 0,
@@ -576,7 +580,7 @@
         1.3,
         1.1
       ],
-      "watts": 84,
+      "watts": 59,
       "radius": 1.32,
       "color": "#FFEDD8",
       "angle": 65,
@@ -631,6 +635,167 @@
       "intensity": 0,
       "range": 5,
       "specular": 0.35
+    },
+    {
+      "name": "WestRecess",
+      "kind": "spot",
+      "position": [
+        -3.9,
+        3.79,
+        3.03
+      ],
+      "target": [
+        -3.27,
+        1.51,
+        4.95
+      ],
+      "watts": 182,
+      "radius": 0.19,
+      "color": "#FFBE73",
+      "angle": 45,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "WestBorrowedLight",
+      "kind": "spot",
+      "position": [
+        -3.18,
+        5.53,
+        4.81
+      ],
+      "target": [
+        -1.93,
+        0.08,
+        -0.49
+      ],
+      "watts": 2860,
+      "radius": 0.12,
+      "color": "#91BFFF",
+      "angle": 22,
+      "blend": 0.4,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "EastRecess",
+      "kind": "spot",
+      "position": [
+        3.9,
+        3.79,
+        3.03
+      ],
+      "target": [
+        3.27,
+        1.51,
+        4.95
+      ],
+      "watts": 182,
+      "radius": 0.19,
+      "color": "#FFBE73",
+      "angle": 45,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "EastBorrowedLight",
+      "kind": "spot",
+      "position": [
+        3.18,
+        5.53,
+        4.81
+      ],
+      "target": [
+        1.93,
+        0.08,
+        -0.49
+      ],
+      "watts": 2860,
+      "radius": 0.12,
+      "color": "#91BFFF",
+      "angle": 22,
+      "blend": 0.4,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "Fanlight",
+      "kind": "spot",
+      "position": [
+        1.22,
+        6.34,
+        -3.02
+      ],
+      "target": [
+        0,
+        4.58,
+        -4.93
+      ],
+      "watts": 247,
+      "radius": 0.23,
+      "color": "#FFE0A9",
+      "angle": 57,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "ClockReveal",
+      "kind": "spot",
+      "position": [
+        -1.44,
+        6.97,
+        2.84
+      ],
+      "target": [
+        0,
+        5.01,
+        4.91
+      ],
+      "watts": 497,
+      "radius": 0.27,
+      "color": "#FFE6AA",
+      "angle": 47,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "MarbleThreshold",
+      "kind": "spot",
+      "position": [
+        1.19,
+        4.2,
+        -1.08
+      ],
+      "target": [
+        0,
+        0.8,
+        2.28
+      ],
+      "watts": 423,
+      "radius": 0.32,
+      "color": "#FFD184",
+      "angle": 34,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
     }
   ],
   "contextLights": [
@@ -647,9 +812,9 @@
         2.31,
         2.19
       ],
-      "watts": 245,
+      "watts": 565,
       "radius": 0.59,
-      "color": "#BCCFEF",
+      "color": "#9BC5FF",
       "angle": 65,
       "blend": 0.65,
       "realtime": false,
@@ -670,9 +835,9 @@
         2.31,
         2.19
       ],
-      "watts": 245,
+      "watts": 565,
       "radius": 0.59,
-      "color": "#BCCFEF",
+      "color": "#9BC5FF",
       "angle": 65,
       "blend": 0.65,
       "realtime": false,
@@ -732,16 +897,16 @@
       ]
     }
   ],
-  "exposure": 1,
+  "exposure": 0.73,
   "bake": {
-    "resolution": 4096,
-    "maxResolution": 4096,
-    "margin": 4,
-    "texelsPerMetre": 47,
-    "samples": 48,
+    "resolution": 8192,
+    "maxResolution": 8192,
+    "margin": 3,
+    "texelsPerMetre": 72,
+    "samples": 64,
     "previewSamples": 32,
     "device": "METAL",
-    "worldStrength": 0.105
+    "worldStrength": 0.041
   },
   "materials": {
     "M_C7R_BoxSeatVelvet": {
@@ -808,7 +973,9 @@
       "maskMap": ""
     },
     "M_C7R_BoxFasciaGilt": {
-      "tint": "#BA9F79"
+      "tint": "#D8B579",
+      "smoothness": 0.71,
+      "metallic": 0.37
     },
     "M_C7R_LandingGilt": {
       "tint": "#D9BB90"
@@ -856,7 +1023,7 @@
     },
     "M_C7R_M2FohPavement": {
       "source": "M_C7R_LandingMarble",
-      "tint": "#FFFFFF",
+      "tint": "#ABA9AD",
       "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Pavement.png",
       "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Pavement_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Pavement_Mask.png",
@@ -891,6 +1058,17 @@
       "normalMap": "",
       "maskMap": "",
       "smoothness": 0.88
+    },
+    "M_C7R_FoyerViridian": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#154549",
+      "smoothness": 0.51
+    },
+    "M_C7R_FoyerBronze": {
+      "source": "M_C7R_BoxFasciaGilt",
+      "tint": "#B08043",
+      "smoothness": 0.5,
+      "metallic": 0.36
     }
   },
   "extraSources": [
@@ -950,6 +1128,7 @@
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_StallsRunner.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Stone.png",
     "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Velvet.png",
-    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png"
+    "Assets/_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Wood.png",
+    "Tools/Blender/ch7/opera/sets/m2aud_common.py"
   ]
 }

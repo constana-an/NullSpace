@@ -1,8 +1,8 @@
 {
-  "hash": "f2e0c8a5de51866c5d429ffc3829ee8872b3a31d3573cec7b578e94975f2f77a",
+  "hash": "6b1b58ad58e72d89171ae2bf85a7e354aa0fb6019ea4b88a2c8ad222d39b5a5d",
   "room": "Room_LCORRX",
-  "tris": 40746,
-  "texelsPerMetre": 37.6,
+  "tris": 58206,
+  "texelsPerMetre": 81.9,
   "exposure": 1,
   "materials": [
     {
@@ -103,6 +103,33 @@
       "smoothness": 0.22,
       "metallic": 0,
       "tint": "#8B8176"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MoonBackdrop",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "tint": "#1E344A"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MoonRidge",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "tint": "#678087"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MoonWater",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "tint": "#305866"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m4back/T_Opera_M4Back_Runner.png",
@@ -363,6 +390,44 @@
       "intensity": 0,
       "range": 5.6,
       "angle": 38,
+      "realtime": false
+    },
+    {
+      "name": "MoonTheatre",
+      "kind": "spot",
+      "position": [
+        -0.49,
+        2.83,
+        4.44
+      ],
+      "target": [
+        0.04,
+        1.994,
+        5.918
+      ],
+      "color": "#FFDFB5",
+      "intensity": 0,
+      "range": 4,
+      "angle": 67,
+      "realtime": false
+    },
+    {
+      "name": "SeatRake",
+      "kind": "spot",
+      "position": [
+        -0.15,
+        3.41,
+        -1.95
+      ],
+      "target": [
+        -1.26,
+        0.53,
+        -0.13
+      ],
+      "color": "#FFDBB5",
+      "intensity": 0,
+      "range": 4,
+      "angle": 46,
       "realtime": false
     }
   ],

@@ -1,8 +1,8 @@
 {
-  "hash": "a67b462e54b8d1af2ad733e1ffd41818fa7a65bc07e335a0e880edff34f71e78",
+  "hash": "9c3910b2e80ece68bfbc0d67680f5124ee25dc5ea3f733cb4d1947271cbed059",
   "room": "Room_STORE",
-  "tris": 17132,
-  "texelsPerMetre": 42.0,
+  "tris": 21392,
+  "texelsPerMetre": 53.0,
   "exposure": 1,
   "materials": [
     {
@@ -13,6 +13,15 @@
       "smoothness": 0.5,
       "metallic": 0,
       "tint": "#201A1D"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachBrass",
+      "smoothness": 0.51,
+      "metallic": 1,
+      "tint": "#C8B48B"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
@@ -123,16 +132,16 @@
       "name": "Task_West_01",
       "kind": "spot",
       "position": [
-        -3.93,
-        2.49,
-        -0.76
+        -3.65,
+        2.5,
+        -0.77
       ],
       "target": [
-        -4.28,
-        1.12,
-        -0.59
+        -4.06,
+        1.22,
+        0.05
       ],
-      "color": "#F4E7D2",
+      "color": "#FFE5C7",
       "intensity": 0.56,
       "range": 5.6,
       "angle": 69,
@@ -142,16 +151,16 @@
       "name": "Task_West_02",
       "kind": "spot",
       "position": [
-        -4.36,
-        2.692,
-        1.746
+        -4.01,
+        2.67,
+        1.77
       ],
       "target": [
-        -3.72,
-        0.42,
-        1.13
+        -4.1,
+        0.95,
+        1.11
       ],
-      "color": "#DEEAF7",
+      "color": "#D3E2FF",
       "intensity": 0.56,
       "range": 5.6,
       "angle": 68,

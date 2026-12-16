@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using NullSpace.EditorTools;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -56,17 +55,6 @@ namespace NullSpace.Tests.EditMode
             }
         }
 
-        /// <summary>
-        /// Known pairs waiting on a layout fix (the test fails once a listed pair is clean, so the list cannot go stale).
-        /// LCORR1's north door frame: its right jamb reaches past the corridor wall over box 3 (LOGE03), and its
-        /// underside lies in the plane of box 3's ceiling; seen only from inside box 3 looking up into that corner. A
-        /// data change (door offset / box ceiling), not a presentation one.
-        /// </summary>
-        static readonly string[] Pending =
-        {
-            "Level/Room_LCORR1/Geometry/DoorFrame_Socket_LC1_N_JambR x Level/Room_LOGE03/Geometry/OperaShell/Shell",
-        };
-
         [Test]
         public void Opera_NoCoplanarRuntimeFaces()
         {
@@ -76,12 +64,8 @@ namespace NullSpace.Tests.EditMode
             if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             try
             {
-                List<string> hits = CoplanarFaceCheck.Find(scene).Select(h => h.ToString()).ToList();
-                string Pair(string hit) => hit.Substring(0, hit.IndexOf(": ", System.StringComparison.Ordinal));
-                List<string> fresh = hits.Where(h => !Pending.Contains(Pair(h))).ToList();
-                List<string> fixedPending = Pending.Where(p => !hits.Any(h => Pair(h) == p)).ToList();
-                Assert.IsEmpty(fresh, $"{fresh.Count} coplanar face pair(s) (z-fighting):\n  " + string.Join("\n  ", fresh));
-                Assert.IsEmpty(fixedPending, "clean now, remove from Pending:\n  " + string.Join("\n  ", fixedPending));
+                var hits = CoplanarFaceCheck.Find(scene);
+                Assert.IsEmpty(hits, $"{hits.Count} coplanar face pair(s) (z-fighting):\n  " + string.Join("\n  ", hits));
             }
             finally { if (opened) EditorSceneManager.CloseScene(scene, removeScene: true); }
         }

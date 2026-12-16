@@ -1,8 +1,8 @@
 {
-  "hash": "5b6a4bb64d5f6e18b8dec00cc471ea7209420372c9db7a566335ccf6db7a675b",
+  "hash": "b7b56eb490a6465b10a776eb7a071110e8905662de2e905eb80f35745b517f27",
   "room": "Room_PIT",
-  "tris": 17724,
-  "texelsPerMetre": 39.3,
+  "tris": 42956,
+  "texelsPerMetre": 54.0,
   "exposure": 1.0,
   "materials": [
     {

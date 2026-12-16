@@ -43,6 +43,30 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.4f);
         }
 
+        void CheckPaintedDoor(OperaDoorLight cue, bool street)
+        {
+            var geometry = cue.transform.Find("Geometry");
+            var film = geometry.Find("Membrane_" + Paint).GetComponent<MeshRenderer>();
+            var sheet = geometry.Find("DoorFrame_" + Paint + "_Oak saddle").GetComponent<MeshRenderer>();
+            var frame = Graph.FrameOf(Paint);
+            Assert.IsTrue(sheet.enabled);
+            Assert.IsNull(sheet.GetComponent<Collider>());
+            Assert.Greater(sheet.bounds.max.z, frame.Center.z + frame.Thickness * .5f - .01f,
+                "the saddle must reach the folded film");
+            Assert.Less(Mathf.Abs(sheet.bounds.max.y - frame.FloorPoint.y), .03f);
+            var state = new MaterialPropertyBlock();
+            film.GetPropertyBlock(state);
+            Assert.AreEqual(1f, state.GetFloat("_HasView"));
+            Assert.AreEqual(street ? 1f : 0f, state.GetFloat("_StreetLanding"));
+            Assert.IsTrue(film.sharedMaterial.IsKeywordEnabled("_OPERA_STREET"));
+            foreach (var face in new[] { "Base", "Left", "Right", "Paving", "Sky" })
+            {
+                var view = film.sharedMaterial.GetTexture("_Street" + face + "Map");
+                Assert.IsNotNull(view, face);
+                Assert.AreEqual(view.width * 9, view.height * 16, "preserve the plate's projection");
+            }
+        }
+
         [UnityTest]
         [Exhaustive] // 29 s (2026-12-09)
         public IEnumerator FoyerFirst_ThenWalkIntoSanctuary()
@@ -82,6 +106,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Graph.IsTraversable(Paint), "the foyer passage is open");
             yield return Approach(Paint);
             Assert.AreEqual(OperaDoorLight.Landing.Foyer, cueLight.Destination);
+            CheckPaintedDoor(cueLight, false);
             Assert.IsTrue(spill.enabled);
             Assert.IsFalse(streetSound.isPlaying, "the foyer cannot sound like the night street");
             Assert.AreEqual(0f,streetSound.volume);
@@ -151,6 +176,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(SceneName,ActiveScene, "approaching the sill is still inside the opera");
             Assert.IsTrue(streetSound.isPlaying && streetSound.volume > 0f,"street audible on the stage side");
             Assert.AreEqual(OperaDoorLight.Landing.Street,cueLight.Destination);
+            CheckPaintedDoor(cueLight, true);
 
             Puzzle.RequestReset();
             yield return WaitUntil(() => Puzzle.State == PuzzleState.Playing && !Puzzle.ResetPending && Puzzle.FadeAlpha <= 0f, 6f);

@@ -2,7 +2,6 @@
   "finish": "corridor",
   "intent": "闭幕后的池座。牛血红排椅把视线引到台口，固定吊灯和青釉包厢立面从每个下层窗洞都可辨认。",
   "sets": [
-    "m2aud_common",
     "m2aud_stalls"
   ],
   "fixtureFinishes": [
@@ -34,74 +33,1345 @@
     "ApronRailAisleE"
   ],
   "lights": [
-    {"name": "Sconce_01", "kind": "point", "position": [-7.18, 2.77, -7.25], "target": [-7.18, 2.77, -7.25], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_01_wash", "kind": "spot", "position": [-7.187, 2.78, -7.25], "target": [-7.488, 1.69, -7.25], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_02", "kind": "point", "position": [-7.18, 2.77, -3.95], "target": [-7.18, 2.77, -3.95], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_02_wash", "kind": "spot", "position": [-7.187, 2.78, -3.95], "target": [-7.488, 1.69, -3.95], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_03", "kind": "point", "position": [-7.18, 2.77, 0.9], "target": [-7.18, 2.77, 0.9], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_03_wash", "kind": "spot", "position": [-7.187, 2.78, 0.9], "target": [-7.488, 1.69, 0.9], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_04", "kind": "point", "position": [-7.18, 2.77, 4.5], "target": [-7.18, 2.77, 4.5], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_04_wash", "kind": "spot", "position": [-7.187, 2.78, 4.5], "target": [-7.488, 1.69, 4.5], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_05", "kind": "point", "position": [-7.18, 2.77, 7.8], "target": [-7.18, 2.77, 7.8], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_05_wash", "kind": "spot", "position": [-7.187, 2.78, 7.8], "target": [-7.488, 1.69, 7.8], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_06", "kind": "point", "position": [-7.18, 2.77, 11.1], "target": [-7.18, 2.77, 11.1], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_06_wash", "kind": "spot", "position": [-7.187, 2.78, 11.1], "target": [-7.488, 1.69, 11.1], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_07", "kind": "point", "position": [7.18, 2.77, -7.25], "target": [7.18, 2.77, -7.25], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_07_wash", "kind": "spot", "position": [7.187, 2.78, -7.25], "target": [7.488, 1.69, -7.25], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_08", "kind": "point", "position": [7.18, 2.77, -3.95], "target": [7.18, 2.77, -3.95], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_08_wash", "kind": "spot", "position": [7.187, 2.78, -3.95], "target": [7.488, 1.69, -3.95], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_09", "kind": "point", "position": [7.18, 2.77, 0.9], "target": [7.18, 2.77, 0.9], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_09_wash", "kind": "spot", "position": [7.187, 2.78, 0.9], "target": [7.488, 1.69, 0.9], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_10", "kind": "point", "position": [7.18, 2.77, 4.5], "target": [7.18, 2.77, 4.5], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_10_wash", "kind": "spot", "position": [7.187, 2.78, 4.5], "target": [7.488, 1.69, 4.5], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_11", "kind": "point", "position": [7.18, 2.77, 7.8], "target": [7.18, 2.77, 7.8], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_11_wash", "kind": "spot", "position": [7.187, 2.78, 7.8], "target": [7.488, 1.69, 7.8], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_12", "kind": "point", "position": [7.18, 2.77, 11.1], "target": [7.18, 2.77, 11.1], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_12_wash", "kind": "spot", "position": [7.187, 2.78, 11.1], "target": [7.488, 1.69, 11.1], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_13", "kind": "point", "position": [-4.0, 2.77, -12.68], "target": [-4.0, 2.77, -12.68], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_13_wash", "kind": "spot", "position": [-4.0, 2.78, -12.687], "target": [-4.0, 1.69, -12.988], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Sconce_14", "kind": "point", "position": [4.0, 2.77, -12.68], "target": [4.0, 2.77, -12.68], "watts": 19.68, "radius": 0.065, "color": "#FFE0B3", "intensity": 0.44, "range": 4.0, "angle": 0, "blend": 0.73, "realtime": true, "specular": 0.3},
-    {"name": "Sconce_14_wash", "kind": "spot", "position": [4.0, 2.78, -12.687], "target": [4.0, 1.69, -12.988], "watts": 82, "radius": 0.113, "color": "#FFE5CA", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.82, "realtime": false, "specular": 0.3},
-    {"name": "Oculus_aisle_key", "kind": "spot", "position": [0, 8.05, 0.8], "target": [0, 0, 1.55], "watts": 3050, "radius": 0.98, "color": "#FFE9D1", "intensity": 0, "range": 4.0, "angle": 47, "blend": 0.73, "realtime": false, "specular": 0.3},
-    {"name": "Chandelier_ring", "kind": "point", "position": [0, 8.55, 0.82], "target": [0, 5, 0.82], "watts": 84, "radius": 0.64, "color": "#FFE6BD", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.3},
-    {"name": "Apron_key", "kind": "area", "position": [-0.9, 7.5, 8.5], "target": [0, 5.0, 12.93], "watts": 1780, "radius": 1.53, "color": "#FFE3C5", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
-    {"name": "Apron_blue_bounce", "kind": "area", "position": [3.7, 6.87, 8.8], "target": [2.92, 4, 12.92], "watts": 650, "radius": 1.25, "color": "#C5DAFF", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
-    {"name": "Gallery_return", "kind": "area", "position": [-4.3, 9.46, -12.89], "target": [-2.75, 2.45, -4.3], "watts": 245, "radius": 0.58, "color": "#C6DBFC", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
-    {"name": "Rear_usher_pool", "kind": "spot", "position": [-4.63, 4.6, -11.55], "target": [-5.72, 0.5, -9.3], "watts": 510, "radius": 0.13, "color": "#FFE2C4", "intensity": 0, "range": 4.0, "angle": 51, "blend": 0.73, "realtime": false, "specular": 0.3},
-    {"name": "Dome_rim_light", "kind": "area", "position": [3.74, 8.96, 2.2], "target": [0, 10.9, -1.0], "watts": 740, "radius": 2.25, "color": "#E8D4C4", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
-    {"name": "House_side_return", "kind": "area", "position": [1.6, 5.65, -0.9], "target": [-7.35, 6.4, -0.9], "watts": 1010, "radius": 1.55, "color": "#F0D9C5", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
-    {"name": "House_box_return", "kind": "area", "position": [-1.7, 5.8, 3.7], "target": [7.35, 5.01, 0.5], "watts": 940, "radius": 1.48, "color": "#F3DDC5", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52},
-    {"name": "Pit_rest", "kind": "area", "position": [0, 2.62, 13.32], "target": [0, 1.24, 11.81], "watts": 42, "radius": 0.5, "color": "#E0E6F0", "intensity": 0, "range": 4.0, "angle": 68, "blend": 0.73, "realtime": false, "specular": 0.52}
+    {
+      "name": "WestSeatWash_0",
+      "kind": "spot",
+      "position": [
+        -6.96,
+        3.47,
+        -8.2
+      ],
+      "target": [
+        -2.4,
+        0.48,
+        -6.2
+      ],
+      "watts": 366,
+      "radius": 0.52,
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "blend": 0.89,
+      "realtime": false,
+      "specular": 0.28
+    },
+    {
+      "name": "WestSeatWash_1",
+      "kind": "spot",
+      "position": [
+        -6.96,
+        3.47,
+        -1.55
+      ],
+      "target": [
+        -2.4,
+        0.48,
+        0.45
+      ],
+      "watts": 252,
+      "radius": 0.52,
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "blend": 0.89,
+      "realtime": false,
+      "specular": 0.28
+    },
+    {
+      "name": "WestSeatWash_2",
+      "kind": "spot",
+      "position": [
+        -6.96,
+        3.47,
+        4.4
+      ],
+      "target": [
+        -2.4,
+        0.48,
+        6.4
+      ],
+      "watts": 291,
+      "radius": 0.52,
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "blend": 0.89,
+      "realtime": false,
+      "specular": 0.28
+    },
+    {
+      "name": "EastSeatWash_0",
+      "kind": "spot",
+      "position": [
+        6.96,
+        3.47,
+        -8.2
+      ],
+      "target": [
+        2.4,
+        0.48,
+        -6.2
+      ],
+      "watts": 366,
+      "radius": 0.52,
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "blend": 0.89,
+      "realtime": false,
+      "specular": 0.28
+    },
+    {
+      "name": "EastSeatWash_1",
+      "kind": "spot",
+      "position": [
+        6.96,
+        3.47,
+        -1.55
+      ],
+      "target": [
+        2.4,
+        0.48,
+        0.45
+      ],
+      "watts": 252,
+      "radius": 0.52,
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "blend": 0.89,
+      "realtime": false,
+      "specular": 0.28
+    },
+    {
+      "name": "EastSeatWash_2",
+      "kind": "spot",
+      "position": [
+        6.96,
+        3.47,
+        4.4
+      ],
+      "target": [
+        2.4,
+        0.48,
+        6.4
+      ],
+      "watts": 291,
+      "radius": 0.52,
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "blend": 0.89,
+      "realtime": false,
+      "specular": 0.28
+    },
+    {
+      "name": "Sconce_01",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        -7.25
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        -7.25
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_01_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        -7.25
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        -7.25
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_02",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        -3.95
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        -3.95
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_02_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        -3.95
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        -3.95
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_03",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        0.9
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        0.9
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_03_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        0.9
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        0.9
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_04",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        4.5
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        4.5
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_04_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        4.5
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        4.5
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_05",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        7.8
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        7.8
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_05_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        7.8
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        7.8
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_06",
+      "kind": "point",
+      "position": [
+        -7.18,
+        2.77,
+        11.1
+      ],
+      "target": [
+        -7.18,
+        2.77,
+        11.1
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_06_wash",
+      "kind": "spot",
+      "position": [
+        -7.187,
+        2.78,
+        11.1
+      ],
+      "target": [
+        -7.488,
+        1.69,
+        11.1
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_07",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        -7.25
+      ],
+      "target": [
+        7.18,
+        2.77,
+        -7.25
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_07_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        -7.25
+      ],
+      "target": [
+        7.488,
+        1.69,
+        -7.25
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_08",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        -3.95
+      ],
+      "target": [
+        7.18,
+        2.77,
+        -3.95
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_08_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        -3.95
+      ],
+      "target": [
+        7.488,
+        1.69,
+        -3.95
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_09",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        0.9
+      ],
+      "target": [
+        7.18,
+        2.77,
+        0.9
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_09_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        0.9
+      ],
+      "target": [
+        7.488,
+        1.69,
+        0.9
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_10",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        4.5
+      ],
+      "target": [
+        7.18,
+        2.77,
+        4.5
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_10_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        4.5
+      ],
+      "target": [
+        7.488,
+        1.69,
+        4.5
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_11",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        7.8
+      ],
+      "target": [
+        7.18,
+        2.77,
+        7.8
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_11_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        7.8
+      ],
+      "target": [
+        7.488,
+        1.69,
+        7.8
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_12",
+      "kind": "point",
+      "position": [
+        7.18,
+        2.77,
+        11.1
+      ],
+      "target": [
+        7.18,
+        2.77,
+        11.1
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_12_wash",
+      "kind": "spot",
+      "position": [
+        7.187,
+        2.78,
+        11.1
+      ],
+      "target": [
+        7.488,
+        1.69,
+        11.1
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_13",
+      "kind": "point",
+      "position": [
+        -4.0,
+        2.77,
+        -12.68
+      ],
+      "target": [
+        -4.0,
+        2.77,
+        -12.68
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_13_wash",
+      "kind": "spot",
+      "position": [
+        -4.0,
+        2.78,
+        -12.687
+      ],
+      "target": [
+        -4.0,
+        1.69,
+        -12.988
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_14",
+      "kind": "point",
+      "position": [
+        4.0,
+        2.77,
+        -12.68
+      ],
+      "target": [
+        4.0,
+        2.77,
+        -12.68
+      ],
+      "watts": 19.68,
+      "radius": 0.065,
+      "color": "#FFE0B3",
+      "intensity": 0.44,
+      "range": 4.0,
+      "angle": 0,
+      "blend": 0.73,
+      "realtime": true,
+      "specular": 0.3
+    },
+    {
+      "name": "Sconce_14_wash",
+      "kind": "spot",
+      "position": [
+        4.0,
+        2.78,
+        -12.687
+      ],
+      "target": [
+        4.0,
+        1.69,
+        -12.988
+      ],
+      "watts": 82,
+      "radius": 0.113,
+      "color": "#FFE5CA",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.82,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Oculus_aisle_key",
+      "kind": "spot",
+      "position": [
+        0,
+        8.05,
+        0.8
+      ],
+      "target": [
+        0,
+        0,
+        1.55
+      ],
+      "watts": 2800,
+      "radius": 0.98,
+      "color": "#FFE4BD",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 33,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Chandelier_ring",
+      "kind": "point",
+      "position": [
+        0,
+        8.55,
+        0.82
+      ],
+      "target": [
+        0,
+        5,
+        0.82
+      ],
+      "watts": 84,
+      "radius": 0.64,
+      "color": "#FFE6BD",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Apron_key",
+      "kind": "area",
+      "position": [
+        -0.9,
+        7.5,
+        8.5
+      ],
+      "target": [
+        0,
+        5.0,
+        12.93
+      ],
+      "watts": 632,
+      "radius": 1.04,
+      "color": "#FFD2A4",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.52
+    },
+    {
+      "name": "Apron_blue_bounce",
+      "kind": "area",
+      "position": [
+        3.7,
+        6.87,
+        8.8
+      ],
+      "target": [
+        2.92,
+        4,
+        12.92
+      ],
+      "watts": 340,
+      "radius": 1.25,
+      "color": "#78A7F7",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.52
+    },
+    {
+      "name": "Gallery_return",
+      "kind": "area",
+      "position": [
+        -4.3,
+        9.46,
+        -12.89
+      ],
+      "target": [
+        -2.75,
+        2.45,
+        -4.3
+      ],
+      "watts": 245,
+      "radius": 0.58,
+      "color": "#C6DBFC",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.52
+    },
+    {
+      "name": "Rear_usher_pool",
+      "kind": "spot",
+      "position": [
+        -4.63,
+        4.6,
+        -11.55
+      ],
+      "target": [
+        -5.72,
+        0.5,
+        -9.3
+      ],
+      "watts": 209,
+      "radius": 0.13,
+      "color": "#FFE2C4",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 51,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.3
+    },
+    {
+      "name": "Dome_rim_light",
+      "kind": "area",
+      "position": [
+        3.74,
+        8.96,
+        2.2
+      ],
+      "target": [
+        0,
+        10.9,
+        -1.0
+      ],
+      "watts": 740,
+      "radius": 2.25,
+      "color": "#E8D4C4",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.52
+    },
+    {
+      "name": "House_side_return",
+      "kind": "area",
+      "position": [
+        1.6,
+        5.65,
+        -0.9
+      ],
+      "target": [
+        -7.35,
+        6.4,
+        -0.9
+      ],
+      "watts": 414,
+      "radius": 1.55,
+      "color": "#F0D9C5",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.52
+    },
+    {
+      "name": "House_box_return",
+      "kind": "area",
+      "position": [
+        -1.7,
+        5.8,
+        3.7
+      ],
+      "target": [
+        7.35,
+        5.01,
+        0.5
+      ],
+      "watts": 385,
+      "radius": 1.48,
+      "color": "#F3DDC5",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.52
+    },
+    {
+      "name": "Pit_rest",
+      "kind": "area",
+      "position": [
+        0,
+        2.62,
+        13.32
+      ],
+      "target": [
+        0,
+        1.24,
+        11.81
+      ],
+      "watts": 42,
+      "radius": 0.5,
+      "color": "#E0E6F0",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 68,
+      "blend": 0.73,
+      "realtime": false,
+      "specular": 0.52
+    },
+    {
+      "name": "WestCurtainGrazing",
+      "kind": "spot",
+      "position": [
+        -5.22,
+        6.83,
+        10.5
+      ],
+      "target": [
+        -2.34,
+        4.19,
+        12.59
+      ],
+      "watts": 1100,
+      "radius": 0.21,
+      "color": "#FFAB71",
+      "angle": 39,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "WestCrest",
+      "kind": "spot",
+      "position": [
+        -3.5,
+        8.98,
+        10.18
+      ],
+      "target": [
+        -0.54,
+        8.31,
+        12.69
+      ],
+      "watts": 410,
+      "radius": 0.19,
+      "color": "#FFCD84",
+      "angle": 40,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "WestBalconySpill",
+      "kind": "spot",
+      "position": [
+        -7.09,
+        5.67,
+        -3.74
+      ],
+      "target": [
+        -2.3,
+        0.63,
+        -6.63
+      ],
+      "watts": 2480,
+      "radius": 0.23,
+      "color": "#90BCFF",
+      "angle": 27,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "WestApronCurtain",
+      "kind": "spot",
+      "position": [
+        -2.1,
+        1.66,
+        11.05
+      ],
+      "target": [
+        -3.75,
+        3.13,
+        12.82
+      ],
+      "watts": 288,
+      "radius": 0.22,
+      "color": "#FFA35E",
+      "angle": 38,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "WestFootlight",
+      "kind": "spot",
+      "position": [
+        -4.33,
+        2.11,
+        11.81
+      ],
+      "target": [
+        -3.78,
+        5.71,
+        12.72
+      ],
+      "watts": 338,
+      "radius": 0.16,
+      "color": "#F98F54",
+      "angle": 31,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "EastCurtainGrazing",
+      "kind": "spot",
+      "position": [
+        5.22,
+        6.83,
+        10.5
+      ],
+      "target": [
+        2.34,
+        4.19,
+        12.59
+      ],
+      "watts": 1100,
+      "radius": 0.21,
+      "color": "#FFAB71",
+      "angle": 39,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "EastCrest",
+      "kind": "spot",
+      "position": [
+        3.5,
+        8.98,
+        10.18
+      ],
+      "target": [
+        0.54,
+        8.31,
+        12.69
+      ],
+      "watts": 410,
+      "radius": 0.19,
+      "color": "#FFCD84",
+      "angle": 40,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "EastBalconySpill",
+      "kind": "spot",
+      "position": [
+        7.09,
+        5.67,
+        -3.74
+      ],
+      "target": [
+        2.3,
+        0.63,
+        -6.63
+      ],
+      "watts": 2480,
+      "radius": 0.23,
+      "color": "#90BCFF",
+      "angle": 27,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "EastApronCurtain",
+      "kind": "spot",
+      "position": [
+        2.1,
+        1.66,
+        11.05
+      ],
+      "target": [
+        3.75,
+        3.13,
+        12.82
+      ],
+      "watts": 288,
+      "radius": 0.22,
+      "color": "#FFA35E",
+      "angle": 38,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    },
+    {
+      "name": "EastFootlight",
+      "kind": "spot",
+      "position": [
+        4.33,
+        2.11,
+        11.81
+      ],
+      "target": [
+        3.78,
+        5.71,
+        12.72
+      ],
+      "watts": 338,
+      "radius": 0.16,
+      "color": "#F98F54",
+      "angle": 31,
+      "blend": 0.73,
+      "realtime": false,
+      "intensity": 0,
+      "range": 6,
+      "specular": 0.24
+    }
   ],
   "practicals": [
-    {"wall": "West", "offset": -7.25, "height": 2.69},
-    {"wall": "West", "offset": -3.95, "height": 2.69},
-    {"wall": "West", "offset": 0.9, "height": 2.69},
-    {"wall": "West", "offset": 4.5, "height": 2.69},
-    {"wall": "West", "offset": 7.8, "height": 2.69},
-    {"wall": "West", "offset": 11.1, "height": 2.69},
-    {"wall": "East", "offset": -7.25, "height": 2.69},
-    {"wall": "East", "offset": -3.95, "height": 2.69},
-    {"wall": "East", "offset": 0.9, "height": 2.69},
-    {"wall": "East", "offset": 4.5, "height": 2.69},
-    {"wall": "East", "offset": 7.8, "height": 2.69},
-    {"wall": "East", "offset": 11.1, "height": 2.69},
-    {"wall": "South", "offset": -4.0, "height": 2.69},
-    {"wall": "South", "offset": 4.0, "height": 2.69}
+    {
+      "wall": "West",
+      "offset": -7.25,
+      "height": 2.69
+    },
+    {
+      "wall": "West",
+      "offset": -3.95,
+      "height": 2.69
+    },
+    {
+      "wall": "West",
+      "offset": 0.9,
+      "height": 2.69
+    },
+    {
+      "wall": "West",
+      "offset": 4.5,
+      "height": 2.69
+    },
+    {
+      "wall": "West",
+      "offset": 7.8,
+      "height": 2.69
+    },
+    {
+      "wall": "West",
+      "offset": 11.1,
+      "height": 2.69
+    },
+    {
+      "wall": "East",
+      "offset": -7.25,
+      "height": 2.69
+    },
+    {
+      "wall": "East",
+      "offset": -3.95,
+      "height": 2.69
+    },
+    {
+      "wall": "East",
+      "offset": 0.9,
+      "height": 2.69
+    },
+    {
+      "wall": "East",
+      "offset": 4.5,
+      "height": 2.69
+    },
+    {
+      "wall": "East",
+      "offset": 7.8,
+      "height": 2.69
+    },
+    {
+      "wall": "East",
+      "offset": 11.1,
+      "height": 2.69
+    },
+    {
+      "wall": "South",
+      "offset": -4.0,
+      "height": 2.69
+    },
+    {
+      "wall": "South",
+      "offset": 4.0,
+      "height": 2.69
+    }
   ],
   "bake": {
-    "resolution": 4096,
-    "maxResolution": 4096,
+    "resolution": 8192,
+    "maxResolution": 8192,
     "margin": 2,
-    "texelsPerMetre": 43,
-    "samples": 40,
-    "device": "CPU",
-    "worldStrength": 0.07,
+    "texelsPerMetre": 72,
+    "samples": 64,
+    "device": "METAL",
+    "worldStrength": 0.041,
     "previewSamples": 24
   },
-  "exposure": 1.0,
+  "exposure": 0.79,
   "probes": [
-    {"center": [0, 5.0, 0], "size": [15, 11.4, 26]}
+    {
+      "center": [
+        0,
+        5.0,
+        0
+      ],
+      "size": [
+        15,
+        11.4,
+        26
+      ]
+    }
   ],
   "doorwayContext": true,
   "materials": {
@@ -114,7 +1384,7 @@
       "smoothness": 0.64
     },
     "M_C7R_BoxInteriorPlaster": {
-      "tint": "#B3ADA0"
+      "tint": "#A79D91"
     },
     "M_C7R_BoxInteriorWalnut": {
       "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
@@ -207,8 +1477,8 @@
       "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
       "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
-      "tint": "#EDBBC0",
-      "smoothness": 0.72,
+      "tint": "#FB98A1",
+      "smoothness": 0.59,
       "metallic": 0,
       "normalStrength": 0.32
     },
@@ -221,9 +1491,16 @@
       "smoothness": 0.88,
       "metallic": 0,
       "normalStrength": 0.53
+    },
+    "M_C7R_HouseBrass": {
+      "source": "M_C7R_BoxFasciaGilt",
+      "tint": "#ECBC6F",
+      "smoothness": 0.62,
+      "metallic": 0.42
     }
   },
   "extraSources": [
+    "Tools/Blender/ch7/opera/sets/m2aud_common.py",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Canvas.png",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Shawl.png",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",

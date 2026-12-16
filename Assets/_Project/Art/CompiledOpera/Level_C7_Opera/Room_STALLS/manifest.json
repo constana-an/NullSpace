@@ -1,9 +1,9 @@
 {
-  "hash": "de979b2c51992173872651321de141b05ee96cb741f626a0094f11bd9f3dbf56",
+  "hash": "83ca869cba7c0df6ba3d9016088a62177e7aa3902ca270277315985b21c18999",
   "room": "Room_STALLS",
-  "tris": 147746,
-  "texelsPerMetre": 25.6,
-  "exposure": 1.0,
+  "tris": 299358,
+  "texelsPerMetre": 57.9,
+  "exposure": 0.79,
   "materials": [
     {
       "baseMap": "",
@@ -39,7 +39,7 @@
       "slot": "M_C7R_BoxInteriorPlaster",
       "smoothness": 0.33999999999999997,
       "metallic": 0,
-      "tint": "#B3ADA0"
+      "tint": "#A79D91"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
@@ -76,6 +76,15 @@
       "smoothness": 0.48,
       "metallic": 0,
       "tint": "#B8A48E"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt.png",
+      "normalMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_BoxFasciaGilt_Mask.png",
+      "slot": "M_C7R_HouseBrass",
+      "smoothness": 0.62,
+      "metallic": 0.42,
+      "tint": "#ECBC6F"
     },
     {
       "baseMap": "",
@@ -199,9 +208,9 @@
       "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
       "slot": "M_C7R_m2audStageVelvet",
-      "smoothness": 0.72,
+      "smoothness": 0.59,
       "metallic": 0,
-      "tint": "#EDBBC0"
+      "tint": "#FB98A1"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
@@ -242,6 +251,120 @@
     "Fixture_ApronRailAisleE"
   ],
   "lights": [
+    {
+      "name": "WestSeatWash_0",
+      "kind": "spot",
+      "position": [
+        -6.96,
+        3.47,
+        -8.2
+      ],
+      "target": [
+        -2.4,
+        0.48,
+        -6.2
+      ],
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "realtime": false
+    },
+    {
+      "name": "WestSeatWash_1",
+      "kind": "spot",
+      "position": [
+        -6.96,
+        3.47,
+        -1.55
+      ],
+      "target": [
+        -2.4,
+        0.48,
+        0.45
+      ],
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "realtime": false
+    },
+    {
+      "name": "WestSeatWash_2",
+      "kind": "spot",
+      "position": [
+        -6.96,
+        3.47,
+        4.4
+      ],
+      "target": [
+        -2.4,
+        0.48,
+        6.4
+      ],
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "realtime": false
+    },
+    {
+      "name": "EastSeatWash_0",
+      "kind": "spot",
+      "position": [
+        6.96,
+        3.47,
+        -8.2
+      ],
+      "target": [
+        2.4,
+        0.48,
+        -6.2
+      ],
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "realtime": false
+    },
+    {
+      "name": "EastSeatWash_1",
+      "kind": "spot",
+      "position": [
+        6.96,
+        3.47,
+        -1.55
+      ],
+      "target": [
+        2.4,
+        0.48,
+        0.45
+      ],
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "realtime": false
+    },
+    {
+      "name": "EastSeatWash_2",
+      "kind": "spot",
+      "position": [
+        6.96,
+        3.47,
+        4.4
+      ],
+      "target": [
+        2.4,
+        0.48,
+        6.4
+      ],
+      "color": "#FFD4A2",
+      "intensity": 0,
+      "range": 4.0,
+      "angle": 65,
+      "realtime": false
+    },
     {
       "name": "Sconce_01",
       "kind": "point",
@@ -787,10 +910,10 @@
         0,
         1.55
       ],
-      "color": "#FFE9D1",
+      "color": "#FFE4BD",
       "intensity": 0,
       "range": 4.0,
-      "angle": 47,
+      "angle": 33,
       "realtime": false
     },
     {
@@ -829,6 +952,196 @@
       "intensity": 0,
       "range": 4.0,
       "angle": 51,
+      "realtime": false
+    },
+    {
+      "name": "WestCurtainGrazing",
+      "kind": "spot",
+      "position": [
+        -5.22,
+        6.83,
+        10.5
+      ],
+      "target": [
+        -2.34,
+        4.19,
+        12.59
+      ],
+      "color": "#FFAB71",
+      "intensity": 0,
+      "range": 6,
+      "angle": 39,
+      "realtime": false
+    },
+    {
+      "name": "WestCrest",
+      "kind": "spot",
+      "position": [
+        -3.5,
+        8.98,
+        10.18
+      ],
+      "target": [
+        -0.54,
+        8.31,
+        12.69
+      ],
+      "color": "#FFCD84",
+      "intensity": 0,
+      "range": 6,
+      "angle": 40,
+      "realtime": false
+    },
+    {
+      "name": "WestBalconySpill",
+      "kind": "spot",
+      "position": [
+        -7.09,
+        5.67,
+        -3.74
+      ],
+      "target": [
+        -2.3,
+        0.63,
+        -6.63
+      ],
+      "color": "#90BCFF",
+      "intensity": 0,
+      "range": 6,
+      "angle": 27,
+      "realtime": false
+    },
+    {
+      "name": "WestApronCurtain",
+      "kind": "spot",
+      "position": [
+        -2.1,
+        1.66,
+        11.05
+      ],
+      "target": [
+        -3.75,
+        3.13,
+        12.82
+      ],
+      "color": "#FFA35E",
+      "intensity": 0,
+      "range": 6,
+      "angle": 38,
+      "realtime": false
+    },
+    {
+      "name": "WestFootlight",
+      "kind": "spot",
+      "position": [
+        -4.33,
+        2.11,
+        11.81
+      ],
+      "target": [
+        -3.78,
+        5.71,
+        12.72
+      ],
+      "color": "#F98F54",
+      "intensity": 0,
+      "range": 6,
+      "angle": 31,
+      "realtime": false
+    },
+    {
+      "name": "EastCurtainGrazing",
+      "kind": "spot",
+      "position": [
+        5.22,
+        6.83,
+        10.5
+      ],
+      "target": [
+        2.34,
+        4.19,
+        12.59
+      ],
+      "color": "#FFAB71",
+      "intensity": 0,
+      "range": 6,
+      "angle": 39,
+      "realtime": false
+    },
+    {
+      "name": "EastCrest",
+      "kind": "spot",
+      "position": [
+        3.5,
+        8.98,
+        10.18
+      ],
+      "target": [
+        0.54,
+        8.31,
+        12.69
+      ],
+      "color": "#FFCD84",
+      "intensity": 0,
+      "range": 6,
+      "angle": 40,
+      "realtime": false
+    },
+    {
+      "name": "EastBalconySpill",
+      "kind": "spot",
+      "position": [
+        7.09,
+        5.67,
+        -3.74
+      ],
+      "target": [
+        2.3,
+        0.63,
+        -6.63
+      ],
+      "color": "#90BCFF",
+      "intensity": 0,
+      "range": 6,
+      "angle": 27,
+      "realtime": false
+    },
+    {
+      "name": "EastApronCurtain",
+      "kind": "spot",
+      "position": [
+        2.1,
+        1.66,
+        11.05
+      ],
+      "target": [
+        3.75,
+        3.13,
+        12.82
+      ],
+      "color": "#FFA35E",
+      "intensity": 0,
+      "range": 6,
+      "angle": 38,
+      "realtime": false
+    },
+    {
+      "name": "EastFootlight",
+      "kind": "spot",
+      "position": [
+        4.33,
+        2.11,
+        11.81
+      ],
+      "target": [
+        3.78,
+        5.71,
+        12.72
+      ],
+      "color": "#F98F54",
+      "intensity": 0,
+      "range": 6,
+      "angle": 31,
       "realtime": false
     }
   ],

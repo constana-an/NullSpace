@@ -114,6 +114,44 @@ def cloth(mesh, base, width, drop, degrees, material):
     mesh.part(verts,faces,material,smooth=True,uvs=uv)
 
 
+def chair_drape(mesh, chair, width, drop, material):
+    """围住椅背顶沿，再沿软包背面垂下。横截面跟随 interiors.chair 的木框和前后软包。"""
+    x,y,z,yaw = chair
+    place = placement((x,y,z),yaw)
+    # Front hem, rolled lip, crest and back lip. The pads extend to
+    # -0.1475 / -0.257 m and the crest rises to 0.9315 m.
+    path = [(-.126,.756),(-.132,.838),(-.138,.893),(-.146,.917),(-.158,.935),
+            (-.177,.945),(-.205,.948),(-.234,.945),(-.252,.936),(-.266,.913)]
+    path.extend((-.278-.014*math.sin(math.pi*j/16),.891-(drop-.057)*j/16) for j in range(17))
+    rows,cols = len(path)-1,32
+    verts = []
+    for skin in (-1,1):
+        for j,(depth,height) in enumerate(path):
+            a,b = path[max(j-1,0)],path[min(j+1,rows)]
+            dy,dz = b[0]-a[0],b[1]-a[1]
+            length = math.hypot(dy,dz)
+            fall = max(0,(j-10)/(rows-10))
+            for i in range(cols+1):
+                u = i/cols
+                phase = u*math.tau*3.5+.69*fall+.25*math.cos(u*math.tau)
+                ripple = (.004+.009*fall)*math.sin(phase)+skin*.004
+                tail = fall**2*.019*math.cos(2*math.pi*u+.92)
+                lateral = width*(u-.5)*(1-.11*fall)+.018*fall-.008
+                verts.append(place((lateral,depth+ripple*dz/length,height-ripple*dy/length+tail)))
+    stride = cols+1
+    layer = stride*(rows+1)
+    top = [(k,k+1,k+1+stride,k+stride) for j in range(rows) for k in range(j*stride,j*stride+cols)]
+    edge = list(range(stride)) + [j*stride+cols for j in range(1,rows+1)]
+    edge += [rows*stride+i for i in range(cols-1,-1,-1)]
+    edge += [j*stride for j in range(rows-1,0,-1)]
+    faces = top+[tuple(k+layer for k in face[::-1]) for face in top]
+    faces += [(b,a,a+layer,b+layer) for a,b in zip(edge,edge[1:]+edge[:1])]
+    uv = [[((i%stride)/cols,(i%layer//stride)/rows) for i in f] for f in faces]
+    # A narrow woven border on the silk, cloth all the way down on the wool coat.
+    mats = [GILT if material==FABRIC and j in (0,rows-2) else material for j in range(rows) for _ in range(cols)]
+    mesh.append(verts,faces,uv,mats*2+[material]*len(edge),[True]*len(faces))
+
+
 def gloves(mesh, base, yaw):
     place = placement(base,yaw)
     silhouette = [(-.117,-.037),(-.053,-.036),(-.024,-.064),(-.004,-.066),
@@ -273,9 +311,7 @@ def build(buffers, room, config, origin, sources):
         gloves(mesh,place((-.038,.015,0)),yaw-14)
         compact(mesh,place((.096,-.114,0)))
     elif style == "shawl":
-        x0,y0,_,seat_yaw = config["chairs"][0]
-        chair_place = placement((x0,y0,.93),seat_yaw)
-        cloth(mesh,chair_place((-.055,-.22,0)),.35,.49,seat_yaw,FABRIC)
+        chair_drape(mesh,config["chairs"][0],.345,.49,FABRIC)
         case(mesh,place((.027,.039,0)),yaw-14,.128,.073)
         leaf(mesh,place((-.030,-.096,0)),(.157,.127),yaw+24,LEATHER)
     elif style == "score":
@@ -296,9 +332,7 @@ def build(buffers, room, config, origin, sources):
         lathe(mesh,(x0,y0,.0006),[(0,.17),(.015,.184),(.26,.184),(.291,.174)],LEATHER,sides=32)
         lathe(mesh,(x0,y0,.276),[(0,.179),(.025,.185),(.046,.177)],BRASS,sides=32)
     elif style == "tailor":
-        x0,y0,_,seat_yaw = config["chairs"][0]
-        chair_place = placement((x0,y0,.93),seat_yaw)
-        cloth(mesh,chair_place((.045,-.22,0)),.43,.67,seat_yaw,WOOL)
+        chair_drape(mesh,config["chairs"][0],.386,.67,WOOL)
         leaf(mesh,place((.005,-.069,0)),(.19,.19),yaw,FABRIC)
         lathe(mesh,place((.024,.094,0)),[(0,.036),(.013,.036),(.020,.026),(.058,.026),
                                           (.062,.037),(.074,.037)],FABRIC,sides=18)

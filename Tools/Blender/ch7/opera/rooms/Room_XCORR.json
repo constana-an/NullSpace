@@ -86,18 +86,18 @@
       "name": "Task_North_02",
       "kind": "spot",
       "position": [
-        -10.86,
-        2.3470000000000004,
-        1.0150000000000001
+        -11.04,
+        2.37,
+        0.735
       ],
       "target": [
-        -10.73,
-        1.0,
-        1.34
+        -10.91,
+        1.05,
+        1.21
       ],
-      "watts": 395,
+      "watts": 295,
       "radius": 0.082,
-      "color": "#E6EEF7",
+      "color": "#FFE6C2",
       "angle": 64,
       "blend": 0.63,
       "intensity": 0.56,
@@ -109,18 +109,18 @@
       "name": "Task_South_03",
       "kind": "spot",
       "position": [
-        -7.07,
-        2.4050000000000002,
-        -1.0150000000000001
+        -7.1,
+        2.41,
+        -1.01
       ],
       "target": [
-        -7.42,
-        0.05,
-        0.87
+        -6.98,
+        0.84,
+        1.26
       ],
-      "watts": 442,
+      "watts": 570,
       "radius": 0.082,
-      "color": "#E6EEF7",
+      "color": "#E1EBFF",
       "angle": 68,
       "blend": 0.63,
       "intensity": 0.56,
@@ -132,18 +132,18 @@
       "name": "Task_North_04",
       "kind": "spot",
       "position": [
-        -1.0,
-        2.3840000000000003,
-        0.9750000000000001
+        -0.96,
+        2.38,
+        0.79
       ],
       "target": [
-        -0.55,
-        0.53,
-        1.1
+        -0.61,
+        0.91,
+        1.12
       ],
-      "watts": 310,
+      "watts": 352,
       "radius": 0.082,
-      "color": "#EEE6D7",
+      "color": "#FFDCAB",
       "angle": 68,
       "blend": 0.63,
       "intensity": 0.56,
@@ -179,17 +179,17 @@
       "kind": "spot",
       "position": [
         7.66,
-        2.5300000000000002,
-        0.9750000000000001
+        2.53,
+        0.79
       ],
       "target": [
-        7.55,
-        0.74,
-        0.89
+        7.18,
+        1.16,
+        1.21
       ],
-      "watts": 515,
+      "watts": 384,
       "radius": 0.082,
-      "color": "#E6ECF7",
+      "color": "#E6EDFF",
       "angle": 70,
       "blend": 0.63,
       "intensity": 0.56,
@@ -292,9 +292,9 @@
         0.3,
         -0.77
       ],
-      "watts": 168,
+      "watts": 287,
       "radius": 0.69,
-      "color": "#FFE2C5",
+      "color": "#FFDAAB",
       "specular": 0.22
     },
     {
@@ -403,11 +403,11 @@
     }
   ],
   "bake": {
-    "resolution": 2048,
+    "resolution": 4096,
     "maxResolution": 4096,
     "margin": 3,
-    "texelsPerMetre": 37,
-    "samples": 48,
+    "texelsPerMetre": 48,
+    "samples": 64,
     "previewSamples": 24,
     "device": "METAL",
     "worldStrength": 0.037
@@ -506,7 +506,7 @@
     },
     "M_C7R_MachOchre": {
       "source": "M_C7R_Gold",
-      "tint": "#A79459",
+      "tint": "#B8563B",
       "metallic": 0,
       "smoothness": 0.18000000000000005,
       "baseMap": "",

@@ -22,6 +22,22 @@ namespace NullSpace.EditorTools
             if (!level.culling && !opera) return null;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             SortedDictionary<string, List<string>> sets = RoomVisibilitySolver.Solve(level);
+            // Through two facing panes the player sees the opposite box interiors.
+            // The general portal walk stops at the auditorium. Only add sightlines,
+            // never discovery edges or the separate stage box.
+            if (opera && sets.TryGetValue("Room_STALLS", out var stalls))
+            {
+                var boxes = level.rooms.FindAll(r => r.roomId.StartsWith("Room_LOGE", System.StringComparison.Ordinal)
+                    && stalls.Contains(r.roomId));
+                foreach (var box in boxes)
+                {
+                    var visible = sets[box.roomId];
+                    foreach (var peer in boxes)
+                        if (box.position.x * peer.position.x < 0 && !visible.Contains(peer.roomId))
+                            visible.Add(peer.roomId);
+                    visible.Sort(System.StringComparer.Ordinal);
+                }
+            }
             var entries = new List<RoomVisibility.Entry>();
             int total = 0;
             foreach (var pair in sets)

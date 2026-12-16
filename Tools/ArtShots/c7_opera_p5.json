@@ -1,0 +1,117 @@
+{
+  "level": "Level_C7_Opera",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "masked",
+      "eye": {
+        "x": 0,
+        "y": 2.51,
+        "z": 49.66
+      },
+      "yaw": 0,
+      "pitch": 5
+    },
+    {
+      "name": "maskSide",
+      "eye": {
+        "x": 1.3,
+        "y": 2.51,
+        "z": 51.3
+      },
+      "yaw": -21,
+      "pitch": 0
+    },
+    {
+      "name": "landing",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "name": "lampLeft",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": -59,
+      "pitch": 0
+    },
+    {
+      "name": "signRight",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": 59,
+      "pitch": 0
+    },
+    {
+      "name": "stone",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": 0,
+      "pitch": -51
+    },
+    {
+      "name": "sky",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": 0,
+      "pitch": 51
+    },
+    {
+      "name": "stoneLeft",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": -49,
+      "pitch": -37
+    },
+    {
+      "name": "stoneRight",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": 49,
+      "pitch": -37
+    },
+    {
+      "name": "corniceLeft",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": -49,
+      "pitch": 36
+    },
+    {
+      "name": "corniceRight",
+      "eye": {
+        "x": 0,
+        "y": 1.65,
+        "z": -18.92
+      },
+      "yaw": 49,
+      "pitch": 36
+    }
+  ]
+}

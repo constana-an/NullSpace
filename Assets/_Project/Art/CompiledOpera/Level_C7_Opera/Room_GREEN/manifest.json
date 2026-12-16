@@ -1,7 +1,7 @@
 {
-  "hash": "837daca0c0cefb6c6a835bd7711ebe93a5b5383ea89ca14d27d1aba6bbb8df82",
+  "hash": "8de9becee4020cb3f63f5426e59db8423f350d97e7efbc8c75c4b613d5255d50",
   "room": "Room_GREEN",
-  "tris": 16048,
+  "tris": 20872,
   "texelsPerMetre": 40.0,
   "exposure": 1.0,
   "materials": [
@@ -215,10 +215,10 @@
         0.16,
         -1.88
       ],
-      "color": "#FBDFB7",
+      "color": "#FFD49F",
       "intensity": 0.52,
       "range": 5.0,
-      "angle": 66,
+      "angle": 59,
       "realtime": true
     },
     {
@@ -234,7 +234,7 @@
         0.68,
         1.52
       ],
-      "color": "#E0EEFF",
+      "color": "#BBDEFF",
       "intensity": 0.52,
       "range": 5.0,
       "angle": 63,
@@ -272,7 +272,7 @@
         1.762,
         2.33
       ],
-      "color": "#FFE6C2",
+      "color": "#FFCA90",
       "intensity": 0.52,
       "range": 5.0,
       "angle": 0,
@@ -291,7 +291,7 @@
         1.762,
         2.33
       ],
-      "color": "#FFE6C2",
+      "color": "#FFCA90",
       "intensity": 0.52,
       "range": 5.0,
       "angle": 0,

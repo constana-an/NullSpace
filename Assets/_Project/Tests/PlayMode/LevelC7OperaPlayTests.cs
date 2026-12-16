@@ -25,6 +25,190 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => A.Id;
 
         [UnityTest]
+        public IEnumerator ReconnectableFrames_OnlyLacquerPulses_AndClearsOnLookAway()
+        {
+            yield return LoadAndSettle();
+            var connect = Object.FindAnyObjectByType<NullSpace.Rooms.ConnectController>();
+            Assert.IsNotNull(connect.FrameAccent);
+            Motor.Teleport(new Vector3(-9.5f, 3.23f, 11.23f), Quaternion.identity);
+            Camera.SetPitch(0f);
+            yield return WaitSeconds(.4f);
+            Assert.AreEqual(A.MezzRed, connect.IdleHintSocket);
+            var frame = Graph.FrameRenderers(A.MezzRed);
+            Assert.AreEqual(3, frame.Length);
+            var block = new MaterialPropertyBlock();
+            foreach (Renderer part in frame)
+            {
+                Assert.AreEqual(connect.FrameAccent, part.sharedMaterial);
+                Assert.AreEqual(3, part.sharedMaterials.Length);
+                part.GetPropertyBlock(block, 0);
+                Assert.IsFalse(block.isEmpty);
+                part.GetPropertyBlock(block, 1);
+                Assert.IsTrue(block.isEmpty);
+                part.GetPropertyBlock(block, 2);
+                Assert.IsTrue(block.isEmpty);
+            }
+            Motor.Teleport(Motor.transform.position, Quaternion.Euler(0, 90, 0));
+            yield return WaitSeconds(.2f);
+            foreach (Renderer part in frame)
+            {
+                part.GetPropertyBlock(block, 0);
+                Assert.IsTrue(block.isEmpty);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SolidLeavesAndFollowSpot_KeepSeparateStateAndOptics()
+        {
+            yield return LoadAndSettle();
+            Assert.AreNotSame(Graph.MembraneOffline, Graph.MembraneSealed);
+            Assert.AreEqual("NullSpace/SHD_OperaLeaf", Graph.MembraneOffline.shader.name);
+            Assert.AreEqual("NullSpace/SHD_OperaLeaf", Graph.MembraneSealed.shader.name);
+            Assert.AreEqual(1f, Graph.MembraneOffline.GetFloat("_Offline"));
+            Assert.AreEqual(0f, Graph.MembraneSealed.GetFloat("_Offline"));
+            Assert.AreEqual("NullSpace/SHD_MembraneView", Graph.MembraneOpen.shader.name);
+            var spot = Object.FindObjectsByType<FollowSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Single(s => s.Id == A.GallerySpot);
+            Assert.IsNotNull(spot.transform.Find("Crosshead"));
+            Assert.AreEqual(1, spot.GetComponentsInChildren<Collider>(true).Length);
+            var beams = Object.FindAnyObjectByType<LightBeamSystem>();
+            Assert.AreEqual("NullSpace/SHD_OperaBeam", beams.BeamMaterial.shader.name);
+            var lamp = spot.GetComponentInChildren<Light>(true);
+            Assert.IsNotNull(lamp);
+            foreach (int aim in new[] { 0, 1, 2, 0 })
+            {
+                spot.SetAim(aim);
+                beams.Recompute(true);
+                Assert.AreEqual(aim == 0, lamp.enabled, $"Sill light at aim {aim}");
+                Assert.IsTrue(spot.TryGetBeam(out var origin, out var direction, out _));
+                Assert.Less((origin - spot.transform.position - direction * .45f).magnitude, .001f);
+                var trace = beams.Traces.Single(t => t.Segments.Count > 0 &&
+                    Vector3.Distance(t.Segments[0].From, origin) < .001f);
+                var prism = beams.transform.Find($"LightBeam_{spot.Id}_0");
+                Assert.IsNotNull(prism);
+                Assert.Less(Vector3.Distance(prism.TransformPoint(Vector3.back * .5f), lamp.transform.position), .001f);
+                Assert.Less(Vector3.Distance(prism.TransformPoint(Vector3.forward * .5f), trace.Segments[0].To), .001f);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Stalls_OneBackPerSeatWithTheTreadIntact()
+        {
+            yield return LoadAndSettle();
+            var room = Graph.Rooms.Single(r => r.RoomId == "Room_STALLS");
+            var boxes = room.GetComponentsInChildren<BoxCollider>(true);
+            var rows = boxes.Where(b => b.name.StartsWith("Fixture_Row")).ToArray();
+            var backs = boxes.Where(b => b.name.StartsWith("SeatBack_")).ToArray();
+            Assert.AreEqual(20, rows.Length);
+            Assert.AreEqual(200, backs.Length);
+            foreach (var row in rows)
+            {
+                var near = backs.Where(b => row.bounds.Contains(new Vector3(
+                    b.bounds.center.x, row.bounds.center.y, b.bounds.center.z))).OrderBy(b => b.bounds.center.x).ToArray();
+                Assert.AreEqual(10, near.Length, row.name);
+                for (int i = 0; i < near.Length; i++)
+                {
+                    var back = near[i].bounds;
+                    Assert.AreEqual(row.bounds.max.y, back.min.y, .002f);
+                    Assert.AreEqual(.394f, back.size.y, .005f);
+                    if (i > 0) Assert.Less(near[i-1].bounds.max.x, back.min.x);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Box13_LightsTheScoreWithoutMovingTheHitOrSwitchingOffTheGallery()
+        {
+            yield return LoadAndSettle();
+            var spots = Object.FindObjectsByType<FollowSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var gallery = spots.Single(s => s.Id == A.GallerySpot);
+            var box = spots.Single(s => s.Id == "Spot_13");
+            var desk = box.GetComponentInChildren<Light>(true);
+            var sill = gallery.GetComponentInChildren<Light>(true);
+            var beams = Object.FindAnyObjectByType<LightBeamSystem>();
+            var slot = Object.FindObjectsByType<ItemSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Single(s => s.name == "ItemSlot_Seat_13");
+            gallery.SetAim(0);
+            foreach (int aim in new[] { 0, 1, 2, 3, 0 })
+            {
+                box.SetAim(aim);
+                beams.Recompute(true);
+                Assert.IsTrue(sill.enabled);
+                Assert.AreEqual(aim == 0, desk.enabled, $"Desk light at aim {aim}");
+                if (aim != 0) continue;
+                Assert.IsTrue(box.TryGetBeam(out var origin, out _, out _));
+                var trace = beams.Traces.Single(t => t.Segments.Count > 0 &&
+                    Vector3.Distance(t.Segments[0].From, origin) < .001f);
+                Assert.AreEqual(slot.GetComponent<Collider>().bounds.max.y, trace.Segments[0].To.y, .001f);
+                var shaft = beams.transform.Find($"LightBeam_{box.Id}_0");
+                Assert.AreEqual(slot.transform.position.y, shaft.TransformPoint(Vector3.forward * .5f).y, .001f);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Box02_SeesTheConnectedDoorAcrossThePartition()
+        {
+            yield return LoadAndSettle();
+            Motor.Teleport(new Vector3(-9.62f, 3.23f, 24.95f), Quaternion.identity);
+            Camera.SetPitch(0);
+            var views = Object.FindAnyObjectByType<MembraneThroughView>();
+            yield return WaitUntil(() => views.HasViewFor("Socket_L03_N"), 10f);
+            Assert.IsTrue(views.HasViewFor("Socket_L03_N"));
+            Assert.AreEqual("Room_LOGE02", Graph.PlayerRoom.RoomId);
+        }
+
+        [UnityTest]
+        public IEnumerator OperaSillsAndVanity_UseTheOpeningAndPaneBounds()
+        {
+            yield return LoadAndSettle();
+            var corridor = Graph.Rooms.Single(r => r.RoomId == "Room_LCORR1");
+            foreach (var door in corridor.Doors)
+            {
+                var sill = door.socket.Find("OperaThreshold");
+                Assert.IsNotNull(sill, door.socketId);
+                Assert.IsNull(sill.GetComponent<Collider>());
+                Assert.AreEqual(door.width, sill.localScale.x, .001f);
+                Assert.AreEqual(corridor.WallThickness, sill.localScale.z, .001f);
+            }
+            var green = Graph.Rooms.Single(r => r.RoomId == "Room_GREEN");
+            var mirror = green.GetComponentInChildren<PlanarMirror>(true);
+            Assert.IsNotNull(mirror);
+            var point = green.transform.InverseTransformPoint(mirror.PlanePoint);
+            Assert.Less((point - new Vector3(-.89f, 1.485f, 2.398f)).magnitude, .005f);
+            Assert.Greater(Vector3.Dot(mirror.PlaneNormal, -green.transform.forward), .999f);
+            Assert.Less((mirror.Pane.bounds.size - new Vector3(.91f, 1.079f, 0)).magnitude, .005f);
+            Assert.IsNull(mirror.GetComponent<Collider>());
+        }
+
+        [UnityTest]
+        public IEnumerator FixedDoorTrim_SharesOneFinish_WithoutChangingStageOrReconnectableDoors()
+        {
+            yield return LoadAndSettle();
+            var graph = Graph;
+            var finish = graph.FrameRenderers(A.StallsDoor).First().sharedMaterials;
+            Assert.AreEqual(3, finish.Length);
+            Assert.AreNotEqual(graph.FrameRenderers(A.MezzRed).First().sharedMaterial, finish[0]);
+            foreach (var door in graph.Layout.rooms.SelectMany(r => r.doors))
+            {
+                var frame = graph.FrameRenderers(door.socketId);
+                if (!door.IsFixed)
+                {
+                    Assert.IsFalse(frame.Any(r => r.sharedMaterial == finish[0]), door.socketId);
+                    continue;
+                }
+                Assert.AreEqual(door.IsHatch ? 4 : 3, frame.Length, door.socketId);
+                foreach (Renderer part in frame)
+                {
+                    CollectionAssert.AreEqual(finish, part.sharedMaterials, part.name);
+                    var bounds = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+                    Assert.Less(bounds.center.magnitude, .0001f, part.name);
+                    Assert.Less((bounds.size - Vector3.one).magnitude, .0001f, part.name);
+                    Assert.IsNull(part.GetComponent<Collider>(), part.name);
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator MainSolution_OvertureAct1Intermission()
         {
             yield return LoadAndSettle();
@@ -75,6 +259,12 @@ namespace NullSpace.Tests.PlayMode
                 CollectionAssert.Contains(cull.SetOf(a), b, edge.a);
                 CollectionAssert.Contains(cull.SetOf(b), a, edge.b);
             }
+            for (int west = 1; west <= 6; west++)
+                for (int east = 7; east <= 12; east++)
+                {
+                    CollectionAssert.Contains(cull.SetOf($"Room_LOGE{west:00}"), $"Room_LOGE{east:00}");
+                    CollectionAssert.Contains(cull.SetOf($"Room_LOGE{east:00}"), $"Room_LOGE{west:00}");
+                }
             CollectionAssert.Contains(cull.SetOf("Room_STAGE"), "Room_STREET", "street cue");
             CollectionAssert.Contains(cull.SetOf("Room_STREET"), "Room_STAGE", "return sightline");
             for (int i = 1; i <= 13; i++)

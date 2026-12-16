@@ -389,14 +389,60 @@
       "radius": 0.68,
       "color": "#E5BFC0",
       "specular": 0.22
+    },
+    {
+      "name": "MoonTheatre",
+      "kind": "spot",
+      "position": [
+        -0.49,
+        2.83,
+        4.44
+      ],
+      "target": [
+        0.04,
+        1.994,
+        5.918
+      ],
+      "watts": 240,
+      "radius": 0.17,
+      "color": "#FFDFB5",
+      "angle": 67,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0,
+      "range": 4,
+      "specular": 0.28
+    },
+    {
+      "name": "SeatRake",
+      "kind": "spot",
+      "position": [
+        -0.15,
+        3.41,
+        -1.95
+      ],
+      "target": [
+        -1.26,
+        0.53,
+        -0.13
+      ],
+      "watts": 136,
+      "radius": 0.17,
+      "color": "#FFDBB5",
+      "angle": 46,
+      "blend": 0.72,
+      "realtime": false,
+      "intensity": 0,
+      "range": 4,
+      "specular": 0.28
     }
   ],
   "bake": {
-    "resolution": 2048,
+    "resolution": 4096,
     "maxResolution": 4096,
     "margin": 4,
-    "texelsPerMetre": 41,
-    "samples": 48,
+    "texelsPerMetre": 82,
+    "samples": 64,
     "previewSamples": 24,
     "device": "METAL",
     "worldStrength": 0.036
@@ -477,6 +523,33 @@
     },
     "M_C7R_LandingLamp": {
       "tint": "#F5DDB4"
+    },
+    "M_C7R_MoonBackdrop": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#1E344A",
+      "metallic": 0,
+      "smoothness": 0.29,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_MoonRidge": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#678087",
+      "metallic": 0,
+      "smoothness": 0.29,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": ""
+    },
+    "M_C7R_MoonWater": {
+      "source": "M_C7R_BoxInteriorPlaster",
+      "tint": "#305866",
+      "metallic": 0,
+      "smoothness": 0.29,
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": ""
     }
   },
   "probes": [
@@ -494,6 +567,8 @@
     }
   ],
   "extraSources": [
+    "Tools/Blender/ch7/opera/sets/m2foh_architecture.py",
+    "Tools/Blender/ch7/opera/sets/p0_loge.py",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Oxblood.png",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
     "Assets/_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",

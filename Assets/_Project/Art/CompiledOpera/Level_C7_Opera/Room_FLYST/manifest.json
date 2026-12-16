@@ -1,8 +1,8 @@
 {
-  "hash": "b67fb0169c2087caa6e2b85d0f41bce228cef35ed853c19d442d1ab8a638455b",
+  "hash": "60effe39b2eead2cf5e7938b4c4fd6950232d69815863ccff8cfcffc419a1571",
   "room": "Room_FLYST",
-  "tris": 12656,
-  "texelsPerMetre": 42.0,
+  "tris": 47404,
+  "texelsPerMetre": 76.0,
   "exposure": 1.0,
   "materials": [
     {
@@ -51,6 +51,15 @@
       "tint": "#4F5A5B"
     },
     {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_Mask.png",
+      "slot": "M_C7R_MachFlagstone",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#969E9B"
+    },
+    {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
       "normalMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick_Mask.png",
@@ -58,6 +67,15 @@
       "smoothness": 1.0,
       "metallic": 0,
       "tint": "#A7ABA2"
+    },
+    {
+      "baseMap": "",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_MachHemp",
+      "smoothness": 0.15000000000000002,
+      "metallic": 0,
+      "tint": "#A68D66"
     },
     {
       "baseMap": "",
@@ -85,15 +103,6 @@
       "smoothness": 1.0,
       "metallic": 0,
       "tint": "#ABA096"
-    },
-    {
-      "baseMap": "",
-      "normalMap": "",
-      "maskMap": "",
-      "slot": "M_C7R_MachOchre",
-      "smoothness": 0.18000000000000005,
-      "metallic": 0,
-      "tint": "#A79459"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m3mach/T_Opera_M3Mach_LimeBrick.png",
@@ -135,10 +144,10 @@
       ],
       "target": [
         -2.33,
-        0.53,
-        -0.57
+        0.72,
+        0.05
       ],
-      "color": "#E1EDF9",
+      "color": "#FFD9A1",
       "intensity": 0.55,
       "range": 5.4,
       "angle": 67,
@@ -157,10 +166,10 @@
         0,
         -0.9
       ],
-      "color": "#EBF3FF",
+      "color": "#CCDDFD",
       "intensity": 0.55,
       "range": 5.4,
-      "angle": 65,
+      "angle": 68,
       "realtime": true
     },
     {
@@ -176,11 +185,68 @@
         0.2,
         1.69
       ],
-      "color": "#D7E6FF",
+      "color": "#FFE3BB",
       "intensity": 0.55,
       "range": 5.4,
-      "angle": 75,
+      "angle": 68,
       "realtime": true
+    },
+    {
+      "name": "SheaveLamp",
+      "kind": "spot",
+      "position": [
+        -1.87,
+        2.75,
+        2.425
+      ],
+      "target": [
+        -1.94,
+        1.631,
+        2.784
+      ],
+      "color": "#FFD3A2",
+      "intensity": 0.51,
+      "range": 2.55,
+      "angle": 66,
+      "realtime": true
+    },
+    {
+      "name": "BenchBrick",
+      "kind": "spot",
+      "position": [
+        -2.39,
+        1.91,
+        0.31
+      ],
+      "target": [
+        -2.73,
+        1.24,
+        0.58
+      ],
+      "color": "#FFDAA6",
+      "intensity": 0,
+      "range": 5,
+      "angle": 89,
+      "realtime": false
+    },
+    {
+      "name": "RakingLight",
+      "kind": "spot",
+      "position": [
+        1.47,
+        2.57,
+        2.55
+      ],
+      "target": [
+        2.61,
+        0.43,
+        1.59
+      ],
+      "color": "#FFDCB5",
+      "intensity": 0,
+      "range": 5,
+      "angle": 65,
+      "realtime": false
     }
   ],
   "probes": [

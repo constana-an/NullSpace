@@ -1,4 +1,5 @@
 {
+  "sets": ["p2_boxes"],
   "finish": "box",
   "intent": "技师在西窗边看舞台，脚边收着木箱、帆布工具卷和刷子。提示本台、滤片柜和插槽仍按关卡摆放。",
   "sconces": [
@@ -31,6 +32,7 @@
     ]
   ],
   "lights": [
+    {"name": "SillGrazing", "kind": "area", "position": [0.14, 2.83, 0.33], "target": [-1.14, 0.67, 0], "watts": 61, "radius": 0.42, "color": "#FFE8C9", "angle": 60, "blend": 0.77, "realtime": false, "intensity": 0, "range": 3},
     {
       "name": "WallSconce_01",
       "kind": "point",

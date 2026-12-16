@@ -1,8 +1,8 @@
 {
-  "hash": "3ad15d9517a2d1f80c52b4865d4533a9d7c9a462b9cd0bd14473d0784ca7d625",
+  "hash": "133e67dfc24133aec374eea553e7e577082351d8bb5c6efcffaa729543aabbb7",
   "room": "Room_MEZZ",
-  "tris": 14728,
-  "texelsPerMetre": 35.9,
+  "tris": 45972,
+  "texelsPerMetre": 70.0,
   "exposure": 1,
   "materials": [
     {
@@ -616,6 +616,82 @@
       "intensity": 0,
       "range": 5,
       "angle": 71,
+      "realtime": false
+    },
+    {
+      "name": "MedallionWest",
+      "kind": "spot",
+      "position": [
+        -12.64,
+        3.74,
+        -0.36
+      ],
+      "target": [
+        -14,
+        2.02,
+        0
+      ],
+      "color": "#FFDBA5",
+      "intensity": 0,
+      "range": 4,
+      "angle": 58,
+      "realtime": false
+    },
+    {
+      "name": "StoneWest",
+      "kind": "spot",
+      "position": [
+        -6.53,
+        3.68,
+        -1.1
+      ],
+      "target": [
+        -6.12,
+        0.01,
+        0.42
+      ],
+      "color": "#FFE5C8",
+      "intensity": 0,
+      "range": 4,
+      "angle": 45,
+      "realtime": false
+    },
+    {
+      "name": "MedallionEast",
+      "kind": "spot",
+      "position": [
+        12.64,
+        3.74,
+        -0.36
+      ],
+      "target": [
+        14,
+        2.02,
+        0
+      ],
+      "color": "#FFDBA5",
+      "intensity": 0,
+      "range": 4,
+      "angle": 58,
+      "realtime": false
+    },
+    {
+      "name": "StoneEast",
+      "kind": "spot",
+      "position": [
+        6.53,
+        3.68,
+        -1.1
+      ],
+      "target": [
+        6.12,
+        0.01,
+        0.42
+      ],
+      "color": "#FFE5C8",
+      "intensity": 0,
+      "range": 4,
+      "angle": 45,
       "realtime": false
     }
   ],

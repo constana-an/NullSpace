@@ -16,6 +16,51 @@ namespace NullSpace.EditorTools
         static Material Finish(string name) => AssetDatabase.LoadAssetAtPath<Material>(Art + "Materials/M_C7R_" + name + ".mat")
             ?? throw new InvalidOperationException("Opera stage finish missing: " + name);
 
+        // wing_covers.py places each fixed case and sliding leaf about the CLOSED platform pivot.
+        // Leave the authored colliders, slot children and driven transforms in charge of motion.
+        static void DressCovers(LevelBuildContext ctx, Material oak, Material brass, Material iron)
+        {
+            const string path = "Assets/_Project/Art/Chapter7/OperaKit/m3mach/WingCovers.fbx";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!model) throw new InvalidOperationException("Missing opera cover model: " + path);
+            var parts = model.GetComponentsInChildren<MeshFilter>(true).ToDictionary(f => f.name);
+
+            void Dress(Transform root, string id, float yaw)
+            {
+                if (!OperaLevelStyle.IsCompiled(root)) return;
+                var leaf = root.GetComponentsInChildren<MovingPlatform>(true).Single(p => p.Id == id).transform;
+                var geometry = root.Find(GreyboxRoomBuilder.GeometryName);
+                foreach (Transform child in leaf)
+                    if (child.name == $"Platform_{id}_Deck" || child.name.StartsWith($"Platform_{id}_Rim"))
+                        child.GetComponent<MeshRenderer>().enabled = false;
+                if (id == "WinchCover")
+                    foreach (string suffix in new[] { "Base", "Left", "Right", "Top" })
+                        geometry.Find("Fixture_Winch" + suffix).GetComponent<MeshRenderer>().enabled = false;
+
+                void Mount(string role, Transform parent)
+                {
+                    var src = parts[id + role];
+                    var go = new GameObject("OperaCover_" + id + role);
+                    go.transform.SetParent(parent, false);
+                    go.transform.SetPositionAndRotation(leaf.position, root.rotation * Quaternion.Euler(0, yaw, 0));
+                    go.AddComponent<MeshFilter>().sharedMesh = src.sharedMesh;
+                    var renderer = go.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterials = src.GetComponent<MeshRenderer>().sharedMaterials.Select(m => m.name switch
+                    {
+                        "HandledBrass" => brass,
+                        "Iron" => iron,
+                        "OiledOak" => oak,
+                        _ => throw new InvalidOperationException("Unknown opera cover material " + m.name)
+                    }).ToArray();
+                    renderer.shadowCastingMode = ShadowCastingMode.Off;
+                }
+                Mount("Case", geometry);
+                Mount("Leaf", leaf);
+            }
+            Dress(ctx.Rooms["Room_WINGL"], "WinchCover", 0);
+            Dress(ctx.Rooms["Room_WINGR"], "PromptRoll", -90);
+        }
+
         public static void Build(LevelBuildContext ctx)
         {
             var stage = ctx.Rooms["Room_STAGE"];
@@ -27,9 +72,28 @@ namespace NullSpace.EditorTools
             var blue = Finish("CupolaBlue");
             var oak = Finish("StageWood");
 
+            if (!OperaChapterReviewBuild.IsFirstPlayBuild)
+            {
+                DressCovers(ctx, timber, brass, Finish("ScenicIron"));
+                var pit = ctx.Rooms["Room_PIT"];
+                if (OperaLevelStyle.IsCompiled(pit))
+                {
+                    const string deck = "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak";
+                    var liftOak = new Material(oak) { name = "Lift oak" };
+                    liftOak.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(deck + ".png"));
+                    liftOak.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(deck + "_N.png"));
+                    liftOak.EnableKeyword("_NORMALMAP");
+                    liftOak.SetColor("_BaseColor",new Color(.89f,.83f,.74f));
+                    liftOak.SetFloat("_Smoothness",.34f);
+                    var lift = pit.GetComponentsInChildren<MovingPlatform>().Single(p => p.Id == "PitLift");
+                    OperaStageFinish.LiftDeck(lift.transform,OperaStageFinish.Asset("LiftOak",liftOak),
+                        Finish("RigCastIron"),brass);
+                }
+            }
+
             var sg = stage.Find("Geometry");
             var wg = wing.Find("Geometry");
-            FinishPaintedDoor(sg);
+            FinishPaintedDoor(sg, brass);
             PaintConcealedFlat(sg, blue, Finish("ScenicPaint"));
             sg.Find("Floor").GetComponent<MeshRenderer>().sharedMaterial = oak;
             foreach (Transform part in sg)
@@ -59,14 +123,14 @@ namespace NullSpace.EditorTools
             OperaStageFinish.Lever(wing.GetComponentInChildren<CueGo>().transform, timber, brass);
             Weight(winch, -.17f, moon, blue, brass, dark);
             var carriage = Weight(winch, .17f, curtain, velvet, brass, dark);
-            var workDoor = wg.Find("DoorFrame_Socket_WR_W_Head");
-            workDoor.GetComponent<MeshRenderer>().sharedMaterial = timber;
-            foreach (var suffix in new[] { "_JambL", "_JambR" })
-                wg.Find("DoorFrame_Socket_WR_W" + suffix).GetComponent<MeshRenderer>().sharedMaterial = timber;
-            // The stage's side of the same door (110): the two rooms' walls overlap here, so both frames stand in one
-            // place and share their jamb faces. One timber for both, or the jambs z-fight (2026-12-11).
-            foreach (var suffix in new[] { "_Head", "_JambL", "_JambR" })
-                sg.Find("DoorFrame_Socket_STAGE_E" + suffix).GetComponent<MeshRenderer>().sharedMaterial = timber;
+            // The two faces of 110 coincide. Only the uncompiled fallback needs the
+            // old timber swap. The compiled pair already shares the fixed-door profile.
+            if (!OperaLevelStyle.IsCompiled(stage) && !OperaLevelStyle.IsCompiled(wing))
+                foreach (var suffix in new[] { "_Head", "_JambL", "_JambR" })
+                {
+                    wg.Find("DoorFrame_Socket_WR_W" + suffix).GetComponent<MeshRenderer>().sharedMaterial = timber;
+                    sg.Find("DoorFrame_Socket_STAGE_E" + suffix).GetComponent<MeshRenderer>().sharedMaterial = timber;
+                }
 
             // A recognizable proscenium at the back wall, outside the graph aperture and sightline to the moon sensor.
             var set = Mount(stage, "Painted door proscenium", new Vector3(0, 0, 4.97f));
@@ -79,6 +143,12 @@ namespace NullSpace.EditorTools
                 for (int i = 0; i < 3; i++)
                     Block(set, "Pilaster flute", x + (i - 1) * .075f, 1.65f, -.165f, .027f, 2.66f, .029f, dark);
                 Block(set, "Plinth", x, .125f, -.11f, .65f, .25f, .25f, timber);
+                Block(set, "Plinth shoe", x, .066f, -.128f, .669f, .106f, .279f, dark);
+                Block(set, "Plinth moulding", x, .253f, -.119f, .606f, .059f, .273f, timber);
+                Block(set, "Plinth gold return", x, .295f, -.12f, .559f, .034f, .254f, brass);
+                Block(set, "Plinth inset", x, .181f, -.244f, .468f, .099f, .041f, dark);
+                foreach (int end in new[] {-1,1})
+                    Block(set, "Plinth nail", x+end*.18f, .178f, -.266f, .032f, .032f, .052f, brass, PrimitiveType.Sphere);
                 // 2 mm short of the frieze end; front off the crimson field, back off the painted canvas (z-fighting)
                 Block(set, "Capital", x, 3.55f, -.108f, .636f, .19f, .274f, brass);
             }
@@ -106,12 +176,52 @@ namespace NullSpace.EditorTools
                 Block(flat.transform, "Scenic brace", 0, 0, .137f, .104f, 4f, .084f, timber)
                     .localRotation = Quaternion.Euler(0, 0, 31);
                 foreach (int side in new[] { -1, 1 })
-                    Block(flat.transform, "Scenic stile", side * 1.71f, 0, .125f, .11f, 3.97f, .082f, timber);
+                {
+                    var leaf = flat.transform;
+                    Block(leaf, "Scenic stile", side * 1.71f, 0, .125f, .11f, 3.97f, .082f, timber);
+                    Block(leaf, "Scenic back rail", 0, side*1.79f, .147f, 3.441f, .137f, .078f, timber);
+                    Block(leaf, "Corner strap", side*1.68f, -1.78f, .192f, .18f, .317f, .026f, dark);
+                    Block(leaf, "Pick plate", side*1.34f, 1.846f, .19f, .16f, .269f, .042f, dark);
+                    Block(leaf, "Pick return", side*1.34f, 1.932f, .032f, .145f, .076f, .337f, dark);
+                    Block(leaf, "Pick pin", side*1.34f, 1.925f, -.141f, .067f, .017f, .067f, brass,
+                        PrimitiveType.Cylinder).localRotation = Quaternion.Euler(90,0,0);
+                    foreach (float h in new[] {1.766f,1.899f})
+                        Block(leaf, "Coach bolt", side*1.34f, h, .214f, .046f, .046f, .029f, brass, PrimitiveType.Sphere);
+                }
             }
         }
 
         // Mount each render-only piece beside the original frame so the existing reveal/reset owns its visibility.
-        static void FinishPaintedDoor(Transform stageGeometry)
+        // Cut each member from a single uninterrupted part of the stage
+        // oak atlas. Box UVs put the grain across the 2.2 m span and stretch
+        // every growth ring across the narrow top of the threshold.
+        static Mesh RevealBoard(Transform board, Material oak, bool upright, string key)
+        {
+            var filter = board.GetComponent<MeshFilter>();
+            var mesh = UnityEngine.Object.Instantiate(filter.sharedMesh);
+            mesh.name = key;
+            var points = mesh.vertices;
+            var normals = mesh.normals;
+            var uv = new Vector2[points.Length];
+            for (int i=0; i<points.Length; ++i)
+            {
+                Vector3 p = Vector3.Scale(points[i], board.localScale);
+                float along = upright ? p.y : p.x;
+                float across = upright ? p.x : p.y;
+                // Continuous growth lines on the long faces, end grain on
+                // the cut faces. Avoid seams in the source at U=.50 and .60.
+                float u = Mathf.Abs(normals[i].z) > .5f ? across : p.z;
+                float v = (upright ? Mathf.Abs(normals[i].y) : Mathf.Abs(normals[i].x)) > .5f ? across : along;
+                uv[i] = new Vector2(.55f + .255f*u, .5f + .432f*v);
+            }
+            mesh.uv = uv;
+            mesh.RecalculateTangents();
+            filter.sharedMesh = OperaStageFinish.Asset(key, mesh);
+            board.GetComponent<MeshRenderer>().sharedMaterial = oak;
+            return filter.sharedMesh;
+        }
+
+        static void FinishPaintedDoor(Transform stageGeometry, Material brass)
         {
             const string prefix = "DoorFrame_Socket_STAGE_Paint_";
             var head = stageGeometry.Find(prefix + "Head");
@@ -119,26 +229,44 @@ namespace NullSpace.EditorTools
             var r = stageGeometry.Find(prefix + "JambR");
             bool shown = head.GetComponent<MeshRenderer>().enabled;
             var wood = Finish("ScenicTimber");
+            const string deck = "Assets/_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_StageOak";
+            var oak = new Material(wood) { name = "Reveal oak" };
+            oak.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(deck + ".png"));
+            oak.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(deck + "_N.png"));
+            oak.SetTextureScale("_BaseMap", Vector2.one);
+            oak.SetTextureOffset("_BaseMap", Vector2.zero);
+            oak.EnableKeyword("_NORMALMAP");
+            oak.SetColor("_BaseColor", new Color(.97f,.9f,.81f));
+            oak.SetFloat("_Smoothness", .38f);
+            oak = OperaStageFinish.Asset("RevealOak", oak);
+            var rail = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Sill bronze" };
+            rail.SetColor("_BaseColor", new Color(.81f, .595f, .338f));
+            rail.SetFloat("_Metallic", .47f);
+            rail.SetFloat("_Smoothness", .52f);
+            rail = OperaStageFinish.Asset("SillBronze", rail);
             var pine = Finish("SceneryPine");
             var linen = Finish("SceneryCanvas");
             var bronze = Finish("PatinatedTrim");
             var gilt = Finish("Gold");
             var black = Finish("ScenicIron");
 
-            foreach (var part in new[] { l, r, head })
-                part.GetComponent<MeshRenderer>().sharedMaterial = wood;
+            r.GetComponent<MeshFilter>().sharedMesh = RevealBoard(l, oak, true, "PaintedJamb");
+            r.GetComponent<MeshRenderer>().sharedMaterial = oak;
+            RevealBoard(head, oak, false, "PaintedHead");
 
             // The lip of the stock frame is the aperture limit. No new trim crosses that line.
             float face = head.localPosition.z - head.localScale.z * .5f;
             float width = head.localScale.x;
             float height = head.localPosition.y + .5f * head.localScale.y;
-            void Strip(string name, float x, float y, float z, float w, float h, float d, Material m)
+            Transform Strip(string name, float x, float y, float z, float w, float h, float d, Material m,
+                PrimitiveType shape = PrimitiveType.Cube)
             {
-                var piece = Block(stageGeometry, prefix + name, x, y, z, w, h, d, m);
+                var piece = Block(stageGeometry, prefix + name, x, y, z, w, h, d, m, shape);
                 var renderer = piece.GetComponent<MeshRenderer>();
                 renderer.enabled = shown;
                 // These are applied finishes on the existing shadow-casting door.
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
+                return piece;
             }
 
             foreach (int side in new[] { -1, 1 })
@@ -181,11 +309,56 @@ namespace NullSpace.EditorTools
             Strip("Gilt lintel bead", 0, yh-.052f, face-.059f, width+.29f, .020f, .019f, gilt);
             Strip("Lifted edge of canvas", 0, yh+.045f, face-.051f, width+.261f, .012f, .021f, bronze);
             Strip("Batten cap", 0, yh+.093f, face+.000f, width+.31f, .032f, .174f, pine);
-            // A thin, non-colliding strap set into the stage-side decking, before the actual portal plane.
-            Strip("Worn flush threshold", 0, .006f, face-.055f, width-.023f, .008f, .104f, bronze);
+            // An inset fan on each shoulder echoes the fanlight at the ticket
+            // window. Leave the centre clear for the live destination plaque.
+            foreach (int side in new[] { -1, 1 })
+            {
+                float cx = side * (.83f + width * .5f + .437f) * .5f;
+                float y = height + .228f;
+                // The plaque is mounted on a pair of short stays above the rail.
+                Strip("Number stay", side*.48f, 2.686f, face+.092f, .069f, .352f, .063f, bronze);
+                Strip("Stay foot", side*.48f, 2.534f, face+.056f, .117f, .079f, .149f, rail);
+                Strip("Fan rail", cx, y-.011f, face-.055f, .555f, .021f, .024f, rail);
+                for (int k=-3; k<=3; ++k)
+                {
+                    float angle = k * 21f * Mathf.Deg2Rad;
+                    float len = .138f + .051f * Mathf.Sin(angle) * Mathf.Sin(angle);
+                    float radius = .038f + len*.5f;
+                    Strip("Fan ray", cx + Mathf.Sin(angle)*radius, y + Mathf.Cos(angle)*radius,
+                        face-.056f, .014f, len, .021f, rail).localRotation = Quaternion.Euler(0,0,-21f*k);
+                }
+                Strip("Fan boss", cx, y+.018f, face-.073f, .096f, .072f, .037f, gilt, PrimitiveType.Sphere);
+                Strip("Rebate shadow", side*1.334f, 1.185f, face-.026f, .039f, 2.33f, .022f, black);
+                Strip("Rebate bead", side*1.334f, 1.189f, face-.042f, .012f, 2.316f, .018f, brass);
+                foreach (float y0 in new[]{.21f, 2.055f})
+                {
+                    Strip("Escutcheon", side*1.335f, y0, face-.059f, .085f, .147f, .024f, bronze);
+                    Strip("Escutcheon pin", side*1.335f, y0, face-.078f, .036f, .036f, .021f, gilt, PrimitiveType.Sphere);
+                }
+            }
+
+            // The compiled boards stop short of the folded film. Bridge the
+            // whole reveal to the far face, with a dark key under the brass
+            // rail. The top stays within 16 mm of the original walking plane.
+            float run = head.localScale.z;
+            Strip("Threshold bed", 0, -.011f, face+run*.5f, width, .035f, run, black);
+            var saddle = Strip("Oak saddle", 0, .005f, face+run*.5f, width-.004f, .013f, run-.008f, oak);
+            RevealBoard(saddle, oak, false, "PaintedSaddle");
+            Strip("Worn flush threshold", 0, .006f, face-.055f, width-.023f, .009f, .104f, rail);
             Strip("Worn threshold lip", 0, .010f, face-.099f, width-.031f, .004f, .013f, gilt);
-            for (int i=-2; i<=2; i++)
-                Strip("Threshold pin", i*.408f, .0105f, face-.049f, .016f, .003f, .015f, black);
+            Strip("Trailing rail", 0, .010f, face+.261f, width-.006f, .007f, .062f, rail);
+            foreach (float dz in new[]{.021f,.225f})
+                Strip("Saddle joint", 0, .012f, face+dz, width-.005f, .002f, .008f, black);
+            foreach (float dz in new[]{-.048f, .261f})
+            for (int i=-3; i<=3; i++)
+            {
+                float x = i * .335f;
+                float top = dz < 0 ? .0105f : .0135f;
+                Strip("Screw cup", x, top, face+dz, .031f, .0005f, .031f, black, PrimitiveType.Cylinder);
+                Strip("Threshold pin", x, top+.0003f, face+dz, .024f, .004f, .024f, brass, PrimitiveType.Sphere);
+                Strip("Pin slot", x, top+.002f, face+dz, .016f, .001f, .003f, black)
+                    .localRotation = Quaternion.Euler(0, i*32f+17f, 0);
+            }
         }
 
         /// <summary>

@@ -13,7 +13,7 @@ namespace NullSpace.EditorTools
     {
         const string Root = GreyboxLevelStyle.MaterialsFolder + "/MAT_Art_C7Opera_Detail_";
 
-        static T Asset<T>(string key, T source) where T : Object
+        internal static T Asset<T>(string key, T source) where T : Object
         {
             string path = Root + key + (source is Material ? ".mat" : ".asset");
             T existing = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -67,6 +67,71 @@ namespace NullSpace.EditorTools
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
             return r;
+        }
+
+        // Keep the lift skin within its original rim height. The dark stock deck
+        // under the oak remains visible through the seams between the boards.
+        public static void LiftDeck(Transform lift, Material timber, Material steel, Material brass)
+        {
+            foreach (Transform child in lift)
+            {
+                if (child.name.EndsWith("_Deck")) child.GetComponent<MeshRenderer>().sharedMaterial = steel;
+                if (child.name.Contains("_Rim")) child.GetComponent<MeshRenderer>().enabled = false;
+            }
+            var oak = new System.Collections.Generic.List<CombineInstance>();
+            var metal = new System.Collections.Generic.List<CombineInstance>();
+            var studs = new System.Collections.Generic.List<CombineInstance>();
+            var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var pin = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
+            void Bar(float x, float y, float z, float w, float h, float d)
+            {
+                metal.Add(new CombineInstance { mesh = cube, transform =
+                    Matrix4x4.TRS(new Vector3(x,y,z),Quaternion.identity,new Vector3(w,h,d)) });
+            }
+            for (int i=0; i<24; ++i)
+            {
+                float x = (i-11.5f)*.22f;
+                oak.Add(new CombineInstance { mesh = cube, transform =
+                    Matrix4x4.TRS(new Vector3(x,.09f,0),Quaternion.identity,new Vector3(.215f,.03f,3.283f)) });
+            }
+            foreach (int side in new[] {-1,1})
+            {
+                Bar(0,.075f,side*1.696f,5.491f,.066f,.101f);
+                Bar(side*2.695f,.061f,0,.103f,.094f,3.286f);
+                Bar(side*2.739f,-.035f,0,.021f,.12f,3.46f);
+                for (int i=-6; i<=6; ++i)
+                    studs.Add(new CombineInstance { mesh = pin, transform = Matrix4x4.TRS(
+                        new Vector3(i*.43f,.105f,side*1.695f),Quaternion.identity,new Vector3(.039f,.005f,.039f)) });
+                for (int i=-4; i<=4; ++i)
+                    studs.Add(new CombineInstance { mesh = pin, transform = Matrix4x4.TRS(
+                        new Vector3(side*2.696f,.105f,i*.37f),Quaternion.identity,new Vector3(.039f,.005f,.039f)) });
+            }
+            void Bind(string key, System.Collections.Generic.List<CombineInstance> parts, Material material)
+            {
+                var mesh = new Mesh { name = key };
+                mesh.CombineMeshes(parts.ToArray(),true,true);
+                if (parts == oak)
+                {
+                    // Sample the same metre-scale grain as the fixed stage. A cube's
+                    // default UV would squeeze a full plank pattern into each strip.
+                    var uv = mesh.uv;
+                    var vertices = mesh.vertices;
+                    var normals = mesh.normals;
+                    for (int i=0; i<uv.Length; ++i)
+                    {
+                        if (normals[i].y < .99f) continue;
+                        var p = vertices[i];
+                        float board = Mathf.Floor(p.x/.22f);
+                        uv[i] = new Vector2(p.x,p.z + Mathf.Repeat(board*.38197f,1f));
+                    }
+                    mesh.uv = uv;
+                    mesh.RecalculateTangents();
+                }
+                Render(lift,key,Asset(key,mesh),material);
+            }
+            Bind("PitPlanks",oak,timber);
+            Bind("PitChannel",metal,steel);
+            Bind("PitStuds",studs,brass);
         }
 
         // A single continuous pleated surface. The two gold bindings follow the folds;

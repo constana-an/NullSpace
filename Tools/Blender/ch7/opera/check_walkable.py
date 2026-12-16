@@ -1,4 +1,4 @@
-"""重建关卡站立面，以 0.25 m 间距检查 FBX Shell 的高度。"""
+"""重建关卡站立面，以 0.25 m 间距检查 房壳与固定绞盘柜 的高度。"""
 import argparse
 import json
 import math
@@ -91,19 +91,65 @@ def check_openings(room,bvh):
                     if at is not None:
                         blocked.append([round(t,4) for t in (at.x,at.z,at.y)])
             results[f"{wall}_{i}"] = dict(kind=kind,samples=count,blocked=blocked)
+    # A hatch is centred in the horizontal plane. Sweep below its rim too,
+    # since the supporting girders project further than an ordinary jamb.
+    for wall,level,direction in (("Ceiling",2*half.z,-DOWN),("Floor",0,DOWN)):
+        doors = [door for door in room.get("doors",[]) if door["wall"] == wall]
+        for i,door in enumerate(doors,1):
+            cx,cy = door.get("offset",0),door.get("offsetZ",0)
+            w,d = door.get("width",2.2)+.20,door.get("height",2.2)+.20
+            nx,ny = math.ceil(w/STEP),math.ceil(d/STEP)
+            blocked = []
+            for u in range(nx+1):
+                for v in range(ny+1):
+                    start = Vector((cx+w*(u/nx-.5),cy+d*(v/ny-.5),level)) - direction*.75
+                    at,_,_,_ = bvh.ray_cast(start,direction,thick+.78)
+                    if at is not None:
+                        blocked.append([round(t,4) for t in (at.x,at.z,at.y)])
+            results[f"{wall}_{i}"] = dict(kind="doors",samples=(nx+1)*(ny+1),blocked=blocked)
     return results
 
 
 def check(room,fbx):
     shell = import_room(fbx)
     verts = [shell.matrix_world@v.co for v in shell.data.vertices]
-    bvh = BVHTree.FromPolygons(verts,[tuple(p.vertices) for p in shell.data.polygons])
+    faces = [tuple(p.vertices) for p in shell.data.polygons]
+    # OperaStageCueLook.DressCovers replaces the four Winch fixtures with the
+    # fixed case. Only the leaf travels. WingCovers uses -Y for Unity forward.
+    if room["roomId"] == "Room_WINGL":
+        cover = next(p for p in room["platforms"] if p["id"] == "WinchCover")
+        pivot = xyz(cover["center"])
+        pivot.z += cover["size"]["y"] * .5
+        model = ROOT / "Assets/_Project/Art/Chapter7/OperaKit/m3mach/WingCovers.fbx"
+        bpy.ops.import_scene.fbx(filepath=str(model))
+        case = bpy.data.objects["WinchCoverCase"]
+        start = len(verts)
+        for v in case.data.vertices:
+            x,y,z = case.matrix_world @ v.co
+            verts.append(pivot + Vector((x,-y,z)))
+        faces.extend(tuple(start+i for i in p.vertices) for p in case.data.polygons)
+    bvh = BVHTree.FromPolygons(verts,faces)
     boxes = list(collision_boxes(room))
     collision,owner = collision_bvh(boxes)
     data = {}
     for name,center,size,moving in boxes:
         if moving:
             data[name] = {"runtimePlatform":True}
+            if name == "PitLift":
+                # The shell must also clear a rider at the upper stop. Sample the
+                # interior, leaving a body radius around the edge of the deck.
+                p = next(p for p in room["platforms"] if p["id"] == name)
+                top = xyz(p["center"])
+                top.z += max(p["stops"])
+                interior = size - Vector((.6,.6,0))
+                clearance = []
+                for x,y,z in samples(top,interior):
+                    hit,_,_,distance = bvh.ray_cast(Vector((x,y,z+.01)), -DOWN)
+                    if hit is not None:
+                        clearance.append(distance+.01)
+                data[name].update(headroomSamples=len(clearance),
+                                  minHeadroom=round(min(clearance),4) if clearance else None,
+                                  blockedAbove=sum(h < 2 for h in clearance))
             continue
         count,miss,errors,max_delta = 0,0,0,0
         worst = None
@@ -136,7 +182,7 @@ def check(room,fbx):
         data[name] = dict(samples=count,misses=miss,overTolerance=errors,
                           maxDelta=round(max_delta,6),worstUnity=worst)
     apertures = check_openings(room,bvh)
-    heights_ok = all(not (r.get("misses") or r.get("overTolerance")) for r in data.values())
+    heights_ok = all(not (r.get("misses") or r.get("overTolerance") or r.get("blockedAbove")) for r in data.values())
     return dict(room=room["roomId"],pass_=heights_ok and all(not r["blocked"] for r in apertures.values()),
                 surfaces=data,openings=apertures)
 

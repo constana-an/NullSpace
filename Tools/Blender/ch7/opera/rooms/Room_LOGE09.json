@@ -3,7 +3,8 @@
   "intent": "裁缝看戏前先把外套搭好，线轴和织样留在桌上。",
   "sets": [
     "m2loge_dressing",
-    "m2loge_vista"
+    "m2loge_vista",
+    "p2_boxes"
   ],
   "logeDressing": "tailor",
   "logeTable": [
@@ -46,6 +47,7 @@
     ]
   ],
   "lights": [
+    {"name": "SillGrazing", "kind": "area", "position": [0.14, 2.83, 0.33], "target": [-1.14, 0.67, 0], "watts": 42, "radius": 0.42, "color": "#FFD8A9", "angle": 60, "blend": 0.77, "realtime": false, "intensity": 0, "range": 3},
     {
       "name": "Sconce_1",
       "kind": "point",

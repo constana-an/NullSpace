@@ -1,14 +1,104 @@
 """池座的包厢立面、穹顶、固定吊灯和台口。"""
 import math
 
+from sets import m2aud_common
 from geometry import WALLS, openings, unblocked, xyz
 from interiors import holes_for, lathe, point
 from sets.m2aud_common import (CEILING, CLOTH, ENAMEL, GILT, PAPER, STONE, WALNUT,
                               carpet, practical, strip, tube, wall_band, wall_panel)
 
 
+def upholstery(mesh, x, y, top, half):
+    # Follow the walnut shell from the front pad around to its inlaid rear panel.
+    # A shared outline keeps the brass fillet flush around the curved crest.
+    outline = [(-.84,0),(.84,0),(.93,.06),(1,.79),(.975,.89),(.87,.954),
+               (.51,.99),(0,1),(-.51,.99),(-.87,.954),(-.975,.89),(-1,.79),(-.93,.06)]
+    rings = [(.109,.065),(.096,.038),(.087,.023),(.082,.006),(.075,0),
+             (.025,0),(.014,.010),(.014,.025),(.011,.029),(.014,.035),(.012,.041),(.005,.061)]
+    verts = [(x+u*(half-inset),y+depth,top-.083+inset+v*(.477-2*inset))
+             for depth,inset in rings for u,v in outline]
+    n = len(outline)
+    faces = [tuple(reversed(range(n)))]
+    mats = [CLOTH]
+    for j,mat in enumerate((CLOTH,CLOTH,WALNUT,WALNUT,WALNUT,WALNUT,WALNUT,GILT,GILT,WALNUT,CLOTH)):
+        for i in range(n):
+            a,b = j*n+i,j*n+(i+1)%n
+            faces.append((a,b,b+n,a+n))
+            mats.append(mat)
+    faces.append(tuple(range(len(verts)-n,len(verts))))
+    mats.append(CLOTH)
+    uv = [[(verts[i][0]/.66,verts[i][2]/.66) for i in face] for face in faces]
+    # Roll the wood grain around the return, where front projection has no area.
+    for i in range(n):
+        a,b = verts[i],verts[(i+1)%n]
+        length = math.dist(a,b)
+        uv[1+4*n+i] = [(0,0),(length,0),(length,.05),(0,.05)]
+    mesh.append(verts,faces,uv,mats,[m==CLOTH for m in mats])
+
+
+def seat_pad(mesh, x, y, top, half):
+    # A shallow depression between the raised side rolls, all within 25 mm of the tread.
+    profile = ((-.094,.014),(-.075,0),(-.029,0),(-.008,.016),(0,.046),(-.012,.124))
+    verts,faces = [],[]
+    for dz,inset in profile:
+        a,b = half-inset,.293-inset
+        c = .031
+        verts.extend((x+u,y+v,top+dz) for u,v in
+                     ((-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)))
+    faces.append(tuple(reversed(range(8))))
+    for j in range(len(profile)-1):
+        for i in range(8):
+            a,b = j*8+i,j*8+(i+1)%8
+            faces.append((a,b,b+8,a+8))
+    faces.append(tuple(range(len(verts)-8,len(verts))))
+    mesh.part(verts,faces,CLOTH,uv_scale=.66,smooth=True)
+
+
+def row_end(mesh,x,y,top,sign):
+    def box(inset,z,w,d,h,mat,bevel=.004):
+        mesh.box((x-sign*inset,y,top+z),(w,d,h),mat,bevel=bevel,grain_axis=1)
+    box(.035,-.237,.044,.526,.407,WALNUT,.013)
+    box(.028,-.050,.064,.557,.042,WALNUT,.009)
+    box(.030,-.415,.059,.55,.067,WALNUT,.009)
+    box(.012,-.231,.020,.419,.247,ENAMEL)
+    box(.025,-.079,.037,.519,.012,GILT,.002)
+    # Gold bead and three rising reeds echo the lyre on the doors.
+    path=[(x-sign*.001,y+u,top+v) for u,v in
+          ((-.17,-.332),(.17,-.332),(.189,-.313),(.189,-.149),
+           (.17,-.130),(-.17,-.130),(-.189,-.149),(-.189,-.313))]
+    tube(mesh,path,.006,GILT,6,guide=(1,0,0),closed=True)
+    for k in (-1,0,1):
+        tube(mesh,[(x-sign*.001,y+k*u,top+v) for u,v in
+                   ((.018,-.293),(.039,-.244),(.058,-.174-.019*abs(k)))],.008,GILT,6,guide=(1,0,0))
+
+
+def stalls_row(mesh, block):
+    x,y,z = xyz(block["center"])
+    width,depth,height = xyz(block["size"])
+    count = round(width/.56)
+    pitch = width/count
+    left,top = x-width/2,z+height/2
+    # Keep the full support plane beneath the seams. Set the visible plinth back.
+    mesh.box((x,y,top-.086),(width-.067,depth-.036,.128),WALNUT,grain_axis=0)
+    mesh.box((x,y,top-.278),(width-.159,depth-.205,.334),"Black")
+    for sign in (-1,1):
+        row_end(mesh,x+sign*width/2,y,top,sign)
+    for i in range(count):
+        u = left+(i+.5)*pitch
+        mesh.box((u,y,top-.200),(pitch-.050,depth-.109,.211),WALNUT,grain_axis=0)
+        mesh.box((u,y,top-.376),(pitch-.166,depth-.145,.145),WALNUT)
+        seat_pad(mesh,u,y,top,pitch/2-.007)
+        upholstery(mesh,u,y-depth/2,top,pitch/2-.019)
+        if i:
+            mesh.box((u-pitch/2,y+.034,top-.023),(.027,.49,.042),WALNUT,grain_axis=1)
+
+
 def build(buffers, room, config, origin, sources):
     shell, glow = buffers["shell"], buffers["glow"]
+    m2aud_common.build(buffers,dict(room,fixtures=[]),config,origin,sources)
+    for block in room["fixtures"]:
+        if block["id"].startswith("Row"):
+            stalls_row(shell,block)
     carpet(shell,(0,0),(2.14,25.52),12)
     for wall in WALLS:
         wall_finish(shell,room,wall)
@@ -194,6 +284,11 @@ def dome(mesh):
                                (.164,-.021,.050,GILT),(.105,-.028,.034,GILT)):
         path = [(x,y,z+offset) for x,y,z in (dome_point(r,a) for a in angles)]
         tube(mesh,path,width,mat,closed=True)
+    # Radial joints finish the outside of the fresco where it meets the cornice.
+    for k in range(32):
+        angle = k*math.tau/32
+        path = [dome_point(.912+.062*t/5,angle) for t in range(6)]
+        tube(mesh,[(x,y,z-.040) for x,y,z in path],.016,GILT,6)
     for i in range(16):
         a = i*math.tau/16
         path = [dome_point(.845+.079*k/12,a+.023*math.sin(math.pi*k/6)) for k in range(13)]
@@ -290,13 +385,14 @@ def proscenium(mesh,room):
         drapery(mesh,side*1.64,side*5.60,lambda t:.873+.006*math.sin(4*math.pi*t),
                 lambda t:6.34+.86*math.sin(math.pi*(.41+.53*t)),side*.4,False)
     drapery(mesh,-5.58,5.58,lambda t:3.69+.92*abs(2*t-1)**1.5+.54*math.sin(2*math.pi*t)**2,
-            lambda t:6.32+2.02*math.sin(math.pi*t),1.48,True)
-    cartouche(mesh,"North",12.839,0,8.62,.405,.315)
+            lambda t:6.29+2.142*math.sqrt(1-(.995*(2*t-1))**2),1.48,True)
+    theatre_crown(mesh)
+    house_tabs(mesh)
 
 
 def drapery(mesh,start,end,bottom,top,phase,valance):
     # 把厚度封在墙内，帘褶、流苏和下边缘都不碰门框。
-    count = 84 if valance else 46
+    count = 360 if valance else 46
     verts, folds = [],[]
     for back in (False,True):
         for i in range(count+1):
@@ -304,7 +400,10 @@ def drapery(mesh,start,end,bottom,top,phase,valance):
             x=start+(end-start)*t
             wave=math.sin(x*16+phase+.27*math.sin(3*t))+ .24*math.sin(x*32+phase+.45*t)
             y=(13.092 if valance else 13.066) if back else (12.710 if valance else 12.857)+.066*wave
-            verts.extend(((x,y,bottom(t)),(x,y+.010*(not back),top(t))))
+            # Gather the heading just behind the inner brass rail. The full
+            # depth of the lower folds would intersect the stone arch above.
+            heading = 12.579+.029*wave if valance and not back else y+.010*(not back)
+            verts.extend(((x,y,bottom(t)),(x,heading,top(t))))
             if not back:
                 folds.append((x,y-.008,bottom(t)+(.058 if valance else .117)))
     offset=(count+1)*2
@@ -316,7 +415,7 @@ def drapery(mesh,start,end,bottom,top,phase,valance):
     faces += [(0,1,1+offset,offset),(offset-2,2*offset-2,2*offset-1,offset-1)]
     mesh.part(verts,faces,"m2audStageVelvet",smooth=True,
               uvs=[[(verts[i][0]/.83,verts[i][2]/.83) for i in face] for face in faces])
-    tube(mesh,folds,.021,GILT,sides=6,guide=(0,0,1))
+    tube(mesh,folds,.016 if valance else .021,GILT,sides=6,guide=(0,0,1))
 
 
 def story(mesh):
@@ -341,3 +440,119 @@ def story(mesh):
     mesh.box((x+.148,y,.878),(.087,.233,.032),"m2audCanvas",bevel=.013)
     for dx in (-.132,.091):
         mesh.box((x+dx,y,.874),(.028,.263,.024),"TicketDeskLeather",bevel=.007)
+
+
+BRASS = "HouseBrass"
+VELVET = "m2audStageVelvet"
+
+
+def swag(mesh,x0,x1,z0,z1,sag,folds,y):
+    """Pleated velvet gathered onto two pins. The hem hangs lower than the heading."""
+    steps,rows = 72,folds*8
+    def drape(u,v):
+        spread = math.sin(math.pi*u)
+        # The steeper side swags pinch almost flat at the pins. Letting the
+        # pleats run full-depth into the returns folds the lightmap over itself.
+        amplitude = .026+.974*spread**2 if z0!=z1 else .19+.81*spread**2
+        x = x0+(x1-x0)*u
+        drop = sag*(math.cosh(1.25)-math.cosh((u-.5)*2.5))/(math.cosh(1.25)-1)
+        phase = math.tau*(folds*v+.083*math.sin(4*math.pi*u)*v)
+        fold = .077*math.cos(phase)+.018*math.sin(2*phase)
+        height = z0+(z1-z0)*u-drop*(1-.74*v)+.315*v
+        depth = y-.122*spread-.132*(1-v)*spread+fold*amplitude
+        return x,depth,height
+    verts = [drape(i/steps,j/rows) for i in range(steps+1) for j in range(rows+1)]
+    front = len(verts)
+    # Bury the back against the drop without a second exposed edge.
+    verts.extend((x,y+.224,z) for x,_,z in verts[:front])
+    faces = []
+    stride = rows+1
+    for i in range(steps):
+        for j in range(rows):
+            k = i*stride+j
+            face = (k,k+stride,k+stride+1,k+1)
+            faces.extend((face,tuple(front+a for a in reversed(face))))
+        for j in (0,rows):
+            k = i*stride+j
+            edge = (k,k+front,k+front+stride,k+stride)
+            faces.append(edge if not j else edge[::-1])
+    for i in (0,steps):
+        for j in range(rows):
+            k = i*stride+j
+            side = (k,k+1,k+front+1,k+front)
+            faces.append(side if not i else side[::-1])
+    # Keep the pile vertical across changes in the fold normal.
+    mesh.part(verts,faces,VELVET,smooth=True,
+              uvs=[[(verts[i][0]/.83,verts[i][2]/.83) for i in face] for face in faces])
+    for v,r in ((0,.026),(.111,.012)):
+        edge = [drape(i/steps,v) for i in range(3,steps-2)]
+        tube(mesh,[(x,d-.012,h) for x,d,h in edge],r,BRASS,8,guide=(0,1,0))
+    for i in range(1,steps,2):
+        x,d,h = drape(i/steps,0)
+        length = .121+.018*math.cos(i*math.pi/3)
+        lathe(mesh,(x,d-.009,h),[(-length,.017),(-length+.018,.028),(-.041,.014),
+                                  (-.027,.023),(.009,.016)],BRASS,7)
+
+
+def house_tabs(mesh):
+    # A single row of individually hung swags. The sensor above 107 remains visible.
+    swag(mesh,-2.28,2.28,7.47,7.47,2.145,5,12.466)
+    for side in (-1,1):
+        swag(mesh,side*2.26,side*5.46,7.398,5.98,1.474,4,12.502)
+        for x,z,length in ((side*2.265,7.567,1.043),(side*5.41,6.172,.863)):
+            for offset in (-.074,.074):
+                path = [(x+offset+.083*side*math.sin(t*math.pi),12.312-.075*t,z-.162-length*t)
+                        for t in (i/15 for i in range(16))]
+                tube(mesh,path,.021,BRASS,7,guide=(0,1,0))
+            lathe(mesh,(x,12.242,z-length-.195),
+                  [(-.304,.109),(-.27,.124),(-.081,.063),(-.057,.078),(-.026,.073),
+                   (.005,.046),(.057,.097),(.13,.072),(.175,.026)],BRASS,16)
+            lathe(mesh,(0,0,0),[(0,.14),(.316,.146),(.361,.129),(.402,.071)],BRASS,24,
+                  transform=lambda v:(x+v[0],12.643-v[2],z+v[1]-.078))
+        for band in (0,1):
+            path = [(side*2.265,12.336,7.492),(side*2.39,12.341,7.219),
+                    (side*2.48,12.287,6.872),(side*2.58,12.293,6.531)]
+            tube(mesh,[(x+band*side*.046,y,z) for x,y,z in path],.018,BRASS,7,guide=(0,1,0))
+
+
+def theatre_crown(mesh):
+    """Stepped arch, radiating voussoirs and a gilt sun under the painted dome."""
+    def centre(r,y,mat,depth):
+        lathe(mesh,(0,0,0),[(0,r),(.66*depth,r),(depth,.933*r)],mat,64,
+              transform=lambda v:(v[0],y-v[2],8.652+v[1]))
+    def point_at(a,r,d):
+        return (r*math.cos(a),d,8.652+r*math.sin(a))
+    def arch(t,r,y):
+        return ((5.889+r)*math.cos(t),y,6.28+(2.213+r)*math.sin(t))
+    for side in (-1,1):
+        # Begin the fillets above the player collision band.
+        for dx in (-.122,.122):
+            mesh.box((side*5.884+dx,12.642,4.072),(.032,.056,3.953),BRASS,bevel=.009)
+        for i in range(7):
+            mesh.box((side*5.89+.129*(i-3),12.648,5.94),(.063,.188,.237),BRASS,bevel=.013)
+    for r,y,width,mat in ((.52,12.789,.086,WALNUT),(.604,12.735,.025,BRASS),
+                          (.462,12.679,.021,BRASS),(-.313,12.552,.052,BRASS)):
+        tube(mesh,[arch(i*math.pi/96,r,y) for i in range(97)],width,mat,10,guide=(0,1,0))
+    for i in range(44):
+        a,b = (i+.04)*math.pi/44,(i+.96)*math.pi/44
+        verts = [arch(t,r,y) for y in (12.902,12.624-.024*(i%2))
+                 for t,r in ((a,.193),(a,.469),(b,.469),(b,.193))]
+        mesh.part(verts,[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),
+                         (2,3,7,6),(3,0,4,7)],ENAMEL if i%2 else WALNUT)
+        t = (a+b)/2
+        tube(mesh,[arch(t,r,12.611) for r in (.227,.444)],.022,BRASS,7,guide=(0,1,0))
+    centre(.683,12.886,WALNUT,.411)
+    centre(.594,12.492,BRASS,.092)
+    centre(.553,12.421,ENAMEL,.089)
+    for r,y,t in ((.671,12.467,.034),(.503,12.329,.017),(.187,12.282,.02)):
+        tube(mesh,[point_at(i*math.tau/72,r,y) for i in range(72)],t,BRASS,10,
+             guide=(0,1,0),closed=True)
+    for i in range(32):
+        a = i*math.tau/32
+        s = .923 if i%2==0 else .771
+        verts = [point_at(t,r,y) for t,r,y in
+                 ((a,.12,12.324),(a-.073,.265,12.322),(a,.479*s,12.324),
+                  (a+.073,.265,12.322),(a,.255,12.238),(a,.276,12.391))]
+        mesh.part(verts,[(k,(k+1)%4,4) for k in range(4)]+
+                        [((k+1)%4,k,5) for k in range(4)],BRASS)
+    centre(.146,12.338,BRASS,.151)

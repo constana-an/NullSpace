@@ -36,6 +36,9 @@ namespace NullSpace.Rooms
         [SerializeField, Min(1f)] float aimRange = 20f;
         [SerializeField, Min(0.1f)] float flashDuration = 1f;
 
+        // A multi-finish frame can opt in to tinting only its first material.
+        [field: SerializeField] public Material FrameAccent { get; set; }
+
         public RoomGraphManager Graph { get => graph; set => graph = value; }
         public SpatialFeedbackAudio FeedbackAudio { get => feedbackAudio; set => feedbackAudio = value; }
 
@@ -336,6 +339,14 @@ namespace NullSpace.Rooms
                 CurrentRoom, id => !graph.Graph.IsConcealed(id), aimRange); // Ch5 §2.3: concealed = wall
         }
 
+        void SetFrameTint(Renderer frame, MaterialPropertyBlock block)
+        {
+            if (FrameAccent != null && frame.sharedMaterial == FrameAccent)
+                frame.SetPropertyBlock(block, 0);
+            else
+                frame.SetPropertyBlock(block);
+        }
+
         // The aimed / chosen doors' frames blink Signal Red ↔ Navy: no static palette colour stands out here (Ivory is the
         // walls, Peach the floor light, Navy alone means Fixed), motion does. Both ends blink after a link.
         void UpdateHighlights()
@@ -360,17 +371,17 @@ namespace NullSpace.Rooms
                 foreach (Renderer r in graph.FrameRenderers(IdleHintSocket)) m_WantHint.Add(r);
 
             foreach (Renderer r in m_Lit)
-                if (r != null && !m_WantLit.Contains(r) && !m_WantHint.Contains(r)) r.SetPropertyBlock(null);
+                if (r != null && !m_WantLit.Contains(r) && !m_WantHint.Contains(r)) SetFrameTint(r, null);
             m_Block.SetColor(BaseColorId, NullSpacePalette.Navy);
             foreach (Renderer r in m_WantLit)
-                if (r != null) r.SetPropertyBlock(m_Block);
+                if (r != null) SetFrameTint(r, m_Block);
             if (m_WantHint.Count > 0)
             {
                 float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * IdleHintHz * 2f * Mathf.PI);
                 m_HintBlock.SetColor(BaseColorId, Color.Lerp(NullSpacePalette.SignalRed, NullSpacePalette.Ivory,
                     Mathf.Lerp(IdleHintLiftMin, IdleHintLiftMax, wave)));
                 foreach (Renderer r in m_WantHint)
-                    if (r != null && !m_WantLit.Contains(r)) r.SetPropertyBlock(m_HintBlock);
+                    if (r != null && !m_WantLit.Contains(r)) SetFrameTint(r, m_HintBlock);
             }
             m_Lit.Clear();
             m_Lit.UnionWith(m_WantLit);
@@ -386,7 +397,7 @@ namespace NullSpace.Rooms
         void ClearHighlights()
         {
             foreach (Renderer r in m_Lit)
-                if (r != null) r.SetPropertyBlock(null);
+                if (r != null) SetFrameTint(r, null);
             m_Lit.Clear();
         }
 

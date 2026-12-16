@@ -379,7 +379,7 @@ namespace NullSpace.Rendering
             // Boxes moving behind the film the player is looking through: refresh just the faces they cover.
             if (!transitioning && !immediate) RefreshMoving(MotionFaceBudget);
             else TrackBodies();
-            if (!dirty && !pending && !moving && m_JobKey == null)
+            if (!dirty && !pending && !moving && !immediate && m_JobKey == null)
             {
                 if (allowSameRoom && SameRoomRecaptures < sameRoomDepth && CaptureCount > 0 && MarkSelfJoinedStale())
                 {
@@ -439,6 +439,18 @@ namespace NullSpace.Rendering
         /// </summary>
         bool CaptureNewlyOpen()
         {
+            // GO can connect the painted door while the player is still in
+            // the wing. On entering the stage that film is already open, but
+            // the six-face job may not yet have supplied its first view.
+            // Let it use the same one-cube budget as a newly opened door.
+            const string painting = "Socket_STAGE_Paint";
+            if (m_LastPlayerRoom != null && m_LastPlayerRoom.RoomId == "Room_STAGE" &&
+                graph != null && graph.Layout?.levelId == NullSpace.Core.OperaSanctuaryProgress.Opera &&
+                m_Partners.TryGetValue(painting, out string landing) && landing != null &&
+                (!m_Cubes.TryGetValue(landing, out Cube view) || view.Texture == null) &&
+                m_BySocket.TryGetValue(painting, out var frame) && !m_NewlyOpen.Contains(frame))
+                m_NewlyOpen.Insert(0, frame);
+
             foreach (SocketEntry s in m_NewlyOpen)
             {
                 if (s.Room != m_LastPlayerRoom) continue;
@@ -627,6 +639,12 @@ namespace NullSpace.Rendering
                 m_Partners.TryGetValue(s.Socket, out string p);
                 if (p != null && m_BySocket.TryGetValue(p, out SocketEntry o)) rooms.Add(o.Room);
             }
+            // The aligned partition windows in boxes 01 and 02 frame the
+            // connected door in 03. Capture its view even before entering 03.
+            if (graph != null && graph.Layout?.levelId == NullSpace.Core.OperaSanctuaryProgress.Opera &&
+                (here.RoomId == "Room_LOGE01" || here.RoomId == "Room_LOGE02") &&
+                m_BySocket.TryGetValue("Socket_L03_N", out var acrossGlass))
+                rooms.Add(acrossGlass.Room);
             // Rooms through an open cut (a real hole, no film; chapter 4 classrooms open onto the corridor) are seen
             // directly: their films need their views too, or they show the plain film until the player walks in.
             if (graph != null && graph.Graph != null)

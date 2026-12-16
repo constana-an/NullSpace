@@ -1,8 +1,8 @@
 {
-  "hash": "52f087f79c80781f6fde92ab05c15dbedf4fe275edb7dc9fad3d09ef5019cee5",
+  "hash": "5832d45fc688059f1e23cdb8d7939f5e055da7926966dd28e9cd7b7399c04cff",
   "room": "Room_WCORR",
-  "tris": 7292,
-  "texelsPerMetre": 46.0,
+  "tris": 23468,
+  "texelsPerMetre": 75.9,
   "exposure": 1,
   "materials": [
     {
@@ -96,6 +96,15 @@
       "tint": "#A9A39A"
     },
     {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Breccia.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Breccia_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Breccia_Mask.png",
+      "slot": "M_C7R_M2FohBreccia",
+      "smoothness": 1.0,
+      "metallic": 0,
+      "tint": "#FFFFFF"
+    },
+    {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone.png",
       "normalMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m2foh/T_Opera_m2foh_Limestone_Mask.png",
@@ -121,6 +130,15 @@
       "smoothness": 0.31000000000000005,
       "metallic": 0,
       "tint": "#5A4735"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_Lime.png",
+      "normalMap": "",
+      "maskMap": "",
+      "slot": "M_C7R_WestLacquer",
+      "smoothness": 0.46,
+      "metallic": 0,
+      "tint": "#234048"
     }
   ],
   "hide": [],
@@ -343,9 +361,9 @@
         0.86
       ],
       "target": [
-        0.87,
+        2.38,
         0.1,
-        0.12
+        1.11
       ],
       "color": "#FFE2BC",
       "intensity": 0,
@@ -370,6 +388,25 @@
       "intensity": 0,
       "range": 5,
       "angle": 62,
+      "realtime": false
+    },
+    {
+      "name": "Lyre",
+      "kind": "spot",
+      "position": [
+        -1.24,
+        3.39,
+        -0.44
+      ],
+      "target": [
+        -1.69,
+        2.01,
+        -1.754
+      ],
+      "color": "#FFE2BC",
+      "intensity": 0,
+      "range": 5,
+      "angle": 59,
       "realtime": false
     }
   ],

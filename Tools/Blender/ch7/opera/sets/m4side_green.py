@@ -1,8 +1,6 @@
 """绿休息室的软包、镜台与戏服。三只节目单托架沿用关卡盒。"""
 import math
 
-from mathutils import Vector
-
 from geometry import xyz
 from interiors import lathe
 from sets.m4side_common import BRASS, IRON, LENS, OAK, STEEL, rod, tube, wall_box
@@ -10,6 +8,37 @@ from sets.m4side_common import BRASS, IRON, LENS, OAK, STEEL, rod, tube, wall_bo
 VELVET = "SideOliveVelvet"
 PIPING = "SideGoldCloth"
 IVORY = "SidePorcelain"
+
+
+def seat_pad(mesh, x, y, h):
+    # Roll the edge under the welt and keep the crown at the authored seat height.
+    verts, faces = [], []
+    for dz, inset in ((-.137,.038),(-.122,.014),(-.094,.003),(-.063,0),
+                      (-.037,.004),(-.019,.018),(-.007,.061),(0,.153)):
+        a, b = .311-inset, .334-inset
+        r = min(.048, b*.4)
+        start = len(verts)
+        for corner,(sx,sy) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
+            for j in range(5):
+                angle = (corner+j/4)*math.pi/2
+                verts.append((x+sx*(a-r)+r*math.cos(angle),
+                              y+sy*(b-r)+r*math.sin(angle), h+dz))
+        n = len(verts)-start
+        if not start:
+            faces.append(tuple(reversed(range(n))))
+        else:
+            for i in range(n):
+                u, v = start+i, start+(i+1)%n
+                faces.append((u-n,v-n,v,u))
+        if dz == -.063:
+            # Both ends of the piping disappear into the backrest.
+            welt = [(x+.309,y-.135,h+dz)]
+            for px, py, pz in verts[start:start+n//2]:
+                welt.append((x+(px-x)*.993,py,pz))
+            welt.append((x-.309,y-.135,h+dz))
+    faces.append(tuple(range(start,start+n)))
+    mesh.part(verts,faces,VELVET,uv_scale=.48,smooth=True)
+    tube(mesh,welt,.0035,PIPING,8)
 
 
 def settee(mesh, fixture):
@@ -20,18 +49,41 @@ def settee(mesh, fixture):
             mesh.box((x+sign*.80,y+depth*.255,.133),(.103,.105,.27),OAK,bevel=.017,grain_axis=2)
     mesh.box((x,y,.253),(w-.02,d-.01,.135),OAK,bevel=.034,grain_axis=0)
     mesh.box((x,y-.271,.575),(w-.052,.151,.689),OAK,bevel=.045)
-    mesh.box((x,y-.21,.637),(w-.162,.178,.557),VELVET,bevel=.061,uv_scale=.5)
-    mesh.box((x,y+.008,h-.065),(1.884,.667,.130),VELVET,bevel=.028,uv_scale=.48)
-    tube(mesh,[(x+u,y+v,h-.068) for u,v in ((-.931,-.033),(-.932,.309),(-.898,.340),
-                                        (.898,.340),(.932,.309),(.931,-.033))],
-         .007,PIPING)
+    # A continuous upholstered skin, pinched at the buttons and rolled into the oak.
+    mesh.box((x,y-.219,.628),(w-.17,.113,.557),VELVET,bevel=.029,uv_scale=.5)
+    verts,faces,uvs = [],[],[]
+    pitch = .20
+    buttons = 8
+    columns = buttons*8+4
+    for j,v in enumerate((-.235,-.203,-.156,-.106,-.052,-.021,0,.021,.052,.106,.156,.213,.239,.255)):
+        for i in range(columns+1):
+            u = (i-columns/2)*pitch/8
+            off = u%pitch-pitch/2
+            tuft = math.exp(-((off/.050)**2 + (v/.064)**2))
+            crease = math.exp(-((abs(off)-abs(v)*.64)/.019)**2)*math.exp(-(v/.13)**2)
+            depth = -.078-.014*tuft-.004*crease-.014*(v/.25)**2
+            depth -= .088*max(0,(abs(u)-.802)/.048)**2
+            depth -= .088*max(0,(abs(v-.01)-.205)/.04)**2
+            verts.append((x+u,y+depth,.659+v))
+            if i and j:
+                k = len(verts)-1
+                face = (k-columns-2,k-1,k,k-columns-1)
+                faces.append(face)
+                uvs.append([((verts[q][0]-x)*2,verts[q][2]*2) for q in face])
+    mesh.part(verts,faces,VELVET,smooth=True,uvs=uvs)
+    for i in (-1,0,1):
+        seat_pad(mesh,x+.626*i,y+.007,h)
+    tube(mesh,[(x+u,y-.156,z) for u,z in ((-.85,.494),(-.85,.856),(-.826,.901),
+               (-.793,.911),(.793,.911),(.826,.901),(.85,.856),(.85,.494))],.011,PIPING)
     for i in (-1,1):
         arm = x+i*(w/2-.058)
         mesh.box((arm,y+.018,.468),(.115,.573,.218),VELVET,bevel=.032,uv_scale=.5)
         mesh.box((arm,y+.026,.544),(.129,.604,.086),OAK,bevel=.019,grain_axis=1)
-    for i in range(-4,5):
-        lathe(mesh,(x+i*.191,y-.119,.659),[(-.007,.016),(.006,.016)],PIPING,10,
-              lambda v: Vector((v[0],2*(y-.119)-v[1]+(v[2]-.659),.659+(v[1]-(y-.119)))))
+    for i in range(buttons):
+        center = x+(i-(buttons-1)/2)*pitch
+        # Rotate the capped button onto +Y without reversing its winding.
+        lathe(mesh,(0,0,0),[(-.016,.013),(-.004,.019),(.002,.019),(.007,.016),(.010,.008)],
+              BRASS,12,lambda v: (center+v[0],y-.081+v[2],.659-v[1]))
 
 
 def oval(mesh, center, width, height, start, end, material):
@@ -161,6 +213,17 @@ def build(buffers, room, config, origin, sources):
     for x in (.572,1.732):
         tube(shell,[(x,2.499,2.294),(x,2.327,2.294),(x,2.203,2.317),
                     (x,2.162,2.369)],.023,IRON)
+        shell.box((x,2.429,2.364),(.113,.058,.201),IRON,bevel=.013)
+        rod(shell,(x,2.405,2.415),(x,2.387,2.415),.014,BRASS,10)
+        rod(shell,(x-.048,2.16,2.37),(x+.048,2.16,2.37),.034,BRASS)
+        rod(shell,(x,2.447,2.274),(x,2.198,2.342),.016,BRASS)
+    for x in (.816,1.417):
+        tube(shell,[(x-.214,2.164,2.075),(x,2.166,2.198),(x+.214,2.164,2.075)],.019,OAK)
+    # Return the glazed dado at each corner with a rolled metal edge.
+    for x in (-2.218,2.218):
+        for y in (-2.468,2.468):
+            shell.box((x,y,.852),(.105,.098,.044),BRASS,bevel=.007)
+            shell.box((x,y,1.971),(.072,.069,2.218),OAK,bevel=.013,grain_axis=2)
     # 两件戏服挂在同一根杆上。
     costume(shell,.816,2.162,2.21,"SidePlumVelvet",1.36)
     costume(shell,1.417,2.165,2.211,"SideBlueCloth",1.17)

@@ -1,8 +1,8 @@
 {
-  "hash": "dbe6ef3572b832317b4a28e1bf9cc1241b0bc750cc44b919e98267b5c36ade95",
+  "hash": "d494ab818bd367fe2a4c33f59e64d96661e4751372483340dd5f9f7fab0571bf",
   "room": "Room_UNDER",
-  "tris": 31780,
-  "texelsPerMetre": 37.0,
+  "tris": 64656,
+  "texelsPerMetre": 46.0,
   "exposure": 1,
   "materials": [
     {
@@ -169,16 +169,16 @@
       "name": "Task_North_03",
       "kind": "spot",
       "position": [
-        -0.94,
-        2.45,
-        4.48
+        -0.96,
+        2.47,
+        4.24
       ],
       "target": [
-        -1.22,
-        0.99,
-        4.45
+        -1.21,
+        0.74,
+        4.63
       ],
-      "color": "#F8E2B9",
+      "color": "#FFDC9C",
       "intensity": 0.56,
       "range": 5.6,
       "angle": 61,
@@ -207,16 +207,16 @@
       "name": "Task_South_05",
       "kind": "spot",
       "position": [
-        7.27,
-        2.542,
-        -4.37
+        7.23,
+        2.5,
+        -4.22
       ],
       "target": [
-        7.11,
-        0.71,
-        -4.05
+        7.2,
+        0.86,
+        -3.86
       ],
-      "color": "#DEDFF0",
+      "color": "#E1EDFF",
       "intensity": 0.56,
       "range": 5.6,
       "angle": 71,

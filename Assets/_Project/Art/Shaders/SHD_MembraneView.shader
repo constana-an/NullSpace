@@ -16,6 +16,12 @@ Shader "NullSpace/SHD_MembraneView"
 {
     Properties
     {
+        [HideInInspector][NoScaleOffset] _StreetBaseMap ("Opera Base", 2D) = "black" {}
+        [HideInInspector][NoScaleOffset] _StreetLeftMap ("Opera Left", 2D) = "black" {}
+        [HideInInspector][NoScaleOffset] _StreetRightMap ("Opera Right", 2D) = "black" {}
+        [HideInInspector][NoScaleOffset] _StreetPavingMap ("Opera Paving", 2D) = "black" {}
+        [HideInInspector][NoScaleOffset] _StreetSkyMap ("Opera Sky", 2D) = "black" {}
+        [HideInInspector] _StreetLanding ("Opera landing", Float) = 0
         _BaseColor ("Film colour", Color) = (0.96, 0.85, 0.72, 1)
         _See ("See-through at a distance", Range(0, 1)) = 0.72
         _Tint ("Room tint at a distance", Range(0, 1)) = 0.3
@@ -46,10 +52,24 @@ Shader "NullSpace/SHD_MembraneView"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma shader_feature_local_fragment _OPERA_STREET
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             TEXTURECUBE(_ViewCube); SAMPLER(sampler_ViewCube);
+            #if defined(_OPERA_STREET)
+                #define _BaseMap _StreetBaseMap
+                #define _LeftMap _StreetLeftMap
+                #define _RightMap _StreetRightMap
+                #define _PavingMap _StreetPavingMap
+                #define _SkyMap _StreetSkyMap
+                #define sampler_BaseMap sampler_StreetBaseMap
+                TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+                TEXTURE2D(_LeftMap); TEXTURE2D(_RightMap);
+                TEXTURE2D(_SkyMap); TEXTURE2D(_PavingMap);
+                #include "OperaStreet.hlsl"
+            #endif
             CBUFFER_START(UnityPerMaterial)
+                float _StreetLanding;
                 half4 _BaseColor;
                 half _See;
                 half _Tint;
@@ -119,6 +139,12 @@ Shader "NullSpace/SHD_MembraneView"
                     float t = min(min(tf.x, tf.y), tf.z);
                     float3 hit = p + d * max(t, 0);
                     half3 room = SAMPLE_TEXTURECUBE(_ViewCube, sampler_ViewCube, hit - _CapturePos.xyz).rgb * _ViewExposure;
+                    #if defined(_OPERA_STREET)
+                    // Only 113 -> 114. Sample the original street views directly
+                    // instead of passing through a second 512 px cube filter.
+                    UNITY_BRANCH if (_StreetLanding > .5)
+                        room = StreetPlates(StreetRay(p - _CapturePos.xyz, d)).rgb * _ViewExposure;
+                    #endif
                     room *= lerp(1, _BaseColor.rgb, _Tint * far);
                     col = lerp(_BaseColor.rgb, room, lerp(1, _See, far));
                 }

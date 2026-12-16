@@ -1,0 +1,26 @@
+{
+  "steps": [
+    "settle",
+    "look 180 0",
+    "wait .7",
+    "tap E",
+    "wait 1.9",
+    "feet 3.3 .035 27.4 180",
+    "settle",
+    "look 180 0",
+    "wait .85",
+    "shot Front",
+    "look 112 0",
+    "wait .85",
+    "shot Left",
+    "look 248 0",
+    "wait .85",
+    "shot Right",
+    "look 180 64",
+    "wait .85",
+    "shot Above",
+    "look 180 -64",
+    "wait .85",
+    "shot Below"
+  ]
+}
