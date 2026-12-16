@@ -1,0 +1,88 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace NullSpace.EditorTools
+{
+    internal static class SanctuaryR5PreviewBuild
+    {
+        const string Parent="Assets/_Project/Art/ParadoxSanctuary";
+        const string Scratch=Parent+"/__R5ReviewOnly";
+        const string Scene=Scratch+"/Level_ParadoxSanctuary.unity";
+        const string MaterialPath=Parent+"/V10_3/Lookdev/Materials/NorthGallery.mat";
+
+        public static void Build()
+        {
+            string[] args=Environment.GetCommandLineArgs();
+            var output=args[Array.IndexOf(args,"-r5build")+1];
+            var from=args[Array.IndexOf(args,"-r5assets")+1];
+            var key=NamedBuildTarget.Standalone;
+            var name=PlayerSettings.productName;
+            var id=PlayerSettings.GetApplicationIdentifier(key);
+            if(AssetDatabase.IsValidFolder(Scratch))throw new InvalidOperationException("A preview folder already exists. Keep it for diagnosis.");
+            AssetDatabase.CreateFolder(Parent,"__R5ReviewOnly");
+            try
+            {
+                AssetDatabase.CreateFolder(Scratch,"Resources");
+                AssetDatabase.CreateFolder(Scratch+"/Resources","R5Scratch");
+                foreach(string baseName in new[]{"CleftA.bytes","CleftB.bytes"})
+                    File.Copy(Path.Combine(from,baseName),Scratch+"/Resources/R5Scratch/"+baseName);
+                foreach(string n in new[]{"CanalWing","OverturnedStair","OverturnedDoor"})
+                    File.Copy(Path.Combine(from,n+".fbx"),Scratch+"/"+n+".fbx");
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                if(!AssetDatabase.CopyAsset(ParadoxCampaignScene.Path,Scene))
+                    throw new InvalidOperationException("R5 must be in a copy of the campaign scene.");
+                var unityScene=EditorSceneManager.OpenScene(Scene);
+                var root=unityScene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+                var paint=AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+                if(!paint)throw new FileNotFoundException(MaterialPath);
+                var fixtures=new GameObject("R5 expressive preview").transform;
+                fixtures.SetParent(root,false);
+                foreach(string n in new[]{"CanalWing","OverturnedStair","OverturnedDoor"})
+                {
+                    var source=AssetDatabase.LoadAssetAtPath<GameObject>(Scratch+"/"+n+".fbx").GetComponentInChildren<MeshFilter>();
+                    var go=new GameObject(n,typeof(MeshFilter),typeof(MeshRenderer));
+                    go.transform.SetParent(fixtures,false);
+                    go.transform.localPosition=source.transform.position;
+                    go.transform.localRotation=source.transform.rotation;
+                    go.transform.localScale=source.transform.lossyScale;
+                    go.GetComponent<MeshFilter>().sharedMesh=source.sharedMesh;
+                    var r=go.GetComponent<MeshRenderer>();
+                    r.sharedMaterial=paint;
+                    r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
+                    go.SetActive(false);
+                    var b=r.bounds;
+                    if((n=="CanalWing"&&(b.max.x>-78.355f || b.min.z<-18.88f)) ||
+                       (n!="CanalWing"&&b.max.x>-88.48f))
+                        throw new InvalidOperationException("R5 read-back entered the old walking envelope.");
+                    Debug.Log($"[R5] {n} v={source.sharedMesh.vertexCount} bounds={b}.");
+                }
+                if(!EditorSceneManager.SaveScene(unityScene))throw new IOException("R5 save preview only");
+                PlayerSettings.productName="NULL SPACE - R5 expressivity";
+                PlayerSettings.SetApplicationIdentifier(key,"com.nullspace.sanctuaryreview.r5");
+                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
+                    scenes=new[]{Scene},
+                    target=BuildTarget.StandaloneOSX,
+                    locationPathName=output,
+                    options=BuildOptions.Development|BuildOptions.CompressWithLz4
+                }).summary;
+                if(result.result!=BuildResult.Succeeded||result.totalErrors!=0)
+                    throw new InvalidOperationException($"R5 preview build {result.result}: {result.totalErrors} errors.");
+                Debug.Log($"[R5 Build] SUCCESS {result.totalSize} bytes");
+            }
+            finally
+            {
+                PlayerSettings.productName=name;
+                PlayerSettings.SetApplicationIdentifier(key,id);
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+                AssetDatabase.DeleteAsset(Scratch);
+                AssetDatabase.SaveAssets();
+            }
+        }
+    }
+}

@@ -1,0 +1,51 @@
+#if DEVELOPMENT_BUILD
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+internal static class SanctuaryR5Preview
+{
+    public static string Mode()
+    {
+        string[] args=Environment.GetCommandLineArgs();
+        int index=Array.IndexOf(args,"-sanctuaryR5");
+        return index<0?"base":args[index+1];
+    }
+    public static string Terrain(string original)
+    {
+        var mode=Mode();
+        if(mode=="base")return original;
+        string path=mode switch{
+            "gap-soft"=>"R5Scratch/CleftA",
+            "gap-wide" or "reveal" or "roll" or "roll-open" or "door" or "door-open"=>"R5Scratch/CleftB",
+            _=>throw new ArgumentException(mode)
+        };
+        Debug.Log($"[R5 Reveal] terrain {mode} {path}");
+        return path;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void OnLoad()
+    {
+        SceneManager.sceneLoaded+=(scene,_)=>{
+            if(scene.name!="Level_ParadoxSanctuary")return;
+            var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+            var node=root.Find("R5 expressive preview");
+            if(!node)return;
+            string k=Mode();
+            bool wing=k is "reveal" or "roll" or "door";
+            bool stair=k is "roll" or "roll-open";
+            bool door=k is "door" or "door-open";
+            foreach(var pair in new[]{("CanalWing",wing),("OverturnedStair",stair),("OverturnedDoor",door)})
+            {
+                var sample=node.Find(pair.Item1);
+                if(!sample||sample.GetComponentsInChildren<Collider>(true).Length>0)
+                    throw new InvalidOperationException("R5 composition is render-only");
+                sample.gameObject.SetActive(pair.Item2);
+            }
+            Debug.Log($"[R5 Reveal] {k} wing={wing} overturnedStair={stair} overturnedDoor={door} addedColliders=0");
+        };
+    }
+}
+#endif
