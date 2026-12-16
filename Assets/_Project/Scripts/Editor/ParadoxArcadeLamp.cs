@@ -147,6 +147,7 @@ namespace NullSpace.EditorTools
                     filter.sharedMesh.name == "Cube")
                     UnityEngine.Object.DestroyImmediate(part.gameObject);
             Mount(lamp.transform, "NorthLamp", mat);
+            ParadoxCinematicLook.Apply(root);
         }
 
         static Material Material(string suffix) =>

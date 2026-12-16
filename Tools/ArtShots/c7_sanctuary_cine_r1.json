@@ -1,0 +1,260 @@
+{
+  "level": "Level_ParadoxSanctuary",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "03",
+      "eye": {
+        "x": 3.3,
+        "y": 1.675,
+        "z": 26.15
+      },
+      "yaw": 180.0,
+      "pitch": 17.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+    },
+    {
+      "name": "04",
+      "eye": {
+        "x": 3.3,
+        "y": 1.675,
+        "z": 15.04
+      },
+      "yaw": 180.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "27",
+      "eye": {
+        "x": -81.21,
+        "y": 12.175,
+        "z": -33.15
+      },
+      "yaw": 90.0,
+      "pitch": 1.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "28",
+      "eye": {
+        "x": -68.84,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 90.0,
+      "pitch": 1.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "bridge54",
+      "eye": {
+        "x": -54.0,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "29",
+      "eye": {
+        "x": -39.0,
+        "y": 12.175,
+        "z": -34.0
+      },
+      "yaw": 82.0,
+      "pitch": -8.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "bridge39-level",
+      "eye": {
+        "x": -39.0,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "30",
+      "eye": {
+        "x": -34.3,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 35.0,
+      "pitch": 5.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "bridge26",
+      "eye": {
+        "x": -26.0,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "bridge26-n",
+      "eye": {
+        "x": -26.0,
+        "y": 12.175,
+        "z": -33.53
+      },
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "bridge26-s",
+      "eye": {
+        "x": -26.0,
+        "y": 12.175,
+        "z": -34.53
+      },
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "31",
+      "eye": {
+        "x": -20.97,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "bridge15",
+      "eye": {
+        "x": -15.0,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 90.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "bridge15-back",
+      "eye": {
+        "x": -15.0,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 270.0,
+      "pitch": 0.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "32",
+      "eye": {
+        "x": -11.51,
+        "y": 12.175,
+        "z": -34.03
+      },
+      "yaw": 85.0,
+      "pitch": 2.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "33",
+      "eye": {
+        "x": -9.56,
+        "y": 12.175,
+        "z": -32.64
+      },
+      "yaw": 180.0,
+      "pitch": -12.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "34",
+      "eye": {
+        "x": -9.56,
+        "y": 15.175,
+        "z": -43.18
+      },
+      "yaw": 90.0,
+      "pitch": 3.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+    },
+    {
+      "name": "35",
+      "eye": {
+        "x": 2.32,
+        "y": 15.175,
+        "z": -39.47
+      },
+      "yaw": 0.0,
+      "pitch": -10.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+    },
+    {
+      "name": "36",
+      "eye": {
+        "x": 2.32,
+        "y": 18.175,
+        "z": -32.15
+      },
+      "yaw": 270.0,
+      "pitch": 2.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "37",
+      "eye": {
+        "x": -9.6,
+        "y": 18.175,
+        "z": -32.15
+      },
+      "yaw": 282.0,
+      "pitch": 1.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "38",
+      "eye": {
+        "x": -9.6,
+        "y": 18.175,
+        "z": -32.15
+      },
+      "yaw": 180.0,
+      "pitch": 1.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "39",
+      "eye": {
+        "x": -9.6,
+        "y": 18.175,
+        "z": -44.54
+      },
+      "yaw": 180.0,
+      "pitch": -6.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+    },
+    {
+      "name": "51",
+      "eye": {
+        "x": -9.6,
+        "y": 18.175,
+        "z": -44.5
+      },
+      "yaw": 180.0,
+      "pitch": -12.0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_night_3of3.jpg"
+    }
+  ]
+}

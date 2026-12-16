@@ -1711,7 +1711,7 @@ Light:
   serializedVersion: 12
   m_Type: 2
   m_Color: {r: 1, g: 0.8392156, b: 0.6431372, a: 1}
-  m_Intensity: 1.21
+  m_Intensity: 0.76
   m_Range: 6.6722083
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -3351,7 +3351,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -3568,7 +3568,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -5436,7 +5436,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -5570,11 +5570,11 @@ Mesh:
     channels: []
     fullWeights: []
   m_BindPose: []
-  m_BoneNameHashes:
+  m_BoneNameHashes: 
   m_RootBoneNameHash: 0
   m_BonesAABB: []
   m_VariableBoneCountWeights:
-    m_Data:
+    m_Data: 
   m_MeshCompression: 0
   m_IsReadable: 1
   m_KeepVertices: 0
@@ -6171,7 +6171,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -8175,7 +8175,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -13744,7 +13744,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1238553170}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.30264556, y: -0.0738562, z: 0.023530027, w: 0.9499459}
+  m_LocalRotation: {x: 0.33357093, y: -0.071031086, z: 0.025214138, w: 0.93970704}
   m_LocalPosition: {x: -57.83, y: 10.57, z: -0.76}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -13762,10 +13762,10 @@ Light:
   serializedVersion: 12
   m_Type: 0
   m_Color: {r: 0.7490195, g: 0.8666666, b: 0.90980387, a: 1}
-  m_Intensity: 3.3337312
-  m_Range: 9.211021
-  m_SpotAngle: 104
-  m_InnerSpotAngle: 64.48
+  m_Intensity: 4.1
+  m_Range: 8.9
+  m_SpotAngle: 60
+  m_InnerSpotAngle: 39
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -15134,7 +15134,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8646968558832952514, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: m_Mesh
-      value:
+      value: 
       objectReference: {fileID: -4607010852322124347, guid: c358bcb91386b46b793a6693e39bc8c4, type: 3}
     - target: {fileID: -8585745897568781395, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -15426,7 +15426,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: d717117c277e94b53885f79812d5ab0e, type: 2}
     - target: {fileID: -7268690687016563003, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: m_Mesh
-      value:
+      value: 
       objectReference: {fileID: 3335724914305450694, guid: c358bcb91386b46b793a6693e39bc8c4, type: 3}
     - target: {fileID: -6993164324520008199, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -16618,7 +16618,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 832cc2d667a9444808f66eb049c53a81, type: 2}
     - target: {fileID: 3657275794142659607, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: m_Mesh
-      value:
+      value: 
       objectReference: {fileID: 6990060088367560311, guid: 3921199fbca8d460b9c52c24d90746dc, type: 3}
     - target: {fileID: 3730003938837016309, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -16639,7 +16639,7 @@ PrefabInstance:
     - target: {fileID: 3833004022462753049, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7e0d8b2b0c35f4f02bf499387085dc58, type: 2}
+      objectReference: {fileID: 2100000, guid: eae237246ddec44658eb6fccb87c5138, type: 2}
     - target: {fileID: 3833004022462753049, guid: 3e30ca45eb2ad46ffbe66d2cb09d160d, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
@@ -17454,7 +17454,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1407847425}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.39788648, y: 0.3097962, z: -0.14479104, w: 0.85132146}
+  m_LocalRotation: {x: 0.060903262, y: 0.88079685, z: -0.11803126, w: 0.45448467}
   m_LocalPosition: {x: -10.96, y: 15.17, z: -40.05}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -17472,10 +17472,10 @@ Light:
   serializedVersion: 12
   m_Type: 0
   m_Color: {r: 0.74, g: 0.82, b: 0.88, a: 1}
-  m_Intensity: 5.2
-  m_Range: 7.1
-  m_SpotAngle: 75
-  m_InnerSpotAngle: 51
+  m_Intensity: 7.7
+  m_Range: 8.1
+  m_SpotAngle: 66
+  m_InnerSpotAngle: 42
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -17634,7 +17634,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -19417,7 +19417,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -24280,7 +24280,7 @@ Light:
   serializedVersion: 12
   m_Type: 2
   m_Color: {r: 1, g: 0.8392156, b: 0.6431372, a: 1}
-  m_Intensity: 1.21
+  m_Intensity: 0.79
   m_Range: 6.6722083
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -25089,8 +25089,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2073428360}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.111341536, y: 0.794237, z: -0.15316872, w: 0.5773474}
-  m_LocalPosition: {x: -15.7, y: 13.3, z: -32.95}
+  m_LocalRotation: {x: 0.048952717, y: 0.91310006, z: -0.11518773, w: 0.38805115}
+  m_LocalPosition: {x: -16.21, y: 14.45, z: -30.93}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25106,11 +25106,11 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
-  m_Color: {r: 0.76, g: 0.85, b: 0.94, a: 1}
-  m_Intensity: 11.5
-  m_Range: 9.5
-  m_SpotAngle: 58
-  m_InnerSpotAngle: 39.44
+  m_Color: {r: 0.95, g: 0.92, b: 0.85, a: 1}
+  m_Intensity: 14.5
+  m_Range: 9.7
+  m_SpotAngle: 67
+  m_InnerSpotAngle: 42
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
