@@ -1,0 +1,79 @@
+using System;
+using System.Linq;
+using UnityEditor.SceneManagement;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace NullSpace.EditorTools
+{
+    public static class SanctuaryR3NaveStudyBuild
+    {
+        const string Root = "Assets/_Project/Art/ParadoxSanctuary";
+        const string Review = Root+"/__R3ReviewOnly";
+        const string CopyScene = Review+"/Level_ParadoxSanctuary.unity";
+        const string CopyFBX = Review+"/ReadableLookdev.fbx";
+        const string SourceFBX = Root+"/V10_3/Lookdev/ParadoxV103_Lookdev.fbx";
+        const string Vault = "SM_PS_Sideways_Nave_Vault_Stone_Rings";
+        const string Backing = "SM_PS_Nave_Mortar_Backing";
+
+        public static void Build()
+        {
+            var args=Environment.GetCommandLineArgs();
+            var ix=Array.IndexOf(args,"-r3build");
+            if(ix<0||ix+1>=args.Length)throw new ArgumentException("R3 -r3build expected");
+            var prior=PlayerSettings.productName;
+            var platform=NamedBuildTarget.Standalone;
+            var priorId=PlayerSettings.GetApplicationIdentifier(platform);
+            if (AssetDatabase.IsValidFolder(Review))
+                throw new InvalidOperationException("R3 scratch folder exists already.");
+            AssetDatabase.CreateFolder(Root,"__R3ReviewOnly");
+            try
+            {
+                if(!AssetDatabase.CopyAsset(SourceFBX,CopyFBX) || !AssetDatabase.CopyAsset(ParadoxCampaignScene.Path,CopyScene))
+                    throw new InvalidOperationException("R3 review models and scene could not be copied.");
+                var import=(ModelImporter)AssetImporter.GetAtPath(CopyFBX);
+                import.isReadable=true;
+                import.SaveAndReimport();
+                var mesh=AssetDatabase.LoadAllAssetsAtPath(CopyFBX).OfType<Mesh>().ToArray();
+                var scene=EditorSceneManager.OpenScene(CopyScene);
+                var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+                var collider=root.Find("ParadoxV103_Collision/"+Vault).GetComponent<MeshCollider>();
+                var oldCollider=collider.sharedMesh;
+                foreach(string name in new[]{Vault,Backing})
+                {
+                    var mf=root.Find("ParadoxV103/"+name).GetComponent<MeshFilter>();
+                    var old=mf.sharedMesh;
+                    var review=mesh.Single(m=>m.name==old.name);
+                    if(!review.isReadable || !old.vertices.SequenceEqual(review.vertices)||!old.normals.SequenceEqual(review.normals)||
+                       !old.uv.SequenceEqual(review.uv)||!old.uv2.SequenceEqual(review.uv2)||!old.triangles.SequenceEqual(review.triangles))
+                        throw new InvalidOperationException("The copy changed render geometry: "+name);
+                    mf.sharedMesh=review;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(mf);
+                    GameObjectUtility.SetStaticEditorFlags(mf.gameObject,GameObjectUtility.GetStaticEditorFlags(mf.gameObject)&~StaticEditorFlags.BatchingStatic);
+                    Debug.Log($"[R3] exact readable clone {name} v={review.vertexCount}");
+                }
+                if(collider.sharedMesh!=oldCollider||!EditorSceneManager.SaveScene(scene))throw new InvalidOperationException("R3 isolated copy failed");
+                PlayerSettings.productName="NULL SPACE - nave study";
+                PlayerSettings.SetApplicationIdentifier(platform,"com.nullspace.sanctuaryreview.r3");
+                var b=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+                    scenes=new[]{CopyScene},
+                    target=BuildTarget.StandaloneOSX,
+                    locationPathName=args[ix+1],
+                    options=BuildOptions.Development|BuildOptions.CompressWithLz4
+                }).summary;
+                if(b.result!=BuildResult.Succeeded||b.totalErrors!=0)throw new InvalidOperationException($"R3 {b.result} {b.totalErrors}");
+                Debug.Log($"[R3 Nave Build] SUCCESS {b.totalSize} bytes");
+            }
+            finally
+            {
+                PlayerSettings.productName=prior;
+                PlayerSettings.SetApplicationIdentifier(platform,priorId);
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+                AssetDatabase.DeleteAsset(Review);
+                AssetDatabase.SaveAssets();
+            }
+        }
+    }
+}

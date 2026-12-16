@@ -1,0 +1,181 @@
+#if DEVELOPMENT_BUILD
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+internal static class SanctuaryR3NaveStudy
+{
+    const string Vault = "SM_PS_Sideways_Nave_Vault_Stone_Rings";
+    const string Back = "SM_PS_Nave_Mortar_Backing";
+    const float StoneSeam = -27.0219f;
+    const float BackSeam = -27.004f;
+    const float BackNear = -26.016f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Register()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int at=Array.IndexOf(args,"-sanctuaryR3");
+        if(at<0)return;
+        if(at+1>=args.Length)throw new ArgumentException("Missing nave variant");
+        string key=args[at+1];
+        SceneManager.sceneLoaded+=(scene,_)=>{
+            if(scene.name!="Level_ParadoxSanctuary")return;
+            var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+            var art=root.Find("ParadoxV103");
+            var solid=root.Find("ParadoxV103_Collision/"+Vault).GetComponent<MeshCollider>();
+            var vault=art.Find(Vault).GetComponent<MeshFilter>();
+            var backing=art.Find(Back).GetComponent<MeshFilter>();
+            var colliderMesh=solid.sharedMesh;
+            var beforeVault=vault.sharedMesh;
+            var beforeBacking=backing.sharedMesh;
+            var config=key switch{
+                "baseline" => (0f,0f,0f,0f),
+                "jamb" => (.43f,0f,0f,0f),
+                "splay" => (.51f,.055f,0f,0f),
+                "sync-s" => (.37f,.045f,.30f,.03f),
+                "sync-m" or "rim-s" or "rim-m" => (.51f,.055f,.44f,.049f),
+                "sync-l" => (.58f,.055f,.55f,.049f),
+                _=>throw new ArgumentException(key)
+            };
+            int n=0,b=0;
+            if(config.Item1>0f)n=Deform(vault,p=>SplayStone(p,config.Item1,config.Item2));
+            if(config.Item3>0f)b=Deform(backing,p=>SplayBacking(p,config.Item3,config.Item4));
+            if(solid.sharedMesh!=colliderMesh || (n>0&&vault.sharedMesh==beforeVault) ||
+                (b>0&&backing.sharedMesh==beforeBacking) ||
+                (n>0&&solid.sharedMesh==vault.sharedMesh) ||
+                (config.Item1>0&&n==0) || (config.Item3>0&&b==0))
+                throw new InvalidOperationException("Expected exact separate visual meshes; collider touched or empty.");
+            if(key=="rim-s"||key=="rim-m") CastRevealLight(root,key=="rim-s"?8.5f:15.0f);
+            Debug.Log($"[R3 Splay] {key} vault moved {n}; backing moved {b}; source collider retained={solid.sharedMesh.name}");
+        };
+    }
+
+    // This shot only tests genuine bounce on the re-opened stone reveal. No materials,
+    // false interior panel, painted window, or fill on the playable floor.
+    static void CastRevealLight(Transform root,float intensity)
+    {
+        var go=new GameObject("R3 reversible pale exterior bounce",typeof(Light));
+        go.transform.SetParent(root,true);
+        go.transform.position=new Vector3(-91.5f,9.84f,-26.35f);
+        var aim=new Vector3(-87.96f,9.19f,-26.68f);
+        go.transform.rotation=Quaternion.LookRotation(aim-go.transform.position,Vector3.up);
+        var light=go.GetComponent<Light>();
+        light.type=LightType.Spot;
+        light.color=new Color(.74f,.84f,.95f);
+        light.intensity=intensity;
+        light.range=4.3f;
+        light.spotAngle=22f;
+        light.innerSpotAngle=11f;
+        light.shadows=LightShadows.Soft;
+        light.shadowStrength=.89f;
+        light.shadowBias=.02f;
+        light.shadowNormalBias=.12f;
+        Debug.Log($"[R3 Reveal] real exterior light intensity={intensity} range={light.range}");
+    }
+
+    static Vector3 SplayStone(Vector3 p,float span,float shoulder)
+    {
+        float x=(-p.x-75.61f)/17.76f,y=(p.y-14.62f)/7.66f;
+        float phi=Mathf.Atan2(x,y), r=Mathf.Sqrt(x*x+y*y);
+        float w=Mathf.SmoothStep(0f,1f,Mathf.Clamp01((r-1.005f)/.058f));
+        if(w<=.000001f)return p;
+        if(Mathf.Abs(p.z-StoneSeam)<.009f && phi>2.15f && phi<2.55f) p.z-=span*w;
+        if(shoulder>0 && p.z>-26.987f && p.z<-26.028f && phi>2.247f && phi<2.305f)
+        {
+            phi-=shoulder*w;
+            p.x=-75.61f-17.76f*r*Mathf.Sin(phi);
+            p.y=14.62f+7.66f*r*Mathf.Cos(phi);
+        }
+        return p;
+    }
+
+    static Vector3 SplayBacking(Vector3 p,float span,float shoulder)
+    {
+        float x=(-p.x-75.60f)/18.29f,y=(p.y-14.62f)/8.11f;
+        float phi=Mathf.Atan2(x,y),r=Mathf.Sqrt(x*x+y*y);
+        float near=23f*Mathf.PI/32f, far=25f*Mathf.PI/32f;
+        bool atMouth=Mathf.Abs(p.z-BackNear)<.007f, atFar=Mathf.Abs(p.z-BackSeam)<.007f;
+        if(atFar && phi>=near-.007f && phi<=far+.007f)p.z-=span;
+        if((atMouth||atFar) && Mathf.Abs(phi-near)<.007f)
+        {
+            phi-=shoulder;
+            p.x=-75.60f-18.29f*r*Mathf.Sin(phi);
+            p.y=14.62f+8.11f*r*Mathf.Cos(phi);
+        }
+        return p;
+    }
+
+    static int Deform(MeshFilter target,Func<Vector3,Vector3> change)
+    {
+        var source=target.sharedMesh;
+        if(!source.isReadable)throw new InvalidOperationException(source.name+" not readable");
+        var original=source.vertices;
+        var newVerts=(Vector3[])original.Clone();
+        bool[] changed=new bool[original.Length],affected=new bool[original.Length];
+        int count=0;
+        for(int i=0;i<original.Length;i++)
+        {
+            var w=target.transform.TransformPoint(original[i]);
+            var q=change(w);
+            if((q-w).sqrMagnitude<.00000002f)continue;
+            if(q.z<-28.05f || q.z>-26.0f || q.x<-91.25f || q.x>-86.8f || q.y<8.1f || q.y>10.9f)
+                throw new InvalidOperationException("Deformation escaped the surveyed lower cleft: "+q);
+            changed[i]=true;
+            newVerts[i]=target.transform.InverseTransformPoint(q);
+            count++;
+        }
+        if(count>200)throw new InvalidOperationException("Patch should affect only a few neighboring vertices: "+count);
+        var tris=source.triangles;
+        float worst=1f;
+        for(int i=0;i<tris.Length;i+=3)
+        {
+            int a=tris[i],b=tris[i+1],c=tris[i+2];
+            if(!changed[a]&&!changed[b]&&!changed[c])continue;
+            var old=Vector3.Cross(original[b]-original[a],original[c]-original[a]);
+            var now=Vector3.Cross(newVerts[b]-newVerts[a],newVerts[c]-newVerts[a]);
+            if(old.sqrMagnitude<1e-12f || now.sqrMagnitude<1e-12f)
+                throw new InvalidOperationException($"Degenerate triangle around the original aperture, source={source.name} tri={i/3} old {old.sqrMagnitude} new {now.sqrMagnitude}");
+            var dot=Vector3.Dot(old.normalized,now.normalized);
+            if(dot<=0.03f)throw new InvalidOperationException("Flipped normal near new jamb, "+dot);
+            worst=Mathf.Min(worst,dot);
+            affected[a]=affected[b]=affected[c]=true;
+        }
+        Vector3[] baseFace=new Vector3[original.Length],newFace=new Vector3[original.Length];
+        for(int i=0;i<tris.Length;i+=3)
+        {
+            int a=tris[i],b=tris[i+1],c=tris[i+2];
+            if(!affected[a]&&!affected[b]&&!affected[c])continue;
+            var u=Vector3.Cross(original[b]-original[a],original[c]-original[a]);
+            var v=Vector3.Cross(newVerts[b]-newVerts[a],newVerts[c]-newVerts[a]);
+            foreach(int k in new[]{a,b,c}) if(affected[k]){baseFace[k]+=u;newFace[k]+=v;}
+        }
+        var m=UnityEngine.Object.Instantiate(source);
+        m.name=source.name+" R3 (review, render only)";
+        m.vertices=newVerts;
+        var normals=m.normals;
+        var tangents=m.tangents;
+        for(int i=0;i<original.Length;i++)
+        {
+            if(!affected[i] || baseFace[i].sqrMagnitude<1e-12f || newFace[i].sqrMagnitude<1e-12f)continue;
+            var rotation=Quaternion.FromToRotation(baseFace[i],newFace[i]);
+            if(normals.Length==original.Length)normals[i]=rotation*normals[i];
+            if(tangents.Length==original.Length)
+            {
+                var t=tangents[i]; var d=rotation*new Vector3(t.x,t.y,t.z);
+                tangents[i]=new Vector4(d.x,d.y,d.z,t.w);
+            }
+        }
+        if(normals.Length==original.Length)m.normals=normals;
+        if(tangents.Length==original.Length)m.tangents=tangents;
+        m.RecalculateBounds();
+        if(m.vertexCount!=source.vertexCount || m.subMeshCount!=source.subMeshCount || !source.uv.SequenceEqual(m.uv) || !source.uv2.SequenceEqual(m.uv2) || !tris.SequenceEqual(m.triangles))
+            throw new InvalidOperationException("Topology, UVs and submesh slots must be byte-identical.");
+        target.sharedMesh=m;
+        Debug.Log($"[R3 Splay] {target.name} v={m.vertexCount} moved={count} lowestOriginalFaceNormalDot={worst:f4}");
+        return count;
+    }
+}
+#endif
