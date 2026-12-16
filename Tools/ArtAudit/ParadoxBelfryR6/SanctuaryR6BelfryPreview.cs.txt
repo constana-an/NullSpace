@@ -1,0 +1,46 @@
+#if DEVELOPMENT_BUILD
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+internal static class SanctuaryR6BelfryPreview
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Hook()
+    {
+        SceneManager.sceneLoaded+=(scene,_)=>{
+            if(scene.name!="Level_ParadoxSanctuary")return;
+            var args=Environment.GetCommandLineArgs();
+            int i=Array.IndexOf(args,"-sanctuaryR6");
+            string v=i<0?"base":args[i+1];
+            if(v is not ("base" or "arcade" or "high"))throw new ArgumentException(v);
+            var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+            var set=root.Find("R6 bell and belfry review");
+            if(!set)return;
+            var art=root.Find("ParadoxV103");
+            var crown=art.Find("SM_PS_V3_Tower_Crown_Belfry").GetComponent<MeshFilter>();
+            var oldBells=art.Find("SM_PS_V3_Tower_Belfry_Bells_And_Sconces").GetComponent<MeshRenderer>();
+            var patch=Resources.Load<Mesh>("R6Scratch/RetainedCrown");
+            var fitting=Resources.Load<Mesh>("R6Scratch/RetainedFittings");
+            var oldFittings=root.GetComponentsInChildren<MeshFilter>(true).Single(f=>f.name=="TowerCrown");
+            if(!patch||!fitting||set.GetComponentsInChildren<Collider>(true).Length>0)
+                throw new InvalidOperationException("R6 contains invalid staging data.");
+            if(v!="base")
+            {
+                crown.sharedMesh=patch;
+                oldFittings.sharedMesh=fitting;
+                oldBells.enabled=false;
+            }
+            foreach(string n in new[]{"BelfryArcade","BelfryHigh","BellVoice","BellCrossBeam"})
+                set.Find(n).gameObject.SetActive(n switch
+                {
+                    "BelfryArcade"=>v=="arcade",
+                    "BelfryHigh"=>v=="high",
+                    _=>v!="base"
+                });
+            Debug.Log($"[R6 Belfry] {v} visualsOnly=True newColliders=0 oldBells={oldBells.enabled} summitUnchanged=True");
+        };
+    }
+}
+#endif

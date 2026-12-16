@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+namespace NullSpace.EditorTools
+{
+    internal static class SanctuaryR6BelfryBuild
+    {
+        const string Parent="Assets/_Project/Art/ParadoxSanctuary";
+        const string Scratch=Parent+"/__R6ReviewOnly";
+        const string Scene=Scratch+"/Level_ParadoxSanctuary.unity";
+        const string GalleryMat=Parent+"/V10_3/Lookdev/Materials/NorthGallery.mat";
+        const string BronzeMat=Parent+"/V10_3/Materials/M_PS_Bronze.mat";
+
+        static bool WithinTheOldBelfry(Vector3 p)=>
+            p.x>=-6.484f&&p.x<=4.250f&&p.y>=19.913f&&p.y<=25.03f&&
+            p.z>=-31.825f&&p.z<=-27.207f;
+
+        static void RetainRestOfTheMesh(MeshFilter filter,string asset,Func<Vector3,bool> belongsToOldBells,int minRemoved,int maxRemoved)
+        {
+            var m=filter.sharedMesh;
+            var xyz=m.vertices.Select(filter.transform.TransformPoint).ToArray();
+            var kept=Object.Instantiate(m);
+            kept.name="Existing crown minus old bell chamber above its deck";
+            int omit=0;
+            for(int i=0;i<m.subMeshCount;i++)
+            {
+                var idx=m.GetIndices(i);
+                var trg=new List<int>(idx.Length);
+                for(int j=0;j<idx.Length;j+=3)
+                {
+                    var a=xyz[idx[j]];
+                    var b=xyz[idx[j+1]];
+                    var c=xyz[idx[j+2]];
+                    // The survey reserves the stone deck and all roof promenade geometry.
+                    if(belongsToOldBells(a)&&belongsToOldBells(b)&&belongsToOldBells(c))
+                        omit++;
+                    else
+                    {
+                        trg.Add(idx[j]);trg.Add(idx[j+1]);trg.Add(idx[j+2]);
+                    }
+                }
+                kept.SetIndices(trg,MeshTopology.Triangles,i,false);
+            }
+            if(omit<minRemoved||omit>maxRemoved||m.vertexCount!=kept.vertexCount)
+                throw new InvalidOperationException($"Unexpected original crown survey: {omit} triangles removed.");
+            Debug.Log($"[R6 Build] Retained {asset}: removed triangles={omit}; vertices/UVs and old collision preserved.");
+            AssetDatabase.CreateAsset(kept,Scratch+"/Resources/R6Scratch/"+asset+".asset");
+        }
+
+        public static void Build()
+        {
+            string[] a=Environment.GetCommandLineArgs();
+            string output=a[Array.IndexOf(a,"-r6build")+1], from=a[Array.IndexOf(a,"-r6assets")+1];
+            string[] names={"BelfryArcade","BelfryHigh","BellVoice","BellCrossBeam"};
+            var key=NamedBuildTarget.Standalone;
+            var title=PlayerSettings.productName;
+            var id=PlayerSettings.GetApplicationIdentifier(key);
+            if(AssetDatabase.IsValidFolder(Scratch))throw new IOException(Scratch+" exists");
+            AssetDatabase.CreateFolder(Parent,"__R6ReviewOnly");
+            try
+            {
+                AssetDatabase.CreateFolder(Scratch,"Resources");
+                AssetDatabase.CreateFolder(Scratch+"/Resources","R6Scratch");
+                foreach(string n in names)File.Copy(Path.Combine(from,n+".fbx"),Scratch+"/"+n+".fbx");
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                if(!AssetDatabase.CopyAsset(ParadoxCampaignScene.Path,Scene))throw new IOException(Scene);
+                var scene=EditorSceneManager.OpenScene(Scene);
+                var root=scene.GetRootGameObjects().Single(g=>g.name=="Paradox Sanctuary V10.3").transform;
+                var src=root.Find("ParadoxV103/SM_PS_V3_Tower_Crown_Belfry").GetComponent<MeshFilter>();
+                int before=root.GetComponentsInChildren<Collider>(true).Length;
+                RetainRestOfTheMesh(src,"RetainedCrown",WithinTheOldBelfry,500,10500);
+                var overlay=root.GetComponentsInChildren<MeshFilter>(true).Single(f=>f.name=="TowerCrown");
+                bool OldFittings(Vector3 p)=>p.x>=-6.60f&&p.x<=4.28f&&p.y>=20.185f&&p.y<=25.04f&&
+                                              p.z>=-31.886f&&p.z<=-27.175f;
+                RetainRestOfTheMesh(overlay,"RetainedFittings",OldFittings,210,8400);
+                var sourceBronze=AssetDatabase.LoadAssetAtPath<Material>(BronzeMat);
+                if(!sourceBronze)throw new IOException(BronzeMat);
+                var bellMetal=new Material(sourceBronze){name="Bell – rubbed bronze"};
+                if(bellMetal.HasProperty("_Metallic"))bellMetal.SetFloat("_Metallic",.41f);
+                if(bellMetal.HasProperty("_Smoothness"))bellMetal.SetFloat("_Smoothness",.365f);
+                var body=new Color(.668f,.459f,.302f,1);
+                if(bellMetal.HasProperty("_BaseColor"))bellMetal.SetColor("_BaseColor",body);
+                if(bellMetal.HasProperty("_Color"))bellMetal.SetColor("_Color",body);
+                AssetDatabase.CreateAsset(bellMetal,Scratch+"/Bell Bronze.mat");
+                var set=new GameObject("R6 bell and belfry review").transform;set.SetParent(root,false);
+                foreach(string n in names)
+                {
+                    var f=AssetDatabase.LoadAssetAtPath<GameObject>(Scratch+"/"+n+".fbx").GetComponentInChildren<MeshFilter>();
+                    var paint=n=="BellVoice"?bellMetal:AssetDatabase.LoadAssetAtPath<Material>(GalleryMat);
+                    if(!paint||!f)throw new IOException(n);
+                    var go=new GameObject(n,typeof(MeshFilter),typeof(MeshRenderer));
+                    go.transform.SetParent(set,false);
+                    go.transform.localPosition=f.transform.position;
+                    go.transform.localRotation=f.transform.rotation;
+                    go.transform.localScale=f.transform.lossyScale;
+                    go.GetComponent<MeshFilter>().sharedMesh=f.sharedMesh;
+                    var render=go.GetComponent<MeshRenderer>();
+                    render.sharedMaterial=paint;
+                    var b=render.bounds;
+                    if(b.min.y<19.65f||b.min.x<-6.68f||b.max.x>4.28f||b.min.z<-31.91f||b.max.z>-27.2f)
+                        throw new InvalidOperationException($"{n} intrudes on the roof route or left its deck: {b}.");
+                    Debug.Log($"[R6 Build] {n} vertexCount={f.sharedMesh.vertexCount} bounds={b}.");
+                    go.SetActive(false);
+                }
+                if(before!=root.GetComponentsInChildren<Collider>(true).Length)throw new InvalidOperationException("Collision changed.");
+                Debug.Log($"[R6 Build] collision component count unchanged={before}.");
+                if(!EditorSceneManager.SaveScene(scene))throw new IOException("R6 save preview only");
+                PlayerSettings.productName="NULL SPACE - R6 belfry review";
+                PlayerSettings.SetApplicationIdentifier(key,"com.nullspace.sanctuaryreview.r6");
+                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes=new[]{Scene},
+                    target=BuildTarget.StandaloneOSX,
+                    locationPathName=output,
+                    options=BuildOptions.Development|BuildOptions.CompressWithLz4
+                }).summary;
+                if(result.result!=BuildResult.Succeeded||result.totalErrors!=0)
+                    throw new InvalidOperationException($"R6 preview build {result.result}: {result.totalErrors}.");
+                Debug.Log($"[R6 Build] SUCCESS {result.totalSize} bytes.");
+            }
+            finally
+            {
+                PlayerSettings.productName=title;
+                PlayerSettings.SetApplicationIdentifier(key,id);
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+                AssetDatabase.DeleteAsset(Scratch);
+                AssetDatabase.SaveAssets();
+            }
+        }
+    }
+}

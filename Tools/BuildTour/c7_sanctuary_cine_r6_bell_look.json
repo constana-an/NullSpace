@@ -1,0 +1,22 @@
+{
+  "steps": [
+    "settle",
+    "tap E",
+    "wait 2.85",
+    "feet 2.32 13.525 -39.47 344 19",
+    "settle",
+    "look 344 19",
+    "wait .40",
+    "shot 16-bell-approach",
+    "feet 2.32 14.4 -37.4 343 25",
+    "settle",
+    "look 343 25",
+    "wait .40",
+    "shot 17-halfway-up",
+    "feet -9.6 16.525 -32.15 71 22",
+    "settle",
+    "look 71 22",
+    "wait .40",
+    "shot 18-belfry-return"
+  ]
+}
