@@ -1,6 +1,6 @@
 # 悖论圣殿 v2 P1：水庭街墙结构件灰盒审阅
 
-**状态：灰盒，待批准。** 没有批准记录前不做正式件（[资产流程](../../ArtBible/Blender_Asset_Pipeline.md) §4 第 1 步、§7.5）。
+**状态：已批准（2026-12-17），正式件制作中。** 没有批准记录前不做正式件（[资产流程](../../ArtBible/Blender_Asset_Pipeline.md) §4 第 1 步、§7.5）。
 
 ## 任务单
 
@@ -41,4 +41,29 @@
 
 | 批准人 | 时间 | 对象 | 条件 | 修改意见 |
 |---|---|---|---|---|
-| （待填） | | | | |
+| 用户（项目负责人） | 2026-12-17，对话中回复“批准” | 本文件 19 件灰盒（b342e087），三联图 `Builds/SanctuaryCineV2/graybox_court/triptych_graybox_court.jpg` | 按资产流程做正式件；只加渲染件，碰撞零差异；平台通行区伸出 ≤ 0.16 m | 第 2、4 点用户未单独选择，按负责人推荐执行：勒脚、腰线对齐现有砌缝；东段改为 3 跨，与西段对称。用户可随时改回 |
+
+## 正式件（2026-12-17）
+
+- **源件**：`Tools/Blender/ch7/SanctuaryV2Court/build_court_wall.py`（可重建），生成 `SanctuaryV2Court.blend` 和 `Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2Court_StreetWall.fbx`。只有 1 个网格、1 个材质槽，共 710 个三角面（预算 6k）。
+- **按批准意见改动**：
+  - 腰线居中压在现有 5.42 m 砌缝上；勒脚坐在 1.5 m 平台上；基础线脚对齐 0.02 m 砌缝。
+  - 两段墙各 4 根壁柱、3 跨，东西对称。外侧壁柱齐墙端，内侧两根盖住门洞旁的分块缝（x 0.13、6.47）。
+  - 排水口改到中间跨，贴着壁柱柱头，各嵌进去 1 cm。
+- **造型**：
+  - 勒脚和基础线脚顶面做泄水斜面，楞角倒角。
+  - 腰线带泄水斜面，底面做滴水槽。
+  - 壁柱竖楞倒角 12 mm；柱头分三层（颈、圆盘、顶板），逐层加深。
+  - 排水口做成开口槽，向下倾斜。
+- **接入**：
+  - 新外观开启时由 `SanctuaryCourtWall.Install` 在运行时加载；`-sanctuaryLook off` 时不出现，可在同一个包里对照。
+  - 材质用场景里压顶石（`M_PS_CopingStone`）在运行时换成 CourtMasonry 着色器后的副本，带 CC0 细节层和风化层。
+  - 不改入库场景，不加碰撞体；运行时核对落位包围盒，评审包日志记录为 `placed=True`。
+- **四项自检**：
+  - **资产 QA**：`AssetQA.json`，ERROR 0。两条警告：
+    - "只有平涂色"：运行时会换成带贴图的砌体材质。
+    - "最低点不在地面"：这是贴墙构件。
+  - **引用一致**：`art_check` 只覆盖 ArtParts 摆放（404 项，未变）。本件不走 ArtParts，改由 `SanctuaryCourtWallTests` 检查资源存在、落位、预算和碰撞。
+  - **碰撞**：入库场景和碰撞文件都没有改动，构件运行时也不带碰撞体（测试覆盖），碰撞零差异，所以没有另跑碰撞指纹。
+  - **实景**：评审包 `Builds/SanctuaryCineV2/p1-wall1`，三联图 `Builds/SanctuaryCineV2/graybox_court/triptych_formal_court.jpg`。外部光照全是实时光，不需要烘焙。
+- **还没做**：排水口下的雨痕和墙脚积水（与砌体污渍层一起做）、Windows 目标机实测、真人试玩。

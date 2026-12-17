@@ -166,7 +166,8 @@ namespace NullSpace.Playtests
             // Cinematic v2 colour script (lights, sky, fog, grade only). -sanctuaryLook off keeps the old look.
             if (gameObject.scene.name == NullSpace.Rendering.SanctuaryTerraces.CampaignScene)
             {
-                NullSpace.Rendering.SanctuaryLook.Install(gameObject.scene, eye.transform, Terraces);
+                if (NullSpace.Rendering.SanctuaryLook.Install(gameObject.scene, eye.transform, Terraces))
+                    NullSpace.Rendering.SanctuaryCourtWall.Install(gameObject.scene);   // approved v2 mouldings
                 NullSpace.Rendering.SanctuaryGraybox.Install(gameObject.scene);   // review proxies, off by default
             }
             cameraData = eye.GetUniversalAdditionalCameraData();
