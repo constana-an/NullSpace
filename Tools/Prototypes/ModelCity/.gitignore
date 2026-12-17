@@ -1,0 +1,21 @@
+# Unity and generated prototype products
+/Library/
+/Temp/
+/Obj/
+/Build/
+/Builds/
+/Logs/
+/UserSettings/
+/MemoryCaptures/
+/Recordings/
+/TestResults/
+/qa/
+/Assets/ModelCityP0/ModelCity_P0.unity
+/Assets/ModelCityP0/ModelCity_P0.unity.meta
+/Assets/ModelCityP0/*.mat
+/Assets/ModelCityP0/*.mat.meta
+/Assets/ModelCityP0/Hero/*.mat
+/Assets/ModelCityP0/Hero/*.mat.meta
+/Assets/ModelCityP0/Hero/*.asset
+/Assets/ModelCityP0/Hero/*.asset.meta
+/ProjectSettings/EditorBuildSettings.asset
