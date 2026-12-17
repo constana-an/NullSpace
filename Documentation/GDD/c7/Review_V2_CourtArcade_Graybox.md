@@ -55,3 +55,24 @@
 | 批准人 | 时间 | 对象 | 条件 | 修改意见 |
 |---|---|---|---|---|
 | 用户（项目负责人） | 2026-12-17，对话中回复“按你的建议做，批准” | 本文件 15 件灰盒，三联图 `Builds/SanctuaryCineV2/graybox_arcade/triptych_graybox_arcade.jpg` | 按资产流程做正式件；只加渲染件，碰撞零差异；不进入三个通行体积 | 按负责人建议：① 横梁对齐下层拱廊墩柱；③ 横梁两端加石托座；④ 平台底面适度提亮 |
+
+## 正式件（2026-12-17）
+
+- **源件**：`Tools/Blender/ch7/SanctuaryV2Court/build_court_arcade.py`（可重建），生成 `SanctuaryV2CourtArcade.blend` 和 `Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2Court_ArcadeTerraces.fbx`。只有 1 个网格、1 个材质槽，共 582 个三角面（预算 4k）。
+- **按批准意见改动**：
+  - ① 横梁压在下层拱廊双墩柱的中线上（z −3.95、0.92、5.2，东侧另有 −8.2），两端补到平台尽头。西侧 5 根，东侧 6 根。
+  - ③ 每根横梁落在拱廊立面（西 x −16.45、东 x 14.35）的一端，下方有两级石托座。平台外沿一端是悬挑，不加托座。
+  - ④ 砌体着色器把水庭范围内朝下的基座石（平台底面）提亮到约 1.9 倍，接近新横梁的压顶石色调。全章 52 个镜头里，只有 05 的平均亮度变化超过 1 级（+1.2）。
+- **造型**：
+  - 平台边沿：底部八边形半圆珠线，中间一块伸出 15 mm 的贴面，顶部四级檐口，顶面压在平台地面（1.47）以下。
+  - 横梁：底部两条楞角倒角 25 mm。
+- **接入**：沿用 `SanctuaryCourtWall.Install`，模型改成列表，逐件核对落位，评审包日志两件都记为 `placed=True`。材质同样用压顶石的 CourtMasonry 副本。只加渲染件，不改入库场景，不加碰撞体。
+- **四项自检**：
+  - **资产 QA**：`AssetQA_Arcade.json`，ERROR 0。三条警告：
+    - "只有平涂色"：运行时会换成带贴图的砌体材质。
+    - "UV 100% 重叠"：用的是世界坐标平铺，不需要烘焙。
+    - "最低点不在地面"：这是挂在平台下的构件。
+  - **引用一致**：本件不走 ArtParts。`SanctuaryCourtWallTests` 检查资源存在、落位和预算（每件单独一个用例），`SanctuaryGrayboxTests` 检查通行体积。
+  - **碰撞**：入库场景和碰撞文件都没有改动，碰撞零差异。
+  - **实景**：评审包 `Builds/SanctuaryCineV2/p1-arc2`，三联图 `Builds/SanctuaryCineV2/graybox_arcade/triptych_formal_arcade.jpg`。
+- **还没做**：从上层平台看不到这批构件（预期之内）。Windows 目标机实测、真人试玩也还没做。

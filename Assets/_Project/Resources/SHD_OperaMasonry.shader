@@ -143,6 +143,13 @@ Shader "NullSpace/Opera/CourtMasonry"
                     half pave = amount*smoothstep(.75h,.95h,up);
                     half3 lift = _Parallax > 2.5h ? half3(1.42,1.32,1.16) : half3(1.62,1.42,1.16);
                     stone.albedo *= lerp(half3(1,1,1),lift,pave);
+                    // Terrace soffits over the court arcades (approved arcade round): the substructure seen from
+                    // below only gets ambient light, so lift it a little toward the coping stone of the new beams.
+                    if (_Parallax < 2.5h)
+                    {
+                        half soffit = amount*smoothstep(.75h,.95h,-n.y);
+                        stone.albedo *= lerp(half3(1,1,1),half3(1.95,1.82,1.6),soffit);
+                    }
                 }
                 stone.smoothness = lerp(stone.smoothness, saturate(stone.smoothness+.08h*(ValueNoise(p*.6)-.3h)), amount*up);
             }

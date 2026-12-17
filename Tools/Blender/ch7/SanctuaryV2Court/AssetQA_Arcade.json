@@ -1,0 +1,31 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/SanctuaryV2Court/SanctuaryV2CourtArcade.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2Court_ArcadeTerraces.fbx",
+      "pass": true,
+      "triangles": 582,
+      "size_m": [
+        36.65,
+        22.6,
+        1.435
+      ],
+      "lowest_z": 0.02,
+      "materials": [
+        "M_PS_V2Court_Trim"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_V2Court_ArcadeTerraces: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=0.02 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

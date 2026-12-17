@@ -8,16 +8,19 @@ namespace NullSpace.Tests.EditMode
     public sealed class SanctuaryCourtWallTests
     {
         // The approved mouldings stay on the street wall's court face, inside the budget, and carry no collision.
+        static readonly int[] Budget = { 6000, 4000 };   // street wall, arcade terraces (review files)
+
         [Test]
-        public void CourtWall_MatchesApprovedPlacementAndBudget()
+        public void CourtPieces_MatchApprovedPlacementAndBudget([Values(0, 1)] int piece)
         {
-            var model = Resources.Load<GameObject>(SanctuaryCourtWall.ModelPath);
-            Assert.IsNotNull(model, SanctuaryCourtWall.ModelPath);
+            var (path, expected) = SanctuaryCourtWall.Pieces[piece];
+            var model = Resources.Load<GameObject>(path);
+            Assert.IsNotNull(model, path);
             Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true));
             var filters = model.GetComponentsInChildren<MeshFilter>(true);
             Assert.That(filters, Is.Not.Empty);
             int tris = filters.Sum(f => f.sharedMesh.triangles.Length / 3);
-            Assert.LessOrEqual(tris, 6000);
+            Assert.LessOrEqual(tris, Budget[piece]);
             var b = new Bounds();
             bool first = true;
             foreach (var f in filters)
@@ -28,8 +31,8 @@ namespace NullSpace.Tests.EditMode
                     w.Encapsulate(f.transform.TransformPoint(c));
                 if (first) { b = w; first = false; } else b.Encapsulate(w);
             }
-            Assert.Less(Vector3.Distance(b.min, SanctuaryCourtWall.Expected.min), .03f, b.ToString("F3"));
-            Assert.Less(Vector3.Distance(b.max, SanctuaryCourtWall.Expected.max), .03f, b.ToString("F3"));
+            Assert.Less(Vector3.Distance(b.min, expected.min), .03f, b.ToString("F3"));
+            Assert.Less(Vector3.Distance(b.max, expected.max), .03f, b.ToString("F3"));
         }
     }
 }
