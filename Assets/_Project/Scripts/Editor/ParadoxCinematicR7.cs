@@ -198,6 +198,17 @@ namespace NullSpace.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>Render nodes whose mesh is not the approved R7 cut (empty when the composition is intact).</summary>
+        public static string[] MissingCuts(Scene scene)
+        {
+            var root=Root(scene);
+            return renderPieces.Where(p=>AssetDatabase.GetAssetPath(Find(root,p.node).sharedMesh)!=MeshAsset(p.asset))
+                .Select(p=>p.node).ToArray();
+        }
+
+        /// <summary>Runs the campaign lamp update (as UpdateCampaign and the opera review build do) without saving.</summary>
+        public static void RunCampaignLampUpdate(Scene scene)=>ParadoxArcadeLamp.PlaceCampaign(scene);
+
         [MenuItem("NULL SPACE/Levels/Install approved R7 sanctuary art")]
         public static void Install()
         {
