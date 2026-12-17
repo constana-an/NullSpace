@@ -1,18 +1,18 @@
 # V21 教程与学校
 
-[从学校章节入口试玩](../../Builds/Visual22/v22.0-parallel1/21-学校走廊.command)。走到四楼查看 401-2，启动器每次新建存档。
+从学校章节入口试玩。走到四楼查看 401-2，启动器每次新建存档。
 
 2026 年 12 月 13 日。基线为 `fb8b2cd2`。本轮在隔离副本里试做四楼走廊和 401 实验室样板，主工程的场景、碰撞、门号和谜题保持原样。
 
 ## 联合实测包的结果
 
-[学校走廊和 401 门牌对照](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/review/school.jpg) · [原景录像](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/clips/base.mp4) · [样板录像](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/clips/study.mp4) · [大厅两侧柱脚](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/review/columns.jpg) · [阶梯教室](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/review/lt.jpg)
+学校走廊和 401 门牌对照 · 原景录像 · 样板录像 · 大厅两侧柱脚 · 阶梯教室
 
-用联合包 `Builds/Visual22/v22.0-parallel1` 切换学校原景和样板。学校对照图均为左侧原景、右侧样板。[实机原图](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/retry-1/shots/)和录像分开采集。样板保留为可选项，默认关闭。用 `-level Level_C4_School -v21Study` 从学校章节入口开始，需自行走到四楼。
+用联合包 `Builds/Visual22/v22.0-parallel1` 切换学校原景和样板。学校对照图均为左侧原景、右侧样板。实机原图和录像分开采集。样板保留为可选项，默认关闭。用 `-level Level_C4_School -v21Study` 从学校章节入口开始，需自行走到四楼。
 
-四楼走廊靠窗处变亮，标本柜底部更暗，401-2 的深色字更醒目。按每秒一帧抽看两段录像。转身回望时，左侧的 G4-4 仍看得清。走到双开门前正对门看，G4-3 仍会被画面右边截掉。远处的楼体和树形仍然简单。[门厅、近处门牌、标本柜和穿门回望](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/review/hall.jpg)都用了固定机位。未测从门厅一路走到教室的辨路表现。楼内的远处光路和旋转后的指示灯还需补拍。
+四楼走廊靠窗处变亮，标本柜底部更暗，401-2 的深色字更醒目。按每秒一帧抽看两段录像。转身回望时，左侧的 G4-4 仍看得清。走到双开门前正对门看，G4-3 仍会被画面右边截掉。远处的楼体和树形仍然简单。门厅、近处门牌、标本柜和穿门回望都用了固定机位。未测从门厅一路走到教室的辨路表现。楼内的远处光路和旋转后的指示灯还需补拍。
 
-[固定区域读数](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/stills/regions.csv)按 0.2126 R + 0.7152 G + 0.0722 B 计算 8 位图像亮度。坐标以左上角为原点，区间包含首尾像素。
+固定区域读数按 0.2126 R + 0.7152 G + 0.0722 B 计算 8 位图像亮度。坐标以左上角为原点，区间包含首尾像素。
 
 | 画面 | 取样区域 | 原景 | 样板 |
 |---|---|---:|---:|
@@ -25,7 +25,7 @@
 
 ### 走廊与首次旋转
 
-M3、Metal、1920 × 1080、FOV 75、SMAA High，开启垂直同步，实测约 60 帧/秒。每次从独立进程和存档开始。固定起点后用移动输入走约 25.33 米，转身回望。每版三次，约 12.75 秒一次。下表中 P95、P99 和峰值取三次里的最大值，长帧按三次合计。[逐次计时](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/metrics/walk.csv)
+M3、Metal、1920 × 1080、FOV 75、SMAA High，开启垂直同步，实测约 60 帧/秒。每次从独立进程和存档开始。固定起点后用移动输入走约 25.33 米，转身回望。每版三次，约 12.75 秒一次。下表中 P95、P99 和峰值取三次里的最大值，长帧按三次合计。逐次计时
 
 | 版本 | 帧数 | P95（毫秒） | P99（毫秒） | 峰值（毫秒） | 超过 25 毫秒 | 超过 33.3 毫秒 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -34,7 +34,7 @@ M3、Metal、1920 × 1080、FOV 75、SMAA High，开启垂直同步，实测约 
 
 样板两帧超过 33.3 毫秒，分别为 35.43 和 33.39 毫秒。样本少，还需复测。走廊样板不改旋转逻辑。两版各三次，阶梯教室都从姿态 20 经 Z 轴 −90° 到姿态 11，再经 X 轴 +90° 回到姿态 0。每轮两次落地都站稳了，脚下位置均为 (25.75, −0.09, 0)。阶梯教室的 LT-1 和 LT-2 门牌在仰视时同时可读，换轴后屏幕下方的提示也跟着切换。教程《旋转》三次都能取消并重开，确认后到姿态 1，再穿门进入 X。
 
-下表为[控制器与逐帧日志](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/metrics/actions.csv)的三次中位数，单位为毫秒。分别列出方向检查、构建预览、主相机 CPU 提交时长、控制器开始至主相机结束的时间和从发出按键当帧起连续 8 帧的最大帧时间。几项计时有重叠，不能相加。取消和确认不重建预览，换向沿用换轴时的检查结果。表中留空的项目没有执行。
+下表为控制器与逐帧日志的三次中位数，单位为毫秒。分别列出方向检查、构建预览、主相机 CPU 提交时长、控制器开始至主相机结束的时间和从发出按键当帧起连续 8 帧的最大帧时间。几项计时有重叠，不能相加。取消和确认不重建预览，换向沿用换轴时的检查结果。表中留空的项目没有执行。
 
 | 操作 | 方向检查 | 预览构建 | 主相机 | 至主相机结束 | 峰值 |
 |---|---:|---:|---:|---:|---:|
@@ -59,15 +59,15 @@ M3、Metal、1920 × 1080、FOV 75、SMAA High，开启垂直同步，实测约 
 
 ### 教程重点复测
 
-- [大厅东侧](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/stills/east.csv)沿用 V14 的机位和算法，49 对相邻帧均未跳变超过 60 级，平均绝对变化 0.286。走近的 28 帧里，单列亮度超过 120 的像素最多 4 个。[西侧](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/stills/west.csv)以画面中线为轴镜像取样，49 对相邻帧均未超过 60 级。该区域 50 帧的行峰值中位数都为 186，不能据此判断整个西墙和柱脚完全稳定。近看两侧柱脚时，画面下缘各有一条细白线，需另查来源。
-- [《重力》自动主解](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/clips/gravity.mp4)完成三次旋转和两次穿门。[日志](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/retry-1/solve/gravity/run.log)确认箱子落在目标托盘上、压板按下、R-2 通电并可穿过。录像开头能看见移动提示和 E-1 门牌。旋转途中，画面多次只剩墙面，箱子和出口没有始终同框。
-- [《过道》自动主解](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/clips/wayback.mp4)完成三次穿门。[日志](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/retry-1/solve/wayback/run.log)确认箱子回到 C 的出生侧。另用[近看与回望](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/review/gate.jpg)检查门牌。进门前能读到 C-2，回望能看见对面的平台，转向另一侧只看见墙板。两个主解都没有触发重试，未覆盖手动重置后的提示和落点。
+- 大厅东侧沿用 V14 的机位和算法，49 对相邻帧均未跳变超过 60 级，平均绝对变化 0.286。走近的 28 帧里，单列亮度超过 120 的像素最多 4 个。西侧以画面中线为轴镜像取样，49 对相邻帧均未超过 60 级。该区域 50 帧的行峰值中位数都为 186，不能据此判断整个西墙和柱脚完全稳定。近看两侧柱脚时，画面下缘各有一条细白线，需另查来源。
+- 《重力》自动主解完成三次旋转和两次穿门。日志确认箱子落在目标托盘上、压板按下、R-2 通电并可穿过。录像开头能看见移动提示和 E-1 门牌。旋转途中，画面多次只剩墙面，箱子和出口没有始终同框。
+- 《过道》自动主解完成三次穿门。日志确认箱子回到 C 的出生侧。另用近看与回望检查门牌。进门前能读到 C-2，回望能看见对面的平台，转向另一侧只看见墙板。两个主解都没有触发重试，未覆盖手动重置后的提示和落点。
 
-[四段录像的帧数与时长](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/clips/movies.csv)均按每秒 30 帧计算，逐段核对原始帧数。两段学校录像开头包含进入关卡后的等待，不能直接按影片秒数对齐。
+四段录像的帧数与时长均按每秒 30 帧计算，逐段核对原始帧数。两段学校录像开头包含进入关卡后的等待，不能直接按影片秒数对齐。
 
 ## 教程 16 关
 
-按[章节表](../../Assets/_Project/Resources/Chapters.json)复查 V19 的 64 张实机原图。每关四张，按行排列。[第 1–8 关](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/baseline/tutorial1.jpg) · [第 9–16 关](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/baseline/tutorial2.jpg) · [图片与原始记录对应表](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/baseline/v19-tutorial.csv)
+按[章节表](../../Assets/_Project/Resources/Chapters.json)复查 V19 的 64 张实机原图。每关四张，按行排列。第 1–8 关 · 第 9–16 关 · 图片与原始记录对应表
 
 | 区域 | 关卡 | 画面观察与复查重点 |
 |---|---|---|
@@ -88,12 +88,12 @@ M3、Metal、1920 × 1080、FOV 75、SMAA High，开启垂直同步，实测约 
 | C | 回廊 | 箱子挡住前方一部分，回看 E-1 仍可辨认。 |
 | 结尾 | 外部 | 旋转后门口离开平视范围。待检查连接后的出口和读档。 |
 
-《过道》的[实机门牌](../../Builds/Visual19/Evidence/baseline-f1121728/fix/07/near.png)与[穿门日志](../../Builds/Visual19/Evidence/baseline-f1121728/fix/07/run.log)用两套编号。日志的 `C_01` 指独立门的正面。在[关卡定义](../../Assets/_Project/Data/Levels/Level_C1M_07_WayBack.json)中，南墙的 `C_03` 排在前面。[门号规则](../../Assets/_Project/Scripts/Rooms/DoorLabels.cs)按定义顺序编号，玩家走过的正面显示 C-2。
+《过道》的实机门牌与穿门日志用两套编号。日志的 `C_01` 指独立门的正面。在[关卡定义](../../Assets/_Project/Data/Levels/Level_C1M_07_WayBack.json)中，南墙的 `C_03` 排在前面。[门号规则](../../Assets/_Project/Scripts/Rooms/DoorLabels.cs)按定义顺序编号，玩家走过的正面显示 C-2。
 
 ## 旧版测量复核
 
-- [V19 选轴](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/baseline/v19-q.csv)从脚本发出 Q 的帧开始，取连续 8 帧的最大值。学校三次首按为 50.03、50.00、33.52 毫秒。取消、重新打开和第二次旋转前的 9 次按键均不超过 17.44 毫秒。
-- [V14 墙缝](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/baseline/v14-pan.csv)留存 50 个亮度值，49 对相邻帧的平均绝对变化为 0.286 级，超过 60 级的次数为 0。[走近阶段](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/baseline/v14-walk.csv)共 28 帧，单列亮度超过 120 的像素最多 4 个。原录像的 `r1-motion/movie` 目录已缺失。本次只核对了历史 CSV，保留[直接读取原帧失败的记录](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/before.log)。
+- V19 选轴从脚本发出 Q 的帧开始，取连续 8 帧的最大值。学校三次首按为 50.03、50.00、33.52 毫秒。取消、重新打开和第二次旋转前的 9 次按键均不超过 17.44 毫秒。
+- V14 墙缝留存 50 个亮度值，49 对相邻帧的平均绝对变化为 0.286 级，超过 60 级的次数为 0。走近阶段共 28 帧，单列亮度超过 120 的像素最多 4 个。原录像的 `r1-motion/movie` 目录已缺失。本次只核对了历史 CSV，保留直接读取原帧失败的记录。
 
 ## 本轮样板与测量方法
 
@@ -124,8 +124,8 @@ python3 -B "$T/contact.py" "$O/retry-1" "$O/review"
 python3 -B "$T/analyze.py" "$O/retry-1" "$O/clips" movies
 ```
 
-首批的 `time/base1`、`time/study1`、`time/rot1`、`time/study2`、`film/base`、`shots/study` 和 `solve/wayback` 都曾失焦，全部排除。七份记录均在第一次补测通过，连同首批有效的十份，共计十七份。[原始排除清单](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/invalid/dirs.txt) · [逐份取舍](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/retry-1/selection.tsv)
+首批的 `time/base1`、`time/study1`、`time/rot1`、`time/study2`、`film/base`、`shots/study` 和 `solve/wayback` 都曾失焦，全部排除。七份记录均在第一次补测通过，连同首批有效的十份，共计十七份。原始排除清单 · 逐份取舍
 
 即使日志记有 PASS，只要出现失焦，也不计入对照。`retry.zsh --check` 只核对数据。去掉 `--check` 后，脚本为每个无效样本另开进程，最多补三次。`retry-1/selection.tsv` 记录来源，`attempt1` 到 `attempt3` 各自保留存档与输出。汇总目录通过相对链接引用有效样本。
 
-[本轮目录](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/)中的 `preflight/tests.log` 记录六项离线检查，包括隔离保护、插入前后的控制器差异、路线参数、东墙原路线、走廊几何和分位数算法。新增补测参数检查后，[七项离线检查](../../Builds/Visual21/Evidence/tutorial-fb8b2cd2/checked.log)全部通过。
+本轮目录中的 `preflight/tests.log` 记录六项离线检查，包括隔离保护、插入前后的控制器差异、路线参数、东墙原路线、走廊几何和分位数算法。新增补测参数检查后，七项离线检查全部通过。

@@ -54,8 +54,8 @@ mkdir -p "$d/profile"
 
 | 版本 | Unity 构建报告 | 实际检查 |
 | --- | --- | --- |
-| [Mac](../../Builds/NullSpace-Round8-macOS.zip) | 0 个错误，8 条警告 | 解压后通过本地签名验证，包含 x86_64 和 arm64。11 个启动脚本均通过语法检查 |
-| [Windows x64](../../Builds/NullSpace-Round8-Windows-x64.zip) | 0 个错误，29 条警告 | 检查了 EXE 和 UnityPlayer.dll 的 x64 文件头、UnityFS 场景包、运行程序集和入口脚本 |
+| Mac | 0 个错误，8 条警告 | 解压后通过本地签名验证，包含 x86_64 和 arm64。11 个启动脚本均通过语法检查 |
+| Windows x64 | 0 个错误，29 条警告 | 检查了 EXE 和 UnityPlayer.dll 的 x64 文件头、UnityFS 场景包、运行程序集和入口脚本 |
 
 构建日志有着色器警告，包括旧版也有的 `SHD_Stylized_Flat.shader:310` 在 Metal 上的除零提示，以及材质变量可能未初始化、旧关键字和光线追踪兼容性提示。本轮没有更改这些着色器。
 

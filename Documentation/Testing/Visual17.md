@@ -1,20 +1,20 @@
 # NULL SPACE V17 · 《雪宿》雪路与窗影
 
-2026 年 12 月 13 日。基线为 main `080fcb2e` 的 V16 r2。[从雪宿试玩](../../Builds/Visual17/v17.0-r2/07-雪宿.command) · [拖动对照并同步看录像](../../Builds/Visual17/Evidence/inn-080fcb2e/Review/index.html) · [原始证据](../../Builds/Visual17/Evidence/inn-080fcb2e/)
+2026 年 12 月 13 日。基线为 main `080fcb2e` 的 V16 r2。从雪宿试玩 · 拖动对照并同步看录像 · 原始证据
 
 ## 庭院里的旧印，支路上的新印
 
 庭院原来有 13 块深色斑，重叠的地方看起来像一条宽带。现在用两片贴地的雪面分开画冰道两侧，距冰界各留 1 厘米。旧脚印左右错开，走到门前向东弯。五盏石灯脚下多了一圈暖光，墙根和灯座旁的积雪靠明暗表现厚薄。地面高度和碰撞都没改。
 
-[改前](../../Builds/Visual17/Evidence/inn-080fcb2e/base-fixed/track.png) · [改后](../../Builds/Visual17/Evidence/inn-080fcb2e/r2-fixed/track.png) · [灯下](../../Builds/Visual17/Evidence/inn-080fcb2e/r2-fixed/lamp.png)
+改前 · 改后 · 灯下
 
-[支路脚印](../../Builds/Visual17/Evidence/inn-080fcb2e/r2-steps/marks.png)由角色实际走出。脚本先穿过庭院和大厅，再到支路按住 W 走 1.18 秒，松手回看。普通和[低画质](../../Builds/Visual17/Evidence/inn-080fcb2e/r2-stepslow/marks.png)都能辨认五枚脚印。固定机位里的 `prints.png` 退到了灯座旁，不能用它判断脚印是否生成。
+支路脚印由角色实际走出。脚本先穿过庭院和大厅，再到支路按住 W 走 1.18 秒，松手回看。普通和低画质都能辨认五枚脚印。固定机位里的 `prints.png` 退到了灯座旁，不能用它判断脚印是否生成。
 
 ## 浴池里的金斑来自两层画面
 
-[旧版](../../Builds/Visual17/Evidence/inn-080fcb2e/base-fixed/water.png)按 1.17 米重复画亮带。[r1](../../Builds/Visual17/Evidence/inn-080fcb2e/r1-fixed/water.png)按南墙五扇窗的实际位置和 1.5 米间距投影，远处淡出细窗棂，池沿也压暗了一些。水面右侧还漂着几排金斑。它们来自单独绘制的光斑。[r2](../../Builds/Visual17/Evidence/inn-080fcb2e/r2-fixed/water.png)让光斑与窗格共用窗心，只在倒影范围内微微发亮。蒸汽和解谜用的水面逻辑保持原样。
+旧版按 1.17 米重复画亮带。r1按南墙五扇窗的实际位置和 1.5 米间距投影，远处淡出细窗棂，池沿也压暗了一些。水面右侧还漂着几排金斑。它们来自单独绘制的光斑。r2让光斑与窗格共用窗心，只在倒影范围内微微发亮。蒸汽和解谜用的水面逻辑保持原样。
 
-[同机位读数](../../Builds/Visual17/Evidence/inn-080fcb2e/pixels.csv)取自 1920 × 1080 截图，坐标从左上角算起，取样不含右边界和下边界。普通画质下的结果如下。
+同机位读数取自 1920 × 1080 截图，坐标从左上角算起，取样不含右边界和下边界。普通画质下的结果如下。
 
 | 取样 | V16 r2 | V17 r1 | V17 r2 |
 |---|---:|---:|---:|
@@ -27,7 +27,7 @@
 
 ## 冰面闪动的来源
 
-在 V16 r2 上交叉切换木框霜条亮度和裂纹位移，每种组合录一次。用 `Tools/Visual12/ice_ab.sh` 录制质量 98 的画面，以 `ice_calibrate.py` 对齐平移段，每种组合取 88 个连续三帧样本。[四组数据](../../Builds/Visual17/Evidence/inn-080fcb2e/ice/data/summary.csv) · [近端对比度](../../Builds/Visual17/Evidence/inn-080fcb2e/ice/data/near.csv) · [r2 复测](../../Builds/Visual17/Evidence/inn-080fcb2e/ice/r2data/summary.csv)
+在 V16 r2 上交叉切换木框霜条亮度和裂纹位移，每种组合录一次。用 `Tools/Visual12/ice_ab.sh` 录制质量 98 的画面，以 `ice_calibrate.py` 对齐平移段，每种组合取 88 个连续三帧样本。四组数据 · 近端对比度 · r2 复测
 
 | 右段跳变率 | 保留裂纹位移 | 关闭裂纹位移 |
 |---|---:|---:|
@@ -38,7 +38,7 @@
 
 ## 运行与切章
 
-两版都在 Apple M3 上用 Metal 运行，分辨率为 1920 × 1080，开启 SMAA High 和垂直同步，关闭录像。每轮为场内路线和切章各启动一个新进程，两版交替先跑，共 24 次。首轮数据见[对照页](../../Builds/Visual17/Evidence/inn-080fcb2e/Review/index.html)，下表取后五轮各指标的中位数，单位为毫秒。[所有帧时间](../../Builds/Visual17/Evidence/inn-080fcb2e/timing.csv) · [切章分段](../../Builds/Visual17/Evidence/inn-080fcb2e/handoff.csv)
+两版都在 Apple M3 上用 Metal 运行，分辨率为 1920 × 1080，开启 SMAA High 和垂直同步，关闭录像。每轮为场内路线和切章各启动一个新进程，两版交替先跑，共 24 次。首轮数据见对照页，下表取后五轮各指标的中位数，单位为毫秒。所有帧时间 · 切章分段
 
 | 操作 | V16 P95 | V17 P95 | V16 最长帧 | V17 最长帧 |
 |---|---:|---:|---:|---:|
@@ -56,7 +56,7 @@
 
 ## 哪些脚本挤在切章长帧里
 
-另建开发包 `v17.0-dev1`，用 Profiler 录两次同一路线。按首次穿门视图的帧号定位到[第 376 帧](../../Builds/Visual17/Evidence/inn-080fcb2e/profiler/warm.txt)与[第 401 帧](../../Builds/Visual17/Evidence/inn-080fcb2e/profiler/trace.txt)。开发包有额外开销，只用来找耗时位置。下表记录主线程耗时，单位为毫秒。父项已包含子项。
+另建开发包 `v17.0-dev1`，用 Profiler 录两次同一路线。按首次穿门视图的帧号定位到第 376 帧与第 401 帧。开发包有额外开销，只用来找耗时位置。下表记录主线程耗时，单位为毫秒。父项已包含子项。
 
 | 主线程调用 | 第一次 | 第二次 |
 |---|---:|---:|
@@ -73,11 +73,11 @@
 
 ## 复核与复现
 
-- r1 和 r2 都经 Unity 构建并通过签名校验，均为零错误、零警告。r2 的 8 个启动器用独立的 `NullSpace-Visual17` 存档目录。用 [07 启动器实跑](../../Builds/Visual17/Evidence/inn-080fcb2e/r2-en-fixed/run.log)，同时打开英文、高对比度、减少动态和低画质。
-- [r1 自动测试](../../Builds/Visual17/Evidence/inn-080fcb2e/verify/auto.log)通过 4,699 项 EditMode、121 项 PlayMode，跳过 77 项。另跑 65 项雪宿专项，全部通过。r1 筛选时用了文件名，漏掉文件内拆分的两个美术测试类，r2 已按类名补测。
-- [r2 自动测试](../../Builds/Visual17/Evidence/inn-080fcb2e/verify2/auto.log)通过 4,699 项 EditMode、111 项 PlayMode。章节选择和菜单分组两项慢测不在本次范围内。[专项](../../Builds/Visual17/Evidence/inn-080fcb2e/verify2/focused.xml)覆盖 11 个类，83 项全部通过，包含黄昏至天亮的主线、支路、三幕光照、水桶、水面、落雪、冰道和脚印。自动测试和专项有重叠，未累加。
-- [碰撞比对](../../Builds/Visual17/Evidence/inn-080fcb2e/fp2/)逐行检查雪宿主关 1,022 条、水面沙盒 46 条、脚印沙盒 31 条。r1、r2 与 V16 r2 均无差异。
-- [固定镜头](../../Builds/Visual17/Evidence/inn-080fcb2e/fixed.json)和浴池录像直接将角色放到池边，绕过机关，日志出现目标不可达的提示。录像用 `-recordClean` 隐藏界面，只看画面。旧版带提示的原片留在 `base-bath`，对照页用同样隐藏界面的 `base-clean`。庭院取 239 帧、浴池取 308 帧，每秒 30 帧。[对齐记录](../../Builds/Visual17/Evidence/inn-080fcb2e/alignment.json)保留起始帧。两组录像都在浏览器实测半速同步播放，[390 像素宽的页面](../../Builds/Visual17/Evidence/inn-080fcb2e/output/playwright/mobile.png)无横向溢出。
+- r1 和 r2 都经 Unity 构建并通过签名校验，均为零错误、零警告。r2 的 8 个启动器用独立的 `NullSpace-Visual17` 存档目录。用 07 启动器实跑，同时打开英文、高对比度、减少动态和低画质。
+- r1 自动测试通过 4,699 项 EditMode、121 项 PlayMode，跳过 77 项。另跑 65 项雪宿专项，全部通过。r1 筛选时用了文件名，漏掉文件内拆分的两个美术测试类，r2 已按类名补测。
+- r2 自动测试通过 4,699 项 EditMode、111 项 PlayMode。章节选择和菜单分组两项慢测不在本次范围内。专项覆盖 11 个类，83 项全部通过，包含黄昏至天亮的主线、支路、三幕光照、水桶、水面、落雪、冰道和脚印。自动测试和专项有重叠，未累加。
+- 碰撞比对逐行检查雪宿主关 1,022 条、水面沙盒 46 条、脚印沙盒 31 条。r1、r2 与 V16 r2 均无差异。
+- 固定镜头和浴池录像直接将角色放到池边，绕过机关，日志出现目标不可达的提示。录像用 `-recordClean` 隐藏界面，只看画面。旧版带提示的原片留在 `base-bath`，对照页用同样隐藏界面的 `base-clean`。庭院取 239 帧、浴池取 308 帧，每秒 30 帧。对齐记录保留起始帧。两组录像都在浏览器实测半速同步播放，390 像素宽的页面无横向溢出。
 - 初次试走时，脚本切到浴池后，系统仍判定角色在庭院，该次记录留在 `invalid/base-bench-ice`。正式路线回到庭院后再穿门进大厅，站稳后才切换浴池机位。
 - 本机证据目录保留了 `bench.json`、`take.zsh`、`bench.zsh`、`profile.zsh` 和逐次日志。要重新汇总已有数据，在项目根目录运行以下命令。取样需安装 OpenCV 和 NumPy。
 

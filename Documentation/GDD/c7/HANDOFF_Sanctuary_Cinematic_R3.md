@@ -16,9 +16,9 @@
 
 ## 本轮证据与边界
 
-- [Mac 灰盒](../../../Builds/SanctuaryCinematicR3/Open%20Sanctuary%20R3%20Study.command)默认中档，不改正式档；独立存档。WASD + 鼠标，从拉幕进入。评审包只含圣殿场景，不含战役主菜单或下一章。
-- [改前 / 改后 / 同包开场走廊图](../../../Builds/SanctuaryCinematicR3/Sanctuary_R3_Nave_Aperture_Study.jpg)取同机位原图；近景栏放大同一范围，无调色。走廊不放大就能分出门套、石墙和拱后远景；中殿现在还做不到，不按电影级验收。
-- [同路线实机短录像](../../../Builds/SanctuaryCinematicR3/Sanctuary_R3_Nave_Walk.mp4)从入殿走到第一踏步并侧移，原帧按画面对齐，可能重复，不用于性能或计时。基准/中档用玩家马达各从高渠走到上层落脚处，6+6 个检查点均落地。经过第一踏步和第一次侧移位置匹配；回移停点有小差别，不称逐帧相同。没有真人盲测、整章重跑或正式包性能验收。
+- Mac 灰盒默认中档，不改正式档；独立存档。WASD + 鼠标，从拉幕进入。评审包只含圣殿场景，不含战役主菜单或下一章。
+- 改前 / 改后 / 同包开场走廊图取同机位原图；近景栏放大同一范围，无调色。走廊不放大就能分出门套、石墙和拱后远景；中殿现在还做不到，不按电影级验收。
+- 同路线实机短录像从入殿走到第一踏步并侧移，原帧按画面对齐，可能重复，不用于性能或计时。基准/中档用玩家马达各从高渠走到上层落脚处，6+6 个检查点均落地。经过第一踏步和第一次侧移位置匹配；回移停点有小差别，不称逐帧相同。没有真人盲测、整章重跑或正式包性能验收。
 - 中档只移动隔离副本中 30 个导入渲染顶点和 8 个背衬顶点；MeshCollider 仍引用原拱石。未增删面或材质槽，两套 UV、索引与材质未变；受影响面法线与原面同向。所有候选都在评审包中，正式 Unity 场景与源 FBX 没有改动。
 - [复现工具](../../../Tools/ArtAudit/ParadoxNaveR3/) · [固定机位](../../../Tools/BuildTour/c7_sanctuary_cine_r3_nave.json) · [马达路线](../../../Tools/BuildTour/c7_sanctuary_cine_r3_walk.json)。引擎 API 参照 [Unity 6.3 Mesh 可读性](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Mesh-isReadable.html)。灰盒和生产审批依照[资产流程](../../ArtBible/Blender_Asset_Pipeline.md)。
 

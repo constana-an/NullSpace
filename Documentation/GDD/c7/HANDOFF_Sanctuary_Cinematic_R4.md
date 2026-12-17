@@ -12,10 +12,10 @@
 
 ## 本轮实际核验
 
-- [Mac 灰盒试玩](../../../Builds/SanctuaryCinematicR4/Open%20Sanctuary%20R4%20Study.command)默认同断面斜口，独立存档，只含圣殿场景。
+- Mac 灰盒试玩默认同断面斜口，独立存档，只含圣殿场景。
 
-- [三联图：全景、同位窗角、同包开场](../../../Builds/SanctuaryCinematicR4/Sanctuary_R4_Nave_Cinematic_Review.jpg)和[原砌带三档原图](../../../Builds/SanctuaryCinematicR4/Sanctuary_R4_Original_Masonry_Bond.jpg)。Mac 开发评审包，1280 × 720、SMAA High；仅标注处有裁切，没有改曝光或调色。也对照了项目第五章墙体的负形和石面受光，不把不同章节的整体色调作为复制目标。
-- [同路线录像](../../../Builds/SanctuaryCinematicR4/Sanctuary_R4_Nave_Walk.mp4)为实际输入走到第一踏步并侧移，原帧按位置对齐，可能重复，不用作计时。R3、斜口、单对尖拱三条马达路线都走到上层落点，18 个探针全部落地。没有真人盲测、整章电影级或正式包帧时验收。
+- 三联图：全景、同位窗角、同包开场和原砌带三档原图。Mac 开发评审包，1280 × 720、SMAA High；仅标注处有裁切，没有改曝光或调色。也对照了项目第五章墙体的负形和石面受光，不把不同章节的整体色调作为复制目标。
+- 同路线录像为实际输入走到第一踏步并侧移，原帧按位置对齐，可能重复，不用作计时。R3、斜口、单对尖拱三条马达路线都走到上层落点，18 个探针全部落地。没有真人盲测、整章电影级或正式包帧时验收。
 - Blender 回读几何：对两扇窗每扇精确匹配原样 528 个三角面，只替换这些。斜口候选一对共 1840 个三角面，使用原石材，不加灯和碰撞。在把**窗饰也纳入**的离线 99 射线抽样中，第一踏步的下窗见到峡谷源面，从 R3 的 42 条到斜口 50 条；上窗 88 条可出视域不变。单对尖拱上窗只剩 81 条。这是 FBX 几何诊断，不是实机覆盖率，也不是 R3 只量拱壳时的 75 条口径。
 - [复现目录](../../../Tools/ArtAudit/ParadoxNaveR4/) · [固定机位](../../../Tools/BuildTour/c7_sanctuary_cine_r4_nave.json) · [马达线路](../../../Tools/BuildTour/c7_sanctuary_cine_r4_walk.json) · [砌带机位](../../../Tools/BuildTour/c7_sanctuary_cine_r4_bond.json)。只有评审场景生成了副本，正式场景、材质、源 FBX、碰撞和路线无改动。
 

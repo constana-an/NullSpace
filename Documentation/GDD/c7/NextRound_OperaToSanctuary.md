@@ -2,11 +2,11 @@
 
 ## 2026-12-10 试玩版
 
-[macOS 试玩包](../../../Builds/OperaChapterReview/Opera%20Chapter.app)从序曲开始。换人试玩时，在主菜单选「新游戏」。歌剧院按幕保留检查点，进入圣殿后会记住沿路到达的落脚点。观察员使用[单页首次试玩记录表](../../Testing/OperaChapter_FirstPlay.html)。
+macOS 试玩包从序曲开始。换人试玩时，在主菜单选「新游戏」。歌剧院按幕保留检查点，进入圣殿后会记住沿路到达的落脚点。观察员使用[单页首次试玩记录表](../../Testing/OperaChapter_FirstPlay.html)。
 
-[整章实机录像](../../../Screenshots/ParadoxSanctuary_V103/ChapterReview/歌剧院至塔顶.mp4)保留了两次拉杆、跨门以及两条圣殿绕行。录像由自动玩家连续走出，全长 **8 分 34 秒**，无声。监督台的拉杆靠近工作门后，玩家瞄准手柄时也能看到门口。街口的第二张下俯照片补齐了[门槛边的石板](../../../Screenshots/ParadoxSanctuary_V103/ChapterReview/门槛铺地对照.jpg)。两次跨门的落点见[门前与门后](../../../Screenshots/ParadoxSanctuary_V103/ChapterReview/两次跨门.jpg)。
+整章实机录像保留了两次拉杆、跨门以及两条圣殿绕行。录像由自动玩家连续走出，全长 **8 分 34 秒**，无声。监督台的拉杆靠近工作门后，玩家瞄准手柄时也能看到门口。街口的第二张下俯照片补齐了门槛边的石板。两次跨门的落点见门前与门后。
 
-从塔顶转角能看见刚走过的北廊，最后通往出口的直廊有实墙。北廊桥边增设一盏高低双灯，桥面和塔顶看到的是同一个物件。[同机位改前、改后画面](../../../Screenshots/ParadoxSanctuary_V103/ChapterReview/实机视线对照.jpg)可与[本轮实机验证记录](../../../Screenshots/ParadoxSanctuary_V103/ChapterReview/Verification.json)对照。
+从塔顶转角能看见刚走过的北廊，最后通往出口的直廊有实墙。北廊桥边增设一盏高低双灯，桥面和塔顶看到的是同一个物件。同机位改前、改后画面可与本轮实机验证记录对照。
 
 复录时，独立包使用 `-level Level_C7_Opera -autoplay -operaChapterRoute <路线文件> -operaDetours -record <空目录>`。路线文件在包内的 `Contents/Resources/Data/StreamingAssets/OperaReviewRoute.json`。每次复录使用单独的输出目录。
 
@@ -43,4 +43,4 @@
 
 - 歌剧院五幕、切片反馈、10 主线与 4 支线，以及后续试玩和发布阶段见[第七章概念 v0.2](Level_C7_Concept_v0.2.md)。
 - 实装的幕表、提示页与终点见[歌剧院关卡数据](../../../Assets/_Project/Data/Levels/Level_C7_Opera.json)。两次过门的回归见[歌剧院至圣殿转场测试](../../../Assets/_Project/Tests/PlayMode/OperaStreetPassageTests.cs)。
-- 圣殿九段路线与分段时间见[主线行走记录](../../../Screenshots/ParadoxSanctuary_V103/WholeRoute/Verification.json)。夜街的落地视角见[过门后](../../../Screenshots/ParadoxSanctuary_V103/OperaHandoff/02-street.jpg)，渠桥和塔顶分别见[上层全景](../../../Screenshots/ParadoxSanctuary_V103/OverlookReadability/after/overlook.png)和[塔顶实机画面](../../../Screenshots/ParadoxSanctuary_V103/SummitPass/explore.png)。
+- 圣殿九段路线与分段时间见主线行走记录。夜街的落地视角见过门后，渠桥和塔顶分别见上层全景和塔顶实机画面。
