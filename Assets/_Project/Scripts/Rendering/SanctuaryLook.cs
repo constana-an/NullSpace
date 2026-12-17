@@ -236,6 +236,20 @@ namespace NullSpace.Rendering
 
         void LateUpdate() => Apply(false);
 
+        // Review aid for frame-time pairs (look on or off): -sanctuaryLookUncapped holds vSync off every frame
+        // without touching the saved display settings.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Uncap()
+        {
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sanctuaryLookUncapped") < 0) return;
+            RenderPipelineManager.beginContextRendering += (_, __) =>
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+            };
+            Debug.Log("[SanctuaryLook] uncapped frame timing");
+        }
+
         static bool Has(float[] a, int n = 1) => a != null && a.Length >= n;
         static float F(float[] a, float fallback) => Has(a) ? a[0] : fallback;
         static Color C(float[] a, Color fallback) => Has(a, 3) ? new Color(a[0], a[1], a[2], 1) : fallback;
