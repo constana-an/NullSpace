@@ -364,7 +364,7 @@
      0.57
     ],
     "sunIntensity": [
-     2.1
+     1.6
     ],
     "fogDensity": [
      0.009
@@ -379,10 +379,13 @@
      0.15
     ],
     "atmoShaftDist": [
-     40
+     25
     ],
     "atmoShaftPower": [
      5
+    ],
+    "atmoShaftSky": [
+     12
     ]
    }
   },

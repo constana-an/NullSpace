@@ -22,7 +22,8 @@ Shader "Hidden/NullSpace/SanctuaryAtmosphere"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float4 _AtmoCool, _AtmoWarm, _AtmoSun, _AtmoParams, _AtmoParams2;
-            // Sun shafts: x strength, y max march distance (m), z forward-scatter power; rgb of _AtmoShaftColor = sun colour.
+            // Sun shafts: x strength, y max march distance (m), z forward-scatter power, w march distance over sky pixels;
+            // rgb of _AtmoShaftColor = sun colour.
             float4 _AtmoShaft, _AtmoShaftColor;
 
             // Light that reaches the air along the view ray: march the main-light shadow map. Lit air through windows
@@ -77,7 +78,8 @@ Shader "Hidden/NullSpace/SanctuaryAtmosphere"
                 float s = pow(saturate(dot(dir, _AtmoSun.xyz)), sunPower);
                 float3 col = lerp(_AtmoCool.rgb, _AtmoWarm.rgb, s);
                 float a = sky ? 0 : saturate(f * maxA);
-                float3 shaft = Shafts(i.positionCS.xy, dir, sky ? _AtmoShaft.y : d);
+                // Over the sky only the near air counts: a full-length march there turns the whole sunset into a glow.
+                float3 shaft = Shafts(i.positionCS.xy, dir, sky ? min(_AtmoShaft.w, _AtmoShaft.y) : d);
                 return half4(col * a + shaft, a);
             }
             ENDHLSL

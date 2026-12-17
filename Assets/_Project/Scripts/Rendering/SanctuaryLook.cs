@@ -47,7 +47,7 @@ namespace NullSpace.Rendering
             public float[] exposure, contrast, saturation, temperature, tint, colorFilter;
             public float[] shadows, midtones, highlights, vignette, bloom, bloomThreshold;
             public float[] lampScale;
-            public float[] atmoCool, atmoWarm, atmoStart, atmoDensity, atmoMax, atmoHeight, atmoFalloff, atmoSunPower, atmoShaft, atmoShaftDist, atmoShaftPower;
+            public float[] atmoCool, atmoWarm, atmoStart, atmoDensity, atmoMax, atmoHeight, atmoFalloff, atmoSunPower, atmoShaft, atmoShaftDist, atmoShaftPower, atmoShaftSky;
         }
 
         [Serializable]
@@ -74,7 +74,7 @@ namespace NullSpace.Rendering
             public float exposure, contrast, saturation, temperature, tint, vignette, bloom, bloomThreshold, lampScale;
             public Vector4 shadows, midtones, highlights;
             public Color atmoCool, atmoWarm;
-            public float atmoStart, atmoDensity, atmoMax, atmoHeight, atmoFalloff, atmoSunPower, atmoShaft, atmoShaftDist, atmoShaftPower;
+            public float atmoStart, atmoDensity, atmoMax, atmoHeight, atmoFalloff, atmoSunPower, atmoShaft, atmoShaftDist, atmoShaftPower, atmoShaftSky;
             public float masonryWeather, masonryHazeOff, masonryDetail, masonryRain;
         }
 
@@ -278,7 +278,7 @@ namespace NullSpace.Rendering
             s.atmoStart = F(v.atmoStart, s.atmoStart); s.atmoDensity = F(v.atmoDensity, s.atmoDensity);
             s.atmoMax = F(v.atmoMax, s.atmoMax); s.atmoHeight = F(v.atmoHeight, s.atmoHeight);
             s.atmoFalloff = F(v.atmoFalloff, s.atmoFalloff); s.atmoSunPower = F(v.atmoSunPower, s.atmoSunPower);
-            s.atmoShaft = F(v.atmoShaft, s.atmoShaft); s.atmoShaftDist = F(v.atmoShaftDist, s.atmoShaftDist); s.atmoShaftPower = F(v.atmoShaftPower, s.atmoShaftPower);
+            s.atmoShaft = F(v.atmoShaft, s.atmoShaft); s.atmoShaftDist = F(v.atmoShaftDist, s.atmoShaftDist); s.atmoShaftPower = F(v.atmoShaftPower, s.atmoShaftPower); s.atmoShaftSky = F(v.atmoShaftSky, s.atmoShaftSky);
             s.masonryWeather = F(v.masonryWeather, s.masonryWeather); s.masonryHazeOff = F(v.masonryHazeOff, s.masonryHazeOff); s.masonryDetail = F(v.masonryDetail, s.masonryDetail); s.masonryRain = F(v.masonryRain, s.masonryRain);
             return s;
         }
@@ -307,7 +307,7 @@ namespace NullSpace.Rendering
             s.atmoStart = Mathf.Lerp(a.atmoStart, b.atmoStart, t); s.atmoDensity = Mathf.Lerp(a.atmoDensity, b.atmoDensity, t);
             s.atmoMax = Mathf.Lerp(a.atmoMax, b.atmoMax, t); s.atmoHeight = Mathf.Lerp(a.atmoHeight, b.atmoHeight, t);
             s.atmoFalloff = Mathf.Lerp(a.atmoFalloff, b.atmoFalloff, t); s.atmoSunPower = Mathf.Lerp(a.atmoSunPower, b.atmoSunPower, t);
-            s.atmoShaft = Mathf.Lerp(a.atmoShaft, b.atmoShaft, t); s.atmoShaftDist = Mathf.Lerp(a.atmoShaftDist, b.atmoShaftDist, t); s.atmoShaftPower = Mathf.Lerp(a.atmoShaftPower, b.atmoShaftPower, t);
+            s.atmoShaft = Mathf.Lerp(a.atmoShaft, b.atmoShaft, t); s.atmoShaftDist = Mathf.Lerp(a.atmoShaftDist, b.atmoShaftDist, t); s.atmoShaftPower = Mathf.Lerp(a.atmoShaftPower, b.atmoShaftPower, t); s.atmoShaftSky = Mathf.Lerp(a.atmoShaftSky, b.atmoShaftSky, t);
             s.masonryWeather = Mathf.Lerp(a.masonryWeather, b.masonryWeather, t); s.masonryHazeOff = Mathf.Lerp(a.masonryHazeOff, b.masonryHazeOff, t); s.masonryDetail = Mathf.Lerp(a.masonryDetail, b.masonryDetail, t); s.masonryRain = Mathf.Lerp(a.masonryRain, b.masonryRain, t);
             return s;
         }
@@ -326,7 +326,7 @@ namespace NullSpace.Rendering
                 shadows = new Vector4(1, 1, 1, 0), midtones = new Vector4(1, 1, 1, 0), highlights = new Vector4(1, 1, 1, 0),
                 vignette = 0, bloom = -1, bloomThreshold = -1, lampScale = 1,
                 atmoCool = new Color(.30f, .36f, .46f), atmoWarm = new Color(.9f, .62f, .40f),
-                atmoStart = 18, atmoDensity = 0, atmoMax = 0, atmoHeight = 0, atmoFalloff = .05f, atmoSunPower = 6, atmoShaft = 0, atmoShaftDist = 40, atmoShaftPower = 6
+                atmoStart = 18, atmoDensity = 0, atmoMax = 0, atmoHeight = 0, atmoFalloff = .05f, atmoSunPower = 6, atmoShaft = 0, atmoShaftDist = 40, atmoShaftPower = 6, atmoShaftSky = 40
             };
         }
 
@@ -396,7 +396,7 @@ namespace NullSpace.Rendering
             m_Vignette.smoothness.Override(.45f);
             if (m_Atmosphere) m_Atmosphere.Set(s.atmoCool, s.atmoWarm, toSun,
                 new Vector4(s.atmoStart, s.atmoDensity, s.atmoMax, s.atmoHeight), new Vector4(s.atmoFalloff, s.atmoSunPower, 0, 0),
-                new Vector4(s.atmoShaft, Mathf.Max(1, s.atmoShaftDist), s.atmoShaftPower, 0), s.sunColor * s.sunIntensity);
+                new Vector4(s.atmoShaft, Mathf.Max(1, s.atmoShaftDist), s.atmoShaftPower, Mathf.Max(0, s.atmoShaftSky)), s.sunColor * s.sunIntensity);
             Shader.SetGlobalFloat(s_MasonryWeather, s.masonryWeather);
             Shader.SetGlobalFloat(s_MasonryHaze, s.masonryHazeOff);
             Shader.SetGlobalFloat(s_MasonryDetail, m_DetailMap ? s.masonryDetail : 0);
