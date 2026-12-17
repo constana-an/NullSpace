@@ -677,7 +677,7 @@
     "resolution": 4096,
     "maxResolution": 4096,
     "margin": 2,
-    "texelsPerMetre": 43,
+    "texelsPerMetre": 38.84,
     "samples": 40,
     "previewSamples": 32,
     "device": "METAL",

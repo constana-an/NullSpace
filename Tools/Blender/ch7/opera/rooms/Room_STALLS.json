@@ -1352,7 +1352,7 @@
     "resolution": 8192,
     "maxResolution": 8192,
     "margin": 2,
-    "texelsPerMetre": 72,
+    "texelsPerMetre": 58.06,
     "samples": 64,
     "device": "METAL",
     "worldStrength": 0.041,

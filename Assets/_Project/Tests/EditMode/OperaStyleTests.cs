@@ -159,6 +159,42 @@ namespace NullSpace.Tests.EditMode
             }
         }
 
+        /// <summary>uv_atlas.py packs each room into the smallest width x height (multiples of 16), not a power-of-two
+        /// square. The importer must keep that size (a power-of-two rescale would resample the bake), and the tighter
+        /// packing must not buy its saving by lowering the baked density below the room's target.</summary>
+        [Test]
+        public void CompiledLightAtlases_KeepTheirPackedSizeAndDensity()
+        {
+            string folder = $"{OperaLevelStyle.CompiledFolder}/Level_C7_Opera";
+            Assume.That(System.IO.Directory.Exists(folder), "no compiled opera rooms");
+            string[] lights = System.IO.Directory.GetFiles(folder, "Light.exr", System.IO.SearchOption.AllDirectories)
+                .Select(p => p.Replace('\\', '/')).OrderBy(p => p).ToArray();
+            Assume.That(lights, Is.Not.Empty, "no compiled opera rooms");
+            foreach (string path in lights)
+            {
+                var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.That(ti.npotScale, Is.EqualTo(TextureImporterNPOTScale.None), path);
+                Assert.That(ti.GetPlatformTextureSettings("Standalone").format, Is.EqualTo(TextureImporterFormat.BC6H), path);
+                ti.GetSourceTextureWidthAndHeight(out int width, out int height);
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                Assert.That((texture.width, texture.height), Is.EqualTo((width, height)), $"{path} was resampled on import");
+                Assert.That(width % 4 == 0 && height % 4 == 0 && width <= 8192 && height <= 8192, Is.True, $"{path} {width}x{height}");
+
+                string room = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path));
+                var manifest = JsonUtility.FromJson<OperaCompiledRoom.ManifestData>(
+                    System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path), "manifest.json")));
+                string config = System.IO.File.ReadAllText($"{OperaLevelStyle.ScriptsFolder}/rooms/{room}.json");
+                var target = float.Parse(System.Text.RegularExpressions.Regex.Match(config, "\"texelsPerMetre\":\\s*([0-9.]+)").Groups[1].Value,
+                    System.Globalization.CultureInfo.InvariantCulture);
+                Assert.That(manifest.texelsPerMetre, Is.GreaterThanOrEqualTo(target * DensityFloor),
+                    $"{room} baked at {manifest.texelsPerMetre} texels/m, target {target}");
+            }
+        }
+
+        // Measured density sits a little under the packing density (charts are planar projections of slightly curved
+        // patches; the manifest rounds to 0.1). A packer that falls back to a lower density drops well below this.
+        const float DensityFloor = 0.995f;
+
         [Test]
         public void ChapterSevenUsesOperaStyle()
         {

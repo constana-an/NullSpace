@@ -1091,6 +1091,9 @@ namespace NullSpace.EditorTools
             ti.mipmapEnabled = false;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.filterMode = FilterMode.Bilinear;
+            // uv_atlas.py packs each room into the smallest width x height (multiples of 16), not a power-of-two
+            // square; rescaling to a power of two would resample the baked light.
+            ti.npotScale = TextureImporterNPOTScale.None;
             ti.maxTextureSize = 8192;
             ti.textureCompression = TextureImporterCompression.CompressedHQ;
             TextureImporterPlatformSettings ps = ti.GetPlatformTextureSettings("Standalone");

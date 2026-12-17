@@ -26,6 +26,7 @@
   ],
   "bake": {
     "resolution": 1024,
+    "maxSide": 1024,
     "margin": 5,
     "texelsPerMetre": 40,
     "samples": 48,

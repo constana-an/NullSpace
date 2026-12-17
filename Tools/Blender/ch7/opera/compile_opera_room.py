@@ -207,10 +207,9 @@ def doorway_context(room, config, buffer):
 
 def atlas(shell, settings):
     scene = bpy.context.scene
-    resolution = settings["resolution"]
     data = shell.data
-    settings["resolution"] = unwrap(data,resolution,settings["margin"],settings["texelsPerMetre"],
-                                    settings.get("maxResolution",resolution))
+    # 图集宽高按内容定（各不超过 maxSide，Unity 导入上限 8192）；旧的 resolution / maxResolution 不再决定尺寸。
+    settings["atlas"] = unwrap(data,settings["margin"],settings["texelsPerMetre"],settings.get("maxSide",8192))[:2]
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = settings["samples"]
@@ -306,8 +305,8 @@ def denoise_atlas(raw, target):
 
 def bake(shell, environment, settings, path):
     scene = bpy.context.scene
-    res = settings["resolution"]
-    image = bpy.data.images.new("Light",res,res,alpha=False,float_buffer=True)
+    width,height = settings["atlas"]
+    image = bpy.data.images.new("Light",width,height,alpha=False,float_buffer=True)
     image.colorspace_settings.name = "Non-Color"
     original = list(shell.data.materials)
     swapped = {}
@@ -347,10 +346,10 @@ def bake(shell, environment, settings, path):
     finite = np.isfinite(pixels)
     if not finite.all():
         # Cycles 穿过薄几何时可能给少量未定义采样。只补这些采样，保留有效像素。
-        rgba = pixels.reshape(res,res,4)
-        bad = ~finite.reshape(res,res,4).all(axis=2)
+        rgba = pixels.reshape(height,width,4)
+        bad = ~finite.reshape(height,width,4).all(axis=2)
         bad_count = int(bad.sum())
-        if bad_count > res*res*.002:
+        if bad_count > width*height*.002:
             raise ValueError(f"图集有 {bad_count} 个非有限像素")
         y,x = np.nonzero(bad)
         padded = np.pad(rgba,((1,1),(1,1),(0,0)),mode="edge")
@@ -505,7 +504,7 @@ def run(args):
     settings = config["bake"].copy()
     work = ROOT / "Tools/Blender/ch7/opera/.work"
     if args.draft:
-        settings.update(resolution=1024,maxResolution=1024,samples=8,margin=2)
+        settings.update(maxSide=1024,samples=8,margin=2)
     bpy.ops.wm.open_mainfile(filepath=str(SOURCE),load_ui=False)
     scene = bpy.context.scene
     sources = list(scene.objects)
@@ -557,6 +556,10 @@ def run(args):
     values = np.empty(len(uv1.uv)*2,np.float32)
     uv1.uv.foreach_get("vector", values)
     print(f"UV {args.room} {uv1.name} {len(values)//2} loops {values.min():.5f}..{values.max():.5f}",flush=True)
+    if args.pack_only:
+        width,height = settings["atlas"]
+        print(f"PACK {args.room} {width}x{height} {time.monotonic()-start:.1f}s",flush=True)
+        return
     lights = [add_light(spec) for spec in (config.get("lights",[])+config.get("contextLights",[]))]
     if glow:
         glow.hide_render = True
@@ -580,13 +583,13 @@ def run(args):
         if tris > cap:
             raise ValueError(f"{args.room} {tris} 三角面超出 {cap}")
         slots = {mat.name:mat for obj in exported for mat in obj.data.materials}
-        res = settings["resolution"]
+        width,height = settings["atlas"]
         uv1 = shell.data.uv_layers["LightUV"]
         uv_area = 0
         for tri in shell.data.loop_triangles:
             a,b,c = [uv1.uv[i].vector for i in tri.loops]
             uv_area += abs((b-a).cross(c-a))/2
-        density = res*math.sqrt(uv_area/sum(p.area for p in shell.data.polygons))
+        density = math.sqrt(width*height*uv_area/sum(p.area for p in shell.data.polygons))
         print(f"DENSITY {args.room} {density:.2f} texels/m (target {settings['texelsPerMetre']})",flush=True)
         manifest = dict(hash=args.hash,room=args.room,tris=tris,
                         texelsPerMetre=round(density,1),exposure=exposure,
@@ -599,7 +602,7 @@ def run(args):
         (staging / "manifest.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+"\n")
         for name in ("Light.exr","Room.fbx","manifest.json"):
             os.replace(staging / name,out / name)
-    print(f"COMPILED {args.room} tris={tris} materials={len(slots)} atlas={res}x{res}",flush=True)
+    print(f"COMPILED {args.room} tris={tris} materials={len(slots)} atlas={width}x{height}",flush=True)
     print(f"SECONDS {args.room} {time.monotonic()-start:.2f}",flush=True)
     if args.shots or args.draft or os.environ.get("OPERA_SHOTS") == "1":
         for marker_obj in markers:
@@ -645,5 +648,6 @@ if __name__ == "__main__":
     parser.add_argument("hash")
     parser.add_argument("--shots",action="store_true")
     parser.add_argument("--draft",action="store_true")
+    parser.add_argument("--pack-only",action="store_true",help="只排 LightUV 图集并报告宽高，不烘焙、不写文件")
     parser.add_argument("--exposure-tests",nargs="*",type=float,default=[])
     run(parser.parse_args(sys.argv[sys.argv.index("--")+1:]))
