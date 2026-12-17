@@ -31,6 +31,16 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(data.zones.Length, data.zones.Select(z => z.name).Distinct().Count(), "zone names");
         }
 
+        [Test]
+        public void DetailMap_IsLinearAndLoadable()
+        {
+            var map = Resources.Load<Texture2D>(SanctuaryLook.DetailMapPath);
+            Assert.IsNotNull(map, SanctuaryLook.DetailMapPath);
+            var importer = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(UnityEditor.AssetDatabase.GetAssetPath(map));
+            Assert.IsFalse(importer.sRGBTexture, "packed detail data must be linear");
+            StringAssert.StartsWith("Assets/ThirdParty/", UnityEditor.AssetDatabase.GetAssetPath(map));
+        }
+
         // The night street is the chapter's reference picture: it keeps its original grade and gets no added haze.
         [Test]
         public void LookData_StreetKeepsReferenceGrade()

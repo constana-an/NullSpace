@@ -64,7 +64,27 @@ Shader "NullSpace/Opera/CourtMasonry"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
             // Cinematic v2 (SanctuaryLook sets these globals; 0 in every other context = the old look).
-            float _SanctuaryV2Masonry, _SanctuaryV2Haze;
+            float _SanctuaryV2Masonry, _SanctuaryV2Haze, _SanctuaryV2Detail;
+            // Packed CC0 detail (ambientCG Concrete012): R albedo ratio, G roughness offset, BA normal XY. Linear.
+            TEXTURE2D(_SanctuaryV2DetailMap); SAMPLER(sampler_SanctuaryV2DetailMap);
+
+            half4 DetailTap(float2 uv)
+            {
+                // Two incommensurate scales so the 1.7 m tile never repeats visibly across an ashlar field.
+                half4 a = SAMPLE_TEXTURE2D(_SanctuaryV2DetailMap,sampler_SanctuaryV2DetailMap,uv*.59);
+                half4 b = SAMPLE_TEXTURE2D(_SanctuaryV2DetailMap,sampler_SanctuaryV2DetailMap,float2(uv.y,-uv.x)*1.83+.37);
+                return lerp(a,b,.38h);
+            }
+
+            // Triplanar detail: returns R/G in xy and a world-space normal offset in zw/w via out param.
+            half2 Detail(float3 p, half3 n, out half3 dn)
+            {
+                half3 w = pow(abs(n),4); w /= w.x+w.y+w.z;
+                half4 x = DetailTap(p.zy), y = DetailTap(p.xz), z = DetailTap(p.xy);
+                half2 nx = x.zw*2-1, ny = y.zw*2-1, nz = z.zw*2-1;
+                dn = half3(0,nx.y,nx.x)*w.x + half3(ny.x,0,ny.y)*w.y + half3(nz.x,nz.y,0)*w.z;
+                return x.xy*w.x + y.xy*w.y + z.xy*w.z;
+            }
 
             float Hash3(float3 c)
             {
@@ -91,6 +111,14 @@ Shader "NullSpace/Opera/CourtMasonry"
                 half amount = _SanctuaryV2Masonry * (1-smoothstep(11.5,13.5,p.z));
                 if (amount <= 0) return;
                 half wall = 1-abs(n.y);
+                if (_SanctuaryV2Detail > 0)
+                {
+                    half3 unused;
+                    half2 d = Detail(p,n,unused);
+                    half k = amount*_SanctuaryV2Detail;
+                    stone.albedo *= 1 + k*(d.x-.5h)*4.2h;          // grain std ≈ ±15 %
+                    stone.smoothness = saturate(stone.smoothness - k*(d.y-.5h)*1.1h);
+                }
                 float broad = ValueNoise(p*.31) * .62 + ValueNoise(p*.93+7.1) * .38;
                 half tone = lerp(.84h,1.09h,broad);
                 stone.albedo *= lerp(1,tone,amount);
@@ -196,6 +224,12 @@ Shader "NullSpace/Opera/CourtMasonry"
                 InputData data;
                 Weather(p,n,stone);
                 InitializeInputData(i,stone.normalTS,data);
+                half detailN = _SanctuaryV2Masonry*_SanctuaryV2Detail*(1-smoothstep(11.5,13.5,p.z))*(1-.6h*distant);
+                if (detailN > 0)
+                {
+                    half3 dn; Detail(p,n,dn);
+                    data.normalWS = normalize(data.normalWS + dn*(.3h*detailN)); // stronger tilts trade raking sun for sky reflection
+                }
                 InitializeBakedGIData(i,data);
                 // Vary the stone along the damp base. No animated or sub-pixel grain.
                 float dry = smoothstep(-5,-.45,p.y+.31*sin(p.x*1.8+p.z*.91));
