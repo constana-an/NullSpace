@@ -165,7 +165,10 @@ namespace NullSpace.Playtests
             eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
             // Cinematic v2 colour script (lights, sky, fog, grade only). -sanctuaryLook off keeps the old look.
             if (gameObject.scene.name == NullSpace.Rendering.SanctuaryTerraces.CampaignScene)
+            {
                 NullSpace.Rendering.SanctuaryLook.Install(gameObject.scene, eye.transform, Terraces);
+                NullSpace.Rendering.SanctuaryGraybox.Install(gameObject.scene);   // review proxies, off by default
+            }
             cameraData = eye.GetUniversalAdditionalCameraData();
             MatchOcclusionResolution();
             var root = menu.rootVisualElement;

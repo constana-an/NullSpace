@@ -1,0 +1,252 @@
+{
+ "note": "Cinematic v2 court graybox: render-only proxies on the court face of the street wall (z 11.38). Coordinates are world space.",
+ "boxes": [
+  {
+   "name": "SM_PS_V2Court_Proxy_Foundation_W",
+   "min": [
+    -8.5,
+    -0.1,
+    11.12
+   ],
+   "max": [
+    -1.0,
+    0.45,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_LandingCourse_W",
+   "min": [
+    -8.5,
+    1.38,
+    11.22
+   ],
+   "max": [
+    1.0,
+    1.92,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_LandingCourse_E",
+   "min": [
+    5.0,
+    1.42,
+    11.22
+   ],
+   "max": [
+    14.5,
+    1.92,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_StringCourse_W",
+   "min": [
+    -8.5,
+    4.95,
+    11.17
+   ],
+   "max": [
+    1.0,
+    5.25,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_StringCourse_E",
+   "min": [
+    5.0,
+    4.95,
+    11.17
+   ],
+   "max": [
+    14.5,
+    5.25,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Pilaster_0",
+   "min": [
+    -8.5,
+    0.4,
+    11.26
+   ],
+   "max": [
+    -7.9,
+    7.5,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Capital_0",
+   "min": [
+    -8.58,
+    7.42,
+    11.14
+   ],
+   "max": [
+    -7.82,
+    7.74,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Pilaster_1",
+   "min": [
+    -4.9,
+    0.4,
+    11.26
+   ],
+   "max": [
+    -4.3,
+    7.5,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Capital_1",
+   "min": [
+    -4.98,
+    7.42,
+    11.14
+   ],
+   "max": [
+    -4.22,
+    7.74,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Pilaster_2",
+   "min": [
+    0.4,
+    1.85,
+    11.26
+   ],
+   "max": [
+    1.0,
+    7.5,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Capital_2",
+   "min": [
+    0.32,
+    7.42,
+    11.14
+   ],
+   "max": [
+    1.08,
+    7.74,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Pilaster_3",
+   "min": [
+    5.0,
+    1.85,
+    11.26
+   ],
+   "max": [
+    5.6,
+    7.5,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Capital_3",
+   "min": [
+    4.92,
+    7.42,
+    11.14
+   ],
+   "max": [
+    5.68,
+    7.74,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Pilaster_4",
+   "min": [
+    9.45,
+    1.85,
+    11.26
+   ],
+   "max": [
+    10.05,
+    7.5,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Capital_4",
+   "min": [
+    9.37,
+    7.42,
+    11.14
+   ],
+   "max": [
+    10.13,
+    7.74,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Pilaster_5",
+   "min": [
+    13.9,
+    1.85,
+    11.26
+   ],
+   "max": [
+    14.5,
+    7.5,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Capital_5",
+   "min": [
+    13.82,
+    7.42,
+    11.14
+   ],
+   "max": [
+    14.58,
+    7.74,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Scupper_0",
+   "min": [
+    -6.5600000000000005,
+    7.28,
+    10.8
+   ],
+   "max": [
+    -6.24,
+    7.5,
+    11.44
+   ]
+  },
+  {
+   "name": "SM_PS_V2Court_Proxy_Scupper_1",
+   "min": [
+    11.84,
+    7.28,
+    10.8
+   ],
+   "max": [
+    12.16,
+    7.5,
+    11.44
+   ]
+  }
+ ]
+}
