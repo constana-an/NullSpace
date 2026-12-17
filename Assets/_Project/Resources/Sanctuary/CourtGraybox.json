@@ -1,251 +1,199 @@
 {
- "note": "Cinematic v2 court graybox: render-only proxies on the court face of the street wall (z 11.38). Coordinates are world space.",
+ "note": "Cinematic v2 court graybox round 2: arcade terrace edges and soffit beams (street-wall round is formal: SanctuaryCourtWall). World space, render-only.",
  "boxes": [
   {
-   "name": "SM_PS_V2Court_Proxy_Foundation_W",
+   "name": "SM_PS_V2Arcade_Proxy_W_EdgeBead",
    "min": [
-    -8.5,
-    -0.1,
-    11.12
+    -13.46,
+    0.62,
+    -13.0
    ],
    "max": [
-    -1.0,
-    0.45,
-    11.44
+    -13.28,
+    0.78,
+    4.0
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_LandingCourse_W",
+   "name": "SM_PS_V2Arcade_Proxy_W_EdgeCornice",
    "min": [
-    -8.5,
-    1.38,
-    11.22
+    -13.46,
+    1.3,
+    -13.0
    ],
    "max": [
-    1.0,
-    1.92,
-    11.44
+    -13.2,
+    1.46,
+    4.0
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_LandingCourse_E",
+   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_0",
    "min": [
-    5.0,
-    1.42,
-    11.22
+    -18.9,
+    0.36,
+    -12.2
    ],
    "max": [
-    14.5,
-    1.92,
-    11.44
+    -13.45,
+    0.7,
+    -11.8
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_StringCourse_W",
+   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_1",
    "min": [
-    -8.5,
-    4.95,
-    11.17
+    -18.9,
+    0.36,
+    -8.2
    ],
    "max": [
-    1.0,
-    5.25,
-    11.44
+    -13.45,
+    0.7,
+    -7.8
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_StringCourse_E",
+   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_2",
    "min": [
-    5.0,
-    4.95,
-    11.17
+    -18.9,
+    0.36,
+    -4.2
    ],
    "max": [
-    14.5,
-    5.25,
-    11.44
+    -13.45,
+    0.7,
+    -3.8
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Pilaster_0",
+   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_3",
    "min": [
-    -8.5,
-    0.4,
-    11.26
+    -18.9,
+    0.36,
+    0.8
    ],
    "max": [
-    -7.9,
-    7.5,
-    11.44
+    -13.45,
+    0.7,
+    1.2
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Capital_0",
+   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_4",
    "min": [
-    -8.58,
-    7.42,
-    11.14
+    -18.9,
+    0.36,
+    3.4
    ],
    "max": [
-    -7.82,
-    7.74,
-    11.44
+    -13.45,
+    0.7,
+    3.8
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Pilaster_1",
+   "name": "SM_PS_V2Arcade_Proxy_E_EdgeBead",
    "min": [
-    -4.9,
-    0.4,
-    11.26
+    8.9,
+    0.6,
+    -13.0
    ],
    "max": [
-    -4.3,
-    7.5,
-    11.44
+    9.08,
+    0.76,
+    9.6
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Capital_1",
+   "name": "SM_PS_V2Arcade_Proxy_E_EdgeCornice",
    "min": [
-    -4.98,
-    7.42,
-    11.14
+    8.82,
+    1.3,
+    -13.0
    ],
    "max": [
-    -4.22,
-    7.74,
-    11.44
+    9.08,
+    1.46,
+    9.6
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Pilaster_2",
+   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_0",
    "min": [
-    0.4,
-    1.85,
-    11.26
+    9.07,
+    0.34,
+    -12.2
    ],
    "max": [
-    1.0,
-    7.5,
-    11.44
+    17.75,
+    0.68,
+    -11.8
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Capital_2",
+   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_1",
    "min": [
-    0.32,
-    7.42,
-    11.14
+    9.07,
+    0.34,
+    -7.4
    ],
    "max": [
-    1.08,
-    7.74,
-    11.44
+    17.75,
+    0.68,
+    -7.0
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Pilaster_3",
+   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_2",
    "min": [
-    5.0,
-    1.85,
-    11.26
+    9.07,
+    0.34,
+    -4.2
    ],
    "max": [
-    5.6,
-    7.5,
-    11.44
+    17.75,
+    0.68,
+    -3.8
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Capital_3",
+   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_3",
    "min": [
-    4.92,
-    7.42,
-    11.14
+    9.07,
+    0.34,
+    0.8
    ],
    "max": [
-    5.68,
-    7.74,
-    11.44
+    17.75,
+    0.68,
+    1.2
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Pilaster_4",
+   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_4",
    "min": [
-    9.45,
-    1.85,
-    11.26
+    9.07,
+    0.34,
+    4.8
    ],
    "max": [
-    10.05,
-    7.5,
-    11.44
+    17.75,
+    0.68,
+    5.2
    ]
   },
   {
-   "name": "SM_PS_V2Court_Proxy_Capital_4",
+   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_5",
    "min": [
-    9.37,
-    7.42,
-    11.14
+    9.07,
+    0.34,
+    8.6
    ],
    "max": [
-    10.13,
-    7.74,
-    11.44
-   ]
-  },
-  {
-   "name": "SM_PS_V2Court_Proxy_Pilaster_5",
-   "min": [
-    13.9,
-    1.85,
-    11.26
-   ],
-   "max": [
-    14.5,
-    7.5,
-    11.44
-   ]
-  },
-  {
-   "name": "SM_PS_V2Court_Proxy_Capital_5",
-   "min": [
-    13.82,
-    7.42,
-    11.14
-   ],
-   "max": [
-    14.58,
-    7.74,
-    11.44
-   ]
-  },
-  {
-   "name": "SM_PS_V2Court_Proxy_Scupper_0",
-   "min": [
-    -6.5600000000000005,
-    7.28,
-    10.8
-   ],
-   "max": [
-    -6.24,
-    7.5,
-    11.44
-   ]
-  },
-  {
-   "name": "SM_PS_V2Court_Proxy_Scupper_1",
-   "min": [
-    11.84,
-    7.28,
-    10.8
-   ],
-   "max": [
-    12.16,
-    7.5,
-    11.44
+    17.75,
+    0.68,
+    9.0
    ]
   }
  ]

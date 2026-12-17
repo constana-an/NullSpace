@@ -7,26 +7,38 @@ namespace NullSpace.Tests.EditMode
 {
     public sealed class SanctuaryGrayboxTests
     {
-        const float WallZ = 11.38f;
-
         static SanctuaryGraybox.Data Load() =>
             JsonUtility.FromJson<SanctuaryGraybox.Data>(Resources.Load<TextAsset>(SanctuaryGraybox.DataPath).text);
 
-        // Proxies sit on the court face of the street wall and never reach into the landing walkway
-        // (y 1.5, z 9.8–11.2 for x ≥ -1) further than a moulding can without clipping the player camera.
+        static Bounds Box(SanctuaryGraybox.Box b)
+        {
+            var r = new Bounds();
+            r.SetMinMax(new Vector3(b.min[0], b.min[1], b.min[2]), new Vector3(b.max[0], b.max[1], b.max[2]));
+            return r;
+        }
+
+        // Walkable volumes in the water court the proxies must stay out of: the court floor (y -4.5) and the
+        // west and east terraces (y 1.5), each to head height.
+        static readonly Bounds[] Walk =
+        {
+            Range(new Vector3(-19f, -4.5f, -13f), new Vector3(18f, -2.4f, 12f)),
+            Range(new Vector3(-19f, 1.47f, -13f), new Vector3(-13.4f, 3.6f, 4f)),
+            Range(new Vector3(9.02f, 1.47f, -13f), new Vector3(17.8f, 3.6f, 9.8f)),
+        };
+
+        static Bounds Range(Vector3 min, Vector3 max) { var b = new Bounds(); b.SetMinMax(min, max); return b; }
+
         [Test]
-        public void CourtGraybox_StaysOnTheWallAndOutOfTheWalkway()
+        public void CourtGraybox_IsWellFormedAndOutOfWalkways()
         {
             var data = Load();
             Assert.That(data.boxes, Is.Not.Empty);
             foreach (var b in data.boxes)
             {
-                StringAssert.StartsWith("SM_PS_V2Court_Proxy_", b.name);
+                StringAssert.Contains("_Proxy_", b.name);
                 for (int i = 0; i < 3; i++) Assert.Less(b.min[i], b.max[i], b.name);
-                Assert.GreaterOrEqual(b.max[2], WallZ, b.name + " must be anchored into the wall");
-                Assert.LessOrEqual(WallZ - b.min[2], .6f, b.name + " projects too far");
-                bool overWalkway = b.max[0] > -1f && b.min[1] < 3.6f && b.max[1] > 1.5f;
-                if (overWalkway) Assert.LessOrEqual(WallZ - b.min[2], .161f, b.name + " intrudes into the landing");
+                var box = Box(b);
+                foreach (var w in Walk) Assert.IsFalse(box.Intersects(w), $"{b.name} enters walkable volume {w}");
             }
         }
 
