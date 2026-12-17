@@ -1,0 +1,469 @@
+{
+ "look": {
+  "sunYaw": [
+   2.59
+  ],
+  "sunPitch": [
+   15
+  ],
+  "sunColor": [
+   1.0,
+   0.82,
+   0.64
+  ],
+  "sunIntensity": [
+   1.75
+  ],
+  "sunShadow": [
+   0.9
+  ],
+  "ambientSky": [
+   0.44,
+   0.52,
+   0.68
+  ],
+  "ambientEquator": [
+   0.41,
+   0.42,
+   0.46
+  ],
+  "ambientGround": [
+   0.27,
+   0.24,
+   0.22
+  ],
+  "fogColor": [
+   0.36,
+   0.39,
+   0.47
+  ],
+  "fogDensity": [
+   0.0055
+  ],
+  "skyGlow": [
+   1.1
+  ],
+  "stoneGlow": [
+   1.0
+  ],
+  "exposure": [
+   0.5
+  ],
+  "contrast": [
+   10
+  ],
+  "saturation": [
+   -1
+  ],
+  "colorFilter": [
+   1.0,
+   0.995,
+   0.99
+  ],
+  "shadows": [
+   0.97,
+   1.0,
+   1.06,
+   0
+  ],
+  "midtones": [
+   1,
+   1,
+   1,
+   0
+  ],
+  "highlights": [
+   1.03,
+   1.0,
+   0.95,
+   0
+  ],
+  "vignette": [
+   0.15
+  ],
+  "atmoCool": [
+   0.36,
+   0.42,
+   0.54
+  ],
+  "atmoWarm": [
+   1.1,
+   0.74,
+   0.46
+  ],
+  "atmoStart": [
+   20
+  ],
+  "atmoDensity": [
+   0.012
+  ],
+  "atmoMax": [
+   0.55
+  ],
+  "atmoHeight": [
+   6
+  ],
+  "atmoFalloff": [
+   0.035
+  ],
+  "atmoSunPower": [
+   5
+  ],
+  "masonryWeather": [
+   1
+  ],
+  "masonryHazeOff": [
+   1
+  ]
+ },
+ "zones": [
+  {
+   "name": "street",
+   "min": [
+    -4,
+    -1,
+    13.5
+   ],
+   "max": [
+    10,
+    14,
+    31
+   ],
+   "blend": 4,
+   "look": {
+    "ambientSky": [
+     0.54,
+     0.62,
+     0.73
+    ],
+    "ambientEquator": [
+     0.43,
+     0.46,
+     0.52
+    ],
+    "ambientGround": [
+     0.24,
+     0.25,
+     0.28
+    ],
+    "fogColor": [
+     0.277,
+     0.335,
+     0.401
+    ],
+    "fogDensity": [
+     0.0082
+    ],
+    "exposure": [
+     0.68
+    ],
+    "contrast": [
+     6
+    ],
+    "saturation": [
+     -5
+    ],
+    "colorFilter": [
+     0.974,
+     0.99,
+     1.0
+    ],
+    "shadows": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "highlights": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "vignette": [
+     0.1
+    ],
+    "sunIntensity": [
+     1.3
+    ],
+    "atmoMax": [
+     0
+    ]
+   }
+  },
+  {
+   "name": "court",
+   "min": [
+    -30,
+    -6,
+    -6
+   ],
+   "max": [
+    19,
+    12,
+    13
+   ],
+   "blend": 5,
+   "look": {
+    "atmoStart": [
+     30
+    ],
+    "atmoMax": [
+     0.38
+    ]
+   }
+  },
+  {
+   "name": "cistern",
+   "min": [
+    -52,
+    -7,
+    2.5
+   ],
+   "max": [
+    -28.5,
+    0.5,
+    13
+   ],
+   "blend": 3,
+   "look": {
+    "ambientSky": [
+     0.54,
+     0.62,
+     0.73
+    ],
+    "ambientEquator": [
+     0.43,
+     0.46,
+     0.52
+    ],
+    "ambientGround": [
+     0.24,
+     0.25,
+     0.28
+    ],
+    "exposure": [
+     0.68
+    ],
+    "contrast": [
+     8
+    ],
+    "saturation": [
+     -3
+    ],
+    "atmoMax": [
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "service",
+   "min": [
+    -60,
+    -7,
+    -1
+   ],
+   "max": [
+    -52,
+    5,
+    13
+   ],
+   "blend": 3,
+   "look": {
+    "ambientSky": [
+     0.52,
+     0.6,
+     0.72
+    ],
+    "ambientEquator": [
+     0.43,
+     0.46,
+     0.52
+    ],
+    "ambientGround": [
+     0.25,
+     0.25,
+     0.27
+    ],
+    "exposure": [
+     0.7
+    ],
+    "contrast": [
+     8
+    ],
+    "atmoMax": [
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "waterway",
+   "min": [
+    -82,
+    5,
+    -14
+   ],
+   "max": [
+    -50,
+    13,
+    -1
+   ],
+   "blend": 8,
+   "look": {
+    "sunPitch": [
+     12
+    ],
+    "sunColor": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "ambientSky": [
+     0.48,
+     0.55,
+     0.7
+    ]
+   }
+  },
+  {
+   "name": "nave",
+   "min": [
+    -96,
+    4,
+    -33
+   ],
+   "max": [
+    -70,
+    18,
+    -14
+   ],
+   "blend": 6,
+   "look": {
+    "sunPitch": [
+     10
+    ],
+    "sunColor": [
+     1.0,
+     0.78,
+     0.57
+    ],
+    "sunIntensity": [
+     2.1
+    ],
+    "fogDensity": [
+     0.009
+    ],
+    "ambientSky": [
+     0.48,
+     0.55,
+     0.7
+    ],
+    "exposure": [
+     0.68
+    ]
+   }
+  },
+  {
+   "name": "bridge",
+   "min": [
+    -82,
+    9,
+    -40
+   ],
+   "max": [
+    -14,
+    15,
+    -29
+   ],
+   "blend": 8,
+   "look": {
+    "sunPitch": [
+     8
+    ],
+    "sunColor": [
+     1.0,
+     0.76,
+     0.54
+    ],
+    "sunIntensity": [
+     2.0
+    ],
+    "skyGlow": [
+     1.25
+    ]
+   }
+  },
+  {
+   "name": "tower",
+   "min": [
+    -14,
+    9,
+    -46
+   ],
+   "max": [
+    5,
+    16.3,
+    -30
+   ],
+   "blend": 2,
+   "look": {
+    "ambientSky": [
+     0.52,
+     0.6,
+     0.72
+    ],
+    "ambientEquator": [
+     0.43,
+     0.46,
+     0.52
+    ],
+    "exposure": [
+     0.68
+    ],
+    "atmoMax": [
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "summit",
+   "min": [
+    -16,
+    15.8,
+    -48
+   ],
+   "max": [
+    6,
+    22,
+    -27
+   ],
+   "blend": 5,
+   "look": {
+    "sunPitch": [
+     4.76
+    ],
+    "sunColor": [
+     1.0,
+     0.7,
+     0.48
+    ],
+    "sunIntensity": [
+     1.9
+    ],
+    "skyGlow": [
+     0.91
+    ],
+    "ambientSky": [
+     0.4,
+     0.44,
+     0.6
+    ],
+    "fogColor": [
+     0.45,
+     0.41,
+     0.45
+    ]
+   }
+  }
+ ]
+}

@@ -218,5 +218,50 @@ Shader "NullSpace/Sanctuary/TerraceStone"
    }
    ENDHLSL
   }
+
+  // Cinematic v2: the terrain joins the depth / normals prepass, so SSAO edges and the
+  // Sanctuary atmosphere see it instead of the buildings behind it. Same vertex transform.
+  Pass
+  {
+   Name "DepthOnly"
+   Tags { "LightMode"="DepthOnly" }
+   ZWrite On ColorMask R
+   HLSLPROGRAM
+   #pragma vertex vert
+   #pragma fragment frag
+   #pragma target 3.5
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   struct A {float3 p:POSITION;};
+   struct V {float4 pos:SV_POSITION;};
+   V vert(A i){V o; o.pos=TransformObjectToHClip(i.p); return o;}
+   half frag(V i):SV_Target { return i.pos.z; }
+   ENDHLSL
+  }
+  Pass
+  {
+   Name "DepthNormals"
+   Tags { "LightMode"="DepthNormals" }
+   ZWrite On
+   HLSLPROGRAM
+   #pragma vertex vert
+   #pragma fragment frag
+   #pragma target 3.5
+   #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+   struct A {float3 p:POSITION;};
+   struct V {float4 pos:SV_POSITION; float3 w:TEXCOORD0;};
+   V vert(A i){V o; o.pos=TransformObjectToHClip(i.p); o.w=TransformObjectToWorld(i.p); return o;}
+   half4 frag(V i, bool front:SV_IsFrontFace):SV_Target
+   {
+    float3 n=normalize(cross(ddy(i.w),ddx(i.w)));
+    if(dot(n,_WorldSpaceCameraPos.xyz-i.w)<0) n=-n;
+   #if defined(_GBUFFER_NORMALS_OCT)
+    float2 o=PackNormalOctQuadEncode(n); return half4(saturate(o*.5+.5),0,0);
+   #else
+    return half4(n,0);
+   #endif
+   }
+   ENDHLSL
+  }
  }
 }

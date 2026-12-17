@@ -27,6 +27,7 @@ namespace NullSpace.Rendering
         public int VertexCount { get; private set; }
         public int ColliderCount => GetComponentsInChildren<Collider>(true).Length;
         public Material Sky => m_Sky;
+        public Material Stone => m_Stone;
 
         /// <summary>World-space mesh at the scene root of <paramref name="scene"/>.</summary>
         public static SanctuaryTerraces Install(Scene scene)

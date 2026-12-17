@@ -163,6 +163,9 @@ namespace NullSpace.Playtests
             gameObject.AddComponent<V12AmbientFx>(); // V12 step 06: lamp dust + fall mist (-nov12fx / -nov12dust / -nov12mist)
             if (timer != null) lightMs = timer.Elapsed.TotalMilliseconds - progressMs - audioMs - teleportMs;
             eye = player.GetComponentInChildren<PlayerCamera>().ViewCamera;
+            // Cinematic v2 colour script (lights, sky, fog, grade only). -sanctuaryLook off keeps the old look.
+            if (gameObject.scene.name == NullSpace.Rendering.SanctuaryTerraces.CampaignScene)
+                NullSpace.Rendering.SanctuaryLook.Install(gameObject.scene, eye.transform, Terraces);
             cameraData = eye.GetUniversalAdditionalCameraData();
             MatchOcclusionResolution();
             var root = menu.rootVisualElement;
