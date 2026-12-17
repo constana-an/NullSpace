@@ -25,6 +25,14 @@ namespace NullSpace.Rendering
         static readonly int s_MasonryDetailMap = Shader.PropertyToID("_SanctuaryV2DetailMap");
         public const string DetailMapPath = "Sanctuary/T_SanctuaryStoneDetail";
         Texture2D m_DetailMap;
+        // Masonry role tags written into the unused _Parallax slot of the runtime CourtMasonry copies.
+        public static readonly Dictionary<string, float> PavingRoles = new Dictionary<string, float>
+        {
+            { "M_PS_DarkSubstructure", 2f },            // substructure laid as court paving
+            { "CourtHoned_M_PS_WetPavingSlate", 3f },   // dark slate flags
+        };
+        public const string MasonryShader = "NullSpace/Opera/CourtMasonry";
+        static readonly int s_Parallax = Shader.PropertyToID("_Parallax");
 
         [Serializable]
         public sealed class Values
@@ -82,6 +90,36 @@ namespace NullSpace.Rendering
         SanctuaryAtmosphere m_Atmosphere;
         readonly List<(Light light, float intensity)> m_Lamps = new();
         Vector4 m_SkySun0, m_SkyMist0;
+        // The campaign's ambient SH is baked into its LightingData; changing the trilight colours at run time
+        // does not rebuild it. Add the difference between the zone's trilight and the scene's own instead.
+        SphericalHarmonicsL2 m_Probe0;
+        Color m_Sky0, m_Equator0, m_Ground0;
+        bool m_ProbeBound;
+        static Vector3[] s_ShDirs;
+        static float s_ShScale;
+
+        public static SphericalHarmonicsL2 Trilight(Color sky, Color equator, Color ground)
+        {
+            if (s_ShDirs == null)
+            {
+                const int n = 128;
+                s_ShDirs = new Vector3[n];
+                for (int i = 0; i < n; i++)
+                {
+                    float y = 1 - 2 * (i + .5f) / n, r = Mathf.Sqrt(1 - y * y), a = i * 2.39996323f;
+                    s_ShDirs[i] = new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r);
+                }
+                var white = new SphericalHarmonicsL2();
+                foreach (var d in s_ShDirs) white.AddDirectionalLight(d, Color.white, 1);
+                var probe = new Color[1];
+                white.Evaluate(new[] { Vector3.up }, probe);
+                s_ShScale = 1f / probe[0].r;
+            }
+            var sh = new SphericalHarmonicsL2();
+            foreach (var d in s_ShDirs)
+                sh.AddDirectionalLight(d, d.y >= 0 ? Color.Lerp(equator, sky, d.y) : Color.Lerp(equator, ground, -d.y), 1);
+            return sh * s_ShScale;
+        }
         string m_Report;
         float m_NextReport;
 
@@ -134,12 +172,40 @@ namespace NullSpace.Rendering
                 if (light.type == LightType.Directional) { if (!m_Sun || light.name == "Open sky") m_Sun = light; }
                 else if (!light.bakingOutput.isBaked) m_Lamps.Add((light, light.intensity));
             }
+            // Tag the runtime masonry copy of the dark substructure so the court weathering can treat its
+            // horizontal faces as paving (see Weather() in SHD_OperaMasonry). Only runtime copies are touched.
+            var tagged = new HashSet<Material>();
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            foreach (var m in r.sharedMaterials)
+                if (m && m.shader.name == MasonryShader && PavingRoles.TryGetValue(m.name, out float role) && tagged.Add(m))
+                    m.SetFloat(s_Parallax, role);
+            Debug.Log($"[SanctuaryLook] paving role on {tagged.Count} material(s)");
+            // Review aid: -sanctuaryLookProbe x,y,z[;x,y,z] lists the renderers whose bounds hold each point.
+            var cli = Environment.GetCommandLineArgs();
+            int probe = Array.IndexOf(cli, "-sanctuaryLookProbe");
+            if (probe >= 0 && probe + 1 < cli.Length)
+                foreach (var spec in cli[probe + 1].Split(';'))
+                {
+                    var c = spec.Split(',');
+                    if (c.Length != 3) continue;
+                    var at = new Vector3(float.Parse(c[0], System.Globalization.CultureInfo.InvariantCulture),
+                                         float.Parse(c[1], System.Globalization.CultureInfo.InvariantCulture),
+                                         float.Parse(c[2], System.Globalization.CultureInfo.InvariantCulture));
+                    foreach (var root in scene.GetRootGameObjects())
+                    foreach (var r in root.GetComponentsInChildren<Renderer>(false))
+                        if (r.enabled && r.bounds.Contains(at))
+                            foreach (var m in r.sharedMaterials)
+                                if (m) Debug.Log($"[SanctuaryLook] probe {at} {r.name} | {m.name} | {m.shader.name}");
+                }
             if (m_Terraces && m_Terraces.Sky)
             {
                 m_SkySun0 = m_Terraces.Sky.GetVector("_Sun");
                 m_SkyMist0 = m_Terraces.Sky.GetVector("_Mist");
                 Debug.Log($"[SanctuaryLook] terraces sun={m_SkySun0} mist={m_SkyMist0}");
             }
+            m_Probe0 = RenderSettings.ambientProbe; m_ProbeBound = true;
+            m_Sky0 = RenderSettings.ambientSkyColor; m_Equator0 = RenderSettings.ambientEquatorColor; m_Ground0 = RenderSettings.ambientGroundColor;
             if (m_Sun) Debug.Log($"[SanctuaryLook] sun was {m_Sun.name} rot={m_Sun.transform.eulerAngles} color={m_Sun.color} i={m_Sun.intensity}");
             m_Profile = ScriptableObject.CreateInstance<VolumeProfile>();
             m_Profile.name = "Sanctuary look (runtime)";
@@ -164,6 +230,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalFloat(s_MasonryWeather, 0);
             Shader.SetGlobalFloat(s_MasonryHaze, 0);
             Shader.SetGlobalFloat(s_MasonryDetail, 0);
+            if (m_ProbeBound) RenderSettings.ambientProbe = m_Probe0;
             if (m_Profile) Destroy(m_Profile);
         }
 
@@ -281,6 +348,8 @@ namespace NullSpace.Rendering
             RenderSettings.ambientSkyColor = s.ambientSky;
             RenderSettings.ambientEquatorColor = s.ambientEquator;
             RenderSettings.ambientGroundColor = s.ambientGround;
+            RenderSettings.ambientProbe = m_Probe0 + Trilight(s.ambientSky, s.ambientEquator, s.ambientGround)
+                                          + Trilight(m_Sky0, m_Equator0, m_Ground0) * -1f;
             RenderSettings.reflectionIntensity = s.reflection;
             RenderSettings.fogColor = s.fogColor;
             RenderSettings.fogDensity = s.fogDensity;

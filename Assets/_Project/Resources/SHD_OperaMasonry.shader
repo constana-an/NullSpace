@@ -133,6 +133,17 @@ Shader "NullSpace/Opera/CourtMasonry"
                 stone.albedo *= lerp(half3(1,1,1),half3(.74,.76,.75),amount*grime);
                 // Trodden centres of horizontal surfaces are slightly polished, edges matte.
                 half up = saturate(n.y);
+                // SanctuaryLook tags the dark substructure stone with _Parallax = 2 (this pass has no parallax map).
+                // Its walls stay dark, but where it was laid as court paving it reads as a hole in the floor once the
+                // low sun shades it: warm it to the pale limestone of the neighbouring flags.
+                // Honed wall faces under the detail normals break the sky reflection into cold sparkle (portal piers).
+                stone.smoothness = lerp(stone.smoothness, min(stone.smoothness,.55h), amount*smoothstep(.6h,.9h,wall));
+                if (_Parallax > 1.5h)
+                {
+                    half pave = amount*smoothstep(.75h,.95h,up);
+                    half3 lift = _Parallax > 2.5h ? half3(1.42,1.32,1.16) : half3(1.62,1.42,1.16);
+                    stone.albedo *= lerp(half3(1,1,1),lift,pave);
+                }
                 stone.smoothness = lerp(stone.smoothness, saturate(stone.smoothness+.08h*(ValueNoise(p*.6)-.3h)), amount*up);
             }
 

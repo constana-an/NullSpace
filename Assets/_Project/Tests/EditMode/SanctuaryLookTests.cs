@@ -41,6 +41,28 @@ namespace NullSpace.Tests.EditMode
             StringAssert.StartsWith("Assets/ThirdParty/", UnityEditor.AssetDatabase.GetAssetPath(map));
         }
 
+        // Ambient deltas are only right if a flat trilight matches Unity's own flat ambient SH.
+        [Test]
+        public void Trilight_FlatMatchesAmbientLight()
+        {
+            var c = new Color(.4f, .5f, .6f);
+            var flat = new UnityEngine.Rendering.SphericalHarmonicsL2();
+            flat.AddAmbientLight(c);
+            var dirs = new[] { Vector3.up, Vector3.down, Vector3.right, new Vector3(.3f, .5f, -.81f).normalized };
+            var a = new Color[dirs.Length]; var b = new Color[dirs.Length];
+            flat.Evaluate(dirs, a);
+            SanctuaryLook.Trilight(c, c, c).Evaluate(dirs, b);
+            for (int i = 0; i < dirs.Length; i++)
+            {
+                Assert.AreEqual(a[i].r, b[i].r, .01f, dirs[i].ToString());
+                Assert.AreEqual(a[i].b, b[i].b, .01f, dirs[i].ToString());
+            }
+            // and a brighter sky lights up-facing surfaces more than down-facing ones
+            var sky = new Color[2];
+            SanctuaryLook.Trilight(Color.white, Color.grey, Color.black).Evaluate(new[] { Vector3.up, Vector3.down }, sky);
+            Assert.Greater(sky[0].r, sky[1].r + .3f);
+        }
+
         // The night street is the chapter's reference picture: it keeps its original grade and gets no added haze.
         [Test]
         public void LookData_StreetKeepsReferenceGrade()
