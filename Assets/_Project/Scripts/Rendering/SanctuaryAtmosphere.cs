@@ -17,6 +17,8 @@ namespace NullSpace.Rendering
         static readonly int s_Sun = Shader.PropertyToID("_AtmoSun");
         static readonly int s_Params = Shader.PropertyToID("_AtmoParams");
         static readonly int s_Params2 = Shader.PropertyToID("_AtmoParams2");
+        static readonly int s_Shaft = Shader.PropertyToID("_AtmoShaft");
+        static readonly int s_ShaftColor = Shader.PropertyToID("_AtmoShaftColor");
 
         Camera m_Camera;
         Material m_Material;
@@ -34,7 +36,10 @@ namespace NullSpace.Rendering
             RenderPipelineManager.beginCameraRendering += Enqueue;
         }
 
-        public void Set(Color cool, Color warm, Vector3 toSun, Vector4 p, Vector4 p2)
+        public void Set(Color cool, Color warm, Vector3 toSun, Vector4 p, Vector4 p2) =>
+            Set(cool, warm, toSun, p, p2, Vector4.zero, Color.black);
+
+        public void Set(Color cool, Color warm, Vector3 toSun, Vector4 p, Vector4 p2, Vector4 shaft, Color shaftColor)
         {
             if (!m_Material) return;
             m_Material.SetColor(s_Cool, cool);
@@ -42,7 +47,9 @@ namespace NullSpace.Rendering
             m_Material.SetVector(s_Sun, toSun.normalized);
             m_Material.SetVector(s_Params, p);
             m_Material.SetVector(s_Params2, p2);
-            m_Strength = p.y * p.z;
+            m_Material.SetVector(s_Shaft, shaft);
+            m_Material.SetColor(s_ShaftColor, shaftColor);
+            m_Strength = Mathf.Max(p.y * p.z, shaft.x);
         }
 
         void Enqueue(ScriptableRenderContext context, Camera camera)
@@ -79,6 +86,8 @@ namespace NullSpace.Rendering
                 using var builder = renderGraph.AddRasterRenderPass<Data>("Sanctuary Atmosphere", out var data, profilingSampler);
                 data.material = m_Material;
                 if (resources.cameraDepthTexture.IsValid()) builder.UseTexture(resources.cameraDepthTexture, AccessFlags.Read);
+                builder.UseAllGlobalTextures(true);   // main-light shadow map for the sun shafts
+                builder.AllowGlobalStateModification(true);
                 builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
                 builder.SetRenderFunc((Data d, RasterGraphContext ctx) =>
                     ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3));

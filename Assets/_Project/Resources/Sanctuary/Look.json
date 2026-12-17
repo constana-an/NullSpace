@@ -356,7 +356,7 @@
    "blend": 6,
    "look": {
     "sunPitch": [
-     10
+     22
     ],
     "sunColor": [
      1.0,
@@ -371,6 +371,18 @@
     ],
     "exposure": [
      0.68
+    ],
+    "sunYaw": [
+     118
+    ],
+    "atmoShaft": [
+     0.15
+    ],
+    "atmoShaftDist": [
+     40
+    ],
+    "atmoShaftPower": [
+     5
     ]
    }
   },
