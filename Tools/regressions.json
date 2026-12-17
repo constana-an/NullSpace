@@ -31,10 +31,160 @@
       "DoorFrameSlidePlayTests.Connect_B02_RotatedLowWall_NegativeSide"
     ]
   },
+  "opera-moon": {
+    "replay": "从第一幕取指挥棒，乐池升降台到 +0.86 米，走过 108 后看月牙上端和画中月亮，再斜走到台心。两次 GO 后检查 113 分别去前厅与圣殿，重开时恢复月景。",
+    "watch": [
+      "Scripts/Editor/OperaStageCueLook.cs",
+      "Scripts/Editor/OperaStageFinish.cs",
+      "Scripts/Editor/OperaTheatreFinish.cs",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP19_UprightMoonAndClearHornAt108",
+      "LevelC7OperaPlayTests.OperaP12_RevealStaysOutside101AndTheMaskStaysOutsideCurtainTravel",
+      "LevelC7OperaPlayTests.StageFinish_PleatsAndSpillNeverBlockTheAperture"
+    ]
+  },
+  "opera-stage-brow": {
+    "replay": "从 108 上台抬头找蓝月牙，向中轴走；检查台口固定布不挡蓝月牙，红幕收起后在其后，落下时覆盖原来的位置。",
+    "watch": [
+      "Scripts/Rendering/OperaCueCounterweight.cs",
+      "Scripts/Editor/OperaStageFinish.cs",
+      "Art/CompiledOpera/Level_C7_Opera/Room_STAGE/manifest.json",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP20_FlyBorderClearsTheCurtainAndTheMoonRay",
+      "LevelC7OperaPlayTests.OperaP19_UprightMoonAndClearHornAt108",
+      "LevelC7OperaPlayTests.OperaP12_RevealStaysOutside101AndTheMaskStaysOutsideCurtainTravel"
+    ]
+  },
+  "opera-fly-loft": {
+    "replay": "从 108 看右侧收拢的帷幕，升降月景片并复位，确认片子只在高位进入暗处，放下恢复原色，仍用原两次 GO 与门位。",
+    "watch": [
+      "Scripts/Rendering/OperaFlyLoftShade.cs",
+      "Scripts/Editor/OperaStageCueLook.cs",
+      "Art/CompiledOpera/Level_C7_Opera/Room_STAGE/manifest.json",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP21_LoftOnlyShadesParkedScenery",
+      "LevelC7OperaPlayTests.OperaP20_FlyBorderClearsTheCurtainAndTheMoonRay",
+      "LevelC7OperaPlayTests.OperaP19_UprightMoonAndClearHornAt108",
+      "SandboxOperaSlicePlayTests.MoonPage_Go_LowersTheFlats_PullIt_Go_RaisesThem"
+    ]
+  },
+  "opera-108-light-reveal": {
+    "replay": "跨 108 入舞台，回头应仍能看清 108 号牌。按同路线从门槛的暖光穿过暗区走向冷色台心，不改任何碰撞。",
+    "watch": [
+      "Art/CompiledOpera/Level_C7_Opera/Room_STAGE/manifest.json",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP22_EntryRevealKeepsThe108PlaqueAndOpeningClear",
+      "LevelC7OperaPlayTests.OperaReturn_Reveals108AndKeepsTheLensAndFloorNonBlocking",
+      "LevelC7OperaPlayTests.OperaP20_FlyBorderClearsTheCurtainAndTheMoonRay",
+      "LevelC7OperaPlayTests.Act1_PitLift_RisesToStageLevel"
+    ]
+  },
+  "opera-113-curtain-arrival": {
+    "replay": "第二次 GO 后从 110 回到 113。门内先见酒红幕、缝和湿石，不应先见完整夜街。穿门后不用转视角，E 拉开同一幅布再走过门槛；斜向和减弱动态也要走通。",
+    "watch": [
+      "Art/Shaders/OperaArrivalCurtain.hlsl",
+      "Art/ParadoxSanctuary/OperaStreetBacking.shader",
+      "Art/Shaders/SHD_OperaThreshold.shader",
+      "Art/Shaders/OperaStreet.hlsl",
+      "Art/Shaders/SHD_MembraneView.shader",
+      "Resources/SHD_SanctuaryCurtain.shader",
+      "Scripts/Playtests/SanctuaryCurtain.cs",
+      "Tests/PlayMode/OperaStreetPassageTests.cs"
+    ],
+    "PlayMode": [
+      "OperaStreetPassageTests.FoyerFirst_ThenWalkIntoSanctuary",
+      "LevelC7OperaPlayTests.OperaP27_110HasOneOpeningWithoutLosingTheUpperMask"
+    ]
+  },
+  "opera-110-wing-return": {
+    "replay": "GO 后从 110 走回台上，在侧幕后仍看得见下降中的景片和原 113；高处保留遮挡。顺带复拍 108 与两次穿 113。",
+    "watch": [
+      "Art/CompiledOpera/Level_C7_Opera/Room_STAGE/manifest.json",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP27_110HasOneOpeningWithoutLosingTheUpperMask",
+      "LevelC7OperaPlayTests.OperaP26_ShoreWingsFollowTheirRealTravelAndClear113",
+      "LevelC7OperaPlayTests.OperaP24_108WingFramesTheRevealAndKeepsTheCue",
+      "LevelC7OperaPlayTests.Act1_PitLift_RisesToStageLevel",
+      "SandboxOperaSlicePlayTests.UndoGo_AndReset_RestoreTheStage"
+    ]
+  },
+  "opera-lowered-scenery": {
+    "replay": "侧台按 GO 经 110 进入台口，核对两边落景的背撑、内缘及 113 的两次换景；高停位退入暗处，重置后恢复。",
+    "watch": [
+      "Scripts/Editor/OperaStageCueLook.cs",
+      "Scripts/Editor/OperaTheatreFinish.cs",
+      "Art/Shaders/SHD_C7_Fittings.shader",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP26_ShoreWingsFollowTheirRealTravelAndClear113",
+      "LevelC7OperaPlayTests.OperaP25_SceneryHasARecessWithoutCuttingTheMoonOrDoor",
+      "LevelC7OperaPlayTests.OperaP24_108WingFramesTheRevealAndKeepsTheCue",
+      "LevelC7OperaPlayTests.OperaP21_LoftOnlyShadesParkedScenery",
+      "SandboxOperaSlicePlayTests.UndoGo_AndReset_RestoreTheStage"
+    ]
+  },
+  "opera-painted-depth": {
+    "replay": "108 升降台至台心比对月景口的实体纵深，三条眼位看满月和原月牙；两次 GO 后 113 不留遮挡。",
+    "watch": [
+      "Scripts/Editor/OperaTheatreFinish.cs",
+      "Scripts/Editor/OperaStageCueLook.cs",
+      "Art/Shaders/SHD_C7_Fittings.shader",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP25_SceneryHasARecessWithoutCuttingTheMoonOrDoor",
+      "LevelC7OperaPlayTests.OperaP24_108WingFramesTheRevealAndKeepsTheCue",
+      "LevelC7OperaPlayTests.OperaP19_UprightMoonAndClearHornAt108",
+      "LevelC7OperaPlayTests.OperaReturn_Reveals108AndKeepsTheLensAndFloorNonBlocking",
+      "SandboxOperaSlicePlayTests.UndoGo_AndReset_RestoreTheStage"
+    ]
+  },
+  "opera-108-stage-wing": {
+    "replay": "从 108 走进台口侧幕，靠左、居中、靠右分别绕到台心。开头不直露整轮画中月，三条线都不穿布，谜题月牙一直清楚。复核 108 回望、113 两次 GO 与幕轨。",
+    "watch": [
+      "Art/CompiledOpera/Level_C7_Opera/Room_STAGE/manifest.json",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP24_108WingFramesTheRevealAndKeepsTheCue",
+      "LevelC7OperaPlayTests.OperaP22_EntryRevealKeepsThe108PlaqueAndOpeningClear",
+      "LevelC7OperaPlayTests.OperaP20_FlyBorderClearsTheCurtainAndTheMoonRay",
+      "LevelC7OperaPlayTests.Act1_PitLift_RisesToStageLevel",
+      "SandboxOperaSlicePlayTests.UndoGo_AndReset_RestoreTheStage"
+    ]
+  },
+  "opera-return": {
+    "replay": "歌剧院从 108 进舞台后回望，确认门牌没有埋进挡板，日轮仍可受光；沿 401 西行检查吊绳和推车对面的月景背撑，确认通道与 403 号门保持可见，前厅偏轴走动复核地砖倒影。",
+    "watch": [
+      "Scripts/Editor/OperaTheatreFinish.cs",
+      "Scripts/Rendering/OperaMarbleView.cs",
+      "Scripts/Editor/OperaLevelStyle.cs",
+      "Art/Shaders/SHD_C7_Compiled.shader",
+      "Art/Shaders/SHD_C7_Daybreak.hlsl",
+      "Art/Shaders/SHD_C7_Fittings.shader",
+      "Tests/PlayMode/LevelC7OperaPlayTests.cs"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaReturn_Reveals108AndKeepsTheLensAndFloorNonBlocking",
+      "LevelC7OperaPlayTests.StageBadge_SignalChangesAndReturnsOnTheSameLens"
+    ]
+  },
   "opera-flicker": {
-    "replay": "第七章检票口和 07 号柜的铭牌曾闪烁。验证共面检测器及场景，改画面后另沿原路线回放。",
+    "replay": "歌剧院检票口和 07 号柜的铭牌曾闪烁。P11 横廊 403 号门附近的斜撑底板与墙面构件共面。验证检测器和场景，实机从 401 沿横廊走到 403，抬头看梁柱接点。",
     "watch": [
       "Scripts/Editor/CoplanarFaceCheck.cs",
+      "Scripts/Editor/OperaLevelStyle.cs",
       "Scripts/Editor/LevelGameplayBuilder.Ch7*.cs",
       "Data/Levels/Level_C7_Opera.json",
       "Tests/EditMode/CoplanarFaceTests.cs"

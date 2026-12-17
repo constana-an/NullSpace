@@ -241,6 +241,33 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(Motor.FeetPosition.z, arrival.z-0.45f, "control returns after the crossing");
             Motor.GetComponent<PlayerRespawn>().Respawn();
             Assert.Less(Vector3.Distance(arrival, Motor.FeetPosition), 0.7f);
+
+            // P28: the narrow view past the actual fabric is not an open walkable doorway.
+            var drawCurtain = Object.FindAnyObjectByType<ParadoxStreetArrival>();
+            var stageReturn = GameObject.Find("Opera | stage return").transform;
+            var leafL = stageReturn.Find("House left");
+            var leafR = stageReturn.Find("House right");
+            var barrier = stageReturn.GetComponents<BoxCollider>().Single(box => box.size.x > 3);
+            Assert.That(barrier.size, Is.EqualTo(new Vector3(3.4f, 2.8f, .23f)));
+            Assert.That(barrier.center, Is.EqualTo(new Vector3(0, 1.4f, -.42f)));
+            Assert.IsTrue(barrier.enabled);
+            Assert.IsFalse(drawCurtain.CurtainOpen);
+            Assert.That(leafR.localPosition.x - leafL.localPosition.x, Is.EqualTo(.128f).Within(.002f),
+                "both pieces of actual cloth frame the same narrow sightline as 113");
+            Assert.IsNull(leafR.GetComponent<Collider>());
+            Assert.IsNull(leafL.GetComponent<Collider>());
+            yield return Tap(m_Keyboard.eKey);
+            yield return WaitUntil(() => drawCurtain.CurtainOpen, 3f);
+            Assert.IsFalse(barrier.enabled);
+            Assert.That(leafR.localPosition.x, Is.EqualTo(1.5992f).Within(.002f));
+            Assert.That(leafL.localPosition.x, Is.EqualTo(-1.5992f).Within(.002f));
+            Assert.That(Mathf.Abs(leafR.localScale.x), Is.EqualTo(.24f).Within(.002f));
+            Assert.That(Mathf.Abs(leafL.localScale.x), Is.EqualTo(.24f).Within(.002f));
+            Vector3 beforeStep = Motor.FeetPosition;
+            Press(m_Keyboard.wKey);
+            yield return WaitSeconds(.9f);
+            Release(m_Keyboard.wKey);
+            Assert.Less(Motor.FeetPosition.z, beforeStep.z - 1.45f, "the same sill opens onto the street");
         }
     }
 }

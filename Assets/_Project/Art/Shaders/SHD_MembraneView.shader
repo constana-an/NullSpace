@@ -143,7 +143,7 @@ Shader "NullSpace/SHD_MembraneView"
                     // Only 113 -> 114. Sample the original street views directly
                     // instead of passing through a second 512 px cube filter.
                     UNITY_BRANCH if (_StreetLanding > .5)
-                        room = StreetPlates(StreetRay(p - _CapturePos.xyz, d)).rgb * _ViewExposure;
+                        room = StreetThroughArrivalCurtain(p - _CapturePos.xyz, d) * _ViewExposure;
                     #endif
                     room *= lerp(1, _BaseColor.rgb, _Tint * far);
                     col = lerp(_BaseColor.rgb, room, lerp(1, _See, far));

@@ -25,6 +25,522 @@ namespace NullSpace.Tests.PlayMode
         protected override string SceneName => A.Id;
 
         [UnityTest]
+        public IEnumerator StageBadge_SignalChangesAndReturnsOnTheSameLens()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE");
+            var lens = stage.GetComponentsInChildren<LightSensor>(true).Single(l => l.name == "Sensor_Sensor_Badge");
+            var pane = lens.GetComponent<Renderer>();
+            var mesh = lens.GetComponent<MeshFilter>().sharedMesh;
+            var idle = pane.sharedMaterial;
+            Assert.AreEqual("amber",lens.RequiredColor);
+            Assert.IsFalse(lens.IsActive);
+            Assert.Less(Vector3.Distance(pane.bounds.center, lens.WorldCenter),.01f);
+            Assert.Greater(Vector3.Dot(lens.WorldNormal,lens.transform.forward),.99f);
+            lens.Sample(true, 0, true);
+            Assert.IsTrue(lens.IsActive);
+            Assert.AreNotEqual(idle, pane.sharedMaterial);
+            lens.Sample(false, 0, true);
+            Assert.IsFalse(lens.IsActive);
+            Assert.AreSame(idle, pane.sharedMaterial);
+            Assert.AreSame(mesh, lens.GetComponent<MeshFilter>().sharedMesh);
+        }
+
+        [UnityTest]
+        public IEnumerator OperaReturn_Reveals108AndKeepsTheLensAndFloorNonBlocking()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE");
+            var plate = stage.GetComponentsInChildren<NullSpace.Rooms.DoorNameplate>(true)
+                .Single(p => p.transform.parent.name == "Socket_STAGE_S");
+            var letters = plate.GetComponentsInChildren<TextMesh>(true);
+            Assert.IsNotEmpty(letters);
+            foreach (var text in letters)
+                Assert.Greater(stage.transform.InverseTransformPoint(text.transform.position).z, -4.89f,
+                    "108 cannot sit inside the fire curtain");
+            var lens = stage.GetComponentsInChildren<LightSensor>(true).Single(l => l.name == "Sensor_Sensor_Badge");
+            var face = lens.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(face.vertexCount, 32);
+            Assert.Less(Mathf.Abs(face.bounds.size.x * lens.transform.localScale.x - .8f), .001f);
+            var foyer = Graph.Rooms.Single(r => r.RoomId == "Room_FOYER");
+            var floor = foyer.GetComponentsInChildren<PlanarMirror>(true).Single();
+            Assert.IsNull(floor.GetComponent<Collider>());
+            Assert.LessOrEqual(floor.ResolutionScale, .25f);
+            Assert.IsNotNull(floor.Gate);
+            var view = new GameObject("Lobby reflection probe");
+            try
+            {
+                var eye = view.AddComponent<UnityEngine.Camera>();
+                eye.enabled = false;
+                view.transform.position = foyer.transform.position + Vector3.up * 1.6f;
+                Assert.IsTrue(floor.Gate(eye));
+                view.transform.position += Vector3.forward * 12.55f;
+                Assert.IsFalse(floor.Gate(eye), "Do not redraw the lobby from the stalls");
+            }
+            finally { UnityEngine.Object.Destroy(view); }
+            Assert.AreEqual(1, floor.GetComponent<Renderer>().sharedMaterials.Length);
+            Assert.IsTrue(floor.GetComponent<Renderer>().sharedMaterial.HasProperty("_ReflectionTex"));
+            var passage = Graph.Rooms.Single(r => r.RoomId == "Room_XCORR");
+            var rack = passage.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Fly ropes");
+            Assert.IsNull(rack.GetComponent<Collider>());
+            Assert.Greater(rack.bounds.min.z - passage.transform.position.z, 1.20f);
+            var flat = passage.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Reverse moon flat");
+            Assert.IsNull(flat.GetComponent<Collider>());
+            Assert.Less(flat.bounds.max.z - passage.transform.position.z, -1.24f,
+                "The workshop flat must stay within the beam reveal, not in the cart lane");
+            Assert.Greater(flat.bounds.min.x - passage.transform.position.x, 5.05f);
+            Assert.Less(flat.bounds.max.x - passage.transform.position.x, 10.43f);
+            Assert.Less(flat.bounds.max.y - passage.transform.position.y, 2.78f,
+                "The flat cannot reach through the service pipe");
+            var wings = stage.GetComponentsInChildren<MeshFilter>(true).Single(m => m.name == "MoonWings");
+            Assert.IsNull(wings.GetComponent<Collider>());
+            Assert.IsTrue(wings.sharedMesh.vertices.All(v => Mathf.Abs(v.x) >= 2.46f && v.z >= 4.765f && v.z < 5f),
+                "The cutouts cannot cover the painted opening or protrude through the north wall");
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP25_SceneryHasARecessWithoutCuttingTheMoonOrDoor()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE").transform;
+            var frame = stage.Find("Painted door proscenium");
+            var holder = stage.Find("Geometry/ConcealPanel_Socket_STAGE_Paint/Painted scenery flat");
+            var wings = stage.Find("Geometry/OperaShell/MoonWings");
+            Assert.IsNotNull(frame);
+            Assert.IsNotNull(holder);
+            Assert.IsNotNull(wings);
+            Bounds B(Transform t) => t.GetComponent<MeshFilter>().sharedMesh.bounds;
+            Assert.Greater(B(frame).size.z,.34f,"The cheeks must have an actual camera-independent depth.");
+            // The trim duplicates vertices for sharp normals/coating. Fold only coincident
+            // points for this audit: an unclosed shoulder was visible in the two trial meshes.
+            var frameMesh = frame.GetComponent<MeshFilter>().sharedMesh;
+            var vertices = frameMesh.vertices;
+            var ix = frameMesh.triangles;
+            var weld = new System.Collections.Generic.Dictionary<Vector3Int,int>();
+            var edges = new System.Collections.Generic.Dictionary<(int,int),(int Total,int Balance)>();
+            int Key(int i)
+            {
+                var p=Vector3Int.RoundToInt(vertices[i]*100000f);
+                if(!weld.TryGetValue(p,out int n)) weld.Add(p,n=weld.Count);
+                return n;
+            }
+            void Edge(int a,int b)
+            {
+                var k=(Mathf.Min(a,b),Mathf.Max(a,b));
+                edges.TryGetValue(k,out var e);
+                edges[k]=(e.Total+1,e.Balance+(a<b?1:-1));
+            }
+            for(int i=0;i<ix.Length;i+=3)
+            {
+                int a=Key(ix[i]),b=Key(ix[i+1]),c=Key(ix[i+2]);
+                Assert.IsTrue(a!=b && b!=c && c!=a,"No degenerate casing faces.");
+                Edge(a,b); Edge(b,c); Edge(c,a);
+            }
+            Assert.IsTrue(edges.Values.All(e=>e.Total==2 && e.Balance==0),
+                "The scenic head and jamb must be a continuous, consistently wound closed shell.");
+            Assert.Greater(B(wings).size.z,.19f,"The side flats must not collapse to the original wall planes.");
+            Assert.Greater(B(holder.Find("Moonlit inlet")).size.z,.24f);
+            foreach(var a in new[]{frame,holder,wings})
+                Assert.IsEmpty(a.GetComponentsInChildren<Collider>(true));
+            foreach(var fly in stage.GetComponentsInChildren<MovingPlatform>(true).Where(k=>k.Id.StartsWith("Fly_Moon")))
+            {
+                var box = fly.GetComponent<BoxCollider>();
+                float track = stage.InverseTransformPoint(fly.transform.TransformPoint(box.center)).z + box.size.z*.5f;
+                Assert.Greater(B(wings).min.z-track,.160f,"Do not invade the two lift envelopes.");
+            }
+
+            var visuals = new[]{frame,wings,holder.Find("Moonlit inlet")}.Select(t =>
+            {
+                var m=t.GetComponent<MeshFilter>().sharedMesh;
+                return (Points:m.vertices, Indices:m.triangles);
+            }).ToArray();
+            bool Clips(Vector3 p,Vector3 q,int count)
+            {
+                Vector3 ray=q-p;
+                for(int k=0;k<count;k++)
+                {
+                    var (pts,idx)=visuals[k];
+                    for(int i=0;i<idx.Length;i+=3)
+                    {
+                        Vector3 o=pts[idx[i]], e1=pts[idx[i+1]]-o, e2=pts[idx[i+2]]-o;
+                        Vector3 u=Vector3.Cross(ray,e2), s=p-o;
+                        float det=Vector3.Dot(e1,u);
+                        if(Mathf.Abs(det)<1e-7f) continue;
+                        float a=Vector3.Dot(s,u)/det;
+                        if(a<0f || a>1f) continue;
+                        Vector3 v=Vector3.Cross(s,e1);
+                        float b=Vector3.Dot(ray,v)/det, z=Vector3.Dot(e2,v)/det;
+                        if(b>=0 && a+b<=1 && z>.001f && z<.999f) return true;
+                    }
+                }
+                return false;
+            }
+            var lens=stage.GetComponentsInChildren<SensorEmblem>(true).Single(m=>m.Sensor.Id=="Sensor_Moon");
+            var cue=stage.InverseTransformPoint(lens.Sensor.WorldCenter);
+            foreach(float dx in new[]{-.36f,0,.36f})
+            {
+                var eye=new Vector3(.28f+dx,1.61f,.26f);
+                foreach(float dx2 in new[]{-.25f,0,.25f})
+                foreach(float dy in new[]{-.25f,0,.25f})
+                    Assert.IsFalse(Clips(eye,new Vector3(.1f+dx2,2.40f+dy,4.965f),3),
+                        "Centre-stage view must resolve the painted disc, not the rim.");
+                foreach(var q in new[]{new Vector3(4.3f+dx,1.61f,-2.31f),eye})
+                    Assert.IsFalse(Clips(q,cue,3),"The original blue crescent stays usable.");
+                foreach(float y in new[]{.26f,1.14f,1.97f})
+                {
+                    // In these samples the movable painting is absent, as after GO.
+                    var end = new Vector3(dx*2.62f,y,5.27f);
+                    Assert.IsFalse(Clips(eye,end,2),"113 remains visually open to the whole standard aperture.");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP19_UprightMoonAndClearHornAt108()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE").transform;
+            var panel = stage.Find("Geometry/ConcealPanel_Socket_STAGE_Paint/Painted scenery flat");
+            Assert.IsNotNull(panel);
+            Assert.IsEmpty(panel.GetComponentsInChildren<Collider>(true));
+            var sky = panel.Find("Painted canvas").GetComponent<MeshFilter>().sharedMesh;
+            var uv = sky.uv;
+            var y = sky.vertices;
+            var low = Enumerable.Range(0, y.Length).OrderBy(i => y[i].y).First();
+            var high = Enumerable.Range(0, y.Length).OrderBy(i => y[i].y).Last();
+            Assert.Greater(uv[high].y, uv[low].y, "The sky was upside down on the old cube.");
+            // The original painted moon is 145 px below the top of a 512 px canvas.
+            float moon = (1f-145f/512-uv[low].y)/(uv[high].y-uv[low].y);
+            Assert.That(moon, Is.InRange(.55f,.81f), "Keep the moon above the inlet.");
+            Assert.IsNotNull(panel.Find("Moonlit inlet"), "All of the cut scenery must leave with the infill.");
+
+            var mark = stage.GetComponentsInChildren<SensorEmblem>(true).Single(m => m.Sensor.Id == "Sensor_Moon");
+            Vector3 target = mark.transform.InverseTransformPoint(mark.Sensor.WorldCenter);
+            Assert.That(target.x, Is.EqualTo(-.625f).Within(.005f));
+            Assert.That(target.y, Is.EqualTo(0f).Within(.005f));
+            Assert.Greater(mark.Outline.bounds.size.y,1.2f, "The cue must still read from the seats.");
+            var flat = stage.GetComponentsInChildren<MovingPlatform>(true).Single(m => m.Id == "Fly_MoonR");
+            var box = flat.GetComponent<BoxCollider>();
+            // The high stop is at y=9. At the low stop the board is meant to
+            // fall into view, so use the authored high stop, not the current act.
+            var eye = new Vector3(4.3f,1.61f,-2.54f);
+            var top = stage.InverseTransformPoint(mark.Outline.bounds.max);
+            float rear = flat.transform.localPosition.z + box.center.z + box.size.z*.5f;
+            float atRear = Mathf.Lerp(eye.y,top.y,(rear-eye.z)/(top.z-eye.z));
+            Assert.Less(atRear,9f-box.size.y*.5f-.02f, "The raised flat clipped the crescent on exiting 108.");
+        }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator OperaP27_110HasOneOpeningWithoutLosingTheUpperMask()
+        {
+            yield return LoadAndSettle();
+            var stage=Graph.Rooms.Single(r=>r.RoomId=="Room_STAGE").transform;
+            var shell=stage.Find("Geometry/OperaShell/Shell");
+            var mesh=shell.GetComponent<MeshFilter>().sharedMesh;
+            var mats=shell.GetComponent<MeshRenderer>().sharedMaterials;
+            var slot=System.Array.FindIndex(mats,m=>m && m.name.EndsWith("_M_C7R_m3stageReturnLinen"));
+            Assert.That(slot,Is.InRange(0,mesh.subMeshCount-1));
+            using var snapshot=UnityEditor.MeshUtility.AcquireReadOnlyMeshData(mesh);
+            var data=snapshot[0];
+            using var points=new Unity.Collections.NativeArray<Vector3>(data.vertexCount,Unity.Collections.Allocator.Temp);
+            using var idx=new Unity.Collections.NativeArray<int>(data.GetSubMesh(slot).indexCount,Unity.Collections.Allocator.Temp);
+            data.GetVertices(points);
+            data.GetIndices(idx,slot);
+            var pos=new Vector3[points.Length];
+            for(int i=0;i<pos.Length;i++)pos[i]=stage.InverseTransformPoint(shell.TransformPoint(points[i]));
+            Assert.Greater(idx.Length/3,10000);
+            bool Clips(Vector3 a,Vector3 b)
+            {
+                var d=b-a;
+                for(int i=0;i<idx.Length;i+=3)
+                {
+                    var o=pos[idx[i]];var e1=pos[idx[i+1]]-o;var e2=pos[idx[i+2]]-o;
+                    var u=Vector3.Cross(d,e2);var q=a-o;
+                    float det=Vector3.Dot(e1,u);
+                    if(Mathf.Abs(det)<1e-7f)continue;
+                    float alpha=Vector3.Dot(q,u)/det;
+                    if(alpha<0f || alpha>1f)continue;
+                    var w=Vector3.Cross(q,e1);
+                    float beta=Vector3.Dot(d,w)/det, t=Vector3.Dot(e2,w)/det;
+                    if(beta>=0f && alpha+beta<=1f && t>.001f && t<.999f)return true;
+                }
+                return false;
+            }
+            // Don't simply remove the curtain: at rig height the gathered leg still masks.
+            Assert.IsTrue(Clips(new Vector3(7.42f,5.7f,-.88f),new Vector3(7.42f,5.7f,4.2f)));
+            var eye=new Vector3(9.77f,1.61f,-.88f);
+            foreach(float lane in new[]{-.32f,0,.32f})
+            {
+                var viewpoint=eye+Vector3.right*lane;
+                foreach(float y in new[]{.57f,1.31f,1.92f,2.96f})
+                    Assert.IsFalse(Clips(viewpoint,new Vector3(0,y,4.95f)),"Keep 113 in the opening from the real side-stage turn.");
+                foreach(float y in new[]{2.56f,3.21f,3.87f,4.53f})
+                    Assert.IsFalse(Clips(viewpoint,new Vector3(3.62f,y,4.30f)),"Show the right flying flat while it is still moving.");
+            }
+            var path=new[]{new Vector3(10.71f,0,-2.98f),new Vector3(9.77f,0,-.88f),
+                new Vector3(7.83f,0,.36f),new Vector3(.24f,0,.82f)};
+            for(int k=0;k<path.Length-1;k++)
+            foreach(float dx in new[]{-.25f,0,.25f})
+            foreach(float dz in new[]{-.25f,0,.25f})
+            foreach(float y in new[]{.18f,.90f,1.60f})
+            {
+                var o=new Vector3(dx,y,dz);
+                Assert.IsFalse(Clips(path[k]+o,path[k+1]+o),"The operator should not walk through the new cloth.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP24_108WingFramesTheRevealAndKeepsTheCue()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE").transform;
+            var shell = stage.Find("Geometry/OperaShell/Shell");
+            var mesh = shell.GetComponent<MeshFilter>().sharedMesh;
+            var mats = shell.GetComponent<MeshRenderer>().sharedMaterials;
+            int slot = System.Array.FindIndex(mats, m=>m && m.name.EndsWith("_M_C7R_m3stageWingVelvet"));
+            Assert.That(slot, Is.InRange(0, mesh.subMeshCount-1));
+            // This large FBX stays non-readable in the player. As in the
+            // editor's ArtBake, snapshot its geometry without changing import settings.
+            using var snapshot = UnityEditor.MeshUtility.AcquireReadOnlyMeshData(mesh);
+            var data = snapshot[0];
+            using var sourcePoints = new Unity.Collections.NativeArray<Vector3>(data.vertexCount,Unity.Collections.Allocator.Temp);
+            using var indices = new Unity.Collections.NativeArray<int>(data.GetSubMesh(slot).indexCount,Unity.Collections.Allocator.Temp);
+            data.GetVertices(sourcePoints);
+            data.GetIndices(indices,slot);
+            var points = new Vector3[sourcePoints.Length];
+            for (int i=0;i<points.Length;i++) points[i]=stage.InverseTransformPoint(shell.TransformPoint(sourcePoints[i]));
+            int[] idx=indices.ToArray();
+            bool EastLeg(Vector3 p) => p.x > 2f && p.x < 8.7f && p.z > -2.7f && p.z < 0;
+            var tris = Enumerable.Range(0,idx.Length/3).Select(i=>i*3)
+                .Select(i=>(A:points[idx[i]], B:points[idx[i+1]], C:points[idx[i+2]]))
+                .Where(t=>EastLeg(t.A) && EastLeg(t.B) && EastLeg(t.C)).ToArray();
+            Assert.Greater(tris.Length,6000);
+            bool Clips(Vector3 eye,Vector3 end)
+            {
+                var ray=end-eye;
+                foreach(var tri in tris)
+                {
+                    Vector3 e1=tri.B-tri.A,e2=tri.C-tri.A,u=Vector3.Cross(ray,e2),m=eye-tri.A;
+                    float det=Vector3.Dot(e1,u);
+                    if (Mathf.Abs(det)<1e-7f) continue;
+                    float a=Vector3.Dot(m,u)/det;
+                    if (a<0f || a>1) continue;
+                    Vector3 v=Vector3.Cross(m,e1);
+                    float b=Vector3.Dot(ray,v)/det;
+                    if (b<0f || a+b>1f) continue;
+                    float t=Vector3.Dot(e2,v)/det;
+                    if (t>.001f && t<.999f) return true;
+                }
+                return false;
+            }
+            var disc = new Vector3(.10f,2.40f,4.965f);
+            var target = stage.GetComponentsInChildren<SensorEmblem>(true).Single(m=>m.Sensor.Id=="Sensor_Moon");
+            var moonCue=stage.InverseTransformPoint(target.Sensor.WorldCenter);
+            foreach(float dx in new[]{-.35f,0,.35f})
+            {
+                var first=new Vector3(4.30f+dx,1.61f,-2.31f);
+                var centre=new Vector3(.28f+dx,1.61f,.26f);
+                Assert.IsTrue(Clips(first,disc+Vector3.right*.18f),"The real leg gives an opening view without showing the whole moon.");
+                Assert.IsFalse(Clips(centre,disc),"After walking round, the complete moon belongs to the far stage again.");
+                foreach(var eye in new[]{first,new Vector3(3.51f+dx,1.61f,-1.81f),
+                    new Vector3(2.57f+dx,1.61f,-1.21f),centre})
+                    Assert.IsFalse(Clips(eye,moonCue),"Keep the technical moon target distinct and in reach of the eye.");
+                foreach(float y in new[]{.2f,.91f,1.68f})
+                {
+                    first.y=centre.y=y;
+                    Assert.IsFalse(Clips(first,centre),"The walker goes round, not through, the soft wing.");
+                }
+            }
+        }
+#endif
+
+        [UnityTest]
+        public IEnumerator OperaP22_EntryRevealKeepsThe108PlaqueAndOpeningClear()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE").transform;
+            var shell = stage.Find("Geometry/OperaShell/Shell");
+            Assert.IsNotNull(shell);
+            var mesh = shell.GetComponent<MeshFilter>().sharedMesh;
+            var mats = shell.GetComponent<MeshRenderer>().sharedMaterials;
+            int slot = System.Array.FindIndex(mats, m => m && m.name.EndsWith("_M_C7R_m3stage108Reveal"));
+            Assert.That(slot, Is.InRange(0, mesh.subMeshCount-1));
+            var bounds = mesh.GetSubMesh(slot).bounds;
+            Assert.Greater(bounds.size.sqrMagnitude,1f);
+            var lo = stage.InverseTransformPoint(shell.TransformPoint(bounds.min));
+            var hi = stage.InverseTransformPoint(shell.TransformPoint(bounds.max));
+            Assert.Greater(Mathf.Max(lo.z,hi.z)-Mathf.Min(lo.z,hi.z),.115f);
+            Assert.Less(Mathf.Max(lo.z,hi.z),-4.845f,"The reveal stays inside the original wall skin.");
+            var props = stage.Find("Collision/ArtProps");
+            Assert.IsNotNull(props);
+            Assert.AreEqual(71,props.GetComponentsInChildren<BoxCollider>(true).Length,
+                "Do not let the room's prop voxelizer create new collision on the 108 route.");
+            var plate = stage.GetComponentsInChildren<NullSpace.Rooms.DoorNameplate>(true)
+                .Single(p => p.transform.parent.name == "Socket_STAGE_S");
+            var number=plate.GetComponentsInChildren<TextMesh>(true).Single(t=>t.text=="108");
+            Assert.Less(Mathf.Max(lo.y,hi.y), stage.InverseTransformPoint(number.transform.position).y-.35f);
+            Assert.IsEmpty(shell.GetComponents<Collider>(), "No collider on the new return or the imported stage shell.");
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP21_LoftOnlyShadesParkedScenery()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE").transform;
+            foreach (string id in new[] {"Fly_MoonL", "Fly_MoonR"})
+            {
+                var flat = stage.GetComponentsInChildren<MovingPlatform>(true).Single(m => m.Id == id);
+                var shade = flat.GetComponent<OperaFlyLoftShade>();
+                Assert.IsNotNull(shade, id);
+                var painted = flat.transform.Find($"Platform_{id}_Sky").GetComponent<MeshRenderer>();
+                Assert.IsTrue(painted.enabled, "Do not hide either piece of scenery while it is parked.");
+                var material = painted.sharedMaterial;
+                int color = Shader.PropertyToID(material.HasProperty("_BaseColor") ? "_BaseColor" : "_Color");
+                Color baseline = material.GetColor(color);
+                var block = new MaterialPropertyBlock();
+                var box = flat.GetComponent<BoxCollider>();
+                Vector3 lowWorld = Vector3.zero;
+                foreach (int stop in new[] {0, 1, 0})
+                {
+                    flat.Snap(stop);
+                    yield return null;
+                    painted.GetPropertyBlock(block);
+                    Assert.AreSame(material, painted.sharedMaterial);
+                    Assert.IsTrue(painted.enabled && box.enabled, id);
+                    if (stop == 0)
+                    {
+                        Assert.AreEqual(baseline.r,block.GetColor(color).r,.001f);
+                        lowWorld = flat.transform.position;
+                    }
+                    else
+                    {
+                        Assert.Less(block.GetColor(color).r,baseline.r*.30f);
+                        Assert.AreEqual(flat.Motion.StopOffset(1) - flat.Motion.StopOffset(0),
+                            (flat.transform.position-lowWorld).y,.002f,"No shortening or skipping of the original fly travel.");
+                    }
+                }
+                Assert.AreEqual(baseline.r,material.GetColor(color).r,.001f,"Do not modify shared stage materials.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP26_ShoreWingsFollowTheirRealTravelAndClear113()
+        {
+            yield return LoadAndSettle();
+            var stage=Graph.Rooms.Single(r=>r.RoomId=="Room_STAGE").transform;
+            var block=new MaterialPropertyBlock();
+            var tint=Shader.PropertyToID("_BaseColor");
+            foreach(string id in new[]{"Fly_MoonL","Fly_MoonR"})
+            {
+                var fly=stage.GetComponentsInChildren<MovingPlatform>(true).Single(p=>p.Id==id);
+                var skin=fly.transform.Find("Shore flat face");
+                Assert.IsNotNull(skin,id);
+                var r=skin.GetComponent<MeshRenderer>();
+                var m=skin.GetComponent<MeshFilter>().sharedMesh;
+                Assert.IsTrue(r.enabled,id);
+                Assert.IsNull(skin.GetComponent<Collider>());
+                Assert.That(m.bounds.size.z,Is.InRange(.26f,.30f),"The return must read in profile.");
+                Assert.LessOrEqual(m.bounds.max.y,2.003f);
+                Assert.GreaterOrEqual(m.bounds.min.y,-2f);
+                float low=fly.Motion.StopOffset(0), high=fly.Motion.StopOffset(1);
+                Assert.That(high-low,Is.EqualTo(7f).Within(.001f));
+                var motion=fly.Box;
+                Assert.That(motion.size.x,Is.EqualTo(3.6f).Within(.001f));
+                Assert.That(motion.size.y,Is.EqualTo(4f).Within(.001f));
+                Assert.That(motion.size.z,Is.EqualTo(.2f).Within(.001f));
+                Assert.IsTrue(fly.transform.GetComponentsInChildren<MeshRenderer>().Where(k=>
+                    k.name.Contains("_Star_")||k.name.Contains("_Rim")||k.name.Contains("_Hill_")).All(k=>!k.enabled));
+                Vector3 bottom=Vector3.zero;
+                foreach(int stop in new[]{0,1,0})
+                {
+                    fly.Snap(stop);
+                    yield return null;
+                    Assert.IsTrue(r.enabled && motion.enabled);
+                    r.GetPropertyBlock(block);
+                    var world=r.bounds;
+                    float clear=id.EndsWith("L")?-stage.InverseTransformPoint(world.max).x:
+                        stage.InverseTransformPoint(world.min).x;
+                    Assert.Greater(clear,2.199f,"The 113 passage stays clear through the full lowering.");
+                    if(stop==0)
+                    {
+                        Assert.That(block.GetColor(tint).r,Is.EqualTo(1f).Within(.001f));
+                        bottom=world.center;
+                    }
+                    else
+                    {
+                        Assert.Less(block.GetColor(tint).r,.30f,"Park the new mesh in loft darkness, not the main key.");
+                        Assert.That(world.center.y-bottom.y,Is.EqualTo(high-low).Within(.002f));
+                    }
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP20_FlyBorderClearsTheCurtainAndTheMoonRay()
+        {
+            yield return LoadAndSettle();
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE").transform;
+            var shell = stage.Find("Geometry/OperaShell/Shell");
+            Assert.IsNotNull(shell, "Stage needs the current baked room, not a greybox fallback.");
+            var renderer = shell.GetComponent<MeshRenderer>();
+            var mesh = shell.GetComponent<MeshFilter>().sharedMesh;
+            int slot = System.Array.FindIndex(renderer.sharedMaterials, m => m &&
+                m.name.EndsWith("_M_C7R_m3stageFlyVelour"));
+            Assert.That(slot, Is.InRange(0, mesh.subMeshCount - 1));
+            var bounds = mesh.GetSubMesh(slot).bounds;
+            var lo = stage.InverseTransformPoint(shell.TransformPoint(bounds.min));
+            var hi = stage.InverseTransformPoint(shell.TransformPoint(bounds.max));
+            var curtain = stage.GetComponentsInChildren<MovingPlatform>(true).Single(p => p.Id == "GrandCurtain");
+            var box = curtain.Box;
+            float near = stage.InverseTransformPoint(box.transform.TransformPoint(box.center - Vector3.forward * box.size.z * .5f)).z;
+            Assert.Less(Mathf.Max(lo.z, hi.z), near - .1f,
+                "The fixed brow must stay ahead of the entire moving curtain volume.");
+            var eye = new Vector3(4.30f, 1.61f, -2.54f);
+            var mark = stage.GetComponentsInChildren<SensorEmblem>(true).Single(m => m.Sensor.Id == "Sensor_Moon");
+            var target = stage.InverseTransformPoint(mark.Sensor.WorldCenter);
+            float ray = Mathf.Lerp(eye.y, target.y, (Mathf.Max(lo.z, hi.z) - eye.z) / (target.z - eye.z));
+            Assert.Less(ray + .04f, Mathf.Min(lo.y, hi.y), "The entire fixed brow must stay above the blue moon aim line from 108.");
+
+            var cloth = curtain.transform.Find("Velvet and woven borders");
+            foreach (int stop in new[] {0, 1, 0})
+            {
+                curtain.Snap(stop);
+                yield return null;
+                Assert.AreEqual(stop == 0 ? 1f : .44f, cloth.localScale.y, .001f,
+                    "Raise, gather the red cloth, and restore it on reset without altering any stop.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP12_RevealStaysOutside101AndTheMaskStaysOutsideCurtainTravel()
+        {
+            yield return LoadAndSettle();
+            var foyer = Graph.Rooms.Single(r => r.RoomId == "Room_FOYER");
+            var entrance = foyer.transform.Find("Geometry/101 entrance reveal");
+            Assert.IsNotNull(entrance);
+            Assert.IsEmpty(entrance.GetComponentsInChildren<Collider>(true));
+            var wood = entrance.Find("101 deep walnut reveal").GetComponent<MeshFilter>();
+            Assert.IsTrue(wood.sharedMesh.vertices.All(v => Mathf.Abs(v.x) >= 1.321f || v.y > 3.4f),
+                "The new inner jamb must clear the old shell, and the arch must stay above the sign");
+            var stage = Graph.Rooms.Single(r => r.RoomId == "Room_STAGE");
+            var curtain = stage.GetComponentsInChildren<MovingPlatform>(true).Single(p => p.Id == "GrandCurtain");
+            var batten = curtain.transform.Find("Velvet and woven borders/Grand curtain lower batten");
+            Assert.IsNotNull(batten, "the batten must move and settle with the actual cloth");
+            Assert.IsNull(batten.GetComponent<Collider>());
+            Assert.Less(batten.localScale.x, curtain.GetComponent<BoxCollider>().size.x);
+            foreach (string hand in new[] { "Left", "Right" })
+            {
+                var mask = stage.transform.Find("Fly Mask " + hand);
+                Assert.IsNotNull(mask);
+                Assert.IsNull(mask.GetComponent<Collider>());
+                Assert.IsTrue(mask.GetComponent<MeshFilter>().sharedMesh.vertices.All(v =>
+                    Mathf.Abs(v.x) > 3.4f && v.y > 4f && v.z < 2.7f),
+                    "Masking must not intersect the moving curtain or the route below");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ReconnectableFrames_OnlyLacquerPulses_AndClearsOnLookAway()
         {
             yield return LoadAndSettle();
@@ -88,6 +604,43 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsNotNull(prism);
                 Assert.Less(Vector3.Distance(prism.TransformPoint(Vector3.back * .5f), lamp.transform.position), .001f);
                 Assert.Less(Vector3.Distance(prism.TransformPoint(Vector3.forward * .5f), trace.Segments[0].To), .001f);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TheatreLight_StaysOnTheFixedShellAndBalconiesClearTheSills()
+        {
+            yield return LoadAndSettle();
+            var stalls = Graph.Rooms.Single(r => r.RoomId=="Room_STALLS");
+            var front = stalls.GetComponentsInChildren<MeshFilter>(true).Single(f=>f.name=="BoxFronts");
+            Assert.IsNull(front.GetComponent<Collider>());
+            Assert.IsNotNull(front.sharedMesh);
+            Assert.AreEqual(3, front.sharedMesh.subMeshCount);
+            var bounds = front.GetComponent<MeshRenderer>().bounds;
+            Assert.Less(bounds.max.y, stalls.transform.position.y + 4.1f);
+            Assert.Greater(bounds.min.y, stalls.transform.position.y + 3.1f);
+            Assert.Greater(bounds.size.x, 14f);
+            Assert.Greater(bounds.size.z, 20f);
+            foreach (var room in Graph.Rooms)
+            {
+                var shell = room.GetComponentsInChildren<MeshRenderer>(true)
+                    .SingleOrDefault(r=>r.name=="Shell" && r.transform.parent.name=="OperaShell");
+                int rig = room.RoomId switch
+                {
+                    "Room_STALLS" => 1, "Room_STAGE" => 2, "Room_PIT" => 3,
+                    "Room_XCORR" => 4, "Room_STORE" => 5,
+                    _ => 0
+                };
+                if (rig != 0) Assert.IsNotNull(shell, room.RoomId);
+                if (!shell) continue;
+                foreach (var material in shell.sharedMaterials)
+                {
+                    if (material.shader.name!="NullSpace/SHD_C7_Compiled") continue;
+                    Assert.IsTrue(material.HasProperty("_TheatreOrigin"));
+                    Vector4 origin = material.GetVector("_TheatreOrigin");
+                    Assert.AreEqual((float)rig, origin.w, room.RoomId);
+                    if (rig != 0) Assert.Less(Vector3.Distance((Vector3)origin, room.transform.position), .001f);
+                }
             }
         }
 
@@ -414,6 +967,50 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(0.3f);
             Assert.AreEqual(0.85f, Motor.FeetPosition.y, 0.1f, "rode the lift to stage level");
             Assert.IsFalse(carry.Take(A.Baton), "the podium rest keeps the baton (latched)");
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP14_StallsCanopyKeeps104AndTheCentreAisleClear()
+        {
+            yield return LoadAndSettle();
+            var stalls=Graph.Rooms.Single(r=>r.RoomId=="Room_STALLS");
+            var hood=stalls.transform.Find("Geometry/OperaShell/Stalls entrance hood");
+            Assert.IsNotNull(hood);
+            Assert.IsNull(hood.GetComponent<Collider>());
+            var vertices=hood.GetComponent<MeshFilter>().sharedMesh.vertices;
+            Assert.IsTrue(vertices.All(v=>v.z>-13.05f && v.z<-8.72f), "Keep the hood behind the first seating bank");
+            Assert.IsTrue(vertices.Where(v=>Mathf.Abs(v.x)<1.16f).All(v=>v.y>2.775f),
+                "No hood geometry in the opening or at a normal player's head");
+            var sideSockets=stalls.GetComponentsInChildren<NullSpace.Rooms.DoorNameplate>(true);
+            Assert.IsTrue(sideSockets.Any(n=>n.transform.parent.name=="Socket_STALLS_S"));
+            Assert.AreEqual("Socket_STALLS_S",G.PartnerOf(A.StallsDoor));
+        }
+
+        [UnityTest]
+        public IEnumerator OperaP13_CloakCurtainStaysOverTheCounterAndLeavesTheTagReachable()
+        {
+            yield return LoadAndSettle();
+            var room = Graph.Rooms.Single(r => r.RoomId == "Room_CLOAK");
+            var curtain = room.transform.Find("Geometry/OperaShell/Cloak counter curtain");
+            Assert.IsNotNull(curtain);
+            foreach (var part in new[] { "Cloak counter curtain", "Cloak curtain rod", "Cloak woven hem" })
+                Assert.IsNull(room.transform.Find("Geometry/OperaShell/"+part).GetComponent<Collider>(),part);
+            var counter = room.transform.Find("Collision/Fixture_CloakCounter").GetComponent<BoxCollider>();
+            foreach (var v in curtain.GetComponent<MeshFilter>().sharedMesh.vertices)
+            {
+                var world = curtain.TransformPoint(v);
+                Assert.That(world.x, Is.InRange(counter.bounds.min.x, counter.bounds.max.x));
+                Assert.That(world.z, Is.InRange(counter.bounds.min.z, counter.bounds.max.z));
+                Assert.Greater(world.y, counter.bounds.max.y+.245f, "Keep clear of the tray, tag and hands");
+            }
+            Motor.Teleport(A.AtCounter, Quaternion.identity);
+            yield return WaitSeconds(.3f);
+            yield return AimAt(A.CounterAim);
+            var interaction=Motor.GetComponent<InteractionController>();
+            interaction.RefreshTarget();
+            Assert.IsTrue(interaction.CurrentTarget is CarryItem item && item.Id == A.Tag ||
+                interaction.CurrentTarget is ItemSlot slot && slot.Id == A.Counter,
+                "The visitor can still reach tag 07 from the customer side");
         }
 
         [UnityTest]

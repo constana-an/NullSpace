@@ -31,6 +31,14 @@ namespace NullSpace.Rendering
             var p = transform.localPosition;
             p.y = Mathf.Lerp(high, low, lift);
             transform.localPosition = p;
+            if (fabric)
+            {
+                // The fly pocket takes up loose fabric only at the end of the
+                // actual upward travel. The visible lower batten stays on the
+                // same fabric pivot; the physical travel and stop state do not change.
+                float gather = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.73f, 1f, lift));
+                fabric.localScale = new Vector3(1f, Mathf.Lerp(1f,.44f,gather),1f);
+            }
             if (!Application.isPlaying || GamePause.IsPaused) return;
             bool quiet = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
             bool moving = batten.IsMoving && !batten.IsBlocked;

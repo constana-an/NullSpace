@@ -95,6 +95,25 @@ namespace NullSpace.EditorTools
             var wg = wing.Find("Geometry");
             FinishPaintedDoor(sg, brass);
             PaintConcealedFlat(sg, blue, Finish("ScenicPaint"));
+            // The upper horn used to disappear behind the raised moon batten.
+            // Only trim the stage's enamel silhouette, about the original focal
+            // point. The .8 m sensor, stand, line of sight, colour and feedback
+            // never change. Keep the blue edge the same physical width.
+            var emblem = sg.Find(C7GreyboxDressing.EmblemPrefix+"Sensor_Moon");
+            if (emblem != null && emblem.TryGetComponent(out SensorEmblem moonMark))
+            {
+                const float fit = .68f;
+                var aim = moonMark.Sensor.WorldCenter;
+                emblem.position += (1-fit)*Vector3.ProjectOnPlane(aim-emblem.position,emblem.forward);
+                emblem.localScale = new Vector3(fit,fit,1);
+                const float rim = C7GreyboxDressing.MoonLine/fit;
+                var face = emblem.Find(emblem.name+"_Face").GetComponent<MeshFilter>();
+                var old = face.sharedMesh;
+                face.sharedMesh = SensorEmblem.Crescent("SensorEmblem_Face",
+                    C7GreyboxDressing.MoonRadius-rim, C7GreyboxDressing.MoonBite,
+                    C7GreyboxDressing.MoonBiteRadius+rim);
+                if (old != null && !AssetDatabase.Contains(old)) UnityEngine.Object.DestroyImmediate(old);
+            }
             sg.Find("Floor").GetComponent<MeshRenderer>().sharedMaterial = oak;
             foreach (Transform part in sg)
                 if (part.name.StartsWith("Wall_North"))
@@ -132,47 +151,28 @@ namespace NullSpace.EditorTools
                     sg.Find("DoorFrame_Socket_STAGE_E" + suffix).GetComponent<MeshRenderer>().sharedMaterial = timber;
                 }
 
-            // A recognizable proscenium at the back wall, outside the graph aperture and sightline to the moon sensor.
-            var set = Mount(stage, "Painted door proscenium", new Vector3(0, 0, 4.97f));
-            set.localScale = new Vector3(1, 1, .46f);
-            foreach (int side in new[] { -1, 1 })
-            {
-                float x = side * 1.86f;
-                Block(set, "Walnut pilaster", x, 1.86f, -.06f, .48f, 3.71f, .19f, timber);
-                Block(set, "Casing bead", x - side * .18f, 1.72f, -.179f, .044f, 3.23f, .058f, brass);
-                for (int i = 0; i < 3; i++)
-                    Block(set, "Pilaster flute", x + (i - 1) * .075f, 1.65f, -.165f, .027f, 2.66f, .029f, dark);
-                Block(set, "Plinth", x, .125f, -.11f, .65f, .25f, .25f, timber);
-                Block(set, "Plinth shoe", x, .066f, -.128f, .669f, .106f, .279f, dark);
-                Block(set, "Plinth moulding", x, .253f, -.119f, .606f, .059f, .273f, timber);
-                Block(set, "Plinth gold return", x, .295f, -.12f, .559f, .034f, .254f, brass);
-                Block(set, "Plinth inset", x, .181f, -.244f, .468f, .099f, .041f, dark);
-                foreach (int end in new[] {-1,1})
-                    Block(set, "Plinth nail", x+end*.18f, .178f, -.266f, .032f, .032f, .052f, brass, PrimitiveType.Sphere);
-                // 2 mm short of the frieze end; front off the crimson field, back off the painted canvas (z-fighting)
-                Block(set, "Capital", x, 3.55f, -.108f, .636f, .19f, .274f, brass);
-            }
-            Block(set, "Timber frieze", 0, 3.74f, -.085f, 4.36f, .35f, .25f, timber);
-            Block(set, "Crimson frieze field", 0, 3.74f, -.225f, 4.01f, .195f, .052f, velvet);
-            Block(set, "Gold crown", 0, 3.95f, -.13f, 4.55f, .075f, .29f, brass);
-            Block(set, "Gold bead", 0, 3.53f, -.13f, 4.28f, .040f, .25f, brass);
+            OperaTheatreFinish.MoonProscenium(stage);
             var rake = Mount(stage, "Warm set rake", new Vector3(0, 3.6f, 2.2f)).gameObject.AddComponent<Light>();
             rake.color = new Color(1f, .74f, .48f);
             rake.range = 5.1f;
             rake.intensity = 2f;
             // The stock platform has painted hills on every vertical board, including the grand drape.
             foreach (var part in curtain.GetComponentsInChildren<MeshRenderer>())
-                if (part.name.Contains("_Hill_") || part.name.Contains("_Star_") || part.name.EndsWith("_Sky"))
+                if (part.name.Contains("_Hill_") || part.name.Contains("_Star_") || part.name.EndsWith("_Sky") || part.name.EndsWith("_Deck"))
                     part.enabled = false;
-            carriage.SetFabric(OperaStageFinish.Drape(curtain.transform, velvet, brass));
+            carriage.SetFabric(OperaStageFinish.Drape(curtain.transform, velvet, brass, Finish("RigCastIron")));
+            OperaStageFinish.SideMask(stage, velvet);
             OperaStageFinish.Lighting(ctx, stage, rake);
             foreach (var flat in platforms.Where(p => p.Id.StartsWith("Fly_Moon")))
             {
+                // Preserve the visible backing and the boxed physical wing.
+                // Retire the stock quad sprites, dotted stars and gold rim.
                 foreach (var part in flat.GetComponentsInChildren<MeshRenderer>())
-                    if (part.name.Contains("_Hill_")) part.sharedMaterial = blue;
+                    if (part.name.Contains("_Hill_") || part.name.Contains("_Star_") || part.name.Contains("_Rim"))
+                        part.enabled = false;
                     else if (part.name.EndsWith("_Sky")) part.sharedMaterial = blue;
-                Block(flat.transform, "Moon flat rail", 0, -1.94f, -.13f, 3.62f, .105f, .065f, blue);
-                Block(flat.transform, "Moon flat beading", 0, -1.88f, -.154f, 3.61f, .022f, .036f, brass); // ends inside the rail's
+                OperaTheatreFinish.DescendingShore(flat.transform, flat.Id=="Fly_MoonL" ? -1 : 1);
+                Block(flat.transform, "Moon flat rail", 0, -1.94f, -.128f, 3.59f, .103f, .048f, blue);
                 Block(flat.transform, "Scenic brace", 0, 0, .137f, .104f, 4f, .084f, timber)
                     .localRotation = Quaternion.Euler(0, 0, 31);
                 foreach (int side in new[] { -1, 1 })
@@ -188,6 +188,7 @@ namespace NullSpace.EditorTools
                     foreach (float h in new[] {1.766f,1.899f})
                         Block(leaf, "Coach bolt", side*1.34f, h, .214f, .046f, .046f, .029f, brass, PrimitiveType.Sphere);
                 }
+                flat.gameObject.AddComponent<OperaFlyLoftShade>();
             }
         }
 
@@ -384,14 +385,28 @@ namespace NullSpace.EditorTools
             Vector3 s = panel.localScale;
             holder.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
             holder.localPosition = new Vector3(-panel.localPosition.x / s.x, -panel.localPosition.y / s.y, -panel.localPosition.z / s.z);
-            // Canvas between the proscenium pilasters (inner edges ±1.62) and up behind the timber frieze (3.57).
-            Block(holder, "Painted canvas", 0, 1.81f, 4.975f, 3.30f, 3.58f, .02f, paint)
-                .GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            // Ground row: low painted hills standing in front of the canvas foot.
-            var rows = new (float x, float h, float w, float tilt)[] { (-1.12f, .62f, 1.30f, 7f), (-.10f, .44f, 1.50f, -5f), (1.05f, .70f, 1.25f, -8f) };
-            foreach (var r in rows)
-                Block(holder, "Ground row", r.x, r.h * .5f - .12f, 4.93f, r.w, r.h + .24f, .03f, backdrop)
-                    .localRotation = Quaternion.Euler(0, 0, r.tilt);
+            // The stock cube's near side is upside-down: the original tree line
+            // hung from the top and the moon sat on the floor. Give this one
+            // painted flat an upright -Z face. The set, not the shared source
+            // texture, owns the portrait crop and the moonlit paper water.
+            var face = new Mesh {
+                name = "Moon canvas",
+                vertices = new[] {new Vector3(-1.65f,.01f,4.965f), new Vector3(-1.65f,3.60f,4.965f),
+                    new Vector3(1.65f,3.60f,4.965f), new Vector3(1.65f,.01f,4.965f)},
+                uv = new[] {new Vector2(.171f,.362f),new Vector2(.171f,.897f),
+                    new Vector2(.735f,.897f),new Vector2(.735f,.362f)},
+                triangles = new[] {0,1,2,0,2,3}
+            };
+            face.RecalculateNormals();
+            face.RecalculateTangents();
+            var scenic = new Material(paint) { name = "Moon over the orchestra" };
+            scenic.SetColor("_EmissionColor",new Color(2.12f,2.05f,1.89f));
+            var picture = Mount(holder,"Painted canvas",Vector3.zero);
+            picture.gameObject.AddComponent<MeshFilter>().sharedMesh = OperaStageFinish.Asset("UprightMoon",face);
+            var renderer = picture.gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = OperaStageFinish.Asset("MoonPigment",scenic);
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            OperaTheatreFinish.MoonWater(holder);
         }
 
         static OperaCueCounterweight Weight(Transform rack, float x, MovingPlatform batten, Material enamel, Material brass, Material dark)

@@ -65,7 +65,25 @@ namespace NullSpace.EditorTools
             Handle(rig,"StallsCall",new Vector3(-1.28f,1.12f,-.23f),lift,0);
             Handle(rig,"GalleryCall",new Vector3(-.76f,height+1.23f,1.48f),lift,1);
             float deckY = height + .075f;
-            Block(rig,"GalleryWalk",new Vector3(0,deckY,2.86f),new Vector3(1.75f,.14f,4.04f),wood,true);
+            // Keep the original walk's collision and riding surface. The
+            // fixed service bridge is narrow timber tread over iron, not a
+            // single scenic board. Thin drainage joints break its underside
+            // into real openings without implying a gap a foot can enter.
+            var walk = Block(rig,"GalleryWalk",new Vector3(0,deckY,2.86f),new Vector3(1.75f,.14f,4.04f),wood,true);
+            walk.GetComponent<MeshRenderer>().enabled = false;
+            const int treads = 19;
+            const float span = 4.04f, joint = .023f;
+            const float treadPitch = span/treads;
+            for (int i=0;i<treads;i++)
+            {
+                float z = .84f + treadPitch * (i + .5f);
+                string label = $"Gallery tread {i+1:D2}";
+                Block(rig,label,new Vector3(0,deckY+.025f,z),
+                    new Vector3(1.716f,.09f,treadPitch-joint),wood);
+            }
+            foreach (float z in new[] { .845f,4.875f })
+                Block(rig,"Gallery landing shoe",new Vector3(0,deckY+.038f,z),
+                    new Vector3(1.733f,.064f,.009f),iron);
             // The fixed walk stays behind when the footboard descends. Keep
             // the last stretcher clear of the moving platform at the top stop.
             for (int bay = 0; bay < 4; bay++)
@@ -80,7 +98,7 @@ namespace NullSpace.EditorTools
             {
                 float x = side * .84f;
                 Block(rig,"Stringer",new Vector3(x,deckY-.088f,2.86f),new Vector3(.089f,.18f,4.024f),iron);
-                Block(rig,"Lower flange",new Vector3(x,deckY-.177f,2.86f),new Vector3(.112f,.021f,4.032f),brass);
+                Block(rig,"Lower flange",new Vector3(x,deckY-.177f,2.86f),new Vector3(.112f,.021f,4.032f),iron);
                 for (int i = 0; i < 4; i++)
                     Block(rig,"Baluster",new Vector3(x,deckY+.58f,.96f+i*1.26f),new Vector3(.055f,1.02f,.055f),iron);
                 Block(rig,"Guard",new Vector3(x,deckY+.58f,2.86f),new Vector3(.045f,.055f,4.02f),brass,true);

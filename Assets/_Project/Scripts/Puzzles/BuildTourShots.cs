@@ -47,7 +47,7 @@ namespace NullSpace.Puzzles
 
         static readonly Dictionary<string, (int min, int max)> StepArity = new Dictionary<string, (int, int)>
         {
-            ["feet"] = (4, 5), ["settle"] = (0, 0), ["face"] = (2, 2), ["lookat"] = (3, 3), ["look"] = (2, 2),
+            ["operaAct"] = (1, 1), ["feet"] = (4, 5), ["settle"] = (0, 0), ["face"] = (2, 2), ["lookat"] = (3, 3), ["look"] = (2, 2),
             ["wait"] = (1, 1), ["shot"] = (1, 1), ["frames"] = (2, 2), ["probe"] = (1, 1),
             ["tap"] = (1, 1), ["press"] = (1, 1), ["release"] = (1, 1),
             ["monumentlocks"] = (0, 0), ["meter"] = (1, 1), ["endmeter"] = (0, 0),
@@ -74,6 +74,8 @@ namespace NullSpace.Puzzles
                 if (w[0] == "meter" || w[0] == "endmeter") metering = w[0] == "meter";
                 int n = w.Length - 1;
                 if (n < arity.min || n > arity.max) return where + $": takes {arity.min}–{arity.max} arguments";
+                if (w[0]=="operaAct" && w[1]!=LevelC7OperaAutoplay.Act1 && w[1]!=LevelC7OperaAutoplay.Intermission)
+                    return where + ": unsupported opera act";
                 if (NumericSteps.Contains(w[0]) && w.Skip(1).Any(a => !TryNum(a, out _))) return where + ": not a number";
                 if (w[0] == "face" && !TryNum(w[2], out _)) return where + ": distance is not a number";
                 if (w[0] == "frames" && !TryNum(w[2], out _)) return where + ": seconds is not a number";
@@ -180,6 +182,29 @@ namespace NullSpace.Puzzles
         {
             switch (w[0])
             {
+                case "operaAct":
+                {
+                    var puzzle = FindAnyObjectByType<PuzzleDirector>();
+                    var acts = ActDirector.Active;
+                    int index = acts == null ? -1 : acts.Layout.acts.FindIndex(a => a.id == w[1]);
+                    if (!puzzle || index < 0 || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != LevelC7OperaAutoplay.Id ||
+                        !puzzle.RequestActSwitch(index, acts.Layout.acts[index].startVia))
+                    {
+                        yield return Fail("Cannot switch to " + w[1]);
+                        yield break;
+                    }
+                    float deadline = Time.realtimeSinceStartup + 15;
+                    while (acts.CurrentId != w[1] || puzzle.State != PuzzleState.Playing || puzzle.FadeAlpha > 0)
+                    {
+                        if (Time.realtimeSinceStartup >= deadline)
+                        {
+                            yield return Fail("Opera act timed out: " + w[1]);
+                            yield break;
+                        }
+                        yield return null;
+                    }
+                    break;
+                }
                 case "feet":
                     m_Motor.Teleport(new Vector3(Num(w[1]), Num(w[2]), Num(w[3])), Quaternion.Euler(0f, Num(w[4]), 0f));
                     m_Camera.SetPitch(w.Length > 5 ? -Num(w[5]) : 0f);

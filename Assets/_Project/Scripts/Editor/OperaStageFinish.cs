@@ -136,11 +136,12 @@ namespace NullSpace.EditorTools
 
         // A single continuous pleated surface. The two gold bindings follow the folds;
         // separate strips would float above the valleys as the curtain lifts.
-        public static Transform Drape(Transform platform, Material velvet, Material brass)
+        public static Transform Drape(Transform platform, Material velvet, Material brass, Material steel)
         {
             const int cols = 19*12+1;
             float[] rows = { 0, .046f, .098f, .175f, .224f, 1.13f, 2.6f, 3.76f };
-            var vertices = new Vector3[cols * rows.Length];
+            int faceCount = cols * rows.Length;
+            var vertices = new Vector3[faceCount*2];
             var uv = new Vector2[vertices.Length];
             var red = new System.Collections.Generic.List<int>();
             var gold = new System.Collections.Generic.List<int>();
@@ -155,20 +156,86 @@ namespace NullSpace.EditorTools
                 vertices[a] = new Vector3((u-.5f)*6.76f, rows[j]-3.76f+hem,
                     -.069f-(.093f+.026f*(1-v))*ridge);
                 uv[a] = new Vector2(u*3f,v);
+                vertices[a+faceCount] = vertices[a] + Vector3.forward*.029f;
+                uv[a+faceCount] = uv[a];
                 if (j==0 || i==0) continue;
                 var indices = j==2 || j==4 ? gold : red;
                 indices.Add(a-cols-1); indices.Add(a-1); indices.Add(a);
                 indices.Add(a-cols-1); indices.Add(a); indices.Add(a-cols);
+                int b=a+faceCount;
+                red.Add(b-cols-1);red.Add(b);red.Add(b-1);
+                red.Add(b-cols-1);red.Add(b-cols);red.Add(b);
             }
             var mesh = new Mesh { name = "Pleated velvet", vertices = vertices, uv = uv, subMeshCount = 2 };
             mesh.SetTriangles(red,0);
             mesh.SetTriangles(gold,1);
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
-            var r = Render(platform,"Velvet and woven borders",Asset("Drape",mesh),velvet);
-            r.sharedMaterials = new[] { velvet, brass };
+            var wine = new Material(velvet) { name = "Fly drape worn wine velvet" };
+            wine.SetColor("_BaseColor",velvet.GetColor("_BaseColor") * new Color(.41f,.31f,.43f,1));
+            wine.SetFloat("_Smoothness",.25f);
+            var braid = new Material(brass) { name = "Dull gold braid on fly drape" };
+            braid.SetColor("_BaseColor",brass.GetColor("_BaseColor") * new Color(.69f,.62f,.53f,1));
+            braid.SetFloat("_Smoothness",.36f);
+            var drapeWine = Asset("DrapeWine",wine);
+            var r = Render(platform,"Velvet and woven borders",Asset("Drape",mesh),drapeWine);
+            r.sharedMaterials = new[] { drapeWine, Asset("DrapeBraid",braid) };
             r.transform.localPosition = new Vector3(0,1.86f,0);
+            // Keep the dark batten inside the travel envelope and the end caps
+            // threaded through the cloth. It follows the same fabric pivot.
+            var weight = Render(r.transform, "Grand curtain lower batten",
+                Resources.GetBuiltinResource<Mesh>("Cube.fbx"), steel);
+            weight.transform.localPosition = new Vector3(0,-3.723f,-.097f);
+            weight.transform.localScale = new Vector3(6.751f,.061f,.119f);
+            foreach (int side in new[] {-1,1})
+            {
+                var cap = Render(r.transform, "Batten steel shoe",
+                    Resources.GetBuiltinResource<Mesh>("Cube.fbx"), steel);
+                cap.transform.localPosition = new Vector3(side*3.322f,-3.692f,-.113f);
+                cap.transform.localScale = new Vector3(.083f,.097f,.182f);
+            }
             return r.transform;
+        }
+
+        // Two fixed teasers in front of the moving cloth, not extra walls. Shape
+        // their bottom edges so the lower view opens onto the actual stage.
+        public static void SideMask(Transform stage, Material cloth)
+        {
+            var material = new Material(cloth) { name = "Charcoal fly masking" };
+            material.SetColor("_BaseColor",new Color(.108f,.074f,.102f));
+            material=Asset("FlyMaskMaterial",material);
+            const int cols=80;
+            var v=new Vector3[(cols+1)*4];
+            var uv=new Vector2[v.Length];
+            var tri=new int[cols*12];
+            foreach (int side in new[] {-1,1})
+            {
+                for(int k=0;k<=cols;k++)
+                {
+                    float u=k/(float)cols;
+                    float x=side*(4.42f+1.745f*u);
+                    float y=4.53f+1.94f*Mathf.Pow(1-u,2.7f)+.027f*Mathf.Sin(70*u);
+                    float z=2.43f-.13f*Mathf.Cos(70*u)-.031f*Mathf.Sin(45*u)
+                        +.12f*Mathf.Pow(1-u,2);
+                    int n=k*4;
+                    v[n]=new Vector3(x,y,z);
+                    v[n+1]=new Vector3(x,7.18f,z*.45f+1.343f);
+                    v[n+2]=new Vector3(x,y,z+.034f);
+                    v[n+3]=new Vector3(x,7.18f,z*.45f+1.377f);
+                    uv[n]=uv[n+2]=new Vector2(u,0);
+                    uv[n+1]=uv[n+3]=new Vector2(u,1);
+                    if(k==0)continue;
+                    int o=(k-1)*12;
+                    tri[o]=n-4;tri[o+1]=n+1;tri[o+2]=n;tri[o+3]=n+1;tri[o+4]=n-4;tri[o+5]=n-3;
+                    tri[o+6]=n-2;tri[o+7]=n+2;tri[o+8]=n+3;tri[o+9]=n+3;tri[o+10]=n-1;tri[o+11]=n-2;
+                    if(side<0) for(int j=o;j<o+12;j+=3)(tri[j+1],tri[j+2])=(tri[j+2],tri[j+1]);
+                }
+                var id=side<0 ? "Fly Mask Left" : "Fly Mask Right";
+                var mesh=new Mesh {name=id,vertices=v,uv=uv,triangles=tri};
+                mesh.RecalculateNormals();
+                mesh.RecalculateTangents();
+                Render(stage,id,Asset(id.Replace(" ",""),mesh),material);
+            }
         }
 
         // A pair of grooved sheaves, retaining studs and a graduation scale. Bake the

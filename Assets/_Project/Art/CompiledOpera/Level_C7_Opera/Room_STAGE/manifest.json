@@ -1,8 +1,8 @@
 {
-  "hash": "8d9abc23a80bb09771a0ae45914f0679dc8e77620ea37b6dd270d63bcdd4de93",
+  "hash": "359fee90e38e8e3c9a70b0c6180a2cbc6db9549b50c9523a1131444097c353a1",
   "room": "Room_STAGE",
-  "tris": 51828,
-  "texelsPerMetre": 41.7,
+  "tris": 104804,
+  "texelsPerMetre": 38.8,
   "exposure": 1.0,
   "materials": [
     {
@@ -33,13 +33,22 @@
       "tint": "#F1D7A1"
     },
     {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
+      "slot": "M_C7R_m3stage108Reveal",
+      "smoothness": 0.36,
+      "metallic": 0,
+      "tint": "#694A3D"
+    },
+    {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
       "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone_Mask.png",
       "slot": "M_C7R_m3stageBacking",
-      "smoothness": 0.53,
+      "smoothness": 0.3,
       "metallic": 0,
-      "tint": "#3E4452"
+      "tint": "#373C4B"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_Limestone.png",
@@ -55,9 +64,9 @@
       "normalMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_Mask.png",
       "slot": "M_C7R_m3stageCyclorama",
-      "smoothness": 0.55,
+      "smoothness": 0.31,
       "metallic": 0,
-      "tint": "#7888AF"
+      "tint": "#646F89"
     },
     {
       "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
@@ -76,6 +85,15 @@
       "smoothness": 0.77,
       "metallic": 0,
       "tint": "#FFFFFF"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_Mask.png",
+      "slot": "M_C7R_m3stageFlyVelour",
+      "smoothness": 0.26,
+      "metallic": 0,
+      "tint": "#533B46"
     },
     {
       "baseMap": "",
@@ -132,6 +150,15 @@
       "tint": "#545659"
     },
     {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m3stage/T_m3stage_MaskingLinen_Mask.png",
+      "slot": "M_C7R_m3stageReturnLinen",
+      "smoothness": 0.29,
+      "metallic": 0,
+      "tint": "#948580"
+    },
+    {
       "baseMap": "_Project/Art/Chapter7/OperaReference/Textures/T_Opera_ScenicLinen.png",
       "normalMap": "",
       "maskMap": "",
@@ -157,6 +184,15 @@
       "smoothness": 0.72,
       "metallic": 0,
       "tint": "#C0A08B"
+    },
+    {
+      "baseMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet.png",
+      "normalMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_N.png",
+      "maskMap": "_Project/Art/Chapter7/OperaKit/m2aud/T_m2aud_OxbloodVelvet_Mask.png",
+      "slot": "M_C7R_m3stageWingVelvet",
+      "smoothness": 0.31,
+      "metallic": 0,
+      "tint": "#886E83"
     }
   ],
   "hide": [
@@ -177,7 +213,7 @@
         0.9
       ],
       "color": "#FFE0B5",
-      "intensity": 1.1,
+      "intensity": 0.74,
       "range": 11,
       "angle": 63,
       "realtime": true

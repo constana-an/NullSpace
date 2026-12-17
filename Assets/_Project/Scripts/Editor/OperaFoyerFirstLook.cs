@@ -31,6 +31,7 @@ namespace NullSpace.EditorTools
                     foreach (Renderer r in chandelier.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
                 foyer.Find("InteractionPoints/ItemSlot_Gate_Foyer/ItemSlot_Gate_Foyer_Base")
                     .GetComponent<MeshRenderer>().sharedMaterial = Finish("Brass");
+                ReturnPortal(geo);
                 return;
             }
             var look = Mount(geo, "Opera foyer first look", Vector3.zero);
@@ -148,6 +149,66 @@ namespace NullSpace.EditorTools
             t.SetParent(parent,false);
             t.localPosition = position;
             return t;
+        }
+
+        // The 101 crest and working door stay on the back plane. Build the arch
+        // around them in three depths, rather than painting another outline.
+        static void ReturnPortal(Transform geo)
+        {
+            var root = Mount(geo, "101 entrance reveal", new Vector3(0,0,-5.021f));
+            var oak = Finish("WorkOak");
+            var stone = new Material(Finish("LandingLimestone")) { name = "101 smoke grey limestone" };
+            stone.SetColor("_BaseColor", new Color(.52f,.48f,.43f));
+            stone.SetFloat("_Smoothness",.46f);
+            stone=OperaStageFinish.Asset("Entrance101Limestone",stone);
+            var brass = Finish("PatinatedTrim");
+            const int sections = 64;
+            void Casing(string name,float inner,float outer,float y,float rise,float back,float face,Material m)
+            {
+                // Outside, front and inner surfaces share the same section angle.
+                var v = new Vector3[(sections+3)*4];
+                var uv = new Vector2[v.Length];
+                var tri = new int[(sections+2)*18];
+                for (int k=0;k<=sections+2;k++)
+                {
+                    int step=Mathf.Clamp(k-1,0,sections);
+                    float t=step*Mathf.PI/sections, x=Mathf.Cos(t), h=Mathf.Sin(t);
+                    float a=k==0 || k==sections+2 ? .052f : y+rise*h;
+                    float b=k==0 || k==sections+2 ? .052f : a+(outer-inner)*h;
+                    float u=.036f*k;
+                    int n=k*4;
+                    v[n]=new Vector3(x*inner,a,back);
+                    v[n+1]=new Vector3(x*inner,a,face);
+                    v[n+2]=new Vector3(x*outer,b,face);
+                    v[n+3]=new Vector3(x*outer,b,back);
+                    for(int j=0;j<4;j++)uv[n+j]=new Vector2(u + (k==0 || k==sections+2 ? a*.4f : .6f),j*.15f);
+                    if (k==0) continue;
+                    for(int j=0;j<3;j++)
+                    {
+                        int z=((k-1)*3+j)*6, c=n+j;
+                        tri[z]=c-4;tri[z+1]=c-3;tri[z+2]=c;
+                        tri[z+3]=c;tri[z+4]=c-3;tri[z+5]=c+1;
+                    }
+                }
+                var mesh=new Mesh {name=name,vertices=v,uv=uv,triangles=tri};
+                mesh.RecalculateNormals();
+                mesh.RecalculateTangents();
+                var band=Mount(root,name,Vector3.zero);
+                band.gameObject.AddComponent<MeshFilter>().sharedMesh=OperaStageFinish.Asset(name.Replace(" ",""),mesh);
+                var render=band.gameObject.AddComponent<MeshRenderer>();
+                render.sharedMaterial=m;
+                render.shadowCastingMode=ShadowCastingMode.Off;
+            }
+            Casing("101 deep walnut reveal",1.324f,1.63f,4.62f,1.26f,.003f,.27f,oak);
+            Casing("101 carved stone surround",1.63f,1.88f,4.62f,1.60f,.007f,.174f,stone);
+            Casing("101 inset bronze",1.535f,1.556f,4.62f,1.506f,.268f,.280f,brass);
+            Casing("101 outer arris",1.84f,1.879f,4.62f,1.81f,.175f,.195f,stone);
+            foreach (int s in new[] {-1,1})
+            {
+                Box(root,"Entrance stone foot",s*1.553f,.104f,.091f,.629f,.19f,.217f,stone);
+                Box(root,"Entrance walnut foot",s*1.433f,.213f,.160f,.391f,.201f,.303f,oak);
+                Box(root,"Entrance foot bead",s*1.434f,.306f,.224f,.376f,.030f,.206f,brass);
+            }
         }
 
         static void Box(Transform t,string name,float x,float y,float z,float w,float h,float d,Material m)

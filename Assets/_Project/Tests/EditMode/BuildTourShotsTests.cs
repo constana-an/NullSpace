@@ -25,6 +25,7 @@ namespace NullSpace.Tests.EditMode
 
         [TestCase("endmeter", "no open meter")]
         [TestCase("monumentlocks 1", "arguments")]
+        [TestCase("operaAct missing", "unsupported opera act")]
         [TestCase("jump 1", "unknown step")]
         [TestCase("feet 1 2", "arguments")]
         [TestCase("feet 1 2 x 0", "not a number")]

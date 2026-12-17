@@ -1,0 +1,14 @@
+{"steps":[
+"settle","wait .9","feet 0 .03 6.48 180 11","settle","look 180 11","wait .85","shot 08-return",
+"feet -6.5 3.23 9.7 168 -18","settle","lookat 0 3.1 .31","wait .85","shot stair-return",
+"feet -3.6 .03 4.10 121 0","settle","lookat 0 2.7 .41","wait .85","shot oblique-entry",
+"feet 3.02 .03 3.02 225 0","settle","lookat 0 2.67 .38","wait .85","shot right-entry",
+"feet 0 .03 3.28 180 -8","settle","look 180 -8","wait .85","shot reflection",
+"meter lobby","walkto 0 .03 1.41 8","expect nofall","expect room Room_FOYER","lookat 0 2.34 .38","wait .85","shot doorway",
+"lookat -1.61 .72 .42","wait .85","shot plinth","endmeter",
+"operaAct act1","settle","feet 0 .88 46.18 0 4","settle","look 0 4","wait .85","shot 22-STAGE",
+"feet -5.68 .88 51.95 60 12","settle","lookat 0 5.5 50.3","wait .85","shot apron-hem",
+"feet 1.05 .88 54.3 165 10","settle","lookat 0 5.35 50.3","wait .85","shot curtain-back",
+"feet 0 .88 52.5 180 8","settle","look 180 8","wait .85","shot 23-STAGE",
+"expect room Room_STAGE","expect nofall"
+]}

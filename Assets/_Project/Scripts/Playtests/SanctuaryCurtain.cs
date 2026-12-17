@@ -13,6 +13,8 @@ namespace NullSpace.Playtests
     {
         const float HalfWidth = 2.12f;
         const float Front = -.42f;
+        // Same sewn edges (in metres) seen from 113, in OperaStreet.hlsl.
+        internal const float StreetSeamLeft = .141f, StreetSeamRight = .269f;
         internal static readonly Vector3 Arch = new(3.30f, .026f, 29.55f);
         internal static readonly Vector3 Entrance = Arch + new Vector3(0, .035f, .78f);
         readonly Transform stage, left, right;
@@ -134,10 +136,14 @@ namespace NullSpace.Playtests
         {
             pull = t;
             float gathered = Mathf.SmoothStep(0, .76f, t);
-            right.localPosition = new Vector3(HalfWidth * gathered - .012f, 0, Front);
-            left.localPosition = new Vector3(-right.localPosition.x, 0, Front - .018f);
-            right.localScale = new Vector3(1 - gathered, 1, 1);
-            left.localScale = new Vector3(gathered - 1, 1, 1);
+            float opened = gathered / .76f;
+            float finalX = HalfWidth * .76f - .012f;
+            float rightX = Mathf.Lerp(StreetSeamRight, finalX, opened);
+            float leftX = Mathf.Lerp(StreetSeamLeft, -finalX, opened);
+            right.localPosition = new Vector3(rightX, 0, Front);
+            left.localPosition = new Vector3(leftX, 0, Front - .018f);
+            right.localScale = new Vector3((HalfWidth - .012f - rightX) / HalfWidth, 1, 1);
+            left.localScale = new Vector3(-(HalfWidth - .012f + leftX) / HalfWidth, 1, 1);
             barrier.enabled = !IsOpen;
         }
 
@@ -178,11 +184,16 @@ namespace NullSpace.Playtests
 
             public Mesh Leaf()
             {
-                Vector3 Pleat(float x) => new Vector3(x, 0, .085f * Mathf.Cos(x*19.99f));
+                Vector3 Pleat(float x, bool top)
+                {
+                    float hem = .071f + .028f * Mathf.Pow(Mathf.Clamp01(1-x/HalfWidth), 2)
+                        + .013f * Mathf.Cos(x*19.99f);
+                    return new Vector3(x, top ? 3.52f : hem, .085f * Mathf.Cos(x*19.99f));
+                }
                 for (int j = 0; j < 140; j++)
                 {
-                    Vector3 a = Pleat(j*HalfWidth/140), b = Pleat((j+1)*HalfWidth/140);
-                    Quad(a, b, b + Vector3.up*3.52f, a + Vector3.up*3.52f, default);
+                    float x0 = j*HalfWidth/140, x1 = (j+1)*HalfWidth/140;
+                    Quad(Pleat(x0, false), Pleat(x1, false), Pleat(x1, true), Pleat(x0, true), default);
                 }
                 return Finish();
             }

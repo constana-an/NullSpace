@@ -41,7 +41,11 @@ Shader "NullSpace/Opera/Street Backing"
             half4 frag(Varyings input) : SV_Target
             {
                 float3 offset = GetCameraPositionWS() - _Eye.xyz;
-                return StreetPlates(StreetRay(offset, normalize(input.sightline)));
+                float3 ray = normalize(input.sightline);
+                // Crossing the membrane briefly puts the player inside Room_STREET while the
+                // existing fade runs. Keep the curtain there too, until the real scene takes over.
+                return half4(ray.z > .001 ? StreetThroughArrivalCurtain(offset, ray)
+                                         : StreetPlates(StreetRay(offset, ray)).rgb, 1);
             }
             ENDHLSL
         }

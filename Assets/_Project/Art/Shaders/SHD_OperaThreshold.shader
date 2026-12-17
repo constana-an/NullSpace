@@ -33,17 +33,20 @@ Shader "NullSpace/Opera/Threshold"
                 float penumbra = max(pixel, .035 + z*.13);
                 float edge = .93 + z*.16;
                 float shaft = 1 - smoothstep(edge-penumbra,edge+penumbra,x);
-                // A carpet edged in gilt, or two broken ribbons cast by the street lamps.
+                // First GO: the red carpet still reaches 113. Second GO: a closed curtain cannot
+                // cast the former door-wide shaft; only the hem and the off-centre seam let light out.
                 float border = 1 - smoothstep(.012, .036+z*.038+pixel, abs(x-edge*.78));
-                // Attenuate the projected grain before the fibres fall below a pixel.
                 float grain = sin(p.x*86 + 2*sin(p.y*3)) * sin(31*p.x - p.y)
                             * (1-smoothstep(.012,.035,pixel));
-                float streak = abs(abs(p.x-.13*z) - .38 - .12*z - grain*.018);
-                float lamps = (1-smoothstep(.03,.19+z*.075+pixel,streak)) * (.76+.24*sin(18*z+grain)*(1-smoothstep(.045,.11,pixel)));
                 float folds = .86 + .14*cos(8*p.x - 1.4*z);
                 half3 warm = half3(.423,.043,.022)*folds + border*half3(.26,.14,.035);
-                half3 cold = half3(.026,.18,.376) + lamps*half3(.37,.31,.185);
-                half3 spill = lerp(warm,cold,_Mood.x) * (shaft + .115*(1-smoothstep(.3,1.95,x)));
+                float hem = shaft * exp(-z*3.75) * (.89 + .11*cos(19.99*p.x));
+                float seamX = p.x+.205 + .12*z + grain*.005;
+                float seamPenumbra = max(pixel, .028+z*.063);
+                float seam = 1-smoothstep(.043, .043+seamPenumbra,abs(seamX));
+                seam *= exp(-z*1.08);
+                half3 cold = half3(.070,.142,.249)*hem + half3(.115,.181,.296)*seam;
+                half3 spill = lerp(warm*(shaft + .115*(1-smoothstep(.3,1.95,x))),cold,_Mood.x);
                 // Contact below the plinths and door jambs is part of the same draw.
                 float base = 1 - smoothstep(.30,.58,abs(x-1.86));
                 float jamb = 1 - smoothstep(.085,.27,abs(x-1.20));

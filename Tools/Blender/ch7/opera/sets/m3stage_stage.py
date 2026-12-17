@@ -3,6 +3,7 @@
 import math
 
 from geometry import WALLS, profile, unblocked, xyz
+from mathutils import Vector
 from interiors import holes_for, lathe
 from sets.m3stage_common import (CAST, CEILING, ENAMEL, GILT, IRON, LINEN, MASONRY, METAL,
                                   OAK, STONE, VELVET, WALNUT, band, pose, rod, tube, wall)
@@ -27,6 +28,7 @@ def build(buffers, room, config, origin, sources):
             backing = dict(room,size=dict(room["size"], x=4.938, y=4.141))
             wall(shell,backing,side,edge+.133,edge+.214,"m3stageBacking")
     proscenium(shell,room)
+    entrance_reveal(shell)
     plinths(shell)
     fly_structure(shell)
     masking(shell)
@@ -115,6 +117,34 @@ def proscenium(mesh, room):
             mesh.box((side*x,-4.923,2.30),(w-.085,.089,.071),WALNUT,bevel=.009,grain_axis=0)
 
 
+def entrance_reveal(mesh):
+    # One real splayed return on either side of the original hole. Close to
+    # the player they frame a narrow look toward the cool set, then open
+    # with the existing passage. No false door or free-hanging canopy.
+    # The complete cut stays in the last 0.16 m of the wall. The compiled
+    # prop voxelizer must see no new obstruction on the open stage floor.
+    stations = [(-4.992,1.123),(-4.955,1.128),(-4.902,1.169),(-4.854,1.228)]
+    for side in (-1,1):
+        verts=[]
+        for z,inner in stations:
+            centre=4.25+side*inner
+            verts.extend(((centre,z,.021),(centre+side*.194,z,.021),
+                          (centre+side*.194,z,2.388),(centre,z,2.388)))
+        faces=[]
+        for i in range(len(stations)-1):
+            for k in range(4):
+                a=i*4+k
+                b=i*4+(k+1)%4
+                faces.append((a,a+4,b+4,b))
+        faces.extend(((0,1,2,3),(15,14,13,12)))
+        if side < 0:
+            faces=[tuple(reversed(f)) for f in faces]
+        mesh.part(verts,faces,"m3stage108Reveal",uv_scale=1.2,smooth=False)
+    # The lintel stays below the plaque's ray, above the required doorway.
+    # It returns to the same splayed edges rather than hovering in front of it.
+    mesh.box((4.25,-4.922,2.447),(2.65,.132,.118),"m3stage108Reveal",bevel=.019)
+
+
 def curtain(mesh, start, end, depth, low, high, amplitude, folds, mat):
     count = max(36,folds*10)
     vertices, faces = [], []
@@ -134,6 +164,150 @@ def curtain(mesh, start, end, depth, low, high, amplitude, folds, mat):
               mat,uv_scale=1.2,smooth=True)
 
 
+def tied_wing(mesh):
+    # Rehang the real east leg on its own diagonal batten. The heavy toe
+    # swings under the tie, toward the center, and the top folds draw back
+    # towards the rig. The view changes as you walk round it, not as a shader
+    # reacts to the player. Leave the bright crescent above the sloping edge.
+    columns, rows = 107, 42
+    n = columns*rows
+
+    def pos(u,v):
+        oscillation = .083*math.sin(math.tau*(u*1.71+.14*v)) + .062*math.sin(math.tau*(u*3.15-.15*v))
+        angle = math.tau*(7.45*u+oscillation)+.58*v*math.sin(u*7.2)
+        groove = .83*math.cos(angle)+.17*math.cos(2*angle+.63)
+        y = 5.96*(1-v) + v**3*(.178+.084*(1-u)**2+.021*groove)
+        take = .5+.5*math.tanh((y-2.09)/.52)
+        pinch = math.exp(-((y-3.06)/.68)**2)
+        # Same clearing silhouette at eye height, but no abrupt hinge in
+        # the fall and no row of identical, hard machine pleats.
+        x = 2.29+2.44*take + (3.33+.27*v-.38*pinch)*u
+        x += .095*math.sin(math.pi*u)*math.sin(math.pi*v)
+        z = -.72-.815*u+.115*v*v + (.064+.054*(1-pinch))*groove
+        y += .038*math.sin(math.pi*v)*math.sin(angle+.4)*(1-.75*pinch)
+        return x,z,y
+
+    grid=[(i/(columns-1),j/(rows-1)) for j in range(rows) for i in range(columns)]
+    verts=[pos(u,v) for u,v in grid]
+    # Measure real cloth thickness perpendicular to the curved folds. A
+    # constant world-depth offset let a close pair touch at the knot.
+    for u,v in grid:
+        tu=Vector(pos(min(1,u+.0008),v))-Vector(pos(max(0,u-.0008),v))
+        tv=Vector(pos(u,min(1,v+.0008)))-Vector(pos(u,max(0,v-.0008)))
+        normal=tu.cross(tv).normalized()
+        if normal.y<0:
+            normal=-normal
+        verts.append(tuple(Vector(pos(u,v))+.021*normal))
+    faces=[]
+    for j in range(rows-1):
+        for i in range(columns-1):
+            a=i+j*columns
+            f=(a,a+columns,a+columns+1,a+1)
+            faces.extend((f,tuple(n+i for i in reversed(f))))
+    def close(a,b):
+        faces.append((b,a,a+n,b+n))
+    for i in range(columns-1):
+        close(i+1,i)
+        close(i+columns*(rows-1),i+columns*(rows-1)+1)
+    for j in range(rows-1):
+        close(j*columns,(j+1)*columns)
+        close((j+2)*columns-1,(j+1)*columns-1)
+    mesh.part(verts,faces,"m3stageWingVelvet",uv_scale=1.6,smooth=True)
+
+    # The actual cloth runs below this diagonal steel batten. Both ends are
+    # hung, and the gathering cord goes back to the old east stage structure.
+    def track(u,y=6.065):
+        return 4.62+3.62*u,-.72-.815*u+.105,y
+    rod(mesh,track(0),track(1),.072,IRON,10)
+    for u in (.075,.48,.924):
+        x,z,y=track(u)
+        rod(mesh,(x,z,y+.031),(x,z+.079,10.51),.018,METAL)
+    for j in range(17):
+        u=(j+.5)/17
+        x,z,y=pos(u,0)
+        a,b,c=track((x-4.62)/3.62)
+        rod(mesh,(x,z+.015,y-.018),(a,b,c-.008),.013,METAL,8)
+    def wrap(t):
+        a=t*math.tau
+        x,z,y=pos(.69,.465)
+        return x+.542*math.cos(a),z-.145*math.cos(a)+.18*math.sin(a),y+.035*math.cos(a)
+    tube(mesh,[wrap(i/36) for i in range(36)],.023,"m3stageRope",8,closed=True)
+    x,z,y=wrap(0)
+    rod(mesh,(x,z+.029,y),(8.36,-1.51,3.21),.016,"m3stageRope",8)
+
+
+def prompt_return(mesh):
+    # The second leg used to divide the player's view at 110 in half.
+    # Keep the line above the set, but take up the hanging linen into the wing.
+    # Neither the 108 drape nor the left masking changes.
+    cols,rows=92,37
+    count=cols*rows
+
+    def pos(u,v):
+        pinch=math.exp(-((v-.455)/.119)**2)
+        draw=.51+.49*math.tanh((v-.353)/.105)
+        phase=math.tau*(u*(6.47-.79*v)+.104*math.sin(math.tau*(u*2.7+v*.32)))
+        phase+=.79*v*math.sin(u*8.7+.32)
+        fold=.75*math.cos(phase)+.15*math.cos(2*phase+.42)+.10*math.cos(phase*.47)
+        x=6.60+2.30*draw-.135*v**5+u*(1.72-1.05*draw-.18*pinch+.159*v**4)
+        x+=.061*math.sin(math.pi*u)*math.sin(math.pi*v)
+        depth=.64+.28*u+.36*draw+.051*v**2
+        depth+=(.033+.054*(1-v))*(1-.62*pinch)*fold
+        depth+=.079*v*math.sin(math.tau*(.91*u+.27*v))
+        y=5.833*(1-v)+v**4*(.118+.13*(1-u)**2+.023*fold)
+        y+=.036*math.sin(math.pi*v)*math.sin(phase+.6)*(1-.72*pinch)
+        return x,depth,y
+
+    grid=[(i/(cols-1),j/(rows-1)) for j in range(rows) for i in range(cols)]
+    verts=[pos(u,v) for u,v in grid]
+    for u,v in grid:
+        tu=Vector(pos(min(1,u+.001),v))-Vector(pos(max(0,u-.001),v))
+        tv=Vector(pos(u,min(1,v+.001)))-Vector(pos(u,max(0,v-.001)))
+        normal=tu.cross(tv).normalized()
+        if normal.y<0:
+            normal=-normal
+        verts.append(tuple(Vector(pos(u,v))+.012*normal))
+    faces=[]
+    for j in range(rows-1):
+        for i in range(cols-1):
+            a=i+j*cols
+            f=(a,a+cols,a+cols+1,a+1)
+            faces.extend((f,tuple(count+i for i in reversed(f))))
+    def close(a,b):
+        faces.append((b,a,a+count,b+count))
+    for i in range(cols-1):
+        close(i+1,i)
+        close(i+cols*(rows-1),i+cols*(rows-1)+1)
+    for j in range(rows-1):
+        close(j*cols,(j+1)*cols)
+        close((j+2)*cols-1,(j+1)*cols-1)
+    mesh.part(verts,faces,"m3stageReturnLinen",uv_scale=1.4,smooth=True)
+
+    # Original lift area stays clear. The leg above is visibly carried by a
+    # slanted header with three hangers and a cord that takes load outboard.
+    def batten(u):
+        return (6.55+1.91*u,.686+.288*u,5.937)
+    rod(mesh,batten(0),batten(1),.062,IRON,10)
+    for u in (.09,.51,.89):
+        x,z,y=batten(u)
+        rod(mesh,(x,z,y+.052),(x,z+.08,10.49),.019,METAL)
+    for j in range(13):
+        u=(j+.5)/13
+        a=pos(u,0)
+        bx,bz,by=batten((a[0]-6.55)/1.91)
+        rod(mesh,(a[0],a[1]+.012,a[2]-.013),(bx,bz,by-.022),.011,METAL,8)
+    def wrap(a):
+        t=a*math.tau
+        x,z,y=pos(.51,.49)
+        return x+.322*math.cos(t),z+.026*math.cos(t)+.109*math.sin(t),y+.023*math.cos(t)
+    tube(mesh,[wrap(i/30) for i in range(30)],.019,"m3stageRope",8,closed=True)
+    x,z,y=wrap(0)
+    eye=(11.938,1.57,3.101)
+    rod(mesh,(x,z+.016,y),eye,.015,"m3stageRope",8)
+    mesh.box((11.986,1.57,3.101),(.022,.111,.113),IRON,bevel=.008)
+    rod(mesh,eye,(11.992,1.57,3.101),.018,METAL,8)
+
+
 def masking(mesh):
     # 靠天幕两翼的黑面布和两个深酒红侧幕条固定在独立横梁上。
     for side in (-1,1):
@@ -141,6 +315,12 @@ def masking(mesh):
             a=side*x-w/2
             b=side*x+w/2
             mat=VELVET if i==0 else LINEN
+            if side==1:
+                if i==0:
+                    tied_wing(mesh)
+                else:
+                    prompt_return(mesh)
+                continue
             curtain(mesh,a,b,y,.077+i*.02,h,.168-i*.054,7,mat)
             mesh.box(((a+b)/2,y+.026,h+.047),(w+.29,.168,.173),IRON,bevel=.017)
             for u in (a+.16,b-.155):
@@ -155,12 +335,58 @@ def masking(mesh):
         mesh.box(((a+b)/2,4.902,5.416),(b-a+.22,.182,.171),IRON,bevel=.017)
         for x in (a+.18,b-.165):
             rod(mesh,(x,4.92,5.43),(x,5.003,5.69),.038,IRON)
-    # 画门上方一条深蓝天幕，中央高于换景和传感器。
-    # 上段蓝布让开从右上月牙通往画门的提示线。
-    curtain(mesh,-1.485,1.485,4.847,4.265,7.705,.073,10,"m3stageCyclorama")
-    mesh.box((0,4.941,7.739),(3.18,.169,.119),IRON,bevel=.013)
-    curtain(mesh,-10.41,10.41,4.911,7.684,9.74,.061,62,"m3stageCyclorama")
+    # The back cloth is one wide canopy, not a gray strip hung over the
+    # painted door. Sweep inward above the cue; leave its full aiming area open.
+    def back_hem(t):
+        return 7.75 + .29*math.cos(math.pi*t) - .77*abs(t)**3.2
+    fly_border(mesh,10.42,4.895,9.74,back_hem,
+               "m3stageCyclorama",.064,45,.018)
     mesh.box((0,4.988,9.771),(21.052,.168,.149),IRON,bevel=.014)
+
+    # Near layer: one rounded cloth border and a load-bearing cross-batten.
+    # At every X the back face is before z=2.62, clear of the curtain's sweep.
+    def teaser_hem(t):
+        return 6.16 - .81*abs(t)**2.7 + .048*math.sin(4.7*t) - .061*t
+    fly_border(mesh,8.48,2.305,7.43,teaser_hem,
+               "m3stageFlyVelour",.080,35,.197)
+    mesh.box((0,2.446,7.47),(17.11,.267,.098),IRON,bevel=.021)
+    for x in (-7.47,-4.33,-1.94,2.27,5.12,7.62):
+        rod(mesh,(x,2.473,7.47),(x,2.512,10.54),.017,METAL,8)
+        ring_bolt(mesh,x,2.437,7.49)
+
+
+def fly_border(mesh, span, depth, high, hem, material, amplitude, folds, sweep):
+    # The hem is heavier than the heading, so the pleats widen as they fall.
+    # Front/back and the rolled bottom are continuous; no card edge from below.
+    vertices, fronts, backs, rim = [], [], [], []
+    columns, rows = folds*9+1, 9
+    face_size = columns*rows
+    for r in range(rows):
+        u = r/(rows-1)
+        for i in range(columns):
+            t = 2*i/(columns-1)-1
+            phase = math.pi*folds*(t+1)+.65*math.sin(t*13.4+u*1.2)+.24*math.sin(t*29.7-.5*u)
+            fold = (.79+.20*math.cos(t*8.9+u*.65))*(math.cos(phase)+.17*math.cos(phase*2+.4))
+            y = (1-u)*(hem(t)+.018*fold+.011*math.sin(t*53.5))+u*high
+            z = depth-sweep*(1-t*t)-amplitude*fold*(1-.34*u)-.042*math.sin(math.pi*u)
+            vertices.append((t*span,z,y))
+    vertices += [(x,z+.047,y) for x,z,y in vertices]
+    for r in range(rows-1):
+        for i in range(columns-1):
+            k=r*columns+i
+            f=(k,k+1,k+columns+1,k+columns)
+            fronts.append(f)
+            backs.append(tuple(j+face_size for j in reversed(f)))
+    for i in range(columns-1):
+        rim.append((i,i+face_size,i+1+face_size,i+1))
+        j=(rows-1)*columns+i
+        rim.append((j,j+1,j+1+face_size,j+face_size))
+    for r in range(rows-1):
+        i=r*columns
+        rim.append((i,i+columns,i+columns+face_size,i+face_size))
+        j=i+columns-1
+        rim.append((j,j+face_size,j+columns+face_size,j+columns))
+    mesh.part(vertices,fronts+backs+rim,material,uv_scale=1.5,smooth=True)
 
 
 def ring_bolt(mesh, x, y, z, material=METAL):

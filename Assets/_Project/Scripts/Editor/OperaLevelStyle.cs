@@ -198,6 +198,120 @@ namespace NullSpace.EditorTools
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
 
+        // Painted relief behind the two moving flats. Their backing braces stop at
+        // z=4.783. Keep this layer behind 4.90 and below the crescent sight line.
+        // Bow-front balconies follow the actual apertures. Keep clear of the low
+        // sight line to the gallery and of every sill, including the closed box.
+        static void Balconies(Transform parent, RoomLayout room)
+        {
+            var vertices = new List<Vector3>();
+            var faces = new[] { new List<int>(), new List<int>(), new List<int>() };
+            foreach (var w in room.windows)
+            {
+                if (w.elevation < 4 || (w.wall != "West" && w.wall != "East")) continue;
+                int side = w.wall == "West" ? -1 : 1;
+                float span = w.width * .5f + .28f;
+                Vector3 Point(float t, float height, float depth)
+                {
+                    float bow = .48f * (1 - t*t);
+                    // Sweep both ends into the wall. The underside starts flush at the back.
+                    depth = depth < 0 ? -.008f-bow : depth*Mathf.Clamp01(9*(1-Mathf.Abs(t)));
+                    return new Vector3(side*(room.size.x*.5f - depth - bow), w.elevation + height, w.offset + t*span);
+                }
+                void Strip(int slot, float y0, float d0, float y1, float d1, float a=-1, float b=1, int count=32)
+                {
+                    var indices = faces[slot];
+                    for (int i=0; i<=count; ++i)
+                    {
+                        float t = Mathf.Lerp(a,b,(float)i/count);
+                        int k = vertices.Count;
+                        vertices.Add(Point(t,y0,d0));
+                        vertices.Add(Point(t,y1,d1));
+                        if (i==0) continue;
+                        if (side>0) indices.AddRange(new[]{k-2,k,k+1,k-2,k+1,k-1});
+                        else indices.AddRange(new[]{k-2,k+1,k,k-2,k-1,k+1});
+                    }
+                }
+                // Turned timber undercut, fluted enamel face, two rolled brass lips.
+                Strip(0,-.88f,-.01f,-.74f,.17f);
+                Strip(1,-.74f,.17f,-.70f,.23f);
+                Strip(0,-.70f,.23f,-.62f,.18f);
+                Strip(2,-.62f,.18f,-.24f,.18f);
+                Strip(1,-.24f,.18f,-.21f,.25f);
+                Strip(0,-.21f,.25f,-.12f,.25f);
+                Strip(1,-.12f,.25f,-.10f,.209f);
+                Strip(0,-.10f,.209f,-.09f,-.50f);
+                for (int j=-12;j<=12;j++)
+                {
+                    float t=j/13f;
+                    float rise=.13f+.20f*Mathf.Pow(Mathf.Cos(t*2*Mathf.PI),2);
+                    Strip(1,-.61f,.184f,-.61f+rise,.20f,t-.009f,t+.009f,1);
+                }
+            }
+            if (vertices.Count==0) return;
+            var mesh = new Mesh { name="Opera bow fronts", subMeshCount=3 };
+            mesh.SetVertices(vertices);
+            for(int i=0;i<3;++i) mesh.SetTriangles(faces[i],i);
+            mesh.RecalculateNormals();
+            var trim = new GameObject("BoxFronts");
+            trim.transform.SetParent(parent,false);
+            trim.AddComponent<MeshFilter>().sharedMesh=OperaStageFinish.Asset("BoxFronts",mesh);
+            trim.AddComponent<MeshRenderer>().sharedMaterials=new[]{
+                Lit("GalleryRosewood",Hex("#653731"),.38f),
+                Lit("GalleryOrmolu",Hex("#FFD087"),.55f,.32f),
+                Lit("GalleryEnamel",Hex("#17504C"),.35f)
+            };
+        }
+
+        // Tie the transverse I-beams to the piers. All knees end above
+        // the lintels. One combined mesh per room, no per-frame scripts.
+        static void ServiceBrackets(Transform parent, RoomLayout room)
+        {
+            bool store = room.roomId == "Room_STORE";
+            float[] stations = store ? new[]{-1.76f,.168f,1.563f}
+                : new[]{-13.55f,-9.12f,-4.39f,2.60f,10.70f,14.06f};
+            var beam = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var bolt = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
+            var steel = new List<CombineInstance>();
+            var pins = new List<CombineInstance>();
+            foreach (float station in stations)
+            foreach (int side in new[]{-1,1})
+            {
+                Vector3 post = store ? new Vector3(side*(room.size.x*.5f-.025f),3.11f,station)
+                                     : new Vector3(station,3.14f,side*(room.size.z*.5f-.11f));
+                Vector3 inward = -side*(store ? Vector3.right : Vector3.forward);
+                Vector3 axis = Vector3.Cross(inward,Vector3.up);
+                void Beam(Vector3 a, Vector3 b, float width, float depth)
+                {
+                    steel.Add(new CombineInstance {mesh=beam,transform=Matrix4x4.TRS(
+                        (a+b)*.5f,Quaternion.LookRotation(b-a,axis),new Vector3(width,depth,(b-a).magnitude))});
+                }
+                float length = store ? .36f : .54f;
+                Beam(post-length*Vector3.up,post+length*inward,.072f,.12f);
+                // The corridor already has continuous metal piers. Only the store
+                // needs a separate wall shoe beneath each beam.
+                if (store) Beam(post-(length+.07f)*Vector3.up,post,.074f,.17f);
+                Beam(post,post+(length+.08f)*inward,.064f,.18f);
+                for (int i=0;i<=4;++i)
+                {
+                    var point=post+length*Vector3.Lerp(Vector3.down,inward,i*.25f);
+                    pins.Add(new CombineInstance {mesh=bolt,transform=Matrix4x4.TRS(point,
+                        Quaternion.FromToRotation(Vector3.up,axis),new Vector3(.038f,.069f,.038f))});
+                }
+            }
+            void Fit(string name,List<CombineInstance> pieces, Material finish)
+            {
+                var mesh = new Mesh { name=name };
+                mesh.CombineMeshes(pieces.ToArray());
+                var go = new GameObject(name);
+                go.transform.SetParent(parent,false);
+                go.AddComponent<MeshFilter>().sharedMesh=OperaStageFinish.Asset(room.roomId+name,mesh);
+                go.AddComponent<MeshRenderer>().sharedMaterial=finish;
+            }
+            Fit("GirderKnees",steel,Lit("OiledIron",Hex("#39484C"),.38f,.29f));
+            Fit("KneePins",pins,Lit("BrushedPins",Hex("#856F53"),.46f,.41f));
+        }
+
         static Material Lit(string name, Color colour, float smoothness, float metallic = 0f)
         {
             string path = $"{GreyboxLevelStyle.MaterialsFolder}/{MaterialPrefix}{name}.mat";
@@ -331,7 +445,18 @@ namespace NullSpace.EditorTools
                     }
                 }
                 foreach (NullSpace.Rooms.DoorNameplate plate in root.GetComponentsInChildren<NullSpace.Rooms.DoorNameplate>(true))
-                    if (Plaque(plate.transform, plaque, board, brass, id == "Room_CUBE")) n++;
+                {
+                    if (!Plaque(plate.transform, plaque, board, brass, id == "Room_CUBE")) continue;
+                    // The 108 exit has a thicker reveal than a plain wall. Bring both
+                    // inscription and plaque forward past the projecting steel leaves.
+                    if (id == "Room_STAGE" && plate.transform.parent.name == "Socket_STAGE_S")
+                        foreach (Transform child in plate.transform) child.localPosition += .125f * Vector3.back;
+                    // The old return 104 was already cropped by the rear balcony rail.
+                    // Lower the visual face, not the nameplate owner or the linked socket.
+                    if (id == "Room_STALLS" && plate.transform.parent.name == "Socket_STALLS_S")
+                        foreach (Transform child in plate.transform) child.localPosition += .177f * Vector3.down;
+                    n++;
+                }
             }
             n += MatchNeighbourFrames(ctx, compiled, red, navy);
             // Use the authored door kind. Stage landings and the painted door also start
@@ -564,6 +689,25 @@ namespace NullSpace.EditorTools
 
             var holder = new GameObject(ShellName).transform;
             holder.SetParent(geometry, false);
+            if (room.roomId == "Room_STALLS")
+            {
+                Balconies(holder, room);
+                OperaTheatreFinish.StallsCanopy(holder);
+                OperaTheatreFinish.StallsBoxStories(holder);
+            }
+            if (room.roomId == "Room_PIT") OperaTheatreFinish.PitScorePractical(holder);
+            if (room.roomId == "Room_CLOAK") OperaTheatreFinish.CloakDivider(holder);
+            if (room.roomId == "Room_STAGE")
+            {
+                OperaTheatreFinish.MoonWings(holder);
+                OperaTheatreFinish.Sun(holder);
+            }
+            if (room.roomId == "Room_XCORR")
+            {
+                OperaTheatreFinish.RopeRail(holder);
+                OperaTheatreFinish.CartReturn(holder);
+            }
+            if (room.roomId == "Room_XCORR" || room.roomId == "Room_STORE") ServiceBrackets(holder, room);
             var placed = new HashSet<GameObject>();
             int tris = 0;
             foreach (string part in Parts)
@@ -576,8 +720,29 @@ namespace NullSpace.EditorTools
                 go.AddComponent<MeshFilter>().sharedMesh = src.sharedMesh;
                 var r = go.AddComponent<MeshRenderer>();
                 Material[] mats = asset.Materials(src, part);
+                if (part == "Shell")
+                {
+                    int rig = room.roomId switch
+                    {
+                        "Room_STALLS" => 1,
+                        "Room_STAGE" => 2,
+                        "Room_PIT" => 3,
+                        "Room_XCORR" => 4,
+                        "Room_STORE" => 5,
+                        _ => 0
+                    };
+                    Vector3 centre = root.position;
+                    foreach (var mat in mats)
+                    {
+                        if (!mat || !mat.HasProperty("_TheatreOrigin")) continue;
+                        mat.SetVector("_TheatreOrigin", new Vector4(centre.x,centre.y,centre.z,rig));
+                        EditorUtility.SetDirty(mat);
+                    }
+                }
                 if (room.roomId == C7GreyboxDressing.FoyerRoomId && part == "Shell")
                 {
+                    int index = Array.FindIndex(mats, m => m && m.name.EndsWith("_M2FohPavement", StringComparison.Ordinal));
+                    if (index >= 0) OperaTheatreFinish.Marble(go.GetComponent<MeshFilter>(), index, mats[index], root.position.z);
                     Vector3 p = root.position;
                     foreach (var mat in mats)
                     {
@@ -781,9 +946,10 @@ namespace NullSpace.EditorTools
                 else if (slot.Contains("Gilt") || slot.Contains("Brass")) finish.w = 1;
             }
             mat.SetVector("_Finish", finish);
-            // Only the stage boards and the two open parts in the orchestra pit.
+            // The fire curtain also spans the masonry reveal behind its iron leaves.
             mat.SetFloat("_StageSurface", room == "Room_STAGE" && slot == "M_C7R_m3stageDeckOak" ? 1f :
-                room == "Room_PIT" && slot == "M_C7R_m3stagePaper" ? 2f : 0f);
+                room == "Room_PIT" && slot == "M_C7R_m3stagePaper" ? 2f :
+                room == "Room_STAGE" && (slot == "M_C7R_m3stageBacking" || slot == "M_C7R_m3stageMasonry") ? 3f : 0f);
             // Only use metric joinery on the four sets whose UV basis is known.
             float surface = 0;
             if (part == "Shell")
@@ -796,6 +962,8 @@ namespace NullSpace.EditorTools
                 }
                 else if (room == "Room_UNDER" && slot == "M_C7R_m4backUnderStone") surface = 4;
                 else if ((room == "Room_STORE" || room == "Room_XCORR") && slot == "M_C7R_MachDeck") surface = 5;
+                else if (room == "Room_XCORR" && slot == "M_C7R_MachLimeBrick") surface = 6;
+                else if (room == "Room_XCORR" && slot == "M_C7R_MachOilBrick") surface = 7;
             }
             mat.SetFloat("_WorkshopSurface", surface);
             mat.SetFloat("_NormalStrength", finish.x > 0 || slot.Contains("Brick") ? 1.6f : finish.y > 0 ? 1.24f : 1f);

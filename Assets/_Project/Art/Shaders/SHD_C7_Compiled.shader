@@ -31,7 +31,10 @@ Shader "NullSpace/SHD_C7_Compiled"
         [HideInInspector] _WorkshopSurface ("Cube boards, guards, inlays, stone, service deck", Float) = 0
         [HideInInspector] _StageSurface ("1 stage deck, 2 pit paper", Float) = 0
         [HideInInspector] _SeatBounce ("Seat bounce RGB / stalls floor", Vector) = (0,0,0,0)
+        [HideInInspector] _TheatreOrigin ("Room centre / lighting rig", Vector) = (0,0,0,0)
         [HideInInspector] _FoyerOrigin ("Foyer centre / active", Vector) = (0,0,0,0)
+        [HideInInspector] _ReflectionTex ("Polished stone", 2D) = "black" {}
+        [HideInInspector] _ReflectionOn ("Reflection weight", Float) = 0
         _Mode ("Mode: 0 baked, 1 emissive, 2 vista, 3 glass", Float) = 0
         _EmissiveGain ("Emissive gain (mode 1)", Range(0, 50)) = 6
         _VistaLight ("Vista light (mode 2)", Range(0, 4)) = 0.6
@@ -59,10 +62,12 @@ Shader "NullSpace/SHD_C7_Compiled"
             half _NormalStrength;
             half _Exposure;
             half4 _Finish;
+            float _ReflectionOn;
             half _StageSurface;
             half _WorkshopSurface;
             float4 _SeatBounce;
             float4 _FoyerOrigin;
+            float4 _TheatreOrigin;
             half _Mode;
             half _EmissiveGain;
             half _VistaLight;
@@ -95,6 +100,9 @@ Shader "NullSpace/SHD_C7_Compiled"
             TEXTURE2D(_BaseMap);   SAMPLER(sampler_BaseMap);
             TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
             TEXTURE2D(_MaskMap);   SAMPLER(sampler_MaskMap);
+            #include "SHD_C7_Daybreak.hlsl"
+            TEXTURE2D(_ReflectionTex); SAMPLER(sampler_ReflectionTex);
+            float4 _ReflectionTex_TexelSize;
             TEXTURE2D(_Light);     SAMPLER(sampler_Light);
 
             struct Attributes
@@ -236,6 +244,25 @@ Shader "NullSpace/SHD_C7_Compiled"
                 return margin * max(.32*staff,.88*max(note,stem)) * (1-smoothstep(.009,.038,fw.y));
             }
 
+            // Brushed stone, not a second wet street. The image shears slightly at
+            // tile joints; a wide vertical lobe leaves lamps visible, text illegible.
+            half3 C7TileImage(float2 screen, float2 tile, float2 norm)
+            {
+                float2 centre = floor(tile+.5);
+                float2 jitter = float2(C7Hash(centre),C7Hash(centre.yx+37))-.5;
+                float2 uv = float2(1-screen.x,screen.y) + jitter*.005 + clamp(norm,-.3,.3)*.026;
+                float2 s = max(abs(_ReflectionTex_TexelSize.xy),float2(.0013,.0024))*float2(1.36,2.04);
+                half3 image = 0;
+                [unroll] for (int j=-1; j<=1; j++)
+                [unroll] for (int k=-1; k<=1; k++)
+                {
+                    float2 pos = saturate(uv + float2(j,k)*s);
+                    half3 tap = SAMPLE_TEXTURE2D_LOD(_ReflectionTex,sampler_ReflectionTex,pos,0).rgb;
+                    image += min(tap,3.7) * ((2-abs(j))*(2-abs(k))*.0625);
+                }
+                return image;
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 // Stagger the grain as well as the joints. Preserve derivatives across
@@ -332,7 +359,11 @@ Shader "NullSpace/SHD_C7_Compiled"
                 if (_StageSurface == 2)
                     albedo *= 1 - ScoreInk(i.uv0);
 
-                if (_WorkshopSurface > 0 && (_WorkshopSurface != 4 || i.normalWS.y > .99))
+                float3 roomPosition = i.positionWS - _TheatreOrigin.xyz;
+                bool bonded = _WorkshopSurface >= 6 && abs(i.normalWS.z) > .98 && abs(roomPosition.z) > 1.38;
+                if (bonded)
+                    C7Brick(roomPosition,normalize(i.normalWS),_WorkshopSurface == 7,albedo,n,smoothness);
+                if (_WorkshopSurface > 0 && _WorkshopSurface < 6 && (_WorkshopSurface != 4 || i.normalWS.y > .99))
                 {
                     if (_WorkshopSurface == 4) workshopUV *= 1.2;
                     float3 axis = normalize(i.tangentWS.xyz);
@@ -394,6 +425,182 @@ Shader "NullSpace/SHD_C7_Compiled"
                 #endif
 
                 color *= _Exposure;
+                // Local irradiance of fixed practicals, on opaque architecture only.
+                // The two moving scenes, cue lamps, windows and clues retain their own light.
+                if (_TheatreOrigin.w == 1)
+                {
+                    float3 p = i.positionWS - _TheatreOrigin.xyz;
+                    float x = abs(p.x);
+                    float wall = smoothstep(5.6,7.36,x);
+                    float z = p.z;
+                    // Nearest sconce, including the wider bay either side of the house centre.
+                    float lampZ = z < -5.60 ? -7.25 : z < -1.525 ? -3.95 :
+                                  z < 2.70 ? .90 : z < 6.15 ? 4.50 : z < 9.45 ? 7.80 : 11.10;
+                    float2 wash = float2((z-lampZ)*1.13,(p.y-2.69)*.83);
+                    float pool = exp2(-dot(wash,wash));
+                    float2 key = float2(p.x*.30,(p.z-.8)*.21);
+                    float aisle = exp2(-dot(key,key));
+                    float front = smoothstep(7.5,12.8,z);
+                    float lower = 1-smoothstep(1.5,4.0,p.y);
+                    float under = exp2(-abs(p.y-3.27)*5)*wall;
+                    color *= lerp(half3(.57,.56,.65),half3(1.04,.96,.91),front);
+                    // Grazing light along the seat backs separates the ten rows.
+                    float seat = lower*smoothstep(.12,.72,p.y)*(1-smoothstep(1.06,1.45,p.y));
+                    color *= 1 + seat*pile*half3(1.38,.69,.42)*(.65+grazing);
+                    color *= 1 - .46*under;
+                    color *= 1 + wall*pool*half3(1.96,1.20,.54)
+                               + lower*aisle*half3(1.15,.74,.38);
+                    // Cross-light catches the folds and the piping without lifting the black stage.
+                    float2 beam = float2((x-3.95)*.55,(p.y-4.4)*.35);
+                    float rake = exp2(-dot(beam,beam))*front;
+                    color += (color + .018*albedo)*rake*half3(1.42,.75,.39)*(.75+.55*abs(n.x));
+                    color += envOcc*brass*half3(.18,.095,.031)*(.28+grazing)*(rake+pool*wall+aisle);
+                }
+                else if (_TheatreOrigin.w == 2)
+                {
+                    float3 p = i.positionWS - _TheatreOrigin.xyz;
+                    float2 offset = (p.xz-float2(.1,.9))*float2(.31,.41);
+                    float key = exp2(-dot(offset,offset));
+                    float2 arch = float2(p.x*.32,(p.y-2.5)*.47);
+                    float moon = exp2(-dot(arch,arch))*smoothstep(1,4.8,p.z);
+                    float floorMask = saturate(n.y)*(1-smoothstep(.05,.45,p.y));
+                    float apron = 1-smoothstep(-4.8,-2,p.z);
+                    color *= half3(.43,.49,.65) + key*half3(1.55,.99,.55)
+                           + moon*half3(.46,.78,1.48) + apron*half3(.59,.43,.31);
+                    float3 lampDir = normalize(float3(-1.9,6.31,-2.5)-p);
+                    float sheen = exp2(36*(saturate(dot(reflectVector,lampDir))-1));
+                    // The fixed blue cross-light grazes the boards. Follow the
+                    // normal and roughness of the oak so seams break up the streak.
+                    float3 toBorder = float3(0,2.35,4.9)-p;
+                    float2 err = normalize(toBorder).xy-reflectVector.xy;
+                    float glint = exp2(-dot(err*float2(125,38),err)) * saturate(reflectVector.z);
+                    float edge = smoothstep(2.1,4.4,p.z);
+                    color *= 1 - floorMask*edge*.48;
+                    color += floorMask*envOcc*glint*half3(.13,.22,.42)*(.25+smoothness);
+                    color += floorMask*envOcc*(sheen*half3(.24,.135,.064)
+                           + moon*half3(.027,.056,.115)*(.35+grazing));
+                    if (_StageSurface == 1 && floorMask > .05)
+                    {
+                        // Walk the real floor: the gold under 108 leaves a
+                        // narrow diagonal field, followed by an unlit interval.
+                        // The moon only gives the apron a return farther upstage.
+                        float reach = max(0,p.z+5);
+                        float u = saturate(reach / 3.5);
+                        float warmAxis = abs(p.x - (4.24 - reach*.46));
+                        float warm = (1-smoothstep(.39+.42*u, .95+.59*u, warmAxis))
+                                   * (1-smoothstep(1.34,4.26,reach));
+                        float coolReach = smoothstep(-.78,4.03,p.z);
+                        float coldAxis = p.x - (.31+.79*pow(1-coolReach,2));
+                        float cool = exp2(-coldAxis*coldAxis/(.52+.60*coolReach))
+                                   * coolReach;
+                        float quiet = (1-max(warm,cool)) * (1-smoothstep(5.2,11.5,abs(p.x)));
+                        color *= 1 - floorMask * .37 * quiet;
+                        // Broad returns are anchored to scene coordinates, not
+                        // the camera. Grain and seams modulate both reflections.
+                        half3 amber = half3(.49,.198,.047)*(albedo*.84+.10)*warm;
+                        half3 silver = half3(.090,.214,.400)*(.46+albedo*.94)*cool
+                                     * (.74+.26*smoothness);
+                        color += floorMask*envOcc*(amber+silver);
+                    }
+                    if (_StageSurface == 3 && i.normalWS.z > .96 && p.z < -4.91 && abs(p.x)<5.25)
+                    {
+                        float crown = 5.28+1.80*sqrt(saturate(1-p.x*p.x/30.8));
+                        if (p.y < crown && p.y > .112) C7Daybreak(p.xy,p.z,viewWS,color);
+                    }
+                }
+                else if (_TheatreOrigin.w == 3)
+                {
+                    float3 p = i.positionWS - _TheatreOrigin.xyz;
+                    // The stair loses the pale overhead wash. One score is lit
+                    // near the landing; down the aisle the podium and then the
+                    // shaft borrow the focus in that order.
+                    float3 sheet = (p-float3(-4.68,1.13,.91))*float3(1.00,1.38,1.6);
+                    float score = exp2(-dot(sheet,sheet)*2.5);
+                    float3 tread = (p-float3(-4.89,.07,-.76))*float3(.63,1.22,.70);
+                    float railReturn = exp2(-dot(tread,tread)*1.5);
+                    float3 desk = (p-float3(.8,1.0,1.249))*float3(.58,1.0,1.05);
+                    float call = exp2(-dot(desk,desk)*1.15);
+                    float3 door = (p-float3(4.35,3.10,1.70))*float3(.72,.86,.85);
+                    float throat = exp2(-dot(door,door)*1.08);
+                    color *= half3(.48,.53,.63) + score*half3(.78,.48,.18)
+                        + railReturn*half3(.28,.18,.09) + call*half3(.60,.43,.21)
+                        + throat*half3(.34,.51,.72);
+                    if (_StageSurface == 2)
+                        color += score*(albedo*.23)*half3(1,.77,.48);
+
+                }
+                else if (_TheatreOrigin.w == 4 || _TheatreOrigin.w == 5)
+                {
+                    float3 p = i.positionWS - _TheatreOrigin.xyz;
+                    bool store = _TheatreOrigin.w == 5;
+                    float x = p.x;
+                    // Alternate sides of the catwalk, using the authored work lamps.
+                    float2 nearLamp = x < -13.53 ? float2(-16.2,1.045) :
+                                      x < -8.965 ? float2(-10.86,1.015) :
+                                      x < -4.035 ? float2(-7.07,-1.015) :
+                                      x < 1.64 ? float2(-1,.975) :
+                                      x < 5.97 ? float2(4.28,-1.035) :
+                                      x < 10.385 ? float2(7.66,.975) :
+                                      x < 15.02 ? float2(13.11,1.055) : float2(16.93,1.005);
+                    if (store) nearLamp = x < 0 ? float2(-4.0,p.z<.49?-.76:1.746)
+                                               : float2(4.2,p.z<-.14?-1.54:1.251);
+                    float2 q = (p.xz-nearLamp)*float2(.69,.81);
+                    float blend = store ? smoothstep(.01,.32,abs(p.z-(x<0?.49:-.14))) :
+                                  1-smoothstep(1.28,1.68,abs(p.x-nearLamp.x));
+                    float pool = exp2(-dot(q,q))*blend;
+                    float2 target = store ? float2(0,2.48) : float2(-7.25,1.42);
+                    float2 jamb = (p.xz-target)*float2(.65,.89);
+                    float spill = exp2(-dot(jamb,jamb));
+                    float warm = store ? 1-smoothstep(-3,0,p.x) : 1-smoothstep(.8,2.8,abs(x+10.86));
+                    half3 tint = lerp(half3(.77,.99,1.32),half3(1.49,1.03,.58),warm);
+                    color *= half3(.52,.60,.71) + pool*tint + spill*half3(1.42,.85,.36);
+                    color *= .65+.35*smoothstep(.0,.26,p.y) + .30*saturate(n.y);
+                    if (!store && (_WorkshopSurface == 5 || bonded))
+                    {
+                        // Amber spill through the two real wing doors, drawn across
+                        // the deck at an angle. The cool cart and the distant warm
+                        // loading bay form two separate planes behind the pin rail.
+                        float reach = max(0,p.z+1.425);
+                        float offset = abs(abs(p.x)-15.5+reach*.61);
+                        float width = 1.066 + reach*.052;
+                        float sweep = 1-smoothstep(width-.14,width+.13+reach*.11,offset);
+                        float lintel = 1-smoothstep(1.38,2.18,p.y+.27*reach);
+                        float strength = sweep*lintel*exp2(-reach*.54);
+                        if (bonded && p.z > 0)
+                        {
+                            float packing = abs(p.x-13.29);
+                            strength *= max(smoothstep(.45,.67,packing),smoothstep(.36,.65,p.y));
+                        }
+                        color += (albedo+.064)*half3(.90,.41,.133)*strength;
+                    }
+                    if (bonded)
+                    {
+                        float panel = C7WallShade(p);
+                        // Pools fall away between real work lights. Keep a dark
+                        // reveal at the ceiling and around the load-bearing knees.
+                        float dx = p.x-nearLamp.x;
+                        float y = p.y - (2.14-.12*min(2,abs(dx)));
+                        float cone = exp2(-dx*dx*(.38+.83*saturate(y+.25)) - y*y*.58);
+                        float direct = saturate(p.z*nearLamp.y);
+                        float passageGlow = saturate(1 - abs(p.x + 7.25)*.61);
+                        color *= panel * (.76 + .48*direct*cone + .20*passageGlow);
+                        color += .035*direct*cone*panel*tint*saturate(.5+n.y);
+                        // Soft cross-bounce from the north practical above the
+                        // cart. Retain the relief in the former dead black bay.
+                        float2 bounce = float2((p.x-6.71)*.49,(p.y-1.39)*.84);
+                        float raking = exp2(-dot(bounce,bounce))*saturate(-p.z);
+                        color += albedo*panel*half3(.073,.092,.132)*raking;
+                        color *= 1 - .12*smoothstep(2.11,3.17,p.y);
+                    }
+                    if (_WorkshopSurface == 5)
+                    {
+                        float3 dir = normalize(float3(nearLamp.x,2.77,nearLamp.y)-p);
+                        float lobe = exp2((saturate(dot(dir,reflectVector))-1)*64);
+                        float gap = store ? 4.75-abs(p.x) : 1.425-abs(p.z);
+                        color += .21*envOcc*smoothness*lobe*tint*blend;
+                        color *= 1-.59*exp2(-max(gap,0)*4);
+                    }
+                }
                 if (_FoyerOrigin.w > .5)
                 {
                     float3 p = i.positionWS - _FoyerOrigin.xyz;
@@ -424,6 +631,61 @@ Shader "NullSpace/SHD_C7_Compiled"
                     float alignment = saturate(dot(normalize(toKey),reflectVector));
                     half lobe = exp2((alignment-1)*lerp(34,108,smoothness));
                     color += half3(.47h,.29h,.14h)*lobe*floorWeight*stone*envOcc*(.36h+grazing);
+                    // The two stair cheeks are flush marble. Inlay follows the six
+                    // individual panels and stops below the slanting handrail.
+                    float along = p.z;
+                    float bay = along < .22 ? -.15 : along < 1.18 ? .70 :
+                                along < 2.14 ? 1.66 : along < 3.10 ? 2.62 :
+                                along < 3.984 ? 3.542 : 4.412;
+                    float halfSpan = bay < 0 ? .37 : bay < 3 ? .48 : bay < 4 ? .442 : .428;
+                    float top = min(3.055,.625*(along+1.05)-.091);
+                    float margin = min(halfSpan-abs(along-bay),min(p.y-.137,top-p.y));
+                    float2 local = float2(along-bay,p.y-.5*(min(3.055,.625*(bay+1.05)-.091)+.137));
+                    float diamond = abs(local.x)+abs(local.y)*.65;
+                    float fillet = min(abs(diamond-.15),abs(margin-.11));
+                    float aa = max(.001,fwidth(fillet));
+                    float gilt = saturate((.008+.5*aa-fillet)/aa)*saturate(.032/aa);
+                    float cheek = (1-smoothstep(.006,.014,abs(abs(p.x)-4.934)))*smoothstep(.05,.08,margin);
+                    float enamel = 1-smoothstep(.11,.12,diamond);
+                    color *= 1 - cheek*(.33*exp2(-abs(margin-.07)*21)+.09);
+                    color = lerp(color,color*half3(.045,.23,.214),cheek*enamel);
+                    color = lerp(color,half3(.54,.29,.078)*(.62+grazing),cheek*gilt);
+                    // Ring of lamplight reflected in polished paving. Keep the
+                    // runner matte. Normal variation and grout interrupt the glint.
+                    if (_Finish.x > 1.5 && floorWeight > .01)
+                    {
+                        float2 q = p.xz-float2(2,3.7);
+                        float2 lowerRing = q+reflectVector.xz*(4.8/max(.08,reflectVector.y));
+                        float2 upperRing = q+reflectVector.xz*(5.3/max(.08,reflectVector.y));
+                        float a = length(lowerRing)-1;
+                        float b = length(upperRing)-.54;
+                        float bloom = exp2(-a*a*2.7)+.52*exp2(-b*b*4.5);
+                        float2 gleam = abs(p.xz)-float2(3.27,4.65);
+                        float3 lamp = normalize(float3(3.27,2.71,4.74)-float3(abs(p.x),p.y,p.z));
+                        float3 reflectedRay = float3(sign(p.x)*reflectVector.x,reflectVector.yz);
+                        float2 delta = lamp.xy-reflectedRay.xy;
+                        float streak = exp2(-dot(delta*float2(210,52),delta))*saturate(reflectVector.z);
+                        // Fade to the authored gleam before OperaMarbleView stops rendering.
+                        float reach = abs(GetCameraPositionWS().z - _FoyerOrigin.z);
+                        float mirror = saturate(_ReflectionOn) * (1 - smoothstep(8.0,9.22,reach));
+                        color += (1-.73*mirror)*floorWeight*envOcc*half3(.58,.33,.135)*streak*smoothness;
+                        float reflectedWall = exp2(-dot(gleam,gleam)*.41);
+                        color += (1-.82*mirror)*envOcc*floorWeight*smoothness*half3(.64,.39,.17)*
+                                 (bloom*(.18+grazing) + .18*reflectedWall);
+                        color *= 1-.41*smoothstep(3.5,4.98,abs(p.x));
+                        if (mirror > 0)
+                        {
+                            float2 tile = float2(i.uv0.x+i.uv0.y,i.uv0.x-i.uv0.y)*2;
+                            float2 d = abs(frac(tile)-.5);
+                            float joint = min(d.x,d.y);
+                            float seam = C7Rule(joint,.008,max(.001,fwidth(joint)));
+                            half3 image = C7TileImage(screenUV,tile,n.xz);
+                            float stroke = C7Wash(p.xz*float2(4,12));
+                            float tilePolish = .74+.19*C7Hash(floor(tile+.5))+.17*stroke;
+                            float sheen = (.105+.268*grazing)*tilePolish*(1-.87*seam);
+                            color = lerp(color,image,mirror*sheen*floorWeight);
+                        }
+                    }
                 }
                 half outAlpha = (_Mode > 2.5h) ? saturate(alpha + fresnelTerm * 0.5h) : 1.0h;
                 return half4(MixFog(color, i.fog), outAlpha);

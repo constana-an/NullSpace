@@ -25,6 +25,26 @@ namespace NullSpace.EditorTools
                 context.AddAdditionalPathToStreamingAssets("Assets/_Project/Art/ParadoxSanctuary/V10_3/UnityRoute.json", "OperaReviewRoute.json");
         }
 
+        // Two campaign scenes, standard player code. Use -tour shots with a separate tour save.
+        public static void BuildLightingProbe()
+        {
+            var args = Environment.GetCommandLineArgs();
+            var folder = args.Contains("-operaP19") ? "Builds/OperaP19" : args.Contains("-operaP18") ? "Builds/OperaP18" : args.Contains("-operaP16") ? "Builds/OperaP16" : args.Contains("-operaP14") ? "Builds/OperaP14" : args.Contains("-operaP13") ? "Builds/OperaP13" : args.Contains("-operaP12") ? "Builds/OperaP12" :
+                args.Contains("-operaP11R") ? "Builds/OperaP11R" : "Builds/OperaP11";
+            string scene = LevelSceneGenerator.GenerateOne("Level_C7_Opera");
+            LevelSceneFingerprint.DumpScenes(new[] { scene }, folder);
+            var overlaps = CoplanarFaceCheck.Find(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+            if (overlaps.Count > 0) throw new InvalidOperationException(string.Join("\n", overlaps));
+            var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+                scenes = new[] { scene, ParadoxCampaignScene.Path },
+                target = BuildTarget.StandaloneOSX,
+                locationPathName = folder + "/Probe.app",
+                options = BuildOptions.CompressWithLz4
+            }).summary;
+            if (result.result != BuildResult.Succeeded || result.totalErrors != 0)
+                throw new InvalidOperationException($"Opera probe {result.result}, errors={result.totalErrors}");
+        }
+
         // Add -operaBackstage for the optional scenery and its separate save.
         // -executeMethod NullSpace.EditorTools.OperaChapterReviewBuild.Build -operaBuild <path.app>
         public static void Build()
