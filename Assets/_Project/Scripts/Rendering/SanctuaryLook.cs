@@ -22,6 +22,8 @@ namespace NullSpace.Rendering
         static readonly int s_MasonryWeather = Shader.PropertyToID("_SanctuaryV2Masonry");
         static readonly int s_MasonryHaze = Shader.PropertyToID("_SanctuaryV2Haze");
         static readonly int s_MasonryDetail = Shader.PropertyToID("_SanctuaryV2Detail");
+        static readonly int s_Scuppers = Shader.PropertyToID("_SanctuaryV2Scuppers");
+        static readonly int s_Rain = Shader.PropertyToID("_SanctuaryV2Rain");
         static readonly int s_MasonryDetailMap = Shader.PropertyToID("_SanctuaryV2DetailMap");
         public const string DetailMapPath = "Sanctuary/T_SanctuaryStoneDetail";
         Texture2D m_DetailMap;
@@ -37,7 +39,7 @@ namespace NullSpace.Rendering
         [Serializable]
         public sealed class Values
         {
-            public float[] masonryWeather, masonryHazeOff, masonryDetail;
+            public float[] masonryWeather, masonryHazeOff, masonryDetail, masonryRain;
             public float[] sunYaw, sunPitch, sunColor, sunIntensity, sunShadow;
             public float[] ambientSky, ambientEquator, ambientGround, reflection;
             public float[] fogColor, fogDensity;
@@ -73,7 +75,7 @@ namespace NullSpace.Rendering
             public Vector4 shadows, midtones, highlights;
             public Color atmoCool, atmoWarm;
             public float atmoStart, atmoDensity, atmoMax, atmoHeight, atmoFalloff, atmoSunPower;
-            public float masonryWeather, masonryHazeOff, masonryDetail;
+            public float masonryWeather, masonryHazeOff, masonryDetail, masonryRain;
         }
 
         Data m_Data;
@@ -230,6 +232,7 @@ namespace NullSpace.Rendering
             Shader.SetGlobalFloat(s_MasonryWeather, 0);
             Shader.SetGlobalFloat(s_MasonryHaze, 0);
             Shader.SetGlobalFloat(s_MasonryDetail, 0);
+            Shader.SetGlobalVector(s_Scuppers, Vector4.zero);
             if (m_ProbeBound) RenderSettings.ambientProbe = m_Probe0;
             if (m_Profile) Destroy(m_Profile);
         }
@@ -275,7 +278,7 @@ namespace NullSpace.Rendering
             s.atmoStart = F(v.atmoStart, s.atmoStart); s.atmoDensity = F(v.atmoDensity, s.atmoDensity);
             s.atmoMax = F(v.atmoMax, s.atmoMax); s.atmoHeight = F(v.atmoHeight, s.atmoHeight);
             s.atmoFalloff = F(v.atmoFalloff, s.atmoFalloff); s.atmoSunPower = F(v.atmoSunPower, s.atmoSunPower);
-            s.masonryWeather = F(v.masonryWeather, s.masonryWeather); s.masonryHazeOff = F(v.masonryHazeOff, s.masonryHazeOff); s.masonryDetail = F(v.masonryDetail, s.masonryDetail);
+            s.masonryWeather = F(v.masonryWeather, s.masonryWeather); s.masonryHazeOff = F(v.masonryHazeOff, s.masonryHazeOff); s.masonryDetail = F(v.masonryDetail, s.masonryDetail); s.masonryRain = F(v.masonryRain, s.masonryRain);
             return s;
         }
 
@@ -303,7 +306,7 @@ namespace NullSpace.Rendering
             s.atmoStart = Mathf.Lerp(a.atmoStart, b.atmoStart, t); s.atmoDensity = Mathf.Lerp(a.atmoDensity, b.atmoDensity, t);
             s.atmoMax = Mathf.Lerp(a.atmoMax, b.atmoMax, t); s.atmoHeight = Mathf.Lerp(a.atmoHeight, b.atmoHeight, t);
             s.atmoFalloff = Mathf.Lerp(a.atmoFalloff, b.atmoFalloff, t); s.atmoSunPower = Mathf.Lerp(a.atmoSunPower, b.atmoSunPower, t);
-            s.masonryWeather = Mathf.Lerp(a.masonryWeather, b.masonryWeather, t); s.masonryHazeOff = Mathf.Lerp(a.masonryHazeOff, b.masonryHazeOff, t); s.masonryDetail = Mathf.Lerp(a.masonryDetail, b.masonryDetail, t);
+            s.masonryWeather = Mathf.Lerp(a.masonryWeather, b.masonryWeather, t); s.masonryHazeOff = Mathf.Lerp(a.masonryHazeOff, b.masonryHazeOff, t); s.masonryDetail = Mathf.Lerp(a.masonryDetail, b.masonryDetail, t); s.masonryRain = Mathf.Lerp(a.masonryRain, b.masonryRain, t);
             return s;
         }
 
@@ -394,6 +397,8 @@ namespace NullSpace.Rendering
             Shader.SetGlobalFloat(s_MasonryWeather, s.masonryWeather);
             Shader.SetGlobalFloat(s_MasonryHaze, s.masonryHazeOff);
             Shader.SetGlobalFloat(s_MasonryDetail, m_DetailMap ? s.masonryDetail : 0);
+            Shader.SetGlobalVector(s_Scuppers, SanctuaryCourtWall.Installed ? SanctuaryCourtWall.Scuppers : Vector4.zero);
+            Shader.SetGlobalFloat(s_Rain, s.masonryRain);
             if (s.bloom >= 0) m_Bloom.intensity.Override(s.bloom);
             if (s.bloomThreshold >= 0) m_Bloom.threshold.Override(s.bloomThreshold);
             if (report != m_Report && GameClockSafe() >= m_NextReport)

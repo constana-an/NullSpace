@@ -7,6 +7,19 @@ namespace NullSpace.Tests.EditMode
 {
     public sealed class SanctuaryCourtWallTests
     {
+        // The rain streaks must sit under the scuppers the Blender build actually placed.
+        [Test]
+        public void Scuppers_MatchBlenderBuild()
+        {
+            var info = System.IO.File.ReadAllText("Tools/Blender/ch7/SanctuaryV2Court/build_info.json");
+            var data = JsonUtility.FromJson<Info>(info);
+            Assert.AreEqual(2, data.scuppers.Length);
+            Assert.AreEqual(data.scuppers[0], SanctuaryCourtWall.Scuppers.x, .002f);
+            Assert.AreEqual(data.scuppers[1], SanctuaryCourtWall.Scuppers.y, .002f);
+        }
+
+        [System.Serializable] sealed class Info { public float[] scuppers; }
+
         // The approved mouldings stay on the street wall's court face, inside the budget, and carry no collision.
         static readonly int[] Budget = { 6000, 4000 };   // street wall, arcade terraces (review files)
 

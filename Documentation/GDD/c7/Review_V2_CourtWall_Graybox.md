@@ -66,4 +66,8 @@
   - **引用一致**：`art_check` 只覆盖 ArtParts 摆放（404 项，未变）。本件不走 ArtParts，改由 `SanctuaryCourtWallTests` 检查资源存在、落位、预算和碰撞。
   - **碰撞**：入库场景和碰撞文件都没有改动，构件运行时也不带碰撞体（测试覆盖），碰撞零差异，所以没有另跑碰撞指纹。
   - **实景**：评审包 `Builds/SanctuaryCineV2/p1-wall1`，三联图 `Builds/SanctuaryCineV2/graybox_court/triptych_formal_court.jpg`。外部光照全是实时光，不需要烘焙。
-- **还没做**：排水口下的雨痕和墙脚积水（与砌体污渍层一起做）、Windows 目标机实测、真人试玩。
+- **雨痕和积水（2026-12-17 补）**：
+  - 砌体着色器在两个排水口下方画窄的深色湿痕，带竖向细条纹，越往下越宽、越淡，两侧有淡白色钙质边。东侧排水口落水处的平台上有一块深色反光的积水；西侧排水口落进深沟，不做。
+  - 排水口位置由 `SanctuaryCourtWall.Scuppers` 每帧传给着色器，测试核对它和 Blender 构建输出 `build_info.json` 一致。强度用 Look.json 的 `masonryRain` 调，现在取 3。
+  - 第一版湿痕看不出来：颜色压暗了，但光滑度也调高了，墙面在低角度下反射出亮天空，把暗部抵消掉了。改成颜色压得更暗、光滑度只小幅提高，再收窄形状、加条纹。机位：`Tools/BuildTour/c7_cine_v2_rain.json`。
+- **还没做**：Windows 目标机实测、真人试玩。

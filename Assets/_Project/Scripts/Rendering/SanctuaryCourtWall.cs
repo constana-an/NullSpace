@@ -24,10 +24,18 @@ namespace NullSpace.Rendering
 
         static Bounds Bounds(Vector3 min, Vector3 max) { var b = new Bounds(); b.SetMinMax(min, max); return b; }
 
+        /// <summary>Scupper centres (x west, x east), spout soffit y and wall plane z, as built by
+        /// Tools/Blender/ch7/SanctuaryV2Court/build_court_wall.py (build_info.json). Drives the rain streaks.</summary>
+        public static readonly Vector4 Scuppers = new Vector4(-5.013f, 11.273f, 7.28f, 11.38f);
+
         public static void Install(Scene scene)
         {
-            foreach (var (path, expected) in Pieces) InstallOne(scene, path, expected);
+            foreach (var (path, expected) in Pieces) if (InstallOne(scene, path, expected) != null) Installed = true;
         }
+
+        /// <summary>True once the mouldings are in the scene; SanctuaryLook then feeds <see cref="Scuppers"/> to the
+        /// masonry shader every frame (a one-off global would be cleared by any SanctuaryLook teardown).</summary>
+        public static bool Installed { get; private set; }
 
         static GameObject InstallOne(Scene scene, string path, Bounds expected)
         {

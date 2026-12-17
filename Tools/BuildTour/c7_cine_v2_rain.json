@@ -1,0 +1,24 @@
+{
+ "steps": [
+  "feet 10.0 1.525 9.0 20 25",
+  "settle",
+  "look 20 25",
+  "wait .45",
+  "shot r1-east-scupper",
+  "feet 9.6 1.525 8.6 35 -12",
+  "settle",
+  "look 35 -12",
+  "wait .45",
+  "shot r2-east-puddle",
+  "feet -3.0 1.525 8.4 330 30",
+  "settle",
+  "look 330 30",
+  "wait .45",
+  "shot r3-west-scupper",
+  "feet 3.23 1.525 8.24 270 13",
+  "settle",
+  "look 270 13",
+  "wait .45",
+  "shot 06"
+ ]
+}

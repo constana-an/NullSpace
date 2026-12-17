@@ -65,6 +65,9 @@ Shader "NullSpace/Opera/CourtMasonry"
 
             // Cinematic v2 (SanctuaryLook sets these globals; 0 in every other context = the old look).
             float _SanctuaryV2Masonry, _SanctuaryV2Haze, _SanctuaryV2Detail;
+            // Scupper spouts on the court street wall (SanctuaryCourtWall): x west, x east, spout soffit y, wall z.
+            float4 _SanctuaryV2Scuppers;
+            float _SanctuaryV2Rain;   // streak/puddle gain from Look.json (masonryRain)
             // Packed CC0 detail (ambientCG Concrete012): R albedo ratio, G roughness offset, BA normal XY. Linear.
             TEXTURE2D(_SanctuaryV2DetailMap); SAMPLER(sampler_SanctuaryV2DetailMap);
 
@@ -133,6 +136,37 @@ Shader "NullSpace/Opera/CourtMasonry"
                 stone.albedo *= lerp(half3(1,1,1),half3(.74,.76,.75),amount*grime);
                 // Trodden centres of horizontal surfaces are slightly polished, edges matte.
                 half up = saturate(n.y);
+                // Rain from the two scuppers: a dark, glossier streak that widens and fades down the ashlar, and a
+                // shallow puddle where the east spout lands on the landing (the west one falls into the slot).
+                float4 sc = _SanctuaryV2Scuppers;
+                if (sc.w != 0)
+                {
+                    float onWall = smoothstep(.6,.9,-(float)n.z) * (1-smoothstep(.12,.45,abs(p.z-sc.w)));
+                    float below = sc.z - p.y;
+                    // fine vertical runnels: high-contrast stretched noise, so the streak has edges the eye can hold
+                    float runnel = ValueNoise(float3(p.x*26.0, p.y*.18, 3.1))*.65 + ValueNoise(float3(p.x*9.0, p.y*.4, 5.7))*.35;
+                    float stripes = smoothstep(.28,.62,runnel);
+                    float w = .06 + .032*max(below,0.0);
+                    float fall = smoothstep(0.0,.25,below) * (1-smoothstep(3.5,7.5,below));
+                    float dxW = (p.x - sc.x)/w, dxE = (p.x - sc.y)/w;
+                    float wet = saturate(max(exp(-dxW*dxW), exp(-dxE*dxE)) * fall * onWall * stripes * (float)amount * _SanctuaryV2Rain);
+                    // Darken the diffuse firmly and raise gloss only a little: at the grazing angles this wall is seen
+                    // from, a glossy streak mirrors the bright sky and cancels its own darkening.
+                    // pale calcite fringe just outside the wet core
+                    float coreW = exp(-dxW*dxW*.45), coreE = exp(-dxE*dxE*.45);
+                    float fringe = saturate((max(coreW,coreE) - max(exp(-dxW*dxW*1.6), exp(-dxE*dxE*1.6))) * fall * onWall
+                                            * (float)amount * _SanctuaryV2Rain * .35);
+                    stone.albedo = stone.albedo * (half3)lerp(float3(1,1,1),float3(.42,.46,.49),wet);
+                    stone.albedo = (half3)lerp((float3)stone.albedo, float3(.86,.84,.78), fringe*.45);
+                    stone.smoothness = (half)lerp((float)stone.smoothness,.6,wet*.45);
+                    // puddle under the east spout tip (spout reaches .62 m out, falls ~.25 m further)
+                    float2 q = float2(p.x-sc.y, p.z-(sc.w-.86));
+                    half pool = smoothstep(.75h,.95h,up) * (1-smoothstep(1.2,1.9,abs(p.y-1.5)*10+1.2))
+                              * (1-smoothstep(.35,.85,length(q*float2(.8,1.15)) + .18*ValueNoise(float3(p.xz*2.3,7))));
+                    pool = saturate(pool*amount*_SanctuaryV2Rain);
+                    stone.albedo *= lerp(half3(1,1,1),half3(.55,.6,.64),pool);
+                    stone.smoothness = lerp(stone.smoothness,.88h,pool);
+                }
                 // SanctuaryLook tags the dark substructure stone with _Parallax = 2 (this pass has no parallax map).
                 // Its walls stay dark, but where it was laid as court paving it reads as a hole in the floor once the
                 // low sun shades it: warm it to the pale limestone of the neighbouring flags.
