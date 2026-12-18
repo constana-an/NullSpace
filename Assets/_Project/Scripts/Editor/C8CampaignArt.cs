@@ -214,6 +214,25 @@ namespace NullSpace.EditorTools
                 }
             }
 
+            // P8 (approved 2026-12-17, P8_Review.md): the door hood at the study lane and the furnished study.
+            // StudyFurnish receives colliders from C8PropCollision; StudyDress stays soft or overhead.
+            foreach (var group in new[]{"StudyDress","StudyFurnish"})
+            {
+                var batch=art.Place(yard,group,Vector3.zero,split:true);
+                foreach (Transform part in batch) part.gameObject.layer=1;
+            }
+            foreach (var center in art.StudyLights)
+            {
+                var lamp=Group("Study lantern",yard);
+                lamp.localPosition=center;
+                var light=lamp.gameObject.AddComponent<Light>();
+                light.type=LightType.Point;
+                light.color=new(1,.72f,.43f);
+                light.intensity=center.z>15 ? 1.6f : 1.3f;
+                light.range=center.z>15 ? 5.5f : 4.5f;
+                light.shadows=LightShadows.None;
+            }
+
             foreach (var center in art.PassageLights)
             {
                 var lamp=Group("Passage lantern",yard);

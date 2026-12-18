@@ -30,9 +30,11 @@ namespace NullSpace.EditorTools
             public Mass[] solids = null;
         }
 
-        readonly Passage passage;
+        readonly Passage passage, study;
         public IEnumerable<Mass> PassageMasses => passage.solids;
         public IEnumerable<Vector3> PassageLights => passage.lights;
+        /// <summary>P8 study lanterns (door hood pair and the hanging lantern), world positions.</summary>
+        public IEnumerable<Vector3> StudyLights => study.lights;
         readonly Transform staging;
         readonly GardenM1.Piece[] catalogue, parts;
 
@@ -41,7 +43,8 @@ namespace NullSpace.EditorTools
             staging = new GameObject("C8 import").transform;
             catalogue = Read("M9/GardenM9");
             passage = JsonUtility.FromJson<Passage>(File.ReadAllText(Root+"P6/P6.json"));
-            parts = Read("P5/P5").Concat(passage.geometry).ToArray();
+            study = JsonUtility.FromJson<Passage>(File.ReadAllText(Root+"P8/P8.json"));
+            parts = Read("P5/P5").Concat(passage.geometry).Concat(study.geometry).ToArray();
         }
 
         static GardenM1.Piece[] Read(string path) =>
@@ -108,7 +111,7 @@ namespace NullSpace.EditorTools
         Transform Load(string group, bool split)
         {
             if (models.TryGetValue((group,split),out var result)) return result;
-            string file = (split ? new[]{"P6","P5"} : new[]{"M9","M8","M7","M6"})
+            string file = (split ? new[]{"P8","P6","P5"} : new[]{"M9","M8","M7","M6"})
                 .Select(version => Root+version+"/"+group+".fbx").First(File.Exists);
             var importer = (ModelImporter)AssetImporter.GetAtPath(file);
             if (!importer.bakeAxisConversion || importer.generateSecondaryUV || !importer.preserveHierarchy ||

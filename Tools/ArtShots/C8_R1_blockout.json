@@ -1,0 +1,14 @@
+{
+  "level": "Level_C8_BorrowedScenery",
+  "width": 1920, "height": 1080,
+  "shots": [
+    { "name": "B01_turn_approach_2p8m", "eye": { "x": 31.20, "y": 9.61, "z": 8.00 }, "yaw": 270, "pitch": 0 },
+    { "name": "B02_turn_approach_2p0m", "eye": { "x": 30.37, "y": 9.61, "z": 8.00 }, "yaw": 270, "pitch": 0 },
+    { "name": "B03_turn_approach_5m",   "eye": { "x": 33.40, "y": 9.61, "z": 8.00 }, "yaw": 270, "pitch": 0 },
+    { "name": "B04_turn_mouth",         "eye": { "x": 28.40, "y": 9.61, "z": 7.40 }, "yaw": 0,   "pitch": 2 },
+    { "name": "B05_study_from_door",    "eye": { "x": 26.10, "y": 9.61, "z": 19.53 }, "yaw": 270, "pitch": -4 },
+    { "name": "B06_study_to_partition", "eye": { "x": 21.20, "y": 9.61, "z": 18.20 }, "yaw": 70,  "pitch": -2 },
+    { "name": "B07_study_south_look",   "eye": { "x": 23.40, "y": 9.61, "z": 21.40 }, "yaw": 180, "pitch": -6 },
+    { "name": "B08_study_return",       "eye": { "x": 23.40, "y": 9.61, "z": 24.68 }, "yaw": 180, "pitch": -2 }
+  ]
+}

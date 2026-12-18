@@ -1,0 +1,267 @@
+"""blender -b --factory-startup --python-exit-code 1 -P Tools/Blender/ch8/garden/P8/study.py
+
+借景 P8: the right turn into the study lane and the study furnishings (approved blockout, Documentation/GDD/c8/Latest/
+P8_Review.md). Same kit as P6/passage.py: bevelled boxes in player metres (x, y up, z), one mesh per group and tone.
+
+  StudyDress   soft or overhead pieces: door hood roof and lintel, plaque, lanterns, hanging lattice friezes,
+               rolled blinds, rug, partition dado and blind lattice windows, the hanging lantern, orchid leaves.
+  StudyFurnish solid furniture that the campaign gives colliders (C8PropCollision "StudyFurnish/"): the two hood
+               posts, bookcase with books, curio shelf, flower stand and pot.
+Nothing here touches a support plane, the octagon window, the shortcut leaf or the dial.
+"""
+import bpy, bmesh, json, math, random
+from mathutils import Vector, Matrix
+from pathlib import Path
+from collections import defaultdict
+
+root = Path(__file__).resolve().parents[5]
+out = root/'Assets/_Project/Art/GardenP8'
+out.mkdir(parents=True, exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.unit_settings.system = 'METRIC'
+scene.unit_settings.scale_length = 1
+rng = random.Random(817)
+parts = defaultdict(list)
+lamps = []
+wood, red, dark, trim = 'timber', 'lacquer', 'tile', 'bronze'
+ash, block, pale = 'stone', 'masonry', 'Limewash'
+cloth, paper, pot, leaf = 'silk', 'paper', 'clay', 'leaf'
+zone = 'StudyDress'
+
+
+def box(t, x, y, z, w, h, d, yaw=0.0, pitch=0.0):
+    """Box centred at game (x, y, z), size w (x) × h (y) × d (z). yaw about game Y, pitch about game X (degrees)."""
+    assert min(w, h, d) > .003, (t, w, h, d)
+    m = (Matrix.Translation((x, z, y)) @ Matrix.Rotation(math.radians(-yaw), 4, 'Z')
+         @ Matrix.Rotation(math.radians(pitch), 4, 'X') @ Matrix.Diagonal((w, d, h, 1)))
+    parts[zone, t].append(m)
+
+
+def lantern(x, y, z, hang=0.0):
+    """Hexagon-read paper lantern: two timber caps, six ribs, paper body, bronze finial. Light at its centre."""
+    if hang > 0:
+        box(trim, x, y + .225 + hang / 2, z, .012, hang + .01, .012)
+    for dy in (-.25, .25):
+        box(wood, x, y + dy, z, .30, .045, .30)
+        box(trim, x, y + dy * 1.12, z, .20, .02, .20)
+    box(paper, x, y, z, .26, .47, .26)
+    for k in range(6):
+        a = k * 60
+        box(wood, x + .138 * math.cos(math.radians(a)), y, z + .138 * math.sin(math.radians(a)), .018, .48, .018)
+    box(red, x, y - .31, z, .05, .09, .05)
+    lamps.append(dict(x=round(x, 3), y=round(y, 3), z=round(z, 3)))
+
+
+# ---------------------------------------------------------------- N: door hood at the study lane (BackLane mouth)
+zone = 'StudyFurnish'
+for x in (26.86, 29.50):
+    box(ash, x, 8.09, 9.22, .28, .18, .28)                  # stone shoe
+    box(dark, x, 8.20, 9.22, .24, .04, .24)
+    box(red, x, 9.43, 9.22, .19, 2.42, .19)                 # lacquer post
+    box(trim, x, 8.27, 9.22, .205, .03, .205)
+    box(trim, x, 10.60, 9.22, .205, .03, .205)
+zone = 'StudyDress'
+box(red, 28.18, 10.73, 9.22, 2.84, .2, .18)                 # lintel between the posts
+box(wood, 28.18, 10.86, 9.22, 3.12, .07, .26)
+for s in (-1, 1):                                           # carved brackets (雀替) under the lintel ends
+    x = 28.18 + s * 1.18
+    box(wood, x, 10.55, 9.22, .44, .16, .1)
+    box(wood, x + s * .07, 10.43, 9.22, .28, .1, .09)
+    box(trim, x - s * .12, 10.49, 9.17, .06, .06, .012)
+# blank plaque on the lintel face (text later through UiText; text area 1.18 × 0.28 m)
+box(wood, 28.18, 10.72, 9.115, 1.40, .40, .035)
+box(dark, 28.18, 10.72, 9.095, 1.24, .30, .012)
+for dy in (-.19, .19):
+    box(trim, 28.18, 10.72 + dy, 9.092, 1.36, .012, .012)
+# hood: joists, boarding, tiled skin pitched down toward the gallery, eaves tiles, ridge
+for i in range(15):
+    box(wood, 26.98 + i * .172, 10.93, 9.05, .05, .06, 1.08)
+box(wood, 28.18, 10.975, 9.05, 3.06, .03, 1.1)
+box(dark, 28.18, 11.02, 9.02, 3.36, .06, 1.22, pitch=9)
+for i in range(18):                                         # roll tiles
+    box(dark, 26.68 + i * .177, 11.07, 9.02, .07, .045, 1.2, pitch=9)
+for i in range(18):                                         # eaves end tiles (瓦当)
+    box(trim, 26.68 + i * .177, 10.95, 8.45, .085, .085, .08)
+box(dark, 28.18, 11.11, 9.52, 3.42, .09, .14)
+lantern(27.35, 10.35, 8.82, hang=.33)
+lantern(29.01, 10.35, 8.82, hang=.33)
+
+# ---------------------------------------------------------------- S: the study terrace
+def frieze(a, b, fixed, along_z, y0=10.55, y1=11.30):
+    """Hanging lattice (挂落): rails, stiles and a stepped fret between them, bottom edge above head height."""
+    L = b - a
+    c = (a + b) / 2
+
+    def M(t, u, y, w, h, d=.045):
+        if along_z: box(t, fixed, y, u, d, h, w)
+        else: box(t, u, y, fixed, w, h, d)
+    M(wood, c, y1 - .025, L, .05, .06)
+    M(wood, c, y0 + .02, L, .04, .05)
+    M(red, c, y1 - .07, L, .03, .03)
+    n = max(2, round(L / .26))
+    for i in range(n + 1):
+        M(wood, a + i * L / n, (y0 + y1) / 2, .025, y1 - y0 - .04)
+    for i in range(n):
+        u = a + (i + .5) * L / n
+        step = .09 if i % 2 else .16
+        M(wood, u, y0 + .19, L / n - .02, .018, .03)
+        M(wood, u, y0 + .19 + step, (L / n) * .46, .018, .03)
+        M(wood, u - L / n * .23, y0 + .19 + step / 2, .018, step, .022)
+        M(wood, u + L / n * .23, y0 + .19 + step / 2, .018, step, .022)
+
+frieze(16.90, 17.95, 20.30, True)
+frieze(18.19, 21.11, 20.30, True)
+frieze(21.35, 22.20, 20.30, True)
+frieze(20.42, 26.48, 16.88, False)
+
+# rolled bamboo blinds tied up under the west frieze
+for z in (17.42, 19.65, 21.78):
+    for k in range(5):
+        box(wood, 20.36, 10.47 + (k - 2) * .022, z, .03 + .02 * (2 - abs(k - 2)), .026,
+            (1.1 if z != 19.65 else 2.4) - .03 * abs(k - 2) - .007 * k)
+    for dz in (-.4, .4):
+        box(red, 20.36, 10.47, z + dz * (2 if z == 19.65 else 1), .19, .16, .018)
+
+# rug: field, lacquer border and a thin bronze key line, all lifted off the flags (no shared plane)
+box(dark, 23.6, 8.008, 19.4, 3.0, .012, 2.1)
+for dz in (-1.0, 1.0):
+    box(red, 23.6, 8.016, 19.4 + dz, 3.0, .006, .1)
+for dx in (-1.45, 1.45):
+    box(red, 23.6 + dx, 8.0155, 19.4, .1, .006, 1.9)  # stops short of the cross strips: no shared top face
+for dz in (-.86, .86):
+    box(trim, 23.6, 8.0155, 19.4 + dz, 2.7, .004, .02)
+
+lantern(23.6, 10.45, 19.4, hang=.85)
+
+# partition outer face (seen from the terrace, south of the study): stone dado with coping, blind lattice windows
+box(block, 26.575, 8.40, 12.75, .04, .78, 7.7)
+box(ash, 26.565, 8.82, 12.75, .07, .07, 7.76)
+for zc in (12.4, 15.1):
+    box(dark, 26.59, 9.55, zc, .02, 1.1, 1.1)
+    for d in (-.53, .53):
+        box(wood, 26.555, 9.55 + d, zc, .05, .08, 1.14)
+        box(wood, 26.556, 9.55, zc + d, .048, .98, .08)
+    for k in range(-3, 4):
+        box(wood, 26.565, 9.55 + k * .14, zc, .03, .022, 1.0)
+        box(wood, 26.568, 9.55, zc + k * .14, .024, 1.0, .022)
+    box(ash, 26.56, 8.95, zc, .08, .06, 1.26)
+
+# ---------------------------------------------------------------- furniture with colliders
+zone = 'StudyFurnish'
+def shelf(x, z0, z1, y0, y1, rows, depth=.34):
+    zc = (z0 + z1) / 2
+    W = z1 - z0
+    box(red, x + depth / 2 - .015, (y0 + y1) / 2 + .01, zc, .02, y1 - y0 - .03, W - .04)       # back panel
+    for zz in (z0 + .025, z1 - .025):
+        box(wood, x, (y0 + y1) / 2, zz, depth, y1 - y0, .05)
+    for i in range(rows + 1):
+        box(wood, x + .005, y0 + .06 + i * (y1 - y0 - .12) / rows, zc, depth - .03, .04, W - .06)
+    box(wood, x, y1 + .03, zc, depth + .06, .06, W + .06)
+    box(dark, x + .005, y0 + .031, zc, depth - .05, .058, W - .12)
+    return [y0 + .08 + i * (y1 - y0 - .12) / rows for i in range(rows)], (y1 - y0 - .12) / rows
+
+levels, pitch = shelf(26.42, 16.86, 18.24, 8.0, 10.2, 5)
+for k, y in enumerate(levels):
+    z = 16.93
+    while z < 18.15:
+        if rng.random() < .22 and k % 2 and z + .26 < 18.19:   # a lying stack, kept inside the side panels
+            n = rng.randint(2, 4)
+            for j in range(n):
+                box(rng.choice([dark, cloth, red]), 26.43, y + .01 + j * .022, z + .12, .22 - .012 * j, .024, .24 - .015 * j)
+            z += .30
+            continue
+        t = .035 + rng.random() * .03
+        h = pitch * (.55 + .35 * rng.random())
+        box(rng.choice([dark, dark, red, red, cloth]), 26.44, y + h / 2 - .002, z + t / 2, .2 + .06 * rng.random(), h, t,
+            yaw=0, pitch=0)
+        z += t + .006
+        if rng.random() < .06: z += .1
+
+levels, pitch = shelf(26.42, 20.84, 22.22, 8.0, 10.1, 4)
+for k, y in enumerate(levels):                               # curio: one object per bay, asymmetric dividers
+    split = 21.25 if k % 2 else 21.78
+    box(wood, 26.42, y + pitch / 2 - .02, split, .30, pitch - .04, .03)
+    zc_a, zc_b = (20.88 + split) / 2, (split + 22.18) / 2
+    if k == 0:
+        box(pot, 26.43, y + .13, zc_a, .16, .26, .16); box(pot, 26.43, y + .27, zc_a, .08, .05, .08)
+        box(trim, 26.43, y + .07, zc_b, .2, .14, .14)
+    elif k == 1:
+        box(ash, 26.43, y + .1, zc_a, .18, .2, .12, yaw=14)
+        for j in range(3): box((dark, red, cloth)[j], 26.43, y + .011 + j * .022, zc_b, .2 - .012 * j, .026, .3 - .02 * j)
+    elif k == 2:
+        box(trim, 26.43, y + .11, zc_a, .12, .22, .12); box(trim, 26.43, y + .24, zc_a, .06, .05, .06)
+        box(pot, 26.43, y + .06, zc_b, .24, .12, .24)
+    else:
+        box(cloth, 26.43, y + .16, zc_b, .06, .32, .06, pitch=12); box(cloth, 26.44, y + .15, zc_b + .07, .05, .3, .06, pitch=-9)
+        box(pot, 26.43, y + .09, zc_b, .14, .18, .14)
+
+# flower stand and pot (SE corner); the orchid leaves stay soft
+box(wood, 25.95, 8.86, 17.25, .42, .04, .42)
+box(wood, 25.95, 8.81, 17.25, .38, .06, .38)
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        box(wood, 25.95 + sx * .162, 8.416, 17.25 + sz * .162, .04, .828, .04)
+box(wood, 25.95, 8.16, 17.25, .36, .025, .36)
+box(pot, 25.95, 8.97, 17.25, .26, .18, .26)
+zone = 'StudyDress'
+box(dark, 25.95, 9.05, 17.25, .22, .016, .22)     # soil: roots the leaves, sunk 2 mm below the rim
+for k in range(11):
+    a = k * 33
+    L = .28 + .18 * rng.random()
+    r = .03 + .04 * rng.random()
+    box(leaf, 25.95 + math.cos(math.radians(a)) * r, 9.035 + L / 2, 17.25 + math.sin(math.radians(a)) * r,
+        .022, L, .006, yaw=-a, pitch=0)
+
+# ---------------------------------------------------------------- export (same contract as P6/passage.py)
+records = []
+for (group, tone), members in parts.items():
+    name = f'SM_C8_P8_{group}_{tone}'
+    bm = bmesh.new()
+    for matrix in members:
+        verts = bmesh.ops.create_cube(bm, size=1, matrix=matrix)['verts']
+        width = min(matrix.to_scale())
+        edges = list({e for v in verts for e in v.link_edges})
+        bmesh.ops.bevel(bm, geom=edges + verts, offset=min(.012, .14 * width), segments=1, affect='EDGES')
+    bm.normal_update()
+    uv = bm.loops.layers.uv.new('Metres')
+    uv1 = bm.loops.layers.uv.new('Detail')
+    for f in bm.faces:
+        n = f.normal
+        tangent = max(f.edges, key=lambda e: e.calc_length())
+        u = (tangent.verts[1].co - tangent.verts[0].co).normalized()
+        if tone in (pale, block, ash, dark):
+            u = Vector((1, 0, 0)) if abs(n.x) < .8 else Vector((0, 1, 0))
+            u = (u - n * u.dot(n)).normalized()
+        v = n.cross(u).normalized()
+        offset = Vector((rng.random(), rng.random())) if tone != pale else Vector((0, 0))
+        for l in f.loops:
+            co = l.vert.co
+            st = Vector((co.dot(u), co.dot(v))) * (.48 if tone != wood else .68) + offset
+            l[uv].uv = st
+            l[uv1].uv = st
+    assert all(e.is_manifold for e in bm.edges), name
+    assert all(f.calc_area() > 1e-9 for f in bm.faces), name
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    assert not mesh.validate()
+    obj = bpy.data.objects.new(name, mesh)
+    scene.collection.objects.link(obj)
+    mesh.materials.append(bpy.data.materials.get(tone) or bpy.data.materials.new(tone))
+    mesh.update()
+    bpy.context.view_layer.update()
+    lo, hi = [Vector([op(p[i] for p in obj.bound_box) for i in range(3)]) for op in (min, max)]
+    mid = (lo + hi) * .5
+    records.append(dict(name=name, group=group, tone=tone, center=[mid.x, mid.z, mid.y],
+                        size=list(hi - lo), tris=len(mesh.polygons), uv=len(mesh.uv_layers)))
+for group in sorted(set(r['group'] for r in records)):
+    for obj in scene.objects:
+        obj.select_set(obj.name.startswith('SM_C8_P8_' + group + '_'))
+    assert 'FINISHED' in bpy.ops.export_scene.fbx(filepath=str(out/(group + '.fbx')), object_types={'MESH'},
+        use_selection=True, axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_UNITS',
+        bake_space_transform=True, mesh_smooth_type='FACE', use_tspace=True, bake_anim=False)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path(__file__).with_name('study.blend')))
+(out/'P8.json').write_text(json.dumps(dict(geometry=records, lights=lamps, solids=[]), indent=2) + '\n')
+print('P8', len(records), 'meshes', sum(r['tris'] for r in records), 'triangles', len(lamps), 'lamps')
