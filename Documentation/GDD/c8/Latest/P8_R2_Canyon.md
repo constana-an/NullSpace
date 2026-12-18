@@ -34,3 +34,13 @@
 - 测试：`C8P5PlayTests.CampaignMeshesFollowWindowTransactionsAndKeepTheGap` 加了检查，两个石墩组存在、有渲染件、没有碰撞体。
 - 机位：`Tools/ArtShots/C8_R2_canyon.json`（K01–K06），近岩沿用 `C8_R1_cliff.json`。
 - `verify.sh auto`：EditMode 4737/4737；PlayMode 1116 例失败 0（跳过 129），上面那条检查通过。退出码 4 为既有无关项。
+
+## 第 2 轮收尾：成品包巡游（2026-12-18）
+
+三块（还亭登塔、夜园门墙 / 镜湖广场、雨庭水面 / 峡谷）合在一起出包，用测试存档跑 `-autoplay` 巡游：**PASS，251.6 s**。A–H 八扇窗的借、放、还都按顺序触发。
+
+GPU 平均 9.5 ms，p95 21.5 ms，p99 23.9 ms；还亭登塔那次出包是 9.6 / 22.3 / 24.3 ms。层理圈没有带来可见的帧时开销（M3，逐帧录像）。
+
+![成品包帧：D 借竹叶、峡谷、夜园 F、亭梯](img/P8R2_end_tour.jpg)
+
+未做：Windows 目标机帧时、真人试玩。
