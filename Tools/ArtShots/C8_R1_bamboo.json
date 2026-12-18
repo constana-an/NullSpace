@@ -1,0 +1,11 @@
+{
+  "level": "Level_C8_BorrowedScenery",
+  "width": 1920, "height": 1080,
+  "shots": [
+    { "name": "D01_court_axis",   "eye": { "x": 12.00, "y": 1.61, "z": 0.04 }, "yaw": 90,  "pitch": 6 },
+    { "name": "D02_court_near",   "eye": { "x": 14.20, "y": 1.61, "z": -0.70 }, "yaw": 90, "pitch": 10 },
+    { "name": "D03_three_quarter","eye": { "x": 15.40, "y": 1.61, "z": -2.40 }, "yaw": 58, "pitch": 6 },
+    { "name": "D04_wall_close",   "eye": { "x": 17.80, "y": 1.61, "z": 1.90 }, "yaw": 118, "pitch": 4 },
+    { "name": "D05_from_top",     "eye": { "x": 22.20, "y": 5.20, "z": 1.60 }, "yaw": 250, "pitch": -38 }
+  ]
+}

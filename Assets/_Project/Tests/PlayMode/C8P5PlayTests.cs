@@ -468,7 +468,14 @@ namespace NullSpace.Tests.PlayMode
                 Assert.GreaterOrEqual(radius,.8899f,"A aperture");
             }
             var outer=yard.Find("Outer scenery");
-            var wall=outer.Find("Bamboo retaining courses").GetComponent<MeshRenderer>();
+            // P8 §3: the bamboo court face is the Blender batch BambooWall. It stays drawn whether or not stair B
+            // is borrowed and carries no collider. Its clearance of the stair is checked in the Editor
+            // (EditMode C8BambooWallTests): the meshes are not readable at runtime.
+            var wallBatch=yard.Find("BambooWall");
+            Assert.IsNotNull(wallBatch,"BambooWall");
+            var wallParts=wallBatch.GetComponentsInChildren<MeshRenderer>();
+            Assert.Greater(wallParts.Length,3);
+            Assert.IsEmpty(wallBatch.GetComponentsInChildren<Collider>(true));
             var b=Yard.secondWindow;
             var steps=b.stairs.solid.transform.Find("Borrowed stair ends");
             var detail=steps.GetComponent<MeshFilter>().sharedMesh;
@@ -481,7 +488,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(steps.gameObject.activeInHierarchy);
             Assert.IsTrue(b.TryCommit(Piece.None));
             Assert.IsFalse(steps.gameObject.activeInHierarchy);
-            Assert.IsTrue(wall.gameObject.activeInHierarchy && wall.enabled);
+            foreach(var part in wallParts) Assert.IsTrue(part.gameObject.activeInHierarchy && part.enabled,part.name);
             var frames=outer.GetComponentsInChildren<MeshFilter>().Where(m=>m.name=="Return station jambs").ToArray();
             Assert.AreEqual(3,frames.Length);
             foreach(var frame in frames)
@@ -1027,7 +1034,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(falls.bounds.min.y,-1.05f,"The falls must reach the ravine pool");
             var panels=outside.Find("East abutment/Stone and bronze panels").GetComponent<MeshRenderer>();
             Assert.GreaterOrEqual(panels.bounds.min.x,91.8f,"Carving protrudes into island path");
-            foreach (string part in new[]{"Rain gallery frame","Bamboo retaining courses",
+            foreach (string part in new[]{"Rain gallery frame",
                 "Pavilion retaining courses","Study foundation"})
             {
                 var frame=outside.Find(part);

@@ -216,7 +216,8 @@ namespace NullSpace.EditorTools
 
             // P8 (approved 2026-12-17, P8_Review.md): the door hood at the study lane and the furnished study.
             // StudyFurnish receives colliders from C8PropCollision; StudyDress stays soft or overhead.
-            foreach (var group in new[]{"StudyDress","StudyFurnish"})
+            // BambooWall/BambooFoot (P8 §3) dress the retaining wall where stair B lands; visual only.
+            foreach (var group in new[]{"StudyDress","StudyFurnish","BambooWall","BambooFoot"})
             {
                 var batch=art.Place(yard,group,Vector3.zero,split:true);
                 foreach (Transform part in batch) part.gameObject.layer=1;

@@ -5,6 +5,10 @@ P8_Review.md). Same kit as P6/passage.py: bevelled boxes in player metres (x, y 
 
   StudyDress   soft or overhead pieces: door hood roof and lintel, plaque, lanterns, hanging lattice friezes,
                rolled blinds, rug, partition dado and blind lattice windows, the hanging lantern, orchid leaves.
+  BambooWall   bamboo court retaining wall where borrowed stair B lands (approved blockout, P8_Review.md §3):
+               battered rubble flanks, dressed plinth, pilasters, coping, the recessed stair bay with jambs, lintel
+               and threshold, weep holes, moss, planting strips and the worn foot slab. Visual only, no colliders;
+               replaces the procedural "Bamboo retaining courses".
   StudyFurnish solid furniture that the campaign gives colliders (C8PropCollision "StudyFurnish/"): the two hood
                posts, bookcase with books, curio shelf, flower stand and pot.
 Nothing here touches a support plane, the octagon window, the shortcut leaf or the dial.
@@ -26,15 +30,16 @@ parts = defaultdict(list)
 lamps = []
 wood, red, dark, trim = 'timber', 'lacquer', 'tile', 'bronze'
 ash, block, pale = 'stone', 'masonry', 'Limewash'
-cloth, paper, pot, leaf = 'silk', 'paper', 'clay', 'leaf'
+cloth, paper, pot, leaf, moss = 'silk', 'paper', 'clay', 'leaf', 'moss'
 zone = 'StudyDress'
 
 
-def box(t, x, y, z, w, h, d, yaw=0.0, pitch=0.0):
+def box(t, x, y, z, w, h, d, yaw=0.0, pitch=0.0, roll=0.0):
     """Box centred at game (x, y, z), size w (x) × h (y) × d (z). yaw about game Y, pitch about game X (degrees)."""
     assert min(w, h, d) > .003, (t, w, h, d)
     m = (Matrix.Translation((x, z, y)) @ Matrix.Rotation(math.radians(-yaw), 4, 'Z')
-         @ Matrix.Rotation(math.radians(pitch), 4, 'X') @ Matrix.Diagonal((w, d, h, 1)))
+         @ Matrix.Rotation(math.radians(pitch), 4, 'X') @ Matrix.Rotation(math.radians(roll), 4, 'Y')
+         @ Matrix.Diagonal((w, d, h, 1)))
     parts[zone, t].append(m)
 
 
@@ -212,6 +217,62 @@ for k in range(11):
     r = .03 + .04 * rng.random()
     box(leaf, 25.95 + math.cos(math.radians(a)) * r, 9.035 + L / 2, 17.25 + math.sin(math.radians(a)) * r,
         .022, L, .006, yaw=-a, pitch=0)
+
+
+# ---------------------------------------------------------------- ② bamboo court retaining wall (stair B lands here)
+# Fixed by the game: court floor y 0, upper deck top y 3.6 with its slab front at x 19.8, stair B x 15.0-19.8,
+# z +-0.8, head against the wall. Nothing may stand proud of x 19.8 inside |z| < 0.95 above the plinth.
+zone = 'BambooWall'
+FACE, HALF = 19.79, 2.94
+batter = math.degrees(math.atan2(.05, 2.8))
+box(ash, 19.85, .225, 0, .22, .45, 2 * HALF - .08)                       # dressed plinth, front 19.74
+for sgn in (-1, 1):
+    z0, z1 = 1.07, 2.70
+    zc, zw = sgn * (z0 + z1) / 2, z1 - z0
+    # battered rubble flank: front 19.79 at the plinth, 19.84 under the coping
+    box(block, FACE + .125 + .025, 1.85, zc, .25, 2.8, zw, roll=batter)
+    box(ash, 19.84, 1.611, sgn * 2.78, .22, 3.218, .32)                   # end pilaster, front 19.73, under the coping
+    box(ash, 19.76, 3.41, sgn * (1.07 + (HALF - 1.07) / 2), .12, .38, HALF - 1.07)      # coping fascia, front 19.70
+    box(ash, 19.875, 3.6125, sgn * (1.07 + (HALF + .04 - 1.07) / 2), .35, .025, HALF + .04 - 1.07)  # coping lip
+    box(dark, 19.795, .62, sgn * 1.6, .02, .1, .1)                        # weep holes
+    box(dark, 19.795, .62, sgn * 2.3, .02, .1, .1)
+    # (moss on ledges read as flat green strokes from the deck; edge moss belongs in the material pass)
+    # jamb of the stair bay
+    box(ash, 19.86, 1.835, sgn * 1.01, .12, 2.77, .12)
+# the bay: recessed bluestone panel, lintel, threshold stone flush with the deck edge
+box(ash, 19.95, 1.70, 0, .1, 2.5, 1.9)
+box(ash, 19.905, 3.10, 0, .15, .30, 2.16)
+box(ash, 19.80, 3.439, 0, .04, .318, 2.14)
+# planting strips at the wall foot either side of the stair: 3 cm curb, moss bed, ferns, bamboo shoots
+for sgn in (-1, 1):
+    za, zb = 1.25, 2.55
+    box(ash, 18.98, .01, sgn * (za + zb) / 2, .06, .045, zb - za + .06)
+    for zz in (za, zb):
+        box(ash, 19.36, .0105, sgn * zz, .70, .046, .06)
+    box(moss, 19.36, .006, sgn * (za + zb) / 2, .72, .024, zb - za - .02)
+    for f in range(3):
+        fx, fz = 19.2 + .2 * f, sgn * (1.5 + .42 * f)
+        for k in range(9):
+            a = k * 40 + 13 * f
+            L = .35 + .2 * rng.random()
+            tilt = 38 + 18 * rng.random()
+            # frond rooted in the bed, leaning out from the crown
+            rx = math.cos(math.radians(a)) * math.sin(math.radians(tilt)) * L / 2
+            rz = math.sin(math.radians(a)) * math.sin(math.radians(tilt)) * L / 2
+            r0 = .025 + .004 * k                     # roots spread round the crown, never sharing an end face
+            rx += math.cos(math.radians(a)) * r0
+            rz += math.sin(math.radians(a)) * r0
+            box(leaf, fx + rx, .011 - .0013 * k + math.cos(math.radians(tilt)) * L / 2, fz + rz, .07, L, .006,
+                yaw=-(a + 90), pitch=tilt)
+    for k in range(4):
+        hgt = 1.1 + .9 * rng.random()
+        cx, cz = 19.45 + .08 * k, sgn * (1.38 + .33 * k)
+        box(leaf, cx, hgt / 2 + .005, cz, .035, hgt, .035)
+        for n in range(1, int(hgt / .32)):
+            box(wood, cx, .005 + n * .32, cz, .045, .015, .045)
+# worn foot slab where the stair comes down (flags top y -0.01); its own group, it stands alone
+zone = 'BambooFoot'
+box(ash, 14.85, .0, 0, .9, .022, 1.9)
 
 # ---------------------------------------------------------------- export (same contract as P6/passage.py)
 records = []

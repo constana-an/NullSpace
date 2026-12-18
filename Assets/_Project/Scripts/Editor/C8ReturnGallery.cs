@@ -31,7 +31,7 @@ namespace NullSpace.EditorTools
             // The entrance gallery has a single load-bearing post row. The
             // outer eave is cantilevered; keep the open side and handrail clear.
             Install(scenery,Craft("Rain gallery frame",j=>j.RainGallery()),backdrop:true);
-            Install(scenery,Craft("Bamboo retaining courses",j=>j.RetainingFace(19.91f,5.88f,3.28f,8)),backdrop:true);
+            // The bamboo court face is the P8 Blender batch "BambooWall" (C8CampaignArt.ReturnPassage).
             Install(scenery,Craft("Pavilion retaining courses",j=>j.RetainingFace(103.876f,2.84f,10.435f,24)),backdrop:true);
             Install(scenery,Craft("Study apron",j=>j.Apron()),backdrop:true);
             Install(scenery,Craft("Study foundation",j=>j.StudyFoundation()),backdrop:true);
