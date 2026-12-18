@@ -26,6 +26,8 @@ namespace NullSpace.Tests.EditMode
             Range(new Vector3(9.02f, 1.47f, -13f), new Vector3(17.8f, 3.6f, 9.8f)),
             // nave: the strip in front of the upright old floor, floor y 7.1, to head height
             Range(new Vector3(-76f, 7.1f, -38f), new Vector3(-69.75f, 9.3f, -20f)),
+            // north gallery bridge deck between the two rails (posts at z -35.5 / -31.9), to head height
+            Range(new Vector3(-69f, 10.5f, -35.35f), new Vector3(-13f, 12.4f, -32.05f)),
         };
 
         static Bounds Range(Vector3 min, Vector3 max) { var b = new Bounds(); b.SetMinMax(min, max); return b; }
