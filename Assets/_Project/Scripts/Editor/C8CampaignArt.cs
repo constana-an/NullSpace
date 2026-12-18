@@ -21,19 +21,9 @@ namespace NullSpace.EditorTools
             {
                 RenderSettings.skybox = art.Surface("MorningSky");
                 RenderSettings.sun = sun;
-                RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = new(.53f,.65f,.798f);
-                RenderSettings.ambientEquatorColor = new(.371f,.456f,.56f);
-                RenderSettings.ambientGroundColor = new(.285f,.25f,.221f);
-                sun.transform.rotation = Quaternion.Euler(32,-48,0);
-                sun.color = new(1,.88f,.72f);
-                sun.intensity = 2.04f;
+                C8Look.Apply(sun,yard);
                 sun.shadowBias = .23f;
                 sun.shadowNormalBias = .27f;
-                RenderSettings.fog = true;
-                RenderSettings.fogMode = FogMode.ExponentialSquared;
-                RenderSettings.fogDensity = .016f;
-                RenderSettings.fogColor = new(.668f,.776f,.82f);
                 var shade=yard.gameObject.AddComponent<C8ContactShade>();
                 shade.viewer=player;
                 // Only the walking view needs edge filtering. Framing and reflection
@@ -229,8 +219,8 @@ namespace NullSpace.EditorTools
                 var light=lamp.gameObject.AddComponent<Light>();
                 light.type=LightType.Point;
                 light.color=new(1,.72f,.43f);
-                light.intensity=center.z>15 ? 1.6f : 1.3f;
-                light.range=center.z>15 ? 5.5f : 4.5f;
+                light.intensity=(center.z>15 ? 1.6f : 1.3f)*C8Look.Lantern;
+                light.range=(center.z>15 ? 5.5f : 4.5f)*C8Look.LanternRange;
                 light.shadows=LightShadows.None;
             }
 
@@ -241,8 +231,8 @@ namespace NullSpace.EditorTools
                 var light=lamp.gameObject.AddComponent<Light>();
                 light.type=LightType.Point;
                 light.color=new(1,.72f,.43f);
-                light.intensity=1.54f;
-                light.range=3.25f;
+                light.intensity=1.54f*C8Look.Lantern;
+                light.range=3.25f*C8Look.LanternRange;
                 light.shadows=LightShadows.None;
             }
             return flags;

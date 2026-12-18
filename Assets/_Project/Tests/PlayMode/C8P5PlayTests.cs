@@ -310,6 +310,13 @@ namespace NullSpace.Tests.PlayMode
                 for(int axis=0;axis<3;axis++) Assert.That(coord[axis],Is.InRange(.01f,.99f));
             }
             Assert.AreEqual("NullSpace/C8/P5/MorningSky",RenderSettings.skybox.shader.name);
+            // Approved look (P8_Review §4): sky glow follows the sun, which sits low and warm; one global grade volume.
+            Assert.AreEqual(1f,RenderSettings.skybox.GetFloat("_FollowSun"),"The sky's warm glow must sit under the sun");
+            Assert.That(Vector3.Dot(RenderSettings.sun.transform.forward,Vector3.down),Is.InRange(.25f,.5f),"Low sun");
+            var look=Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+                .Where(t=>t.name=="C8 look volume").ToArray();
+            Assert.AreEqual(1,look.Length);
+            Assert.IsTrue(look[0].GetComponents<Component>().Any(c=>c.GetType().Name=="Volume"),"Grade volume component");
             Assert.AreEqual(FogMode.ExponentialSquared,RenderSettings.fogMode);
             Assert.IsTrue(RenderSettings.fog);
             Assert.AreEqual(LightType.Directional,RenderSettings.sun.type);
