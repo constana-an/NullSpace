@@ -1,4 +1,4 @@
-# Unity and generated prototype products
+# Unity-generated standalone prototype outputs
 /Library/
 /Temp/
 /Obj/
@@ -10,12 +10,14 @@
 /Recordings/
 /TestResults/
 /qa/
-/Assets/ModelCityP0/ModelCity_P0.unity
-/Assets/ModelCityP0/ModelCity_P0.unity.meta
-/Assets/ModelCityP0/*.mat
-/Assets/ModelCityP0/*.mat.meta
-/Assets/ModelCityP0/Hero/*.mat
-/Assets/ModelCityP0/Hero/*.mat.meta
-/Assets/ModelCityP0/Hero/*.asset
-/Assets/ModelCityP0/Hero/*.asset.meta
+/Assets/**/*.unity
+/Assets/**/*.unity.meta
+/Assets/**/*.mat
+/Assets/**/*.mat.meta
+/Assets/**/*.asset
+/Assets/**/*.asset.meta
 /ProjectSettings/EditorBuildSettings.asset
+
+# Frozen artist-approved tracing-room window texture; this is a source input.
+!/Assets/ModelCityBeyond/Depth real glass tonal variation.asset
+!/Assets/ModelCityBeyond/Depth real glass tonal variation.asset.meta

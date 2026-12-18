@@ -13,6 +13,7 @@ public sealed partial class ModelCityP0 {
     void PrepareBlind() {
        if(!blindPlaytest||silent)return;
        blindRecord=null;
+       ResetFirstPlayHints();
        blindPressOn=0;
        blindWaiting=true;
     }
@@ -21,7 +22,7 @@ public sealed partial class ModelCityP0 {
        blindWaiting=false;
        if(!record)return;
        try {
-          blindRecord=new ModelCityBlindLocalRecord(Path.Combine(Application.persistentDataPath,"Playtest Records"),true);
+          blindRecord=new ModelCityBlindLocalRecord(reportFolder??Path.Combine(Application.persistentDataPath,"Playtest Records"),true);
           if(blindRecord.Broken){blindRecord=null;Announce("Local notes unavailable; continuing without them.");}
        }catch(Exception e) when(e is IOException||e is UnauthorizedAccessException) {
           blindRecord=null;Announce("Local notes unavailable; continuing without them.");
@@ -38,6 +39,7 @@ public sealed partial class ModelCityP0 {
        if(silent||!blindPlaytest)return;
        blindRecord?.Progress.End("restart");
        blindRecord=null;
+       ResetFirstPlayHints();
        blindPressOn=0;
        blindWaiting=true;
        Cursor.lockState=CursorLockMode.None;
@@ -67,7 +69,7 @@ public sealed partial class ModelCityP0 {
        if(!down&&!up)return;
        pointer.y=Screen.height-pointer.y;
        BlindRects(out var yesRect,out var noRect);
-       int spot=yesRect.Contains(pointer)?1:noRect.Contains(pointer)?2:0;
+       int spot=yesRect.Contains(pointer)?(spoilerFree?2:1):noRect.Contains(pointer)?(spoilerFree?1:2):0;
        if(down)blindPressOn=spot;
        if(up){if(spot>0&&spot==blindPressOn)BeginBlind(spot==1);blindPressOn=0;}
     }
@@ -85,10 +87,15 @@ public sealed partial class ModelCityP0 {
        GUI.Label(new Rect(cx,y,w,55),"The Model City",headline);
        GUI.Label(new Rect(cx,y+71,w,66),"Try this short first-person puzzle game. Play at your own pace. You can stop at any time.",body);
        GUI.Label(new Rect(cx,y+137,w,73),"Optional notes: this build can keep anonymous level progress and a few in-game view milestones on this Mac. It does not record your screen, raw input, voice or identity. Nothing is sent automatically.",body);
-       GUI.Label(new Rect(cx,y+212,w,36),"WASD to move   •   Arrow keys or mouse to look   •   E to interact",body);
+       GUI.Label(new Rect(cx,y+212,w,46),"WASD to move   •   Arrows or mouse to look   •   E to interact"+(spoilerFree?"   •   H hints":""),body);
        var bs=new GUIStyle(GUI.skin.button){fontSize=15};
        BlindRects(out var yesRect,out var noRect);
-       if(GUI.Button(yesRect,"[1] Start with local notes",bs))BeginBlind(true);
-       if(GUI.Button(noRect,"[2] Start without notes",bs))BeginBlind(false);
+       if(spoilerFree){
+          if(GUI.Button(yesRect,"[2] Play without recording",bs))BeginBlind(false);
+          if(GUI.Button(noRect,"[1] Opt in to local notes",bs))BeginBlind(true);
+       }else{
+          if(GUI.Button(yesRect,"[1] Start with local notes",bs))BeginBlind(true);
+          if(GUI.Button(noRect,"[2] Start without notes",bs))BeginBlind(false);
+       }
     }
 }

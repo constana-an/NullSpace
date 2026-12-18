@@ -1,24 +1,22 @@
-# 《方寸之间》 · P0N「白天进城」
+# 《方寸之间》 · P2I「同一间 R09」
 
-这是 0.16.0 的**独立 Unity 原型**，不是已接入战役的章节。Unity Hub 请打开本目录，不要把这组 Built-in Render Pipeline 的美术和 CharacterController 拖入 Null Space 的 URP 战役工程。主项目的场景清单、输入、存档都不受影响。
+这是 Unity 6000.3.28f1 上的**独立原型**（0.45.0）。Q01–Q10 和工作台外的尾声可以连续试玩，不接入 Null Space 的 URP 战役、不共用战役存档。请用 Unity Hub 打开本目录，而不是把 Built-in Render Pipeline 的素材拖进战役工程。
 
-## 用代码重建并验收
+## 重建与试玩（macOS）
 
-Unity 6000.3.28f1，macOS，先从仓库取得两个 Git LFS 地图文件（`git lfs pull --include='Tools/Prototypes/ModelCity/**' --exclude=''`，若本地已有，无须拉取）。从终端在本目录调用：
+从仓库根目录取得两个 Git LFS 地图文件；已有实际 FBX 时可略过这一步：
 
 ```bash
-UNITY=/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity
-mkdir -p qa
-"$UNITY" -batchmode -quit -job-worker-count 2 -projectPath "$PWD" \
-  -executeMethod ModelCityP0Build.Run -hero-look -street-look -capture-p0 \
-  -review-finale -review-joinery -review-blind -finale-stills -make-mac \
-  -logFile "$PWD/qa/Build.log"
+git lfs pull --include='Tools/Prototypes/ModelCity/**' --exclude=''
+cd Tools/Prototypes/ModelCity
+./rebuild-mac.sh
+./verify-mac.sh
 ```
 
-这条命令生成本目录的 `Assets/ModelCityP0/ModelCity_P0.unity`、材质、网格和 `Build/The Model City P0N.app`。用 Unity 打开生成场景也可试玩。省去 `-finale-stills` 则额外输出程序控制器回放逐帧图。WASD 移动，方向键或鼠标转视角，E 互动，R 恢复；按 2 可不留匿名本地记录，不传网。
+构建按已验收的顺序生成两场正式试玩场景及中间素材，输出到 `Build/The Model City P2 One Room R09.app`。双击应用，或在 Unity 打开生成的 `Assets/ModelCityP0/ModelCity_P0.unity` 从起点试玩。WASD 移动，方向键或鼠标转视角，E 互动，R 恢复。验证用的是 `qa/` 下的独立新档，不会访问个人存档。
 
-源文件包括两个工作比例的原 FBX、常规角色与关卡脚本、手写着色器、Unity 设置。过去迭代的生成场景、缓存、构建包、媒体和本地试玩记录不进 Git。若使用这个仓库工作树而不是编译副本，按根目录 AGENTS 的约定先取得本项目的批处理锁。验证照 [P0N 验收](Docs/P0N_Verification.md)。
+提交的是展开关卡所需的编辑器脚本、运行时逻辑、原始地图、确定版窗玻璃纹理、着色器及独立工程配置。生成场景、关卡生成的材质和网格、缓存、本地验证产物、媒体及试玩包不入库。保留 P0N 的验收记录作历史对照，当前版本见 [P2I 验收](Docs/P2I_Verification.md)。
 
-## 画面验收
+## 美术现状
 
-桥上是红门和模型屋脊，穿过实物折檐以后，看到日光下有进深的工作间，不再直接看到巨大抽屉。P0M 的原路线、北侧层板和 1:50 夹具不变。正常走动改善了画面的层次，远处主景仍不足以压过楼梯和塔架，未标为电影级终验。
+可玩的进度包括白天开场、屋顶升起、铅笔跨谷、亚克力展厅、人工太阳、北馆采光井、折纸成室、R09 三个尺度共用的定位键，以及从真实红门离开工作间的尾声。R09 还需要改善长墙与远端红门的空间构图；这是实机可玩的电影级目标样段，不是已达到电影级的整章终验，也未做真人盲测。

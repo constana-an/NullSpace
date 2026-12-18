@@ -45,7 +45,11 @@ public static class ModelCityP0Build
     }
     return o.transform;
   }
-  static bool StreetLook => Environment.GetCommandLineArgs().Contains("-street-look");
+  static bool ContinuityLook => Environment.GetCommandLineArgs().Contains("-continuity-look");
+  static bool StreetAxisLook => Environment.GetCommandLineArgs().Contains("-street-axis-look");
+  static bool ThresholdLook => StreetAxisLook||Environment.GetCommandLineArgs().Contains("-threshold-look");
+  static bool CourtyardLook => ThresholdLook||Environment.GetCommandLineArgs().Contains("-courtyard-look");
+  static bool StreetLook => CourtyardLook||Environment.GetCommandLineArgs().Contains("-street-look");
   static bool JoineryLook => StreetLook||Environment.GetCommandLineArgs().Contains("-joinery-look");
   static bool DaylightLook => JoineryLook||Environment.GetCommandLineArgs().Contains("-daylight-look");
   static bool DepthLook => DaylightLook||Environment.GetCommandLineArgs().Contains("-depth-look");
@@ -58,7 +62,7 @@ public static class ModelCityP0Build
   static bool HouseLook => JointLook||Environment.GetCommandLineArgs().Contains("-house-look");
   static bool WoodLook => HouseLook||Environment.GetCommandLineArgs().Contains("-wood-look");
   static bool OpeningLook => WoodLook||Environment.GetCommandLineArgs().Contains("-opening-look");
-  static string VersionTag=>StreetLook?"P0N":JoineryLook?"P0M":DaylightLook?"P0L":DepthLook?"P0K":FinaleLook?"P0J":BlindLook?"P0I":EndLook?"P0H":CanyonLook?"P0G":ExteriorLook?"P0F":JointLook?"P0E":HouseLook?"P0D":WoodLook?"P0C":OpeningLook?"P0B":"P0A";
+  static string VersionTag=>ContinuityLook?"P0R":StreetAxisLook?"P0Q":ThresholdLook?"P0P":CourtyardLook?"P0O":StreetLook?"P0N":JoineryLook?"P0M":DaylightLook?"P0L":DepthLook?"P0K":FinaleLook?"P0J":BlindLook?"P0I":EndLook?"P0H":CanyonLook?"P0G":ExteriorLook?"P0F":JointLook?"P0E":HouseLook?"P0D":WoodLook?"P0C":OpeningLook?"P0B":"P0A";
   static string Product=>"The Model City "+VersionTag;
   static ModelCityP0 SceneGen(){
     EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -125,6 +129,9 @@ public static class ModelCityP0Build
     if(heroLook&&DaylightLook)ModelCityHeroArt.DaylightPass(studio,city,finale,!Environment.GetCommandLineArgs().Contains("-daylight-no-canopy"));
     if(heroLook&&JoineryLook)ModelCityHeroArt.JoineryPass(studio,city,finale);
     if(heroLook&&StreetLook)ModelCityHeroArt.StreetPass(studio,city,finale);
+    if(heroLook&&CourtyardLook)ModelCityHeroArt.CourtyardPass(studio,city,finale,ThresholdLook);
+    if(heroLook&&StreetAxisLook)ModelCityHeroArt.StreetAxisPass(studio,city,finale);
+    if(heroLook&&ContinuityLook)ModelCityHeroArt.ContinuityPass(studio,city);
     var world=new GameObject("P0 progression and control");
     var p=world.AddComponent<ModelCityP0>();p.studio=studio;p.city=city;p.playerCamera=cam;p.player=cc;p.deskTurn=deskTurn;p.deskA=deskA;p.deskB=deskB;p.deskStair=deskStair;p.heroLook=heroLook;p.blindPlaytest=BlindLook;p.finaleLook=finale;
     Need(EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),ScenePath),"scene save failed");return p;
@@ -260,6 +267,10 @@ public static class ModelCityP0Build
         string Desc(Renderer r)=>FormattableString.Invariant($"{r.name}|{r.bounds.min:F3}|{r.bounds.max:F3}|{r.enabled}|{r.gameObject.activeInHierarchy}");
         File.WriteAllLines(Path.Combine(PathRoot,"qa","art-city.txt"),p.city.GetComponentsInChildren<Renderer>(true).Select(Desc));
         File.WriteAllLines(Path.Combine(PathRoot,"qa","art-studio.txt"),p.studio.GetComponentsInChildren<Renderer>(true).Select(Desc));
+        File.WriteAllLines(Path.Combine(PathRoot,"qa","colliders.txt"),p.city.GetComponentsInChildren<Collider>(true)
+            .Where(c=>c.enabled&&c.gameObject.activeInHierarchy&&c.bounds.min.x<116f&&c.bounds.max.x>87f&&c.bounds.min.z<43f&&c.bounds.max.z>25f)
+            .Select(c=>FormattableString.Invariant($"{c.name}|{c.bounds.min:F3}|{c.bounds.max:F3}|{c.GetType().Name}")));
+
         EditorApplication.Exit(0);return;
       }
       if(Environment.GetCommandLineArgs().Contains("-review-opening") && Capture!=null) {
@@ -283,6 +294,7 @@ public static class ModelCityP0Build
       if(Environment.GetCommandLineArgs().Contains("-review-end") && Capture!=null) {
          ModelCityP0EndProof.Review(p,PathRoot,Travel);p=SceneGen();
       }
+      if(Environment.GetCommandLineArgs().Contains("-review-continuity")&&Capture!=null) { ModelCityP0ContinuityProof.Review(p,PathRoot);p=SceneGen(); }
       if(Environment.GetCommandLineArgs().Contains("-review-finale")&&Capture!=null) { ModelCityP0FinaleProof.Review(p,PathRoot,Travel);p=SceneGen(); }
       if(Environment.GetCommandLineArgs().Contains("-review-blind"))ModelCityP0BlindProof.Review(PathRoot);
       Trial(p);File.WriteAllLines(TestReport,telemetry);
@@ -290,7 +302,7 @@ public static class ModelCityP0Build
         EditorSceneManager.OpenScene(ScenePath);
         PlayerSettings.companyName="Null Space Prototypes";PlayerSettings.productName=Product;
         PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,"com.nullspace.modelcity."+VersionTag.ToLowerInvariant());
-        PlayerSettings.bundleVersion=StreetLook?"0.16.0":JoineryLook?"0.15.0":DaylightLook?"0.14.0":DepthLook?"0.13.0":FinaleLook?"0.12.1":BlindLook?"0.11.1":EndLook?"0.10.0":CanyonLook?"0.9.0":ExteriorLook?"0.8.0":JointLook?"0.7.0":HouseLook?"0.6.0":WoodLook?"0.5.0":OpeningLook?"0.4.0":"0.3.0";QualitySettings.antiAliasing=4;PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=800;PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
+        PlayerSettings.bundleVersion=ContinuityLook?"0.20.0":StreetAxisLook?"0.19.0":ThresholdLook?"0.18.0":CourtyardLook?"0.17.0":StreetLook?"0.16.0":JoineryLook?"0.15.0":DaylightLook?"0.14.0":DepthLook?"0.13.0":FinaleLook?"0.12.1":BlindLook?"0.11.1":EndLook?"0.10.0":CanyonLook?"0.9.0":ExteriorLook?"0.8.0":JointLook?"0.7.0":HouseLook?"0.6.0":WoodLook?"0.5.0":OpeningLook?"0.4.0":"0.3.0";QualitySettings.antiAliasing=4;PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=800;PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
         PlayerSettings.runInBackground=true;PlayerSettings.usePlayerLog=!BlindLook;
         string outdir=Path.Combine(PathRoot,"Build");Directory.CreateDirectory(outdir);
         var opts=new BuildPlayerOptions{scenes=new[]{ScenePath},locationPathName=Path.Combine(outdir,Product+".app"),target=BuildTarget.StandaloneOSX,options=BuildOptions.None};

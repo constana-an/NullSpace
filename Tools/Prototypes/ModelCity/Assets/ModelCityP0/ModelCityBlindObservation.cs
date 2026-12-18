@@ -24,7 +24,15 @@ public sealed class ModelCityBlindObservation {
   float finishTime,dwell;
   int lastStage;
   public ModelCityBlindObservation(Action<Mark> report) {this.report=report??throw new ArgumentNullException(nameof(report));}
+  public int HintCount {get;private set;}
+  public int SolutionHintCount {get;private set;}
   void M(string name,string note=""){report(new Mark(name,note,Seconds,lastStage));}
+  public void Hint(int level,int stage){
+     if(Closed||stage<0||stage>10||(level!=1&&level!=2))return;
+     lastStage=stage;HintCount++;
+     if(level==2)SolutionHintCount++;
+     M("optional_hint",level==1?"observation":"direction");
+  }
   public void Start(){M("session_start","neutral ending; opt-in");}
   public void Use(string interaction,int stage,Vector3 feet,int zone) {
      if(Closed)return;lastStage=stage;M("interaction",interaction);
@@ -73,7 +81,7 @@ public sealed class ModelCityBlindObservation {
 
 /// <summary>Optional local file. Anonymous code; never sends anything across the network.</summary>
 public sealed class ModelCityBlindLocalRecord {
-   static string Round=>Application.identifier.EndsWith(".p0m",StringComparison.Ordinal)?"P0M":Application.identifier.EndsWith(".p0l",StringComparison.Ordinal)?"P0L":Application.identifier.EndsWith(".p0k",StringComparison.Ordinal)?"P0K":Application.identifier.EndsWith(".p0j",StringComparison.Ordinal)?"P0J":"P0I";
+   static string Round=>Application.identifier.EndsWith(".p0finishreview",StringComparison.Ordinal)?"P0-FINISH-REVIEW":Application.identifier.EndsWith(".p0artreview",StringComparison.Ordinal)?"P0-ART-REVIEW":Application.identifier.EndsWith(".p0firstplay",StringComparison.Ordinal)?"P0-FIRSTPLAY":Application.identifier.EndsWith(".p0m",StringComparison.Ordinal)?"P0M":Application.identifier.EndsWith(".p0l",StringComparison.Ordinal)?"P0L":Application.identifier.EndsWith(".p0k",StringComparison.Ordinal)?"P0K":Application.identifier.EndsWith(".p0j",StringComparison.Ordinal)?"P0J":"P0I";
   [Serializable] sealed class Row {
     public string session,name,detail;public float activeSeconds;public int stage;
   }
@@ -106,6 +114,7 @@ public sealed class ModelCityBlindLocalRecord {
          "Held that head direction (1.5 s): "+Yes(Progress.Held),
          "Longest valid look (s): "+Progress.MaxHold.ToString("F2",CultureInfo.InvariantCulture),
          "Active play elapsed (s): "+Progress.Seconds.ToString("F1",CultureInfo.InvariantCulture),
+         "Requested hints: "+Progress.HintCount+"; direct hints: "+Progress.SolutionHintCount,
          "Head direction is a proxy. This file contains no names, raw positions, keystrokes, screenshots or audio.",
          "Nothing is transmitted automatically. You decide whether to share these files."
       });

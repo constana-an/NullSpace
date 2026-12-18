@@ -46,7 +46,16 @@ public sealed partial class ModelCityP0 : MonoBehaviour
   };
   static readonly HashSet<string> RedDoors=new HashSet<string>{"enter","home","resume","wood_back","house_back","pencil_back","finish"};
 
-  void Start(){if(!configured)Initialize(false);}
+  void Start(){
+    var args=Environment.GetCommandLineArgs();var i=Array.IndexOf(args,"-p0-firstplay-check");
+    if(i>=0&&i+1<args.Length){CheckFirstPlay(args[i+1]);return;}
+    // Native full-route fixture initializes once itself; the loaded scene initially stores raised roof transforms.
+    if(ModelCityChapterStitch.Active&&(ModelCityChapterStitch.Phase=="fresh"||ModelCityChapterStitch.Phase=="north"||ModelCityChapterStitch.Phase=="desk"||ModelCityChapterStitch.Phase=="cargo"||ModelCityChapterStitch.Phase=="exhibit"||ModelCityChapterStitch.Phase=="beyond")){
+      CheckFirstPlay(ModelCityChapterStitch.Report,true);return;
+    }
+    if(!configured)Initialize(false);
+    if(ModelCityChapterStitch.Active)BeginChapterStitch();
+  }
   public void Initialize(bool testing) {
     silent=testing;configured=true;hot.Clear();Events.Clear();
     if(deskA && deskB){deskANormal=deskA.position;deskBNormal=deskB.position;}
@@ -94,6 +103,7 @@ public sealed partial class ModelCityP0 : MonoBehaviour
        new[]{"studio","entry","woodW","house","roof","penW","end"}.Contains(s.at)&&
        new[]{"","woodW","house","penW"}.Contains(s.returnFrom);
   void PutSave() {
+    if(ModelCityChapterStitch.Active){ModelCityChapterStitch.SaveCity(TestSerialization());return;}
     if(silent||blindPlaytest)return;
     try {Directory.CreateDirectory(Path.GetDirectoryName(SavePath));File.WriteAllText(SavePath,JsonUtility.ToJson(State));}
     catch(IOException e){Debug.LogWarning("MC_P0_SAVE "+e.Message);}
@@ -224,7 +234,13 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     return Mathf.Abs(d.y)<.77f && new Vector2(d.x,d.z).sqrMagnitude<h.r*h.r;
   }
   void Announce(string t){
-    notice=t;noticeUntil=Time.unscaledTime+4.2f;if(!blindPlaytest||silent)Debug.Log("MODEL_CITY_P0 "+t);
+    if(spoilerFree&&!silent){
+       notice=t.StartsWith("Returned to",StringComparison.Ordinal)?"Returned to a safe spot.":
+              t.StartsWith("Press N",StringComparison.Ordinal)?"Press N again to restart this run.":
+              t.StartsWith("Local notes unavailable",StringComparison.Ordinal)?t:"";
+    }else notice=t;
+    noticeUntil=Time.unscaledTime+4.2f;
+    if(!blindPlaytest||silent)Debug.Log("MODEL_CITY_P0 "+t);
   }
   public bool InteractById(string id,bool animatedReview=false) {
     var h=hot.FirstOrDefault(x=>x.id==id);
@@ -250,6 +266,7 @@ public sealed partial class ModelCityP0 : MonoBehaviour
       case "pencil_install":State.stage=10;Announce("Both pencil clamps click. The same chipped blue surface is now a path.");break;
       case "finish":State.stage=11;State.at="end";Announce("P0 complete — The Model City");break;
     }
+    if(spoilerFree)HideHint();
     Events.Add(id+":"+State.stage+"@"+Body.position.ToString("F2"));
     RecordBlindInteraction(id);
     SyncParts(silent&&!animatedReview);PutSave();
@@ -262,33 +279,38 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     player.Move((target*3.2f+Vector3.up*fall)*dt);
   }
   public void ResetHere(){Warp(State.at);Announce("Returned to your last safe anchor.");}
-  void NewGame(){ResetBlind();State=new Progress();SyncParts(true);Warp("studio");Announce("New P0 run.");}
+  void NewGame(){
+    ResetBlind();State=new Progress();SyncParts(true);
+    if(ModelCityChapterStitch.Active){BeginBlind(false);ModelCityChapterStitch.RestartCity(TestSerialization());}
+    Warp("studio");Announce("New P0 run.");
+  }
   int B(bool v)=>v?1:0;
   void Update() {
     if(!configured||silent)return;
     if(blindWaiting){PollBlindEntry();return;}
     float dt=Time.deltaTime; float x=0,z=0,a=0,v=0;Vector2 m=Vector2.zero;
-    bool use=false,res=false,esc=false,lockMouse=false,newGame=false;
+    bool use=false,res=false,esc=false,lockMouse=false,newGame=false,hint=false;
 #if ENABLE_INPUT_SYSTEM
     var k=Keyboard.current; var mouse=Mouse.current;
     if(k!=null) {
       x=B(k.dKey.isPressed)-B(k.aKey.isPressed);z=B(k.wKey.isPressed)-B(k.sKey.isPressed);
       a=B(k.rightArrowKey.isPressed)-B(k.leftArrowKey.isPressed);v=B(k.downArrowKey.isPressed)-B(k.upArrowKey.isPressed);
-      use=k.eKey.wasPressedThisFrame;res=k.rKey.wasPressedThisFrame;esc=k.escapeKey.wasPressedThisFrame;newGame=k.nKey.wasPressedThisFrame;
+      use=k.eKey.wasPressedThisFrame;res=k.rKey.wasPressedThisFrame;esc=k.escapeKey.wasPressedThisFrame;newGame=k.nKey.wasPressedThisFrame;hint=k.hKey.wasPressedThisFrame;
     }
     if(mouse!=null){m=mouse.delta.ReadValue()*.12f;lockMouse=mouse.leftButton.wasPressedThisFrame;}
 #elif ENABLE_LEGACY_INPUT_MANAGER
     x=B(Input.GetKey(KeyCode.D))-B(Input.GetKey(KeyCode.A));z=B(Input.GetKey(KeyCode.W))-B(Input.GetKey(KeyCode.S));
     a=B(Input.GetKey(KeyCode.RightArrow))-B(Input.GetKey(KeyCode.LeftArrow));v=B(Input.GetKey(KeyCode.DownArrow))-B(Input.GetKey(KeyCode.UpArrow));
-    use=Input.GetKeyDown(KeyCode.E);res=Input.GetKeyDown(KeyCode.R);esc=Input.GetKeyDown(KeyCode.Escape);newGame=Input.GetKeyDown(KeyCode.N);
+    use=Input.GetKeyDown(KeyCode.E);res=Input.GetKeyDown(KeyCode.R);esc=Input.GetKeyDown(KeyCode.Escape);newGame=Input.GetKeyDown(KeyCode.N);hint=Input.GetKeyDown(KeyCode.H);
     lockMouse=Input.GetMouseButtonDown(0);m=new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y"))*2;
 #endif
-    if(esc)Cursor.lockState=CursorLockMode.None;
+    if(esc){Cursor.lockState=CursorLockMode.None;HideHint();}
     if(lockMouse)Cursor.lockState=CursorLockMode.Locked;
     if(Cursor.lockState!=CursorLockMode.Locked)m=Vector2.zero;
     Body.Rotate(0,a*70*dt+m.x,0);pitch=Mathf.Clamp(pitch+v*65*dt-m.y,-78,78);playerCamera.transform.localRotation=Quaternion.Euler(pitch,0,0);
     SimMove(Body.right*x+Body.forward*z,dt);
-    if(use){var h=Near();if(h!=null)InteractById(h.id);}
+    if(hint&&spoilerFree)RequestHint();
+    if(use){if(ModelCityChapterStitch.Active&&AtStudyGate()&&ModelCityChapterStitch.Forward(this))return;var h=Near();if(h!=null)InteractById(h.id);}
     if(res||Body.position.y<-1.7f)ResetHere();
     if(newGame){ if(faceTimer>Time.unscaledTime)NewGame();else {faceTimer=Time.unscaledTime+3;Announce("Press N again to clear this preview's local save.");} }
     AdvanceRoofMotion(dt);
@@ -311,6 +333,10 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     s.normal.textColor=new Color(1,.96f,.89f,1);
     GUIStyle small=new GUIStyle(s){fontSize=14};small.normal.textColor=new Color(.94f,.94f,.91f);
     void Panel(Rect r){var old=GUI.color;GUI.color=new Color(.095f,.118f,.136f,.91f);GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
+    if(spoilerFree){
+      DrawFirstPlay(w:W,h:H,panel:Panel,s:s,small:small);
+      return;
+    }
     Panel(new Rect(22,22,Mathf.Min(590,W-46),76));
     GUI.Label(new Rect(35,28,520,25),zone==0?"THE MODEL CITY  //  1:1 STUDIO":"THE MODEL CITY  //  1:50 MODEL CITY",small);
     GUI.Label(new Rect(35,51,Mathf.Min(570,W-65),43),
