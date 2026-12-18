@@ -12,6 +12,9 @@ namespace NullSpace.Rendering
     public static class SanctuaryCourtWall
     {
         public const string StoneMaterial = "M_PS_CopingStone";
+        public const string BronzeMaterial = "M_PS_Bronze";
+        /// <summary>Imported slot names (Blender) and the scene material each is swapped for.</summary>
+        public const string StoneSlot = "M_PS_V2Court_Trim", BronzeSlot = "M_PS_V2Nave_Bronze";
 
         /// <summary>Approved pieces and the world bounds each must land on (from their build_*.py info).</summary>
         public static readonly (string path, Bounds expected)[] Pieces =
@@ -20,6 +23,8 @@ namespace NullSpace.Rendering
                 Bounds(new Vector3(-8.74f, -.08f, 10.76f), new Vector3(14.83f, 7.74f, 11.43f))),
             ("Sanctuary/CourtWall/SM_PS_V2Court_ArcadeTerraces",
                 Bounds(new Vector3(-18.9f, .02f, -13f), new Vector3(17.75f, 1.455f, 9.6f))),
+            ("Sanctuary/CourtWall/SM_PS_V2Nave_OldFloor",
+                Bounds(new Vector3(-76.08f, 7.1f, -38f), new Vector3(-69.54f, 21.35f, -19.6f))),
         };
 
         static Bounds Bounds(Vector3 min, Vector3 max) { var b = new Bounds(); b.SetMinMax(min, max); return b; }
@@ -41,11 +46,14 @@ namespace NullSpace.Rendering
         {
             var model = Resources.Load<GameObject>(path);
             if (!model) { Debug.LogError("[SanctuaryCourtWall] missing " + path); return null; }
-            Material stone = null;
+            Material stone = null, bronze = null;
             foreach (var root in scene.GetRootGameObjects())
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             foreach (var m in r.sharedMaterials)
+            {
                 if (!stone && m && m.name == StoneMaterial && m.shader.name == SanctuaryLook.MasonryShader) stone = m;
+                if (!bronze && m && m.name == BronzeMaterial) bronze = m;
+            }
             var go = UnityEngine.Object.Instantiate(model);
             go.name = "Cinematic v2 " + model.name;
             SceneManager.MoveGameObjectToScene(go, scene);
@@ -54,12 +62,19 @@ namespace NullSpace.Rendering
             var bounds = renderers[0].bounds;
             foreach (var r in renderers)
             {
-                if (stone) r.sharedMaterial = stone;
+                var slots = r.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    string slot = slots[i] ? slots[i].name : "";
+                    if (slot.StartsWith(BronzeSlot, StringComparison.Ordinal)) { if (bronze) slots[i] = bronze; }
+                    else if (stone) slots[i] = stone;
+                }
+                r.sharedMaterials = slots;
                 bounds.Encapsulate(r.bounds);
             }
             bool placed = Vector3.Distance(bounds.min, expected.min) < .03f && Vector3.Distance(bounds.max, expected.max) < .03f;
             if (!placed) Debug.LogError($"[SanctuaryCourtWall] {model.name} misplaced: {bounds.min:F3}..{bounds.max:F3}, expected {expected.min:F3}..{expected.max:F3}");
-            Debug.Log($"[SanctuaryCourtWall] installed {model.name} renderers={renderers.Length} material={(stone ? stone.name : "imported")} placed={placed}");
+            Debug.Log($"[SanctuaryCourtWall] installed {model.name} renderers={renderers.Length} stone={(stone ? stone.name : "imported")} bronze={(bronze ? bronze.name : "imported")} placed={placed}");
             return go;
         }
     }

@@ -1,0 +1,31 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/SanctuaryV2Court/SanctuaryV2Nave.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2Nave_OldFloor.fbx",
+      "pass": true,
+      "triangles": 2294,
+      "size_m": [
+        6.54,
+        18.4,
+        14.25
+      ],
+      "lowest_z": 7.1,
+      "materials": [
+        "M_PS_V2Court_Trim",
+        "M_PS_V2Nave_Bronze"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=7.1 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}
