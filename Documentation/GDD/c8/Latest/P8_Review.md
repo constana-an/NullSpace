@@ -97,5 +97,8 @@
 - **竹院挡墙（2026-12-17）**：资产检查 5 个文件 ALL PASS（BambooWall 5,808 个三角面）。碰撞指纹与上一轮比，只有 `Level_C8_BorrowedScenery` 有变化，差异行全部是新墙替换旧墙外观，碰撞行 0 处变化。`verify.sh auto`：EditMode 4730/4730，PlayMode 1116 个用例中失败 1 个（我新加的检查在运行时读顶点，而网格运行时不可读）；已把顶点检查移到 EditMode `C8BambooWallTests`，复跑该类 1/1 通过、`C8P5PlayTests` 26/26 通过。
 - **光照定稿（2026-12-17）**：`verify.sh auto` EditMode 4732/4732；PlayMode 1116 个用例失败 0（跳过 129），其中 C8 相关 101 个全部通过；新加的光照检查（天空暖晕跟随太阳、低角度太阳、唯一全局调色 Volume）在 `C8P5PlayTests.MorningLightFollows…` 中通过。退出码 4 来自与本轮无关的回归提示（`opera-113`、`sanctuary-cinematic-r7`）和既有的第 5 章慢用例审计。
 - **崖石材质（2026-12-18）**：`verify.sh auto` EditMode 4732/4732；PlayMode 1116 个用例失败 0（跳过 129）。退出码 4 仍是同两条无关回归提示和既有慢用例审计。Editor 日志无着色器错误，截图未出现粉色回退。
-- **未做**：成品包 `-autoplay` 复跑、帧时测量、`verify.sh full`（今日全量尚未跑）、真人试玩。截图均为 Editor 离屏渲染。
+- **成品包（2026-12-18）**：`C8TrialBuild.BuildCampaignCapture` 打 Mac 探针包（含本轮全部美术、光照、崖石），`C8_GARDEN_ROUTE=tour -autoplay` 自动通关 **PASS，316.0 s**（测试存档 `progress-autoplay`，不碰玩家存档），录帧 6,949 张：`Builds/C8Survey/tour-r1final/`，抽帧见下图，无粉色回退。崖壁着色器 Metal 编译只有一条 `ValleyLight` 未初始化警告，不是错误。帧时（M3，1920×1080，每帧写盘录像，CPU 帧时被录像拖慢，只作同条件对比）：GPU 平均 11.3 ms / p95 25.4 ms / p99 33.2 ms，改前普查同条件为 16.8 / 33.5 / 57.2 ms，未见回退。
+
+![成品包自动通关抽帧](img/P8_r1_tour_build.jpg)
+- **未做**：`verify.sh full`、Windows 目标机帧时、真人试玩。截图均为 Editor 离屏渲染。
 - 普查录像（改前）：`Builds/C8Survey/tour-2022/`，自动通关 PASS 421.5 s，测试存档。
