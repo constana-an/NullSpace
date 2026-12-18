@@ -220,7 +220,7 @@ namespace NullSpace.EditorTools
             // the hanging panel and the ramp are untouched.
             // 夜园门墙 / 镜湖广场 (P8_R2_Night.md): NightGate dresses the pier where stair F lands and the two lamp posts;
             // IslandCourt inlays the kerb band and the mirror-lake medallion over the island flags.
-            foreach (var group in new[]{"PavPodium","PavShaft","NightGate","IslandCourt"})
+            foreach (var group in new[]{"PavPodium","PavShaft","NightGate","IslandCourt","GorgePierD","GorgePierGate"})
             {
                 var batch=art.Place(yard,group,Vector3.zero,split:true);
                 foreach (Transform part in batch) part.gameObject.layer=1;
@@ -485,7 +485,9 @@ namespace NullSpace.EditorTools
                 select:n=>n.Contains("B03_"),vista:true);
             Member(yard,"masonry",new(4,-4.36f,-23),new(37,7,.3f),backdrop:true);
             Member(yard,"masonry",new(4,-3.34f,-15),new(25,5.3f,6),backdrop:true);
-            Member(yard,"Shallows",new(6,-.58f,-8),new(41,.09f,10),backdrop:true);
+            // Ends under the rain court's east wall (x 22.7). It used to run on to x 26.5 and
+            // hang as a loose sheet over the ravine (P8_R2_Canyon.md).
+            Member(yard,"Shallows",new(4.2f,-.58f,-8),new(37.4f,.09f,10),backdrop:true);
             Plant("Bamboo",new(-6.52f,0,-2.47f),.91f);
             Plant("Bamboo",new(-7.1f,0,3.23f),1.12f,78);
             Plant("Bamboo",new(-9,0,2.68f),.85f,83);

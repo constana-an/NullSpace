@@ -56,7 +56,7 @@ namespace NullSpace.EditorTools
             Bank("masonry",4,6.26f,31,2.36f,-.5f);
             Bank("masonry",24,4.9f,8,2.4f,3.48f);
             Bank("masonry",18.4f,-7.43f,8.58f,9.26f,-.87f);
-            Bank("pool",20,-7.32f,10,8.96f,-.55f,-.71f);
+            Bank("pool",18.95f,-7.32f,7.9f,8.96f,-.55f,-.71f); // ends under the east wall (x 22.7), P8_R2_Canyon.md
             Wall(22.7f,-9,6.5f,5.2f,-.73f,true);
             for (int i=0;i<11;i++)
             {

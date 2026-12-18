@@ -1051,7 +1051,7 @@ namespace NullSpace.Tests.PlayMode
             // Round 2 (还亭登塔): the shaft under the return terrace, the podium and the borrowed pavilion's stair body
             // are visual batches; the podium block loses only its drawing, and no new collider appears.
             Assert.IsNull(outside.Find("Pavilion retaining courses"));
-            foreach (string batch in new[]{"PavShaft","PavPodium","NightGate","IslandCourt"})
+            foreach (string batch in new[]{"PavShaft","PavPodium","NightGate","IslandCourt","GorgePierD","GorgePierGate"})
             {
                 var art=yard.transform.Find(batch);
                 Assert.IsNotNull(art,batch);

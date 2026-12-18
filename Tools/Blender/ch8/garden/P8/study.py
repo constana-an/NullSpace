@@ -17,6 +17,7 @@ P8_Review.md). Same kit as P6/passage.py: bevelled boxes in player metres (x, y 
   PavShaft     round 2: ashlar shaft with quoins, string courses and corbel table under the return terrace.
   NightGate    round 2: carved pier at the east abutment where stair F lands.
   IslandCourt  round 2: kerb band and mirror-lake medallion inlaid over the island flags.
+  GorgePierD / GorgePierGate  round 2: dressed buttresses (plinth, quoins, corbels, cutwaters) in the gorge stream.
 Nothing here touches a support plane, the octagon window, the shortcut leaf or the dial.
 """
 import bpy, bmesh, json, math, random
@@ -398,6 +399,46 @@ for k in range(8):                                               # eight stone p
         .62, .04, .30, yaw=-a)
 box(dark, MX, 3.583, MZ, 1.30, .04, 1.30, yaw=45)                # dark ground under the petals
 box(trim, MX, 3.589, MZ, .26, .04, .26, yaw=45)                  # centre boss
+
+# ---------------------------------------------------------------- round 2: 雨庭水面 / 峡谷 (P8_R2_Canyon.md)
+# The two masonry buttresses that stand in the gorge stream (window D at x 40, the arch gate at x 61): box colliders
+# 3.74 × 4.68 × 5.76 (y -1.42..3.26) under a 3.94 × 5.98 cornice at y 2.945–3.155. A skin 12 mm proud carries a
+# battered water plinth, moss line, quoins, a string course and a corbel table; the stream gets cutwaters where the
+# buttress stands free. All render-only; the walk is on the slab above (top 3.60).
+def gorge_pier(name, cx, cut_ends):
+    global zone
+    zone = name
+    hx, hz = 1.87, 2.88
+
+    def shell(t, y0, y1, out):
+        box(t, cx, (y0 + y1) / 2, 0, 2 * (hx + out), y1 - y0, 2 * (hz + out))
+    shell(block, -.62, 2.95, .012)                                 # dressed skin over the whole buttress
+    shell(ash, -1.36, -.56, .10)                                   # battered water plinth, two steps
+    shell(ash, -.555, -.16, .06)
+    shell(moss, -1.02, -.80, .106)                                 # waterline moss on the lower step
+    shell(ash, 1.55, 1.67, .045)                                   # string course
+    shell(ash, 2.62, 2.72, .055)                                   # band under the corbel table
+    for k in range(5):                                             # long-and-short quoins on all four corners
+        y0 = -.15 + k * .56
+        wx, wz = (.70, .40) if k % 2 == 0 else (.40, .70)
+        o = .03 + .002 * k
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                box(ash, cx + sx * (hx + o - wx / 2), y0 + .26, sz * (hz + o - wz / 2), wx, .52, wz)
+    for sz in (-1, 1):                                             # corbels on the long faces
+        for i in range(7):
+            box(ash, cx - 1.56 + i * .52, 2.83, sz * (hz + .052), .20, .18, .11)
+    for sx in (-1, 1):                                             # and on the stream faces
+        for i in range(9):
+            box(ash, cx + sx * (hx + .052), 2.83, -2.48 + i * .62, .11, .18, .20)
+    for sx in cut_ends:                                            # cutwaters, pointed into the stream
+        box(ash, cx + sx * hx, -.30, 0, 1.60, 2.10, 1.60, yaw=45)
+        box(ash, cx + sx * hx, .81, 0, 1.70, .12, 1.70, yaw=45)
+        box(moss, cx + sx * hx, -.905, 0, 1.63, .19, 1.63, yaw=45)
+
+
+gorge_pier('GorgePierD', 40.0, (-1, 1))
+gorge_pier('GorgePierGate', 61.0, (-1,))
 
 # ---------------------------------------------------------------- export (same contract as P6/passage.py)
 records = []
