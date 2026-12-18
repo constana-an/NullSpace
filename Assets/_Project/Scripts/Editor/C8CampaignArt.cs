@@ -79,6 +79,9 @@ namespace NullSpace.EditorTools
                 LakeDetails(court,previews);
                 SummitDetails(court);
                 var stone=ReturnPassage();
+                // Round 2: the stair body for both copies of the borrowed pavilion (source on the podium, loaned solid).
+                foreach (var t in new[]{court.pavilion.crops[0].source.transform,court.pavilion.crops[0].solid.transform})
+                    R2Blockout(art.Place(t,"PavStair",Vector3.zero,split:true));
                 shade.material=new C8GardenBounce().Bake(yard,sun,art.Surface("ContactShade"),art.PassageMasses);
                 PaveBanks(stone);
                 BatchGalleryPosts();
@@ -212,6 +215,22 @@ namespace NullSpace.EditorTools
                 var batch=art.Place(yard,group,Vector3.zero,split:true);
                 foreach (Transform part in batch) part.gameObject.layer=1;
             }
+            // P8 round 2, 还亭登塔 (P8_R2_Pavilion.md): dressed podium under the source pavilion, ashlar shaft under the
+            // return terrace, and the stair body for every copy of the borrowed pavilion. Visual only; the colliders,
+            // the hanging panel and the ramp are untouched.
+            foreach (var group in new[]{"PavPodium","PavShaft"})
+            {
+                var batch=art.Place(yard,group,Vector3.zero,split:true);
+                foreach (Transform part in batch) part.gameObject.layer=1;
+                R2Blockout(batch);
+            }
+            var podium=yard.Find("Geometry/PavilionBase");
+            if (podium && !podium.GetComponent<Collider>())
+            {
+                Object.DestroyImmediate(podium.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(podium.GetComponent<MeshFilter>());
+            }
+
             foreach (var center in art.StudyLights)
             {
                 var lamp=Group("Study lantern",yard);
@@ -397,6 +416,14 @@ namespace NullSpace.EditorTools
                 family=="Incline") r.gameObject.layer=1;
             if (family=="NightReflection" || t.IsChildOf(yard.Find("NightReflection")))
                 r.shadowCastingMode=ShadowCastingMode.Off;
+        }
+
+        // Blockout review only (NULLSPACE_C8_R2_BLOCKOUT=1): show round-2 pieces in one clay tone.
+        void R2Blockout(Transform batch)
+        {
+            if (System.Environment.GetEnvironmentVariable("NULLSPACE_C8_R2_BLOCKOUT")!="1") return;
+            var clay=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/GardenM2/clay.mat");
+            foreach (var r in batch.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial=clay;
         }
 
         void Plant(string piece, Vector3 at, float size=1, float yaw=0) =>

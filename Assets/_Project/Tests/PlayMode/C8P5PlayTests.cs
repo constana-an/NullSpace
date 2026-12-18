@@ -1041,13 +1041,29 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(falls.bounds.min.y,-1.05f,"The falls must reach the ravine pool");
             var panels=outside.Find("East abutment/Stone and bronze panels").GetComponent<MeshRenderer>();
             Assert.GreaterOrEqual(panels.bounds.min.x,91.8f,"Carving protrudes into island path");
-            foreach (string part in new[]{"Rain gallery frame",
-                "Pavilion retaining courses","Study foundation"})
+            foreach (string part in new[]{"Rain gallery frame","Study foundation"})
             {
                 var frame=outside.Find(part);
                 Assert.IsNotNull(frame,part);
                 Assert.IsTrue(frame.GetComponent<MeshFilter>().sharedMesh.vertexCount>24,part);
                 Assert.IsEmpty(frame.GetComponentsInChildren<Collider>(true),part);
+            }
+            // Round 2 (还亭登塔): the shaft under the return terrace, the podium and the borrowed pavilion's stair body
+            // are visual batches; the podium block loses only its drawing, and no new collider appears.
+            Assert.IsNull(outside.Find("Pavilion retaining courses"));
+            foreach (string batch in new[]{"PavShaft","PavPodium"})
+            {
+                var art=yard.transform.Find(batch);
+                Assert.IsNotNull(art,batch);
+                Assert.Greater(art.GetComponentsInChildren<MeshRenderer>().Length,2,batch);
+                Assert.IsEmpty(art.GetComponentsInChildren<Collider>(true),batch);
+            }
+            Assert.IsNull(yard.transform.Find("Geometry/PavilionBase").GetComponent<MeshRenderer>());
+            foreach (var copy in new[]{yard.pavilion.crops[0].source,yard.pavilion.crops[0].solid})
+            {
+                var stair=copy.transform.Find("PavStair");
+                Assert.IsNotNull(stair,copy.name);
+                Assert.IsEmpty(stair.GetComponentsInChildren<Collider>(true),copy.name);
             }
             var gallery=outside.Find("Rain gallery frame").GetComponent<MeshFilter>();
             foreach (var vertex in gallery.sharedMesh.vertices)

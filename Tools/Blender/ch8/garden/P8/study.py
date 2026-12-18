@@ -11,6 +11,10 @@ P8_Review.md). Same kit as P6/passage.py: bevelled boxes in player metres (x, y 
                replaces the procedural "Bamboo retaining courses".
   StudyFurnish solid furniture that the campaign gives colliders (C8PropCollision "StudyFurnish/"): the two hood
                posts, bookcase with books, curio shelf, flower stand and pot.
+  PavStair     round 2 (还亭登塔): cheek stringers, cap strips and solid soffit for the borrowed pavilion's stair,
+               plus the landing beam under the column feet. Piece-local; installed under each copy of the piece.
+  PavPodium    round 2: dressed podium replacing the plain masonry block under the source pavilion.
+  PavShaft     round 2: ashlar shaft with quoins, string courses and corbel table under the return terrace.
 Nothing here touches a support plane, the octagon window, the shortcut leaf or the dial.
 """
 import bpy, bmesh, json, math, random
@@ -273,6 +277,76 @@ for sgn in (-1, 1):
 # worn foot slab where the stair comes down (flags top y -0.01); its own group, it stands alone
 zone = 'BambooFoot'
 box(ash, 14.85, .0, 0, .9, .022, 1.9)
+
+# ---------------------------------------------------------------- round 2: 还亭登塔 (P8_R2_Pavilion.md, blockout)
+# PavStair is in the borrowed pavilion's own frame (origin at the stair foot, +x up the run, z across); the campaign
+# installs it under every copy of the piece. Treads: 18 × (.27 run, .20 rise), 1.6 wide; nosing line y = .7407x + .2.
+zone = 'PavStair'
+SLOPE = .2 / .27
+ANG = math.degrees(math.atan(SLOPE))
+L = 4.86 / math.cos(math.radians(ANG))
+for sgn in (-1, 1):
+    # cheek stringer (formal): its top edge follows the treads' inner corners (y = .7407x + .02), so the sawtooth of
+    # the flight still reads from window G; flush outside the tread ends, never above the walking line
+    cx, cy = 2.43, SLOPE * 2.43 + .02 - .30
+    box(ash, cx, cy, sgn * .86, L + .30, .60, .12, roll=-ANG)
+    # cap strip on the cheek, a second depth so the two never share a face
+    box(dark, cx, cy + .31, sgn * .862, L + .26, .045, .145, roll=-ANG)
+    # raised mouldings along the outer face, top and bottom, standing 2 cm proud
+    for dy, t in ((.20, ash), (-.22, ash)):
+        box(t, cx, cy + dy, sgn * .93, L + .18, .07, .04, roll=-ANG)
+# solid soffit under the treads, inside the cheeks; its top sits 5 cm into the treads' inner corners
+box(ash, 2.43, SLOPE * 2.43 + .05 - .25, 0, L, .50, 1.58, roll=-ANG)
+# landing beam carrying the two pavilion column feet (columns at x 4.59, z ±1.08, foot y 3.09)
+box(block, 4.59, 3.03, 0, .30, .16, 2.42)
+for sgn in (-1, 1):
+    box(ash, 4.59, 3.12, sgn * 1.08, .34, .10, .34)
+
+# PavPodium replaces the plain masonry block under the source pavilion (old box x 97.5–106.5, y -.5–7.2,
+# z -15.5–-10.5, no collider). Top stays at 7.2 where tread 1 starts.
+zone = 'PavPodium'
+X0, X1, Z0, Z1 = 97.5, 106.5, -15.5, -10.5
+XC, ZC, W, D = (X0 + X1) / 2, (Z0 + Z1) / 2, X1 - X0, Z1 - Z0
+box(ash, XC, -.10, ZC, W + .30, .80, D + .30)                    # plinth
+box(block, XC, 3.35, ZC, W - .10, 6.10, D - .10)                 # body, battered by the courses below
+for y0 in (1.55, 3.35, 5.15):                                    # three dressed courses, alternating depth
+    box(ash, XC, y0, ZC, W + .02, .14, D + .02)
+box(ash, XC, 6.60, ZC, W + .10, .44, D + .10)                    # frieze course, seated on the body
+box(ash, XC, 7.00, ZC, W + .26, .40, D + .26)                    # coping, top 7.20, seated on the frieze
+for cx in (X0, X1):                                              # corner quoins, long and short in turn
+    for cz in (Z0, Z1):
+        for k in range(6):
+            long = k % 2 == 0
+            sx = .62 if long else .36
+            sz = .36 if long else .62
+            box(ash, cx + (sx / 2 - .05) * (1 if cx == X0 else -1), .55 + k * 1.0 + .45, cz + (sz / 2 - .05) * (1 if cz == Z0 else -1),
+                sx, .86, sz)
+box(moss, XC, .31, Z1 + .12, W - .6, .05, .05)                   # moss line along the plinth, south and west
+box(moss, X0 - .12, .32, ZC, .05, .05, D - .6)
+for k in range(4):                                               # weep spouts under the coping, south face
+    box(dark, X0 + 1.4 + k * 2.1, 6.25, Z1 - .02, .16, .12, .26)
+
+# PavShaft replaces "Pavilion retaining courses" under the stone terrace where the pavilion is returned
+# (old craft x 102.9–106.3, y -.9–10.45, z ±1.96; terrace slab x 103.8–106.5 from y 10.44).
+zone = 'PavShaft'
+SX0, SX1, SZ = 103.95, 106.30, 1.90
+SXC, SW = (SX0 + SX1) / 2, SX1 - SX0
+box(ash, SXC, -.30, 0, SW + .40, 1.20, 2 * SZ + .40)             # footing
+box(block, SXC, 4.80, 0, SW, 9.00, 2 * SZ)                       # shaft
+for y0 in (2.60, 5.20, 7.20):                                    # string courses; 7.20 lines up with the gallery floor
+    box(ash, SXC - .02, y0, 0, SW + .10, .16, 2 * SZ + .10)
+for cz in (-SZ, SZ):                                             # quoins on the west corners (the face seen from G)
+    for k in range(9):
+        long = k % 2 == 0
+        box(ash, SX0 + (.55 if long else .32) / 2 - .04, .40 + k * 1.05 + .45, cz - math.copysign(((.32 if long else .55) / 2 - .04), cz),
+            .55 if long else .32, .92, .32 if long else .55)
+box(moss, SX0 - .21, .31, 0, .05, .05, 2 * SZ - .3)              # moss on the footing ledge, west face
+box(ash, SXC - .05, 9.72, 0, SW + .26, .24, 2 * SZ + .26)        # drip course
+for k in range(5):                                               # corbel table under the terrace slab, west face
+    z = -1.5 + k * .75
+    box(ash, SX0 - .12, 10.06, z, .30, .40, .26)
+    box(ash, SX0 - .07, 9.92, z, .22, .16, .30)
+box(ash, SXC - .10, 10.32, 0, SW + .48, .22, 2 * SZ + .48)       # cornice under the slab (slab underside 10.44)
 
 # ---------------------------------------------------------------- export (same contract as P6/passage.py)
 records = []

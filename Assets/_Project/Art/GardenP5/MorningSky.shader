@@ -69,6 +69,10 @@ Shader "NullSpace/C8/P5/MorningSky"
                 // Warm break in the overcast east of the tower.
                 blue+=half3(2.21,1.06,.41)*exp2(-9*glow)*(1-.71*opacity);
                 blue+=half3(.86,.534,.22)*exp2(-19*glow)*silvery;
+                // A weaker second break stays where the glow was first painted, behind the cloud-gallery pagoda and
+                // outside the study's octagon window (P8_R2_Pavilion.md). Only when the main glow follows the sun.
+                float held=length(d-normalize(float3(.169,.246,.955)));
+                blue+=_FollowSun*.45*(half3(2.21,1.06,.41)*exp2(-9*held)*(1-.71*opacity)+half3(.86,.534,.22)*exp2(-19*held)*silvery);
                 return half4(blue,1);
             }
             ENDHLSL

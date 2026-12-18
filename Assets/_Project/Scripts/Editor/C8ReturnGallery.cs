@@ -32,7 +32,7 @@ namespace NullSpace.EditorTools
             // outer eave is cantilevered; keep the open side and handrail clear.
             Install(scenery,Craft("Rain gallery frame",j=>j.RainGallery()),backdrop:true);
             // The bamboo court face is the P8 Blender batch "BambooWall" (C8CampaignArt.ReturnPassage).
-            Install(scenery,Craft("Pavilion retaining courses",j=>j.RetainingFace(103.876f,2.84f,10.435f,24)),backdrop:true);
+            // The shaft under the return terrace is the P8 Blender batch "PavShaft" (C8CampaignArt, round 2).
             Install(scenery,Craft("Study apron",j=>j.Apron()),backdrop:true);
             Install(scenery,Craft("Study foundation",j=>j.StudyFoundation()),backdrop:true);
 
