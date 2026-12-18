@@ -1,0 +1,100 @@
+{
+  "level": "Level_C8_BorrowedScenery",
+  "width": 1920,
+  "height": 1080,
+  "shots": [
+    {
+      "name": "B04_turn_mouth",
+      "eye": {
+        "x": 28.4,
+        "y": 9.61,
+        "z": 7.4
+      },
+      "yaw": 0,
+      "pitch": 2
+    },
+    {
+      "name": "B05_study_from_door",
+      "eye": {
+        "x": 26.1,
+        "y": 9.61,
+        "z": 19.53
+      },
+      "yaw": 270,
+      "pitch": -4
+    },
+    {
+      "name": "B06_study_to_partition",
+      "eye": {
+        "x": 21.2,
+        "y": 9.61,
+        "z": 18.2
+      },
+      "yaw": 70,
+      "pitch": -2
+    },
+    {
+      "name": "S05_canyon_leaf",
+      "eye": {
+        "x": 39.48,
+        "y": 5.21,
+        "z": 0.04
+      },
+      "yaw": 90,
+      "pitch": -6,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "S08_stone_bridge",
+      "eye": {
+        "x": 108.0,
+        "y": 12.41,
+        "z": 8.04
+      },
+      "yaw": 270,
+      "pitch": -12,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "S14_cloud_gallery",
+      "eye": {
+        "x": 23.4,
+        "y": 9.61,
+        "z": 40.0
+      },
+      "yaw": 0,
+      "pitch": 0,
+      "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+    },
+    {
+      "name": "C01_canyon_rock_near",
+      "eye": {
+        "x": 42.0,
+        "y": 5.21,
+        "z": -1.0
+      },
+      "yaw": 125,
+      "pitch": -8
+    },
+    {
+      "name": "C02_gallery_rock_near",
+      "eye": {
+        "x": 28.4,
+        "y": 9.61,
+        "z": 7.4
+      },
+      "yaw": 55,
+      "pitch": -6
+    },
+    {
+      "name": "C03_cloud_rock_near",
+      "eye": {
+        "x": 23.4,
+        "y": 9.61,
+        "z": 40.0
+      },
+      "yaw": 60,
+      "pitch": -14
+    }
+  ]
+}

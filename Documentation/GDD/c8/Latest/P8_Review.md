@@ -66,6 +66,19 @@
 ![峡谷、湖心广场、云中画廊](img/P8_look_v4_b.jpg)
 ![转角口、书斋看隔断、石桥](img/P8_look_v4_c.jpg)
 
+## 5. 崖石材质（第 1 轮收尾）
+
+`Cliff.shader`（全章崖壁、峡谷、天际线共用）以前借用 `GardenM2/stone_BC` 当噪声源。改动：
+
+- **独立贴图** `GardenP8/cliff_rock.png`：G 通道取 rock_surface 扫描（disp 62% + 漫反射亮度 38%），直方图对齐到原 `stone_BC.g`，着色器里所有阈值落在同样比例的像素上；R 通道放扫描自身明暗。`cliff_rock_N.png` 为扫描法线。生成：`python3 Tools/Blender/ch8/garden/P8/build_textures.py cliff`。`stone_BC` 未改（还有十几个材质在用）。
+- **近景细节**：24 m 内（9 m 起渐入）三向投影叠加扫描法线和明暗，2.2 m 一个重复；24 m 外仍走原远景分支，天际线不变。
+- **青苔**：陡壁上的青苔覆盖降到 40%，只在台面和肩部满量，露出灰色石灰岩。
+
+![近景三个机位](img/P8_cliff_near.jpg)
+![峡谷近岩局部（左旧右新）](img/P8_cliff_detail.jpg)
+
+岩体本身仍是低面数块体，形体问题留给第 2 轮「雨庭水面 / 峡谷」。
+
 ## 批准记录
 
 | 对象 | 批准人 | 时间 | 条件和修改意见 |
@@ -83,5 +96,6 @@
 - **`Tools/verify.sh auto`**：EditMode 4727/4727 通过；PlayMode 三个分片共 1116 个用例，失败 0（跳过 129 个）；其中 C8 / 借景相关 108 个，全部通过，无跳过。回归清单提示两项属于歌剧院和圣殿（`opera-113` 跳过，`sanctuary-cinematic-r7` 用例不在本分支），与本轮无关。审计提出两条既有超时用例（第 5 章、歌剧院），不是本轮引入。
 - **竹院挡墙（2026-12-17）**：资产检查 5 个文件 ALL PASS（BambooWall 5,808 个三角面）。碰撞指纹与上一轮比，只有 `Level_C8_BorrowedScenery` 有变化，差异行全部是新墙替换旧墙外观，碰撞行 0 处变化。`verify.sh auto`：EditMode 4730/4730，PlayMode 1116 个用例中失败 1 个（我新加的检查在运行时读顶点，而网格运行时不可读）；已把顶点检查移到 EditMode `C8BambooWallTests`，复跑该类 1/1 通过、`C8P5PlayTests` 26/26 通过。
 - **光照定稿（2026-12-17）**：`verify.sh auto` EditMode 4732/4732；PlayMode 1116 个用例失败 0（跳过 129），其中 C8 相关 101 个全部通过；新加的光照检查（天空暖晕跟随太阳、低角度太阳、唯一全局调色 Volume）在 `C8P5PlayTests.MorningLightFollows…` 中通过。退出码 4 来自与本轮无关的回归提示（`opera-113`、`sanctuary-cinematic-r7`）和既有的第 5 章慢用例审计。
+- **崖石材质（2026-12-18）**：`verify.sh auto` EditMode 4732/4732；PlayMode 1116 个用例失败 0（跳过 129）。退出码 4 仍是同两条无关回归提示和既有慢用例审计。Editor 日志无着色器错误，截图未出现粉色回退。
 - **未做**：成品包 `-autoplay` 复跑、帧时测量、`verify.sh full`（今日全量尚未跑）、真人试玩。截图均为 Editor 离屏渲染。
 - 普查录像（改前）：`Builds/C8Survey/tour-2022/`，自动通关 PASS 421.5 s，测试存档。

@@ -1,6 +1,6 @@
 Shader "NullSpace/C8/Cleft limestone"
 {
-    Properties { [HideInInspector] _Valley ("Density and sunlight", 3D) = "" {}  [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {}  _Rock("Weathered stone", 2D)="white"{} }
+    Properties { [HideInInspector] _Valley ("Density and sunlight", 3D) = "" {}  [HideInInspector] _GardenGrid ("Garden lattice", 2D) = "gray" {}  _Rock("Weathered stone", 2D)="white"{}  _RockN("Scan normal (near)", 2D)="bump"{} }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -19,6 +19,27 @@ Shader "NullSpace/C8/Cleft limestone"
             #include "C8Daylight.hlsl"
             TEXTURE2D(_Rock);
             SAMPLER(sampler_Rock);
+            TEXTURE2D(_RockN);
+            SAMPLER(sampler_RockN);
+            // Near-range scan detail (P8, 2026-12-18): triplanar rock_surface normal (whiteout blend) and the scan's
+            // own light and dark from _Rock.r. One repeat per 2.2 m. Fades out by 24 m, where the far branch takes over.
+            #define SCAN_K .455
+            half3 ScanNormal(float3 p,half3 n,half3 w)
+            {
+                half3 tx=UnpackNormal(SAMPLE_TEXTURE2D(_RockN,sampler_RockN,p.zy*SCAN_K));
+                half3 ty=UnpackNormal(SAMPLE_TEXTURE2D(_RockN,sampler_RockN,p.xz*SCAN_K));
+                half3 tz=UnpackNormal(SAMPLE_TEXTURE2D(_RockN,sampler_RockN,p.xy*SCAN_K));
+                tx=half3(tx.xy+n.zy,abs(tx.z)*n.x);
+                ty=half3(ty.xy+n.xz,abs(ty.z)*n.y);
+                tz=half3(tz.xy+n.xy,abs(tz.z)*n.z);
+                return normalize(tx.zyx*w.x+ty.xzy*w.y+tz.xyz*w.z);
+            }
+            half ScanShade(float3 p,half3 w)
+            {
+                return SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.zy*SCAN_K).r*w.x+
+                    SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xz*SCAN_K).r*w.y+
+                    SAMPLE_TEXTURE2D(_Rock,sampler_Rock,p.xy*SCAN_K).r*w.z;
+            }
             struct Varyings
             {
                 float4 clip:SV_POSITION;
@@ -151,6 +172,15 @@ Shader "NullSpace/C8/Cleft limestone"
                 float3 gradient=(ddx(height)*u+ddy(height)*v)*sign(det)/max(1e-7,abs(det));
                 float rough=1-smoothstep(32,67,reach);
                 n=normalize(n-rough*gradient*rsqrt(1+dot(gradient,gradient)));
+                half near=1-smoothstep(9,24,reach);
+                half scan=.5;
+                UNITY_BRANCH if(near>0)
+                {
+                    half3 wn=pow(abs(n),4);
+                    wn/=wn.x+wn.y+wn.z;
+                    n=normalize(lerp(n,ScanNormal(p,n,wn),.85*near));
+                    scan=lerp(.5,ScanShade(p,wn),near);
+                }
                 half runoff=streak*(1-abs(n.y))*(1-lichen);
                 half ledgeMoss=smoothstep(.54,.8,slip+.19*n.y+.12*chips)*smoothstep(.48,.83,flank);
                 pigment=lerp(pigment,half3(.089,.135,.064),.58*ledgeMoss);
@@ -170,6 +200,9 @@ Shader "NullSpace/C8/Cleft limestone"
                 lit*=(1-.38*crevice*weather)*(.51+1.32*detail+1.05*pocket);
                 lit+=half3(.034,.028,.015)*smoothstep(.27,.39,grit+.42*detail);
                 half patina=smoothstep(.51,.88,ribs*.61+frost*.39+n.y*.31+.16*i.bedding.x);
+                // Moss holds on ledges and shoulders; steep faces show bare limestone.
+                patina*=lerp(.4,1,smoothstep(.15,.65,n.y));
+                lit*=.4+1.2*scan;
                 half mineral=lerp(.56,1.46,ribs)*lerp(.81,1.19,frost)*lerp(.73,1.27,lerp(.5,erosion,weathering));
                 lit*=mineral*lerp(.61,1.06,gully);
                 lit*=lerp(half3(.74,.91,1.09),half3(1.11,1.04,.89),saturate(.28+diffuse+.36*ribs));

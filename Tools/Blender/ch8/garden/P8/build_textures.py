@@ -1,6 +1,6 @@
 """Ch8 借景 P8 material pass: turn CC0 Poly Haven scans into the garden's tone textures.
 
-Run from the repo root:  python3 Tools/Blender/ch8/garden/P8/build_textures.py
+Run from the repo root:  python3 Tools/Blender/ch8/garden/P8/build_textures.py  [cliff  = only the cliff rock map]
 Sources: Tools/Blender/third_party/polyhaven_c8/<set>/ (CC0, see Documentation/ThirdPartyLicenses/README.md).
 
 Each tone keeps the chapter's mean colour (measured from the P2-era texture it replaces, recorded below so the
@@ -152,10 +152,41 @@ def slabs(prefix, mean, rows, length_m, seed, gloss_mean, wet):
     print(f"{prefix}: {n_slab} slabs, {rows} rows over {SLAB_SPAN} m, mean {col.reshape(-1, 3).mean(0).round(3)}, gloss {g.mean():.2f}")
 
 
+def cliff_rock():
+    """Cliff.shader reads only _Rock.g, as erosion noise and height, with thresholds tuned on the old stone_BC.
+    Build a separate grey map from the rock_surface scan (large forms from disp, grain from diffuse luminance) and
+    match its histogram to stone_BC.g so every tuned threshold still lands on the same share of pixels.
+    stone_BC itself stays as it is: a dozen other materials use it."""
+    ref = np.asarray(Image.open(os.path.join(DST, "stone_BC.png")).convert("RGB"))[..., 1].astype(np.float64)
+    n = ref.shape[0]
+    rock = os.path.join(SRC, "rock_surface", "rock_surface")
+    disp = np.asarray(Image.open(rock + "_disp_2k.jpg").convert("L").resize((n, n), Image.LANCZOS)) / 255.
+    lum = np.asarray(Image.open(rock + "_diff_2k.jpg").convert("L").resize((n, n), Image.LANCZOS)) / 255.
+    norm = lambda a: (a - a.mean()) / (a.std() + 1e-9)
+    v = .62 * norm(disp) + .38 * norm(lum)
+    order = np.argsort(v, axis=None)
+    out = np.empty(v.size)
+    out[order] = np.sort(ref, axis=None)
+    g = out.reshape(n, n).round().clip(0, 255).astype(np.uint8)
+    # R carries the scan's own light and dark (near-range albedo detail, mean .5, about +-.25), unused before.
+    d = np.clip(.5 + .125 * norm(.55 * lum + .45 * disp), 0, 1)
+    r = (d * 255 + .5).astype(np.uint8)
+    dst = os.path.join(ROOT, "Assets/_Project/Art/GardenP8/cliff_rock.png")
+    Image.fromarray(np.stack([r, g, g], -1)).save(dst)
+    nor = Image.open(rock + "_nor_gl_2k.jpg").convert("RGB").resize((n, n), Image.LANCZOS)
+    nor.save(os.path.join(ROOT, "Assets/_Project/Art/GardenP8/cliff_rock_N.png"))
+    print(f"cliff_rock: {n}px, g mean {g.mean() / 255:.3f} (stone_BC {ref.mean() / 255:.3f})")
+
+
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["cliff"]:
+        cliff_rock()
+        sys.exit()
     for k, v in TONES.items():
         if k in ("paver", "stoneB"):
             continue
         build(k, v)
     slabs("paver", (0.474, 0.503, 0.475), rows=6, length_m=(.8, 1.6), seed=8, gloss_mean=151 / 255, wet=1.0)
     slabs("stoneB", (0.47, 0.50, 0.48), rows=5, length_m=(1.1, 2.2), seed=31, gloss_mean=135 / 255, wet=.6)
+    cliff_rock()
