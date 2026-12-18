@@ -1,199 +1,693 @@
 {
- "note": "Cinematic v2 court graybox round 2: arcade terrace edges and soffit beams (street-wall round is formal: SanctuaryCourtWall). World space, render-only.",
+ "note": "Cinematic v2 nave graybox: the upright old floor read as a floor (inlay frames, kerbs, rotated pew rows, foot drain). World space, render-only. Court rounds are formal (SanctuaryCourtWall).",
  "boxes": [
   {
-   "name": "SM_PS_V2Arcade_Proxy_W_EdgeBead",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_L_Top",
    "min": [
-    -13.46,
-    0.62,
-    -13.0
+    -69.78,
+    16.6,
+    -33.35
    ],
    "max": [
-    -13.28,
-    0.78,
-    4.0
+    -69.48,
+    16.700000000000003,
+    -30.7
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_W_EdgeCornice",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_L_Bottom",
    "min": [
-    -13.46,
-    1.3,
-    -13.0
+    -69.78,
+    13.200000000000001,
+    -33.35
    ],
    "max": [
-    -13.2,
-    1.46,
-    4.0
+    -69.48,
+    13.3,
+    -30.7
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_0",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_L_A",
    "min": [
-    -18.9,
-    0.36,
-    -12.2
+    -69.78,
+    13.3,
+    -33.35
    ],
    "max": [
-    -13.45,
-    0.7,
-    -11.8
+    -69.48,
+    16.6,
+    -33.25
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_1",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_L_B",
    "min": [
-    -18.9,
-    0.36,
-    -8.2
+    -69.78,
+    13.3,
+    -30.8
    ],
    "max": [
-    -13.45,
-    0.7,
-    -7.8
+    -69.48,
+    16.6,
+    -30.7
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_2",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_R_Top",
    "min": [
-    -18.9,
-    0.36,
-    -4.2
+    -69.78,
+    16.6,
+    -25.650000000000002
    ],
    "max": [
-    -13.45,
-    0.7,
-    -3.8
+    -69.48,
+    16.700000000000003,
+    -21.95
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_3",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_R_Bottom",
    "min": [
-    -18.9,
-    0.36,
-    0.8
+    -69.78,
+    13.200000000000001,
+    -25.650000000000002
    ],
    "max": [
-    -13.45,
-    0.7,
-    1.2
+    -69.48,
+    13.3,
+    -21.95
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_W_SoffitBeam_4",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_R_A",
    "min": [
-    -18.9,
-    0.36,
-    3.4
+    -69.78,
+    13.3,
+    -25.650000000000002
    ],
    "max": [
-    -13.45,
-    0.7,
-    3.8
+    -69.48,
+    16.6,
+    -25.55
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_EdgeBead",
+   "name": "SM_PS_V2Nave_Proxy_InlayFrame_R_B",
    "min": [
-    8.9,
-    0.6,
-    -13.0
+    -69.78,
+    13.3,
+    -22.05
    ],
    "max": [
-    9.08,
-    0.76,
-    9.6
+    -69.48,
+    16.6,
+    -21.95
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_EdgeCornice",
+   "name": "SM_PS_V2Nave_Proxy_Kerb_0_Lo",
    "min": [
-    8.82,
-    1.3,
-    -13.0
+    -69.67,
+    9.129999999999999,
+    -31.6
    ],
    "max": [
-    9.08,
-    1.46,
-    9.6
+    -69.48,
+    9.29,
+    -20.5
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_0",
+   "name": "SM_PS_V2Nave_Proxy_Kerb_0_Hi",
    "min": [
-    9.07,
-    0.34,
-    -12.2
+    -69.67,
+    9.61,
+    -31.6
    ],
    "max": [
-    17.75,
-    0.68,
-    -11.8
+    -69.48,
+    9.77,
+    -20.5
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_1",
+   "name": "SM_PS_V2Nave_Proxy_Kerb_1_Lo",
    "min": [
-    9.07,
-    0.34,
-    -7.4
+    -69.67,
+    11.58,
+    -31.5
    ],
    "max": [
-    17.75,
-    0.68,
-    -7.0
+    -69.48,
+    11.74,
+    -19.6
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_2",
+   "name": "SM_PS_V2Nave_Proxy_Kerb_1_Hi",
    "min": [
-    9.07,
-    0.34,
-    -4.2
+    -69.67,
+    12.06,
+    -31.5
    ],
    "max": [
-    17.75,
-    0.68,
-    -3.8
+    -69.48,
+    12.22,
+    -19.6
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_3",
+   "name": "SM_PS_V2Nave_Proxy_Kerb_2_Lo",
    "min": [
-    9.07,
-    0.34,
-    0.8
+    -69.67,
+    17.53,
+    -35.7
    ],
    "max": [
-    17.75,
-    0.68,
-    1.2
+    -69.48,
+    17.69,
+    -19.6
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_4",
+   "name": "SM_PS_V2Nave_Proxy_Kerb_2_Hi",
    "min": [
-    9.07,
-    0.34,
-    4.8
+    -69.67,
+    18.01,
+    -35.7
    ],
    "max": [
-    17.75,
-    0.68,
-    5.2
+    -69.48,
+    18.17,
+    -19.6
    ]
   },
   {
-   "name": "SM_PS_V2Arcade_Proxy_E_SoffitBeam_5",
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL0_Rail",
    "min": [
-    9.07,
-    0.34,
-    8.6
+    -69.82,
+    18.6,
+    -37.6
    ],
    "max": [
-    17.75,
-    0.68,
-    9.0
+    -69.48,
+    18.740000000000002,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL0_EndA",
+   "min": [
+    -70.45,
+    18.6,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    19.1,
+    -37.5
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL0_EndB",
+   "min": [
+    -70.45,
+    18.6,
+    -30.5
+   ],
+   "max": [
+    -69.48,
+    19.1,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL0_Mid",
+   "min": [
+    -70.22,
+    18.6,
+    -34.05
+   ],
+   "max": [
+    -69.48,
+    19.020000000000003,
+    -33.95
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL1_Rail",
+   "min": [
+    -69.82,
+    19.7,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    19.84,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL1_EndA",
+   "min": [
+    -70.45,
+    19.7,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    20.2,
+    -37.5
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL1_EndB",
+   "min": [
+    -70.45,
+    19.7,
+    -30.5
+   ],
+   "max": [
+    -69.48,
+    20.2,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL1_Mid",
+   "min": [
+    -70.22,
+    19.7,
+    -34.05
+   ],
+   "max": [
+    -69.48,
+    20.12,
+    -33.95
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL2_Rail",
+   "min": [
+    -69.82,
+    20.8,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    20.94,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL2_EndA",
+   "min": [
+    -70.45,
+    20.8,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    21.3,
+    -37.5
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL2_EndB",
+   "min": [
+    -70.45,
+    20.8,
+    -30.5
+   ],
+   "max": [
+    -69.48,
+    21.3,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL2_Mid",
+   "min": [
+    -70.22,
+    20.8,
+    -34.05
+   ],
+   "max": [
+    -69.48,
+    21.220000000000002,
+    -33.95
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR0_Rail",
+   "min": [
+    -69.82,
+    18.6,
+    -26.1
+   ],
+   "max": [
+    -69.48,
+    18.740000000000002,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR0_EndA",
+   "min": [
+    -70.45,
+    18.6,
+    -26.1
+   ],
+   "max": [
+    -69.48,
+    19.1,
+    -26.0
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR0_EndB",
+   "min": [
+    -70.45,
+    18.6,
+    -20.5
+   ],
+   "max": [
+    -69.48,
+    19.1,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR0_Mid",
+   "min": [
+    -70.22,
+    18.6,
+    -23.3
+   ],
+   "max": [
+    -69.48,
+    19.020000000000003,
+    -23.2
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR1_Rail",
+   "min": [
+    -69.82,
+    19.7,
+    -26.1
+   ],
+   "max": [
+    -69.48,
+    19.84,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR1_EndA",
+   "min": [
+    -70.45,
+    19.7,
+    -26.1
+   ],
+   "max": [
+    -69.48,
+    20.2,
+    -26.0
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR1_EndB",
+   "min": [
+    -70.45,
+    19.7,
+    -20.5
+   ],
+   "max": [
+    -69.48,
+    20.2,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR1_Mid",
+   "min": [
+    -70.22,
+    19.7,
+    -23.3
+   ],
+   "max": [
+    -69.48,
+    20.12,
+    -23.2
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR2_Rail",
+   "min": [
+    -69.82,
+    20.8,
+    -26.1
+   ],
+   "max": [
+    -69.48,
+    20.94,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR2_EndA",
+   "min": [
+    -70.45,
+    20.8,
+    -26.1
+   ],
+   "max": [
+    -69.48,
+    21.3,
+    -26.0
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR2_EndB",
+   "min": [
+    -70.45,
+    20.8,
+    -20.5
+   ],
+   "max": [
+    -69.48,
+    21.3,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR2_Mid",
+   "min": [
+    -70.22,
+    20.8,
+    -23.3
+   ],
+   "max": [
+    -69.48,
+    21.220000000000002,
+    -23.2
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL0_Rail",
+   "min": [
+    -69.76,
+    9.9,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    10.040000000000001,
+    -31.8
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL0_EndA",
+   "min": [
+    -70.1,
+    9.9,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    10.4,
+    -37.5
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL0_EndB",
+   "min": [
+    -70.1,
+    9.9,
+    -31.900000000000002
+   ],
+   "max": [
+    -69.48,
+    10.4,
+    -31.8
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL0_Mid",
+   "min": [
+    -69.98,
+    9.9,
+    -34.75
+   ],
+   "max": [
+    -69.48,
+    10.32,
+    -34.650000000000006
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL1_Rail",
+   "min": [
+    -69.76,
+    10.9,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    11.040000000000001,
+    -31.8
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL1_EndA",
+   "min": [
+    -70.1,
+    10.9,
+    -37.6
+   ],
+   "max": [
+    -69.48,
+    11.4,
+    -37.5
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL1_EndB",
+   "min": [
+    -70.1,
+    10.9,
+    -31.900000000000002
+   ],
+   "max": [
+    -69.48,
+    11.4,
+    -31.8
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_LL1_Mid",
+   "min": [
+    -69.98,
+    10.9,
+    -34.75
+   ],
+   "max": [
+    -69.48,
+    11.32,
+    -34.650000000000006
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_FootDrain",
+   "min": [
+    -69.7,
+    7.1,
+    -38.0
+   ],
+   "max": [
+    -69.48,
+    7.32,
+    -20.0
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL0_Seat",
+   "min": [
+    -70.45,
+    18.98,
+    -37.6
+   ],
+   "max": [
+    -70.05,
+    19.060000000000002,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL1_Seat",
+   "min": [
+    -70.45,
+    20.08,
+    -37.6
+   ],
+   "max": [
+    -70.05,
+    20.16,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UL2_Seat",
+   "min": [
+    -70.45,
+    21.18,
+    -37.6
+   ],
+   "max": [
+    -70.05,
+    21.26,
+    -30.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR0_Seat",
+   "min": [
+    -70.45,
+    18.98,
+    -26.1
+   ],
+   "max": [
+    -70.05,
+    19.060000000000002,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR1_Seat",
+   "min": [
+    -70.45,
+    20.08,
+    -26.1
+   ],
+   "max": [
+    -70.05,
+    20.16,
+    -20.4
+   ]
+  },
+  {
+   "name": "SM_PS_V2Nave_Proxy_Pew_UR2_Seat",
+   "min": [
+    -70.45,
+    21.18,
+    -26.1
+   ],
+   "max": [
+    -70.05,
+    21.26,
+    -20.4
    ]
   }
  ]
