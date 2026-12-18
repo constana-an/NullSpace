@@ -233,7 +233,9 @@ namespace NullSpace.EditorTools
             Box(reflection,"ArchBacking",new(74.25f,5.04f,0),new(.13f,3.23f,3.72f),indigo,false);
             foreach (int sign in new[]{-1,1})
                 Lamp(reflection,new(74.6f,5.65f,sign*1.62f),0);
-            Box(yard,"LakeBed",new(77,-8.1f,1),new(34,.16f,34),indigo,false);
+            // From the island the view down through the clear lake reaches x 30: past the old 34 m bed it
+            // showed open sky, cut into steps by the submerged rock (playtest 2026-12-18). Render-only.
+            Box(yard,"LakeBed",new(66,-8.1f,1),new(76,.16f,70),indigo,false);
             for (int i=0;i<45;i++)
                 Box(yard,"Glint",new(68.3f+(i*17%38)*.32f,level,(i*23%41)*.46f-8),new(.62f+i%4*.3f,.014f,.043f),i%3==0?wood:stone,false);
         }

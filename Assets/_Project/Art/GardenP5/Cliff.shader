@@ -64,6 +64,11 @@ Shader "NullSpace/C8/Cleft limestone"
                 float3 p=i.p;
                 float h=p.y+6.47*(1-smoothstep(18,38,p.z));
                 float reach=distance(p,_WorldSpaceCameraPos);
+                // Rock under the clear Mirror Lake (surface 3.35, Ripples plane x 60.5..93.5, z -15..17) is seen
+                // through the water: give it the deep lake tone, not the valley cloud sea, which showed as white
+                // stepped shapes in the lake (playtest 2026-12-18).
+                UNITY_BRANCH if(p.y<3.3 && p.x>60.5 && p.x<93.5 && p.z>-15 && p.z<17)
+                    return half4(lerp(half3(.024,.083,.098),half3(.011,.038,.06),saturate((3.3-p.y)/9)),1);
                 UNITY_BRANCH if(h< -1.4) return half4(ValleyLight(i.clip,reach,unity_FogColor.rgb),1);
                 half3 n=normalize(i.n);
                 half3 w=abs(n);

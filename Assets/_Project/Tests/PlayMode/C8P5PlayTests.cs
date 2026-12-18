@@ -155,7 +155,10 @@ namespace NullSpace.Tests.PlayMode
             yield return LoadAndSettle();
             var meshes=Yard.GetComponentsInChildren<MeshFilter>(true);
             var trees=meshes.Where(m=>m.name=="Plum branches and petals").ToArray();
-            Assert.AreEqual(2,trees.Length);
+            // 2 close plums + 8 bank cherries: since the 2026-12-18 playtest every blossom tree is the petal
+            // build, none of the imported ball-canopy plums is left.
+            Assert.AreEqual(10,trees.Length);
+            Assert.IsFalse(meshes.Any(m=>m.name.Contains("_Plum_paint")),"imported ball-canopy plum still placed");
             var flags=meshes.Single(m=>m.name=="Flags H01 Study");
             foreach (var part in trees.Append(flags))
             {
@@ -166,6 +169,20 @@ namespace NullSpace.Tests.PlayMode
             var floor=flags.GetComponent<MeshRenderer>();
             Assert.AreEqual(8f,floor.bounds.max.y,.001f);
             Assert.AreEqual(2f,floor.sharedMaterial.GetFloat("_Court"));
+        }
+
+        [UnityTest]
+        public IEnumerator WindowPromptPutsTheVerbBeforeTheWindowName()
+        {
+            // "E D 取景" (key, window letter, verb) read as a typo in the 2026-12-18 playtest.
+            yield return LoadAndSettle();
+            var windows=Object.FindObjectsByType<C8Window>(FindObjectsSortMode.None);
+            Assert.Greater(windows.Length,0);
+            foreach (var w in windows)
+            {
+                StringAssert.StartsWith(UiText.Get("c8.frame"),w.Verb);
+                StringAssert.EndsWith(UiText.Get("c8.window",w.Id),w.Verb);
+            }
         }
 
         [UnityTest]

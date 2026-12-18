@@ -87,6 +87,7 @@
     {"key": "c8.restart", "en": "Back at the start", "zh": "已回到起点"},
     {"key": "c8.invalid", "en": "Could not load the save. Back at the start.", "zh": "无法读取存档，已回到起点"},
     {"key": "c8.frame", "en": "Frame", "zh": "取景"},
+    {"key": "c8.window", "en": "Window {0}", "zh": "花窗 {0}"},
     {"key": "c8.stairs", "en": "Stairs", "zh": "楼梯"},
     {"key": "c8.bridge", "en": "Bridge", "zh": "桥"},
     {"key": "c8.borrow", "en": "Borrow", "zh": "放置"},

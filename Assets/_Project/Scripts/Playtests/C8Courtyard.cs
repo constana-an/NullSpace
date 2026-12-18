@@ -214,7 +214,8 @@ namespace NullSpace.Playtests
             }
             else if (input.Interaction.CurrentTarget is IInteractable target && target.CanInteract)
             {
-                prompt = input.InteractLabel + "  " + target.Verb;
+                // Key in brackets, window letter after the verb: "E D 取景" read as a typo (playtest 2026-12-18).
+                prompt = "[" + input.InteractLabel + "]  " + target.Verb;
                 if (target is C8ReturnPanel panel && panel.window.ErrorKey != null &&
                     Time.time < panel.window.ErrorUntil)
                     heading = UiText.Get(panel.window.ErrorKey);

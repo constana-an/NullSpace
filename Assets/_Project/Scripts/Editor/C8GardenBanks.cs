@@ -8,8 +8,15 @@ namespace NullSpace.EditorTools
         void Bank(string tone,float x,float z,float length,float width,float top,float bottom=-12) =>
             Member(scenery,tone,new(x,(top+bottom)/2,z),new(length,top-bottom,width),backdrop:true);
 
-        void BankPlant(string piece, Vector3 at, float size, float yaw=0) =>
+        void BankPlant(string piece, Vector3 at, float size, float yaw=0)
+        {
+            if (piece=="Plum") { BlossomTree(at,size,yaw); return; }
             art.Place(scenery,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
+        }
+
+        // The imported plum (ball canopy) is matched in height by the procedural tree at 1.15x.
+        void BlossomTree(Vector3 at, float size, float yaw) =>
+            FloweringPlum(at,size*1.15f,Mathf.RoundToInt(at.x*7+at.z*13),2.25f,yaw);
 
         void Wall(float x,float z,float run,float top,float foot,bool alongZ=false,bool solid=false)
         {

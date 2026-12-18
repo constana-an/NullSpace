@@ -1,6 +1,6 @@
 """Ch8 借景 P8 material pass: turn CC0 Poly Haven scans into the garden's tone textures.
 
-Run from the repo root:  python3 Tools/Blender/ch8/garden/P8/build_textures.py  [cliff  = only the cliff rock map]
+Run from the repo root:  python3 Tools/Blender/ch8/garden/P8/build_textures.py  [cliff | bronze  = only that map]
 Sources: Tools/Blender/third_party/polyhaven_c8/<set>/ (CC0, see Documentation/ThirdPartyLicenses/README.md).
 
 Each tone keeps the chapter's mean colour (measured from the P2-era texture it replaces, recorded below so the
@@ -178,10 +178,59 @@ def cliff_rock():
     print(f"cliff_rock: {n}px, g mean {g.mean() / 255:.3f} (stone_BC {ref.mean() / 255:.3f})")
 
 
+def bronze():
+    """Gilt bronze (鎏金铜) for window frames, moon-gate rings and beam fittings. The P2-era map was a few huge
+    green/ochre blotches (read as camouflage on the 8-sided frames, playtest 2026-12-18). Now: worn gilt over dark
+    bronze, gilt rubbed through in small patches, verdigris only as sparse fine flecks. R = metallic, A = smoothness."""
+    n = 1024
+    rng = np.random.default_rng(88)
+    f = np.fft.fftfreq(n)
+    k2 = f[None, :] ** 2 + f[:, None] ** 2
+
+    def noise(px):  # tileable, zero mean, unit std; px = feature size in pixels
+        spec = np.fft.fft2(rng.standard_normal((n, n))) * np.exp(-2 * (np.pi * px / n) ** 2 * k2 * n * n / 4)
+        a = np.real(np.fft.ifft2(spec))
+        return (a - a.mean()) / (a.std() + 1e-9)
+
+    gilt = np.asarray([.74, .56, .27])
+    base = np.asarray([.36, .25, .14])
+    verd = np.asarray([.36, .53, .45])
+    tone = .045 * noise(60) + .025 * noise(14)
+    y = np.arange(n)[:, None] * np.ones((1, n))
+    grain = .018 * noise(2) + .012 * np.sin(y * 2 * np.pi * 64 / n + 3 * noise(40))
+    rub = .55 * smooth(.6, 2.2, .6 * noise(10) + .5 * noise(3) + .3 * noise(40))  # gilt rubbed thin, soft
+    fleck = smooth(1.35, 2.0, .7 * noise(5) + .5 * noise(2)) * smooth(-.2, .6, noise(80))  # sparse verdigris
+    tarnish = smooth(-.3, 1.5, noise(90))                              # broad warm-brown dulling
+    col = gilt * (1 + tone + grain)[..., None] * (1 - .14 * tarnish)[..., None]
+    col = col + (base - col) * rub[..., None]
+    col = col + (verd - col) * fleck[..., None]
+    Image.fromarray((np.clip(col, 0, 1) * 255 + .5).astype(np.uint8), "RGB").save(os.path.join(DST, "bronze_BC.png"))
+
+    metal = (1 - .35 * rub) * (1 - fleck)
+    gloss = (.60 + .06 * noise(10) + .04 * grain / .03) * (1 - .25 * rub)
+    gloss = gloss + (.22 - gloss) * fleck
+    ms = np.zeros((n, n, 4), np.uint8)
+    ms[..., 0] = (np.clip(metal, 0, 1) * 255 + .5).astype(np.uint8)
+    ms[..., 3] = (np.clip(gloss, 0, 1) * 255 + .5).astype(np.uint8)
+    Image.fromarray(ms, "RGBA").save(os.path.join(DST, "bronze_MS.png"))
+
+    h = .5 * noise(3) + 1.5 * rub + 2.0 * fleck + .3 * noise(20)
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .06
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .06
+    nrm = np.stack([-gx, gy, np.ones_like(h)], -1)
+    nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+    Image.fromarray(((nrm * .5 + .5) * 255 + .5).astype(np.uint8)).save(os.path.join(DST, "bronze_N.png"))
+    print(f"bronze: mean {col.reshape(-1, 3).mean(0).round(3)}, rubbed {rub.mean():.2f}, verdigris {fleck.mean():.3f}, "
+          f"metal {metal.mean():.2f}, gloss {gloss.mean():.2f}")
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["cliff"]:
         cliff_rock()
+        sys.exit()
+    if sys.argv[1:] == ["bronze"]:
+        bronze()
         sys.exit()
     for k, v in TONES.items():
         if k in ("paver", "stoneB"):
@@ -190,3 +239,4 @@ if __name__ == "__main__":
     slabs("paver", (0.474, 0.503, 0.475), rows=6, length_m=(.8, 1.6), seed=8, gloss_mean=151 / 255, wet=1.0)
     slabs("stoneB", (0.47, 0.50, 0.48), rows=5, length_m=(1.1, 2.2), seed=31, gloss_mean=135 / 255, wet=.6)
     cliff_rock()
+    bronze()

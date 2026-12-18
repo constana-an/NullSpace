@@ -428,8 +428,11 @@ namespace NullSpace.EditorTools
             foreach (var r in batch.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial=clay;
         }
 
-        void Plant(string piece, Vector3 at, float size=1, float yaw=0) =>
+        void Plant(string piece, Vector3 at, float size=1, float yaw=0)
+        {
+            if (piece=="Plum") { BlossomTree(at,size,yaw); return; }
             art.Place(yard,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
+        }
 
         void Eaves(Transform parent, Vector3 at, float length, float width, float height=1, float yaw=0)
         {

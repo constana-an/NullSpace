@@ -5,9 +5,11 @@ namespace NullSpace.EditorTools
 {
     public sealed partial class C8P0aBuilder
     {
-        // Only the walk-up trees need separate blossom silhouettes. Keep the
-        // distant banks on the imported canopy, and all foliage out of framing.
-        void FloweringPlum(Vector3 foot,float scale,int seed)
+        // Every blossom tree is built here, petals on twigs, never the imported
+        // ball canopy (playtest 2026-12-18: "cotton balls"). Bank trees seen from
+        // 10-40 m use bloom > 1: same flower count, larger flowers, so the crown
+        // still reads as a mass at distance. All foliage stays out of framing.
+        void FloweringPlum(Vector3 foot,float scale,int seed,float bloom=1,float yaw=0)
         {
             var m=new LandscapeMesh();
             var rng=new System.Random(seed);
@@ -48,11 +50,14 @@ namespace NullSpace.EditorTools
             {
                 var x=Vector3.Cross(axis,Abs(axis.y)<.95f?up:Vector3.right).normalized;
                 var z=Vector3.Cross(x,axis);
-                var pink=Color.Lerp(new(.85f,.31f,.39f),new(1,.845f,.83f),Pick(.18f,1));
+                // Bank trees (bloom > 1) are seen whole, in low sun: paler cherry pink, and a pink
+                // heart, since the yellow centre spreads over the larger petals and read as orange.
+                var pink=bloom>1 ? Color.Lerp(new Color(.95f,.58f,.66f),new Color(1,.9f,.91f),Pick(.2f,1))
+                    : Color.Lerp(new(.85f,.31f,.39f),new(1,.845f,.83f),Pick(.18f,1));
                 int sides=bud?5:15;
                 int core=m.Count;
                 m.Point(p-axis*size*.53f,new(.47f,.125f,.145f));
-                m.Point(p+axis*size*.13f,new(.99f,.705f,.29f));
+                m.Point(p+axis*size*.13f,bloom>1 ? new Color(1,.74f,.72f) : new Color(.99f,.705f,.29f));
                 for(int k=0;k<sides;k++)
                 {
                     float a=k*2*PI/sides;
@@ -101,22 +106,24 @@ namespace NullSpace.EditorTools
                         var tip=twig+v*Pick(.16f,.51f)+up*Pick(.1f,.54f);
                         var offset=Stem(twig,tip,.014f,.003f);
                         var shoot=(tip-twig).normalized;
-                        for(int n=0;n<6;n++)
+                        for(int n=0;n<(bloom>1?4:6);n++)  // bank trees: fewer, larger flowers (GPU, 2026-12-18 tour)
                         {
                             float f=Pick(.31f,1);
                             var axis=(Radial(a+n*2.4f)+up*Pick(-.8f,1.5f)).normalized;
                             var p=Vector3.Lerp(twig-shoot*(.014f*.56f),tip+shoot*(.003f*.64f),f)
                                 +offset*(1-Abs(2*f-1));
                             bool bud=n==0 || f>.91f;
-                            Flower(p+axis*(bud?.011f:.019f),axis,bud?.031f:Pick(.054f,.103f),bud);
+                            Flower(p+axis*(bud?.011f:.019f)*bloom,axis,(bud?.031f:Pick(.054f,.103f))*bloom,bud);
                         }
                     }
                 }
             }
             var root=Group("Plum",yard);
             root.localPosition=foot;
+            root.localRotation=Quaternion.Euler(0,yaw,0);
             root.localScale=Vector3.one*scale;
-            m.Emit(root,"Plum branches and petals",art.Surface("paint"),true);
+            // Bank trees are 10-40 m away; their shadows cost about 1 ms of GPU on the tour and are barely seen.
+            m.Emit(root,"Plum branches and petals",art.Surface("paint"),bloom<=1);
         }
     }
 }

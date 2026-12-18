@@ -1,0 +1,13 @@
+{
+  "level": "Level_C8_BorrowedScenery",
+  "width": 1920,
+  "height": 1080,
+  "shots": [
+    {"name": "F01_lake_down", "eye": {"x": 82.0, "y": 5.21, "z": 0.0}, "yaw": 270, "pitch": -28},
+    {"name": "F02_ramp_down", "eye": {"x": 108.5, "y": 12.41, "z": 8.0}, "yaw": 270, "pitch": -12},
+    {"name": "F03_ramp_side", "eye": {"x": 97.5, "y": 8.81, "z": -1.0}, "yaw": 31, "pitch": 6},
+    {"name": "F04_lattice_G", "eye": {"x": 97.5, "y": 8.81, "z": -0.6}, "yaw": 180, "pitch": 8},
+    {"name": "F05_plum_court", "eye": {"x": 7.3, "y": 9.61, "z": 18.25}, "yaw": 180, "pitch": -16},
+    {"name": "F06_plum_island", "eye": {"x": 86.0, "y": 5.21, "z": 2.0}, "yaw": 20, "pitch": 4}
+  ]
+}
