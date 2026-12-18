@@ -218,7 +218,9 @@ namespace NullSpace.EditorTools
             // P8 round 2, 还亭登塔 (P8_R2_Pavilion.md): dressed podium under the source pavilion, ashlar shaft under the
             // return terrace, and the stair body for every copy of the borrowed pavilion. Visual only; the colliders,
             // the hanging panel and the ramp are untouched.
-            foreach (var group in new[]{"PavPodium","PavShaft"})
+            // 夜园门墙 / 镜湖广场 (P8_R2_Night.md): NightGate dresses the pier where stair F lands and the two lamp posts;
+            // IslandCourt inlays the kerb band and the mirror-lake medallion over the island flags.
+            foreach (var group in new[]{"PavPodium","PavShaft","NightGate","IslandCourt"})
             {
                 var batch=art.Place(yard,group,Vector3.zero,split:true);
                 foreach (Transform part in batch) part.gameObject.layer=1;

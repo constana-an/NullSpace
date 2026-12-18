@@ -15,6 +15,8 @@ P8_Review.md). Same kit as P6/passage.py: bevelled boxes in player metres (x, y 
                plus the landing beam under the column feet. Piece-local; installed under each copy of the piece.
   PavPodium    round 2: dressed podium replacing the plain masonry block under the source pavilion.
   PavShaft     round 2: ashlar shaft with quoins, string courses and corbel table under the return terrace.
+  NightGate    round 2: carved pier at the east abutment where stair F lands.
+  IslandCourt  round 2: kerb band and mirror-lake medallion inlaid over the island flags.
 Nothing here touches a support plane, the octagon window, the shortcut leaf or the dial.
 """
 import bpy, bmesh, json, math, random
@@ -347,6 +349,55 @@ for k in range(5):                                               # corbel table 
     box(ash, SX0 - .12, 10.06, z, .30, .40, .26)
     box(ash, SX0 - .07, 9.92, z, .22, .16, .30)
 box(ash, SXC - .10, 10.32, 0, SW + .48, .22, 2 * SZ + .48)       # cornice under the slab (slab underside 10.44)
+
+# ---------------------------------------------------------------- round 2: 夜园门墙 / 镜湖广场 (P8_R2_Night.md)
+# NightGate: the plain pier between the two bronze doors of the east abutment (face x 91.82, where borrowed stair F
+# lands). Everything stays within 12 cm of the face; nothing reaches the stair's walking line. (The lamp posts at
+# x 92.18 stand behind the wall face and are not seen from the island, so they are left alone.)
+zone = 'NightGate'
+FX = 91.82
+
+
+def face(t, back, front, y, z, h, d, pitch=0.0):
+    """Ornament on the pier: x from front to back (back stays inside the facing slab, each back at its own depth)."""
+    box(t, (back + front) / 2, y, z, back - front, h, d, pitch=pitch)
+
+
+box(ash, FX - .002, 5.32, 0, .026, 3.36, 1.81)                     # facing slab x 91.805–91.831, carries every ornament
+face(ash, 91.826, 91.736, 3.80, 0, .40, 1.86)                      # plinth (须弥座 lower course)
+face(ash, 91.822, 91.752, 4.07, 0, .14, 1.78)                      # plinth waist
+for y0 in (4.20, 6.42):                                            # frame rails
+    face(ash, 91.818, 91.742, y0, 0, .08, 1.62)
+for sgn in (-1, 1):                                                # frame stiles
+    face(ash, 91.815, 91.745, 5.31, sgn * .77, 2.14, .08)
+face(dark, 91.810, 91.792, 5.31, 0, 2.16, 1.47)                    # dark field recessed 5 cm behind the frame
+for k in range(16):                                                # bronze roundel, 16 segments
+    a = k * 22.5
+    face(trim, 91.812, 91.770, 5.31 + math.sin(math.radians(a)) * .50, math.cos(math.radians(a)) * .50, .215, .10,
+         pitch=a)
+for k in range(4):                                                 # bronze lattice cross inside the roundel
+    face(trim, 91.808, 91.780, 5.31, 0, .90, .055, pitch=k * 45)
+face(trim, 91.806, 91.752, 5.31, 0, .20, .20, pitch=45)            # boss
+face(ash, 91.824, 91.722, 6.60, 0, .22, 1.88)                      # frieze
+face(dark, 91.828, 91.708, 6.80, 0, .16, 1.92)                     # cap course, under the stair's top tread
+
+# IslandCourt: inlays over the island flags (flags top 3.60): a dark kerb band round three edges and the mirror-lake
+# medallion between the silk screen (x 83.6) and the moon dial. Tops 4–7 mm proud, staggered by ≥1 mm.
+zone = 'IslandCourt'
+IX0, IX1, IZ = 81.0, 91.8, 3.0
+for sgn in (-1, 1):
+    box(dark, (IX0 + IX1) / 2 - .05, 3.584, sgn * (IZ - .17), IX1 - IX0 - .30, .04, .30)
+box(dark, IX0 + .17, 3.5865, 0, .30, .04, 2 * IZ - .50)            # end band laps under the side bands
+MX, MZ = 85.55, 0.0
+for k in range(24):                                              # bronze ring
+    a = k * 15
+    box(trim, MX + math.cos(math.radians(a)) * 1.02, 3.587, MZ + math.sin(math.radians(a)) * 1.02, .28, .04, .07, yaw=-(a + 90))
+for k in range(8):                                               # eight stone petals
+    a = k * 45 + 22.5
+    box(ash, MX + math.cos(math.radians(a)) * .56, 3.5855 + .0012 * (k % 2), MZ + math.sin(math.radians(a)) * .56,
+        .62, .04, .30, yaw=-a)
+box(dark, MX, 3.583, MZ, 1.30, .04, 1.30, yaw=45)                # dark ground under the petals
+box(trim, MX, 3.589, MZ, .26, .04, .26, yaw=45)                  # centre boss
 
 # ---------------------------------------------------------------- export (same contract as P6/passage.py)
 records = []
