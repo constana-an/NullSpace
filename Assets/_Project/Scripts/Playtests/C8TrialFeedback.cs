@@ -130,6 +130,19 @@ namespace NullSpace.Playtests
             if (waterBed) Destroy(waterBed);
         }
 
+        // Teach once (user, 2026-12-18): the walking locator, the interact prompt and the
+        // framing key line show until the first borrow; the return prompt until the first
+        // return. Derived from the windows' saved state, so a resumed save is not taught again.
+        // Feedback (receipts, errors, save and reset lines) and Scan / pause hints stay.
+        public bool HasBorrowed
+        {
+            get { if (windows == null) return false; foreach (var w in windows) if (w && w.LastBorrowed != Piece.None) return true; return false; }
+        }
+        public bool HasReturned
+        {
+            get { if (windows == null) return false; foreach (var w in windows) if (w && w.LastBorrowed != Piece.None && w.Current == Piece.None) return true; return false; }
+        }
+
         void SetupFeedback()
         {
             if (Garden) GardenSound();
@@ -269,6 +282,7 @@ namespace NullSpace.Playtests
                 return true;
             }
             if (input.Interaction.CurrentTarget is C8ReturnPanel or C8GardenAxis) return false;
+            if (!scanning && HasBorrowed) return false;   // taught: Scan still points the way
             var camera = input.PlayerCamera.ViewCamera;
             var point = focus.transform.position;
             var offset = point - camera.transform.position;
@@ -333,6 +347,9 @@ namespace NullSpace.Playtests
                 _ => support ? support : LocalWindow()
             };
             var display=PositionLocator(focus) ? DisplayStyle.Flex : DisplayStyle.None;
+#if C8_TRIAL_CAPTURE
+            if (C8Courtyard.CleanFrames) display=DisplayStyle.None;   // showcase recording
+#endif
             if (display==DisplayStyle.Flex && gardenCue)
             {
                 var cue = locator.style;
