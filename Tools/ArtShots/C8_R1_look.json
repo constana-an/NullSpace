@@ -1,0 +1,132 @@
+{
+ "level": "Level_C8_BorrowedScenery",
+ "width": 1920,
+ "height": 1080,
+ "shots": [
+  {
+   "name": "B01_turn_approach_2p8m",
+   "eye": {
+    "x": 31.2,
+    "y": 9.61,
+    "z": 8.0
+   },
+   "yaw": 270,
+   "pitch": 0
+  },
+  {
+   "name": "B03_turn_approach_5m",
+   "eye": {
+    "x": 33.4,
+    "y": 9.61,
+    "z": 8.0
+   },
+   "yaw": 270,
+   "pitch": 0
+  },
+  {
+   "name": "B04_turn_mouth",
+   "eye": {
+    "x": 28.4,
+    "y": 9.61,
+    "z": 7.4
+   },
+   "yaw": 0,
+   "pitch": 2
+  },
+  {
+   "name": "B05_study_from_door",
+   "eye": {
+    "x": 26.1,
+    "y": 9.61,
+    "z": 19.53
+   },
+   "yaw": 270,
+   "pitch": -4
+  },
+  {
+   "name": "B06_study_to_partition",
+   "eye": {
+    "x": 21.2,
+    "y": 9.61,
+    "z": 18.2
+   },
+   "yaw": 70,
+   "pitch": -2
+  },
+  {
+   "name": "B08_study_return",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 24.68
+   },
+   "yaw": 180,
+   "pitch": -2
+  },
+  {
+   "name": "S01_rain_court",
+   "eye": {
+    "x": -1.36,
+    "y": 1.61,
+    "z": -0.7
+   },
+   "yaw": 80,
+   "pitch": -8,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+  },
+  {
+   "name": "S05_canyon_leaf",
+   "eye": {
+    "x": 39.48,
+    "y": 5.21,
+    "z": 0.04
+   },
+   "yaw": 90,
+   "pitch": -6,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+  },
+  {
+   "name": "S06_lake_plaza",
+   "eye": {
+    "x": 66.53,
+    "y": 5.21,
+    "z": 0.04
+   },
+   "yaw": 90,
+   "pitch": -4,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"
+  },
+  {
+   "name": "S08_stone_bridge",
+   "eye": {
+    "x": 108.0,
+    "y": 12.41,
+    "z": 8.04
+   },
+   "yaw": 270,
+   "pitch": -12,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+  },
+  {
+   "name": "S14_cloud_gallery",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 40.0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_3of3.jpg"
+  },
+  {
+   "name": "D02_court_near",
+   "eye": {
+    "x": 14.2,
+    "y": 1.61,
+    "z": -0.7
+   },
+   "yaw": 90,
+   "pitch": 10
+  }
+ ]
+}

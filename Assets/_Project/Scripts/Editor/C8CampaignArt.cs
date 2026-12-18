@@ -21,19 +21,9 @@ namespace NullSpace.EditorTools
             {
                 RenderSettings.skybox = art.Surface("MorningSky");
                 RenderSettings.sun = sun;
-                RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = new(.53f,.65f,.798f);
-                RenderSettings.ambientEquatorColor = new(.371f,.456f,.56f);
-                RenderSettings.ambientGroundColor = new(.285f,.25f,.221f);
-                sun.transform.rotation = Quaternion.Euler(32,-48,0);
-                sun.color = new(1,.88f,.72f);
-                sun.intensity = 2.04f;
+                C8Look.Apply(sun,yard);
                 sun.shadowBias = .23f;
                 sun.shadowNormalBias = .27f;
-                RenderSettings.fog = true;
-                RenderSettings.fogMode = FogMode.ExponentialSquared;
-                RenderSettings.fogDensity = .016f;
-                RenderSettings.fogColor = new(.668f,.776f,.82f);
                 var shade=yard.gameObject.AddComponent<C8ContactShade>();
                 shade.viewer=player;
                 // Only the walking view needs edge filtering. Framing and reflection
@@ -89,6 +79,9 @@ namespace NullSpace.EditorTools
                 LakeDetails(court,previews);
                 SummitDetails(court);
                 var stone=ReturnPassage();
+                // Round 2: the stair body for both copies of the borrowed pavilion (source on the podium, loaned solid).
+                foreach (var t in new[]{court.pavilion.crops[0].source.transform,court.pavilion.crops[0].solid.transform})
+                    R2Blockout(art.Place(t,"PavStair",Vector3.zero,split:true));
                 shade.material=new C8GardenBounce().Bake(yard,sun,art.Surface("ContactShade"),art.PassageMasses);
                 PaveBanks(stone);
                 BatchGalleryPosts();
@@ -214,6 +207,44 @@ namespace NullSpace.EditorTools
                 }
             }
 
+            // P8 (approved 2026-12-17, P8_Review.md): the door hood at the study lane and the furnished study.
+            // StudyFurnish receives colliders from C8PropCollision; StudyDress stays soft or overhead.
+            // BambooWall/BambooFoot (P8 §3) dress the retaining wall where stair B lands; visual only.
+            foreach (var group in new[]{"StudyDress","StudyFurnish","BambooWall","BambooFoot"})
+            {
+                var batch=art.Place(yard,group,Vector3.zero,split:true);
+                foreach (Transform part in batch) part.gameObject.layer=1;
+            }
+            // P8 round 2, 还亭登塔 (P8_R2_Pavilion.md): dressed podium under the source pavilion, ashlar shaft under the
+            // return terrace, and the stair body for every copy of the borrowed pavilion. Visual only; the colliders,
+            // the hanging panel and the ramp are untouched.
+            // 夜园门墙 / 镜湖广场 (P8_R2_Night.md): NightGate dresses the pier where stair F lands and the two lamp posts;
+            // IslandCourt inlays the kerb band and the mirror-lake medallion over the island flags.
+            foreach (var group in new[]{"PavPodium","PavShaft","NightGate","IslandCourt","GorgePierD","GorgePierGate"})
+            {
+                var batch=art.Place(yard,group,Vector3.zero,split:true);
+                foreach (Transform part in batch) part.gameObject.layer=1;
+                R2Blockout(batch);
+            }
+            var podium=yard.Find("Geometry/PavilionBase");
+            if (podium && !podium.GetComponent<Collider>())
+            {
+                Object.DestroyImmediate(podium.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(podium.GetComponent<MeshFilter>());
+            }
+
+            foreach (var center in art.StudyLights)
+            {
+                var lamp=Group("Study lantern",yard);
+                lamp.localPosition=center;
+                var light=lamp.gameObject.AddComponent<Light>();
+                light.type=LightType.Point;
+                light.color=new(1,.72f,.43f);
+                light.intensity=(center.z>15 ? 1.6f : 1.3f)*C8Look.Lantern;
+                light.range=(center.z>15 ? 5.5f : 4.5f)*C8Look.LanternRange;
+                light.shadows=LightShadows.None;
+            }
+
             foreach (var center in art.PassageLights)
             {
                 var lamp=Group("Passage lantern",yard);
@@ -221,8 +252,8 @@ namespace NullSpace.EditorTools
                 var light=lamp.gameObject.AddComponent<Light>();
                 light.type=LightType.Point;
                 light.color=new(1,.72f,.43f);
-                light.intensity=1.54f;
-                light.range=3.25f;
+                light.intensity=1.54f*C8Look.Lantern;
+                light.range=3.25f*C8Look.LanternRange;
                 light.shadows=LightShadows.None;
             }
             return flags;
@@ -389,8 +420,19 @@ namespace NullSpace.EditorTools
                 r.shadowCastingMode=ShadowCastingMode.Off;
         }
 
-        void Plant(string piece, Vector3 at, float size=1, float yaw=0) =>
+        // Blockout review only (NULLSPACE_C8_R2_BLOCKOUT=1): show round-2 pieces in one clay tone.
+        void R2Blockout(Transform batch)
+        {
+            if (System.Environment.GetEnvironmentVariable("NULLSPACE_C8_R2_BLOCKOUT")!="1") return;
+            var clay=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/GardenM2/clay.mat");
+            foreach (var r in batch.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial=clay;
+        }
+
+        void Plant(string piece, Vector3 at, float size=1, float yaw=0)
+        {
+            if (piece=="Plum") { BlossomTree(at,size,yaw); return; }
             art.Place(yard,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
+        }
 
         void Eaves(Transform parent, Vector3 at, float length, float width, float height=1, float yaw=0)
         {
@@ -446,7 +488,9 @@ namespace NullSpace.EditorTools
                 select:n=>n.Contains("B03_"),vista:true);
             Member(yard,"masonry",new(4,-4.36f,-23),new(37,7,.3f),backdrop:true);
             Member(yard,"masonry",new(4,-3.34f,-15),new(25,5.3f,6),backdrop:true);
-            Member(yard,"Shallows",new(6,-.58f,-8),new(41,.09f,10),backdrop:true);
+            // Ends under the rain court's east wall (x 22.7). It used to run on to x 26.5 and
+            // hang as a loose sheet over the ravine (P8_R2_Canyon.md).
+            Member(yard,"Shallows",new(4.2f,-.58f,-8),new(37.4f,.09f,10),backdrop:true);
             Plant("Bamboo",new(-6.52f,0,-2.47f),.91f);
             Plant("Bamboo",new(-7.1f,0,3.23f),1.12f,78);
             Plant("Bamboo",new(-9,0,2.68f),.85f,83);

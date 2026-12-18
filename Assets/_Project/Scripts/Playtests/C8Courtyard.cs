@@ -50,6 +50,7 @@ namespace NullSpace.Playtests
             title = Caption(30);
             title.style.top = Length.Percent(4);
             hint = Caption(24);
+            hint.name = "C8Hint";
             hint.style.bottom = Length.Percent(5);
             marker = Caption(28);
             marker.style.backgroundColor = NullSpacePalette.SignalRed;
@@ -211,10 +212,17 @@ namespace NullSpace.Playtests
                 if (frame.Turning) prompt=UiText.Get("c8.axisControls",cycle,input.BindingLabel("Confirm"),input.BindingLabel("Cancel"));
                 if (frame == pavilion && frame.Current == C8Window.Piece.None)
                     prompt = UiText.Get("c8.single",input.BindingLabel("Confirm"),action,input.BindingLabel("Cancel"));
+                // The plain framing keys are taught once. Dial, zoom, axis and the pavilion's
+                // single choice each belong to one window, so they keep their line.
+                else if (trial && trial.HasBorrowed && !frame.Dial && !frame.Zoom && !frame.Turning)
+                    prompt = "";
             }
             else if (input.Interaction.CurrentTarget is IInteractable target && target.CanInteract)
             {
-                prompt = input.InteractLabel + "  " + target.Verb;
+                // Key in brackets, window letter after the verb: "E D 取景" read as a typo (playtest 2026-12-18).
+                prompt = "[" + input.InteractLabel + "]  " + target.Verb;
+                if (trial && (target is C8Window ? trial.HasBorrowed : target is C8ReturnPanel && trial.HasReturned))
+                    prompt = "";   // taught once
                 if (target is C8ReturnPanel panel && panel.window.ErrorKey != null &&
                     Time.time < panel.window.ErrorUntil)
                     heading = UiText.Get(panel.window.ErrorKey);
@@ -238,6 +246,13 @@ namespace NullSpace.Playtests
             title.text = heading;
             hint.visible = prompt.Length > 0;
             hint.text = prompt;
+#if C8_TRIAL_CAPTURE
+            // Showcase recording (QA capture builds only): no captions, prompts or crosshair over the frame.
+            if (CleanFrames) title.visible = hint.visible = marker.visible = dot.visible = false;
+#endif
         }
+#if C8_TRIAL_CAPTURE
+        internal static readonly bool CleanFrames = System.Environment.GetEnvironmentVariable("C8_CLEAN") == "1";
+#endif
     }
 }

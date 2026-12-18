@@ -1,0 +1,67 @@
+{
+  "level": "Level_C8_BorrowedScenery",
+  "width": 1920,
+  "height": 1080,
+  "shots": [
+    {
+      "name": "K01_rain_court",
+      "eye": {
+        "x": -1.36,
+        "y": 1.61,
+        "z": -0.7
+      },
+      "yaw": 80,
+      "pitch": -8
+    },
+    {
+      "name": "K02_rain_water",
+      "eye": {
+        "x": 3.0,
+        "y": 1.61,
+        "z": 2.5
+      },
+      "yaw": 60,
+      "pitch": -22
+    },
+    {
+      "name": "K03_canyon_leaf",
+      "eye": {
+        "x": 39.48,
+        "y": 5.21,
+        "z": 0.04
+      },
+      "yaw": 90,
+      "pitch": -6
+    },
+    {
+      "name": "K04_canyon_rock",
+      "eye": {
+        "x": 42.0,
+        "y": 5.21,
+        "z": -1.0
+      },
+      "yaw": 125,
+      "pitch": -8
+    },
+    {
+      "name": "K05_ravine_south",
+      "eye": {
+        "x": 33.0,
+        "y": 5.21,
+        "z": -2.0
+      },
+      "yaw": 190,
+      "pitch": -14
+    },
+    {
+      "name": "K06_canyon_back",
+      "eye": {
+        "x": 52.0,
+        "y": 5.21,
+        "z": 0.0
+      },
+      "yaw": 260,
+      "pitch": -4
+    }
+  ]
+}

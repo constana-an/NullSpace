@@ -100,12 +100,33 @@ namespace NullSpace.EditorTools
             float fault=seed*.78f;
             float bedding=.13f+.14f*bevel;
             Color Limestone(float value)=>new(tint.r*value,.5f+.46f*Sin(fault),.28f+.49f*bevel,1);
+            static float KeyT(int k) => k switch { 0=>0, 1=>.32f, 2=>.58f, 3=>.67f, 4=>.71f, 5=>.86f, 6=>.92f, 7=>.977f, _=>.998f };
+            static float KeySpread(int k) => k switch { 0=>1.27f, 1=>1.11f, 2=>1, 3=>1.014f, 4=>.91f,
+                5=>.88f, 6=>.83f, 7=>.62f, _=>.32f };
+            // Round 2 (P8_R2_Canyon.md): the larger outcrops get horizontal bedding between
+            // the key rings, about every .45 m in the visible upper 14 m, alternating a
+            // lip and a recess. Key rings, crest, foot and crown are unchanged.
+            var rings=new List<(int j,float t,float spread,bool key,float bed)>();
             for (int j=0; j<=8; j++)
             {
                 if (sides==8 && j is 1 or 3 or 4 or 5 or 7) continue;
-                float t=j switch { 0=>0, 1=>.32f, 2=>.58f, 3=>.67f, 4=>.71f, 5=>.86f, 6=>.92f, 7=>.977f, _=>.998f };
-                float spread=j switch { 0=>1.27f, 1=>1.11f, 2=>1, 3=>1.014f, 4=>.91f,
-                    5=>.88f, 6=>.83f, 7=>.62f, _=>.32f };
+                if (sides>8 && j>0 && j<8)
+                {
+                    float t0=KeyT(j-1), t1=KeyT(j);
+                    float lo=Max(Lerp(foot,top,t0),top-14), hi=Lerp(foot,top,t1);
+                    int n=hi>lo ? Min(14,FloorToInt((hi-lo)/.45f)) : 0;
+                    for (int k=1; k<=n; k++)
+                    {
+                        float y=Lerp(lo,hi,k/(n+1f));
+                        float u=InverseLerp(Lerp(foot,top,t0),hi,y);
+                        rings.Add((j,Lerp(t0,t1,u),Lerp(KeySpread(j-1),KeySpread(j),u),false,k%2==1 ? 1 : 0));
+                    }
+                }
+                rings.Add((j,KeyT(j),KeySpread(j),true,0));
+            }
+            for (int ring=0; ring<rings.Count; ring++)
+            {
+                var (j,t,spread,key,bed)=rings[ring];
                 if (sides>8) t+=shelf*Sin(PI*t);
                 int first=mesh.Count;
                 for (int i=0; i<sides; i++)
@@ -145,7 +166,7 @@ namespace NullSpace.EditorTools
                         float cant=Sin(strike)*bedding;
                         level+=cant*t*(1-t)*.69f;
                         // A narrow recess leaves a lip with an unlit underside.
-                        float ledge=j==4 || j==6 ? 1 : 0;
+                        float ledge=key && (j==4 || j==6) ? 1 : 0;
                         r*=Lerp(1,.81f/slab,.61f)*(1-.26f*split-.075f*ledge);
                         notch+=split*.75f+ledge*.52f;
                         if(x>40 && x<59 && Abs(z)<14)
@@ -167,11 +188,18 @@ namespace NullSpace.EditorTools
                         level-=face*face*.015f*fade;
                         notch+=fade*(.85f*cleave+.26f*face);
                     }
+                    if (bed>0)
+                    {
+                        // Recessed bed: pulled in under the lip above, darker in the seam.
+                        float wave=.5f+.5f*Sin(2*a+seed+11*t);
+                        r*=1-bed*(.10f+.08f*wave)*Sin(PI*Min(1,t*1.15f));
+                        notch+=bed*(.62f+.3f*wave);
+                    }
                     float y=Lerp(foot,top,level);
                     mesh.Point(new Vector3(x+lean*t+r*Cos(a)*rx,y,z+r*Sin(a)*rz),
                         Limestone(.67f+.32f*t+.084f*Cos(seed+i*5)-.18f*notch));
                 }
-                if (j!=0) mesh.Strip(first,sides,true);
+                if (ring!=0) mesh.Strip(first,sides,true);
             }
             mesh.Lid(sides,new(x+lean,top+crown,z),Limestone(1));
         }

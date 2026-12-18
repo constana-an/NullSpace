@@ -155,7 +155,10 @@ namespace NullSpace.Tests.PlayMode
             yield return LoadAndSettle();
             var meshes=Yard.GetComponentsInChildren<MeshFilter>(true);
             var trees=meshes.Where(m=>m.name=="Plum branches and petals").ToArray();
-            Assert.AreEqual(2,trees.Length);
+            // 2 close plums + 8 bank cherries: since the 2026-12-18 playtest every blossom tree is the petal
+            // build, none of the imported ball-canopy plums is left.
+            Assert.AreEqual(10,trees.Length);
+            Assert.IsFalse(meshes.Any(m=>m.name.Contains("_Plum_paint")),"imported ball-canopy plum still placed");
             var flags=meshes.Single(m=>m.name=="Flags H01 Study");
             foreach (var part in trees.Append(flags))
             {
@@ -166,6 +169,20 @@ namespace NullSpace.Tests.PlayMode
             var floor=flags.GetComponent<MeshRenderer>();
             Assert.AreEqual(8f,floor.bounds.max.y,.001f);
             Assert.AreEqual(2f,floor.sharedMaterial.GetFloat("_Court"));
+        }
+
+        [UnityTest]
+        public IEnumerator WindowPromptPutsTheVerbBeforeTheWindowName()
+        {
+            // "E D 取景" (key, window letter, verb) read as a typo in the 2026-12-18 playtest.
+            yield return LoadAndSettle();
+            var windows=Object.FindObjectsByType<C8Window>(FindObjectsSortMode.None);
+            Assert.Greater(windows.Length,0);
+            foreach (var w in windows)
+            {
+                StringAssert.StartsWith(UiText.Get("c8.frame"),w.Verb);
+                StringAssert.EndsWith(UiText.Get("c8.window",w.Id),w.Verb);
+            }
         }
 
         [UnityTest]
@@ -310,6 +327,13 @@ namespace NullSpace.Tests.PlayMode
                 for(int axis=0;axis<3;axis++) Assert.That(coord[axis],Is.InRange(.01f,.99f));
             }
             Assert.AreEqual("NullSpace/C8/P5/MorningSky",RenderSettings.skybox.shader.name);
+            // Approved look (P8_Review §4): sky glow follows the sun, which sits low and warm; one global grade volume.
+            Assert.AreEqual(1f,RenderSettings.skybox.GetFloat("_FollowSun"),"The sky's warm glow must sit under the sun");
+            Assert.That(Vector3.Dot(RenderSettings.sun.transform.forward,Vector3.down),Is.InRange(.25f,.5f),"Low sun");
+            var look=Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+                .Where(t=>t.name=="C8 look volume").ToArray();
+            Assert.AreEqual(1,look.Length);
+            Assert.IsTrue(look[0].GetComponents<Component>().Any(c=>c.GetType().Name=="Volume"),"Grade volume component");
             Assert.AreEqual(FogMode.ExponentialSquared,RenderSettings.fogMode);
             Assert.IsTrue(RenderSettings.fog);
             Assert.AreEqual(LightType.Directional,RenderSettings.sun.type);
@@ -468,7 +492,14 @@ namespace NullSpace.Tests.PlayMode
                 Assert.GreaterOrEqual(radius,.8899f,"A aperture");
             }
             var outer=yard.Find("Outer scenery");
-            var wall=outer.Find("Bamboo retaining courses").GetComponent<MeshRenderer>();
+            // P8 §3: the bamboo court face is the Blender batch BambooWall. It stays drawn whether or not stair B
+            // is borrowed and carries no collider. Its clearance of the stair is checked in the Editor
+            // (EditMode C8BambooWallTests): the meshes are not readable at runtime.
+            var wallBatch=yard.Find("BambooWall");
+            Assert.IsNotNull(wallBatch,"BambooWall");
+            var wallParts=wallBatch.GetComponentsInChildren<MeshRenderer>();
+            Assert.Greater(wallParts.Length,3);
+            Assert.IsEmpty(wallBatch.GetComponentsInChildren<Collider>(true));
             var b=Yard.secondWindow;
             var steps=b.stairs.solid.transform.Find("Borrowed stair ends");
             var detail=steps.GetComponent<MeshFilter>().sharedMesh;
@@ -481,7 +512,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(steps.gameObject.activeInHierarchy);
             Assert.IsTrue(b.TryCommit(Piece.None));
             Assert.IsFalse(steps.gameObject.activeInHierarchy);
-            Assert.IsTrue(wall.gameObject.activeInHierarchy && wall.enabled);
+            foreach(var part in wallParts) Assert.IsTrue(part.gameObject.activeInHierarchy && part.enabled,part.name);
             var frames=outer.GetComponentsInChildren<MeshFilter>().Where(m=>m.name=="Return station jambs").ToArray();
             Assert.AreEqual(3,frames.Length);
             foreach(var frame in frames)
@@ -1027,13 +1058,29 @@ namespace NullSpace.Tests.PlayMode
             Assert.Less(falls.bounds.min.y,-1.05f,"The falls must reach the ravine pool");
             var panels=outside.Find("East abutment/Stone and bronze panels").GetComponent<MeshRenderer>();
             Assert.GreaterOrEqual(panels.bounds.min.x,91.8f,"Carving protrudes into island path");
-            foreach (string part in new[]{"Rain gallery frame","Bamboo retaining courses",
-                "Pavilion retaining courses","Study foundation"})
+            foreach (string part in new[]{"Rain gallery frame","Study foundation"})
             {
                 var frame=outside.Find(part);
                 Assert.IsNotNull(frame,part);
                 Assert.IsTrue(frame.GetComponent<MeshFilter>().sharedMesh.vertexCount>24,part);
                 Assert.IsEmpty(frame.GetComponentsInChildren<Collider>(true),part);
+            }
+            // Round 2 (还亭登塔): the shaft under the return terrace, the podium and the borrowed pavilion's stair body
+            // are visual batches; the podium block loses only its drawing, and no new collider appears.
+            Assert.IsNull(outside.Find("Pavilion retaining courses"));
+            foreach (string batch in new[]{"PavShaft","PavPodium","NightGate","IslandCourt","GorgePierD","GorgePierGate"})
+            {
+                var art=yard.transform.Find(batch);
+                Assert.IsNotNull(art,batch);
+                Assert.Greater(art.GetComponentsInChildren<MeshRenderer>().Length,2,batch);
+                Assert.IsEmpty(art.GetComponentsInChildren<Collider>(true),batch);
+            }
+            Assert.IsNull(yard.transform.Find("Geometry/PavilionBase").GetComponent<MeshRenderer>());
+            foreach (var copy in new[]{yard.pavilion.crops[0].source,yard.pavilion.crops[0].solid})
+            {
+                var stair=copy.transform.Find("PavStair");
+                Assert.IsNotNull(stair,copy.name);
+                Assert.IsEmpty(stair.GetComponentsInChildren<Collider>(true),copy.name);
             }
             var gallery=outside.Find("Rain gallery frame").GetComponent<MeshFilter>();
             foreach (var vertex in gallery.sharedMesh.vertices)

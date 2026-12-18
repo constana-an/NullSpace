@@ -31,8 +31,8 @@ namespace NullSpace.EditorTools
             // The entrance gallery has a single load-bearing post row. The
             // outer eave is cantilevered; keep the open side and handrail clear.
             Install(scenery,Craft("Rain gallery frame",j=>j.RainGallery()),backdrop:true);
-            Install(scenery,Craft("Bamboo retaining courses",j=>j.RetainingFace(19.91f,5.88f,3.28f,8)),backdrop:true);
-            Install(scenery,Craft("Pavilion retaining courses",j=>j.RetainingFace(103.876f,2.84f,10.435f,24)),backdrop:true);
+            // The bamboo court face is the P8 Blender batch "BambooWall" (C8CampaignArt.ReturnPassage).
+            // The shaft under the return terrace is the P8 Blender batch "PavShaft" (C8CampaignArt, round 2).
             Install(scenery,Craft("Study apron",j=>j.Apron()),backdrop:true);
             Install(scenery,Craft("Study foundation",j=>j.StudyFoundation()),backdrop:true);
 
@@ -49,6 +49,15 @@ namespace NullSpace.EditorTools
             float angle=Atan2(2.8f,6)*Rad2Deg;
             var tilt=Quaternion.Euler(0,0,angle);
             Install(scenery,Craft("Incline kerbs",j=>j.RampEdges(pitch,tilt)),backdrop:true);
+            // The generic incline lays a bronze seam every metre; under the stone
+            // courses they read as road markings (playtest 2026-12-18). Render-only, no collider.
+            foreach(Transform part in ramp.parent.Cast<Transform>().Where(t=>t.name=="Seam").ToArray())
+                Object.DestroyImmediate(part.gameObject);
+            // Seen from the pavilion the deck was a bare 0.24 m plate. Give it a
+            // masonry body under the kerbs, a stone soffit band, render-only.
+            var under=Group("Ramp body",scenery);
+            Member(under,"masonry",new Vector3(103,9.4f,8)+tilt*new Vector3(0,-.47f,0),new(6.9f,.62f,2.22f),angle,backdrop:true);
+            Member(under,"stone",new Vector3(103,9.4f,8)+tilt*new Vector3(0,-.805f,0),new(6.96f,.07f,2.31f),angle,backdrop:true);
             for(int i=0;i<12;i++)
             {
                 float joint=i%2==0 ? .27f : -.27f;

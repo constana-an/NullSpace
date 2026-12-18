@@ -68,7 +68,7 @@ namespace NullSpace.Playtests
         public bool Framing { get; private set; }
         public string ErrorKey { get; private set; }
         public Vector3 Conflict { get; private set; }
-        public string Verb => Id + "  " + UiText.Get("c8.frame");
+        public string Verb => UiText.Get("c8.frame") + "  ·  " + UiText.Get("c8.window", Id);
         public float ErrorUntil { get; private set; }
         public bool CanInteract => isActiveAndEnabled && !Framing && !GamePause.IsPaused &&
             input.Motor.IsGrounded && !input.Motor.InStasis;

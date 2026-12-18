@@ -8,8 +8,15 @@ namespace NullSpace.EditorTools
         void Bank(string tone,float x,float z,float length,float width,float top,float bottom=-12) =>
             Member(scenery,tone,new(x,(top+bottom)/2,z),new(length,top-bottom,width),backdrop:true);
 
-        void BankPlant(string piece, Vector3 at, float size, float yaw=0) =>
+        void BankPlant(string piece, Vector3 at, float size, float yaw=0)
+        {
+            if (piece=="Plum") { BlossomTree(at,size,yaw); return; }
             art.Place(scenery,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
+        }
+
+        // The imported plum (ball canopy) is matched in height by the procedural tree at 1.15x.
+        void BlossomTree(Vector3 at, float size, float yaw) =>
+            FloweringPlum(at,size*1.15f,Mathf.RoundToInt(at.x*7+at.z*13),2.25f,yaw);
 
         void Wall(float x,float z,float run,float top,float foot,bool alongZ=false,bool solid=false)
         {
@@ -56,7 +63,7 @@ namespace NullSpace.EditorTools
             Bank("masonry",4,6.26f,31,2.36f,-.5f);
             Bank("masonry",24,4.9f,8,2.4f,3.48f);
             Bank("masonry",18.4f,-7.43f,8.58f,9.26f,-.87f);
-            Bank("pool",20,-7.32f,10,8.96f,-.55f,-.71f);
+            Bank("pool",18.95f,-7.32f,7.9f,8.96f,-.55f,-.71f); // ends under the east wall (x 22.7), P8_R2_Canyon.md
             Wall(22.7f,-9,6.5f,5.2f,-.73f,true);
             for (int i=0;i<11;i++)
             {

@@ -1,0 +1,87 @@
+{
+  "level": "Level_C8_BorrowedScenery",
+  "width": 1920,
+  "height": 1080,
+  "shots": [
+    {
+      "name": "R01_window_G",
+      "eye": {
+        "x": 97.5,
+        "y": 8.81,
+        "z": 1.0
+      },
+      "yaw": 180,
+      "pitch": 2
+    },
+    {
+      "name": "R02_pavilion_oblique",
+      "eye": {
+        "x": 93.0,
+        "y": 10.0,
+        "z": -6.0
+      },
+      "yaw": 140,
+      "pitch": -10
+    },
+    {
+      "name": "R03_pavilion_close",
+      "eye": {
+        "x": 101.5,
+        "y": 9.5,
+        "z": -8.0
+      },
+      "yaw": 200,
+      "pitch": -4
+    },
+    {
+      "name": "R04_terrace_to_gate",
+      "eye": {
+        "x": 102.5,
+        "y": 12.41,
+        "z": 0.0
+      },
+      "yaw": 90,
+      "pitch": 0
+    },
+    {
+      "name": "R05_terrace_back",
+      "eye": {
+        "x": 108.5,
+        "y": 12.41,
+        "z": 0.0
+      },
+      "yaw": 270,
+      "pitch": -4
+    },
+    {
+      "name": "R06_terrace_from_below",
+      "eye": {
+        "x": 95.0,
+        "y": 8.81,
+        "z": 4.0
+      },
+      "yaw": 110,
+      "pitch": 12
+    },
+    {
+      "name": "S14_cloud_gallery",
+      "eye": {
+        "x": 23.4,
+        "y": 9.61,
+        "z": 40.0
+      },
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "name": "B06_study_to_partition",
+      "eye": {
+        "x": 21.2,
+        "y": 9.61,
+        "z": 18.2
+      },
+      "yaw": 70,
+      "pitch": -2
+    }
+  ]
+}

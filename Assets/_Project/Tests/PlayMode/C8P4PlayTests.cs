@@ -172,6 +172,40 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator PromptsAndLocatorAreTaughtOnceThenScanStillPoints()
+        {
+            // User 2026-12-18: tutorial lines only the first time. Feedback and Scan stay.
+            yield return Load();
+            yield return Walk(-1.38f);
+            var hint=Label("C8Hint");
+            var locator=Label("C8Locator");
+            yield return Face(0);
+            yield return null;
+            Assert.AreEqual(DisplayStyle.Flex,locator.style.display.value,"walking locator before the first borrow");
+            yield return Face(180);
+            yield return null;
+            Assert.IsTrue(hint.visible);
+            StringAssert.Contains(UiText.Get("c8.frame"),hint.text);
+            Assert.IsTrue(A.TryCommit(Piece.Bridge));
+            Assert.IsTrue(Trial.HasBorrowed);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(hint.visible,"interact prompt after the first borrow: "+hint.text);
+            yield return Tap(keys.eKey);
+            Assert.IsTrue(A.Framing);
+            yield return null;
+            Assert.IsFalse(hint.visible,"framing key line after the first borrow: "+hint.text);
+            A.Cancel();
+            yield return Face(0);
+            yield return null;
+            Assert.AreEqual(DisplayStyle.None,locator.style.display.value);
+            yield return Tap(keys.tabKey);
+            yield return null;
+            Assert.AreEqual(DisplayStyle.Flex,locator.style.display.value,"Scan still points at the window");
+            yield return Tap(keys.tabKey);
+        }
+
+        [UnityTest]
         public IEnumerator PauseCancelsPreviewAndHintRequiresOptInAcrossResume()
         {
             yield return Menu("NewTrial");

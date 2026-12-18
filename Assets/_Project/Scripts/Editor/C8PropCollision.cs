@@ -20,7 +20,7 @@ namespace NullSpace.EditorTools
         /// <summary>Renderer path fragments that are solid furniture or timber.</summary>
         static readonly string[] Solid =
         {
-            "Desk/", "Carved/", "Octagon/", "Study roof frame", "Study/SM_C8_M5_H02_Octagon",
+            "Desk/", "Carved/", "StudyFurnish/", "Octagon/", "Study roof frame", "Study/SM_C8_M5_H02_Octagon",
             "RainGate/Garden/SM_C8_M2_A01_GateBay", "RainGate/Garden/SM_C8_A01_GateBay_Detail",
             "RainGate/Garden/SM_C8_A04_ThreeBores", "RainGate/Garden/SM_C8_A05_NotchedLeaf_Detail",
             "RainGate/Garden/SM_C8_A04_Limestone_Detail", "RainGate/Carved/",
