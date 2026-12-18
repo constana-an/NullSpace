@@ -35,3 +35,21 @@
 | 批准人 | 时间 | 对象 | 条件 | 修改意见 |
 |---|---|---|---|---|
 | 用户（项目负责人） | 2026-12-17，对话中回复“批准，都按你的建议做” | 本文件 546 件灰盒，三联图 `Builds/SanctuaryCineV2/graybox_north/triptych_graybox_north.jpg` | 按资产流程做正式件；只加渲染件，碰撞零差异；栏杆柱只在原扶栏平面内，不进桥面通行体积 | ① 车旋瓶式栏杆柱；② 柱距放宽到约 0.25 m；③ 桥头和塔门开口保持开着 |
+
+## 正式件（2026-12-17）
+
+- **源件**：`Tools/Blender/ch7/SanctuaryV2Court/build_north_balustrade.py`（可重建）。脚本直接从 `NorthBridge.fbx` 读取 79 根方墩的位置，生成 `SanctuaryV2North.blend` 和 `Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2North_Balustrade.fbx`。
+- **规模**：77 个物体（每段空档一个）、390 根栏杆柱，共 24,324 个三角面（预算 25k），1 个材质槽。
+- **按批准意见**：
+  - ① 车旋瓶式栏杆柱：六边形车旋体，从底座、瓶身、颈到柱头，柱身平滑着色。
+  - ② 柱距按空档均分，约 0.25 m。
+  - ③ 开口保持开着。
+- **底座**：两级，下层埋进方墩 1 cm，看不到的端面和底面不导出。
+- **接入**：`SanctuaryCourtWall.Pieces` 第四件。评审包日志记为 `renderers=77 … placed=True`，材质用压顶石的 CourtMasonry 副本。只加渲染件，不改入库场景，不加碰撞。
+- **四项自检**：
+  - **资产 QA**：`AssetQA_North.json`，ERROR 0。第一版 29,928 个三角面，超出预算，后来去掉轮廓的一道环，并删掉看不到的底座面，降到预算内。两条警告：
+    - "只有平涂色"：运行时会换成场景材质。
+    - "最低点不在地面"：构件坐在桥面上。
+  - **引用一致**：`SanctuaryCourtWallTests` 第四个用例检查落位、预算和无碰撞体；`SanctuaryGrayboxTests` 的桥面通行体积仍然保留。
+  - **碰撞**：入库场景和碰撞文件都没有改动，碰撞零差异。
+  - **实景**：评审包 `Builds/SanctuaryCineV2/p3-north1`。三联图 `Builds/SanctuaryCineV2/graybox_north/triptych_formal_north.jpg`。全章 52 个镜头里，只有北廊的 29、30、31 平均像素差超过 2。

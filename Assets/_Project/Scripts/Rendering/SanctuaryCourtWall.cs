@@ -25,6 +25,8 @@ namespace NullSpace.Rendering
                 Bounds(new Vector3(-18.9f, .02f, -13f), new Vector3(17.75f, 1.455f, 9.6f))),
             ("Sanctuary/CourtWall/SM_PS_V2Nave_OldFloor",
                 Bounds(new Vector3(-76.08f, 7.1f, -38f), new Vector3(-69.54f, 21.35f, -19.6f))),
+            ("Sanctuary/CourtWall/SM_PS_V2North_Balustrade",
+                Bounds(new Vector3(-68.64f, 10.478f, -35.59f), new Vector3(-13.16f, 11.23f, -31.76f))),
         };
 
         static Bounds Bounds(Vector3 min, Vector3 max) { var b = new Bounds(); b.SetMinMax(min, max); return b; }
