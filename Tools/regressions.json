@@ -205,19 +205,23 @@
     "EditMode": ["ParadoxGalleryWallTests.GalleryFinish_KeepsTopologyUvsAndCollision"]
   },
   "sanctuary-cinematic-r7": {
-    "replay": "从北廊走入塔门，侧望真实梯间和桥。开廊范围内两层旧砌石不能遮回去，从桥右侧和上层廊贴边还能走到原落日事件。",
+    "replay": "从北廊走入塔门，侧望真实梯间和桥。开廊范围内两层旧砌石不能遮回去，从桥右侧和上层廊贴边还能走到原落日事件。打评审包（会跑灯具更新）后，塔楼三块裁剪网格仍是 R7 版本。",
     "watch": [
       "Art/ParadoxSanctuary/Level_ParadoxSanctuary.unity",
       "Art/ParadoxSanctuary/V10_3/Lookdev/CinematicR7/*",
       "Scripts/Editor/ParadoxCampaignScene.cs",
       "Scripts/Editor/ParadoxCinematicR7*.cs",
       "Tests/EditMode/ParadoxCinematicR7Tests.cs",
-      "Tests/EditMode/NorthGalleryTests.cs"
+      "Tests/EditMode/NorthGalleryTests.cs",
+      "Scripts/Editor/ParadoxArcadeLamp.cs",
+      "Scripts/Editor/OperaChapterReviewBuild.cs"
     ],
     "EditMode": [
+      "ParadoxCinematicR7Tests.CampaignLampUpdate_KeepsApprovedR7Cuts",
       "ParadoxCinematicR7Tests.BridgeView_ExteriorFinishDoesNotCoverApprovedOpening",
       "ParadoxCinematicR7Tests.CampaignUsesApprovedCinematicTowerWithoutNewCollision",
-      "NorthGalleryTests.NorthGallery_KeepsRouteAndLampDatum"
+      "NorthGalleryTests.NorthGallery_KeepsRouteAndLampDatum(\"Assets/_Project/Art/ParadoxSanctuary/Level_ParadoxSanctuary.unity\")",
+      "NorthGalleryTests.NorthGallery_KeepsRouteAndLampDatum(\"Assets/_Project/Scenes/Sandbox_ParadoxSanctuary_V103.unity\")"
     ],
     "PlayMode": [
       "ParadoxSanctuaryPlayTests.PauseAtStreet_SummitRingsOnce_ThenReturnToMenu",

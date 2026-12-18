@@ -156,10 +156,18 @@ namespace NullSpace.EditorTools
         static void Save(string file, bool campaign)
         {
             var scene = EditorSceneManager.OpenScene(file, OpenSceneMode.Single);
-            if (campaign) Place(scene); else Dress(scene);
+            if (campaign) PlaceCampaign(scene); else Dress(scene);
             var art = scene.GetRootGameObjects().Single(go => go.name == "Paradox Sanctuary V10.3").transform.Find("ParadoxV103");
             ParadoxInteriorLighting.CheckLightmaps(art);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException(file);
+        }
+
+        /// <summary>The lamp pass for the saved campaign scene (also run by every opera review build).</summary>
+        internal static void PlaceCampaign(Scene scene)
+        {
+            Place(scene);
+            // Place re-mounts the tower fittings; keep the approved R7 cuts on top of them.
+            ParadoxCinematicR7.Apply(scene.GetRootGameObjects().Single(go => go.name == "Paradox Sanctuary V10.3").transform);
         }
 
         public static void UpdateCampaign() => Save(ParadoxCampaignScene.Path, true);

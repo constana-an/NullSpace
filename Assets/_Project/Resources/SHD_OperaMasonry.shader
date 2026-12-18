@@ -63,6 +63,131 @@ Shader "NullSpace/Opera/CourtMasonry"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
+            // Cinematic v2 (SanctuaryLook sets these globals; 0 in every other context = the old look).
+            float _SanctuaryV2Masonry, _SanctuaryV2Haze, _SanctuaryV2Detail;
+            // Scupper spouts on the court street wall (SanctuaryCourtWall): x west, x east, spout soffit y, wall z.
+            float4 _SanctuaryV2Scuppers;
+            float _SanctuaryV2Rain;   // streak/puddle gain from Look.json (masonryRain)
+            // Packed CC0 detail (ambientCG Concrete012): R albedo ratio, G roughness offset, BA normal XY. Linear.
+            TEXTURE2D(_SanctuaryV2DetailMap); SAMPLER(sampler_SanctuaryV2DetailMap);
+
+            half4 DetailTap(float2 uv)
+            {
+                // Two incommensurate scales so the 1.7 m tile never repeats visibly across an ashlar field.
+                half4 a = SAMPLE_TEXTURE2D(_SanctuaryV2DetailMap,sampler_SanctuaryV2DetailMap,uv*.59);
+                half4 b = SAMPLE_TEXTURE2D(_SanctuaryV2DetailMap,sampler_SanctuaryV2DetailMap,float2(uv.y,-uv.x)*1.83+.37);
+                return lerp(a,b,.38h);
+            }
+
+            // Triplanar detail: returns R/G in xy and a world-space normal offset in zw/w via out param.
+            half2 Detail(float3 p, half3 n, out half3 dn)
+            {
+                half3 w = pow(abs(n),4); w /= w.x+w.y+w.z;
+                half4 x = DetailTap(p.zy), y = DetailTap(p.xz), z = DetailTap(p.xy);
+                half2 nx = x.zw*2-1, ny = y.zw*2-1, nz = z.zw*2-1;
+                dn = half3(0,nx.y,nx.x)*w.x + half3(ny.x,0,ny.y)*w.y + half3(nz.x,nz.y,0)*w.z;
+                return x.xy*w.x + y.xy*w.y + z.xy*w.z;
+            }
+
+            float Hash3(float3 c)
+            {
+                c = frac(c*float3(.1031,.1030,.0973));
+                c += dot(c,c.yxz+33.33);
+                return frac((c.x+c.y)*c.z);
+            }
+
+            float ValueNoise(float3 x)
+            {
+                float3 i = floor(x), f = frac(x);
+                f = f*f*(3-2*f);
+                return lerp(lerp(lerp(Hash3(i),Hash3(i+float3(1,0,0)),f.x),
+                                 lerp(Hash3(i+float3(0,1,0)),Hash3(i+float3(1,1,0)),f.x),f.y),
+                            lerp(lerp(Hash3(i+float3(0,0,1)),Hash3(i+float3(1,0,1)),f.x),
+                                 lerp(Hash3(i+float3(0,1,1)),Hash3(i+float3(1,1,1)),f.x),f.y),f.z);
+            }
+
+            // Weathering for the water court only (z below the street arch): broad tonal patches so
+            // large ashlar fields stop reading as one flat colour, rain streaks under ledges, and a
+            // darker, damper band above each walking level. Albedo and gloss only; geometry untouched.
+            void Weather(float3 p, half3 n, inout SurfaceData stone)
+            {
+                half amount = _SanctuaryV2Masonry * (1-smoothstep(11.5,13.5,p.z));
+                if (amount <= 0) return;
+                half wall = 1-abs(n.y);
+                if (_SanctuaryV2Detail > 0)
+                {
+                    half3 unused;
+                    half2 d = Detail(p,n,unused);
+                    half k = amount*_SanctuaryV2Detail;
+                    stone.albedo *= 1 + k*(d.x-.5h)*4.2h;          // grain std ≈ ±15 %
+                    stone.smoothness = saturate(stone.smoothness - k*(d.y-.5h)*1.1h);
+                }
+                float broad = ValueNoise(p*.31) * .62 + ValueNoise(p*.93+7.1) * .38;
+                half tone = lerp(.84h,1.09h,broad);
+                stone.albedo *= lerp(1,tone,amount);
+                // Streaks: stretched noise, strongest on walls a little below each coping line.
+                float streakN = ValueNoise(float3(p.x*2.3+p.z*2.3,p.y*.22,p.z*.4+p.x*.4));
+                half streak = smoothstep(.52,.86,streakN) * wall;
+                stone.albedo *= 1 - amount*.22h*streak;
+                stone.smoothness = lerp(stone.smoothness, stone.smoothness*.75h, amount*streak);
+                // Soiled foot of each wall above the court paving (y≈-4.5), the stair landing (1.5) and the upper deck (7.4).
+                float foot = min(min(abs(p.y+4.45),abs(p.y-1.55)),abs(p.y-7.45));
+                half grime = (1-smoothstep(.05,.85,foot)) * wall * (.6+.4*ValueNoise(p*1.7));
+                stone.albedo *= lerp(half3(1,1,1),half3(.74,.76,.75),amount*grime);
+                // Trodden centres of horizontal surfaces are slightly polished, edges matte.
+                half up = saturate(n.y);
+                // Rain from the two scuppers: a dark, glossier streak that widens and fades down the ashlar, and a
+                // shallow puddle where the east spout lands on the landing (the west one falls into the slot).
+                float4 sc = _SanctuaryV2Scuppers;
+                if (sc.w != 0)
+                {
+                    float onWall = smoothstep(.6,.9,-(float)n.z) * (1-smoothstep(.12,.45,abs(p.z-sc.w)));
+                    float below = sc.z - p.y;
+                    // fine vertical runnels: high-contrast stretched noise, so the streak has edges the eye can hold
+                    float runnel = ValueNoise(float3(p.x*26.0, p.y*.18, 3.1))*.65 + ValueNoise(float3(p.x*9.0, p.y*.4, 5.7))*.35;
+                    float stripes = smoothstep(.28,.62,runnel);
+                    float w = .06 + .032*max(below,0.0);
+                    float fall = smoothstep(0.0,.25,below) * (1-smoothstep(3.5,7.5,below));
+                    float dxW = (p.x - sc.x)/w, dxE = (p.x - sc.y)/w;
+                    float wet = saturate(max(exp(-dxW*dxW), exp(-dxE*dxE)) * fall * onWall * stripes * (float)amount * _SanctuaryV2Rain);
+                    // Darken the diffuse firmly and raise gloss only a little: at the grazing angles this wall is seen
+                    // from, a glossy streak mirrors the bright sky and cancels its own darkening.
+                    // pale calcite fringe just outside the wet core
+                    float coreW = exp(-dxW*dxW*.45), coreE = exp(-dxE*dxE*.45);
+                    float fringe = saturate((max(coreW,coreE) - max(exp(-dxW*dxW*1.6), exp(-dxE*dxE*1.6))) * fall * onWall
+                                            * (float)amount * _SanctuaryV2Rain * .35);
+                    stone.albedo = stone.albedo * (half3)lerp(float3(1,1,1),float3(.42,.46,.49),wet);
+                    stone.albedo = (half3)lerp((float3)stone.albedo, float3(.86,.84,.78), fringe*.45);
+                    stone.smoothness = (half)lerp((float)stone.smoothness,.6,wet*.45);
+                    // puddle under the east spout tip (spout reaches .62 m out, falls ~.25 m further)
+                    float2 q = float2(p.x-sc.y, p.z-(sc.w-.86));
+                    half pool = smoothstep(.75h,.95h,up) * (1-smoothstep(1.2,1.9,abs(p.y-1.5)*10+1.2))
+                              * (1-smoothstep(.35,.85,length(q*float2(.8,1.15)) + .18*ValueNoise(float3(p.xz*2.3,7))));
+                    pool = saturate(pool*amount*_SanctuaryV2Rain);
+                    stone.albedo *= lerp(half3(1,1,1),half3(.55,.6,.64),pool);
+                    stone.smoothness = lerp(stone.smoothness,.88h,pool);
+                }
+                // SanctuaryLook tags the dark substructure stone with _Parallax = 2 (this pass has no parallax map).
+                // Its walls stay dark, but where it was laid as court paving it reads as a hole in the floor once the
+                // low sun shades it: warm it to the pale limestone of the neighbouring flags.
+                // Honed wall faces under the detail normals break the sky reflection into cold sparkle (portal piers).
+                stone.smoothness = lerp(stone.smoothness, min(stone.smoothness,.55h), amount*smoothstep(.6h,.9h,wall));
+                if (_Parallax > 1.5h)
+                {
+                    half pave = amount*smoothstep(.75h,.95h,up);
+                    half3 lift = _Parallax > 2.5h ? half3(1.42,1.32,1.16) : half3(1.62,1.42,1.16);
+                    stone.albedo *= lerp(half3(1,1,1),lift,pave);
+                    // Terrace soffits over the court arcades (approved arcade round): the substructure seen from
+                    // below only gets ambient light, so lift it a little toward the coping stone of the new beams.
+                    if (_Parallax < 2.5h)
+                    {
+                        half soffit = amount*smoothstep(.75h,.95h,-n.y);
+                        stone.albedo *= lerp(half3(1,1,1),half3(1.95,1.82,1.6),soffit);
+                    }
+                }
+                stone.smoothness = lerp(stone.smoothness, saturate(stone.smoothness+.08h*(ValueNoise(p*.6)-.3h)), amount*up);
+            }
+
             float Pool(float2 delta)
             {
                 return exp2(-dot(delta,delta));
@@ -149,7 +274,14 @@ Shader "NullSpace/Opera/CourtMasonry"
                 stone.normalTS = normalize(stone.normalTS);
                 stone.smoothness *= .93-.18*distant;
                 InputData data;
+                Weather(p,n,stone);
                 InitializeInputData(i,stone.normalTS,data);
+                half detailN = _SanctuaryV2Masonry*_SanctuaryV2Detail*(1-smoothstep(11.5,13.5,p.z))*(1-.6h*distant);
+                if (detailN > 0)
+                {
+                    half3 dn; Detail(p,n,dn);
+                    data.normalWS = normalize(data.normalWS + dn*(.3h*detailN)); // stronger tilts trade raking sun for sky reflection
+                }
                 InitializeBakedGIData(i,data);
                 // Vary the stone along the damp base. No animated or sub-pixel grain.
                 float dry = smoothstep(-5,-.45,p.y+.31*sin(p.x*1.8+p.z*.91));
@@ -178,8 +310,10 @@ Shader "NullSpace/Opera/CourtMasonry"
                 // Blue air between the arches, fading before the indoor route.
                 half veil = smoothstep(14,35,distanceWS)*(1-smoothstep(9,14,p.z))
                             * smoothstep(-29,-15,p.x) * smoothstep(-40,-27,p.z);
-                lit.rgb = lerp(lit.rgb,half3(.076,.135,.225),.29h*veil);
-                lit.rgb = lerp(lit.rgb,half3(.084,.136,.213),haze);
+                // v2: the screen-space Sanctuary atmosphere takes over the hand-placed blue veil.
+                half oldHaze = 1-_SanctuaryV2Haze;
+                lit.rgb = lerp(lit.rgb,half3(.076,.135,.225),.29h*veil*oldHaze);
+                lit.rgb = lerp(lit.rgb,half3(.084,.136,.213),haze*oldHaze);
                 return half4(MixFog(lit.rgb,data.fogCoord),1);
             }
             ENDHLSL

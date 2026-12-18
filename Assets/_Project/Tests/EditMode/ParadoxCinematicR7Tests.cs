@@ -58,6 +58,22 @@ namespace NullSpace.Tests.EditMode
             finally{EditorSceneManager.ClosePreviewScene(scene);}
         }
 
+        // Cinematic v2 (2026-12-17): every opera review build ran ParadoxArcadeLamp.UpdateCampaign, which re-mounted
+        // the tower fittings and saved the campaign with three uncut meshes (InnerFriezeOpen, RetainedFittings,
+        // SkySoffitOpen), so review players silently lost part of the approved R7 opening.
+        [Test]
+        public void CampaignLampUpdate_KeepsApprovedR7Cuts()
+        {
+            var scene=EditorSceneManager.OpenPreviewScene(ParadoxCampaignScene.Path);
+            try
+            {
+                CollectionAssert.IsEmpty(ParadoxCinematicR7.MissingCuts(scene),"saved campaign");
+                ParadoxCinematicR7.RunCampaignLampUpdate(scene);
+                CollectionAssert.IsEmpty(ParadoxCinematicR7.MissingCuts(scene),"after the campaign lamp update");
+            }
+            finally{EditorSceneManager.ClosePreviewScene(scene);}
+        }
+
         [Test]
         public void CampaignUsesApprovedCinematicTowerWithoutNewCollision()
         {

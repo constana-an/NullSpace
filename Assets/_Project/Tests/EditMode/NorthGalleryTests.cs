@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace NullSpace.Tests
+namespace NullSpace.Tests.EditMode
 {
     public class NorthGalleryTests
     {

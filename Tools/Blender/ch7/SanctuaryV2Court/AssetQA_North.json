@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/SanctuaryV2Court/SanctuaryV2North.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2North_Balustrade.fbx",
+      "pass": true,
+      "triangles": 24324,
+      "size_m": [
+        55.48,
+        3.83,
+        0.752
+      ],
+      "lowest_z": 10.478,
+      "materials": [
+        "M_PS_V2Court_Trim"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: asset lowest point z=10.478 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}
