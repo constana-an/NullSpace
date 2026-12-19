@@ -1,0 +1,77 @@
+{
+ "level": "Level_C8_BorrowedScenery",
+ "width": 1920,
+ "height": 1080,
+ "shots": [
+  {
+   "name": "G01_bamboo_relief",
+   "eye": {
+    "x": 16.8,
+    "y": 1.61,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": 12
+  },
+  {
+   "name": "G02_corridor_panels",
+   "eye": {
+    "x": 28.3,
+    "y": 9.61,
+    "z": 15.0
+   },
+   "yaw": 30,
+   "pitch": 0
+  },
+  {
+   "name": "G03_corridor_panels2",
+   "eye": {
+    "x": 28.3,
+    "y": 9.61,
+    "z": 11.5
+   },
+   "yaw": 40,
+   "pitch": 0
+  },
+  {
+   "name": "G05_falls_north",
+   "eye": {
+    "x": 55.2,
+    "y": 9.61,
+    "z": 8.4
+   },
+   "yaw": 0,
+   "pitch": 8
+  },
+  {
+   "name": "F02_fall_bridge",
+   "eye": {
+    "x": 64,
+    "y": 9.61,
+    "z": 8
+   },
+   "yaw": 270,
+   "pitch": 0
+  },
+  {
+   "name": "F09_bamboo_bay",
+   "eye": {
+    "x": 12,
+    "y": 1.61,
+    "z": 0.04
+   },
+   "yaw": 90,
+   "pitch": 6
+  },
+  {
+   "name": "F10_study_corridor",
+   "eye": {
+    "x": 27.6,
+    "y": 9.61,
+    "z": 9
+   },
+   "yaw": 15,
+   "pitch": 2
+  }
+ ]
+}

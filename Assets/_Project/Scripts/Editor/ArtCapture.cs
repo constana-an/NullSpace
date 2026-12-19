@@ -103,6 +103,9 @@ namespace NullSpace.EditorTools
             /// <summary>Optional, with <see cref="room"/>: turn that rotatable room this many degrees about its axis for the
             /// shot (mid-rotation; e.g. 45 = the half-turn view the review 2026-12-08 asks for). Eye stays in world space.</summary>
             public float roomAngle;
+            /// <summary>Optional: scene paths (from the scene root, '/' separated, ';' between paths) of inactive objects to
+            /// show for this shot only, e.g. a borrowed piece that appears in play after a window is used.</summary>
+            public string show;
         }
 
         [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
@@ -153,6 +156,26 @@ namespace NullSpace.EditorTools
                         yaw += shell.transform.eulerAngles.y;
                     }
                     string path = Path.Combine(folder, s.name + ".png");
+                    var shown = new List<GameObject>();
+                    foreach (string p in (s.show ?? "").Split(';').Select(x => x.Trim()).Where(x => x.Length > 0))
+                    {
+                        // A segment "name#k" picks the k-th sibling of that name (0 = first).
+                        Transform t = null;
+                        foreach (string seg in p.Split('/'))
+                        {
+                            int hash = seg.LastIndexOf('#');
+                            string n = hash < 0 ? seg : seg.Substring(0, hash);
+                            int k = hash < 0 ? 0 : int.Parse(seg.Substring(hash + 1));
+                            IEnumerable<Transform> pool = t == null
+                                ? UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects().Select(g => g.transform)
+                                : t.Cast<Transform>();
+                            t = pool.Where(c => c.name == n).Skip(k).FirstOrDefault();
+                            if (t == null) break;
+                        }
+                        if (t == null) throw new InvalidDataException($"[ArtCapture] {file}: {s.name}: no object '{p}' to show");
+                        for (Transform u = t; u != null; u = u.parent)
+                            if (!u.gameObject.activeSelf) { u.gameObject.SetActive(true); shown.Add(u.gameObject); }
+                    }
                     if (s.zonesLit)
                     {
                         foreach (var w in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.SchoolLightWash>(FindObjectsInactive.Include, FindObjectsSortMode.None)) w.ApplyForCapture(1f);
@@ -198,6 +221,7 @@ namespace NullSpace.EditorTools
                         foreach ((RoomShell shell, RoomShell.Snapshot was) in posed) shell.RestoreSnapshot(was);
                         if (posed.Count > 0) NullSpace.Rendering.FaceDownMarks.RefreshAll();
                         look?.RestoreAfterCapture();
+                        for (int i = shown.Count - 1; i >= 0; i--) shown[i].SetActive(false);
                     }
                     Debug.Log($"[ArtCapture] shot {s.name} {group.Key} eye={eye} yaw={yaw:0.#} pitch={s.pitch:0.#} -> {path}");
                 }

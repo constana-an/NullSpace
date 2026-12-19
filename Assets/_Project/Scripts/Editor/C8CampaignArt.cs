@@ -226,6 +226,11 @@ namespace NullSpace.EditorTools
                 foreach (Transform part in batch) part.gameObject.layer=1;
                 R2Blockout(batch);
             }
+            // P8 round 3 (P8_R3.md): lettered board and two eave lanterns at the tower door, the carved relief in
+            // the bamboo stair bay and the four hanging panels in the study corridor. Visual only, no colliders.
+            foreach (var group in new[]{"TowerFront","BambooRelief","CorridorPanels"})
+            foreach (Transform part in art.Place(yard,group,Vector3.zero,split:true))
+                part.gameObject.layer=1;
             var podium=yard.Find("Geometry/PavilionBase");
             if (podium && !podium.GetComponent<Collider>())
             {
@@ -431,6 +436,7 @@ namespace NullSpace.EditorTools
         void Plant(string piece, Vector3 at, float size=1, float yaw=0)
         {
             if (piece=="Plum") { BlossomTree(at,size,yaw); return; }
+            if (piece=="Willow") { Willow(yard,at,size,yaw,Mathf.RoundToInt(at.x*11+at.z*5),true); return; }
             art.Place(yard,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
         }
 

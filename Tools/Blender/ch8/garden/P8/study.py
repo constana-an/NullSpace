@@ -432,19 +432,150 @@ def gorge_pier(name, cx, cut_ends):
         for i in range(9):
             box(ash, cx + sx * (hx + .052), 2.83, -2.48 + i * .62, .11, .18, .20)
     for sx in cut_ends:                                            # cutwaters, pointed into the stream
-        box(ash, cx + sx * hx, -.30, 0, 1.60, 2.10, 1.60, yaw=45)
-        box(ash, cx + sx * hx, .81, 0, 1.70, .12, 1.70, yaw=45)
-        box(moss, cx + sx * hx, -.905, 0, 1.63, .19, 1.63, yaw=45)
+        # Round 3 (P8_R3.md, frame 01380): the single smooth block read as a grey box standing in the water. Four
+        # courses step back over a recessed core (2 cm joints), under a stepped cap; the moss stays at the waterline.
+        x = cx + sx * hx
+        box(ash, x, -.315, 0, 1.40, 2.03, 1.40, yaw=45)            # core, y -1.33..0.70
+        for k, w in enumerate((1.62, 1.56, 1.50, 1.44)):
+            box(ash, x, -1.11 + k * .50, 0, w, .48, w, yaw=45)
+        for k, w in enumerate((1.54, 1.20, .84)):
+            box(ash, x, .71 + k * .08, 0, w, .10, w, yaw=45)
+        box(moss, x, -.905, 0, 1.66, .19, 1.66, yaw=45)
 
 
 gorge_pier('GorgePierD', 40.0, (-1, 1))
 gorge_pier('GorgePierGate', 61.0, (-1,))
 
+# ---------------------------------------------------------------- round 3: 塔前收尾 (P8_R3.md)
+# TowerFront: the blank gilt board over the tower door (imported tower, Peak.fbx; board face at z 67.421, 1.11 × 0.24 m
+# centred x 23.4, y 10.642) gets a black field 8 mm proud and raised gilt characters 云外孤塔, cut from a static Noto
+# Serif SC instance (OFL; local only, see ThirdPartyLicenses). Two paper lanterns hang from the eave soffit (10.967)
+# outside the door bay; their centres become warm point lights. Lantern bottoms stay 2.15 m above the terrace (8.0).
+zone = 'TowerFront'
+glyphs = defaultdict(list)                                      # (group, tone) -> mesh objects in Blender space
+PZ = 67.4206
+box(dark, 23.4, 10.642, PZ - .003, 1.05, .19, .010)              # field: z PZ-.008..PZ+.002, front 8 mm proud
+font_path = next((p for p in (root/'LocalFonts/NotoSerifSC/instances/NotoSerifSC-Plaque.ttf',
+                              Path.home()/'Dev/NullSpace/LocalFonts/NotoSerifSC/instances/NotoSerifSC-Plaque.ttf')
+                  if p.exists()), None)
+assert font_path, 'missing LocalFonts/NotoSerifSC/instances/NotoSerifSC-Plaque.ttf (see Documentation/GDD/c8/Latest/P8_R3.md)'
+font = bpy.data.fonts.load(str(font_path))
+for k, ch in enumerate('云外孤塔'):
+    curve = bpy.data.curves.new(f'glyph{k}', 'FONT')
+    curve.body = ch
+    curve.font = font
+    curve.size = .165
+    curve.align_x = 'CENTER'
+    curve.extrude = .0035                                       # 7 mm deep
+    obj = bpy.data.objects.new(f'glyph{k}', curve)
+    scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    lo = Vector([min(v.co[i] for v in mesh.vertices) for i in range(3)])
+    hi = Vector([max(v.co[i] for v in mesh.vertices) for i in range(3)])
+    mid = (lo + hi) / 2
+    # glyph plane XY facing +Z -> game plane facing -z (Blender -y). Back 2 mm into the field, face 5 mm proud.
+    gx, gy = 23.4 + (k - 1.5) * .235, 10.642
+    m = (Matrix.Translation((gx, PZ - .0095, gy)) @ Matrix.Rotation(math.radians(90), 4, 'X')
+         @ Matrix.Translation(-mid))
+    mesh.transform(m)
+    bpy.data.objects.remove(obj)
+    glyphs[zone, trim].append(mesh)
+for sx in (-1, 1):
+    lantern(23.4 + sx * 1.464, 10.50, 67.47, hang=.25)
+
+# ---------------------------------------------------------------- round 3: the two blank walls (approved 2026-12-18, P8_R3.md §7)
+# BambooRelief: a carved landscape in the stair bay's bluestone panel (face x 19.90, y 0.45..2.95, z +-0.95). Every
+# piece stands at most 12 mm proud (front >= 19.888), so nothing reaches x 19.8 where stair B heads into the bay.
+zone = 'BambooRelief'
+RX = 19.90
+carved = [0]
+def relief(t, y, z, w, h, proud, angle=0.0):
+    """Slab on the panel face: w along z, h along y, front `proud` metres in front of the face. Overlapping fronts
+    differ by >= 1.2 mm; each back sits at its own depth inside the 10 cm panel (QA coplanar tolerance is 1 mm)."""
+    back = .0045 + .0012 * carved[0]
+    carved[0] += 1
+    box(t, RX + (back - proud) / 2, y, z, proud + back, h, w, pitch=angle)
+# Dark ground inside the border, 2.5 mm proud, so the carving reads light on dark. Every carved piece stands at
+# least 1 mm in front of it (the shallowest far slope is 4 mm proud of the panel).
+box(dark, RX + .00075, 1.70, 0, .0045, 2.14, 1.55)               # x 19.8985..19.903, inside the fillets
+for sz in (-1, 1):                                                # sunk border: two fillets
+    relief(ash, 1.70, sz * .86, .05, 2.36, .010)
+    relief(ash, 1.70, sz * .80, .02, 2.24, .006)
+for sy in (-1, 1):
+    relief(ash, 1.70 + sy * 1.15, 0, 1.70, .05, .0115)              # laps the side fillets 1.5 mm proud of them
+    relief(ash, 1.70 + sy * 1.09, 0, 1.60, .02, .0075)
+for k in range(3):                                                # moon, top right
+    relief(ash, 2.42, .42, .20, .20, .005 + .0012 * k, angle=k * 30)
+for z, peak, half, d in ((-.45, 2.10, .38, .004), (.05, 2.30, .46, .007), (.48, 1.95, .34, .0033)):
+    for sz in (-1, 1):                                            # far peaks: two slopes each
+        L = math.hypot(half, peak - 1.20)
+        ang = math.degrees(math.atan2(peak - 1.20, half))
+        relief(ash, (peak + 1.20) / 2, z + sz * half / 2, L, .07, d + .0012 * (sz > 0), angle=-sz * ang)
+for k in range(5):                                                # near ridge, nearer and deeper
+    relief(ash, .95 + .06 * (k % 2), -.62 + .31 * k, .34, .30 + .08 * (k % 3), .0095 + .0012 * k, angle=(-1) ** k * 14)
+relief(ash, .70, 0, 1.49, .06, .008)                              # water line
+for k in range(4):                                                # pine bough reaching in from the left
+    relief(ash, 1.62 - .05 * k, -.70 + .16 * k, .22, .045, .008 + .0012 * k, angle=-18 + 9 * k)
+
+# CorridorPanels: framed hanging panels (挂屏) on the plaster band of the study corridor's east wall (inner face
+# x 29.6035, band y 8.98..10.28), either side of the posts at z 13.62 and 17.14; no openings, sightlines unchanged.
+zone = 'CorridorPanels'
+WX = 29.6035
+for zc in (13.62, 17.14):
+    for sz in (-1, 1):
+        z = zc + sz * .43
+        box(wood, WX - .014, 9.63, z, .034, 1.00, .56)               # frame, 3 mm into the plaster
+        box(cloth, WX - .033, 9.63, z, .008, .86, .44)                # painted field 3.7 cm proud
+        box(trim, WX - .012, 10.15, z, .03, .05, .03)                 # hook, seated on the frame head
+        for dy in (-.43, .43):
+            box(wood, WX - .038, 9.63 + dy, z, .012, .03, .52)        # rails over the field
+        # Inlaid lacquer pictures on the silk (刻漆挂屏, face x 29.5665): the outer pair are landscapes, the inner pair
+        # (beside each post) bamboo. Pieces that cross step 1.2 mm in depth (QA coplanar tolerance 1 mm).
+        def ink(y, zz, w, h, angle=0.0, k=0, tone=dark):
+            f, bk = WX - .041 - .0012 * k, WX - .027 + .0012 * k      # inlay: fronts and backs 1.2 mm apart, backs in the frame
+            box(tone, (f + bk) / 2, y, z + zz, bk - f, h, w, pitch=angle)
+        landscape = (zc == 13.62) == (sz < 0)
+        if landscape:
+            for n, (zz, peak, half) in enumerate(((-.07, 9.92, .12), (.08, 10.02, .14))):
+                L = math.hypot(half, peak - 9.62)
+                ang = math.degrees(math.atan2(peak - 9.62, half))
+                for sgn in (-1, 1):
+                    ink((peak + 9.62) / 2, zz + sgn * half / 2, L, .022, -sgn * ang, k=2 * n + (sgn > 0))
+            for k in range(3):                                         # sun, upper corner of the silk (top 10.06)
+                ink(9.95, -.13, .07, .07, k * 30, k=k, tone=red)
+            ink(9.50, 0, .30, .012, k=4)                               # far shore
+            ink(9.40, -.06, .10, .016, k=5)                            # boat
+            ink(9.43, -.06, .006, .06, k=6)
+        else:
+            for n, zz in enumerate((-.06, .05)):                       # two stems with nodes
+                ink(9.63, zz, .014, .74, 3 - 6 * n, k=n)
+                for j in range(5):
+                    ink(9.33 + j * .15, zz, .03, .006, k=2 + n)
+            for j in range(7):                                         # leaves hanging from the upper nodes
+                ink(9.95 - .07 * (j % 3), -.02 + .05 * (j % 4) - .06, .12, .016, -30 + 22 * (j % 3), k=4 + j)
+
 # ---------------------------------------------------------------- export (same contract as P6/passage.py)
 records = []
-for (group, tone), members in parts.items():
+for (group, tone) in list(parts) + [k for k in glyphs if k not in parts]:
+    members = parts.get((group, tone), [])
     name = f'SM_C8_P8_{group}_{tone}'
     bm = bmesh.new()
+    for source in glyphs.get((group, tone), []):
+        g = bmesh.new()
+        g.from_mesh(source)
+        bmesh.ops.remove_doubles(g, verts=g.verts, dist=1e-6)
+        bmesh.ops.triangulate(g, faces=g.faces)                    # outline fill leaves 0.1 mm slivers
+        bmesh.ops.dissolve_degenerate(g, edges=g.edges, dist=2e-4)
+        for _ in range(50):                                        # collapse remaining long slivers
+            bad = [f for f in g.faces if f.is_valid and f.calc_area() <= 2e-9]
+            if not bad: break
+            bmesh.ops.collapse(g, edges=[min(bad[0].edges, key=lambda e: e.calc_length())])
+        g.verts.index_update()
+        index = [bm.verts.new(v.co) for v in g.verts]
+        for f in g.faces:
+            bm.faces.new([index[v.index] for v in f.verts])
+        g.free()
     for matrix in members:
         verts = bmesh.ops.create_cube(bm, size=1, matrix=matrix)['verts']
         width = min(matrix.to_scale())

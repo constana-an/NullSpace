@@ -1,5 +1,10 @@
 Shader "NullSpace/C8/P5/Shallows"
 {
+    Properties
+    {
+        // 1 = P8 round 3 entry-pool water (depth, Fresnel sky). 0 = the old mint surface, for A/B captures only.
+        _Court ("Entry pool depth and sky", Float) = 1
+    }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -12,6 +17,7 @@ Shader "NullSpace/C8/P5/Shallows"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "C8Daylight.hlsl"
             #include "C8Mist.hlsl"
+            float _Court;
             struct Varyings { float4 clip:SV_POSITION; float3 world:TEXCOORD0; };
             Varyings Vert(float3 p:POSITION)
             {
@@ -62,6 +68,37 @@ Shader "NullSpace/C8/P5/Shallows"
                 ripple+=.31*surge*crest;
                 Light sun=GardenSun(i.world);
                 float shadow=sun.shadowAttenuation;
+                // P8 round 3 (2026-12-18): the entry pool read as an opaque mint floor. Depth tone from the
+                // coping inward, a Fresnel sky reflection instead of the mint wash, rain rings as slope only, and
+                // cast shadows that dim only the reflected sun and a little scattered light.
+                UNITY_BRANCH if(court && _Court>0)
+                {
+                    float deep=smoothstep(.06,2.4,edge+.18*(eddy-.5));
+                    half3 bed=lerp(half3(.13,.25,.21),half3(.10,.21,.18),saturate(eddy));
+                    half3 body=lerp(bed,half3(.022,.105,.112),deep);
+                    // Ripple and ring slope: the rings bend the reflection, they are not painted on.
+                    float2 slope=float2(.05*(eddy-.5),.045*ripple)+float2(.6,.8)*rings*.09;
+                    half3 nn=normalize(half3(slope.x,1,slope.y));
+                    half3 ray=reflect(-v,nn);
+                    half up=saturate(ray.y);
+                    half3 flatSun=normalize(half3(sun.direction.x,0,sun.direction.z));
+                    half toward=saturate(dot(normalize(half3(ray.x,0,ray.z)),flatSun));
+                    half3 sky=lerp(unity_FogColor.rgb*1.1,half3(.40,.56,.74),smoothstep(.02,.55,up));
+                    sky=lerp(sky,half3(1.25,.80,.46),toward*toward*toward*(1-smoothstep(.05,.4,up))*.8);
+                    float2 cp=ray.xz/(.16+up)*1.9+t*.003;
+                    half cloud=smoothstep(.42,.72,CloudNoise(cp)*.6+CloudNoise(cp*2.3)*.4);
+                    sky=lerp(sky,half3(.82,.80,.76)*(.8+.3*toward),cloud*.55*smoothstep(.04,.3,up));
+                    half fres=.025+.975*pow(1-saturate(dot(nn,v)),5);
+                    fres=min(fres,.82);
+                    half3 c=lerp(body*(.82+.18*shadow),sky,fres*(.78+.22*shadow));
+                    // Wet coping line, and the low sun on the ripples.
+                    float d=edge+.048*ripple+.06*(eddy-.5);
+                    c*=1-.42*(1-smoothstep(.005,.30,d));
+                    half spec=pow(saturate(dot(ray,sun.direction)),700);
+                    c+=sun.color*shadow*min(.35,spec*1.2)*nearby;
+                    c+=half3(.05,.06,.055)*smoothstep(.5,.9,rings)*nearby*.5;
+                    return half4(GardenAir(c,i.world),1);
+                }
                 float bank=smoothstep(.04,1.64,edge+ripple*.13);
                 float3 jade=lerp(float3(.016,.066,.064),float3(.054,.221,.226),bank);
                 float facing=pow(1-saturate(v.y),3);

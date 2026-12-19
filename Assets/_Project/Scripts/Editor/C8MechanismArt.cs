@@ -252,6 +252,22 @@ namespace NullSpace.EditorTools
                 }
             }
 
+            // P8 round 3 (frame 06060): the red chip under the H corridor's posts read as a flat red box at full
+            // size. A lacquered drum base in a unit cube; the chip keeps its own scale, position and red cue.
+            public void PierSocket()
+            {
+                Block(new(0,-.43f,0),new(1,.14f,1),Slate);
+                Block(new(0,-.335f,0),new(.94f,.05f,.94f),Bronze);
+                Block(new(0,-.02f,0),new(.86f,.58f,.86f),Red);
+                Block(new(0,.29f,0),new(.9f,.05f,.9f),Bronze);
+                Block(new(0,.405f,0),new(.8f,.17f,.8f),Lacquer);
+                foreach(int s in Signs)
+                {
+                    Block(new(s*.435f,-.02f,0),new(.02f,.2f,.2f),Brass,Quaternion.Euler(45,0,0));
+                    Block(new(0,-.02f,s*.435f),new(.2f,.2f,.02f),Brass,Quaternion.Euler(0,0,45));
+                }
+            }
+
             public void StairInsert()
             {
                 Block(Vector3.zero,new(.262f,.198f,.319f),Oxblood);
