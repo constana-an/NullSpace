@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // Isolated development runner only. Never loads or writes either candidate's save file.
 public static class ModelCityChapterStitch
 {
-    public const string Identifier = "com.nullspace.modelcity.p2oner09";
+    public const string Identifier = "com.nullspace.modelcity.p3samedesk";
     public const string CityScene = "ModelCity_P0";
     public const string PairScene = "Q05_Q06_LinkedStudy";
     const int Schema = 1;
@@ -109,6 +109,7 @@ public static class ModelCityChapterStitch
     {
         if (!Active || switching || !city.AtStudyGate() ||
             !Commit(With(PairScene,city.StudyDoorCheckpoint(),state.pair))) return false;
+        ModelCitySound.Cue("workshop_return",city.Body.position+city.Body.forward*.62f+Vector3.up*.85f,city.playerCamera,.73f,.99f,"red_gate_to_glass");
         Open(PairScene);
         return true;
     }
@@ -119,6 +120,12 @@ public static class ModelCityChapterStitch
             !Commit(With(CityScene,state.city,pair.Encode()))) return false;
         Open(CityScene);
         return true;
+    }
+
+    public static void ProfileFixture(string name)
+    {
+        if(Test && Phase=="beyond" && (Array.IndexOf(Environment.GetCommandLineArgs(),"-city-p3u-film")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-city-p3v-film")>=0))
+            File.Copy(FilePath,Path.Combine(qaFolder,"profile-"+name+".json"),true);
     }
 
     public static void Finish(int code,string proof)

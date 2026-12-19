@@ -9,7 +9,7 @@ public static class ModelCityChapterStitchBuild
     public static void Mac()
     {
         try {
-            const string name="The Model City P2 One Room R09";
+            const string name="The Model City P3 Same Desk";
             if(PlayerSettings.productName!=name || PlayerSettings.usePlayerLog ||
                PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Standalone)!=ModelCityChapterStitch.Identifier)
                 throw new Exception("Unsafe build identifier or logs enabled");

@@ -50,9 +50,17 @@ public sealed partial class ModelCityQ056
            }
            EndNeed((new Vector2(Body.position.x-goal.x,Body.position.z-goal.z)).magnitude<.063f,"movie reaches the actual path point");
         }
-        for(int i=0;i<15;i++)Shot(180,0);
-        Walk(VEnd(-1.59f,-.24f,-7.05f),180,1.4f);
-        Walk(VEnd(-5.05f,-.24f,-9.3f),189,0);
+        void Witness(string name){
+           string f=Path.Combine(qa,"p3a-walkstills");Directory.CreateDirectory(f);
+           File.Copy(Path.Combine(qa,"movie",$"{ordinal-1:D4}.jpg"),Path.Combine(f,name+".jpg"),true);
+           File.AppendAllText(Path.Combine(qa,"p3a-native-path.txt"),FormattableString.Invariant($"{name}: native walking frame {ordinal-1:D4}, eyes {Eyes.transform.position:F3}, yaw {Body.eulerAngles.y:F1}, vertical FOV {Eyes.fieldOfView:F0}.\n"));
+        }
+        var pencil=beyond.exactStudio.parent.GetComponentsInChildren<Transform>(true).Single(t=>t.name=="Outer carpenter pencil (same six opening meshes at 50x)");
+        var pose=pencil.position;var pieces=pencil.GetComponentsInChildren<MeshFilter>(true);
+        EndNeed(pieces.Length==6&&pieces.All(m=>m.sharedMesh),"genuine six-piece pencil retained in the more expansive room");
+        for(int i=0;i<15;i++)Shot(180,0);Witness("01_real_red_door");
+        Walk(VEnd(-1.59f,-.24f,-7.05f),180,1.4f);Witness("02_one_continuous_crossing");
+        Walk(VEnd(-5.05f,-.24f,-9.3f),189,0);Witness("03_the_point_on_the_plan");
         Walk(VEnd(-3.96f,-.24f,-14.10f),167,11.1f);
         Walk(VEnd(-1.93f,-.24f,-16.13f),217,27.5f);
         EndNeed(beyond.Active&&beyond.State.finished,"near-edge look-down must stand on the old real mat, no fall");
@@ -62,7 +70,8 @@ public sealed partial class ModelCityQ056
           float t=Mathf.SmoothStep(0,1,i/69f);
           Shot(Mathf.Lerp(177,34,t),Mathf.Lerp(12.7f,-9.4f,t));
         }
-        for(int i=0;i<27;i++)Shot(34,-9.4f);
+        for(int i=0;i<27;i++)Shot(34,-9.4f);Witness("04_return_to_the_same_open_red_door");
+        EndNeed(Vector3.Distance(pencil.position,pose)<.001f,"true pencil stays on the original table while the player's feet move");
         var exactDesk=beyond.exactStudio.GetComponentsInChildren<MeshRenderer>(true).Single(t=>t.name=="SM_MC_L0_CentralDraftingTable_Main");
         var lamp=beyond.exactStudio.parent.GetComponentsInChildren<MeshRenderer>(true).Single(t=>t.name=="Same spun brass lamp at workshop scale at the real 50:1 scale");
         var dIn=Eyes.WorldToViewportPoint(exactDesk.bounds.center);var lampIn=Eyes.WorldToViewportPoint(lamp.bounds.center);
@@ -98,13 +107,45 @@ public sealed partial class ModelCityQ056
            EndTo(VEnd(.81f,0,-2.48f));var w=q.witness.position;
            EndTo(VEnd(.81f,0,-1.05f));EndNeed(q.CloseToTable&&Vector3.Distance(q.witness.position,w)>.014f,
                   "quiet .02x response on the original miniature during natural walk");
+           SameDeskInside(qa);
            EndTo(VEnd(-1.03f,0,-2.45f));EndTo(ModelCityBeyond.DoorFeet);
            for(int i=0;i<39;i++)Step(Vector3.back,.02f);
            EndNeed(Body.position.z>174.62f&&!q.State.crossed&&!q.State.open,"the original aperture is physically closed");
            EndNeed(Operate(false)&&q.Opening&&!q.State.open,"open physical hinged leaf");
            EndWait(10);
            EndNeed(Load(Encode())&&Anchor==19&&!q.State.open&&!q.Opening,"reloading mid-swing restores the safe inside threshold");
-           EndNeed(Operate(false),"re-open original aperture after restore");EndWait(36);
+           if(ModelCitySound.Trace){
+              using var latch=new P3LSheetProofFrames(Eyes,Path.Combine(qa,"movie-p3p-door"));
+              RegisterAim(180,0);
+              ModelCitySound.Begin("door",25f);
+              for(int j=0;j<8;j++){EndWait(2);latch.Frame();}
+              bool audition=Array.IndexOf(Environment.GetCommandLineArgs(),"-city-p4e-film")>=0;
+              var hardware=q.returnGateRegister;int atRest=0;float swing=0;
+              var moved=Quaternion.identity;var mounted=Quaternion.identity;
+              if(audition){
+                 EndNeed(hardware&&hardware.arm&&hardware.transform.IsChildOf(q.doorPivot)&&hardware.Stroke==0,
+                    "same fitted grip settles on old restore before the second native E");
+                 atRest=latch.Mask(hardware.arm.GetComponent<MeshRenderer>());
+                 moved=hardware.arm.localRotation;mounted=q.doorPivot.localRotation;
+                 latch.Still(Path.Combine(qa,"p4e-return-latch-closed-at-the-ordinary-e.jpg"));
+              }
+              EndNeed(Operate(false),"re-open original aperture after restore");
+              for(int j=0;j<26;j++){
+                 EndWait(2);latch.Frame();
+                 if(audition&&j==1){
+                     swing=Quaternion.Angle(moved,hardware.arm.localRotation);
+                     EndNeed(swing>=30&&!q.State.open&&q.Opening&&Quaternion.Angle(mounted,q.doorPivot.localRotation)>1f,
+                        "real latch rides and releases on the original partly opening leaf");
+                     latch.Still(Path.Combine(qa,"p4e-return-latch-moving.jpg"));
+                 }
+              }
+              if(audition){
+                 File.WriteAllText(Path.Combine(qa,"p4e-return-latch-action.txt"),FormattableString.Invariant(
+                    $"Existing closed threshold angle, latch {atRest}px. Frame 2 release rotates the actual mounted grip {swing:F2} degrees relative to its real leaf. No forward walk/camera cut. Settled stroke {hardware.Stroke:F3}.\n"));
+                 EndNeed(atRest>500&&hardware.Stroke==0,"fitted release reads before E and settles when fully pedestrian-passable");
+              }
+              ModelCitySound.End();
+           }else{EndNeed(Operate(false),"re-open original aperture after restore");EndWait(36);}
            EndNeed(q.State.open&&!q.Opening&&!q.State.finished,"opening or clicking alone cannot finish");
            lines.Add("PASS: view-preserving re-entry; original studio and silhouette; real closed leaf; an interrupted swing restores the safe inside threshold.");
            Body.rotation=Quaternion.Euler(0,173.3f,0);
@@ -122,7 +163,11 @@ public sealed partial class ModelCityQ056
                "natural player location has sight back to the same physical studio wall");
            EndNeed(Eyes.cullingMask==(1<<ModelCityBeyond.ArtLayer),"outside and inside stayed one space");
            lines.Add("PASS: uninterrupted offsets cross the original doorway, supporting board and cutting mat; visible original wall from reachable eyes; completing did not turn the camera.");
+           EndRegisterStudy(qa);
            EndMovie(qa);
+           SameDeskOutside(qa);
+           P3VWorkingRoom(qa);
+           ModelCitySound.Finish();
            File.WriteAllLines(Path.Combine(qa,"beyond-proof.txt"),lines);
            ModelCityChapterStitch.Finish(0,"PASS: ten original main puzzles, then full Beyond the Desk first-person finale to actual outer table and natural look-back landmark.");
         }catch(Exception e){lines.Add(e.ToString());File.WriteAllLines(Path.Combine(qa,"beyond-proof.txt"),lines);throw;}
@@ -137,6 +182,8 @@ public sealed partial class ModelCityQ056
             EndTo(VEnd(-1.65f,0,-4.58f));EndTo(VEnd(-1.15f,0,-2.49f));EndTo(ModelCityBeyond.ReturnFeet);
             EndNeed(Operate(false)&&!q.Active&&Anchor==17&&exhibit.State.exited&&q.State.finished,
                   "you can turn around, retrace the board to the same studio, and return to Q10 without losing completed state");
+            P4VProof(P4VWrongLatch()==0&&P4VCount("silent-passage")==1&&ModelCitySound.ProofCount("threshold_open")==0,
+                "tail cold exterior save returned to Q10 without pretending to release the already open hinge");
             ModelCityChapterStitch.Finish(0,"PASS: cold reopen on outside mat; same physical entrance in reverse; normal studio return to G1E preserves all state.");
         }catch(Exception e){ModelCityChapterStitch.Finish(79,"FAIL: "+e);}
     }

@@ -62,7 +62,7 @@ public sealed partial class ModelCityP0 {
      }
      float bw=Mathf.Min(735,w-44);
      panel(new Rect(22,h-47,bw,34));
-     GUI.Label(new Rect(34,h-41,bw-20,28),"WASD   move   ·   Mouse / arrows   look   ·   E   interact   ·   R   recover   ·   H   hint",small);
+     GUI.Label(new Rect(34,h-41,bw-20,28),"WASD   move   ·   Mouse / arrows   look   ·   E   interact   ·   R   recover   ·   H   hint   ·   "+ModelCitySound.Hint,small);
      s.alignment=TextAnchor.MiddleCenter;
      float center=Mathf.Min(510,w-44),x=(w-center)*.5f;
      var near=Near();

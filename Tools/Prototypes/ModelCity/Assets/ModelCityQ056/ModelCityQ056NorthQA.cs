@@ -37,11 +37,14 @@ public sealed partial class ModelCityQ056
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"-city-north-p2-movie")<0)return;
         var q=northGallery;
         NorthNeed(q.Seated&&q.State.crossed,"native visual review must follow the real solved north route");
+        ModelCityChapterStitch.ProfileFixture("north");
         var dir=Path.Combine(qa,"movie-north");Directory.CreateDirectory(dir);
         NorthTo(123.77f,8.4f,69.58f);NorthTo(123.94f,8.4f,68.68f);
         var rt=new RenderTexture(768,432,24,RenderTextureFormat.ARGB32){antiAliasing=4};rt.Create();
         var img=new Texture2D(768,432,TextureFormat.RGB24,false);
         int frame=0;
+        bool foley=Array.IndexOf(Environment.GetCommandLineArgs(),"-city-p3u-film")>=0;
+        if(foley)ModelCitySound.Begin("p3u-north-cross",24f);
         void Shot(float yaw,float el)
         {
             Body.rotation=Quaternion.Euler(0,yaw,0);pitch=el;Eyes.transform.localRotation=Quaternion.Euler(el,0,0);
@@ -49,7 +52,9 @@ public sealed partial class ModelCityQ056
             img.ReadPixels(new Rect(0,0,768,432),0,0,false);img.Apply();
             File.WriteAllBytes(Path.Combine(dir,$"{frame++:D04}.jpg"),img.EncodeToJPG(94));
             Eyes.targetTexture=null;RenderTexture.active=null;
+            if(foley)ModelCitySound.Frame();
         }
+        bool lookedMid=false;
         void Move(Vector3 goal,float yaw,float pitch)
         {
           for(int j=0;j<220;j++){
@@ -57,11 +62,39 @@ public sealed partial class ModelCityQ056
             var a=Body.position;Step(d.normalized*Mathf.Min(1,d.magnitude*8),1f/24f);
             NorthNeed(Vector3.Distance(Body.position,a)<.217f,"actual CharacterController movement only");
             Shot(yaw,pitch);
+            if(!lookedMid&&Mathf.Abs(goal.z-75.75f)<.01f&&Body.position.z>=74.69f){
+                lookedMid=true;P4LFoldedWindowAtEye(qa,"mid");
+            }
           }
           NorthNeed(new Vector2(Body.position.x-goal.x,Body.position.z-goal.z).magnitude<.066f,"reach native review position without teleporting");
         }
         for(int i=0;i<15;i++)Shot(1,6.4f);
         Move(new Vector3(124.28f,8.4f,73.1f),1,4.8f);
+        var mirror=q.GetComponentInChildren<NorthInspectionGlass>(true);
+        NorthNeed(mirror&&mirror.Source==Eyes,"one genuine registered far-landing reflection references the existing player eye");
+        Vector3 OpticsMark(){
+          var draws=mirror.RenderCount;
+          float fov=Eyes.fieldOfView;
+          var before=Eyes.transform.position;
+          Shot(1,2.9f);
+          var beam=q.scaleBeam.position;
+          NorthNeed(mirror.RenderCount>draws&&mirror.ReflectsIntoPane(before,beam,out var mark),"original moving table beam receives a reflection at the actual aperture");
+          mirror.ReflectsIntoPane(before,beam,out var p);
+          // Project with the exact render target still attached. Once detached, batch-mode's narrow
+          // fallback window is not the 768x432 captured frame and can falsely reject the visible right edge.
+          Eyes.targetTexture=rt;var point=Eyes.WorldToViewportPoint(p);Eyes.targetTexture=null;
+          NorthNeed(point.x>.05f&&point.x<.97f&&point.y>.06f&&point.y<.95f&&point.z>0&&Mathf.Abs(Eyes.fieldOfView-fov)<.01f&&Body.position.y>8.15f,
+              FormattableString.Invariant($"normal captured viewport {point:F3} on the first traversal; FOV {Eyes.fieldOfView:F1} and real feet height {Body.position.y:F3}"));
+          return point;
+        }
+        var early=OpticsMark();int earlyFrame=frame-1;
+        P4LFoldedWindowAtEye(qa,"early");
+        Move(new Vector3(124.31f,8.4f,75.75f),1,3.0f);
+        var late=OpticsMark();int lateFrame=frame-1;
+        P4LFoldedWindowAtEye(qa,"late");
+        File.WriteAllText(Path.Combine(qa,"north-optics-native.txt"),FormattableString.Invariant($"PASS: two ordinary eye positions in the same fresh, actively played crossing, with no deliberate camera turn, project the true reflected moving tabletop to {early:F3} and {late:F3}. Camera {Eyes.fieldOfView:F0}°; live render counter incremented on both actual shots {earlyFrame:D4} and {lateFrame:D4}. Visual confirmation still requires reviewing frames.\n"));
+        File.Copy(Path.Combine(dir,$"{earlyFrame:D4}.jpg"),Path.Combine(qa,"north-optics-early.jpg"),true);
+        File.Copy(Path.Combine(dir,$"{lateFrame:D4}.jpg"),Path.Combine(qa,"north-optics-late.jpg"),true);
         Move(new Vector3(124.31f,8.4f,76.41f),1,2.4f);
         Move(new Vector3(122.91f,8.4f,76.80f),-18,8.0f);
         for(int i=1;i<=53;i++){
@@ -71,6 +104,7 @@ public sealed partial class ModelCityQ056
         var table=q.scaleBeam.position;var tpos=Eyes.WorldToViewportPoint(table);
         NorthNeed(tpos.x>.05f&&tpos.x<.95f&&tpos.y>.05f&&tpos.y<.95f&&tpos.z>4f,"the actual small bridge fits in the normal camera frame");
         File.WriteAllText(Path.Combine(qa,"north-native-movie.txt"),FormattableString.Invariant($"PASS: {frame} real native frames at 24 fps and {Eyes.fieldOfView:F1} degrees. Physically crossed the offset beam, stood at the original high window and looked down without changing height or FOV. Actual model beam projected at {tpos:F3}. This projection alone is not a visibility proof; see raw frames.\n"));
+        if(foley)ModelCitySound.End();
         NorthTo(124.0f,8.4f,76.32f);
         rt.Release();Destroy(rt);Destroy(img);
     }
@@ -102,7 +136,7 @@ public sealed partial class ModelCityQ056
             NorthTable();NorthNeed(Operate(false)&&q.Moving&&!PhysicalNorthBridge(),"push starts without giving collision");
             for(int i=0;i<7;i++)Step(Vector3.zero,.02f);
             NorthNeed(Load(Encode())&&!q.Moving&&!q.Seated&&q.State.notch==0&&Anchor==4,"mid-motion saves return to the previous safe detent");
-            NorthTable();NorthNeed(Operate(false),"one notch");NorthWait();
+            NorthTable();if(!MakingNorthTable(Path.GetDirectoryName(detail))){NorthNeed(Operate(false),"one notch");NorthWait();}
             NorthNeed(q.Seated&&PhysicalNorthBridge(),"matched receivers first seat");
             NorthNeed(Operate(false),"overrun by one notch");NorthWait();
             NorthNeed(!q.Seated&&!PhysicalNorthBridge()&&q.State.notch==2,"overrun opens no floor");
@@ -128,6 +162,9 @@ public sealed partial class ModelCityQ056
             NorthTo(124.35f,8.4f,81.21f);NorthNeed(q.State.crossed,"physically passed the short seat gate");
             NorthTo(124,8.4f,76.32f);SetLow(false);
             RecordNorthWalk(Path.GetDirectoryName(detail));
+            HeightOfLightLookback(Path.GetDirectoryName(detail));
+            P3VSameLight(Path.GetDirectoryName(detail));
+            P3WNorthCourt(Path.GetDirectoryName(detail));
             lines.Add("PASS: Q07 crosses and reverses on offset lines in low graphics. The high window sees the L1 aperture; G1S only opened on actual crossing, then walked to its current terminus.");
             File.WriteAllLines(detail,lines);
             if(ModelCityChapterStitch.Phase=="desk"||ModelCityChapterStitch.Phase=="cargo"||ModelCityChapterStitch.Phase=="exhibit"||ModelCityChapterStitch.Phase=="beyond"){ProveDeskNative();return;}

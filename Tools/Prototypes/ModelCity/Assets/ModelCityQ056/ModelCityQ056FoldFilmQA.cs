@@ -20,7 +20,7 @@ public sealed partial class ModelCityQ056
             Body.rotation=Quaternion.Euler(0,h,0);pitch=w;Eyes.transform.localRotation=Quaternion.Euler(w,0,0);
             Eyes.targetTexture=rt;Eyes.Render();RenderTexture.active=rt;
             img.ReadPixels(new Rect(0,0,768,432),0,0,false);img.Apply();
-            File.WriteAllBytes(Path.Combine(dir,$"{n++:D04}.jpg"),img.EncodeToJPG(94));
+            File.WriteAllBytes(Path.Combine(dir,$"{n++:D04}.jpg"),img.EncodeToJPG(94));ModelCitySound.Frame();
             Eyes.targetTexture=null;RenderTexture.active=null;
         }
         void Hold(int count)
@@ -40,6 +40,8 @@ public sealed partial class ModelCityQ056
             }
             DeskNeed(i<320,"ordinary recorded movement reaches the target");
         }
+        HeightOfLightFold(qa,false);
+        ModelCitySound.Begin("paper",24f);
         Hold(28);
         DeskNeed(Operate(true)&&desk.Moving&&!ActualDeskFloor(),"F-equivalent visibly starts the wrong direction with its physical bar");
         Hold(28);DeskNeed(desk.State.crease==1&&!ActualDeskFloor()&&desk.catchGate.gameObject.activeSelf,"wrong fold leaves the visible unwalkable gap");
@@ -49,6 +51,21 @@ public sealed partial class ModelCityQ056
         int afterFold=n;
         Walk(127.08f,63.74f,4.4f);Walk(129.96f,63.74f,2.2f);Walk(134.13f,63.74f,1.0f);
         DeskNeed(desk.State.passed&&Anchor==9&&desk.Falls==0,"pass naturally through the new paper room and open the original later gate");
+        if(HeightOfLightFilm){
+            HeightOfLightFold(qa,true);
+            float atYaw=heading,atEl=1f;
+            var d=HL(129.13f,8.503f,54.45f)-Eyes.transform.position;
+            float toYaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,toEl=-Mathf.Atan2(d.y,new Vector2(d.x,d.z).magnitude)*Mathf.Rad2Deg;
+            int window=n;
+            for(int i=0;i<35;i++){
+                var f=Mathf.SmoothStep(0,1,(i+1)/35f);Shot(Mathf.LerpAngle(atYaw,toYaw,f),Mathf.Lerp(atEl,toEl,f));
+            }
+            for(int i=0;i<21;i++)Shot(toYaw,toEl);
+            for(int i=0;i<32;i++){
+                var f=Mathf.SmoothStep(0,1,(i+1)/32f);Shot(Mathf.LerpAngle(toYaw,atYaw,f),Mathf.Lerp(toEl,atEl,f));
+            }
+            File.WriteAllText(Path.Combine(qa,"p3s-fold-frames.txt"),$"{afterFold}\n{window}\n");
+        }
         for(int i=1;i<=66;i++){
              float t=Mathf.SmoothStep(0,1,i/66f);
              Shot(Mathf.Lerp(heading,270.2f,t),Mathf.Lerp(1f,6.3f,t));
@@ -58,6 +75,7 @@ public sealed partial class ModelCityQ056
         var point=Eyes.WorldToViewportPoint(face.bounds.center);
         DeskNeed(point.z>0&&point.x>0&&point.x<1&&point.y>0&&point.y<1,"same folded sheet can be looked back to with the play camera");
         File.WriteAllText(Path.Combine(qa,"fold-native-movie.txt"),FormattableString.Invariant($"PASS: {n} native frames at 24 fps, FOV {Eyes.fieldOfView:F0}. Actual F wrong crease, flatten, E right crease on one physical control; first correct hold ends at frame {afterFold}; physical walk and look back at the very same unfolded mesh {point:F3}. No fall, shake or camera warp. Original safe test state restored after optional capture.\n"));
+        ModelCitySound.End();
         rt.Release();Destroy(rt);Destroy(img);
         DeskNeed(Load(saved)&&desk.State.crease==0&&!ActualDeskFloor(),"restore the original settled state after optional movie");
         AtPlotter();

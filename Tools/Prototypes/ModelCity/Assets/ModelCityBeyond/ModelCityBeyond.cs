@@ -7,6 +7,7 @@ public sealed class ModelCityBeyond : MonoBehaviour
     public ModelCityQ056 link;
     public Transform hallFoot, studioReturn, exitFoot, doorPivot, witness, exactStudio, mat;
     public Light lateWindow;
+    public ModelCityGateRegister returnGateRegister;
     public Record State{get;private set;}=new Record();
     public bool Opening{get;private set;}
     public int Falls{get;private set;}
@@ -46,6 +47,7 @@ public sealed class ModelCityBeyond : MonoBehaviour
     void Pose()
     {
         doorPivot.localRotation=Quaternion.Euler(0,108f*Mathf.SmoothStep(0,1,phase),0);
+        if(returnGateRegister)returnGateRegister.OnReturnDoor(phase);
         Physics.SyncTransforms();
     }
     bool Near(Transform t,float n=1.08f)=>(t.position-link.Body.position).sqrMagnitude<n*n;

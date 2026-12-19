@@ -39,31 +39,51 @@ public sealed partial class ModelCityP0 {
           Need(!Directory.Exists(scratch),"unrecorded choice made files");
           Need(!InteractById("pencil_install")&&!InteractById("finish"),"premature advancement");
           if(stitch)Need(!ModelCityChapterStitch.Forward(this),"fresh city bypassed the red gate");
-          Go(0,-5.85f,-3.48f);Need(NeutralInteraction(Near())=="Open the red door","literal action disappeared");
-          Use("enter",1);
-          Go(1,15.5f,16.68f);Go(1,20.02f,19.50f);Go(1,24.1f,18.0f);Go(1,30.65f,18);
+          if(!P3HThresholdNative(Path.GetDirectoryName(output))){
+             Go(0,-5.85f,-3.48f);Need(NeutralInteraction(Near())=="Open the red door","literal action disappeared");
+             Use("enter",1);
+             Go(1,15.5f,16.68f);Go(1,20.02f,19.50f);
+          }
+          if(Body.position.x<30.45f){Go(1,24.1f,18.0f);Go(1,30.65f,18);}
           Need(NeutralInteraction(Near())=="Examine","empty bridge gave away solution");
           Use("wood_seen",2);
           Go(1,29.75f,19.17f);Use("wood_back",2);
-          ToBench(-1.94f);Use("wood_install",3);
+          P4PMiniatureEye(Path.GetDirectoryName(output),"real-return-after-Q01");
+          ToBench(-1.94f);
+          if(Array.IndexOf(Environment.GetCommandLineArgs(),"-city-p3u-film")>=0){
+             var folder=Path.Combine(Path.GetDirectoryName(output),"movie-p3u-wood");
+             var rot=Body.rotation; var ang=playerCamera.transform.localRotation;
+             using var f=new P3LSheetProofFrames(playerCamera,folder);
+             try {
+                ModelCitySound.Begin("p3u-wood",24f);
+                P3RAim(At(0,-1.94f,2.34f,1.03f));
+                for(int j=0;j<18;j++)f.Frame();
+                Use("wood_install",3);
+                for(int j=0;j<35;j++)f.Frame();
+             }finally{ModelCitySound.End();Body.rotation=rot;playerCamera.transform.localRotation=ang;}
+          }else Use("wood_install",3);
           ToDoor();Use("resume",3);
-          Go(1,29.15f,18.0f);Go(1,37.72f,18.0f);Go(1,42.92f,19.0f);Go(1,43.08f,21.36f);Go(1,43.42f,24.04f);
-          Use("house_seen",4);Use("house_back",4);
-          ToBench(-1.13f);Use("house_work",5);Use("house_work",6);Use("house_work",7);
-          ToDoor();Use("resume",7);
-          Go(1,43.64f,26.10f);Go(1,51.04f,26.10f,2.7f);Go(1,50.79f,27.45f,2.7f);Use("roof",8);
-          // A complete headless test runs in one Unity frame. Live play has simulation boundaries while the roof lifts.
-          // Recreate the scene-query synchronization already used by the motion proof; no game code is changed.
-          for(int j=0;j<52;j++){AdvanceRoofMotion(.02f);Physics.SyncTransforms();}
-          Go(1,50.66f,29.40f,2.7f);Go(1,44.07f,29.40f,5.4f);Go(1,44.09f,33.22f,5.4f);Go(1,55.63f,33.18f,5.4f);Go(1,56.08f,28.80f,5.4f);
-          Go(1,63.30f,28.80f,2.7f);Go(1,62.87f,28.80f,2.7f);Go(1,62.87f,31.10f,2.7f);Go(1,70.82f,31.10f,0);Go(1,72.65f,31f);P2DCanyonSupport(false);Use("pencil_seen",9);
+          if(!P3KHouseNative(Path.GetDirectoryName(output))){
+             Go(1,29.15f,18.0f);Go(1,37.72f,18.0f);Go(1,42.92f,19.0f);Go(1,43.08f,21.36f);Go(1,43.42f,24.04f);
+             Use("house_seen",4);Use("house_back",4);
+             ToBench(-1.13f);Use("house_work",5);Use("house_work",6);Use("house_work",7);
+             ToDoor();Use("resume",7);
+             Go(1,43.64f,26.10f);Go(1,51.04f,26.10f,2.7f);Go(1,50.79f,27.45f,2.7f);Use("roof",8);
+             // A complete headless test runs in one Unity frame. Live play has simulation boundaries while the roof lifts.
+             // Recreate the scene-query synchronization already used by the motion proof; no game code is changed.
+             for(int j=0;j<52;j++){AdvanceRoofMotion(.02f);Physics.SyncTransforms();}
+             Go(1,50.66f,29.40f,2.7f);Go(1,44.07f,29.40f,5.4f);Go(1,44.09f,33.22f,5.4f);Go(1,55.63f,33.18f,5.4f);Go(1,56.08f,28.80f,5.4f);
+             Go(1,63.30f,28.80f,2.7f);Go(1,62.87f,28.80f,2.7f);
+          }
+          if(P2DCanyonNativePhotoEnabled&&GameObject.Find("P3G / east window opens onto a real exterior court"))P3GUpperWindowFilm(Path.GetDirectoryName(output));else {Go(1,62.87f,31.10f,2.7f);if(GameObject.Find("P3C / occupied studio wraps the outer model"))P3BCanyonNativeStill(Path.GetDirectoryName(output),"workroom",new Vector3(101f,2.25f,20.4f));Go(1,70.82f,31.10f,0);}Go(1,72.65f,31f);P2DCanyonSupport(false);P3RAbsent(Path.GetDirectoryName(output));P3BCanyonNativeStill(Path.GetDirectoryName(output),"open",new Vector3(81.48f,-.63f,31.03f));Use("pencil_seen",9);
           Go(1,71.42f,33.02f);Use("pencil_back",9);
-          ToBench(-.32f);Use("pencil_install",10);
-          ToDoor();Use("resume",10);Go(1,73.10f,31f);P2DCanyonSupport(true);P2DCanyonNativeFilm(Path.GetDirectoryName(output));Go(1,84.9f,31f);Go(1,85.69f,31f);Use("finish",11);
+          ToBench(-.32f);P3BCanyonNativeStill(Path.GetDirectoryName(output),"desk",new Vector3(-35.31f,1.03f,2.33f));P3RDeskFilm(Path.GetDirectoryName(output),()=>Use("pencil_install",10));
+          ToDoor();Use("resume",10);ModelCityChapterStitch.ProfileFixture("canyon");Go(1,73.10f,31f);P2DCanyonSupport(true);P3RCanyonWalk(Path.GetDirectoryName(output));P2DCanyonNativeFilm(Path.GetDirectoryName(output));Go(1,84.9f,31f);Go(1,85.69f,31f);Use("finish",11);
           Need(Events.Count==17&&NeutralHeading()=="Prototype complete.","final neutral completion or interaction count changed");
           RequestHint();Need(CurrentHint()==""&&!Directory.Exists(scratch),"finished state or declined emitted help or data");
           lines.Add("PASS: actual Mac app, 17 ordinary interactions without a single hint, all four P0 puzzles, unrecorded branch created no files.");
           if(stitch){
+             P3LFilmCityThreshold(Path.GetDirectoryName(output));
              Need(AtStudyGate()&&ModelCityChapterStitch.Forward(this),"the real finished red frame would not open Q05");
              lines.Add("PASS: P0 four puzzles / 17 actions, then second E-equivalent at the red frame enters Q05; no shortcuts.");
              File.WriteAllLines(output,lines);

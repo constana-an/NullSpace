@@ -5,6 +5,7 @@ public sealed class LinkedShadowProof : MonoBehaviour
 {
     public ModelCityQ06 sun;
     public MeshRenderer nearInk,farInk;
+    public bool workingLightPrint;
     public AnimationCurve easing=AnimationCurve.EaseInOut(0,0,1,1);
     MaterialPropertyBlock a,b;
     float residualAge;
@@ -28,8 +29,10 @@ public sealed class LinkedShadowProof : MonoBehaviour
        if(!LowerIsVisible)return;
        float f=residue?1f:easing.Evaluate(Progress);
        // The two sibling prints remain on the paper; both keep visible squared ends and narrow indexing folds.
-       float ln=Mathf.Lerp(3.02f,3.77f,f),lf=Mathf.Lerp(3.18f,3.77f,f);
-       nearInk.transform.position=new Vector3(Mathf.Lerp(108.31f,109f,f),.917f,52.01f+ln*.5f);
+       // P4D optical framing redirects the legible split fainter edge on the actual low vellum.
+       // It holds the projection at the same height and still ends before the other live print.
+       float ln=Mathf.Lerp(workingLightPrint?3.628f:3.02f,3.77f,f),lf=Mathf.Lerp(3.18f,3.77f,f);
+       nearInk.transform.position=new Vector3(Mathf.Lerp(workingLightPrint?108.93f:108.31f,109f,f),.917f,52.01f+ln*.5f);
        farInk.transform.position=new Vector3(Mathf.Lerp(110.16f,109f,f),.918f,59.99f-lf*.5f);
        nearInk.transform.localScale=new Vector3(Mathf.Lerp(1.4f,1.64f,f),1,ln);
        farInk.transform.localScale=new Vector3(Mathf.Lerp(1.4f,1.64f,f),1,lf);

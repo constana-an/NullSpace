@@ -15,6 +15,8 @@ public sealed partial class ModelCityP0 : MonoBehaviour
   public bool heroLook;
   public ModelCityP0FinaleLook finaleLook;
   public Transform deskTurn, deskA, deskB, deskStair;
+  public ModelCityGateRegister firstGateRegister;
+  float gateRegisterTime = -1f;
   Vector3 deskANormal,deskBNormal;
   [Serializable] public class Progress { public int stage; public string at="studio"; public string returnFrom=""; }
   public Progress State {get; private set;}
@@ -57,7 +59,7 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     if(ModelCityChapterStitch.Active)BeginChapterStitch();
   }
   public void Initialize(bool testing) {
-    silent=testing;configured=true;hot.Clear();Events.Clear();
+    silent=testing;configured=true;hot.Clear();Events.Clear();CancelFirstRegister();
     if(deskA && deskB){deskANormal=deskA.position;deskBNormal=deskB.position;}
     State=new Progress();
     PrepareBlind();
@@ -111,12 +113,13 @@ public sealed partial class ModelCityP0 : MonoBehaviour
   public string TestSerialization()=>JsonUtility.ToJson(State);
   public bool TestLoad(string value) {
     Progress p;try{p=JsonUtility.FromJson<Progress>(value);}catch(ArgumentException){return false;}
-    if(!Valid(p))return false;State=p;SyncParts(true);Warp(State.at,false);return true;
+    if(!Valid(p))return false;CancelFirstRegister();State=p;SyncParts(true);Warp(State.at,false);return true;
   }
   void Place(Vector3 point,int space,float heading) {
     bool enabled=player.enabled;
     player.enabled=false;Body.SetPositionAndRotation(point+Vector3.up*.035f,Quaternion.Euler(0,heading,0));player.enabled=enabled;
     pitch=0;fall=0;zone=space; playerCamera.cullingMask=(1<<(space==0?8:9))|1; Physics.SyncTransforms();
+    ModelCitySound.Reset(player,playerCamera);
   }
   void Warp(string id,bool write=true) {
     switch(id){
@@ -242,9 +245,33 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     noticeUntil=Time.unscaledTime+4.2f;
     if(!blindPlaytest||silent)Debug.Log("MODEL_CITY_P0 "+t);
   }
-  public bool InteractById(string id,bool animatedReview=false) {
+  // The existing E contact accepts the old G01 reach and commits the same action one short
+  // physical stroke later. The clock has no save state; the body and camera remain controllable.
+  bool PressFirstRegister(Hot h) {
+    if(!firstGateRegister||h==null||h.id!="enter"||zone!=0||State.stage!=0||
+       !InReach(h)||!Can(h)||gateRegisterTime>=0)return false;
+    gateRegisterTime=0f;firstGateRegister.Pose(0);return true;
+  }
+  void CancelFirstRegister(){
+    gateRegisterTime=-1f;
+    if(firstGateRegister)firstGateRegister.Pose(0);
+  }
+  void AdvanceFirstRegister(float dt){
+    if(gateRegisterTime<0)return;
+    if(zone!=0||State.stage!=0){CancelFirstRegister();return;}
+    gateRegisterTime+=Mathf.Max(0,dt);
+    firstGateRegister.Pose(gateRegisterTime/ModelCityGateRegister.StrokeSeconds);
+    if(gateRegisterTime>=ModelCityGateRegister.StrokeSeconds){
+       gateRegisterTime=-1f;
+       InteractCore("enter",false,true); // checked against the original reach at the accepted E press
+       firstGateRegister.Pose(0);
+    }
+  }
+  public bool InteractById(string id,bool animatedReview=false)=>InteractCore(id,animatedReview,false);
+  bool InteractCore(string id,bool animatedReview,bool firstRegisterAccepted){
     var h=hot.FirstOrDefault(x=>x.id==id);
-    if(h==null||h.zone!=zone||!Can(h)||!InReach(h))return false;
+    if(h==null||h.zone!=zone||!Can(h)||(!firstRegisterAccepted&&!InReach(h)))return false;
+    int prior=State.stage;
     switch(id){
       case "enter":
         if(State.stage==0){State.stage=1;Announce("G01 connected. Same room. A different scale.");}
@@ -270,17 +297,28 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     Events.Add(id+":"+State.stage+"@"+Body.position.ToString("F2"));
     RecordBlindInteraction(id);
     SyncParts(silent&&!animatedReview);PutSave();
+    if(ModelCitySound.Enabled){
+       Vector3 at=(id=="enter"||id=="resume"||id=="home"||id.EndsWith("_back",StringComparison.Ordinal))?
+          Body.position+Body.forward*.58f+Vector3.up*.92f:h.p+Vector3.up*.86f;
+       string cue=id=="enter"||id=="resume"||id=="home"||id.EndsWith("_back",StringComparison.Ordinal)?"latch_held":
+          id=="wood_install"?"wood_seat":id=="house_work"?"bench_notch":
+          id=="roof"?"roof_slide":id=="pencil_install"?"clip_pair":"";
+       if(cue!="")ModelCitySound.Cue(cue,at,playerCamera,.84f,cue=="bench_notch"?.94f+(prior-4)*.085f:1f,id);
+    }
     return true;
   }
   public void SimMove(Vector3 d,float dt) {
     var target=Vector3.ClampMagnitude(new Vector3(d.x,0,d.z),1f);
     if(player.isGrounded)fall=-1.5f;
     fall=Mathf.Max(-12,fall-18*dt);
+    var start=Body.position;
     player.Move((target*3.2f+Vector3.up*fall)*dt);
+    ModelCitySound.Move(player,playerCamera,start,target,dt,zone==0?0:1,(1<<(zone==0?8:9))|1);
+    AdvanceFirstRegister(dt);
   }
-  public void ResetHere(){Warp(State.at);Announce("Returned to your last safe anchor.");}
+  public void ResetHere(){CancelFirstRegister();Warp(State.at);Announce("Returned to your last safe anchor.");}
   void NewGame(){
-    ResetBlind();State=new Progress();SyncParts(true);
+    CancelFirstRegister();ResetBlind();State=new Progress();SyncParts(true);
     if(ModelCityChapterStitch.Active){BeginBlind(false);ModelCityChapterStitch.RestartCity(TestSerialization());}
     Warp("studio");Announce("New P0 run.");
   }
@@ -289,19 +327,19 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     if(!configured||silent)return;
     if(blindWaiting){PollBlindEntry();return;}
     float dt=Time.deltaTime; float x=0,z=0,a=0,v=0;Vector2 m=Vector2.zero;
-    bool use=false,res=false,esc=false,lockMouse=false,newGame=false,hint=false;
+    bool use=false,res=false,esc=false,lockMouse=false,newGame=false,hint=false,mute=false;
 #if ENABLE_INPUT_SYSTEM
     var k=Keyboard.current; var mouse=Mouse.current;
     if(k!=null) {
       x=B(k.dKey.isPressed)-B(k.aKey.isPressed);z=B(k.wKey.isPressed)-B(k.sKey.isPressed);
       a=B(k.rightArrowKey.isPressed)-B(k.leftArrowKey.isPressed);v=B(k.downArrowKey.isPressed)-B(k.upArrowKey.isPressed);
-      use=k.eKey.wasPressedThisFrame;res=k.rKey.wasPressedThisFrame;esc=k.escapeKey.wasPressedThisFrame;newGame=k.nKey.wasPressedThisFrame;hint=k.hKey.wasPressedThisFrame;
+      use=k.eKey.wasPressedThisFrame;res=k.rKey.wasPressedThisFrame;esc=k.escapeKey.wasPressedThisFrame;newGame=k.nKey.wasPressedThisFrame;hint=k.hKey.wasPressedThisFrame;mute=k.mKey.wasPressedThisFrame;
     }
     if(mouse!=null){m=mouse.delta.ReadValue()*.12f;lockMouse=mouse.leftButton.wasPressedThisFrame;}
 #elif ENABLE_LEGACY_INPUT_MANAGER
     x=B(Input.GetKey(KeyCode.D))-B(Input.GetKey(KeyCode.A));z=B(Input.GetKey(KeyCode.W))-B(Input.GetKey(KeyCode.S));
     a=B(Input.GetKey(KeyCode.RightArrow))-B(Input.GetKey(KeyCode.LeftArrow));v=B(Input.GetKey(KeyCode.DownArrow))-B(Input.GetKey(KeyCode.UpArrow));
-    use=Input.GetKeyDown(KeyCode.E);res=Input.GetKeyDown(KeyCode.R);esc=Input.GetKeyDown(KeyCode.Escape);newGame=Input.GetKeyDown(KeyCode.N);hint=Input.GetKeyDown(KeyCode.H);
+    use=Input.GetKeyDown(KeyCode.E);res=Input.GetKeyDown(KeyCode.R);esc=Input.GetKeyDown(KeyCode.Escape);newGame=Input.GetKeyDown(KeyCode.N);hint=Input.GetKeyDown(KeyCode.H);mute=Input.GetKeyDown(KeyCode.M);
     lockMouse=Input.GetMouseButtonDown(0);m=new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y"))*2;
 #endif
     if(esc){Cursor.lockState=CursorLockMode.None;HideHint();}
@@ -310,8 +348,10 @@ public sealed partial class ModelCityP0 : MonoBehaviour
     Body.Rotate(0,a*70*dt+m.x,0);pitch=Mathf.Clamp(pitch+v*65*dt-m.y,-78,78);playerCamera.transform.localRotation=Quaternion.Euler(pitch,0,0);
     SimMove(Body.right*x+Body.forward*z,dt);
     if(hint&&spoilerFree)RequestHint();
-    if(use){if(ModelCityChapterStitch.Active&&AtStudyGate()&&ModelCityChapterStitch.Forward(this))return;var h=Near();if(h!=null)InteractById(h.id);}
+    if(use){if(ModelCityChapterStitch.Active&&AtStudyGate()&&ModelCityChapterStitch.Forward(this))return;var h=Near();if(h!=null&&!(firstGateRegister&&State.stage==0&&h.id=="enter"&&
+       (gateRegisterTime>=0||PressFirstRegister(h))))InteractById(h.id);}
     if(res||Body.position.y<-1.7f)ResetHere();
+    if(mute)ModelCitySound.Toggle();
     if(newGame){ if(faceTimer>Time.unscaledTime)NewGame();else {faceTimer=Time.unscaledTime+3;Announce("Press N again to clear this preview's local save.");} }
     AdvanceRoofMotion(dt);
     AdvanceJointMotion(dt);AdvanceExteriorMotion(dt);

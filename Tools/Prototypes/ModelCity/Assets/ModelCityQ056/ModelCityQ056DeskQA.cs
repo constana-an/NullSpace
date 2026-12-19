@@ -48,11 +48,14 @@ public sealed partial class ModelCityQ056
             DeskNeed(desk&&desk.Unlocked&&!desk.sideDoor.gameObject.activeSelf&&northGallery.Inner&&Anchor==6,"Q07 unlocks L1 gate even when you are still upstairs");
             NorthTo(123.62f,8.4f,75.98f);NorthTo(123.62f,8.4f,69.55f);
             NorthL2Door();DeskNeed(Operate(false)&&!northGallery.Inner,"back to L1 through G12");
-            WalkDeskApron();
+            if(!MakingRulerApproach(Path.GetDirectoryName(detail)))WalkDeskApron();
+            P3YSamePaperWindow(Path.GetDirectoryName(detail));
             FilmTheFold(Path.GetDirectoryName(detail));
             DeskNeed(Anchor==8&&desk.State.crease==0&&!ActualDeskFloor(),"flat drawing has no linked floor");
+            int lateSeat=P4VCount("fold-seat"),lateCut=P4VCount("cut-fold");
             DeskNeed(Operate(true)&&desk.Moving&&!ActualDeskFloor(),"wrong crease moves without support");
             DeskWait();DeskNeed(desk.State.crease==1&&!ActualDeskFloor()&&desk.catchGate.gameObject.activeSelf,"wrong fold has visible feed bar and no bridge");
+            P4VProof(P4VCount("fold-seat")==lateSeat,"Q08 wrong fold settles without true floor or seat sound");
             DeskTo(126.88f,6.35f,63.72f);
             for(int i=0;i<28;i++)Step(Vector3.right,.02f);
             DeskNeed(Body.position.x<127.52f&&!desk.State.passed,"under wrong fold real movement is blocked");
@@ -62,10 +65,13 @@ public sealed partial class ModelCityQ056
             for(int i=0;i<8;i++)Step(Vector3.zero,.02f);
             DeskNeed(desk.Moving&&!ActualDeskFloor()&&desk.catchGate.gameObject.activeSelf,"no collision or walk-through partway through correct fold");
             DeskNeed(Load(Encode())&&Anchor==8&&!desk.Moving&&desk.State.crease==0,"restart during the fold restores last settled geometry");
+            P4VProof(P4VCount("fold-seat")==lateSeat&&P4VCount("cut-fold")==lateCut+1,
+                "Q08 restoring during the true but uncommitted fold cut its running voice and emitted no seat sound");
             lines.Add("PASS: physical L1 G1S, continuous rising tape and folder, wrong crease actual blocked movement, intermediate save restored the last safe fold.");
             AtPlotter();DeskNeed(Operate(false),"fold again after restoration");DeskWait();
             DeskNeed(ActualDeskFloor()&&desk.ReadyFloor&&!desk.catchGate.gameObject.activeSelf&&Vector3.Dot(desk.goodFlap.up,Vector3.forward)>.99f&&desk.endingGate.gameObject.activeSelf,
                      "same drawn card erects a real wall and seats a walkable floor, before the far exit unlocks");
+            P4VProof(P4VCount("fold-seat")==lateSeat+1,"Q08 completed correct fold emits one seat sound with the true original floor");
             SetLow(true);DeskTo(127.08f,6.35f,64.19f);DeskTo(130.1f,6.35f,64.19f);
             DeskNeed(desk.BridgeOccupied&&ActualDeskFloor()&&!Operate(true),"cannot remove floor while standing on it");
             DeskTo(133.42f,6.35f,64.19f);DeskNeed(desk.State.passed&&Anchor==9&&!desk.endingGate.gameObject.activeSelf,
@@ -75,6 +81,7 @@ public sealed partial class ModelCityQ056
             DeskNeed(Anchor==8,"offset return really reaches work surface at previous anchor");
             DeskTo(132.02f,6.35f,63.60f);DeskTo(134.34f,6.35f,63.60f);SetLow(false);
             DeskNeed(Anchor==9&&desk.State.passed&&desk.ReadyFloor,"complete Q08 path stable when approached off-center");
+            P4VProof(P4VCount("fold-seat")==lateSeat+1,"Q08 supported return and rejection on occupied floor emit no second seat");
             lines.Add("PASS: low graphics off-axis forward and reverse, no floor removal while occupied, upright fold agrees with printed card, far unlock caused by actual traversal.");
             File.WriteAllLines(detail,lines);
             if(ModelCityChapterStitch.Phase=="cargo"||ModelCityChapterStitch.Phase=="exhibit"||ModelCityChapterStitch.Phase=="beyond"){ProveCargoNative();return;}
@@ -93,6 +100,7 @@ public sealed partial class ModelCityQ056
             DeskTo(121.44f,5.4f,73.64f);DeskTo(114.19f,4.2f,73.64f);DeskTo(111.70f,4.2f,73.69f);
             DeskNeed(!desk.Active&&!northGallery.Inner&&Anchor==4&&desk.State.passed&&ActualDeskFloor(),
                      "physically exiting tabletop returns to same L1 and preserves fold");
+            P4VProof(P4VCount("fold-seat")==0,"Q08 cold old folded save and real walk back to North emitted no re-seat");
             ModelCityChapterStitch.Finish(0,"PASS: restart on the folded-room bank, continuous walk back down to the original north museum, prior solves unmodified.");
         }catch(Exception e){ModelCityChapterStitch.Finish(78,"FAIL: "+e);}
     }

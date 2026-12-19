@@ -20,26 +20,29 @@ public sealed partial class ModelCityQ056
        void Wait(){for(int j=0;j<42;j++)Step(Vector3.zero,.02f);}
        try{
           Initialize(true);
-          if(stitch)Need(Anchor==0&&!glass.HasJoint&&!sun.ActiveBridge,"Q05 arrived at a pre-solved or wrong anchor");
-          To(94.08f,0,32.93f);
-          glass.Select(ModelCityQ05.Plate.Stair);Need(Operate(false),"ordinary lower A");
-          To(92.96f,0,32.97f);glass.Select(ModelCityQ05.Plate.Span);Need(Operate(false),"ordinary upper B");
-          To(94.70f,0,34.56f);To(95.14f,0,35.41f);To(102.18f,3.2f,35.41f);To(102.13f,3.2f,33.64f);
-          To(108.22f,3.2f,33.64f);To(108.22f,3.2f,39.47f);To(108.38f,3.2f,40.30f);To(108.77f,3.26f,41.55f);
-          To(109,3.44f,42.66f);To(109,3.82f,45.30f);To(109,4.20f,49.13f);
-          Need(Traversals==1&&OnSunSide&&Anchor==2&&glass.HasJoint&&glass.State.visitNorth&&!sun.ActiveBridge,"single actual continuous seam");
-          To(110.74f,4.2f,50.61f);Need(Operate(false),"middle detent");Wait();
-          Need(!sun.ActiveBridge&&shadowLook.LowerIsVisible,"middle only has the lower print, no floor");Need(Operate(false),"low detent");
-          for(int j=0;j<13;j++)Step(Vector3.zero,.02f);
-          Need(shadowLook.ActiveProjection&&!sun.ActiveBridge,"transition is visual only");
-          // Capture the actual state-change tick, not an approximate decimal duration rounded to 28 ticks.
-          for(int j=0;j<17&&sun.Moving;j++)Step(Vector3.zero,.02f);
-          Need(sun.ActiveBridge&&shadowLook.LowerIsVisible&&sun.bridgeSurface[0].enabled,"supported and completely visible at real closure, lower afterprint separately visible");
-          Wait();Need(sun.ActiveBridge&&glass.HasJoint&&!shadowLook.LowerIsVisible,"both rooms retain state without lingering lower illusion");
-          To(109,4.2f,51.41f);To(109,4.2f,55.57f);Need(!sun.Request(ModelCityQ06.Detent.High),"original occupied lock");
-          To(109,4.2f,60.57f);To(109,4.2f,62.07f);
+          if(stitch){Need(Anchor==0&&!glass.HasJoint&&!sun.ActiveBridge,"Q05 arrived at a pre-solved or wrong anchor");ModelCityChapterStitch.ProfileFixture("glass");}
+          if(!stitch||!P3LSheetFlow(Path.GetDirectoryName(ModelCityChapterStitch.Report),stitch)){
+             To(94.08f,0,32.93f);
+             glass.Select(ModelCityQ05.Plate.Stair);Need(Operate(false),"ordinary lower A");
+             To(92.96f,0,32.97f);glass.Select(ModelCityQ05.Plate.Span);Need(Operate(false),"ordinary upper B");
+             To(94.70f,0,34.56f);To(95.14f,0,35.41f);To(102.18f,3.2f,35.41f);To(102.13f,3.2f,33.64f);
+             To(108.22f,3.2f,33.64f);To(108.22f,3.2f,39.47f);To(108.38f,3.2f,40.30f);To(108.77f,3.26f,41.55f);
+             To(109,3.44f,42.66f);To(109,3.82f,45.30f);To(109,4.20f,49.13f);
+             Need(Traversals==1&&OnSunSide&&Anchor==2&&glass.HasJoint&&glass.State.visitNorth&&!sun.ActiveBridge,"single actual continuous seam");
+             To(110.74f,4.2f,50.61f);Need(Operate(false),"middle detent");Wait();
+             Need(!sun.ActiveBridge&&shadowLook.LowerIsVisible,"middle only has the lower print, no floor");Need(Operate(false),"low detent");
+             for(int j=0;j<13;j++)Step(Vector3.zero,.02f);
+             Need(shadowLook.ActiveProjection&&!sun.ActiveBridge,"transition is visual only");
+             // Capture the actual state-change tick, not an approximate decimal duration rounded to 28 ticks.
+             for(int j=0;j<17&&sun.Moving;j++)Step(Vector3.zero,.02f);
+             Need(sun.ActiveBridge&&shadowLook.LowerIsVisible&&sun.bridgeSurface[0].enabled,"supported and completely visible at real closure, lower afterprint separately visible");
+             Wait();Need(sun.ActiveBridge&&glass.HasJoint&&!shadowLook.LowerIsVisible,"both rooms retain state without lingering lower illusion");
+             To(109,4.2f,51.41f);To(109,4.2f,55.57f);Need(!sun.Request(ModelCityQ06.Detent.High),"original occupied lock");
+             To(109,4.2f,60.57f);To(109,4.2f,62.07f);
+          }
           var saved=stitch?ModelCityChapterStitch.PairJson:File.ReadAllText(FilePath);
           Need(Load(saved)&&Anchor==3&&sun.State.crossed&&sun.ActiveBridge&&glass.HasJoint&&!shadowLook.LowerIsVisible,"actual composite file rereads both completions on far bank");
+          ModelCityChapterStitch.ProfileFixture("sun");
           if(stitch&&(ModelCityChapterStitch.Phase=="north"||ModelCityChapterStitch.Phase=="desk"||ModelCityChapterStitch.Phase=="cargo"||ModelCityChapterStitch.Phase=="exhibit"||ModelCityChapterStitch.Phase=="beyond")){ProveNorthNative();return;}
           if(stitch){
              Need(!ModelCityChapterStitch.Back(this),"return was available from the sun bridge's far bank");

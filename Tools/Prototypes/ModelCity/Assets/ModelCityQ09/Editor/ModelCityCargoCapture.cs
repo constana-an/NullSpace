@@ -54,6 +54,8 @@ public static class ModelCityCargoCapture
             Capture("07_Same_return_cut_from_inside",new Vector3(153.87f,6.35f,59.61f),new Vector3(151.90f,7.86f,59.53f),2,12,true);
             Capture("08_Daylight_leads_through_the_room",new Vector3(153.02f,6.35f,59.56f),new Vector3(158.13f,7.50f,59.53f),2,12,true);
             Capture("09_Natural_walk_in_from_fold",new Vector3(137.55f,6.35f,63.69f),new Vector3(147.63f,7.66f,63.72f),0,10);
+            Capture("10_Offset_across_the_cut",new Vector3(154.24f,6.35f,58.95f),new Vector3(158.76f,7.98f,61.94f),2,12,true);
+            Capture("11_Into_the_light_at_the_sill",new Vector3(156.24f,6.35f,59.86f),new Vector3(157.32f,8.04f,66.19f),2,12,true);
             EditorApplication.Exit(0);
         }
         catch(Exception ex){File.WriteAllText(Path.Combine(qa,"preview-failure.txt"),ex.ToString());Debug.LogException(ex);EditorApplication.Exit(85);}

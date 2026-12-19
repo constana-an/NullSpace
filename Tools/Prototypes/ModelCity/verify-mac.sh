@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-p="$PWD/Build/The Model City P2 One Room R09.app";bin="$p/Contents/MacOS/The Model City P2 One Room R09"
+p="$PWD/Build/The Model City P3 Same Desk.app";bin="$p/Contents/MacOS/The Model City P3 Same Desk"
 test -x "$bin";codesign --verify --deep --strict "$p"
 beyond=$(mktemp -d "$PWD/qa/beyond.XXXXXX")
 main=$(mktemp -d "$PWD/qa/main.XXXXXX");mid=$(mktemp -d "$PWD/qa/mid.XXXXXX")

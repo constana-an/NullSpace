@@ -65,6 +65,7 @@ public sealed partial class ModelCityQ056 : MonoBehaviour
       if(!cargoMaskReady){cargoDefaultMask=Eyes.cullingMask;cargoMaskReady=true;}
       if(beyond&&beyond.Active){Eyes.cullingMask=1<<ModelCityBeyond.ArtLayer;return;}
       int earlier=cargoDefaultMask;
+      if(!cargo.InRoom)earlier&=~(1<<26);
       if(beyond)earlier&=~(1<<ModelCityBeyond.ArtLayer);
       Eyes.cullingMask=(cargo.Active||(exhibit&&exhibit.InHall))?earlier&~(1<<30):earlier;
     }
@@ -111,6 +112,7 @@ public sealed partial class ModelCityQ056 : MonoBehaviour
     }
     bool Apply(State s,bool place){
       if(!Valid(s)||!glass.BindLink(s.glass)||!sun.BindLink(s.sun))return false;
+      ModelCitySound.CancelLateMotion(desk&&desk.Moving,cargo&&cargo.Moving&&cargo.State.shelf==0);
       Anchor=s.anchor;
       if(northGallery)northGallery.Restore(s.north);
       if(desk)desk.Restore(s.desk);
@@ -132,6 +134,8 @@ public sealed partial class ModelCityQ056 : MonoBehaviour
     void PlaceAt(Vector3 feet,float heading){
       glass.player.enabled=false;Body.SetPositionAndRotation(feet,Quaternion.Euler(0,heading,0));
       pitch=0;Eyes.transform.localRotation=Quaternion.identity;glass.player.enabled=true;Physics.SyncTransforms();
+      pendingGlassSeat=0;
+      ModelCitySound.Reset(glass.player,Eyes);
     }
     public void NorthWarp(int anchor,Vector3 feet,float heading){
       Anchor=anchor;PlaceAt(feet,heading);Save();
@@ -161,7 +165,7 @@ public sealed partial class ModelCityQ056 : MonoBehaviour
     }
     void Say(string text){Notice=text;noticeUntil=Time.unscaledTime+4.25f;}
     public void Step(Vector3 world,float dt){
-       bool was=OnSunSide;var p=Body.position;
+       bool was=OnSunSide;var p=Body.position;var soundFeet=p;var soundBefore=ModelCitySound.Enabled?SoundState():default;
        bool inBeyond=beyond&&beyond.Active;
        bool inExhibit=exhibit&&exhibit.InHall;
        bool cargoSide=cargo&&cargo.Active;
@@ -198,8 +202,19 @@ public sealed partial class ModelCityQ056 : MonoBehaviour
        else if(p.y>4.05f&&p.z>=60.29f)Anchor=3;
        if(exhibit)exhibit.UpdatePieces();
        RefreshCargoLabels();Save();
+       if(ModelCitySound.Enabled){
+          MoveSound(soundFeet,world,dt);
+          SoundTick(soundBefore,dt);
+       }
     }
     public bool Operate(bool back){
+       if(!ModelCitySound.Enabled)return OperateCore(back);
+       var snapshot=SoundState();var here=Body.position;
+       bool accepted=OperateCore(back);
+       SoundAction(snapshot,here,accepted);
+       return accepted;
+    }
+    bool OperateCore(bool back){
       if(beyond&&beyond.Try(back,out bool ending)){Say(beyond.Notice);Save();return ending;}
       if(exhibit&&exhibit.Try(back,out bool demo)){Say(exhibit.Notice);Save();return demo;}
       if(cargo&&cargo.Active){bool shipped=cargo.Operate(back);Say(cargo.Notice);Save();return shipped;}
@@ -236,6 +251,7 @@ public sealed partial class ModelCityQ056 : MonoBehaviour
          Operate(true);
       }
       if(Input.GetKeyDown(KeyCode.R))Recover();
+      if(Input.GetKeyDown(KeyCode.M))ModelCitySound.Toggle();
       if(Input.GetKeyDown(KeyCode.V))SetLow(!LowGraphics);
       if(Input.GetKeyDown(KeyCode.G)&&observation&&!ModelCityChapterStitch.Active){
         bool on=observation.Toggle();
@@ -250,42 +266,48 @@ public sealed partial class ModelCityQ056 : MonoBehaviour
     void OnGUI(){
       if(!Ready||quiet)return;
       var style=new GUIStyle(GUI.skin.label){fontSize=16,wordWrap=true,normal={textColor=new Color(.93f,.92f,.85f)}};
-      GUI.color=new Color(.060f,.076f,.093f,.89f);
-      GUI.DrawTexture(new Rect(22,23,593,75),Texture2D.whiteTexture);
-      GUI.DrawTexture(new Rect(22,Screen.height-65,1014,44),Texture2D.whiteTexture);
-      GUI.color=Color.white;
       string finalePrompt=beyond?beyond.Prompt():"";
       if(beyond&&beyond.Active){
           if(finalePrompt!=""){
               var last=new GUIStyle(GUI.skin.label){fontSize=16,alignment=TextAnchor.MiddleCenter,normal={textColor=new Color(.94f,.9f,.81f)}};
-              GUI.Label(new Rect(Screen.width*.5f-225,Screen.height-78,450,37),finalePrompt,last);
+              GUI.Label(new Rect(Mathf.Max(16,Screen.width*.5f-225),Screen.height-78,Mathf.Min(450,Screen.width-32),37),finalePrompt,last);
           }
-          return; // the last reveal has no commentary, route prompts or forced gaze
+          return; // no corridor HUD, including its empty backdrop rectangles, over the final reveal
       }
+      float panelWidth=Mathf.Min(593f,Screen.width-44f);
+      float controlWidth=Mathf.Min(1014f,Screen.width-44f);
+      bool twoLines=controlWidth<850f;
+      float controlHeight=twoLines?53f:44f, controlTop=Screen.height-21f-controlHeight;
+      GUI.color=new Color(.060f,.076f,.093f,.89f);
+      GUI.DrawTexture(new Rect(22,23,panelWidth,75),Texture2D.whiteTexture);
+      GUI.DrawTexture(new Rect(22,controlTop,controlWidth,controlHeight),Texture2D.whiteTexture);
+      GUI.color=Color.white;
       bool exhibitHall=exhibit&&exhibit.InHall;
       string expo=finalePrompt!=""?finalePrompt:exhibit?exhibit.Prompt():"";
       bool atCargo=!exhibitHall&&cargo&&cargo.Active;
       bool atDesk=!atCargo&&desk&&desk.Active;
       bool inNorth=!atCargo&&!atDesk&&northGallery&&northGallery.Active;
-      GUI.Label(new Rect(38,31,560,23),exhibitHall?"THE MODEL CITY    /    THE INFINITE EXHIBITION":atCargo?(cargo.InRoom?"THE MODEL CITY    /    INSIDE R09":cargo.SourceSide?"THE MODEL CITY    /    SOURCE WORKBENCH":"THE MODEL CITY    /    SCALE LOCK"):atDesk?"THE MODEL CITY    /    THE GIANT’S ROOM":inNorth?(northGallery.Inner?"THE MODEL CITY    /    INNER GALLERY":"THE MODEL CITY    /    NORTH MUSEUM"):OnSunSide?"THE MODEL CITY    /    ARTIFICIAL SUN":"THE MODEL CITY    /    ACRYLIC GALLERY",style);
+      GUI.Label(new Rect(38,31,panelWidth-32,23),exhibitHall?"THE MODEL CITY    /    THE INFINITE EXHIBITION":atCargo?(cargo.InRoom?"THE MODEL CITY    /    INSIDE R09":cargo.SourceSide?"THE MODEL CITY    /    SOURCE WORKBENCH":"THE MODEL CITY    /    SCALE LOCK"):atDesk?"THE MODEL CITY    /    THE GIANT’S ROOM":inNorth?(northGallery.Inner?"THE MODEL CITY    /    INNER GALLERY":"THE MODEL CITY    /    NORTH MUSEUM"):OnSunSide?"THE MODEL CITY    /    ARTIFICIAL SUN":"THE MODEL CITY    /    ACRYLIC GALLERY",style);
       bool allowNotice=exhibitHall||expo!=""||atCargo||atDesk||inNorth||!(OnSunSide&&observation)||Notice.StartsWith("Step off",StringComparison.Ordinal)||
          Notice.StartsWith("Back at",StringComparison.Ordinal)||Notice.StartsWith("Walk to",StringComparison.Ordinal)||Notice.Contains("summary");
-      GUI.Label(new Rect(38,57,545,35),noticeUntil>Time.unscaledTime&&allowNotice?Notice:
+      GUI.Label(new Rect(38,57,panelWidth-32,35),noticeUntil>Time.unscaledTime&&allowNotice?Notice:
            expo!=""?expo:atCargo?cargo.Prompt():atDesk?desk.Prompt():inNorth?northGallery.Prompt():OnSunSide?(sun.Moving?"The two projectors are moving.":ModelCityQ06.Label(sun.State.angle)):
              "SELECTED: "+ModelCityQ05.Label(glass.Picked),style);
-      GUI.Label(new Rect(38,Screen.height-58,994,34),ModelCityChapterStitch.Active?
-           "WASD walk · Mouse/Arrows look · E/F interact · 1/2/3 select · R recover":
-           "WASD walk · Mouse/Arrows look · E/F interact · 1/2/3 select · R recover · V no shadows · G local test log",style);
+      string moveControls="WASD walk · Mouse/Arrows look · E/F interact";
+      string otherControls="1/2/3 select · R recover · "+
+          (ModelCityChapterStitch.Active?"V shadows · ":"V shadows · G local test log · ")+ModelCitySound.Hint;
+      GUI.Label(new Rect(38,controlTop+5,controlWidth-32,controlHeight-5),
+          moveControls+(twoLines?"\n":" · ")+otherControls,style);
       if(expo!=""&&noticeUntil>Time.unscaledTime)
-         GUI.Label(new Rect(24,Screen.height-99,750,34),expo,style);
+         GUI.Label(new Rect(24,controlTop-35,Mathf.Min(750,Screen.width-48),34),expo,style);
       if(atCargo&&cargo.Prompt()!=""&&noticeUntil>Time.unscaledTime)
-         GUI.Label(new Rect(24,Screen.height-99,730,34),cargo.Prompt(),style);
+         GUI.Label(new Rect(24,controlTop-35,Mathf.Min(730,Screen.width-48),34),cargo.Prompt(),style);
       if(atDesk&&desk.Prompt()!=""&&noticeUntil>Time.unscaledTime)
-         GUI.Label(new Rect(24,Screen.height-99,730,34),desk.Prompt(),style);
+         GUI.Label(new Rect(24,controlTop-35,Mathf.Min(730,Screen.width-48),34),desk.Prompt(),style);
       if(inNorth&&northGallery.Prompt()!=""&&noticeUntil>Time.unscaledTime)
-         GUI.Label(new Rect(24,Screen.height-99,580,34),northGallery.Prompt(),style);
+         GUI.Label(new Rect(24,controlTop-35,Mathf.Min(580,Screen.width-48),34),northGallery.Prompt(),style);
       if(ModelCityChapterStitch.Active&&AtCityGate)
-         GUI.Label(new Rect(24,Screen.height-99,565,32),"[ F ]   Return through the red gate",style);
+         GUI.Label(new Rect(24,controlTop-35,Mathf.Min(565,Screen.width-48),32),"[ F ]   Return through the red gate",style);
       GUI.DrawTexture(new Rect(Screen.width/2-1,Screen.height/2-1,2,2),Texture2D.whiteTexture);
     }
 }
