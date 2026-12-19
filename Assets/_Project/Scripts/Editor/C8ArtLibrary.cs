@@ -87,6 +87,7 @@ namespace NullSpace.EditorTools
             if (surfaces.TryGetValue(tone,out var m)) return m;
             string version = tone switch {
                 "Limewash" => "M9",
+                "FarRange" => "P8",
                 "haze" or "mirror" or "cloud" or "inkstone" or "cascade" => "M8",
                 "silk" or "lacquer" or "lakelet" => "M5",
                 "blue" or "paper" or "amber" or "luna" or "jadeleaf" or "karst" or "rib" => "M4",

@@ -11,6 +11,7 @@ namespace NullSpace.EditorTools
         void BankPlant(string piece, Vector3 at, float size, float yaw=0)
         {
             if (piece=="Plum") { BlossomTree(at,size,yaw); return; }
+            if (piece=="Willow") { Willow(scenery,at,size,yaw,Mathf.RoundToInt(at.x*11+at.z*5),true); return; }
             art.Place(scenery,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
         }
 

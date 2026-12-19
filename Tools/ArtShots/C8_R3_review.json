@@ -1,0 +1,187 @@
+{
+ "level": "Level_C8_BorrowedScenery",
+ "width": 1920,
+ "height": 1080,
+ "shots": [
+  {
+   "name": "M01_forecourtB_south",
+   "eye": {
+    "x": 10,
+    "y": 1.61,
+    "z": -3.5
+   },
+   "yaw": 190,
+   "pitch": 6
+  },
+  {
+   "name": "M02_plazaE_south",
+   "eye": {
+    "x": 66.5,
+    "y": 5.21,
+    "z": -1.6
+   },
+   "yaw": 192,
+   "pitch": 4
+  },
+  {
+   "name": "M03_moon_south",
+   "eye": {
+    "x": 88.5,
+    "y": 5.21,
+    "z": -3
+   },
+   "yaw": 185,
+   "pitch": 4
+  },
+  {
+   "name": "M04_study_terrace",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 23.5
+   },
+   "yaw": 135,
+   "pitch": 0
+  },
+  {
+   "name": "M05_windowA_south",
+   "eye": {
+    "x": -1.4,
+    "y": 1.61,
+    "z": -2.6
+   },
+   "yaw": 180,
+   "pitch": 4
+  },
+  {
+   "name": "M06_rain_wide",
+   "eye": {
+    "x": -4,
+    "y": 1.61,
+    "z": 1.5
+   },
+   "yaw": 120,
+   "pitch": 2
+  },
+  {
+   "name": "W01_rain_entry",
+   "eye": {
+    "x": -8,
+    "y": 1.61,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": -8
+  },
+  {
+   "name": "W02_rain_B",
+   "eye": {
+    "x": 14,
+    "y": 1.61,
+    "z": -1.87
+   },
+   "yaw": 215,
+   "pitch": -14
+  },
+  {
+   "name": "W03_rain_down",
+   "eye": {
+    "x": 3,
+    "y": 1.61,
+    "z": 2.5
+   },
+   "yaw": 60,
+   "pitch": -22
+  },
+  {
+   "name": "W04_rain_low",
+   "eye": {
+    "x": 6,
+    "y": 1.61,
+    "z": -1.2
+   },
+   "yaw": 100,
+   "pitch": -12
+  },
+  {
+   "name": "L01_willow_bridge",
+   "eye": {
+    "x": 64,
+    "y": 5.21,
+    "z": -3.5
+   },
+   "yaw": 240,
+   "pitch": -6
+  },
+  {
+   "name": "L02_willow_close",
+   "eye": {
+    "x": 66,
+    "y": 5.21,
+    "z": -1.6
+   },
+   "yaw": 235,
+   "pitch": -10
+  },
+  {
+   "name": "L03_willow_rain",
+   "eye": {
+    "x": 8,
+    "y": 1.61,
+    "z": 1
+   },
+   "yaw": 45,
+   "pitch": 8
+  },
+  {
+   "name": "L04_willow_bank",
+   "eye": {
+    "x": 82,
+    "y": 5.21,
+    "z": 2
+   },
+   "yaw": 15,
+   "pitch": 5
+  },
+  {
+   "name": "T02_tower_ring",
+   "eye": {
+    "x": 24.5,
+    "y": 9.61,
+    "z": 66
+   },
+   "yaw": 175,
+   "pitch": 0
+  },
+  {
+   "name": "T03_tower_ring_far",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 62
+   },
+   "yaw": 185,
+   "pitch": 2
+  },
+  {
+   "name": "S02_sky_gallery",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 40
+   },
+   "yaw": 0,
+   "pitch": 40
+  },
+  {
+   "name": "S03_sky_up",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 40
+   },
+   "yaw": 60,
+   "pitch": 62
+  }
+ ]
+}

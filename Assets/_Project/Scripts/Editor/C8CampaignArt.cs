@@ -226,6 +226,21 @@ namespace NullSpace.EditorTools
                 foreach (Transform part in batch) part.gameObject.layer=1;
                 R2Blockout(batch);
             }
+            // P8 round 3 (P8_R3.md): lettered board and two eave lanterns at the tower door; visual only.
+            foreach (Transform part in art.Place(yard,"TowerFront",Vector3.zero,split:true))
+                part.gameObject.layer=1;
+            // Round 3 blockouts (relief in the bamboo stair bay, corridor panels) only while awaiting approval.
+            if (System.Environment.GetEnvironmentVariable("NULLSPACE_C8_R3_BLOCKOUT")=="1")
+            {
+                var clay=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/GardenM2/clay.mat");
+                // The 12 mm relief would vanish in clay on the bluestone; show its layout in limewash.
+                foreach (var group in new[]{"BambooRelief","CorridorPanels"})
+                foreach (Transform part in art.Place(yard,group,Vector3.zero,split:true))
+                {
+                    part.gameObject.layer=1;
+                    part.GetComponent<MeshRenderer>().sharedMaterial=group=="BambooRelief" ? art.Surface("Limewash") : clay;
+                }
+            }
             var podium=yard.Find("Geometry/PavilionBase");
             if (podium && !podium.GetComponent<Collider>())
             {
@@ -431,6 +446,7 @@ namespace NullSpace.EditorTools
         void Plant(string piece, Vector3 at, float size=1, float yaw=0)
         {
             if (piece=="Plum") { BlossomTree(at,size,yaw); return; }
+            if (piece=="Willow") { Willow(yard,at,size,yaw,Mathf.RoundToInt(at.x*11+at.z*5),true); return; }
             art.Place(yard,piece,at,scale:Vector3.one*size,yaw:yaw,split:true,vista:true);
         }
 

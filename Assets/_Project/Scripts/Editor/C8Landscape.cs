@@ -516,11 +516,16 @@ namespace NullSpace.EditorTools
 
         // The southern skyline seen over the return panels. Fold two continuous
         // limestone beds along different spines. Their valleys never coincide.
+        // P8 round 3: the borrowed view is this skyline. Three layers (near scarp,
+        // middle crest, far peaks) each keep their own ink value in FarRange
+        // (vertex alpha 0 / .5 / 1) and sink into mist at the foot, instead of
+        // all three fading into one flat fog-coloured cut-out.
         void SouthRange()
         {
-            void Crest(bool near, params Vector2[] profile)
+            var range=art.Surface("FarRange");
+            void Crest(int layer, params Vector2[] profile)
             {
-                const int steps=6;
+                const int steps=12;
                 // Split at the bends, with a shared ring on both sides of each cut.
                 for (int first=0;first<profile.Length-1;)
                 {
@@ -545,26 +550,37 @@ namespace NullSpace.EditorTools
                             int k=Min(first+j/steps,profile.Length-2);
                             var point=Vector2.Lerp(profile[k],profile[k+1],(j-(k-first)*steps)/(float)steps);
                             float x=point.x;
-                            float phase=near ? 1.7f : 5.1f;
+                            float phase=layer==0 ? 1.7f : layer==1 ? 5.1f : 3.3f;
                             float fault=Sin(.49f*x+phase+fraction*.83f);
                             float cut=Pow(Max(0,fault),6);
                             float fold=Sin(.152f*x+phase);
-                            float z=(near ? -48 : -77)+6*fold+depth+2.4f*Sin(.28f*x+phase)-2.6f*cut;
-                            float h=Lerp(-15,point.y,fraction)+fraction*(.84f*Sin(x*1.43f)-1.9f*cut);
+                            float z=(layer==0 ? -48 : layer==1 ? -77 : -112)+6*fold+depth+2.4f*Sin(.28f*x+phase)-2.6f*cut;
+                            // Broken crest: two octaves of serration on the
+                            // ridge line only, so the silhouette is not a
+                            // smooth polyline between profile points.
+                            float crest=Pow(fraction,6)*(1.3f*Sin(x*.71f+phase*3)+.75f*Sin(x*1.93f+phase)
+                                +.45f*Sin(x*3.7f+2*phase))*(.6f+.4f*Sin(.11f*x+phase))*(layer==2 ? .45f : 1);
+                            float h=Lerp(-15,point.y,fraction)+fraction*(.84f*Sin(x*1.43f)-1.9f*cut)+crest;
                             float light=.61f+.36f*fraction-.23f*cut+.04f*fold;
-                            ridge.Point(new(x+fraction*1.84f*fold,h,z),Color.white*light);
+                            ridge.Point(new(x+fraction*1.84f*fold,h,z),new Color(light,light,light,layer*.5f));
                         }
                         if(start!=0) ridge.Strip(start,width,false);
                     }
-                    ridge.Emit(scenery,"South range "+(near?"scarp ":"crest ")+first,art.Surface("Cliff"));
+                    ridge.Emit(scenery,"South range "+(layer==0 ? "scarp " : layer==1 ? "crest " : "far crest ")+first,range);
                 }
             }
-            Crest(false,new(-92,7),new(-54,21),new(-41,16),new(-24,28),new(-21,23),
+            Crest(1,new(-92,7),new(-54,21),new(-41,16),new(-24,28),new(-21,23),
                 new(-2,12),new(14,22),new(19,20),new(28,30),new(36,16),new(54,12),
                 new(71,21),new(83,24),new(97,17),new(115,27),new(129,15),new(179,9));
-            Crest(true,new(-90,4),new(-47,10),new(-25,9),new(-10,17),new(-5,16),
+            Crest(0,new(-90,4),new(-47,10),new(-25,9),new(-10,17),new(-5,16),
                 new(6,7),new(23,14),new(32,9),new(44,6),new(56,14),new(62,15),
                 new(67,20),new(70,12),new(81,6),new(96,13),new(108,8),new(119,17),new(166,4));
+            // Far layer: a third, higher range behind the crest, standing in deep
+            // mist. It rises through the crest's valleys and above it as one
+            // continuous silhouette (isolated needles read as ice shards).
+            Crest(2,new(-110,19),new(-78,32),new(-61,26),new(-44,37),new(-27,29),new(-12,34),
+                new(6,25),new(22,40),new(37,30),new(52,35),new(68,27),new(83,41),new(99,31),
+                new(117,36),new(134,27),new(152,33),new(190,20));
             // Isolated blades break away from the fault towards the lake.
             foreach (var (x,z,r,h) in new (float,float,float,float)[] {
                 (3,-36,4,13),(24,-42,4.5f,15),(53,-38,6.3f,12),

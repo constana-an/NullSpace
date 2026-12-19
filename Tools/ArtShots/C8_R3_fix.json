@@ -1,0 +1,122 @@
+{
+ "level": "Level_C8_BorrowedScenery",
+ "width": 1920,
+ "height": 1080,
+ "shots": [
+  {
+   "name": "F01_gorge_box",
+   "eye": {
+    "x": 39.5,
+    "y": 5.21,
+    "z": -1.6
+   },
+   "yaw": 100,
+   "pitch": -10
+  },
+  {
+   "name": "F02_fall_bridge",
+   "eye": {
+    "x": 64,
+    "y": 9.61,
+    "z": 8
+   },
+   "yaw": 270,
+   "pitch": 0
+  },
+  {
+   "name": "F03_H_chip",
+   "eye": {
+    "x": 22.4,
+    "y": 9.61,
+    "z": 21.8
+   },
+   "yaw": 20,
+   "pitch": -6,
+   "show": "Level_C8_BorrowedScenery/Span/ModelCorridor(Clone)#1"
+  },
+  {
+   "name": "F04_H_chip_near",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 22.9
+   },
+   "yaw": 0,
+   "pitch": -25,
+   "show": "Level_C8_BorrowedScenery/Span/ModelCorridor(Clone)#1"
+  },
+  {
+   "name": "F05_ring_end",
+   "eye": {
+    "x": 25.6,
+    "y": 9.61,
+    "z": 64.5
+   },
+   "yaw": 205,
+   "pitch": 0,
+   "show": "Level_C8_BorrowedScenery/Span/ModelCorridor(Clone)#1"
+  },
+  {
+   "name": "F06_ring_side",
+   "eye": {
+    "x": 21.2,
+    "y": 9.61,
+    "z": 63.5
+   },
+   "yaw": 150,
+   "pitch": 0,
+   "show": "Level_C8_BorrowedScenery/Span/ModelCorridor(Clone)#1"
+  },
+  {
+   "name": "F07_tower_door",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 66.5
+   },
+   "yaw": 0,
+   "pitch": 18
+  },
+  {
+   "name": "F08_tower_front",
+   "eye": {
+    "x": 23.4,
+    "y": 9.61,
+    "z": 61.5
+   },
+   "yaw": 0,
+   "pitch": 12,
+   "show": "Level_C8_BorrowedScenery/Span/ModelCorridor(Clone)#1"
+  },
+  {
+   "name": "F09_bamboo_bay",
+   "eye": {
+    "x": 12,
+    "y": 1.61,
+    "z": 0.04
+   },
+   "yaw": 90,
+   "pitch": 6
+  },
+  {
+   "name": "F10_study_corridor",
+   "eye": {
+    "x": 27.6,
+    "y": 9.61,
+    "z": 9
+   },
+   "yaw": 15,
+   "pitch": 2
+  },
+  {
+   "name": "F11_study_corridor2",
+   "eye": {
+    "x": 28.4,
+    "y": 9.61,
+    "z": 11
+   },
+   "yaw": 30,
+   "pitch": 4
+  }
+ ]
+}

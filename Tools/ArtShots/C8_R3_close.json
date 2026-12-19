@@ -1,0 +1,67 @@
+{
+ "level": "Level_C8_BorrowedScenery",
+ "width": 1920,
+ "height": 1080,
+ "shots": [
+  {
+   "name": "G01_bamboo_relief",
+   "eye": {
+    "x": 16.8,
+    "y": 1.61,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": 12
+  },
+  {
+   "name": "G02_corridor_panels",
+   "eye": {
+    "x": 28.3,
+    "y": 9.61,
+    "z": 15.0
+   },
+   "yaw": 30,
+   "pitch": 0
+  },
+  {
+   "name": "G03_corridor_panels2",
+   "eye": {
+    "x": 28.3,
+    "y": 9.61,
+    "z": 11.5
+   },
+   "yaw": 40,
+   "pitch": 0
+  },
+  {
+   "name": "G04_cutwater",
+   "eye": {
+    "x": 53,
+    "y": 5.21,
+    "z": 0
+   },
+   "yaw": 90,
+   "pitch": -22
+  },
+  {
+   "name": "G05_falls_north",
+   "eye": {
+    "x": 55.2,
+    "y": 9.61,
+    "z": 8.4
+   },
+   "yaw": 0,
+   "pitch": 8
+  },
+  {
+   "name": "G06_tower_lanterns",
+   "eye": {
+    "x": 25.8,
+    "y": 9.61,
+    "z": 64.2
+   },
+   "yaw": 330,
+   "pitch": 10
+  }
+ ]
+}

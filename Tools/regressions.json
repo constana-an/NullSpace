@@ -239,5 +239,10 @@
       "ReleaseUpdateTests.CorruptSave_IsKeptAside_AndTheBackupIsLoaded",
       "ReleaseUpdateTests.DeletedSave_StartsFresh_EvenWithABackupLeftOver"
     ]
+  },
+  "c8-r3-art": {
+    "replay": "借景 P8 第 3 轮（P8_R3.md）。巡游 C8_GARDEN_ROUTE=tour：05040 在廊桥上北望瀑布，水幕不进檐下；06060 用 H 借入整园后看第一根廊柱脚，是红漆柱础不是平涂红盒；06840 从塔坪回看复道口，没有悬空的月环。",
+    "watch": ["Scripts/Editor/C8GardenVistas.cs", "Scripts/Editor/C8GardenArt.cs", "Scripts/Editor/C8SummitDetails.cs", "Scripts/Editor/C8MechanismArt.cs", "Tests/PlayMode/C8P5PlayTests.cs"],
+    "PlayMode": ["C8P5PlayTests.CascadeClearsTheGalleryAndDoorPullsStayOnTheTower", "C8P5PlayTests.CampaignMeshesFollowWindowTransactionsAndKeepTheGap"]
   }
 }

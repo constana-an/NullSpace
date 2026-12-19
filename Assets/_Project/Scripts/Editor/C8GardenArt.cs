@@ -268,12 +268,22 @@ namespace NullSpace.EditorTools
             view.screen.gameObject.layer=1;
             view.entrance.farClipPlane=42;
 
+            var pierSocket=Craft("Pier socket",j=>j.PierSocket());
             foreach (var model in new[]{court.model.crops[1].source,court.model.crops[1].solid,court.model.crops[2].solid})
             {
                 var t=model.transform;
                 // Clear the 16 mm walk even at the lowest spread of the crown.
                 LeaningPine(t,new(.031f,0,.373f),false);
-                art.Place(t,"Ring",new(0,.013f,.382f),new(21.2f,5.1f,12),Vector3.one*.0069f);
+                // P8 round 3 (frames 06840/06900): at full size the ring is wider than the gallery and pierces its
+                // eave, with nothing to carry it. It stays a landmark on the desk model only.
+                if (model==court.model.crops[1].source)
+                    art.Place(t,"Ring",new(0,.013f,.382f),new(21.2f,5.1f,12),Vector3.one*.0069f);
+                var socket=t.Find("Geometry/Chip");
+                if (socket)
+                {
+                    socket.GetComponent<MeshFilter>().sharedMesh=pierSocket;
+                    socket.GetComponent<MeshRenderer>().sharedMaterial=art.Surface("GardenCraft");
+                }
                 // FoldedGallery owns the visible posts and ties. Keep the
                 // short pier, red chip and landing positions as puzzle cues.
                 var geometry=t.Find("Geometry");

@@ -21,7 +21,7 @@ namespace NullSpace.EditorTools
                 var t=option.transform;
                 Install(t,corridor,scale:.01f);
                 Install(t,pool,new(.026f,-.014f,.19f),.01f);
-                Install(t,rim,new(0,.013f,.382f),.0118f);
+                if (option==court.model.crops[1].source) Install(t,rim,new(0,.013f,.382f),.0118f);
             }
             var lining=Install(yard.Find("Octagon"),Craft("Octagonal fillet",j=>j.OctagonalFillet()),new(0,0,-.12f));
             DressWritingDesk(yard.Find("Desk"),lining.GetComponent<MeshRenderer>());

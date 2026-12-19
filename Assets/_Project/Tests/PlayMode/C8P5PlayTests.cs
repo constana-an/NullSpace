@@ -639,7 +639,8 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Greater(beds.Length,1);
                 foreach(var bed in beds)
                 {
-                    Assert.AreEqual("Cliff",bed.sharedMaterial.name);
+                    // P8 round 3: the southern range draws its layers with the far-range ink and mist.
+                    Assert.AreEqual("FarRange",bed.sharedMaterial.name);
                     Assert.Greater(bed.bounds.size.z,20);
                     Assert.Less(bed.bounds.max.z,-20);
                     Assert.Less(bed.bounds.min.y,-10);
@@ -1001,6 +1002,8 @@ namespace NullSpace.Tests.PlayMode
             }
             Assert.IsFalse(float.IsInfinity(closest));
             Assert.Greater(closest,deck.max.z+.1f,"Water crosses the north rail");
+            // P8 round 3 (frame 05040): the curtain also clears the bridge eave (roof edge z 9.71) by 0.3 m.
+            Assert.Greater(closest,10.0f,"Water falls inside the bridge eave");
             var trim=yard.Find("Tower plinth");
             Assert.IsNull(trim.GetComponent<Collider>());
             var mesh=trim.GetComponent<MeshFilter>().sharedMesh;
@@ -1109,6 +1112,13 @@ namespace NullSpace.Tests.PlayMode
                 Assert.Greater(wet.Max(v=>v.x),.95f,"Missing pool centre");
                 Assert.IsTrue(mask.Skip(wet.Length).All(v=>v.y==0),"Water spilled onto stone or foliage");
                 Assert.Less(pond.GetComponent<MeshRenderer>().bounds.max.y,root.transform.position.y);
+                // P8 round 3 (frames 06060, 06840): a carved socket under the posts instead of a flat red box,
+                // and the moon ring only on the desk model, where it fits.
+                var chip=root.transform.Find("Geometry/Chip");
+                Assert.AreEqual("Pier socket",chip.GetComponent<MeshFilter>().sharedMesh.name);
+                bool desk=root==yard.model.crops[1].source;
+                Assert.AreEqual(desk,root.transform.Find("Ring")!=null,"Ring");
+                Assert.AreEqual(desk,root.transform.Find("Carved moon")!=null,"Carved moon");
             }
             Assert.AreEqual("LandscapeScreen",meshes.Single(r=>r.name=="StairStop").sharedMaterial.name);
             Assert.AreEqual(2,meshes.Count(r=>r.name=="NightSky" && r.sharedMaterial.name=="Twilight"));
