@@ -94,4 +94,6 @@ run ModelCityExteriorRegistrationBuild.Prepare
 run ModelCityAssemblyContinuityBuild.Prepare
 run ModelCityPacingBuild.Prepare
 run ModelCityLatePacingBuild.Prepare
+run ModelCityFoldedProofBuild.Prepare
+
 run ModelCityChapterStitchBuild.Mac

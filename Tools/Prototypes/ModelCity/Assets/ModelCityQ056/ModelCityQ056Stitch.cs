@@ -19,6 +19,8 @@ public sealed partial class ModelCityQ056
             case "cargo":
             case "exhibit":
             case "beyond": NativeSmoke(true);return;
+            case "p5a-north": Initialize(true);P5ANorthReplay();return;
+
             case "p3x-look": Initialize(true);P3WNorthCourt(Path.GetDirectoryName(ModelCityChapterStitch.Report));ModelCityChapterStitch.Finish(0,"PASS: isolated north foreground replay.");return;
             case "p3w-look": Initialize(true);P3WNorthCourt(Path.GetDirectoryName(ModelCityChapterStitch.Report));ModelCityChapterStitch.Finish(0,"PASS: isolated native north perspective replay.");return;
             case "beyond-reload": LoadBeyondNative();return;

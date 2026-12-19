@@ -19,6 +19,8 @@ public sealed partial class ModelCityP0
         bool loaded=!string.IsNullOrEmpty(ModelCityChapterStitch.CityJson) && TestLoad(ModelCityChapterStitch.CityJson);
         switch(ModelCityChapterStitch.Phase)
         {
+            case "p5a-opening": P5AOpeningReplay();return;
+
             case "resume":
                 NeedStitch(loaded&&AtStudyGate()&&State.at=="end"&&pencil.Length>0&&pencil[0].activeInHierarchy,
                            "Return did not restore completed P0 and its original pencil.");
