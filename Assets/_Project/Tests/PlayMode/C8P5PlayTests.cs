@@ -1002,8 +1002,8 @@ namespace NullSpace.Tests.PlayMode
             }
             Assert.IsFalse(float.IsInfinity(closest));
             Assert.Greater(closest,deck.max.z+.1f,"Water crosses the north rail");
-            // P8 round 3 (frame 05040): the curtain also clears the bridge eave (roof edge z 9.71) by 0.3 m.
-            Assert.Greater(closest,10.0f,"Water falls inside the bridge eave");
+            // P8 round 3 (frame 05040): the curtain also clears the bridge eave (roof edge z 9.71) by 1.2 m.
+            Assert.Greater(closest,10.9f,"Water falls inside the bridge eave");
             var trim=yard.Find("Tower plinth");
             Assert.IsNull(trim.GetComponent<Collider>());
             var mesh=trim.GetComponent<MeshFilter>().sharedMesh;

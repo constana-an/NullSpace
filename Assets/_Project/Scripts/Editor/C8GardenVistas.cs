@@ -232,7 +232,7 @@ namespace NullSpace.EditorTools
                         if(!shelf)
                         {
                             float ledge=SmoothStep(0,1,InverseLerp(5.1f,7.76f,p.y));
-                            p.z=Max(p.z,8.23f+2.05f*ledge+.083f*Sin(19*u+seed*17+t));
+                            p.z=Max(p.z,8.23f+3.1f*ledge+.083f*Sin(19*u+seed*17+t));
                         }
                         water.Point(p,new(u,t,shelf?.26f:.082f*seat,seed));
                     }
@@ -277,8 +277,8 @@ namespace NullSpace.EditorTools
                 float h=sign<0?12.36f:11.13f;
                 float width=sign<0?1.86f:1.33f;
                 // P8 round 3 (frame 05040): the upper falls hung 0.3 m outside the bridge eave and read as falling
-                // through the gallery. Their lips and crags stand 1.8 m further north; the curtain clears the eave.
-                const float back=1.8f;
+                // through the gallery. Their lips and crags stand 3 m further north; the curtain clears the eave.
+                const float back=3f;
                 var lip=new Vector3(x,h,10.65f+back);
                 var shelf=new Vector3(x,2.46f,9.51f);
                 Rock(x,12.55f+back,1.59f,2.02f,h-.04f);
