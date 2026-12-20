@@ -438,6 +438,8 @@ namespace NullSpace.Puzzles
             {
                 yield return VisitPrints();
                 if (Passed == false) yield break;
+                yield return VisitPage13();
+                if (Passed == false) yield break;
             }
             Step("I-2. ROTATE the cube +90° about X: its high north door rolls down into a floor hatch");
             DoorFrame hatch = m_Graph.FrameOf(CubeHatch);
