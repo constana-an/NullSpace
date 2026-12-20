@@ -2,6 +2,19 @@
 
 2026-12-19 起草。用户同日确认 7 项全做：已批的 4 条支线（S1 / S6 / S7 / S12，见[概念 v0.2](Level_C7_Concept_v0.2.md) §4.0、§4.2）加 3 条新增（N1 / N2 / N3）。本文是排期和关口，各题的数据细节在动工时写进概念文档 §4.2 和[机械契约](../../Architecture/Ch7_Stage_Machinery_Contract.md)。
 
+> **更正（2026-12-20）：本文 §1–§3 对 S1 / S6 / S7 / S12 的「现状」写错了。** 这 4 条支线在 `d907f073`（2026-12-10）已做完，`f63481d7`（2026-12-16）整合了正式美术。起草时只搜了关卡 JSON 和 `gen_c7_opera.py`，而它们由 `OperaBackstage.cs`、`OperaBackstage.Gallery.cs` 在生成场景时加入，JSON 里没有。测试在 `OperaBackstageTests`，包内路线在 `LevelC7OperaAutoplay.Detours.cs`（`-operaDetours` 也走这 4 条，§3 说它只走圣殿也是错的）。
+>
+> | # | 已有的内容 | 与 §1「回报」的差别 |
+> |---|---|---|
+> | S1 | 乘吊灯到检修走道，近看顶画，可原路返回 | 顶画没有按「13 间包厢」改 |
+> | S6 | `WINGR` 里的化妆角；面具放回头像架，13 盏镜灯亮 7 盏；进度保留 | 没有「镜中多一个化妆位」；不需要新建 `DRESS` 房间 |
+> | S7 | 两根绳各管半幅布，对上铜标后露出背后的水渠，预告圣殿 | 画的是水渠，不是夜街 |
+> | S12 | 四次转体各有一幅海报转正 | 海报是飞艇、渡船、夜曲、水渠，不是前几章的空间 |
+>
+> 因此真正要新做的只有 **N1、N2、N3**。4 条旧支线是否改回报，待用户定；定之前不动它们。
+>
+> N2 的落点也要改：`LOGE13` 四面墙已被窗、红门、入口和搁架占满，放不下新门洞。建议画中门改从走廊 `LCORRX` 一直封死的 14 号门（`Socket_LX_14`）出来，旁边就是 13 号包厢。「13」页建议钉在 `CUBE` 天花板靠南的边上，把立方体继续翻过主线用的那一面才够得着。
+
 ## 0. 边界（沿用已定规则）
 
 - **不挡主线**：任何支线状态下，主线 P1–P10 都仍可解；终幕「月 + 街 + 幕」不变。
@@ -67,7 +80,7 @@
 
 ## 6. 进度
 
-- **Q0**（分支 `c7-sides`，工作树 `~/Dev/NullSpace-c7sides`）：道具 `keep` / `spare`、支线 `eggSlot` / `eggItem` / `items` / `cues`、`zone` 可选、求解器 `--forbid side`；沙盒 `Sandbox_Opera_Sides_01`。规则写在 [拿取契约 §11](../../Architecture/Ch7_Carry_Contract.md)。
+- **Q0 完成**（2026-12-20，`23c535db`；分支 `c7-sides`，工作树 `~/Dev/NullSpace-c7sides`）：道具 `keep` / `spare`、支线 `eggSlot` / `eggItem` / `items` / `cues`、`zone` 可选、求解器 `--forbid side`；沙盒 `Sandbox_Opera_Sides_01`。规则写在 [拿取契约 §11](../../Architecture/Ch7_Carry_Contract.md)。
 
 ## 7. 原待定项（已定，见 §5）
 
