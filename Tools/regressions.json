@@ -94,11 +94,12 @@
     ]
   },
   "c7-side13-art": {
-    "replay": "池座西侧第 6 排票柱、门边票盘架、13 号包厢东北角挂柜都换成正式件，灰盒外观不再露出。绕着走一圈，碰撞和灰盒时一样，没有多出的挡脚。检修道近看顶画画牌，中央有 13 间包厢。各件没有闪烁的共面。",
+    "replay": "池座西侧第 6 排票柱、门边票盘架、13 号包厢东北角挂柜都换成正式件，灰盒外观不再露出。绕着走一圈，碰撞和灰盒时一样，没有多出的挡脚。检修道近看顶画画牌，中央有 13 间包厢。各件没有闪烁的共面。衣帽间 13 号格看起来是北墙那排里普通的一格：不比同排高、不比同排凸，两侧有同排的隔条，不编号。",
     "watch": [
       "Scripts/Editor/OperaBackstage.Side13.cs",
       "Scripts/Editor/OperaBackstage.Seat.cs",
       "Scripts/Editor/OperaPropCollision.cs",
+      "Art/CompiledOpera/Level_C7_Opera/Room_CLOAK/*",
       "Art/Chapter7/OperaKit/side13/*",
       "Tests/EditMode/OperaSide13ArtTests.cs",
       "Tests/EditMode/OperaStyleTests.cs"
@@ -107,7 +108,8 @@
       "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_STALLS\",\"Seat13_Post\",\"SeatPost\")",
       "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_STALLS\",\"Tray13_Stand\",\"TicketStand\")",
       "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_LOGE13\",\"Case13_\",\"BoxCase\")",
-      "OperaStyleTests.OperaMasks_KeepMetalAndOcclusionExceptionsAndRouteSmoothnessToBc4"
+      "OperaStyleTests.OperaMasks_KeepMetalAndOcclusionExceptionsAndRouteSmoothnessToBc4",
+      "OperaSide13ArtTests.CloakCompartment_IsNoTallerOrDeeperThanTheRow"
     ]
   },
   "opera-moon": {

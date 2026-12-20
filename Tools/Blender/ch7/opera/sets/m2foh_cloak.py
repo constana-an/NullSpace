@@ -57,53 +57,27 @@ def coat_rail(mesh, room):
 
 
 def side_bay(mesh, blocks):
-    """西墙的无号柜格（支线 N1）：与北墙柜列同一套台座、立梃和檐口，中间的门由 Unity 放（side13/PanelDoor）。
+    """西墙的无号柜格（支线 N1）：做成北墙那排柜格里普通的一格，不编号（用户 2026-12-20：不要比同排高）。
 
-    全部尺寸由灰盒块推出：灰盒移位、重编房间，柜格就跟着走。门前后 10 cm 的行程和升起的 50 cm 留空。"""
+    块体与同排一样是平的胡桃木盒，全部尺寸取自灰盒块，顶线 2.2 m；檐带用北墙柜列的三层截面、同样的高度和进出量。
+    两侧的细隔条和门由 Unity 放（OperaBackstage.Side13：照搬同排隔条；side13/PanelDoor）。"""
     def span(name):
         center,size = xyz(blocks[name]["center"]),xyz(blocks[name]["size"])
         return center-size/2,center+size/2
 
-    def put(x0,x1,y0,y1,z0,z1,mat,bevel=.005,grain=2):
-        mesh.box(((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),(x1-x0,y1-y0,z1-z0),mat,bevel=bevel,grain_axis=grain)
-
-    (wall,south,_),(front,north,ledge) = span("Locker13_Ledge")
-    (_,_,low),(face,_,sill) = span("Locker13_Below")
-    (_,_,lintel),(_,_,top) = span("Locker13_Above")
+    for name,block in blocks.items():
+        mesh.box(xyz(block["center"]),xyz(block["size"]),WALNUT,bevel=.004,grain_axis=2)
+    (wall,south,_),(face,north,top) = span("Locker13_Above")
+    (_,_,sill),(_,_,lintel) = span("Locker13_S")
     left,right = span("Locker13_S")[1].y,span("Locker13_N")[0].y
-    # 台座：台面、柜身、上下压条、两块抬起的芯板
-    put(wall,front,south,north,ledge-.072,ledge,WALNUT,.008,1)
-    put(wall+.004,front-.016,south+.014,north-.014,.006,ledge-.066,WALNUT,.008)
-    for z in (ledge-.15,.07):
-        put(wall+.006,front+.004,south+.005,north-.005,z-.021,z+.021,EDGE,.006,1)
-    middle = (south+north)/2
-    for a,b in ((south,middle),(middle,north)):
-        put(front-.030,front-.002,a+.032,b-.032,.135,ledge-.205,EDGE,.009)
-        put(front-.014,front+.009,a+.062,b-.062,.175,ledge-.245,WALNUT,.005)
-    # 暗格：四面板和背板；门框外侧两根立梃，正好夹住门的厚度
-    put(wall+.001,wall+.018,left-.02,right+.02,sill-.02,lintel+.02,EDGE,.002)
-    put(wall+.002,face-.001,south+.002,north-.002,low+.002,sill,WALNUT,.003,1)
-    put(wall+.002,face-.002,south+.002,north-.002,lintel,top+.16,WALNUT,.003)
-    rise = face+.118
-    for a,b in ((south,left-.0025),(right+.0025,north)):
-        put(wall+.003,rise,a,b,low+.003,top+.15,WALNUT,.005)
-        put(rise-.012,rise+.009,a+.030,b-.030,low+.085,sill-.035,EDGE,.005)
-        put(rise-.012,rise+.009,a+.030,b-.030,sill+.015,top-.085,EDGE,.005)
-    # 门下的固定镶板与关着的门同一平面、同一种分格
-    flush,a,b,c,d = face+.093,left+.004,right-.004,low+.005,sill-.0005
-    put(face-.004,flush-.013,a,b,c,d,WALNUT,.003)
-    for y0,y1 in ((a,a+.052),(b-.052,b)):
-        put(face,flush,y0,y1,c,d,EDGE,.004)
-    for z0,z1 in ((c,c+.052),(d-.052,d)):
-        put(face,flush-.0012,a+.0526,b-.0526,z0,z1,EDGE,.004,1)
-    put(face+.01,flush-.006,a+.075,b-.075,c+.075,d-.075,WALNUT,.006)
-    # 檐口接北墙柜列的三道线（高度相同）；门升起时走到檐板背后
-    lip = rise+.016
-    put(lip,lip+.036,south-.014,north+.014,top-.012,top+.176,EDGE,.010,1)
-    for y0,y1 in ((south-.0135,south+.02),(north-.02,north+.0135)):
-        put(wall+.004,lip+.006,y0,y1,top-.0115,top+.174,EDGE,.006,0)
-    put(wall+.005,lip+.047,south-.026,north+.026,top+.156,top+.236,GILT,.012,1)
-    put(wall+.006,lip+.072,south-.046,north+.046,top+.2295,top+.3285,WALNUT,.014,1)
+    # 暗格背板（同排 07 号格也有），不贴墙面
+    mesh.box(((wall+.004+wall+.022)/2,(left+right)/2,(sill+lintel)/2),(.018,right-left-.004,lintel-sill-.004),WALNUT,bevel=.003,grain_axis=2)
+    # 檐带：与北墙柜列同高同截面（柜面后缩 27 / 17 mm，顶层凸出 8 mm），两端各多出几毫米，避开柜体侧面
+    for z0,z1,back,end,mat,bevel in ((2.191,2.375,.027,.006,EDGE,.015),(2.3555,2.4385,.017,.014,GILT,.015),
+                                     (2.4295,2.5285,-.008,.010,WALNUT,.015)):
+        x0,x1 = wall-.017,face-back
+        mesh.box(((x0+x1)/2,(south+north)/2,(z0+z1)/2),(x1-x0,north-south+2*end,z1-z0),mat,bevel=bevel,grain_axis=1)
+    assert abs(top-2.2) < 1e-6, top   # 同排柜格的顶线
 
 
 def build(buffers, room, config, origin, sources):

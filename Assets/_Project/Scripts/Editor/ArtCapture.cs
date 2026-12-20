@@ -106,6 +106,9 @@ namespace NullSpace.EditorTools
             /// <summary>Optional: scene paths (from the scene root, '/' separated, ';' between paths) of inactive objects to
             /// show for this shot only, e.g. a borrowed piece that appears in play after a window is used.</summary>
             public string show;
+            /// <summary>Optional: moving platforms put on a stop for this shot only, "Locker13_Door:1[,Id:stop]" (an
+            /// opened compartment door). Restored after the shot.</summary>
+            public string platforms;
         }
 
         [Serializable] public sealed class ShotFile { public string level; public int width = 1600, height = 900; public ShotSpec[] shots; }
@@ -176,6 +179,16 @@ namespace NullSpace.EditorTools
                         for (Transform u = t; u != null; u = u.parent)
                             if (!u.gameObject.activeSelf) { u.gameObject.SetActive(true); shown.Add(u.gameObject); }
                     }
+                    var moved = new List<(Transform t, Vector3 at)>();
+                    foreach (string part in (s.platforms ?? "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
+                    {
+                        string[] kv = part.Split(':');
+                        var platform = UnityEngine.Object.FindObjectsByType<NullSpace.Puzzles.MovingPlatform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                                           .FirstOrDefault(m => m.Id == kv[0])
+                                       ?? throw new InvalidDataException($"[ArtCapture] {file}: {s.name}: no platform '{kv[0]}'");
+                        moved.Add((platform.transform, platform.transform.localPosition));
+                        platform.Snap(int.Parse(kv[1]));
+                    }
                     if (s.zonesLit)
                     {
                         foreach (var w in UnityEngine.Object.FindObjectsByType<NullSpace.Rendering.SchoolLightWash>(FindObjectsInactive.Include, FindObjectsSortMode.None)) w.ApplyForCapture(1f);
@@ -222,6 +235,8 @@ namespace NullSpace.EditorTools
                         if (posed.Count > 0) NullSpace.Rendering.FaceDownMarks.RefreshAll();
                         look?.RestoreAfterCapture();
                         for (int i = shown.Count - 1; i >= 0; i--) shown[i].SetActive(false);
+                        foreach ((Transform t, Vector3 at) in moved) t.localPosition = at;
+                        if (moved.Count > 0) Physics.SyncTransforms();
                     }
                     Debug.Log($"[ArtCapture] shot {s.name} {group.Key} eye={eye} yaw={yaw:0.#} pitch={s.pitch:0.#} -> {path}");
                 }

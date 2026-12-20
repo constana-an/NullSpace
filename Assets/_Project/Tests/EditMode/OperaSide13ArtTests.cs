@@ -48,5 +48,44 @@ namespace NullSpace.Tests.EditMode
             }
             finally { if (opened) EditorSceneManager.CloseScene(scene, removeScene: true); }
         }
+
+        /// <summary>The cloakroom's blank compartment reads as one cell of the north row (user 2026-12-20: it stood a step
+        /// taller): no higher than the row, nothing further out than the row's dividers, and the row's dividers beside it.</summary>
+        [Test]
+        public void CloakCompartment_IsNoTallerOrDeeperThanTheRow()
+        {
+            const string path = LevelSceneGenerator.ScenesFolder + "/Level_C7_Opera.unity";
+            Scene scene = SceneManager.GetSceneByPath(path);
+            bool opened = !scene.IsValid() || !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                Transform room = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RoomShell>(true))
+                    .Single(r => r.name == "Room_CLOAK").transform;
+                Transform geometry = room.Find(GreyboxRoomBuilder.GeometryName);
+                Transform shell = geometry.Find($"{OperaLevelStyle.ShellName}/Shell");
+                Assert.IsNotNull(shell, "compiled shell");
+                Vector3[] v = shell.GetComponent<MeshFilter>().sharedMesh.vertices
+                    .Select(p => room.InverseTransformPoint(shell.TransformPoint(p))).ToArray();
+                Bounds Fixture(string id)
+                {
+                    Transform t = geometry.Find("Fixture_" + id);
+                    return new Bounds(t.localPosition, t.localScale);
+                }
+                Bounds ledge = Fixture("Locker13_Ledge"), row = Fixture("Lockers_W");
+                // the bay's column: over its ledge, up to the ceiling's cornice zone
+                float bayTop = v.Where(p => p.x < ledge.min.x + .45f && p.z > ledge.min.z - .05f && p.z < ledge.max.z + .05f
+                                            && p.y > 1.5f && p.y < 2.6f).Max(p => p.y);
+                float rowTop = v.Where(p => p.z > row.min.z - .05f && p.x > row.min.x + .3f && p.x < row.max.x - .3f
+                                            && p.y > 1.5f && p.y < 2.6f).Max(p => p.y);
+                Assert.LessOrEqual(bayTop, rowTop + .005f, $"compartment top {bayTop:0.000} m, row {rowTop:0.000} m");
+                float face = Fixture("Locker13_Above").max.x;
+                float proud = v.Where(p => p.z > ledge.min.z && p.z < ledge.max.z && p.y > ledge.max.y + .01f && p.y < 2.6f
+                                           && p.x < ledge.max.x - .05f).Max(p => p.x) - face;
+                Assert.Less(proud, .01f, $"the compartment's own art stands {proud:0.000} m out of its face (the row's is flat)");
+                Assert.AreEqual(2, geometry.GetComponentsInChildren<Transform>(true).Count(t => t.name == "N1 divider"), "the row's dividers");
+            }
+            finally { if (opened) EditorSceneManager.CloseScene(scene, removeScene: true); }
+        }
     }
 }

@@ -11,5 +11,6 @@
   {"name": "case_close", "room": "Room_LOGE13", "local": true, "eye": {"x": 0.95, "y": 1.6, "z": 0.35}, "yaw": 21.8, "pitch": -11.41, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"},
   {"name": "panel_behind_counter", "room": "Room_CLOAK", "local": true, "eye": {"x": 1.8, "y": 1.6, "z": 0.85}, "yaw": -90.0, "pitch": -2.86, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"},
   {"name": "panel_close", "room": "Room_CLOAK", "local": true, "eye": {"x": -0.75, "y": 1.6, "z": 0.75}, "yaw": -86.19, "pitch": -13.11, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg"},
-  {"name": "panel_entry", "room": "Room_CLOAK", "local": true, "eye": {"x": 0.2, "y": 1.6, "z": -1.8}, "yaw": -42.17, "pitch": -4.8, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"}
+  {"name": "panel_entry", "room": "Room_CLOAK", "local": true, "eye": {"x": 0.2, "y": 1.6, "z": -1.8}, "yaw": -42.17, "pitch": -4.8, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3.jpg"},
+  {"name": "panel_open", "room": "Room_CLOAK", "local": true, "eye": {"x": -0.75, "y": 1.6, "z": 0.75}, "yaw": -86.19, "pitch": -13.11, "ref": "Documentation/ArtBible/img/ch5_bar/crescent_day_1of3_close.jpg", "platforms": "Locker13_Door:1"}
 ]}
