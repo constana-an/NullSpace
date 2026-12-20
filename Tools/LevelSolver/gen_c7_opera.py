@@ -466,7 +466,9 @@ def lcorrx():
     r['doors'] = [
         door('Socket_LX_S', 'South', 0),
         door('Socket_LX_13', 'East', local_z(r, LX_13_Z)),
-        door('Socket_LX_14', 'East', local_z(r, LX_14_Z)),           # sealed: behind it would be box 14
+        # sealed: behind it would be box 14. Side quest N2: the 「13」 page opens it onto the stage's painted door (Stage
+        # kind, so only the prompt book ever links it; disabled until that cue runs).
+        door('Socket_LX_14', 'East', local_z(r, LX_14_Z), 'Stage', enabled=False),
     ]
     r['fixtures'] = [block('Bench_LX', -1.499, -0.9, 0, 0.45, -1.5, 1.5)]
     return r
@@ -732,6 +734,10 @@ PAINT_ROWS = ((2.45, '★◐★'), (1.9, '◐★★'), (1.35, '★★◐'))   # 
 PAINT_RIGHT_ROW = 1                        # ◐★★ = the programme's mark (ItemMarks programme:mss)
 HOLDER_Z = 9.95                            # the three holders north of the rows (left, facing the painting; world z)
 CLIP_CODES = (('moon', '◐'), ('street', '≡'), ('door', '∩'), ('curtain', '♫'))   # ItemMarks
+# Side quest N2 (C7_SideQuests_Plan): the 「13」 page hangs under the cube's ceiling at its south edge (cube-local): in
+# sight on entering, 7.7 m up. The quarter turn P5 needs (north wall down) lifts it higher still; a half turn lays the
+# ceiling down under the player. Clear of hatch 404 (x 0) when the south wall is the floor.
+PAGE_13 = (2.6, 7.69, -3.2)
 
 
 def wingr():
@@ -766,6 +772,9 @@ def wingr():
         elif code == 'door':
             slot['powers'] = ['Socket_FS_E']
         slots.append(slot)
+    # side quest N2: the 「13」 page's clip, apart from the four, on the desk between the prompter's folder and them
+    slots.append({'id': 'Clip_13', 'position': V(dx0 + 0.3, DESK_H, CLIP_13_Z), 'yaw': -90,
+                  'accepts': {'kind': 'score', 'code': '13'}, 'nameKey': 'c7.slot.pageClip', 'size': V(0.34, 0.3, 0.34)})
     r['itemSlots'] = slots
     # the roll front: 0.1 m in front of the cubbies, up 0.6 m when open (act 2), static (stops set by act starts only)
     r['platforms'] = [{'id': 'PromptRoll', 'center': V(dx0 - 0.06, DESK_H + CUBBY_H / 2, (DESK_Z0 + cz[-1] + 0.3) / 2),
@@ -778,6 +787,7 @@ DESK_D, DESK_H = 0.7, 0.9
 DESK_Z0, DESK_Z1 = -3.2, 2.6              # WINGR-local: the desk runs along the east wall
 CUBBY_H = 0.4
 CLIP_Z0 = 0.7                             # the four clips on the desk's north half
+CLIP_13_Z = 0.33                          # N2's clip, just south of them: clear of the desk's folder and wall shelf
 
 
 def wingl():
@@ -829,6 +839,9 @@ def cube():
     r = room('Room_CUBE', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.cube')
     r['rotation'] = {'allowedAxes': ['X'], 'initialQuarterTurns': 0, 'safetyMargin': 0.4}
     r['doors'] = [door('Socket_CUBE_S', 'South', 0), door('Socket_CUBE_H', 'North', 0, elevation=CUBE_H_SILL)]
+    r['itemSlots'] = [{'id': 'Ceil_13', 'position': V(*PAGE_13), 'yaw': 0, 'accepts': {'kind': 'score', 'code': '13'},
+                       'nameKey': 'c7.slot.pageClip', 'size': V(0.34, 0.3, 0.34)}]
+    r['items'] = [{'id': 'Page_13', 'kind': 'score', 'code': '13', 'slot': 'Ceil_13', 'keep': True, 'spare': 'Clip_13'}]
     return r
 
 
@@ -897,6 +910,8 @@ def intermission_signs():
     for i, (_code, mark) in enumerate(CLIP_CODES):
         out.append({'text': mark, 'position': V(wx, STAGE_Y + 1.45, (WINGR[2] + WINGR[3]) / 2 + CLIP_Z0 + 0.5 * i),
                     'yawDegrees': 90, 'letterHeight': 0.26})
+    out.append({'text': '13', 'position': V(wx, STAGE_Y + 1.45, (WINGR[2] + WINGR[3]) / 2 + CLIP_13_Z),
+                'yawDegrees': 90, 'letterHeight': 0.26})
     out.append({'text': '◐', 'position': V((MOON_STAND[0] + MOON_STAND[1]) / 2, STAGE_Y + 1.7, STAGE[2] + 0.03),
                 'yawDegrees': 180, 'letterHeight': 0.4})
     out.append({'text': '≡ ∩', 'position': V(WINGL[0] + 0.03, STAGE_Y + 2.9, (WINGL[2] + WINGL[3]) / 2),
@@ -1026,7 +1041,14 @@ def add_opera_finale(data):
         {'code': 'street', 'nameKey': 'c7.cue.street', 'requires': [require_paint],
          'effects': [{'connect': [paint, street_end]}]},
         {'code': 'curtain', 'nameKey': 'c7.cue.curtain',
-         'effects': [{'platform': 'GrandCurtain', 'stop': 1}, {'reveal': street_end}]}]
+         'effects': [{'platform': 'GrandCurtain', 'stop': 1}, {'reveal': street_end}]},
+        # side quest N2: the painted door's third landing, the second-lap corridor's door 14, beside box 13
+        {'code': '13', 'nameKey': 'c7.cue.box13',
+         'requires': [{'revealed': paint, 'nameKey': 'c7.thing.paintedDoor'}, require_paint],
+         'effects': [{'enable': 'Socket_LX_14'}, {'connect': [paint, 'Socket_LX_14']}]}]
+    data['sideQuests'] = [{'id': 'c7.side.page13', 'nameKey': 'c7.side.page13', 'act': 'intermission', 'eggItem': 'Page_13',
+                           'items': ['Page_13'], 'cues': ['13'],
+                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -1.45)}}]
     # After the interval each table starts from the earned items; the finale starts through the real foyer door.
     second = deepcopy(data['acts'][-1])
     second.update(id='act2', nameKey='c7.act.act2', startVia='Socket_FLY_S')

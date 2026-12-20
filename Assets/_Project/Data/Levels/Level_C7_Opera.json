@@ -2210,8 +2210,9 @@
           "socketId": "Socket_LX_14",
           "wall": "East",
           "offset": 2.3,
-          "kind": "Fixed",
-          "label": "14"
+          "kind": "Stage",
+          "label": "14",
+          "enabled": false
         }
       ],
       "planOffset": {
@@ -3683,6 +3684,25 @@
             "y": 0.3,
             "z": 0.34
           }
+        },
+        {
+          "id": "Clip_13",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": 0.33
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
         }
       ],
       "platforms": [
@@ -4056,7 +4076,38 @@
         ],
         "initialQuarterTurns": 0,
         "safetyMargin": 0.4
-      }
+      },
+      "itemSlots": [
+        {
+          "id": "Ceil_13",
+          "position": {
+            "x": 2.6,
+            "y": 7.69,
+            "z": -3.2
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "score",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "Page_13",
+          "kind": "score",
+          "code": "13",
+          "slot": "Ceil_13",
+          "keep": true,
+          "spare": "Clip_13"
+        }
+      ]
     },
     {
       "roomId": "Room_UNDER",
@@ -5574,6 +5625,16 @@
       "letterHeight": 0.26
     },
     {
+      "text": "13",
+      "position": {
+        "x": 18.47,
+        "y": 2.3,
+        "z": 50.23
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.26
+    },
+    {
       "text": "◐",
       "position": {
         "x": 11.0,
@@ -5668,6 +5729,53 @@
           "reveal": "Socket_STREET_S"
         }
       ]
+    },
+    {
+      "code": "13",
+      "nameKey": "c7.cue.box13",
+      "requires": [
+        {
+          "revealed": "Socket_STAGE_Paint",
+          "nameKey": "c7.thing.paintedDoor"
+        },
+        {
+          "powered": "Socket_STAGE_Paint",
+          "nameKey": "c7.thing.paintedDoor"
+        }
+      ],
+      "effects": [
+        {
+          "enable": "Socket_LX_14"
+        },
+        {
+          "connect": [
+            "Socket_STAGE_Paint",
+            "Socket_LX_14"
+          ]
+        }
+      ]
+    }
+  ],
+  "sideQuests": [
+    {
+      "id": "c7.side.page13",
+      "nameKey": "c7.side.page13",
+      "act": "intermission",
+      "eggItem": "Page_13",
+      "items": [
+        "Page_13"
+      ],
+      "cues": [
+        "13"
+      ],
+      "display": {
+        "roomId": "Room_LOGE13",
+        "center": {
+          "x": -1.45,
+          "y": 0.0,
+          "z": -1.45
+        }
+      }
     }
   ],
   "goal": {

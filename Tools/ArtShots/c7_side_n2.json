@@ -1,0 +1,115 @@
+{
+ "level": "Level_C7_Opera",
+ "width": 1600,
+ "height": 900,
+ "shots": [
+  {
+   "name": "n2_1_cube_entry_look_up",
+   "room": "Room_CUBE",
+   "local": true,
+   "eye": {
+    "x": 1.2,
+    "y": 1.6,
+    "z": 0.6
+   },
+   "yaw": 160,
+   "pitch": 56
+  },
+  {
+   "name": "n2_2_cube_entry",
+   "room": "Room_CUBE",
+   "local": true,
+   "eye": {
+    "x": 0.0,
+    "y": 1.6,
+    "z": -3.0
+   },
+   "yaw": 0,
+   "pitch": -5
+  },
+  {
+   "name": "n2_3_cube_upside_down",
+   "room": "Room_CUBE",
+   "eye": {
+    "x": -5.65,
+    "y": 2.45,
+    "z": 70.6
+   },
+   "yaw": 35,
+   "pitch": -30,
+   "roomAngle": 180
+  },
+  {
+   "name": "n2_4_prompt_desk",
+   "room": "Room_WINGR",
+   "local": true,
+   "eye": {
+    "x": 0.7,
+    "y": 1.6,
+    "z": -0.4
+   },
+   "yaw": 90,
+   "pitch": -18
+  },
+  {
+   "name": "n2_5_door_14",
+   "room": "Room_LCORRX",
+   "local": true,
+   "eye": {
+    "x": -0.8,
+    "y": 1.6,
+    "z": 0.2
+   },
+   "yaw": 35,
+   "pitch": 0
+  },
+  {
+   "name": "n2_6_cube_from_door_404",
+   "room": "Room_CUBE",
+   "local": true,
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": 2.6
+   },
+   "yaw": 150,
+   "pitch": 35
+  },
+  {
+   "name": "n2_7_upside_down_all",
+   "room": "Room_CUBE",
+   "eye": {
+    "x": -9.75,
+    "y": 2.45,
+    "z": 66.5
+   },
+   "yaw": 45,
+   "pitch": -8,
+   "roomAngle": 180
+  },
+  {
+   "name": "n2_8_desk_gap",
+   "room": "Room_WINGR",
+   "local": true,
+   "eye": {
+    "x": 1.0,
+    "y": 1.75,
+    "z": -0.4
+   },
+   "yaw": 90,
+   "pitch": -5
+  },
+  {
+   "name": "n2_9_foyer_stage_door",
+   "room": "Room_FOYER",
+   "local": true,
+   "eye": {
+    "x": 1.5,
+    "y": 1.6,
+    "z": -2.5
+   },
+   "yaw": 205,
+   "pitch": 0
+  }
+ ]
+}

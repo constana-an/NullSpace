@@ -52,6 +52,19 @@
       "SandboxOperaSidesPlayTests.KeptItem_InHandAtTheActStart_GoesToItsSpare_UntouchedStays"
     ]
   },
+  "c7-page-13": {
+    "replay": "幕间进立方库，抬头能读到天花板南边的「13」，但够不着。连转两次后在脚边拿起，再转两次从 404 出去，放进右侧台的 13 号页夹。第二幕点亮月亮，插「月」「13」拉 GO，画中门通到走廊 14 号门，进 13 号包厢再原路回舞台。换回「门」后仍到前厅，14 号门封死。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.cs",
+      "Scripts/Rendering/OperaDoorLight.cs",
+      "Data/Levels/Level_C7_Opera.json",
+      "Tests/PlayMode/OperaPage13Tests.cs"
+    ],
+    "PlayMode": [
+      "OperaPage13Tests.Page_ReadsFromTheFloor_AndComesToHandOnlyWithTheCubeUpsideDown",
+      "OperaPage13Tests.PaintedDoor_LandsAtDoor14_ComesBack_AndTheFoyerStillWorks"
+    ]
+  },
   "opera-moon": {
     "replay": "从第一幕取指挥棒，乐池升降台到 +0.86 米，走过 108 后看月牙上端和画中月亮，再斜走到台心。两次 GO 后检查 113 分别去前厅与圣殿，重开时恢复月景。",
     "watch": [

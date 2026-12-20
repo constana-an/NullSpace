@@ -57,6 +57,8 @@ namespace NullSpace.EditorTools
                 type.text = Titles[i];
             }
 
+            HangPage13(cube, paper, iron, trim, font, ink);
+
             // West wall, south of door 406. Both pulls and their cloth stay in view from one standing spot.
             var compiled = OperaLevelStyle.IsCompiled(ctx.Rooms["Room_WINGL"]);
             var frame = Mount(ctx.Rooms["Room_WINGL"], "SceneryLines", new Vector3(-2.93f,0f,-3.05f));
@@ -103,6 +105,40 @@ namespace NullSpace.EditorTools
             // 4 mm below the loft's bottom (not in its plane: z-fighting)
             Part(frame, "Valance edge", PrimitiveType.Cube, new Vector3(cx,cy+height/2+.023f,-.16f),
                 new Vector3(width+.17f,.054f,.07f), trim);
+        }
+
+        /// <summary>
+        /// Side quest N2: the 「13」 page lies face down against the cube's ceiling, beside the same number printed large on
+        /// its mount: that one reads from the floor (upright for a player who turns back toward door 404 and looks up).
+        /// Both lie face up underfoot once the cube is upside down. Items sit on a slot's seat with their face toward the
+        /// room's up, so this slot's seat is turned over and raised to the top of its box. Render and seat only: the
+        /// slot's own box, its rules and the page's pick box follow the level JSON.
+        /// </summary>
+        static void HangPage13(Transform cube, Material paper, Material iron, Material trim, Font font, Material ink)
+        {
+            const string id = "ItemSlot_Ceil_13";
+            Transform slot = cube.Find(NullSpace.Rooms.GreyboxRoomBuilder.InteractionPointsName + "/" + id)
+                ?? throw new FileNotFoundException(id);
+            float top = slot.GetComponent<BoxCollider>().size.y;
+            Transform seat = slot.Find(id + "_Seat");
+            seat.localPosition = Vector3.up * (top - .035f);
+            seat.localRotation = Quaternion.Euler(0f, 0f, 180f);
+            foreach (var part in slot.GetComponentsInChildren<MeshRenderer>(true))
+                if (part.transform.parent == slot) part.enabled = false; // the plate and any page-clip board stand the other way up
+            // a mount big enough to read from the floor, 7 m below; each layer proud of the last (no shared planes)
+            Part(slot, "Page mount", PrimitiveType.Cube, new Vector3(.28f,top-.008f,0), new Vector3(1.18f,.016f,.74f), iron);
+            Part(slot, "Page mat", PrimitiveType.Cube, new Vector3(.28f,top-.02f,0), new Vector3(1.1f,.014f,.66f), paper);
+            var number = Mount(slot, "Page number", new Vector3(.47f,top-.032f,0)).gameObject.AddComponent<TextMesh>();
+            number.transform.localRotation = Quaternion.Euler(0f,0f,180f) * Quaternion.Euler(90f,0f,0f);
+            number.font = font;
+            number.GetComponent<MeshRenderer>().sharedMaterial = ink;
+            number.fontSize = 64;
+            number.characterSize = .082f;
+            number.anchor = TextAnchor.MiddleCenter;
+            number.color = new Color(.14f,.12f,.1f);
+            number.text = "13";
+            foreach (int side in new[] { -1, 1 })
+                Part(slot, "Page clip", PrimitiveType.Cube, new Vector3(0,top-.045f,side*.165f), new Vector3(.11f,.02f,.03f), trim);
         }
 
         static Material Plate(Texture2D atlas, int index, int half = -1)
