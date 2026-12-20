@@ -1,0 +1,588 @@
+using System;
+using System.Collections.Generic;
+using NullSpace.Audio;
+using NullSpace.Core;
+using NullSpace.Player;
+using NullSpace.Puzzles;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NullSpace.Playtests
+{
+    /// <summary>
+    /// C7_Sanctuary_Sides_Plan_v0.1: the Paradox Sanctuary's optional eggs, built at run time (greybox, R1) so the tracked
+    /// campaign scene is untouched. Installed by <see cref="ParadoxStreetArrival"/> in the campaign scene only; never in
+    /// the first-play build; <c>-noSanctuarySides</c> turns it off. Eggs go straight into <see cref="GameProgress"/>
+    /// (the sanctuary is not a room-graph level, so <c>SideQuestDirector</c> does not apply).
+    /// <list type="bullet">
+    /// <item>A gauge: the cistern staff (1–9) continues as a staff in the aqueduct channel (10–13).</item>
+    /// <item>B curtain: a court handwheel turns the headgate wheel; four quarter turns stop the cascade and lift the gate
+    /// of the niche behind it (a stage painting).</item>
+    /// <item>C window 13: on the opera facade, one lamp per opera side quest done.</item>
+    /// <item>D moon: fragments at different depths read as the 「月」 crescent from one spot of the north arcade.</item>
+    /// <item>E valve 114: a plate on the runoff valve at the end of the inspection detour.</item>
+    /// <item>F borrowed view: a round window on the overlook frames a far pavilion (chapter 8).</item>
+    /// <item>G old floor: a seam at the foot of the sideways nave's old floor turns gravity onto it and back.</item>
+    /// </list>
+    /// </summary>
+    public sealed class SanctuarySides : MonoBehaviour
+    {
+        public const string OffArgument = "-noSanctuarySides";
+        public const string Gauge = "c7.sanct.gauge", Curtain = "c7.sanct.curtain", Moon = "c7.sanct.moon",
+            Valve = "c7.sanct.valve", Borrow = "c7.sanct.borrow", OldFloor = "c7.sanct.oldfloor";
+        public static readonly string[] EggIds = { Gauge, Curtain, Moon, Valve, Borrow, OldFloor };
+
+        /// <summary>Window 13: three opera side quests that record themselves as seen (chandelier ride, vanity mask, fly
+        /// lines), then up to three of the box 13 line, whose eggs are <c>c7.side.*</c> (branch c7-sides). The cube's
+        /// playbills have nothing to finish; the 「13」 page is found in the same room.</summary>
+        public const int WindowLamps = 6;
+        const string OperaEggPrefix = "c7.side.", SandboxEggPrefix = "c7.side.sand";
+
+        public static int OperaSidesDone()
+        {
+            var p = GameProgress.Current;
+            int done = 0;
+            if (p.HasSeen(OperaChandelierControl.RiddenKey)) done++;
+            if (p.HasSeen("c7.opera.dressing.mask")) done++;
+            if (p.HasSeen("c7.opera.flyline.Left.2") && p.HasSeen("c7.opera.flyline.Right.1")) done++;
+            int box13 = 0;
+            foreach (string id in p.Eggs)
+                if (id.StartsWith(OperaEggPrefix, StringComparison.Ordinal) && !id.StartsWith(SandboxEggPrefix, StringComparison.Ordinal)) box13++;
+            return done + Mathf.Min(box13, 3);
+        }
+
+        public static SanctuarySides Active { get; private set; }
+
+        // ---- A: the same gauge staff (cistern north wall → aqueduct channel). ----
+        public static readonly Vector3 CisternStaff = new Vector3(-46f, -5.45f, 6.47f);   // foot, in the water by the gallery
+        public static readonly Vector3 ChannelStaff = new Vector3(-62f, 6.9f, -10.9f);    // foot, in the channel
+        public const float StaffStep = .5f;
+
+        // ---- B: handwheel, gate and niche behind the cascade. ----
+        public static readonly Vector3 Handwheel = new Vector3(-11.3f, -4.5f, -8.1f);   // post foot, by the basin corner
+        public static readonly Vector3 NicheGate = new Vector3(-3.2f, -4.5f, -13.35f);    // gate bottom centre
+        public const int CurtainTurns = 4;
+
+        // ---- C: window 13 on the opera facade (faces the sanctuary, -z). ----
+        public static readonly Vector3 Window13 = new Vector3(3.02f, 7.95f, 29.66f);
+
+        // ---- D: the crescent seen from one spot of the north arcade. ----
+        public static readonly Vector3 MoonEye = new Vector3(-34.3f, 12.15f, -34.03f);
+        public static readonly Vector3 MoonLook = new Vector3(-24f, 15.5f, -14f);
+        public const float MoonDistance = 11f, MoonRadius = 1.9f;
+
+        // ---- E: plate on the runoff valve. ----
+        public static readonly Vector3 ValvePlate = new Vector3(-25.57f, -3.55f, -1.05f);
+
+        // ---- F: round window on the overlook, pavilion in the gorge. ----
+        public static readonly Vector3 BorrowSpot = new Vector3(-54.3f, 7.5f, -4.4f);
+        public static readonly Vector3 BorrowEye = BorrowSpot + Vector3.up * 1.65f;
+        public static readonly Vector3 RoundWindow = BorrowEye + new Vector3(.69f, 0f, .72f) * 1.05f;
+        public static readonly Vector3 PavilionAt = BorrowSpot + new Vector3(31f, -4.3f, 32.4f);
+        public static readonly Vector3 PavilionCentre = PavilionAt + Vector3.up * 6f;
+
+        // ---- G: the sideways nave's old floor (plane x = -69.46, faces -x). ----
+        public const float OldFloorX = -69.46f;
+        public static readonly Bounds EntrySeam = new Bounds(new Vector3(-69.9f, 7.3f, -27f), new Vector3(1.04f, .8f, 4f));
+        public static readonly Bounds Medallion = new Bounds(new Vector3(-69.4f, 14.93f, -27.86f), new Vector3(1.2f, 2.2f, 2.2f));
+        public static readonly Bounds NorthDoor = new Bounds(new Vector3(-69.46f, 12.05f, -34.03f), new Vector3(1f, 3.1f, 2.2f));
+
+        PlayerMotor m_Player;
+        PlayerGravity m_Gravity;
+        Transform m_Eye;
+        Material m_Stone, m_Brass, m_Dark, m_Lit, m_Gilt, m_Paint, m_Red;
+        readonly List<Renderer> m_Lamps = new List<Renderer>();
+        Transform m_HandwheelSpin, m_GateLeaf;
+        Transform m_HeadgateWheel;
+        Renderer m_Cascade;
+        Material m_CascadeOriginal;
+        ParticleSystem m_Spray;
+        Light m_NicheLight;
+        GameObject m_Mist;
+        float m_GateLift, m_HeadgateTarget, m_HeadgateAngle;
+
+        public int CurtainQuarterTurns { get; private set; }
+        public bool CurtainOpen => CurtainQuarterTurns >= CurtainTurns;
+        public bool OnOldFloor => m_Gravity != null && m_Gravity.Down == Vector3.right;
+        public int LitWindowLamps { get; private set; }
+        public int FoundThisSession { get; private set; }
+        public Interactable HandwheelTarget { get; private set; }
+
+        public static SanctuarySides Install(Scene scene, PlayerMotor player, Transform eye)
+        {
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), OffArgument) >= 0) return null;
+            var root = new GameObject("Sanctuary sides (greybox)");
+            SceneManager.MoveGameObjectToScene(root, scene);
+            var sides = root.AddComponent<SanctuarySides>();
+            sides.Build(player, eye);
+            return sides;
+        }
+
+        void OnDestroy() { if (Active == this) Active = null; }
+
+        void Build(PlayerMotor player, Transform eye)
+        {
+            Active = this;
+            m_Player = player;
+            m_Gravity = player.GetComponent<PlayerGravity>();
+            m_Eye = eye;
+            m_Stone = Mat("Sides stone", new Color(.62f, .6f, .56f));
+            m_Brass = Mat("Sides brass", new Color(.72f, .55f, .26f), .55f, .8f);
+            m_Dark = Mat("Sides dark", new Color(.09f, .09f, .1f));
+            m_Lit = Mat("Sides lamp lit", new Color(1f, .78f, .42f));
+            m_Lit.EnableKeyword("_EMISSION");
+            m_Lit.SetColor("_EmissionColor", new Color(1f, .7f, .35f) * 3.5f);
+            m_Gilt = Mat("Sides gilt", new Color(.9f, .68f, .28f), .3f, .1f);
+            m_Red = Mat("Sides flood red", new Color(.7f, .12f, .08f));
+            m_Paint = Mat("Sides stage painting", new Color(.48f, .09f, .1f));
+            BuildGauge();
+            BuildCurtain();
+            BuildWindow13();
+            BuildMoon();
+            BuildValve();
+            BuildBorrowedView();
+            BuildOldFloor();
+            Debug.Log($"[SanctSides] installed eggs={string.Join(",", EggIds)} found={CountFound(EggIds)} window={LitWindowLamps}");
+        }
+
+        // ================================================================== A
+        void BuildGauge()
+        {
+            var root = Group("A gauge");
+            // Cistern: 1–9 between gallery and water, read from the gallery (+z), running up into the vault.
+            Staff(root, "Cistern staff", CisternStaff, Vector3.forward, 1, 9, 10.4f * StaffStep, .11f);
+            // Aqueduct: the same staff's top, 10–13, the 13 mark highest (a flood line on the stone).
+            Staff(root, "Channel staff", ChannelStaff, Vector3.forward, 10, 13, 4.6f * StaffStep, .17f);
+            Box(root, "Channel flood line 13", ChannelStaff + new Vector3(0f, 4 * StaffStep + .02f, .03f), new Vector3(.7f, .03f, .02f), m_Red);
+        }
+
+        void Staff(Transform root, string name, Vector3 foot, Vector3 facing, int first, int last, float height, float digits)
+        {
+            var staff = Group(name, root);
+            staff.position = foot;
+            staff.rotation = Quaternion.LookRotation(facing);   // +z towards the reader
+            Box(staff, "Board", new Vector3(0f, height * .5f, 0f), new Vector3(.16f, height, .03f), m_Stone, local: true);
+            for (int n = first; n <= last; n++)
+            {
+                float y = (n - first + 1) * StaffStep;
+                if (y > height) break;
+                Box(staff, "Tick " + n, new Vector3(-.03f, y, .02f), new Vector3(.1f, .025f, .012f), m_Dark, local: true);
+                Label(staff, n.ToString(), new Vector3(-.1f - digits, y, .02f), digits, n == 13 ? new Color(.9f, .25f, .18f) : new Color(.92f, .88f, .76f));
+            }
+        }
+
+        // ================================================================== B
+        void BuildCurtain()
+        {
+            var root = Group("B curtain");
+            // Handwheel on a post at the west terrace, facing the cascade.
+            var post = Group("Handwheel", root);
+            post.position = Handwheel;
+            post.rotation = Quaternion.LookRotation(new Vector3(1f, 0f, -.15f));
+            Box(post, "Post", new Vector3(0f, .5f, 0f), new Vector3(.18f, 1f, .18f), m_Stone, local: true, collider: true);
+            m_HandwheelSpin = Group("Spin", post);
+            m_HandwheelSpin.localPosition = new Vector3(0f, 1.05f, -.14f);   // on the player's side
+            Ring(m_HandwheelSpin, "Rim", .3f, .035f, 16, m_Brass);
+            Box(m_HandwheelSpin, "Spoke a", Vector3.zero, new Vector3(.58f, .04f, .03f), m_Brass, local: true);
+            Box(m_HandwheelSpin, "Spoke b", Vector3.zero, new Vector3(.04f, .58f, .03f), m_Brass, local: true);
+            var hit = Box(m_HandwheelSpin, "Grip", Vector3.zero, new Vector3(.7f, .7f, .18f), null, local: true, collider: true);
+            hit.GetComponent<Renderer>().enabled = false;
+            HandwheelTarget = hit.AddComponent<Interactable>();
+            HandwheelTarget.Owner = this;
+
+            // Headgate wheel already in the scene (ParadoxHeadgateWheel); it turns with the handwheel.
+            foreach (var go in gameObject.scene.GetRootGameObjects())
+                if (go.name == "Overflow headgate wheel") m_HeadgateWheel = go.transform;
+            // The cascade is submesh 1 of the court water.
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                if (r.name == "SM_PS_Court_Water_Slab_And_Spill" && r.sharedMaterials.Length > 1)
+                { m_Cascade = r; m_CascadeOriginal = r.sharedMaterials[1]; }
+            foreach (var p in FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
+                if (p.name == "Waterfall impact spray") m_Spray = p;
+
+            // Niche behind the cascade: a gate leaf in a frame; behind it a shallow room with the stage painting.
+            var niche = Group("Niche", root);
+            niche.position = NicheGate;
+            Box(niche, "Jamb W", new Vector3(-1.35f, 1.4f, 0f), new Vector3(.3f, 2.8f, .4f), m_Stone, local: true, collider: true);
+            Box(niche, "Jamb E", new Vector3(1.35f, 1.4f, 0f), new Vector3(.3f, 2.8f, .4f), m_Stone, local: true, collider: true);
+            Box(niche, "Lintel", new Vector3(0f, 2.95f, 0f), new Vector3(3f, .3f, .4f), m_Stone, local: true, collider: true);
+            Box(niche, "Room W", new Vector3(-1.35f, 1.55f, -1.4f), new Vector3(.3f, 3.1f, 2.4f), m_Stone, local: true, collider: true);
+            Box(niche, "Room E", new Vector3(1.35f, 1.55f, -1.4f), new Vector3(.3f, 3.1f, 2.4f), m_Stone, local: true, collider: true);
+            Box(niche, "Room roof", new Vector3(0f, 3.15f, -1.4f), new Vector3(3f, .1f, 2.4f), m_Stone, local: true, collider: true);
+            Box(niche, "Room floor", new Vector3(0f, -.035f, -1.4f), new Vector3(2.4f, .1f, 2.38f), m_Stone, local: true, collider: true);
+            Box(niche, "Room back", new Vector3(0f, 1.55f, -2.65f), new Vector3(3f, 3.1f, .1f), m_Stone, local: true, collider: true);
+            // Stage painting: proscenium, red curtain, and the painted door in its centre (the opera's door 113).
+            Box(niche, "Painting frame", new Vector3(0f, 1.45f, -2.6f), new Vector3(1.9f, 1.4f, .06f), m_Gilt, local: true);
+            Box(niche, "Painting curtain", new Vector3(0f, 1.45f, -2.56f), new Vector3(1.7f, 1.2f, .03f), m_Paint, local: true);
+            Box(niche, "Painting stage floor", new Vector3(0f, .95f, -2.53f), new Vector3(1.7f, .2f, .02f), Mat("Sides boards", new Color(.36f, .24f, .13f)), local: true);
+            Box(niche, "Painting door", new Vector3(0f, 1.38f, -2.53f), new Vector3(.36f, .64f, .02f), m_Dark, local: true);
+            Label(niche, "113", new Vector3(0f, 1.78f, -2.52f), .06f, new Color(.95f, .82f, .45f));
+            m_GateLeaf = Box(niche, "Gate leaf", new Vector3(0f, 1.4f, .05f), new Vector3(2.42f, 2.8f, .12f), Mat("Sides gate", new Color(.25f, .23f, .2f), .3f, .6f), local: true, collider: true).transform;
+            m_NicheLight = Group("Niche light", niche).gameObject.AddComponent<Light>();
+            m_NicheLight.transform.localPosition = new Vector3(0f, 2.5f, -1.2f);
+            m_NicheLight.type = LightType.Point;
+            m_NicheLight.color = new Color(1f, .8f, .55f);
+            m_NicheLight.range = 5f;
+            m_NicheLight.intensity = 6f;
+            m_NicheLight.enabled = false;
+        }
+
+        internal void TurnHandwheel()
+        {
+            if (CurtainOpen) return;
+            CurtainQuarterTurns++;
+            m_HeadgateTarget += 90f;
+            SoundPlayer.PlayAt(SoundId.MonumentLatch, Handwheel + Vector3.up, .8f, .85f + .08f * CurtainQuarterTurns);
+            Debug.Log($"[SanctSides] handwheel turn={CurtainQuarterTurns}/{CurtainTurns}");
+            if (!CurtainOpen) return;
+            SoundPlayer.PlayAt(SoundId.MonumentCreak, NicheGate + Vector3.up, 1f, .7f);
+            if (m_Cascade)
+            {
+                m_Cascade.sharedMaterials = new[] { m_Cascade.sharedMaterials[0] };   // the cascade submesh stops drawing
+            }
+            if (m_NicheLight) m_NicheLight.enabled = true;
+            // V12AmbientFx makes its mist sheet after this component, so look it up now.
+            var mist = GameObject.Find("V12 waterfall mist");
+            if (mist) { m_Mist = mist; mist.SetActive(false); }
+            if (m_Spray) m_Spray.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        /// <summary>Back to the closed curtain (Reset / tests).</summary>
+        public void CloseCurtain()
+        {
+            CurtainQuarterTurns = 0;
+            m_GateLift = 0f;
+            if (m_GateLeaf) m_GateLeaf.localPosition = new Vector3(0f, 1.4f, .05f);
+            if (m_Cascade && m_CascadeOriginal)
+                m_Cascade.sharedMaterials = new[] { m_Cascade.sharedMaterials[0], m_CascadeOriginal };
+            if (m_NicheLight) m_NicheLight.enabled = false;
+            if (m_Mist) m_Mist.SetActive(true);
+            if (m_Spray) m_Spray.Play();
+        }
+
+        public static Bounds NicheEgg => new Bounds(NicheGate + new Vector3(0f, .6f, -1.4f), new Vector3(2.3f, 1.4f, 2.2f));
+
+        // ================================================================== C
+        void BuildWindow13()
+        {
+            var root = Group("C window 13");
+            root.position = Window13;
+            root.rotation = Quaternion.LookRotation(Vector3.back);
+            // An attic storey on the opera roof: it is read from the north arcade, some 65 m away.
+            Box(root, "Attic", new Vector3(0f, -.1f, -1.5f), new Vector3(8.4f, 2.7f, 3f), m_Stone, local: true);
+            Box(root, "Attic gable", new Vector3(0f, 2f, -1.5f), new Vector3(2.6f, 1.5f, 2.9f), m_Stone, local: true);
+            Label(root, "13", new Vector3(0f, 2f, .03f), 1.1f, new Color(.95f, .82f, .45f));
+            for (int i = 0; i < WindowLamps; i++)
+            {
+                // local +x is world -x here: count from the reader's left
+                float x = 3.25f - 1.3f * i;
+                Box(root, "Window frame " + (i + 1), new Vector3(x, 0f, .02f), new Vector3(.86f, 1.7f, .06f), m_Brass, local: true);
+                m_Lamps.Add(Box(root, "Window " + (i + 1), new Vector3(x, 0f, .06f), new Vector3(.68f, 1.5f, .04f), m_Dark, local: true).GetComponent<Renderer>());
+            }
+            RefreshWindow();
+        }
+
+        public void RefreshWindow()
+        {
+            LitWindowLamps = OperaSidesDone();
+            for (int i = 0; i < m_Lamps.Count; i++) m_Lamps[i].sharedMaterial = i < LitWindowLamps ? m_Lit : m_Dark;
+        }
+
+        // ================================================================== D
+        /// <summary>Crescent outline (unit radius, in the view plane): outer circle minus an offset inner circle.</summary>
+        public static bool InCrescent(Vector2 p) => p.sqrMagnitude <= 1f && (p - new Vector2(.42f, .18f)).sqrMagnitude > .74f * .74f;
+
+        /// <summary>Fragment depth factors: 1 = on the view plane. Deterministic so tests and art share them.</summary>
+        public static readonly float[] MoonDepths = { .62f, 1.55f, .8f, 1.9f, 1.1f, .7f, 1.35f, 2.05f, .9f, 1.7f, .75f, 1.25f };
+
+        void BuildMoon()
+        {
+            var root = Group("D moon");
+            Vector3 forward = (MoonLook - MoonEye).normalized;
+            var basis = Quaternion.LookRotation(forward, Vector3.up);
+            Vector3 right = basis * Vector3.right, up = basis * Vector3.up;
+            Vector3 centre = MoonEye + forward * MoonDistance;
+            // Where to stand: a small brass disc in the paving.
+            var mark = Group("Standing mark", root);
+            mark.position = new Vector3(MoonEye.x, 10.512f, MoonEye.z);
+            mark.rotation = Quaternion.LookRotation(Vector3.up, forward);
+            Ring(mark, "Ring", .24f, .03f, 16, m_Brass);
+            // The crescent is cut into angular pieces; each piece slides along its own sight lines.
+            int pieces = MoonDepths.Length;
+            for (int i = 0; i < pieces; i++)
+            {
+                float a0 = Mathf.Lerp(78f, 328f, i / (float)pieces) * Mathf.Deg2Rad;
+                float a1 = Mathf.Lerp(78f, 328f, (i + 1) / (float)pieces) * Mathf.Deg2Rad;
+                var outline = new List<Vector3>();
+                for (int s = 0; s <= 3; s++) outline.Add(Rim(Mathf.Lerp(a0, a1, s / 3f), 1f));
+                for (int s = 3; s >= 0; s--) outline.Add(Inner(Mathf.Lerp(a0, a1, s / 3f)));
+                for (int k = 0; k < outline.Count; k++)
+                    outline[k] = centre + (right * outline[k].x + up * outline[k].y) * MoonRadius;
+                var piece = new GameObject("Fragment " + (i + 1), typeof(MeshFilter), typeof(MeshRenderer));
+                piece.transform.SetParent(root, false);
+                piece.GetComponent<MeshFilter>().sharedMesh = Slab(outline, MoonEye, MoonDepths[i], .12f);
+                piece.GetComponent<MeshRenderer>().sharedMaterial = m_Gilt;
+            }
+        }
+
+        static Vector3 Rim(float a, float r) => new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f);
+
+        /// <summary>Point of the inner circle on the same ray from the crescent's centre as angle <paramref name="a"/>.</summary>
+        static Vector3 Inner(float a)
+        {
+            var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            var c = new Vector2(.42f, .18f);
+            float b = Vector2.Dot(d, c), disc = b * b - (c.sqrMagnitude - .74f * .74f);
+            float t = disc > 0f ? b + Mathf.Sqrt(disc) : 0f;
+            t = Mathf.Clamp(t, 0f, .98f);
+            return new Vector3(d.x * t, d.y * t, 0f);
+        }
+
+        /// <summary>A prism whose front face projects from <paramref name="eye"/> exactly onto <paramref name="outline"/>.</summary>
+        static Mesh Slab(List<Vector3> outline, Vector3 eye, float depth, float thickness)
+        {
+            int n = outline.Count;
+            var v = new Vector3[n * 2];
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 ray = outline[i] - eye;
+                v[i] = eye + ray * depth;
+                v[n + i] = eye + ray * depth + ray.normalized * thickness * depth;
+            }
+            var tris = new List<int>();
+            for (int i = 1; i < n - 1; i++) { tris.Add(0); tris.Add(i); tris.Add(i + 1); tris.Add(n); tris.Add(n + i + 1); tris.Add(n + i); }
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                tris.Add(i); tris.Add(n + i); tris.Add(j);
+                tris.Add(j); tris.Add(n + i); tris.Add(n + j);
+            }
+            var m = new Mesh { name = "Moon fragment", vertices = v };
+            m.SetTriangles(tris, 0);
+            // Both windings: the outline order depends on the piece; draw double-sided by duplicating.
+            var both = new List<int>(tris);
+            for (int i = 0; i < tris.Count; i += 3) { both.Add(tris[i]); both.Add(tris[i + 2]); both.Add(tris[i + 1]); }
+            m.SetTriangles(both, 0);
+            // Flat towards the eye, so every piece takes the same light and the crescent closes into one shape.
+            var normals = new Vector3[v.Length];
+            for (int i = 0; i < normals.Length; i++) normals[i] = (eye - outline[0]).normalized;
+            m.normals = normals;
+            m.RecalculateBounds();
+            return m;
+        }
+
+        // ================================================================== E
+        void BuildValve()
+        {
+            var root = Group("E valve 114");
+            root.position = ValvePlate;
+            root.rotation = Quaternion.LookRotation(Vector3.forward);   // read from the detour (+z)
+            Box(root, "Plate", Vector3.zero, new Vector3(.42f, .2f, .02f), m_Brass, local: true);
+            Label(root, "114", new Vector3(0f, 0f, .015f), .08f, new Color(.12f, .1f, .08f));
+        }
+
+        // ================================================================== F
+        void BuildBorrowedView()
+        {
+            var root = Group("F borrowed view");
+            var window = Group("Round window", root);
+            window.position = RoundWindow;
+            window.rotation = Quaternion.LookRotation(PavilionCentre - RoundWindow);
+            Ring(window, "Ring", .46f, .06f, 28, m_Stone);
+            Box(root, "Window post", new Vector3(RoundWindow.x, 8.09f, RoundWindow.z), new Vector3(.1f, 1.18f, .1f), m_Stone, collider: true);
+            // A greybox pavilion: podium, four posts, a hipped roof, a finial.
+            var pav = Group("Pavilion", root);
+            pav.position = PavilionAt;
+            pav.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(RoundWindow - PavilionAt, Vector3.up));
+            pav.localScale = Vector3.one * 3f;
+            Box(pav, "Crag", new Vector3(0f, -5f, 0f), new Vector3(4.2f, 10f, 4.2f), m_Dark, local: true);
+            var timber = Mat("Sides timber", new Color(.42f, .12f, .08f));
+            var roof = Mat("Sides roof", new Color(.16f, .2f, .2f));
+            Box(pav, "Podium", new Vector3(0f, .25f, 0f), new Vector3(3.4f, .5f, 3.4f), m_Stone, local: true);
+            for (int i = 0; i < 4; i++)
+                Box(pav, "Post " + i, new Vector3((i % 2 == 0 ? -1 : 1) * 1.3f, 1.6f, (i < 2 ? -1 : 1) * 1.3f), new Vector3(.18f, 2.2f, .18f), timber, local: true);
+            Box(pav, "Eave", new Vector3(0f, 2.8f, 0f), new Vector3(3.9f, .18f, 3.9f), roof, local: true);
+            Box(pav, "Roof 1", new Vector3(0f, 3.15f, 0f), new Vector3(2.9f, .5f, 2.9f), roof, local: true);
+            Box(pav, "Roof 2", new Vector3(0f, 3.55f, 0f), new Vector3(1.7f, .4f, 1.7f), roof, local: true);
+            Box(pav, "Finial", new Vector3(0f, 3.95f, 0f), new Vector3(.25f, .4f, .25f), m_Gilt, local: true);
+        }
+
+        // ================================================================== G
+        void BuildOldFloor()
+        {
+            var root = Group("G old floor");
+            // The seam: a brass strip on the nave floor along the old floor's foot.
+            Box(root, "Seam strip", new Vector3(-69.98f, 7.125f, -27f), new Vector3(1f, .02f, 4f), m_Brass);
+            // The sunken floor is .38 m below the nave paving, more than a step: one tread leads back up.
+            Box(root, "Tread", new Vector3(-73.1f, 7.21f, -24.2f), new Vector3(.7f, .2f, 1.6f), m_Stone, collider: true);
+            Box(root, "Seam strip on old floor", new Vector3(OldFloorX - .005f, 7.64f, -27f), new Vector3(.02f, 1f, 4f), m_Brass);
+            // Guard frame around the north doorway (a portal reveal upright; a rail round a floor hole on the old floor).
+            float zN = NorthDoor.min.z - .2f, zS = NorthDoor.max.z + .2f, yT = NorthDoor.max.y + .2f;
+            Box(root, "Door rail N", new Vector3(OldFloorX - .45f, (10.5f + yT) * .5f, zN - .1f), new Vector3(.9f, yT - 10.5f, .2f), m_Stone, collider: true);
+            Box(root, "Door rail S", new Vector3(OldFloorX - .45f, (10.5f + yT) * .5f, zS + .1f), new Vector3(.9f, yT - 10.5f, .2f), m_Stone, collider: true);
+            Box(root, "Door rail top", new Vector3(OldFloorX - .45f, yT + .1f, -34.03f), new Vector3(.9f, .2f, zS - zN + .4f), m_Stone, collider: true);
+            // The egg inlay: a brass ring around the existing medallion.
+            var ring = Group("Medallion ring", root);
+            ring.position = new Vector3(OldFloorX - .01f, Medallion.center.y, Medallion.center.z);
+            ring.rotation = Quaternion.LookRotation(Vector3.right);
+            Ring(ring, "Ring", 2.6f, .06f, 32, m_Brass);
+        }
+
+        /// <summary>Half the capsule plus a hair: with the body's centre this far from both faces of the corner it can turn
+        /// between them without touching either, so a flip needs no teleport and no veil.</summary>
+        const float CornerClearance = .92f, NaveFloorY = 7.12f;
+
+        void UpdateOldFloor()
+        {
+            if (m_Gravity == null) return;
+            Vector3 feet = m_Player.FeetPosition, body = m_Player.transform.position;
+            Vector3 walk = m_Player.Velocity, facing = m_Player.transform.forward;
+            if (m_Gravity.Down == Vector3.down)
+            {
+                if (!m_Player.IsGrounded || !EntrySeam.Contains(feet) || walk.x < .4f || facing.x < .5f) return;
+                Turn(Vector3.right, new Vector3(Mathf.Min(body.x, OldFloorX - CornerClearance), NaveFloorY + CornerClearance, body.z), feet);
+            }
+            else if (m_Gravity.Down == Vector3.right)
+            {
+                // Over the rail and through the north doorway: upright again in the arcade.
+                if (feet.x > OldFloorX + .5f) { Turn(Vector3.down, body, feet); return; }
+                if (!m_Player.IsGrounded || body.y > NaveFloorY + CornerClearance || walk.y > -.4f || facing.y > -.5f) return;
+                Turn(Vector3.down, new Vector3(OldFloorX - CornerClearance, NaveFloorY + CornerClearance, body.z), feet);
+            }
+        }
+
+        void Turn(Vector3 down, Vector3 centre, Vector3 feet)
+        {
+            m_Gravity.SetDown(down);
+            m_Player.Place(centre, m_Player.transform.rotation, Vector3.zero);   // the motor turns the body upright
+            Debug.Log($"[SanctSides] old floor {(down == Vector3.right ? "on" : "off")} feet={feet:F2}");
+        }
+
+        // ================================================================== eggs
+        void Update()
+        {
+            if (GamePause.IsPaused || m_Player == null) return;
+            UpdateOldFloor();
+            AnimateCurtain();
+            if (Time.frameCount % 5 != 0) return;
+            Vector3 feet = m_Player.FeetPosition;
+            Vector3 eye = m_Eye ? m_Eye.position : feet + Vector3.up * 1.6f;
+            Vector3 look = m_Eye ? m_Eye.forward : m_Player.transform.forward;
+            Check(Gauge, Looking(eye, look, ChannelStaff + Vector3.up * (4 * StaffStep), 5.5f, 16f));
+            Check(Curtain, CurtainOpen && NicheEgg.Contains(feet));
+            Check(Moon, (eye - MoonEye).magnitude < .55f && Vector3.Angle(look, MoonLook - MoonEye) < 7f);
+            Check(Valve, Looking(eye, look, ValvePlate, 4.5f, 18f));
+            Check(Borrow, (feet - BorrowSpot).magnitude < .6f
+                && Vector3.Angle(look, PavilionCentre - eye) < 9f);
+            Check(OldFloor, OnOldFloor && Medallion.Contains(feet));
+        }
+
+        static bool Looking(Vector3 eye, Vector3 look, Vector3 target, float range, float maxAngle)
+        {
+            Vector3 to = target - eye;
+            return to.magnitude <= range && Vector3.Angle(look, to) <= maxAngle;
+        }
+
+        void Check(string id, bool now)
+        {
+            if (!now || GameProgress.Current.HasEgg(id)) return;
+            GameProgress.Current.AddEgg(id);
+            FoundThisSession++;
+            SoundPlayer.Play2D(SoundId.MonumentHarpA4, .5f);
+            Debug.Log($"[SanctSides] egg id={id} feet={m_Player.FeetPosition:F2}");
+        }
+
+        void AnimateCurtain()
+        {
+            if (m_HeadgateWheel)
+            {
+                m_HeadgateAngle = Mathf.MoveTowards(m_HeadgateAngle, m_HeadgateTarget, 120f * Time.deltaTime);
+                m_HeadgateWheel.rotation = Quaternion.Euler(0f, 80f, 0f) * Quaternion.Euler(m_HeadgateAngle, 0f, 0f);
+            }
+            if (m_HandwheelSpin) m_HandwheelSpin.localRotation = Quaternion.Euler(0f, 0f, -m_HeadgateAngle);
+            if (CurtainOpen && m_GateLeaf && m_GateLift < 1f)
+            {
+                m_GateLift = Mathf.MoveTowards(m_GateLift, 1f, Time.deltaTime / 2.5f);
+                m_GateLeaf.localPosition = new Vector3(0f, 1.4f + 2.75f * Mathf.SmoothStep(0f, 1f, m_GateLift), .05f);
+            }
+        }
+
+        public static int CountFound(string[] ids)
+        {
+            int n = 0;
+            foreach (var id in ids) if (GameProgress.Current.HasEgg(id)) n++;
+            return n;
+        }
+
+        // ================================================================== helpers
+        public sealed class Interactable : MonoBehaviour, IInteractable
+        {
+            internal SanctuarySides Owner;
+            public string Verb => UiText.Get("verb.turnValve");
+            public bool CanInteract => Owner != null && !Owner.CurtainOpen;
+            public void Interact() => Owner.TurnHandwheel();
+        }
+
+        Transform Group(string name, Transform parent = null)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(parent ? parent : transform, false);
+            return t;
+        }
+
+        static Mesh s_Cube;
+        GameObject Box(Transform parent, string name, Vector3 centre, Vector3 size, Material m, bool local = false, bool collider = false)
+        {
+            s_Cube ??= Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            if (local) go.transform.localPosition = centre; else go.transform.position = centre;
+            go.transform.localScale = size;
+            go.GetComponent<MeshFilter>().sharedMesh = s_Cube;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = m ? m : m_Stone;
+            if (collider) go.AddComponent<BoxCollider>();
+            return go;
+        }
+
+        void Ring(Transform parent, string name, float radius, float thickness, int segments, Material m)
+        {
+            float chord = 2f * Mathf.PI * radius / segments * 1.08f;
+            for (int i = 0; i < segments; i++)
+            {
+                float a = 2f * Mathf.PI * i / segments;
+                var seg = Box(parent, $"{name} {i}", new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius,
+                    new Vector3(thickness, chord, thickness), m, local: true);
+                seg.transform.localRotation = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg);
+            }
+        }
+
+        static Font s_Font;
+        static void Label(Transform parent, string text, Vector3 local, float height, Color colour)
+        {
+            s_Font ??= Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var go = new GameObject("Label " + text);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);   // readable from the parent's +z side
+            var tm = go.AddComponent<TextMesh>();
+            tm.font = s_Font;
+            tm.text = text;
+            tm.fontSize = 64;
+            tm.characterSize = height / 6.4f * 1.4f;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = colour;
+            go.GetComponent<MeshRenderer>().sharedMaterial = s_Font.material;
+        }
+
+        static Material Mat(string name, Color c, float smooth = .25f, float metal = 0f)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_Metallic", metal);
+            return m;
+        }
+    }
+}

@@ -169,6 +169,9 @@ namespace NullSpace.Playtests
                 if (NullSpace.Rendering.SanctuaryLook.Install(gameObject.scene, eye.transform, Terraces))
                     NullSpace.Rendering.SanctuaryCourtWall.Install(gameObject.scene);   // approved v2 mouldings
                 NullSpace.Rendering.SanctuaryGraybox.Install(gameObject.scene);   // review proxies, off by default
+#if !NULLSPACE_OPERA_REVIEW
+                SanctuarySides.Install(gameObject.scene, player, eye.transform);   // C7_Sanctuary_Sides_Plan_v0.1
+#endif
             }
             cameraData = eye.GetUniversalAdditionalCameraData();
             MatchOcclusionResolution();
