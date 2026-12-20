@@ -301,7 +301,7 @@ def cloak():
                'accepts': {'kind': 'ticket', 'code': '13'}, 'nameKey': 'c7.slot.locker', 'size': V(0.26, 0.3, 0.3)}]
     r['itemSlots'] = slots
     r['items'] = [
-        {'id': 'Ticket_13', 'kind': 'ticket', 'code': '13', 'slot': 'Locker13_Niche', 'keep': True},
+        {'id': 'Ticket_13', 'kind': 'ticket', 'code': '13', 'slot': 'Locker13_Niche', 'keep': True, 'spare': 'Tray_13'},
         {'id': 'Tag_07', 'kind': 'tag', 'code': '07', 'slot': 'Counter_C'},
         {'id': 'Ticket_07', 'kind': 'ticket', 'code': '07', 'slot': 'Locker07_Niche'},
     ]
@@ -347,6 +347,9 @@ LC1_DOOR_Z = {1: 20.15, 2: 24.0}
 LC1_W_Z = 25.0
 
 
+SEAT13_Z, SEAT13_POST = 0.98, (-1.18, -0.98)  # N3, STALLS-local: the post stands before row 05's aisle seat (z 0.3-0.9)
+
+
 def stalls():
     x0, x1, z0, z1, h = STALLS
     r = room('Room_STALLS', x0, x1, z0, z1, 0.0, h, name='c7.room.stalls')
@@ -387,7 +390,19 @@ def stalls():
     # restart / the next act's start, Ch7_Stage_Machinery_Contract §8)
     fx.append({'id': 'Sensor_Pit', 'type': 'Sensor', 'face': 'North', 'center': V(0, PIT_SENSOR_Y, hz),
                'powers': ['Socket_STALLS_PIT'], 'latch': True})
+    # side quest N3: seat 13 is the aisle seat of west row 05. A slim post just before it carries the ticket clip (the view
+    # from the seat is the AudienceSeat component, Editor/OperaBackstage.Seat.cs). The tray inside the foyer door is
+    # where ticket 13 waits when an act starts with it in hand: not the clip itself, which counts as having sat down.
+    fx.append(block('Seat13_Post', *SEAT13_POST, 0, 0.9, SEAT13_Z - 0.1, SEAT13_Z + 0.1))
+    fx.append(block('Tray13_Stand', -2.1, -1.7, 0, 1.0, -hz + 0.1, -hz + 0.5))
     r['fixtures'] = fx
+    ticket13 = {'kind': 'ticket', 'code': '13'}
+    r['itemSlots'] = [
+        {'id': 'Seat13_Clip', 'position': V(sum(SEAT13_POST) / 2, 0.9, SEAT13_Z), 'yaw': 0, 'accepts': ticket13,
+         'nameKey': 'c7.slot.seatClip', 'size': V(0.2, 0.25, 0.22)},
+        {'id': 'Tray_13', 'position': V(-1.9, 1.0, -hz + 0.3), 'yaw': 180, 'accepts': ticket13,
+         'nameKey': 'c7.slot.ticketTray', 'size': V(0.3, 0.25, 0.3)},
+    ]
     return r
 
 
@@ -1086,7 +1101,10 @@ def add_opera_finale(data):
                           # N1: tag 13 from box 13's case (cue 「13」 opens it) -> compartment 13 -> ticket 13
                           {'id': 'c7.side.ticket13', 'nameKey': 'c7.side.ticket13', 'act': 'act2', 'eggItem': 'Ticket_13',
                            'items': ['Tag_13', 'Ticket_13'],
-                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -0.95)}}]
+                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -0.95)}},
+                          # N3: ticket 13 in seat 13's clip -> the audience's view of the stage as the player left it
+                          {'id': 'c7.side.seat13', 'nameKey': 'c7.side.seat13', 'act': 'act2', 'eggSlot': 'Seat13_Clip',
+                           'items': ['Ticket_13'], 'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -0.45)}}]
     # After the interval each table starts from the earned items; the finale starts through the real foyer door.
     second = deepcopy(data['acts'][-1])
     second.update(id='act2', nameKey='c7.act.act2', startVia='Socket_FLY_S')

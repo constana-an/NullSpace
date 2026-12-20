@@ -1271,7 +1271,8 @@
           "kind": "ticket",
           "code": "13",
           "slot": "Locker13_Niche",
-          "keep": true
+          "keep": true,
+          "spare": "Tray_13"
         },
         {
           "id": "Tag_07",
@@ -1840,6 +1841,74 @@
             "Socket_STALLS_PIT"
           ],
           "latch": true
+        },
+        {
+          "id": "Seat13_Post",
+          "type": "Block",
+          "center": {
+            "x": -1.08,
+            "y": 0.45,
+            "z": 0.98
+          },
+          "size": {
+            "x": 0.2,
+            "y": 0.9,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Tray13_Stand",
+          "type": "Block",
+          "center": {
+            "x": -1.9,
+            "y": 0.5,
+            "z": -12.7
+          },
+          "size": {
+            "x": 0.4,
+            "y": 1.0,
+            "z": 0.4
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Seat13_Clip",
+          "position": {
+            "x": -1.08,
+            "y": 0.9,
+            "z": 0.98
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "ticket",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.seatClip",
+          "size": {
+            "x": 0.2,
+            "y": 0.25,
+            "z": 0.22
+          }
+        },
+        {
+          "id": "Tray_13",
+          "position": {
+            "x": -1.9,
+            "y": 1.0,
+            "z": -12.7
+          },
+          "yaw": 180,
+          "accepts": {
+            "kind": "ticket",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.ticketTray",
+          "size": {
+            "x": 0.3,
+            "y": 0.25,
+            "z": 0.3
+          }
         }
       ]
     },
@@ -6052,6 +6121,23 @@
           "x": -1.45,
           "y": 0.0,
           "z": -0.95
+        }
+      }
+    },
+    {
+      "id": "c7.side.seat13",
+      "nameKey": "c7.side.seat13",
+      "act": "act2",
+      "eggSlot": "Seat13_Clip",
+      "items": [
+        "Ticket_13"
+      ],
+      "display": {
+        "roomId": "Room_LOGE13",
+        "center": {
+          "x": -1.45,
+          "y": 0.0,
+          "z": -0.45
         }
       }
     }

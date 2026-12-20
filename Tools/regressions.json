@@ -78,6 +78,21 @@
       "OperaTag13Tests.Tag_WaitsOnTheCounterAfterAnActChange_AndResetKeepsItThere"
     ]
   },
+  "c7-seat-13": {
+    "replay": "第二幕拿 13 号戏票进池座，插进西侧第 6 排靠过道座位旁的票夹。镜头坐下看台口幕布，灯暗后是舞台观众侧，布景与当前一致。松开再按移动键离座，对准座位可再坐。入座中途 Reset、撤销、暂停、换幕、回主菜单再继续，镜头和移动都恢复。拿着票穿画中门，票在池座门边的票盘里，人不会自动入座。",
+    "watch": [
+      "Scripts/Puzzles/AudienceSeat.cs",
+      "Scripts/Editor/OperaBackstage.Seat.cs",
+      "Data/Levels/Level_C7_Opera.json",
+      "Tests/PlayMode/OperaSeat13Tests.cs"
+    ],
+    "PlayMode": [
+      "OperaSeat13Tests.Ticket_SitsDown_ShowsTheStage_MoveLeaves_AndTheSeatCanBeTakenAgain",
+      "OperaSeat13Tests.Pause_Undo_Reset_AndAnActStart_GiveTheViewBack",
+      "OperaSeat13Tests.ActStart_LaysAHeldTicketInTheTray_WithoutSitting_AndALoadIsFree",
+      "OperaSeat13Tests.ReducedMotion_GoesStraightThroughTheDark_AndLeavingWorksAtOnce"
+    ]
+  },
   "opera-moon": {
     "replay": "从第一幕取指挥棒，乐池升降台到 +0.86 米，走过 108 后看月牙上端和画中月亮，再斜走到台心。两次 GO 后检查 113 分别去前厅与圣殿，重开时恢复月景。",
     "watch": [

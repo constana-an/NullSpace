@@ -431,5 +431,20 @@ class OperaSideTag13Tests(OperaSidePage13Tests):
         self.step(L, self.step(L, s, ('item-place', 'Tag_13', 'Locker_13')), ticket)
 
 
+class OperaSideSeat13Tests(unittest.TestCase):
+    """Side quest N3: ticket 13's clip at seat 13 and the tray by the foyer door, both within reach in act 2 and after."""
+    def test_clip_and_tray(self):
+        raw = load()
+        for act in ('act2', 'finale'):
+            L = level(raw, act=act)
+            m = L.ch7
+            s = put(L, L.initial(), 'Ticket_13', 'Tray_13')._replace(room='Room_STALLS')
+            s = next(ns for mv, ns in L.moves(s) if mv == ('item-take', 'Ticket_13', 'Tray_13'))
+            placed = [ns for mv, ns in L.moves(s) if mv == ('item-place', 'Ticket_13', 'Seat13_Clip')]
+            self.assertEqual(1, len(placed), act)
+            self.assertIn(('item-take', 'Ticket_13', 'Seat13_Clip'), [mv for mv, _ in L.moves(placed[0])], 'never locked in')
+            self.assertEqual('Tray_13', m.item_spare[m.item_ids.index('Ticket_13')])
+
+
 if __name__ == '__main__':
     unittest.main()

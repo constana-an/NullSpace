@@ -26,6 +26,7 @@ namespace NullSpace.EditorTools
                 Part(handlePivot,"Brass grip cap",PrimitiveType.Sphere,new Vector3(side*.14f,.25f,.08f),
                     new Vector3(.055f,.082f,.082f),TheatreMaterial("Gold"));
             BuildChandelier(ctx);
+            BuildAudienceSeat(ctx);
             BuildDressingRoom(ctx.Rooms["Room_WINGR"]);
             var atlas = Load<Texture2D>(Chapter + "OperaPlaybills.jpg");
             var paper = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_OperaBillPaper", new Color(.85f, .78f, .63f));
