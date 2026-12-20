@@ -204,6 +204,8 @@ def solver_modules(files):
             picked.add(r"test_\w+")
         elif f.startswith("Tools/LevelSolver/tests/") and f.endswith(".py"):
             picked.add(re.escape(os.path.splitext(os.path.basename(f))[0]))
+        elif f.startswith("Tools/Blender/ch7/opera/side13/") or "OperaKit/side13/T_Opera_DomeFresco13" in f:
+            picked.add("test_c7_dome_numbers")   # the painted box numbers follow the level's boxes
         elif f.startswith("Assets/_Project/Data/Levels/") and f.endswith(".json"):
             picked.add(SOLVER_GENERIC)
             stem = os.path.basename(f)

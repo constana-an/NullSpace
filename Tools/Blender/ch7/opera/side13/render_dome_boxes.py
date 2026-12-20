@@ -3,6 +3,7 @@
 Blender -b --factory-startup --python-exit-code 1 -P render_dome_boxes.py -- <A|B|C> <out.png> [pixels]
 A 环形眼窗；B 马蹄形剧院俯视图；C 夜空星座。画面单位圆半径 1 = 画芯半径，+Y = 贴图上方。
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -158,6 +159,19 @@ def loge(x, y, turn, scale, index):
     number(index, (centre.x, centre.y, .0545), (.050 if index < 10 else .044) * scale, "moon" if lit else "ivory")
 
 
+def horseshoe_labels():
+    """Room_LOGE01–12 沿马蹄的顺序：西侧（x<0）从台口到后排，再接东侧从后排到台口。
+    断言 12 个编号各出现一次、每侧 6 间，防止两侧重复或方向画反（2026-12-20：东侧曾画反、更早一版两侧都是 1–6）。"""
+    level = json.loads((Path(__file__).resolve().parents[5] / "Assets/_Project/Data/Levels/Level_C7_Opera.json").read_text())
+    boxes = {int(r["roomId"][-2:]): r["position"] for r in level["rooms"]
+             if r["roomId"].startswith("Room_LOGE") and r["roomId"][-2:] != "13"}
+    west = sorted((n for n, p in boxes.items() if p["x"] < 0), key=lambda n: -boxes[n]["z"])
+    east = sorted((n for n, p in boxes.items() if p["x"] > 0), key=lambda n: boxes[n]["z"])
+    labels = west + east
+    assert len(west) == len(east) == 6 and sorted(labels) == list(range(1, 13)), labels
+    return labels
+
+
 def ring(r, width, mat, z=.01, a0=0, a1=math.tau, n=160):
     closed = abs(a1 - a0 - math.tau) < 1e-6
     tube([(r * math.cos(a0 + (a1 - a0) * i / n), r * math.sin(a0 + (a1 - a0) * i / n), z) for i in range(n + (not closed))],
@@ -207,10 +221,11 @@ elif layout == "B":
             at = Matrix.Translation((r * math.cos(a), r * math.sin(a) - .02, 0)) @ Matrix.Rotation(a + math.pi / 2, 4, "Z")
             box(-.023, .023, -.018, .014, .004, .022, "wine", at, .007)
             box(-.025, .025, -.026, -.016, .004, .032, "dull", at, .004)
+    # 编号照关卡里的包厢摆：i=0 在西侧靠台口，顺着马蹄走到 i=11 东侧靠台口（贴图上方 = 台口 = 关卡 +Z）
+    labels = horseshoe_labels()
     for i in range(12):
         a = math.radians(-90 + (i - 5.5) * 23.2)
-        # 与剧院门牌一致：西侧 1–6、东侧 7–12，都从后排数到台口
-        loge(.575 * math.cos(a), .575 * math.sin(a), a - math.pi / 2, 1.0, i + 1 if i >= 6 else 6 - i)
+        loge(.575 * math.cos(a), .575 * math.sin(a), a - math.pi / 2, 1.0, labels[i])
     # 台口、夜景幕和月牙
     box(-.215, .215, .16, .24, .004, .030, "stage", bevel=.006)
     mesh("sky", [(-.2, .24, .006), (.2, .24, .006), (.2, .70, .006), (-.2, .70, .006)], [(0, 1, 2, 3)], "night")
