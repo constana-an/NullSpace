@@ -93,6 +93,23 @@
       "OperaSeat13Tests.ReducedMotion_GoesStraightThroughTheDark_AndLeavingWorksAtOnce"
     ]
   },
+  "c7-side13-art": {
+    "replay": "池座西侧第 6 排票柱、门边票盘架、13 号包厢东北角挂柜都换成正式件，灰盒外观不再露出。绕着走一圈，碰撞和灰盒时一样，没有多出的挡脚。检修道近看顶画画牌，中央有 13 间包厢。各件没有闪烁的共面。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.Side13.cs",
+      "Scripts/Editor/OperaBackstage.Seat.cs",
+      "Scripts/Editor/OperaPropCollision.cs",
+      "Art/Chapter7/OperaKit/side13/*",
+      "Tests/EditMode/OperaSide13ArtTests.cs",
+      "Tests/EditMode/OperaStyleTests.cs"
+    ],
+    "EditMode": [
+      "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_STALLS\",\"Seat13_Post\",\"SeatPost\")",
+      "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_STALLS\",\"Tray13_Stand\",\"TicketStand\")",
+      "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_LOGE13\",\"Case13_\",\"BoxCase\")",
+      "OperaStyleTests.OperaMasks_KeepMetalAndOcclusionExceptionsAndRouteSmoothnessToBc4"
+    ]
+  },
   "opera-moon": {
     "replay": "从第一幕取指挥棒，乐池升降台到 +0.86 米，走过 108 后看月牙上端和画中月亮，再斜走到台心。两次 GO 后检查 113 分别去前厅与圣殿，重开时恢复月景。",
     "watch": [

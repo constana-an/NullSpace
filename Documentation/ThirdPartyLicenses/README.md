@@ -155,6 +155,7 @@ Unity 官方 UPM 包（`Packages/manifest.json`）随引擎许可使用，不在
 | T_Opera_Backdrop | 舞台月景布景 | `34bbeae25f4329d0117ac144b085c359313862b3c3faf8911e276bd963b2a604` | 截取 |
 | T_Opera_Fresco | 前厅顶画 | `d1f97b767ea5c874cadba8ea4c3a3adf71a98af05ac9e4b5321e2164a614116b` | 截取 |
 | T_Opera_DomeFresco | 观众厅穹顶彩绘 | `1b54a54a7fa5f25ee90448e7c205d872a1abda3ba50166950237fd51e56c5c82` | 按曲面校正；吊灯遮挡处和画面外的外圈按相邻纹样补绘 |
+| T_Opera_DomeFresco13（`OperaKit/side13/`） | 走道近看的圆形画牌，中央是 13 间包厢的剧院俯视图 | `0fc0a92acc76ea346e164b9c9537151eaebadfedcf32e85855de2312ef9c4af2` | T_Opera_DomeFresco 的改作：放大到 2048，中央圆心换成自制画面（`Tools/Blender/ch7/opera/side13/render_dome_boxes.py`、`paint_dome.py`）；外圈纹样不变 |
 | T_Opera_Painting | 绿休息室挂画（大提琴松鼠） | `fd2e3f8e243ebb741096ff6a212a4dc902abc74ee556645a2fb33454fd40d6b0` | 截取 |
 | T_Opera_GreenWall | 绿休息室墙纸 | `f135f0fae5490b4c8f97ace0fc9df71ca6df20c7e9935aa20af7f33048ab5f07` | 做成可平铺 |
 | T_Opera_Damask | 包厢红色墙布（0:52.2） | `72d2e6a7e41a554f5928d97b8c97b76e0fb36656f798c35f367f2b54fc0fa1f6` | 做成可平铺 |

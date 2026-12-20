@@ -17,11 +17,9 @@ namespace NullSpace.EditorTools
         /// colliders and slots are the solver's); this dresses them, numbers them, and adds the seat's interaction box
         /// (1–2 cm proud of the row's block, so nobody can stand anywhere new) with the <see cref="AudienceSeat"/> view.
         /// </summary>
-        static void BuildAudienceSeat(LevelBuildContext ctx)
+        static void BuildAudienceSeat(LevelBuildContext ctx, Material side13)
         {
             Transform stalls = ctx.Rooms["Room_STALLS"], stage = ctx.Rooms["Room_STAGE"];
-            Transform geometry = stalls.Find(GreyboxRoomBuilder.GeometryName);
-            Material wood = TheatreMaterial("TicketCabinetWalnut"), brass = TheatreMaterial("Gold");
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var ink = GreyboxLevelStyle.GetOrCreateShaderMaterial(LevelPresentationBuilder.WorldTextMaterialName,
                 NullSpace.Rendering.WorldTextFont.ShaderName);
@@ -29,18 +27,15 @@ namespace NullSpace.EditorTools
 
             foreach (string id in new[] { "Seat13_Post", "Tray13_Stand" })
             {
-                Transform body = geometry.Find("Fixture_" + id) ?? throw new FileNotFoundException(id);
-                body.GetComponent<MeshRenderer>().sharedMaterial = wood;
-                Bounds b = body.GetComponent<MeshRenderer>().bounds;
-                Vector3 at = stalls.InverseTransformPoint(b.center), size = b.size;
+                Bounds b = TakeFixtures(stalls, id);
                 bool post = id == "Seat13_Post";
                 // the number faces whoever comes down the aisle from the foyer (the post) or through its door (the tray)
-                var rig = Mount(stalls, "N3 " + id, at);
+                var rig = Mount(stalls, "N3 " + id, new Vector3(b.center.x, b.min.y, b.center.z));
                 rig.localRotation = Quaternion.Euler(0f, post ? 0f : 180f, 0f);
-                float face = -size.z * .5f, high = size.y * .5f - (post ? .13f : .16f), wide = post ? .15f : .22f;
-                Block(rig, "Number frame", new Vector3(0, high, face - .004f), new Vector3(wide, wide * .78f, .014f), brass);
-                Block(rig, "Number plate", new Vector3(0, high, face - .008f), new Vector3(wide * .88f, wide * .66f, .014f), TheatreMaterial("ScenicIron"));
-                var text = Mount(rig, "Number", new Vector3(0, high, face - .017f)).gameObject.AddComponent<TextMesh>();
+                Side13(rig, post ? "SeatPost" : "TicketStand", Vector3.zero, side13);
+                // on the modelled plate (build_side13.py, plaque): digits stay out of the mesh and its textures
+                float high = post ? .770f : .832f, wide = post ? .15f : .22f, face = post ? -.1075f : -.2015f;
+                var text = Mount(rig, "Number", new Vector3(0, high, face)).gameObject.AddComponent<TextMesh>();
                 text.font = font;
                 text.GetComponent<MeshRenderer>().sharedMaterial = ink;
                 text.fontSize = 64;
@@ -48,8 +43,9 @@ namespace NullSpace.EditorTools
                 text.anchor = TextAnchor.MiddleCenter;
                 text.color = new Color(.97f, .92f, .8f);
                 text.text = "13";
-                Block(rig, "Foot", new Vector3(0, -size.y * .5f + .03f, 0), new Vector3(size.x + .03f, .058f, size.z + .03f), brass);
             }
+            HideSlotPlate(stalls, "Seat13_Clip");
+            HideSlotPlate(stalls, "Tray_13");
 
             Transform seatEye = Eye(stalls, "Seat 13 eye", SeatEyeLocal, stalls.TransformPoint(new Vector3(0f, 3.9f, 13f)));
             Transform stageEye = Eye(stage, "Seat 13 stage view", StageEyeLocal, stage.TransformPoint(new Vector3(0f, 2.35f, 5f)));

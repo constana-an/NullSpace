@@ -104,7 +104,8 @@ namespace NullSpace.Tests.EditMode
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 var desktop = importer.GetPlatformTextureSettings("Standalone");
                 string file = System.IO.Path.GetFileName(path);
-                if (file == "T_C7_m2b_FollowSpot_Mask.png" || file == "T_m2aud_Limestone_Mask.png")
+                if (file == "T_C7_m2b_FollowSpot_Mask.png" || file == "T_m2aud_Limestone_Mask.png"
+                    || file == "T_Opera_Side13_Mask.png") // gilt and walnut on one atlas: needs R and G
                 {
                     Assert.AreEqual(TextureImporterSwizzle.R, importer.swizzleR, path);
                     Assert.IsFalse(desktop.overridden && desktop.format == TextureImporterFormat.BC4, path);
@@ -121,7 +122,7 @@ namespace NullSpace.Tests.EditMode
                 ++packed;
             }
             Assert.AreEqual(22, packed);
-            Assert.AreEqual(2, exceptions);
+            Assert.AreEqual(3, exceptions);
         }
 
         [Test]

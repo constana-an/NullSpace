@@ -25,8 +25,9 @@ namespace NullSpace.EditorTools
             for (int side = -1; side <= 1; side += 2)
                 Part(handlePivot,"Brass grip cap",PrimitiveType.Sphere,new Vector3(side*.14f,.25f,.08f),
                     new Vector3(.055f,.082f,.082f),TheatreMaterial("Gold"));
-            BuildChandelier(ctx);
-            BuildAudienceSeat(ctx);
+            Material side13 = Side13Material();
+            BuildChandelier(ctx, side13);
+            BuildAudienceSeat(ctx, side13);
             BuildDressingRoom(ctx.Rooms["Room_WINGR"]);
             var atlas = Load<Texture2D>(Chapter + "OperaPlaybills.jpg");
             var paper = GreyboxLevelStyle.GetOrCreateUnlitMaterial("MAT_Greybox_OperaBillPaper", new Color(.85f, .78f, .63f));
@@ -59,7 +60,7 @@ namespace NullSpace.EditorTools
             }
 
             HangPage13(cube, paper, iron, trim, font, ink);
-            FinishCases13(ctx);
+            FinishCases13(ctx, side13);
 
             // West wall, south of door 406. Both pulls and their cloth stay in view from one standing spot.
             var compiled = OperaLevelStyle.IsCompiled(ctx.Rooms["Room_WINGL"]);
@@ -141,32 +142,6 @@ namespace NullSpace.EditorTools
             number.text = "13";
             foreach (int side in new[] { -1, 1 })
                 Part(slot, "Page clip", PrimitiveType.Cube, new Vector3(0,top-.045f,side*.165f), new Vector3(.11f,.02f,.03f), trim);
-        }
-
-        /// <summary>Side quest N1: box 13's wall case and the cloakroom's unnumbered panel wear the rooms' own timber; a
-        /// small knob on each moving door. Render only (the blocks, the doors and their colliders come from the JSON).</summary>
-        static void FinishCases13(LevelBuildContext ctx)
-        {
-            var timber = TheatreMaterial("ScenicTimber");
-            var gold = TheatreMaterial("Gold");
-            void Finish(string room, string fixtures, string door, Vector3 knob)
-            {
-                Transform root = ctx.Rooms[room];
-                foreach (var part in root.Find(NullSpace.Rooms.GreyboxRoomBuilder.GeometryName).GetComponentsInChildren<MeshRenderer>(true))
-                    if (fixtures != null && part.name.StartsWith("Fixture_" + fixtures, System.StringComparison.Ordinal))
-                    {
-                        part.sharedMaterial = timber;
-                        part.shadowCastingMode = ShadowCastingMode.Off; // the room's lamps throw a stepped shadow off these small blocks
-                    }
-                MovingPlatform leaf = null;
-                foreach (var p in root.GetComponentsInChildren<MovingPlatform>(true)) if (p.Id == door) leaf = p;
-                if (leaf == null) throw new FileNotFoundException(door);
-                foreach (var part in leaf.GetComponentsInChildren<MeshRenderer>(true)) part.sharedMaterial = timber;
-                Part(leaf.transform, "Knob", PrimitiveType.Sphere, knob, Vector3.one * .035f, gold);
-            }
-            Finish("Room_LOGE13", "Case13_", "Case13_Door", new Vector3(.14f, 0, -.06f));
-            Finish("Room_CLOAK", null, // the compiled room draws its blocks (fixtureFinishes)
-                 "Locker13_Door", new Vector3(.06f, 0, -.15f));
         }
 
         static Material Plate(Texture2D atlas, int index, int half = -1)

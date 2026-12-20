@@ -302,6 +302,7 @@ namespace NullSpace.EditorTools
             {
                 if (r == shell || !r.enabled) continue;
                 if (!r.TryGetComponent(out MeshFilter f) || f.sharedMesh == null) continue;
+                if (f.sharedMesh.name.StartsWith(OperaBackstage.Side13Mesh, StringComparison.Ordinal)) continue; // its greybox fixture collides
                 Transform top = r.transform;
                 while (top.parent != null && top.parent != root) top = top.parent;
                 if (top.parent != root) continue;
