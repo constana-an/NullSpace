@@ -6,6 +6,7 @@ using NullSpace.Player;
 using NullSpace.Puzzles;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace NullSpace.Playtests
 {
@@ -108,17 +109,58 @@ namespace NullSpace.Playtests
         public int FoundThisSession { get; private set; }
         public Interactable HandwheelTarget { get; private set; }
 
-        public static SanctuarySides Install(Scene scene, PlayerMotor player, Transform eye)
+        public static SanctuarySides Install(Scene scene, PlayerMotor player, Transform eye, VisualElement ui)
         {
             if (Array.IndexOf(Environment.GetCommandLineArgs(), OffArgument) >= 0) return null;
             var root = new GameObject("Sanctuary sides (greybox)");
             SceneManager.MoveGameObjectToScene(root, scene);
             var sides = root.AddComponent<SanctuarySides>();
             sides.Build(player, eye);
+            sides.BuildPrompt(ui);
             return sides;
         }
 
-        void OnDestroy() { if (Active == this) Active = null; }
+        void OnDestroy()
+        {
+            m_Prompt?.RemoveFromHierarchy();
+            if (Active == this) Active = null;
+        }
+
+        // The sanctuary has no gameplay HUD; this is the street curtain's prompt strip (SanctuaryCurtain).
+        void BuildPrompt(VisualElement ui)
+        {
+            m_Interaction = m_Player.GetComponentInChildren<InteractionController>();
+            m_Input = m_Player.GetComponent<PlayerInputController>();
+            if (ui == null) return;
+            m_Prompt = new Label { pickingMode = PickingMode.Ignore };
+            m_Prompt.style.position = Position.Absolute;
+            m_Prompt.style.bottom = Length.Percent(16);
+            m_Prompt.style.alignSelf = Align.Center;
+            m_Prompt.style.unityTextAlign = TextAnchor.MiddleCenter;
+            m_Prompt.style.fontSize = 24;
+            m_Prompt.style.color = new Color(1, .89f, .66f);
+            m_Prompt.style.backgroundColor = new Color(.065f, .024f, .028f, .84f);
+            m_Prompt.style.paddingLeft = m_Prompt.style.paddingRight = 22;
+            m_Prompt.style.paddingTop = m_Prompt.style.paddingBottom = 9;
+            m_Prompt.style.display = DisplayStyle.None;
+            ui.Insert(0, m_Prompt);   // under the pause and summit layers
+        }
+
+        void UpdatePrompt()
+        {
+            if (m_Prompt == null || m_Interaction == null) return;
+            m_Interaction.RefreshTarget();   // the HUD does this elsewhere
+            bool show = !GamePause.IsPaused && HandwheelTarget.CanInteract && ReferenceEquals(m_Interaction.CurrentTarget, HandwheelTarget);
+            PromptText = show ? $"{(m_Input ? m_Input.InteractLabel : "")}    {HandwheelTarget.Verb}" : "";
+            m_Prompt.text = PromptText;
+            m_Prompt.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        Label m_Prompt;
+        InteractionController m_Interaction;
+        PlayerInputController m_Input;
+        /// <summary>The handwheel prompt while it shows, else empty.</summary>
+        public string PromptText { get; private set; } = "";
 
         void Build(PlayerMotor player, Transform eye)
         {
@@ -461,6 +503,7 @@ namespace NullSpace.Playtests
         // ================================================================== eggs
         void Update()
         {
+            UpdatePrompt();
             if (GamePause.IsPaused || m_Player == null) return;
             UpdateOldFloor();
             AnimateCurtain();

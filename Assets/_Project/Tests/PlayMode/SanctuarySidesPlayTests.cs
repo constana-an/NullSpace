@@ -79,12 +79,15 @@ namespace NullSpace.Tests.PlayMode
                 Assert.IsFalse(Sides.CurtainOpen);
                 Assert.AreEqual(2, water.sharedMaterials.Length, "the cascade still falls");
                 yield return AimAt(Sides.HandwheelTarget.transform.position);
+                yield return null;
+                StringAssert.Contains(UiText.Get("verb.turnValve"), Sides.PromptText);
                 yield return Tap(m_Keyboard.eKey);
                 Assert.AreEqual(turn, Sides.CurtainQuarterTurns);
                 yield return WaitSeconds(.3f);
             }
             Assert.IsTrue(Sides.CurtainOpen);
             Assert.IsFalse(Sides.HandwheelTarget.CanInteract);
+            Assert.IsEmpty(Sides.PromptText);
             Assert.AreEqual(1, water.sharedMaterials.Length, "the cascade stopped");
             yield return WaitSeconds(3f);
             Put(outside, Vector3.back);
