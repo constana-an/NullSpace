@@ -97,44 +97,103 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkTo(outside);   // and out again
         }
 
+        static float UpAngle => Vector3.Angle(Motor.Up, Vector3.up);
+
+        IEnumerator HoldForward(System.Func<bool> until, float timeout, string what)
+        {
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(until, timeout);
+            Release(m_Keyboard.wKey);
+            Assert.IsTrue(until(), $"{what}: feet {Motor.FeetPosition} up {Motor.Up} grounded {Motor.IsGrounded} attached {Sides.Vault.Attached}");
+        }
+
+        /// <summary>G: straight ahead from the paving, forward key only, all the way round and back to the floor.</summary>
         [UnityTest]
-        public IEnumerator OldFloor_WalkOn_FindInlay_WalkBack_AndJumpOut()
+        public IEnumerator Vault_WalkUpOverTheCeilingDownTheOldFloor_AndBack()
         {
             yield return LoadAndSettle();
-            // Outside the brass seam the wall stays a wall.
-            Put(new Vector3(-71.5f, 7.12f, -31.5f), Vector3.right);
-            Press(m_Keyboard.wKey);
+            Put(new Vector3(-80f, 7.6f, -26.2f), Vector3.left);
+            yield return WaitSeconds(.3f);
+            Assert.AreEqual(Vector3.down, Down, "the foot of the vault on the main route keeps ordinary gravity");
+            // The eye rides the curve: its easing over steps must not read the turning up as a step.
+            var view = Motor.GetComponentInChildren<PlayerViewMotion>();
+            float worst = 0f, before = view.Offset.y;
+            yield return HoldForward(() =>
+            {
+                worst = Mathf.Max(worst, Mathf.Abs(view.Offset.y - before));
+                before = view.Offset.y;
+                return UpAngle > 80f;
+            }, 8f, "up the curved wall");
+            Assert.Less(worst, .08f, "eye height jump in one frame on the curve");
+            Assert.Less(Motor.FeetPosition.x, -92.2f, "past the old fall-out line");
+            yield return HoldForward(() => UpAngle > 165f, 8f, "onto the ceiling");
             yield return WaitSeconds(1f);
-            Release(m_Keyboard.wKey);
-            Assert.AreEqual(Vector3.down, Down);
+            Assert.IsTrue(Motor.IsGrounded && Sides.Vault.Attached, "hangs on with the key released");
+            Assert.Greater(Motor.FeetPosition.y, 20f);
+            Motor.RequestJump();
+            yield return WaitSeconds(.3f);
+            Assert.IsFalse(Motor.IsGrounded);
+            yield return WaitUntil(() => Motor.IsGrounded, 2f);
+            Assert.Greater(Motor.FeetPosition.y, 20f, "a jump on the ceiling lands on the ceiling");
 
-            Put(new Vector3(-72f, 7.12f, -27f), Vector3.right);
-            yield return WaitSeconds(.2f);
-            Press(m_Keyboard.wKey);
-            yield return WaitUntil(() => Sides.OnOldFloor, 3f);
-            Release(m_Keyboard.wKey);
-            Assert.IsTrue(Sides.OnOldFloor);
-            yield return WaitSeconds(.5f);
-            Assert.IsTrue(Motor.IsGrounded);
-            Assert.Less(Vector3.Angle(Motor.Up, Vector3.left), 1f);
-            Assert.That(Motor.FeetPosition.x, Is.EqualTo(SanctuarySides.OldFloorX).Within(.1f));
+            yield return HoldForward(() => Sides.OnOldFloor, 12f, "down onto the old floor");
             Assert.IsFalse(Has(SanctuarySides.OldFloor));
             yield return WalkTo(SanctuarySides.Medallion.center);
             Assert.IsTrue(Has(SanctuarySides.OldFloor));
-
-            FaceToward(new Vector3(-69.46f, 7f, -27f));
-            Press(m_Keyboard.wKey);
-            yield return WaitUntil(() => !Sides.OnOldFloor, 5f);
-            Release(m_Keyboard.wKey);
-            Assert.AreEqual(Vector3.down, Down);
-            yield return WaitSeconds(.5f);
-            Assert.IsTrue(Motor.IsGrounded);
-            Assert.Less(Vector3.Angle(Motor.Up, Vector3.up), 1f);
-            Assert.That(Motor.FeetPosition.y, Is.EqualTo(7.12f).Within(.1f));
+            FaceToward(new Vector3(SanctuarySides.OldFloorX, 7f, Motor.FeetPosition.z));
+            yield return HoldForward(() => UpAngle < 2f && Motor.IsGrounded, 8f, "round the foot cove to the floor");
+            Assert.That(Motor.FeetPosition.y, Is.EqualTo(7.12f).Within(.15f));
             // The tread leads back to the nave paving without a jump.
             yield return WalkTo(new Vector3(-72.3f, 7.2f, -24.2f));
             yield return WalkTo(new Vector3(-74.6f, 7.5f, -24.2f));
             Assert.That(Motor.FeetPosition.y, Is.EqualTo(7.5f).Within(.1f));
+        }
+
+        /// <summary>The user's two walks of 2026-12-20: both ended on the street. The wall is in the level; a real fall
+        /// comes back to the last landing.</summary>
+        [UnityTest]
+        public IEnumerator Vault_IsInsideTheLevel_AndTheOpenEndReturnsUpright()
+        {
+            yield return LoadAndSettle();
+            foreach (var start in new[] { new Vector3(-82f, 7.9f, -27.2f), new Vector3(-88.5f, 10.2f, -34.9f) })
+            {
+                Put(start, Vector3.left);
+                yield return HoldForward(() => Motor.FeetPosition.x < -92.8f, 6f, "west wall");
+                yield return WaitSeconds(1f);
+                Assert.Less(Motor.FeetPosition.x, -92f, "still on the wall, not respawned");
+            }
+            // Off the open south end of the ceiling: gravity lets go and turns the player upright.
+            SanctuaryVaultWalk.OnVault(.9f, -21f, out Vector3 p, out Vector3 n);
+            Motor.GetComponent<PlayerGravity>().SetSurfaceDown(-n);
+            Motor.Teleport(p + n * .1f, Quaternion.LookRotation(Vector3.forward, n));
+            yield return WaitUntil(() => Sides.Vault.Attached, 2f);
+            Assert.IsTrue(Sides.Vault.Attached);
+            yield return HoldForward(() => !Sides.Vault.Attached, 5f, "off the end");
+            yield return WaitUntil(() => Motor.IsGrounded && UpAngle < 1f, 8f);
+            Assert.IsTrue(Motor.IsGrounded);
+            Assert.AreEqual(Vector3.down, Down);
+        }
+
+        [UnityTest]
+        public IEnumerator ServiceStair_RailsStopTheWalker()
+        {
+            yield return LoadAndSettle();
+            // Inside each open edge, then held straight at it (the first two are where the playtester fell).
+            foreach (var (feet, out_) in new[] {
+                (new Vector3(-54.2f, -2.2f, 5.8f), Vector3.left), (new Vector3(-56.4f, -.5f, 1.7f), Vector3.left),
+                (new Vector3(-55.7f, 1.2f, 5.4f), Vector3.right), (new Vector3(-56.4f, 1.3f, 5.6f), Vector3.left),
+                (new Vector3(-58.2f, 5.8f, 5.4f), Vector3.right), (new Vector3(-55.8f, 3.5f, 10.2f), Vector3.right),
+                (new Vector3(-56.8f, 7.5f, 1.4f), Vector3.forward) })
+            {
+                Put(feet + Vector3.up * .15f, out_);
+                yield return WaitSeconds(.3f);
+                float y = Motor.FeetPosition.y;
+                Press(m_Keyboard.wKey);
+                yield return WaitSeconds(1f);
+                Release(m_Keyboard.wKey);
+                Assert.That(Motor.FeetPosition.y, Is.EqualTo(y).Within(.35f), $"held at the rail from {feet}: now {Motor.FeetPosition}");
+                Assert.Less(Vector3.Dot(Motor.FeetPosition - feet, out_), 1.3f);
+            }
         }
 
         [UnityTest]
@@ -144,7 +203,7 @@ namespace NullSpace.Tests.PlayMode
             var gravity = Motor.GetComponent<PlayerGravity>();
             // Dropped over the doorway (as after a jump over its rail): upright on the arcade floor.
             gravity.SetDown(Vector3.right);
-            Motor.Teleport(new Vector3(-70.2f, 12.2f, -34.03f), Quaternion.LookRotation(Vector3.up, Vector3.left));
+            Motor.Teleport(new Vector3(-69.2f, 12.2f, -34.03f), Quaternion.LookRotation(Vector3.up, Vector3.left));
             yield return WaitUntil(() => Down == Vector3.down, 3f);
             yield return WaitSeconds(1.2f);
             Assert.AreEqual(Vector3.down, Down);

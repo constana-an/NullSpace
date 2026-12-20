@@ -256,9 +256,13 @@
     "PlayMode": ["C8P5PlayTests.ScanAndHintLeadFromThePavilionLoanToTheLedgeReturn", "C8P5PlayTests.BlockedBorrowSaysWhichWayToStepClear", "C8P5PlayTests.CrosshairOpensOverAWindowInReachAfterThePromptIsTaught", "C8P4PlayTests.PromptsAndLocatorAreTaughtOnceThenScanStillPoints"]
   },
   "sanctuary-sides": {
-    "replay": "从水庭西南角转手轮四次，绕到瀑布后进小室再出来。检修台看 114 阀门，高渠看水尺 13，观景台圆窗看亭子，北廊铜圈上看月牙并回望 13 号窗。中殿踩着铜条走上旧地坪，到徽石后走回，再从台阶上来。铜条以外撞墙不能换重力。",
+    "replay": "从水庭西南角转手轮四次，绕到瀑布后进小室再出来。检修台看 114 阀门，高渠看水尺 13，观景台圆窗看亭子，北廊铜圈上看月牙并回望 13 号窗。中殿沿弧墙一直往前走，过头顶到旧地坪的徽石，再绕回地面，从台阶上来。走到弧墙最西边不能被送回夜街。从检修楼梯各开口边往外走，栏杆要挡住。",
     "watch": [
       "Scripts/Playtests/SanctuarySides.cs",
+      "Scripts/Playtests/SanctuaryVaultWalk.cs",
+      "Scripts/Playtests/SanctuaryGuards.cs",
+      "Scripts/Player/PlayerGravity.cs",
+      "Scripts/Player/PlayerViewMotion.cs",
       "Scripts/Playtests/ParadoxStreetArrival.cs",
       "Scripts/Puzzles/OperaChandelierControl.cs",
       "Tests/PlayMode/SanctuarySidesPlayTests.cs"
@@ -266,7 +270,9 @@
     "PlayMode": [
       "SanctuarySidesPlayTests.Looks_FindGaugeMoonValveAndBorrowedView",
       "SanctuarySidesPlayTests.Handwheel_FourTurnsStopTheCascadeAndOpenTheNiche",
-      "SanctuarySidesPlayTests.OldFloor_WalkOn_FindInlay_WalkBack_AndJumpOut",
+      "SanctuarySidesPlayTests.Vault_WalkUpOverTheCeilingDownTheOldFloor_AndBack",
+      "SanctuarySidesPlayTests.Vault_IsInsideTheLevel_AndTheOpenEndReturnsUpright",
+      "SanctuarySidesPlayTests.ServiceStair_RailsStopTheWalker",
       "SanctuarySidesPlayTests.OldFloor_DoorwayAndRespawn_ReturnToOrdinaryGravity",
       "SanctuarySidesPlayTests.Window13_LightsOneLampPerOperaSideQuest",
       "OperaBackstageTests.RideFromTheStalls_StepOntoTheGallery_AndReturnToTheFoyer"

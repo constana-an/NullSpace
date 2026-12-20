@@ -23,7 +23,7 @@ namespace NullSpace.Playtests
     /// <item>D moon: fragments at different depths read as the 「月」 crescent from one spot of the north arcade.</item>
     /// <item>E valve 114: a plate on the runoff valve at the end of the inspection detour.</item>
     /// <item>F borrowed view: a round window on the overlook frames a far pavilion (chapter 8).</item>
-    /// <item>G old floor: a seam at the foot of the sideways nave's old floor turns gravity onto it and back.</item>
+    /// <item>G vault walk: gravity follows the sideways vault: up the curved wall, across the ceiling, down the old floor.</item>
     /// </list>
     /// </summary>
     public sealed class SanctuarySides : MonoBehaviour
@@ -84,7 +84,6 @@ namespace NullSpace.Playtests
 
         // ---- G: the sideways nave's old floor (plane x = -69.46, faces -x). ----
         public const float OldFloorX = -69.46f;
-        public static readonly Bounds EntrySeam = new Bounds(new Vector3(-69.9f, 7.3f, -27f), new Vector3(1.04f, .8f, 4f));
         public static readonly Bounds Medallion = new Bounds(new Vector3(-69.4f, 14.93f, -27.86f), new Vector3(1.2f, 2.2f, 2.2f));
         public static readonly Bounds NorthDoor = new Bounds(new Vector3(-69.46f, 12.05f, -34.03f), new Vector3(1f, 3.1f, 2.2f));
 
@@ -104,7 +103,9 @@ namespace NullSpace.Playtests
 
         public int CurtainQuarterTurns { get; private set; }
         public bool CurtainOpen => CurtainQuarterTurns >= CurtainTurns;
-        public bool OnOldFloor => m_Gravity != null && m_Gravity.Down == Vector3.right;
+        public bool OnOldFloor => Vault != null && Vault.Attached && Vector3.Angle(m_Gravity.Up, Vector3.left) < 20f;
+        /// <summary>G: gravity that follows the sideways vault all the way round.</summary>
+        public SanctuaryVaultWalk Vault { get; private set; }
         public int LitWindowLamps { get; private set; }
         public int FoundThisSession { get; private set; }
         public Interactable HandwheelTarget { get; private set; }
@@ -184,6 +185,7 @@ namespace NullSpace.Playtests
             BuildValve();
             BuildBorrowedView();
             BuildOldFloor();
+            Vault = SanctuaryVaultWalk.Install(transform, player, m_Stone, m_Brass, m_Dark);
             Debug.Log($"[SanctSides] installed eggs={string.Join(",", EggIds)} found={CountFound(EggIds)} window={LitWindowLamps}");
         }
 
@@ -453,11 +455,8 @@ namespace NullSpace.Playtests
         void BuildOldFloor()
         {
             var root = Group("G old floor");
-            // The seam: a brass strip on the nave floor along the old floor's foot.
-            Box(root, "Seam strip", new Vector3(-69.98f, 7.125f, -27f), new Vector3(1f, .02f, 4f), m_Brass);
             // The sunken floor is .38 m below the nave paving, more than a step: one tread leads back up.
             Box(root, "Tread", new Vector3(-73.1f, 7.21f, -24.2f), new Vector3(.7f, .2f, 1.6f), m_Stone, collider: true);
-            Box(root, "Seam strip on old floor", new Vector3(OldFloorX - .005f, 7.64f, -27f), new Vector3(.02f, 1f, 4f), m_Brass);
             // Guard frame around the north doorway (a portal reveal upright; a rail round a floor hole on the old floor).
             float zN = NorthDoor.min.z - .2f, zS = NorthDoor.max.z + .2f, yT = NorthDoor.max.y + .2f;
             Box(root, "Door rail N", new Vector3(OldFloorX - .45f, (10.5f + yT) * .5f, zN - .1f), new Vector3(.9f, yT - 10.5f, .2f), m_Stone, collider: true);
@@ -470,42 +469,11 @@ namespace NullSpace.Playtests
             Ring(ring, "Ring", 2.6f, .06f, 32, m_Brass);
         }
 
-        /// <summary>Half the capsule plus a hair: with the body's centre this far from both faces of the corner it can turn
-        /// between them without touching either, so a flip needs no teleport and no veil.</summary>
-        const float CornerClearance = .92f, NaveFloorY = 7.12f;
-
-        void UpdateOldFloor()
-        {
-            if (m_Gravity == null) return;
-            Vector3 feet = m_Player.FeetPosition, body = m_Player.transform.position;
-            Vector3 walk = m_Player.Velocity, facing = m_Player.transform.forward;
-            if (m_Gravity.Down == Vector3.down)
-            {
-                if (!m_Player.IsGrounded || !EntrySeam.Contains(feet) || walk.x < .4f || facing.x < .5f) return;
-                Turn(Vector3.right, new Vector3(Mathf.Min(body.x, OldFloorX - CornerClearance), NaveFloorY + CornerClearance, body.z), feet);
-            }
-            else if (m_Gravity.Down == Vector3.right)
-            {
-                // Over the rail and through the north doorway: upright again in the arcade.
-                if (feet.x > OldFloorX + .5f) { Turn(Vector3.down, body, feet); return; }
-                if (!m_Player.IsGrounded || body.y > NaveFloorY + CornerClearance || walk.y > -.4f || facing.y > -.5f) return;
-                Turn(Vector3.down, new Vector3(OldFloorX - CornerClearance, NaveFloorY + CornerClearance, body.z), feet);
-            }
-        }
-
-        void Turn(Vector3 down, Vector3 centre, Vector3 feet)
-        {
-            m_Gravity.SetDown(down);
-            m_Player.Place(centre, m_Player.transform.rotation, Vector3.zero);   // the motor turns the body upright
-            Debug.Log($"[SanctSides] old floor {(down == Vector3.right ? "on" : "off")} feet={feet:F2}");
-        }
-
         // ================================================================== eggs
         void Update()
         {
             UpdatePrompt();
             if (GamePause.IsPaused || m_Player == null) return;
-            UpdateOldFloor();
             AnimateCurtain();
             if (Time.frameCount % 5 != 0) return;
             Vector3 feet = m_Player.FeetPosition;
