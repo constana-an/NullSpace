@@ -26,6 +26,12 @@ namespace NullSpace.EditorTools
             BoxCollider Slab(string name,float lo,float hi) =>
                 Box(yard,name,new((lo+hi)/2,h-.16f,0),new(hi-lo,.32f,6),floor);
             trial.platform = Slab("Bamboo",end,first);
+            // Playtest 2026-12-19: the terrace was a 0.32 m slab over a hollow the art closes on every side. Leaving
+            // B's stairs at an angle reached the lower court beside them and walked in under the slab, and the walk
+            // drawn along the north court wall (3.44, to z 5.33) had no floor. Fill both without drawing anything.
+            const float north = 5.33f, south = -3.2f, walk = 3.44f;
+            Box(yard,"BambooBody",new((end+first)/2,(h-.32f)/2,(north+south)/2),new(first-end,h-.32f,north-south),null);
+            Box(yard,"BambooNorthWalk",new((end+first)/2,(h-.32f+walk)/2,(north+3)/2),new(first-end,walk-h+.32f,north-3),null);
             trial.cliff = Slab("Cliff",cliff,last);
             court.gallery = Slab("Gate",gate,gate+5);
             Box(yard,"Quay",new(29.15f,.6f,1),new(.3f,5.2f,8),stone);

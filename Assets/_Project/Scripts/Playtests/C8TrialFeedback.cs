@@ -259,6 +259,31 @@ namespace NullSpace.Playtests
             _ => yard.model
         };
 
+        // Playtest 2026-12-19: with the pavilion on loan the next step is its return on the ledge, yet Scan still said
+        // "find window G" and the pause hint could be F's (SafeZone stays where the player last stood on fixed ground,
+        // so it can lag behind on borrowed pieces). G has a single choice, so a loan there is always the right one.
+        // A loan elsewhere may be the wrong piece, so other windows keep following the zone.
+        bool LedgeStep => yard.pavilion && yard.pavilion.Current != Piece.None &&
+                          SafeZone is Zone.LakeBank or Zone.Island or Zone.NightCourt or Zone.Terrace or Zone.Upper;
+        bool PavilionReturned => yard.pavilion && yard.pavilion.Current == Piece.None &&
+                                 yard.pavilion.LastBorrowed != Piece.None && SafeZone is Zone.Upper or Zone.Hall;
+
+        C8Window ScanGoal()
+        {
+            if (LedgeStep) return yard.pavilion;
+            if (PavilionReturned) return yard.model;   // through the moon gate: no window to find nearby
+            return LocalWindow();
+        }
+
+        C8ReturnPanel ledgeReturn;
+        C8ReturnPanel LedgeReturn()
+        {
+            if (!ledgeReturn && yard.pavilion)
+                foreach (var panel in yard.GetComponentsInChildren<C8ReturnPanel>(true))
+                    if (panel.window == yard.pavilion && panel.Station == C8ReturnPanel.LedgeStation) ledgeReturn = panel;
+            return ledgeReturn;
+        }
+
         // Point to the physical frame. Never steer the camera or suggest a selection.
         bool PositionLocator(C8Window focus)
         {
@@ -283,8 +308,10 @@ namespace NullSpace.Playtests
             }
             if (input.Interaction.CurrentTarget is C8ReturnPanel or C8GardenAxis) return false;
             if (!scanning && HasBorrowed) return false;   // taught: Scan still points the way
+            var ledge = focus == yard.pavilion && focus.Current != Piece.None && !ReferenceEquals(input.Interaction.CurrentTarget,focus)
+                ? LedgeReturn() : null;
             var camera = input.PlayerCamera.ViewCamera;
-            var point = focus.transform.position;
+            var point = ledge ? ledge.transform.position : focus.transform.position;
             var offset = point - camera.transform.position;
             float distance = offset.magnitude;
             if (!scanning && (distance > 4.5f || focus.Current != Piece.None)) return false;
@@ -292,8 +319,14 @@ namespace NullSpace.Playtests
             var pos = camera.WorldToViewportPoint(point);
             bool visible = pos.z > 0 && pos.x > .08f && pos.x < .92f && pos.y > .10f && pos.y < .9f;
             if (scanning && distance > 14f) return false;
-            string key = visible ? (distance > 3 ? "c8.ahead" : "c8.locate") :
+            // Behind is its own word: "turn right" for a window over the shoulder sent players round in circles.
+            var flat = Vector3.ProjectOnPlane(offset,input.Motor.Up);
+            var ahead = Vector3.ProjectOnPlane(camera.transform.forward,input.Motor.Up);
+            bool behind = !visible && Vector3.Angle(flat,ahead) > 135;
+            string key = visible ? (distance > 3 ? "c8.ahead" : "c8.locate") : behind ? "c8.behind" :
                 Vector3.Dot(offset,camera.transform.right) >= 0 ? "c8.right" : "c8.left";
+            if (ledge) key = key switch { "c8.ahead" or "c8.locate" => "c8.ledgeAhead", "c8.behind" => "c8.ledgeBehind",
+                "c8.right" => "c8.ledgeRight", _ => "c8.ledgeLeft" };
             SetLocatorText(key,focus.Id);
             locator.style.width = 360;
             locator.style.marginLeft = -180;
@@ -346,7 +379,8 @@ namespace NullSpace.Playtests
                 C8GardenAxis axis => axis.window,
                 _ => support ? support : LocalWindow()
             };
-            var display=PositionLocator(focus) ? DisplayStyle.Flex : DisplayStyle.None;
+            var goal = input.Interaction.CurrentTarget is C8Window or C8ReturnPanel or C8GardenAxis ? focus : ScanGoal();
+            var display=goal && PositionLocator(goal) ? DisplayStyle.Flex : DisplayStyle.None;
 #if C8_TRIAL_CAPTURE
             if (C8Courtyard.CleanFrames) display=DisplayStyle.None;   // showcase recording
 #endif
@@ -431,7 +465,14 @@ namespace NullSpace.Playtests
             help.style.display = welcome || SafeZone==Zone.Tower ? DisplayStyle.None : DisplayStyle.Flex;
             help.text = UiText.Get(asking ? "c8.hide" : "c8.hint");
             question.style.display = asking ? DisplayStyle.Flex : DisplayStyle.None;
-            question.text = asking ? UiText.Get(SafeZone switch {
+            question.text = asking ? UiText.Get(HintKey()) : "";
+        }
+
+        string HintKey()
+        {
+            if (LedgeStep) return "c8.upperHint";
+            if (PavilionReturned) return "c8.walkHint";
+            return SafeZone switch {
                 Zone.Outside => "c8.rainHint",
                 Zone.Upper => "c8.upperHint",
                 Zone.Rear => "c8.rearHint",
@@ -445,7 +486,7 @@ namespace NullSpace.Playtests
                 Zone.Exit or Zone.LakeBank => "c8.hintE",
                 Zone.Island => "c8.hintF",
                 _ => "c8.hintG"
-            }) : "";
+            };
         }
     }
 }

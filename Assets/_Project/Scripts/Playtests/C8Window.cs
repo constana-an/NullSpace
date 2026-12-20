@@ -67,6 +67,10 @@ namespace NullSpace.Playtests
         public Piece Selection { get; private set; }
         public bool Framing { get; private set; }
         public string ErrorKey { get; private set; }
+        /// <summary>For c8.blocked: which way to step clear, relative to the player's facing (c8.awayBack etc.).</summary>
+        public string ErrorAway { get; private set; }
+        public string ErrorText => ErrorKey == null ? "" :
+            UiText.Get(ErrorKey) + (ErrorAway != null ? "  ·  " + UiText.Get(ErrorAway) : "");
         public Vector3 Conflict { get; private set; }
         public string Verb => UiText.Get("c8.frame") + "  ·  " + UiText.Get("c8.window", Id);
         public float ErrorUntil { get; private set; }
@@ -212,10 +216,35 @@ namespace NullSpace.Playtests
             if (Framing && (Selection == Current || TryCommit(Selection))) Cancel();
         }
 
-        bool Reject(string key, Vector3 point)
+        // Playtest 2026-12-19: "move out of the way" did not say which way. Take the shortest way off the ground
+        // footprint of the piece that would land on the player, named relative to where the player faces.
+        static string Away(PlayerMotor motor, Transform shape, Vector3 center, Vector3 half)
+        {
+            var r = Matrix4x4.Rotate(shape.rotation);
+            float ex = Mathf.Abs(r.m00)*half.x + Mathf.Abs(r.m01)*half.y + Mathf.Abs(r.m02)*half.z;
+            float ez = Mathf.Abs(r.m20)*half.x + Mathf.Abs(r.m21)*half.y + Mathf.Abs(r.m22)*half.z;
+            var feet = motor.FeetPosition;
+            float dx = feet.x - center.x, dz = feet.z - center.z;
+            Vector3 away;
+            if (Mathf.Abs(dx) > ex || Mathf.Abs(dz) > ez)
+                away = new Vector3(dx - Mathf.Clamp(dx,-ex,ex), 0, dz - Mathf.Clamp(dz,-ez,ez));
+            else
+            {
+                float px = ex - dx, nx = ex + dx, pz = ez - dz, nz = ez + dz;
+                float least = Mathf.Min(Mathf.Min(px,nx),Mathf.Min(pz,nz));
+                away = least == px ? Vector3.right : least == nx ? Vector3.left : least == pz ? Vector3.forward : Vector3.back;
+            }
+            var facing = Vector3.ProjectOnPlane(motor.transform.forward, Vector3.up);
+            float angle = Vector3.SignedAngle(facing, away, Vector3.up);
+            return Mathf.Abs(angle) <= 45 ? "c8.awayAhead" : Mathf.Abs(angle) >= 135 ? "c8.awayBack" :
+                angle > 0 ? "c8.awayRight" : "c8.awayLeft";
+        }
+
+        bool Reject(string key, Vector3 point, string away = null)
         {
             Feedback?.Invoke(this,"reject " + key);
             ErrorKey = key;
+            ErrorAway = away;
             Conflict = point;
             ErrorUntil = Time.time + 2;
             return false;
@@ -250,7 +279,7 @@ namespace NullSpace.Playtests
                     var half = Vector3.Scale(shape.size,t.lossyScale)*.5f - Vector3.one*.0001f;
                     foreach (var hit in Physics.OverlapBox(p,half,t.rotation,~0,QueryTriggerInteraction.Ignore))
                     {
-                        if (hit == capsule) return Reject("c8.blocked",p);
+                        if (hit == capsule) return Reject("c8.blocked",p,Away(motor,t,p,half));
                         if (hit is BoxCollider box && obstacles.Contains(box)) return Reject("c8.overlap",p);
                     }
                 }

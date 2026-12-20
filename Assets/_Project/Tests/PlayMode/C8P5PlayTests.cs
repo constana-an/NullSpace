@@ -661,6 +661,170 @@ namespace NullSpace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BambooTerraceIsSolidBesideBsStairsAlongItsWalkAndAtTheQuaySlot()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            var terrace=yard.trial.platform.bounds;
+            Assert.IsTrue(yard.window.TryCommit(Piece.Bridge));
+            Assert.IsTrue(yard.secondWindow.TryCommit(Piece.Stairs));
+            // Playtest 2026-12-19: climbing B's stairs about 25° off their line slid off the side, crossed the lower
+            // court and walked in under the terrace slab, a room the art closes on every side.
+            foreach (float yaw in new[]{-35f,-25f,25f,35f})
+            {
+                Motor.Teleport(new Vector3(14,.02f,0),Quaternion.Euler(0,90,0));
+                yield return WaitSeconds(.35f);
+                FaceToward(Motor.FeetPosition+Quaternion.Euler(0,yaw,0)*Vector3.right*20);
+                Camera.SetPitch(0);
+                Press(m_Keyboard.wKey);
+                float end=RobotTime+4;
+                while (RobotTime<end)
+                {
+                    var feet=Motor.FeetPosition;
+                    if (feet.x>terrace.min.x && feet.y<terrace.min.y-.3f)
+                    {
+                        Release(m_Keyboard.wKey);
+                        Assert.Fail($"yaw {yaw}: under the bamboo terrace at {feet}");
+                    }
+                    yield return null;
+                }
+                Release(m_Keyboard.wKey);
+                yield return WaitSeconds(.2f);
+            }
+            // The walk drawn along the north court wall carries the player.
+            var walk=new Vector3(24,3.46f,4.6f);
+            Motor.Teleport(walk,Quaternion.identity);
+            yield return WaitSeconds(.6f);
+            Assert.IsTrue(Motor.IsGrounded,$"north walk at {Motor.FeetPosition}");
+            Assert.Less(Mathf.Abs(Motor.FeetPosition.y-3.44f),.05f,$"north walk at {Motor.FeetPosition}");
+            yield return WalkTo(new Vector3(24,3.6f,1),.3f);
+            Assert.AreSame(yard.trial.platform,Motor.GroundCollider);
+            // A drop into the slot between the terrace and the quay returns to the terrace.
+            Motor.Teleport(new Vector3(terrace.max.x+.5f,terrace.max.y+.02f,0),Quaternion.Euler(0,90,0));
+            yield return WaitUntil(()=>Motor.IsGrounded && Motor.FeetPosition.y>terrace.max.y-.1f &&
+                                      Motor.FeetPosition.x<terrace.max.x,3);
+            Assert.IsTrue(Motor.IsGrounded && Motor.FeetPosition.y>terrace.max.y-.1f && Motor.FeetPosition.x<terrace.max.x,
+                $"slot returns to the terrace, at {Motor.FeetPosition}");
+        }
+
+        [UnityTest]
+        public IEnumerator ScanAndHintLeadFromThePavilionLoanToTheLedgeReturn()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            var root=yard.hud.rootVisualElement;
+            var locator=root.Q<Label>("C8Locator");
+            var question=root.Q<Label>("C8Question");
+            IEnumerator Ask(string key)
+            {
+                GamePause.Pause();
+                yield return GameClock.WaitUnscaled(.1f);
+                Submit(root.Q<Button>("Hint"));
+                yield return null;
+                Assert.AreEqual(UiText.Get(key),question.text,key);
+                Submit(root.Q<Button>("Hint"));
+                GamePause.Resume();
+                yield return WaitSeconds(.1f);
+            }
+            IEnumerator Stand(Vector3 feet)
+            {
+                Motor.Teleport(feet,Quaternion.identity);
+                yield return WaitSeconds(.4f);
+                Assert.IsTrue(Motor.IsGrounded,$"standing at {Motor.FeetPosition}");
+            }
+            // Teach the return once (B) so only the ledge keeps its prompt line.
+            Assert.IsTrue(yard.window.TryCommit(Piece.Bridge));
+            Assert.IsTrue(yard.secondWindow.TryCommit(Piece.Stairs));
+            Assert.IsTrue(yard.secondWindow.TryCommit(Piece.None));
+            Assert.IsTrue(yard.trial.HasReturned);
+
+            // Playtest 2026-12-19: Scan said "turn right" for a window over the shoulder.
+            yield return Stand(new Vector3(17.5f,.02f,-1.5f));
+            var b=yard.secondWindow.transform.position;
+            FaceToward(2*Motor.FeetPosition-b);
+            yield return Tap(m_Keyboard.tabKey);
+            yield return WaitSeconds(.1f);
+            Assert.AreEqual(DisplayStyle.Flex,locator.style.display.value);
+            Assert.AreEqual(UiText.Get("c8.behind","B"),locator.text);
+            yield return Tap(m_Keyboard.tabKey);
+
+            // With the pavilion on loan, Scan and the pause hint lead to its return on the ledge, not to window G.
+            // Hop along fixed ground: one long teleport counts as a fall and respawns.
+            foreach (var feet in new[]{new Vector3(28.4f,8.02f,19.55f),new Vector3(64,8.02f,8),new Vector3(65,3.62f,0),
+                         new Vector3(78,3.62f,0),new Vector3(86,3.62f,0),new Vector3(93,7.22f,0)})
+                yield return Stand(feet);
+            Assert.AreEqual(C8Trial.Zone.Terrace,yard.trial.SafeZone,Motor.GroundCollider.name+" "+Motor.FeetPosition);
+            Assert.IsTrue(yard.pavilion.TryCommit(Piece.Pavilion));
+            yield return Ask("c8.upperHint");
+            var ledge=yard.GetComponentsInChildren<C8ReturnPanel>().Single(p=>p.Station==C8ReturnPanel.LedgeStation);
+            FaceToward(ledge.transform.position);
+            yield return Tap(m_Keyboard.tabKey);
+            yield return WaitSeconds(.1f);
+            Assert.AreEqual(DisplayStyle.Flex,locator.style.display.value);
+            Assert.AreEqual(UiText.Get("c8.ledgeAhead","G"),locator.text);
+            yield return Tap(m_Keyboard.tabKey);
+
+            // On the ledge the return says what stays, even after the return was taught.
+            yield return Stand(new Vector3(104.6f,10.82f,-.6f));
+            Assert.AreEqual(C8Trial.Zone.Upper,yard.trial.SafeZone);
+            yield return AimAt(ledge.transform.position);
+            yield return WaitSeconds(.1f);
+            Assert.AreSame(ledge,PlayerInteractionTarget());
+            var hint=root.Q<Label>("C8Hint");
+            Assert.IsTrue(hint.visible,"ledge return prompt");
+            StringAssert.Contains(UiText.Get("c8.ledgeStays"),hint.text);
+            ledge.Interact();
+            Assert.AreEqual(Piece.None,yard.pavilion.Current);
+            yield return Ask("c8.walkHint");
+        }
+
+        static object PlayerInteractionTarget() =>
+            Object.FindAnyObjectByType<NullSpace.Player.PlayerInputController>().Interaction.CurrentTarget;
+
+        [UnityTest]
+        public IEnumerator BlockedBorrowSaysWhichWayToStepClear()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            var b=yard.secondWindow;
+            Assert.IsTrue(yard.window.TryCommit(Piece.Bridge));
+            // Playtest 2026-12-19: "move out of the way" alone left players guessing. Standing on the foot of B's
+            // stairs, 0.3 m inside their south edge, the shortest way clear is south: right when facing up the
+            // flight, left when facing down it.
+            foreach (var (yaw,away) in new[]{(90f,"c8.awayRight"),(270f,"c8.awayLeft")})
+            {
+                Motor.Teleport(new Vector3(15.4f,.02f,-.5f),Quaternion.Euler(0,yaw,0));
+                yield return WaitSeconds(.35f);
+                Assert.IsFalse(b.TryCommit(Piece.Stairs));
+                Assert.AreEqual("c8.blocked",b.ErrorKey);
+                Assert.AreEqual(away,b.ErrorAway,$"facing {yaw}");
+                StringAssert.Contains(UiText.Get(away),b.ErrorText);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CrosshairOpensOverAWindowInReachAfterThePromptIsTaught()
+        {
+            yield return LoadAndSettle();
+            var yard=Yard;
+            var a=yard.window;
+            Assert.IsTrue(a.TryCommit(Piece.Bridge));
+            Assert.IsTrue(yard.trial.HasBorrowed);
+            // Playtest 2026-12-19: with [E] taught away, players could not tell a window was in reach.
+            Motor.Teleport(new Vector3(a.transform.position.x,.02f,a.transform.position.z+1.6f),Quaternion.Euler(0,180,0));
+            yield return WaitSeconds(.35f);
+            yield return AimAt(a.transform.position);
+            yield return WaitSeconds(.1f);
+            Assert.AreSame(a,PlayerInteractionTarget(),$"aiming at A from {Motor.FeetPosition}");
+            Assert.IsFalse(yard.hud.rootVisualElement.Q<Label>("C8Hint").visible,"[E] stays taught away");
+            Assert.IsTrue(yard.CrosshairReady,"crosshair marks the window in reach");
+            Camera.SetPitch(0);
+            FaceToward(Motor.FeetPosition+Vector3.forward*5);
+            yield return WaitSeconds(.1f);
+            Assert.IsFalse(yard.CrosshairReady,"plain crosshair when nothing usable is aimed at");
+        }
+
+        [UnityTest]
         public IEnumerator WalkBothSidesOfTheReturnRampAndBack()
         {
             yield return LoadAndSettle();
