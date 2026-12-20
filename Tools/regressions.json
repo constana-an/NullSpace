@@ -65,6 +65,19 @@
       "OperaPage13Tests.PaintedDoor_LandsAtDoor14_ComesBack_AndTheFoyerStillWorks"
     ]
   },
+  "c7-tag-13": {
+    "replay": "第二幕点亮月亮，插「月」「13」拉 GO，13 号包厢东北角的小柜打开，拿出 13 号号牌。经 14 号门、舞台、乐池、池座、前厅走到衣帽间，挂上西墙镶板前的牌位，拿到戏票 13，全程不换幕。另测：拿着号牌进终幕，号牌在柜台托盘上，重置后仍在。衣帽间 01–12 号柜的柜门和隔板不变。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.cs",
+      "Scripts/Editor/C7GreyboxDressing.cs",
+      "Data/Levels/Level_C7_Opera.json",
+      "Tests/PlayMode/OperaTag13Tests.cs"
+    ],
+    "PlayMode": [
+      "OperaTag13Tests.Tag_FromBox13_OpensTheHiddenCompartment",
+      "OperaTag13Tests.Tag_WaitsOnTheCounterAfterAnActChange_AndResetKeepsItThere"
+    ]
+  },
   "opera-moon": {
     "replay": "从第一幕取指挥棒，乐池升降台到 +0.86 米，走过 108 后看月牙上端和画中月亮，再斜走到台心。两次 GO 后检查 113 分别去前厅与圣殿，重开时恢复月景。",
     "watch": [

@@ -867,6 +867,76 @@
             "y": 0.45,
             "z": 0.1
           }
+        },
+        {
+          "id": "Locker13_Ledge",
+          "type": "Block",
+          "center": {
+            "x": -2.1995,
+            "y": 0.45,
+            "z": 0.85
+          },
+          "size": {
+            "x": 0.699,
+            "y": 0.9,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "Locker13_Below",
+          "type": "Block",
+          "center": {
+            "x": -2.3745,
+            "y": 1.1,
+            "z": 0.85
+          },
+          "size": {
+            "x": 0.349,
+            "y": 0.4,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "Locker13_Above",
+          "type": "Block",
+          "center": {
+            "x": -2.3745,
+            "y": 1.975,
+            "z": 0.85
+          },
+          "size": {
+            "x": 0.349,
+            "y": 0.45,
+            "z": 0.8
+          }
+        },
+        {
+          "id": "Locker13_S",
+          "type": "Block",
+          "center": {
+            "x": -2.3745,
+            "y": 1.525,
+            "z": 0.545
+          },
+          "size": {
+            "x": 0.349,
+            "y": 0.45,
+            "z": 0.19
+          }
+        },
+        {
+          "id": "Locker13_N",
+          "type": "Block",
+          "center": {
+            "x": -2.3745,
+            "y": 1.525,
+            "z": 1.155
+          },
+          "size": {
+            "x": 0.349,
+            "y": 0.45,
+            "z": 0.19
+          }
         }
       ],
       "itemSlots": [
@@ -1140,9 +1210,69 @@
             "y": 0.3,
             "z": 0.3
           }
+        },
+        {
+          "id": "Counter_13",
+          "position": {
+            "x": 0.2,
+            "y": 1.0,
+            "z": -0.29
+          },
+          "yaw": 180,
+          "accepts": {
+            "kind": "tag",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.counter"
+        },
+        {
+          "id": "Locker_13",
+          "position": {
+            "x": -2.03,
+            "y": 0.9,
+            "z": 0.85
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "tag",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.locker",
+          "size": {
+            "x": 0.3,
+            "y": 0.25,
+            "z": 0.3
+          },
+          "lock": true
+        },
+        {
+          "id": "Locker13_Niche",
+          "position": {
+            "x": -2.3745,
+            "y": 1.31,
+            "z": 0.85
+          },
+          "yaw": 90,
+          "accepts": {
+            "kind": "ticket",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.locker",
+          "size": {
+            "x": 0.26,
+            "y": 0.3,
+            "z": 0.3
+          }
         }
       ],
       "items": [
+        {
+          "id": "Ticket_13",
+          "kind": "ticket",
+          "code": "13",
+          "slot": "Locker13_Niche",
+          "keep": true
+        },
         {
           "id": "Tag_07",
           "kind": "tag",
@@ -1177,6 +1307,27 @@
           "initialStop": 0,
           "speed": 1.0,
           "drivenBy": "Locker_07"
+        },
+        {
+          "id": "Locker13_Door",
+          "center": {
+            "x": -2.15,
+            "y": 1.3,
+            "z": 0.85
+          },
+          "size": {
+            "x": 0.1,
+            "y": 0.45,
+            "z": 0.42
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            0.5
+          ],
+          "initialStop": 0,
+          "speed": 1.0,
+          "drivenBy": "Locker_13"
         }
       ]
     },
@@ -2310,6 +2461,62 @@
             "y": 1.0,
             "z": 0.58
           }
+        },
+        {
+          "id": "Case13_Base",
+          "type": "Block",
+          "center": {
+            "x": 1.41,
+            "y": 1.05,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.66,
+            "y": 0.1,
+            "z": 0.38
+          }
+        },
+        {
+          "id": "Case13_W",
+          "type": "Block",
+          "center": {
+            "x": 1.14,
+            "y": 1.325,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.12,
+            "y": 0.45,
+            "z": 0.38
+          }
+        },
+        {
+          "id": "Case13_E",
+          "type": "Block",
+          "center": {
+            "x": 1.68,
+            "y": 1.325,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.12,
+            "y": 0.45,
+            "z": 0.38
+          }
+        },
+        {
+          "id": "Case13_Top",
+          "type": "Block",
+          "center": {
+            "x": 1.41,
+            "y": 1.625,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.66,
+            "y": 0.15,
+            "z": 0.38
+          }
         }
       ],
       "itemSlots": [
@@ -2364,9 +2571,58 @@
             "kind": "gel"
           },
           "nameKey": "c7.slot.gelRack"
+        },
+        {
+          "id": "Case_13",
+          "position": {
+            "x": 1.41,
+            "y": 1.11,
+            "z": 1.61
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "tag",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.case",
+          "size": {
+            "x": 0.3,
+            "y": 0.3,
+            "z": 0.3
+          }
+        }
+      ],
+      "platforms": [
+        {
+          "id": "Case13_Door",
+          "center": {
+            "x": 1.41,
+            "y": 1.1,
+            "z": 1.345
+          },
+          "size": {
+            "x": 0.42,
+            "y": 0.45,
+            "z": 0.1
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            0.5
+          ],
+          "initialStop": 0,
+          "speed": 1.0
         }
       ],
       "items": [
+        {
+          "id": "Tag_13",
+          "kind": "tag",
+          "code": "13",
+          "slot": "Case_13",
+          "keep": true,
+          "spare": "Counter_13"
+        },
         {
           "id": "Page_Moon",
           "kind": "score",
@@ -5752,6 +6008,10 @@
             "Socket_STAGE_Paint",
             "Socket_LX_14"
           ]
+        },
+        {
+          "platform": "Case13_Door",
+          "stop": 1
         }
       ]
     }
@@ -5774,6 +6034,24 @@
           "x": -1.45,
           "y": 0.0,
           "z": -1.45
+        }
+      }
+    },
+    {
+      "id": "c7.side.ticket13",
+      "nameKey": "c7.side.ticket13",
+      "act": "act2",
+      "eggItem": "Ticket_13",
+      "items": [
+        "Tag_13",
+        "Ticket_13"
+      ],
+      "display": {
+        "roomId": "Room_LOGE13",
+        "center": {
+          "x": -1.45,
+          "y": 0.0,
+          "z": -0.95
         }
       }
     }

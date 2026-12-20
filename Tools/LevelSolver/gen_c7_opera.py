@@ -250,6 +250,8 @@ LOCKER_W = 0.42
 LOCKER_FACE = 2.0     # local z of the lockers' front face (north wall at +2.5)
 LEDGE_TOP = 0.9
 NICHE = (1.3, 1.75)   # niche 07 bottom / top (local y)
+# side quest N1 (CLOAK-local): compartment 13 on the west wall, behind the counter
+L13_X, L13_FACE, L13_Z = -1.85, -2.2, (0.45, 1.25)   # the ledge's front, the panel's face, the case's south / north ends
 TICKET_LOCKER = 7
 
 
@@ -263,7 +265,7 @@ def cloak():
     r['doors'] = [door('Socket_CLOAK_S', 'South', local_x(r, CLOAK_DOOR_X))]
     hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001   # 1 mm off the walls: float32 must stay inside the room
     xl, xr = locker_x(TICKET_LOCKER) - LOCKER_W / 2, locker_x(TICKET_LOCKER) + LOCKER_W / 2
-    top = 2.2
+    top, l13z = 2.2, sum(L13_Z) / 2
     r['fixtures'] = [
         block('CloakCounter', -hx, 1.0, 0, 1.0, -0.72, 0.14),
         block('LockerLedge', -hx, hx, 0, LEDGE_TOP, 1.6, hz),
@@ -272,6 +274,13 @@ def cloak():
         block('Locker07_Below', xl, xr, LEDGE_TOP, NICHE[0], LOCKER_FACE, hz),
         block('Locker07_Above', xl, xr, NICHE[1], top, LOCKER_FACE, hz),
         block('Locker07_Back', xl, xr, NICHE[0], NICHE[1], hz - 0.1, hz),
+        # side quest N1: compartment 13, behind a panel of the west wall (no row, no plate: the twelve stay the room's
+        # puzzle). A ledge for its tag holder, the niche set back in the middle.
+        block('Locker13_Ledge', -hx, L13_X, 0, LEDGE_TOP, L13_Z[0], L13_Z[1]),
+        block('Locker13_Below', -hx, L13_FACE, LEDGE_TOP, NICHE[0], L13_Z[0], L13_Z[1]),
+        block('Locker13_Above', -hx, L13_FACE, NICHE[1], 2.2, L13_Z[0], L13_Z[1]),
+        block('Locker13_S', -hx, L13_FACE, NICHE[0], NICHE[1], L13_Z[0], l13z - LOCKER_W / 2),
+        block('Locker13_N', -hx, L13_FACE, NICHE[0], NICHE[1], l13z + LOCKER_W / 2, L13_Z[1]),
     ]
     slots = [{'id': 'Counter_C', 'position': V(-0.8, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag'},
               'nameKey': 'c7.slot.counter'}]
@@ -282,15 +291,27 @@ def cloak():
                       'lock': True})
     slots.append({'id': 'Locker07_Niche', 'position': V(locker_x(TICKET_LOCKER), NICHE[0] + 0.01, (LOCKER_FACE + hz - 0.1) / 2),
                   'yaw': 180, 'accepts': {'kind': 'ticket'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.3, 0.3)})
+    # N1: the tray on the counter only takes tag 13 (it waits there when an act starts with it in hand), then compartment
+    # 13's holder and niche. 'lock': the attendant keeps the tag, as for the other twelve.
+    slots += [{'id': 'Counter_13', 'position': V(0.2, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag', 'code': '13'},
+               'nameKey': 'c7.slot.counter'},
+              {'id': 'Locker_13', 'position': V(L13_X - 0.18, LEDGE_TOP, l13z), 'yaw': 90,
+               'accepts': {'kind': 'tag', 'code': '13'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.25, 0.3), 'lock': True},
+              {'id': 'Locker13_Niche', 'position': V((-hx + L13_FACE) / 2, NICHE[0] + 0.01, l13z), 'yaw': 90,
+               'accepts': {'kind': 'ticket', 'code': '13'}, 'nameKey': 'c7.slot.locker', 'size': V(0.26, 0.3, 0.3)}]
     r['itemSlots'] = slots
     r['items'] = [
+        {'id': 'Ticket_13', 'kind': 'ticket', 'code': '13', 'slot': 'Locker13_Niche', 'keep': True},
         {'id': 'Tag_07', 'kind': 'tag', 'code': '07', 'slot': 'Counter_C'},
         {'id': 'Ticket_07', 'kind': 'ticket', 'code': '07', 'slot': 'Locker07_Niche'},
     ]
     # the niche's door: in front of the lockers' face, slides up 0.5 m while tag 07 hangs on its holder
     r['platforms'] = [{'id': 'Locker07_Door', 'center': V(locker_x(TICKET_LOCKER), NICHE[0], LOCKER_FACE - 0.05),
                        'size': V(LOCKER_W, NICHE[1] - NICHE[0], 0.1), 'axis': 'Y', 'stops': [0, 0.5], 'initialStop': 0,
-                       'speed': 1.0, 'drivenBy': f'Locker_{TICKET_LOCKER:02d}'}]
+                       'speed': 1.0, 'drivenBy': f'Locker_{TICKET_LOCKER:02d}'},
+                      {'id': 'Locker13_Door', 'center': V(L13_FACE + 0.05, NICHE[0], l13z),
+                       'size': V(0.1, NICHE[1] - NICHE[0], LOCKER_W), 'axis': 'Y', 'stops': [0, 0.5], 'initialStop': 0,
+                       'speed': 1.0, 'drivenBy': 'Locker_13'}]
     return r
 
 
@@ -481,6 +502,8 @@ def lcorrx():
 # sealed until then (enabled false; act 2's table opens it).
 LOGE13 = (12.5, 16.1, 48.1, 51.7, 7.6, 3.7)
 
+CASE13 = (1.08, 1.74)   # N1's wall case, local x (clear of the red door 13 on the east wall, z < 1.2)
+
 
 def loge13():
     x0, x1, z0, z1, y, h = LOGE13
@@ -496,14 +519,25 @@ def loge13():
     r['fixtures'] = [
         {'id': 'LEDGE13', 'type': 'Block', 'center': V(-1.19, 0.45, 1.49), 'size': V(1.18, 0.9, 0.58)},
         {'id': 'RACK13', 'type': 'Block', 'center': V(0.375, 0.5, 1.49), 'size': V(1.15, 1.0, 0.58)},
+        # side quest N1: a small case hung in the free north-east corner, over the chair, shut until the prompt book's 「13」 runs
+        block('Case13_Base', CASE13[0], CASE13[1], 1.0, 1.1, 1.4, 1.78),
+        block('Case13_W', CASE13[0], CASE13[0] + 0.12, 1.1, 1.55, 1.4, 1.78),
+        block('Case13_E', CASE13[1] - 0.12, CASE13[1], 1.1, 1.55, 1.4, 1.78),
+        block('Case13_Top', CASE13[0], CASE13[1], 1.55, 1.7, 1.4, 1.78),
     ]
+    case_x = (CASE13[0] + CASE13[1]) / 2
     r['itemSlots'] = [
         {'id': 'Seat_13', 'position': V(-1.2, 0.9, 1.5), 'yaw': 0, 'accepts': {'kind': 'score'}, 'nameKey': 'c7.slot.shelf'},
         {'id': 'GelPort_13', 'position': V(-0.8, 1.45, 0.6), 'yaw': -90, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gel'},
         {'id': 'GelRack_1', 'position': V(0.1, 1.0, 1.5), 'yaw': 0, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gelRack'},
         {'id': 'GelRack_2', 'position': V(0.65, 1.0, 1.5), 'yaw': 0, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gelRack'},
+        {'id': 'Case_13', 'position': V(case_x, 1.11, 1.61), 'yaw': 0, 'accepts': {'kind': 'tag', 'code': '13'},
+         'nameKey': 'c7.slot.case', 'size': V(0.3, 0.3, 0.3)},
     ]
+    r['platforms'] = [{'id': 'Case13_Door', 'center': V(case_x, 1.1, 1.345), 'size': V(CASE13[1] - CASE13[0] - 0.24, 0.45, 0.1),
+                       'axis': 'Y', 'stops': [0, 0.5], 'initialStop': 0, 'speed': 1.0}]
     r['items'] = [
+        {'id': 'Tag_13', 'kind': 'tag', 'code': '13', 'slot': 'Case_13', 'keep': True, 'spare': 'Counter_13'},
         {'id': 'Page_Moon', 'kind': 'score', 'code': 'moon', 'slot': 'Seat_13'},
         # DEVIATION: in acts 0-1 the gels wait in the fly gallery's crate (FLY is sealed until act 2, whose table puts
         # them on this rack): act 1 does not use them, and loose gels multiplied the solver's act-1 states by ~12.
@@ -1045,10 +1079,14 @@ def add_opera_finale(data):
         # side quest N2: the painted door's third landing, the second-lap corridor's door 14, beside box 13
         {'code': '13', 'nameKey': 'c7.cue.box13',
          'requires': [{'revealed': paint, 'nameKey': 'c7.thing.paintedDoor'}, require_paint],
-         'effects': [{'enable': 'Socket_LX_14'}, {'connect': [paint, 'Socket_LX_14']}]}]
+         'effects': [{'enable': 'Socket_LX_14'}, {'connect': [paint, 'Socket_LX_14']}, {'platform': 'Case13_Door', 'stop': 1}]}]
     data['sideQuests'] = [{'id': 'c7.side.page13', 'nameKey': 'c7.side.page13', 'act': 'intermission', 'eggItem': 'Page_13',
                            'items': ['Page_13'], 'cues': ['13'],
-                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -1.45)}}]
+                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -1.45)}},
+                          # N1: tag 13 from box 13's case (cue 「13」 opens it) -> compartment 13 -> ticket 13
+                          {'id': 'c7.side.ticket13', 'nameKey': 'c7.side.ticket13', 'act': 'act2', 'eggItem': 'Ticket_13',
+                           'items': ['Tag_13', 'Ticket_13'],
+                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -0.95)}}]
     # After the interval each table starts from the earned items; the finale starts through the real foyer door.
     second = deepcopy(data['acts'][-1])
     second.update(id='act2', nameKey='c7.act.act2', startVia='Socket_FLY_S')

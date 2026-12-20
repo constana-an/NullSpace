@@ -658,6 +658,8 @@
     {"key": "c6.act.dawn", "en": "Dawn", "zh": "清晨"},
     {"key": "c6.side.sandbox", "en": "a small paper crane", "zh": "一只纸鹤"},
     {"key": "c7.cue.box13", "en": "13", "zh": "13"},
+    {"key": "c7.slot.case", "en": "WALL CASE", "zh": "墙柜"},
+    {"key": "c7.side.ticket13", "en": "the ticket for box 13", "zh": "13 号包厢的戏票"},
     {"key": "c7.side.page13", "en": "page 13", "zh": "第 13 页"},
     {"key": "c7.side.sandbox", "en": "a cloakroom tag", "zh": "一块号牌"},
     {"key": "c6.side.footprints.a", "en": "a small bronze bell", "zh": "一只小铜铃"},

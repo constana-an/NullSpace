@@ -92,6 +92,12 @@ namespace NullSpace.EditorTools
                 {
                     ItemSlotLayout driver = room.itemSlots.Find(s => s.id == p.drivenBy);
                     if (driver?.accepts == null || string.IsNullOrEmpty(driver.accepts.code)) continue;
+                    // a row = the slots beside the driver, facing the same way at the same depth and height. A lone
+                    // compartment (side quest N1's 13) or a tray on the counter is no part of it.
+                    bool InRow(ItemSlotLayout s) => s != driver && s.accepts != null && s.accepts.kind == driver.accepts.kind
+                        && !string.IsNullOrEmpty(s.accepts.code) && Mathf.Approximately(s.yaw, driver.yaw)
+                        && Mathf.Abs(s.position.z - driver.position.z) < 0.01f && Mathf.Abs(s.position.y - driver.position.y) < 0.01f;
+                    if (!room.itemSlots.Exists(InRow)) continue;
                     MovingPlatform moving = null;
                     foreach (MovingPlatform m in root.GetComponentsInChildren<MovingPlatform>(true)) if (m.Id == p.id) moving = m;
                     if (moving == null) continue;
@@ -104,7 +110,7 @@ namespace NullSpace.EditorTools
                     var columns = new List<float> { driver.position.x };
                     foreach (ItemSlotLayout s in room.itemSlots)
                     {
-                        if (s == driver || s.accepts == null || s.accepts.kind != driver.accepts.kind || string.IsNullOrEmpty(s.accepts.code)) continue;
+                        if (!InRow(s)) continue;
                         columns.Add(s.position.x);
                         Vector3 c = s.position + offset;
                         Renderer panel = Box(geometry, $"{CompartmentPrefix}Door_{s.accepts.code}", c, p.size - new Vector3(0.002f, 0.002f, 0.002f), cube,

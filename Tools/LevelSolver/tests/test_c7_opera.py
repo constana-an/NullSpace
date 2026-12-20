@@ -405,5 +405,31 @@ class OperaSidePage13Tests(unittest.TestCase):
         self.assertIn(('traverse', 'Socket_STAGE_Paint', 'Socket_STREET_S'), [mv for mv, _ in L.moves(s)])
 
 
+class OperaSideTag13Tests(OperaSidePage13Tests):
+    """Side quest N1: box 13's case opens with the 「13」 cue only; the tag reaches the cloakroom within act 2 and opens the
+    compartment that holds ticket 13."""
+    test_page_needs_the_cube_upside_down = test_main_line_without_any_side_move = None
+    test_thirteen_opens_door_14_and_the_way_back = test_the_later_slot_wins_and_the_finale_still_reaches_the_street = None
+
+    def step(self, L, s, move):
+        found = [ns for mv, ns in L.moves(s) if mv == move]
+        self.assertEqual(1, len(found), move)
+        return found[0]
+
+    def test_case_is_shut_in_act_1(self):
+        L = level(self.raw, act='act1')
+        s = L.initial()._replace(room='Room_LOGE13')
+        self.assertNotIn(('item-take', 'Tag_13', 'Case_13'), [mv for mv, _ in L.moves(s)])
+
+    def test_tag_to_ticket_on_foot_within_act_2(self):
+        L, s = self.desk('act2', 'Page_13')
+        s = self.step(L, self.go(L, s)._replace(room='Room_LOGE13'), ('item-take', 'Tag_13', 'Case_13'))
+        for room in ('LCORRX', 'STAGE', 'PIT', 'STALLS', 'FOYER', 'WCORR', 'CLOAK'):
+            s = next(ns for mv, ns in L.moves(s) if mv[0] == 'traverse' and ns.room == 'Room_' + room)
+        ticket = ('item-take', 'Ticket_13', 'Locker13_Niche')
+        self.assertNotIn(ticket, [mv for mv, _ in L.moves(s)])
+        self.step(L, self.step(L, s, ('item-place', 'Tag_13', 'Locker_13')), ticket)
+
+
 if __name__ == '__main__':
     unittest.main()

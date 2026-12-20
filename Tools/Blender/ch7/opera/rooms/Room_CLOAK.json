@@ -268,7 +268,12 @@
     "Lockers_E",
     "Locker07_Below",
     "Locker07_Above",
-    "Locker07_Back"
+    "Locker07_Back",
+    "Locker13_Ledge",
+    "Locker13_Below",
+    "Locker13_Above",
+    "Locker13_S",
+    "Locker13_N"
   ],
   "probes": [
     {
