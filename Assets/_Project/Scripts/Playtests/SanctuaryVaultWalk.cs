@@ -144,6 +144,15 @@ namespace NullSpace.Playtests
             capsule.direction = 0;
             capsule.radius = .33f;
             capsule.height = 7.1f;
+            // The pews on the old floor (SM_PS_V2Nave_OldFloor, loaded at run time) have none either; the aisle stays open.
+            for (int row = 0; row < 3; row++)
+                foreach (var (z0, z1) in new[] { (-37.6f, -30.4f), (-26.1f, -20.4f) })
+                {
+                    var pew = new GameObject("Pew collision");
+                    pew.transform.SetParent(transform, false);
+                    pew.transform.position = new Vector3((WallX - 70.5f) * .5f, 18.875f + 1.1f * row, (z0 + z1) * .5f);
+                    pew.AddComponent<BoxCollider>().size = new Vector3(70.5f + WallX, .55f, z1 - z0);
+                }
             // A brass line from the paving up the wall, over the ceiling and down to the medallion.
             for (float s = .12f; s < .995f; s += .0125f)
             {

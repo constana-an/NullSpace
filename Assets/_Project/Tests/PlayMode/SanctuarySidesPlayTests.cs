@@ -162,6 +162,17 @@ namespace NullSpace.Tests.PlayMode
                 yield return WaitSeconds(1f);
                 Assert.Less(Motor.FeetPosition.x, -92f, "still on the wall, not respawned");
             }
+            // The pews on the old floor are solid, the aisle between them is open.
+            foreach (var (z, blocked) in new[] { (-34f, true), (-23f, true), (-28.2f, false) })
+            {
+                Motor.GetComponent<PlayerGravity>().SetDown(Vector3.right);
+                Motor.Teleport(new Vector3(-69.5f, 17.7f, z), Quaternion.LookRotation(Vector3.up, Vector3.left));
+                yield return WaitUntil(() => Sides.Vault.Attached && Motor.IsGrounded, 2f);
+                Press(m_Keyboard.wKey);
+                yield return WaitSeconds(1f);
+                Release(m_Keyboard.wKey);
+                Assert.AreEqual(blocked, Motor.FeetPosition.y < 18.6f, $"pews at z {z}: {Motor.FeetPosition}");
+            }
             // Off the open south end of the ceiling: gravity lets go and turns the player upright.
             SanctuaryVaultWalk.OnVault(.9f, -21f, out Vector3 p, out Vector3 n);
             Motor.GetComponent<PlayerGravity>().SetSurfaceDown(-n);
