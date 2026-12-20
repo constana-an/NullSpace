@@ -244,5 +244,15 @@
     "replay": "借景 P8 第 3 轮（P8_R3.md）。巡游 C8_GARDEN_ROUTE=tour：05040 在廊桥上北望瀑布，水幕不进檐下；06060 用 H 借入整园后看第一根廊柱脚，是红漆柱础不是平涂红盒；06840 从塔坪回看复道口，没有悬空的月环。",
     "watch": ["Scripts/Editor/C8GardenVistas.cs", "Scripts/Editor/C8GardenArt.cs", "Scripts/Editor/C8SummitDetails.cs", "Scripts/Editor/C8MechanismArt.cs", "Tests/PlayMode/C8P5PlayTests.cs"],
     "PlayMode": ["C8P5PlayTests.CascadeClearsTheGalleryAndDoorPullsStayOnTheTower", "C8P5PlayTests.CampaignMeshesFollowWindowTransactionsAndKeepTheGap"]
+  },
+  "c8-bamboo-terrace": {
+    "replay": "借景试玩 2026-12-19。放好 A 桥和 B 楼梯，从楼梯脚偏约 25° 往上走：原来会从楼梯侧面落到下院，再走进竹院平台底下的封闭石室；竹院北侧沿墙小道（高 3.44）没有地面；平台东端与码头之间 1 m 窄缝掉进去出不来。复验：±25°/±35° 都被平台挡住，北侧小道能站，掉进窄缝回到平台。",
+    "watch": ["Scripts/Editor/C8MountainBuilder.cs", "Scripts/Playtests/C8Courtyard.cs"],
+    "PlayMode": ["C8P5PlayTests.BambooTerraceIsSolidBesideBsStairsAlongItsWalkAndAtTheQuaySlot"]
+  },
+  "c8-guidance": {
+    "replay": "借景试玩 2026-12-19。借 A 桥后背对 B 按扫视，提示应为“向后转，找到花窗 B”；借亭后在楼台按扫视指向“花窗 G 的还景处”，暂停提示为石台那条；站上石台对准回扣，按键行带“脚下石台留下”，还亭后提示改为长廊；站在 B 梯脚上借梯，失败提示带让开方向；第一次借景后对准花窗，准星变成金色圆环。",
+    "watch": ["Scripts/Playtests/C8TrialFeedback.cs", "Scripts/Playtests/C8Courtyard.cs", "Scripts/Playtests/C8ReturnPanel.cs", "Scripts/Playtests/C8Window.cs", "Resources/UiStrings.json"],
+    "PlayMode": ["C8P5PlayTests.ScanAndHintLeadFromThePavilionLoanToTheLedgeReturn", "C8P5PlayTests.BlockedBorrowSaysWhichWayToStepClear", "C8P5PlayTests.CrosshairOpensOverAWindowInReachAfterThePromptIsTaught", "C8P4PlayTests.PromptsAndLocatorAreTaughtOnceThenScanStillPoints"]
   }
 }

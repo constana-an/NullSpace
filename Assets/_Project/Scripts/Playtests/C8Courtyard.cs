@@ -122,6 +122,24 @@ namespace NullSpace.Playtests
         bool inPicture;
         void OnDestroy() => picture?.Dispose();
 
+        // Playtest 2026-12-19: once [E] is taught (hidden after the first borrow / return), players could not tell
+        // whether a window was within reach. The crosshair opens into a gold ring over anything usable: no words.
+        public bool CrosshairReady { get; private set; }
+        void ShowReach(bool ready)
+        {
+            if (ready == CrosshairReady) return;
+            CrosshairReady = ready;
+            var s = dot.style;
+            float size = ready ? 18 : 10;
+            s.width = s.height = size;
+            s.marginTop = -size / 2;
+            s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius =
+                ready ? size / 2 : StyleKeyword.Null;
+            s.backgroundColor = ready ? new Color(1, .86f, .59f, .18f) : StyleKeyword.Null;
+            s.borderTopColor = s.borderBottomColor = s.borderLeftColor = s.borderRightColor =
+                ready ? new Color(1, .86f, .59f) : StyleKeyword.Null;
+        }
+
         void LateUpdate()
         {
             var motor = input.Motor;
@@ -135,7 +153,9 @@ namespace NullSpace.Playtests
                 }
                 else settled=0;
             }
-            if ((Garden && feet.z>22.4f && feet.y<6) || (spanProbe && feet.y < 6) || feet.y < -.5f || (Lake && feet.x > 62 && feet.y < 2.95f))
+            if ((Garden && feet.z>22.4f && feet.y<6) || (spanProbe && feet.y < 6) || feet.y < -.5f || (Lake && feet.x > 62 && feet.y < 2.95f) ||
+                // The slot between the bamboo terrace and the quay has the lower court's floor but no way out.
+                (trial && trial.cliff && motor.IsGrounded && motor.GroundCollider == farBank && feet.x > trial.platform.bounds.max.x))
             {
                 if (firstPlay) trial.Fell();
                 if (Frame) Frame.Cancel();
@@ -201,7 +221,7 @@ namespace NullSpace.Playtests
                 if (frame.Dial && !returning) heading += C8Window.Reversed(subject) ? "    ←" : "    →";
                 if (marker.visible)
                 {
-                    heading = UiText.Get(frame.ErrorKey);
+                    heading = frame.ErrorText;
                     var v = frame.overview.WorldToViewportPoint(frame.Conflict);
                     marker.style.left = Length.Percent(v.x * 100);
                     marker.style.top = Length.Percent((1 - v.y) * 100);
@@ -221,13 +241,16 @@ namespace NullSpace.Playtests
             {
                 // Key in brackets, window letter after the verb: "E D 取景" read as a typo (playtest 2026-12-18).
                 prompt = "[" + input.InteractLabel + "]  " + target.Verb;
-                if (trial && (target is C8Window ? trial.HasBorrowed : target is C8ReturnPanel && trial.HasReturned))
+                // The ledge return keeps its line like the pavilion's single choice: it is the step players missed.
+                if (trial && (target is C8Window ? trial.HasBorrowed : target is C8ReturnPanel r && trial.HasReturned && !r.OnLedge))
                     prompt = "";   // taught once
                 if (target is C8ReturnPanel panel && panel.window.ErrorKey != null &&
                     Time.time < panel.window.ErrorUntil)
-                    heading = UiText.Get(panel.window.ErrorKey);
+                    heading = panel.window.ErrorText;
             }
             else if (Time.time < arrivalUntil) heading = UiText.Get(gallery ? "c8.exit" : "c8.arrived");
+            ShowReach(!framing && !GamePause.IsPaused && input.Interaction.CurrentTarget is IInteractable near &&
+                      near.CanInteract && near is C8Window or C8ReturnPanel or C8GardenAxis);
 
             if (!framing) picture?.Close();
             if (picture!=null && framing!=inPicture)
