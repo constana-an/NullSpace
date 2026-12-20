@@ -84,6 +84,9 @@
 - **Q0 完成**（2026-12-20，`23c535db`；分支 `c7-sides`，工作树 `~/Dev/NullSpace-c7sides`）：道具 `keep` / `spare`、支线 `eggSlot` / `eggItem` / `items` / `cues`、`zone` 可选、求解器 `--forbid side`；沙盒 `Sandbox_Opera_Sides_01`。规则写在 [拿取契约 §11](../../Architecture/Ch7_Carry_Contract.md)。
 - **N2 灰盒完成**（2026-12-20，等用户试玩）：规则见概念 §4.2。自动档 EditMode 4765、PlayMode 994、求解器 669 通过，0 失败；歌剧院慢档 10 条另跑通过。未做：实际构建、包内路线、真人试玩。
 - **N1、N3 灰盒完成**（2026-12-20，等用户试玩）：规则见概念 §4.2。N3 改为从池座入座、暗场后看舞台观众侧（池座与舞台之间没有开口）；戏票只印「13」。N1–N3 合在一起的自动档（带歌剧院慢档）：EditMode 4768、PlayMode 1002、求解器 672 通过，0 失败，登记回归 78 条全部执行。macOS 包内 `-autoplay -operaDetours` 全程通过（553.6 s，只走主线和 4 条旧支线，不走 N1–N3）。试玩版在 `Builds/C7-Sides-Review/`，独立存档，可从幕间或第二幕开始。未做：`verify.sh full`、N1–N3 的包内路线、真人试玩、票柱与票盘的正式美术、顶画改版。
+- **Q5 美术（N1–N3 与顶画）做完一轮**（2026-12-20，分支 `c7-sides-art`，等用户看）：票柱、票盘架、13 号包厢挂柜和柜门、衣帽间镶板和柜门、顶画画牌。源文件 `Tools/Blender/ch7/opera/side13/`，成品 `Assets/_Project/Art/Chapter7/OperaKit/side13/`，机位 `Tools/ArtShots/c7_side_art.json`。件按灰盒块的包围盒摆放，灰盒的碰撞、插槽、交互框不变。灰盒形状和位置由用户经主会话认可（2026-12-20），只限这几件。
+  - 顶画有三版草图：A 环形 13 间，B 马蹄形剧院俯视图，C 星座连线。采用 B：西侧 1–6、东侧 7–12，13 单独挂在台口东侧亮着灯，与剧院实际布局一致。大穹顶仍是原画，只换走道近看的圆形画牌；要换回旧画，把 `OperaBackstage.Side13.cs` 的 `Fresco13Texture` 指回 `T_Opera_DomeFresco.png`。
+  - 包内 `-operaDetours` 加走 N1–N3（`LevelC7OperaAutoplay.Side13.cs`）。不带参数的主线路线不变。
 
 ## 7. 原待定项（已定，见 §5）
 
