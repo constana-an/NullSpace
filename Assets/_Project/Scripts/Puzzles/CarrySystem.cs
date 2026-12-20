@@ -43,6 +43,9 @@ namespace NullSpace.Puzzles
             /// <summary>Initial = the start of the current act (Ch7 stage machinery §5); Authored = the level JSON's slot.</summary>
             public ItemLocation Initial, Current, Authored;
             public string HomeRoom, AuthoredHomeRoom;
+            /// <summary>Side-quest item (<c>ItemLayout.keep</c>): an act start leaves it in place, else it goes to <see cref="Spare"/>.</summary>
+            public bool Keep;
+            public string Spare;
             public CarryItem View;
             public Collider Collider;
             public Renderer[] Renderers;
@@ -158,7 +161,7 @@ namespace NullSpace.Puzzles
                     m_Items[l.id] = new Item
                     {
                         Id = l.id, Kind = l.kind, Code = l.code ?? "", Initial = initial, Current = initial, Authored = initial,
-                        HomeRoom = homeRoom, AuthoredHomeRoom = homeRoom,
+                        HomeRoom = homeRoom, AuthoredHomeRoom = homeRoom, Keep = l.keep, Spare = l.SpareSlot,
                         View = view, Collider = view != null ? view.GetComponent<Collider>() : null,
                         Renderers = view != null ? view.GetComponentsInChildren<Renderer>(true) : Array.Empty<Renderer>(),
                     };
@@ -466,8 +469,20 @@ namespace NullSpace.Puzzles
         public void ApplyAct(ActLayout act)
         {
             EnsureReady();
+            var claimed = new HashSet<string>(StringComparer.Ordinal); // slots other items start in this act
+            foreach (Item item in m_Items.Values)
+                if (!item.Keep) claimed.Add(act?.Item(item.Id)?.slot ?? item.Authored.SlotId ?? "");
             foreach (Item item in m_Items.Values)
             {
+                if (item.Keep)
+                {
+                    // C7_SideQuests_Plan Q0: a side-quest item stays where the player left it (a slot nobody else starts
+                    // in); in hand or displaced it goes to its spare. Reset / zone reset then return it here.
+                    bool stays = item.Current.Place == ItemPlace.Slot && m_Slots.ContainsKey(item.Current.SlotId ?? "")
+                                 && !claimed.Contains(item.Current.SlotId);
+                    SetInitial(item, stays ? item.Current.SlotId : item.Spare);
+                    continue;
+                }
                 ActItemLayout over = act?.Item(item.Id);
                 if (over != null && m_Slots.TryGetValue(over.slot ?? "", out Slot slot))
                 {
@@ -480,6 +495,12 @@ namespace NullSpace.Puzzles
                     item.HomeRoom = item.AuthoredHomeRoom;
                 }
             }
+        }
+
+        void SetInitial(Item item, string slotId)
+        {
+            item.Initial = ItemLocation.InSlot(slotId);
+            item.HomeRoom = m_Slots.TryGetValue(slotId ?? "", out Slot slot) ? slot.RoomId : item.AuthoredHomeRoom;
         }
 
         /// <summary>The initial place of <paramref name="itemId"/> (the current act's start; tests).</summary>
@@ -547,6 +568,8 @@ namespace NullSpace.Puzzles
                 pair.Value.Current = d.at == "hand" ? ItemLocation.Hand
                     : d.at == "slot" && m_Slots.ContainsKey(d.slot ?? "") ? ItemLocation.InSlot(d.slot)
                     : pair.Value.Initial;
+                // a kept item's saved slot is its act-start place (the act table never places it)
+                if (pair.Value.Keep && pair.Value.Current.Place == ItemPlace.Slot) SetInitial(pair.Value, pair.Value.Current.SlotId);
             }
             Restored();
         }

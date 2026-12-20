@@ -230,5 +230,52 @@ class ActsSandboxTests(unittest.TestCase):
             self.assertEqual(3, main([os.path.join(LEVELS, 'Sandbox_Opera_Carry_01.json'), '--forbid', 'item:Tag_03']))
 
 
+class SidesSandboxTests(unittest.TestCase):
+    """C7_SideQuests_Plan Q0 on Sandbox_Opera_Sides_01: a kept side item (Tag_13, spare Clip_S) and --forbid side."""
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = load('Sandbox_Opera_Sides_01')
+
+    def tag(self, L, s):
+        return s.items[L.ch7.item_ids.index('Tag_13')]
+
+    def test_kept_item_stays_in_its_slot_across_the_act_start(self):
+        L = Level(self.raw)
+        s = L.initial()
+        self.assertEqual('Shelf_3', self.tag(L, s))
+        self.assertEqual('Shelf_3', self.tag(L, step(L, s, ('traverse', 'A_X', 'B_01'))), 'untouched: stays')
+        s = step(L, s, ('item-take', 'Tag_13', 'Shelf_3'))
+        self.assertEqual('Clip_S', self.tag(L, step(L, s, ('traverse', 'A_X', 'B_01'))), 'in hand: to its spare')
+        s = step(L, s, ('item-place', 'Tag_13', 'Locker_S'))
+        s1 = step(L, s, ('traverse', 'A_X', 'B_01'))
+        self.assertEqual(1, s1.act)
+        self.assertEqual('Locker_S', self.tag(L, s1), 'placed: stays')
+        self.assertEqual('Shelf_2', s1.items[L.ch7.item_ids.index('Gel_Amber')], 'the act table still places the rest')
+
+    def test_kept_item_displaced_by_the_act_table_goes_to_its_spare(self):
+        L = Level(self.raw)
+        m = L.ch7
+        start = ('Shelf_2', 'Shelf_3') if m.item_ids == ('Gel_Amber', 'Tag_13') else None
+        self.assertIsNotNone(start, m.item_ids)
+        self.assertEqual(('Shelf_2', 'Clip_S'), m.kept_items(('Shelf_1', 'Shelf_2'), start))
+        self.assertEqual(('Shelf_2', 'Locker_S'), m.kept_items(('Shelf_1', 'Locker_S'), start))
+
+    def test_forbid_side_keeps_the_main_line_and_blocks_side_moves(self):
+        L = Level(self.raw)
+        self.assertEqual(frozenset({'Tag_13'}), L.ch7.side_items)
+        self.assertEqual(frozenset({'Locker_S'}), L.ch7.side_slots)
+        self.assertEqual(frozenset({'show'}), L.ch7.side_cues)
+        self.assertTrue(analyze(L, max_solutions=0, forbid='side')['solvable'])
+        forbid = parse_forbid('side', L)
+        self.assertTrue(forbid(('item-take', 'Tag_13', 'Shelf_3')))
+        self.assertTrue(forbid(('item-place', 'Gel_Amber', 'Locker_S')))
+        self.assertFalse(forbid(('item-take', 'Gel_Amber', 'Shelf_1')))
+        self.assertTrue(forbid(('cue-go', 'Go_A', ('show',))))
+        self.assertFalse(forbid(('cue-go', 'Go_A', (None,))))
+        self.assertFalse(forbid(('traverse', 'A_X', 'B_01')))
+        with self.assertRaises(ValueError):
+            parse_forbid('side:x', L)
+
+
 if __name__ == '__main__':
     unittest.main()

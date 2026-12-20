@@ -58,10 +58,15 @@ namespace NullSpace.Puzzles
             m_Visits = FindAnyObjectByType<RoomVisitLog>();
             foreach (SideQuestLayout q in layout.sideQuests)
             {
-                RoomLayout room = layout.Room(q.egg.roomId);
-                Vector3 bottom = room.position + q.egg.center;
-                var quest = new Quest { Layout = q, Box = new Bounds(bottom + Vector3.up * (q.egg.size.y * 0.5f), q.egg.size) };
-                quest.Egg = Look("EggLook_" + q.id, "Egg_" + q.id, bottom + Vector3.up * 0.6f, room);
+                var quest = new Quest { Layout = q };
+                if (q.HasEggBox)
+                {
+                    RoomLayout room = layout.Room(q.egg.roomId);
+                    Vector3 bottom = room.position + q.egg.center;
+                    quest.Box = new Bounds(bottom + Vector3.up * (q.egg.size.y * 0.5f), q.egg.size);
+                    quest.Egg = Look("EggLook_" + q.id, "Egg_" + q.id, bottom + Vector3.up * 0.6f, room);
+                }
+                // Ch7 (C7_SideQuests_Plan Q0): an eggSlot / eggItem quest is found through its item; no egg cube
                 if (q.display != null && q.display.IsPresent)
                 {
                     RoomLayout at = layout.Room(q.display.roomId);
@@ -113,7 +118,7 @@ namespace NullSpace.Puzzles
         public bool IsDiscovered(string questId)
         {
             SideQuestLayout q = m_Layout?.SideQuest(questId);
-            if (q == null) return false;
+            if (q == null || string.IsNullOrEmpty(q.zone)) return false; // Ch7: a zone-less quest is never "discovered"
             if (m_Visits == null) m_Visits = FindAnyObjectByType<RoomVisitLog>();
             if (m_Visits != null)
                 foreach (string roomId in m_Visits.Visited)
@@ -135,9 +140,10 @@ namespace NullSpace.Puzzles
             if (m_Player == null || m_Puzzle == null || m_Puzzle.State != PuzzleState.Playing || m_Puzzle.ResetPending
                 || m_Player.InStasis) return;
             Vector3 feet = m_Player.FeetPosition + m_Player.Up * FeetLift;
+            CarrySystem carry = null;
             foreach (Quest q in m_Quests)
             {
-                if (!q.Box.Contains(feet) || GameProgress.Current.HasEgg(q.Layout.id)) continue;
+                if (GameProgress.Current.HasEgg(q.Layout.id) || !Reached(q, feet, ref carry)) continue;
                 GameProgress.Current.AddEgg(q.Layout.id);
                 FoundCount++;
                 PlaytestLog.Emit($"{PlaytestLog.Prefix} egg level={m_Layout.levelId} id={q.Layout.id} " +
@@ -145,6 +151,17 @@ namespace NullSpace.Puzzles
                 Refresh();
                 Found?.Invoke(q.Layout.id, q.Layout.nameKey);
             }
+        }
+
+        /// <summary>The quest's egg condition now: feet in the box, an item in its eggSlot, or its eggItem in hand.</summary>
+        static bool Reached(Quest q, Vector3 feet, ref CarrySystem carry)
+        {
+            SideQuestLayout l = q.Layout;
+            if (l.HasEggBox) return q.Box.Contains(feet);
+            carry ??= CarrySystem.Find();
+            if (carry == null) return false;
+            if (!string.IsNullOrEmpty(l.eggItem)) return carry.Held == l.eggItem;
+            return !string.IsNullOrEmpty(l.eggSlot) && carry.ItemIn(l.eggSlot) != null;
         }
     }
 }

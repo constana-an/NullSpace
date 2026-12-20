@@ -31,6 +31,27 @@
       "DoorFrameSlidePlayTests.Connect_B02_RotatedLowWall_NegativeSide"
     ]
   },
+  "c7-side-keep": {
+    "replay": "Sandbox_Opera_Sides_01：拿起 Tag_13 放进 Locker_S，走进 B 换到第二幕，号牌仍在柜里；读档、重开后仍在。拿在手里换幕则落到 Clip_S。拿起和放入各记一枚彩蛋，不出现彩蛋方块，出口不提示。",
+    "watch": [
+      "Scripts/Puzzles/CarrySystem.cs",
+      "Scripts/Puzzles/SideQuestDirector.cs",
+      "Scripts/Rooms/LevelLayoutCh7Carry.cs",
+      "Scripts/Rooms/LevelLayoutCh6Acts.cs",
+      "Data/Levels/Sandbox_Opera_Sides_01.json",
+      "Tests/EditMode/Ch7SideQuestsTests.cs",
+      "Tests/PlayMode/SandboxOperaSidesPlayTests.cs"
+    ],
+    "EditMode": [
+      "Ch7SideQuestsTests.Sandbox_Parses_ZonelessQuests_AndAKeptItem",
+      "Ch7SideQuestsTests.Invalid_ActItemInAKeptItemsSpare"
+    ],
+    "PlayMode": [
+      "SandboxOperaSidesPlayTests.Eggs_ThroughTheItem_NoCube_NoExitHint_BoxEggStillWorks",
+      "SandboxOperaSidesPlayTests.KeptItem_StaysInItsSlotAcrossTheActStart_RestartAndReloadKeepIt",
+      "SandboxOperaSidesPlayTests.KeptItem_InHandAtTheActStart_GoesToItsSpare_UntouchedStays"
+    ]
+  },
   "opera-moon": {
     "replay": "从第一幕取指挥棒，乐池升降台到 +0.86 米，走过 108 后看月牙上端和画中月亮，再斜走到台心。两次 GO 后检查 113 分别去前厅与圣殿，重开时恢复月景。",
     "watch": [
