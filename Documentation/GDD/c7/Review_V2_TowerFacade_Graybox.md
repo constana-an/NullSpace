@@ -1,6 +1,6 @@
 # 悖论圣殿 v2 P3：北廊塔楼西立面下部灰盒审阅
 
-**状态：待批准。** 没有批准记录前不做正式件（[资产流程](../../ArtBible/Blender_Asset_Pipeline.md) §4 第 1 步、§7.5）。北廊第一轮（桥栏杆）见 [Review_V2_NorthBalustrade_Graybox.md](Review_V2_NorthBalustrade_Graybox.md)。
+**状态：已批准（2026-12-21），正式件制作中。** 没有批准记录前不做正式件（[资产流程](../../ArtBible/Blender_Asset_Pipeline.md) §4 第 1 步、§7.5）。北廊第一轮（桥栏杆）见 [Review_V2_NorthBalustrade_Graybox.md](Review_V2_NorthBalustrade_Graybox.md)。
 
 ## 为什么是这一处
 
@@ -62,4 +62,24 @@
 
 | 批准人 | 时间 | 对象 | 条件 | 修改意见 |
 |---|---|---|---|---|
-| （待填） | | 本文件 23 件灰盒，三联图 `Builds/SanctuaryCineV2/graybox_tower/triptych_graybox_tower.jpg` | | |
+| 用户（项目负责人） | 2026-12-21，对话中回复“好”（经负责人转达，针对“批准做正式件吗？四点按建议做吗？”） | 本文件 23 件灰盒，三联图 `Builds/SanctuaryCineV2/graybox_tower/triptych_graybox_tower.jpg` | 按资产流程做正式件；只加渲染件，碰撞零差异；不进入通行体积 | 按负责人建议：① 腰线在壁柱处断开、壁柱伸出更大；② 两级叠涩素面方石托；③ 勒脚只留一级；④ 壁柱和腰线对齐现有砌缝 |
+
+## 正式件（2026-12-21）
+
+- **源件**：`Tools/Blender/ch7/SanctuaryV2Court/build_tower_facade.py`（可重建），生成 `SanctuaryV2Tower.blend` 和 `Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2Tower_Facade.fbx`。1 个网格，1 个材质槽（`M_PS_V2Court_Trim`），550 个三角面（预算 6k）。落位见 `build_tower_info.json`。
+- **按批准意见**：
+  - ① 水平台在壁柱处断开，两端各插进柱身 1 cm；壁柱伸出 0.28 m，水平台 0.18 m，竖向一气贯通，不再像方格。
+  - ② 石托两级叠涩、素面方形：下级 0.30 m 宽、伸出 0.42 m，上级 0.38 m 宽、伸出 0.60 m。南段两根壁柱的柱头正好托住其中两只石托。
+  - ③ 勒脚只留一级（伸出 0.30 m），顶面做泄水斜面。
+  - ④ 所有横向构件各占整皮砌块。砌缝高度从 `ParadoxV103_Lookdev.fbx` 的塔身网格实测：勒脚 5.64–6.29，柱础 6.29–6.98，水平台 10.45–11.06，柱头 11.06–11.68，石托 11.68–12.29，托檐 12.29–12.88（顶面伸进挑台 1 cm，正面比挑台退 6 cm，避免共面），北段腰线 12.88–13.49，窗台顶面落在 16.48 的砌缝上，比窗洞底低 4 cm。
+- **和灰盒不同的一处**：北段壁柱向上延伸到一层平台那道腰线，柱头放在 12.29–12.88 那一皮，由它托住腰线。不然腰线在网格里是一块孤立件，资产 QA 会报悬空。
+- **接入**：`SanctuaryCourtWall.Pieces` 第五件，压顶石的 CourtMasonry 副本。评审包日志记为 `installed SM_PS_V2Tower_Facade renderers=1 … placed=True`。只加渲染件，不改入库场景，不加碰撞。
+- **四项自检**：
+  - **资产 QA**：`AssetQA_Tower.json`，ERROR 0。
+    - 第一版报 1 个错误（北段腰线悬空），另有 97 对背靠背面（相邻构件的端面贴在一起）。改为相互插入 1 cm、去掉被盖住的端面，水平台顶面比柱头低 5 mm。修完后剩两条警告：
+    - “只有平涂色”：运行时会换成场景材质。
+    - “最低点不在地面”：这是贴墙构件。
+  - **引用一致**：`python3 Tools/art_check.py` 报 ok（404 处放置，610 个文件）；本件不走 ArtParts。`SanctuaryCourtWallTests` 新增第五个用例，检查落位、预算和无碰撞体。
+  - **碰撞**：入库场景和碰撞 FBX 都没有改动（`git status` 里没有 `.unity` 和碰撞文件），碰撞零差异。
+  - **实景**：评审包 `Builds/SanctuaryCineV2/formal/Sanctuary.app`。三联图 `Builds/SanctuaryCineV2/graybox_tower/triptych_formal_tower.jpg`（改前 / 正式件 / 第五章参照），单张在 `formal/`。21 个机位里，塔内和塔顶的 32–38、t08–t10 以及水庭 t11，平均像素差都不超过 0.5；变化只出现在西立面镜头。
+- **还没做**：Windows 目标机实测、真人试玩。塔内大墙和 34 号镜头的深色机房块留到下一轮。
