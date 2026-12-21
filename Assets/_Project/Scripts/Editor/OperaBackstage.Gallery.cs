@@ -62,7 +62,11 @@ namespace NullSpace.EditorTools
             var handle = Handle(footboard,"RiderPull",new Vector3(.69f,.98f,-.2f),lift,-1);
             handle.AttachCable(cable,pulley,crown);
             // The independent calls keep both ends usable after a fall or a checkpoint restore.
-            Handle(rig,"StallsCall",new Vector3(-1.28f,1.12f,-.23f),lift,0);
+            var stallsCall = Handle(rig,"StallsCall",new Vector3(-1.28f,1.12f,-.23f),lift,0).transform;
+            // review 2026-12-21: the stalls' call stood 8 cm off the carpet, a bare rod with a ball (through door 104 it
+            // read as a stray slanted pole); a cast-iron foot and a brass collar stand it on the floor
+            Part(stallsCall,"Cast foot",PrimitiveType.Cylinder,new Vector3(0,-1.12f+.017f,.07f),new Vector3(.22f,.015f,.22f),iron);
+            Part(stallsCall,"Foot collar",PrimitiveType.Cylinder,new Vector3(0,-1.12f+.029f+.03f,.07f),new Vector3(.085f,.03f,.085f),brass);
             Handle(rig,"GalleryCall",new Vector3(-.76f,height+1.23f,1.48f),lift,1);
             float deckY = height + .075f;
             // Keep the original walk's collision and riding surface. The

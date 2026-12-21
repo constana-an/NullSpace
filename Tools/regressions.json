@@ -348,5 +348,20 @@
       "OperaSpotPoolTests.PoolOnTheLintelItLights_LeavesDoor107sNumberReadable",
       "SandboxOperaSlicePlayTests.MoonTarget_TellsWrongColourFromOffAim"
     ]
+  },
+  "c7-stalls-call": {
+    "replay": "前厅隔着 104 门看池座、进池座看过道东侧：吊灯升降的池座呼叫杆立在地毯上，有铸铁底座和铜箍，不是悬空的带球斜杆；追光的光柱和光斑不进门洞的穿门视图（盒投影会把它们画成斜杆），进到池座里照常可见（试玩评审 2026-12-21 第 7 条）。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.Gallery.cs",
+      "Scripts/Puzzles/LightBeamSystem.cs",
+      "Tests/EditMode/OperaReview1221Tests.cs",
+      "Tests/PlayMode/OperaSpotPoolTests.cs"
+    ],
+    "EditMode": [
+      "OperaReview1221Tests.StallsCall_StandsOnTheFloor"
+    ],
+    "PlayMode": [
+      "OperaSpotPoolTests.ThroughViewCaptures_LeaveTheSpotsShaftAndPoolOut"
+    ]
   }
 }
