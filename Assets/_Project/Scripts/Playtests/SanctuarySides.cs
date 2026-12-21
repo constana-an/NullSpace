@@ -4,6 +4,7 @@ using NullSpace.Audio;
 using NullSpace.Core;
 using NullSpace.Player;
 using NullSpace.Puzzles;
+using NullSpace.Rendering;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -58,6 +59,7 @@ namespace NullSpace.Playtests
         public static readonly Vector3 CisternStaff = new Vector3(-46f, -5.45f, 6.47f);   // foot, in the water by the gallery
         public static readonly Vector3 ChannelStaff = new Vector3(-62f, 6.9f, -10.9f);    // foot, in the channel
         public const float StaffStep = .5f;
+        public const float CisternStaffHeight = 3.95f;   // foot -5.45 to 8 cm inside the cistern vault
 
         // ---- B: handwheel, gate and niche behind the cascade. ----
         public static readonly Vector3 Handwheel = new Vector3(-11.3f, -4.5f, -8.1f);   // post foot, by the basin corner
@@ -174,10 +176,11 @@ namespace NullSpace.Playtests
             m_Dark = Mat("Sides dark", new Color(.09f, .09f, .1f));
             m_Lit = Mat("Sides lamp lit", new Color(1f, .78f, .42f));
             m_Lit.EnableKeyword("_EMISSION");
-            m_Lit.SetColor("_EmissionColor", new Color(1f, .7f, .35f) * 3.5f);
+            m_Lit.SetColor("_EmissionColor", new Color(1f, .7f, .35f) * 6f);   // read from the north arcade, 65 m away
             m_Gilt = Mat("Sides gilt", new Color(.9f, .68f, .28f), .3f, .1f);
             m_Red = Mat("Sides flood red", new Color(.7f, .12f, .08f));
             m_Paint = Mat("Sides stage painting", new Color(.48f, .09f, .1f));
+            ResolveArtMaterials();
             BuildGauge();
             BuildCurtain();
             BuildWindow13();
@@ -186,6 +189,7 @@ namespace NullSpace.Playtests
             BuildBorrowedView();
             BuildOldFloor();
             Vault = SanctuaryVaultWalk.Install(transform, player, m_Stone, m_Brass, m_Dark);
+            Debug.Log($"[SanctSides] art pieces={ArtPieces}/{ArtExpected}");
             Debug.Log($"[SanctSides] installed eggs={string.Join(",", EggIds)} found={CountFound(EggIds)} window={LitWindowLamps}");
         }
 
@@ -194,10 +198,14 @@ namespace NullSpace.Playtests
         {
             var root = Group("A gauge");
             // Cistern: 1–9 between gallery and water, read from the gallery (+z), running up into the vault.
-            Staff(root, "Cistern staff", CisternStaff, Vector3.forward, 1, 9, 10.4f * StaffStep, .11f);
+            // The vault is at y -1.58 over the staff: it runs 8 cm into the stone, so 8 and 9 are inside the vault (the text
+            // shader would draw them through it) and the aqueduct carries on from 10.
+            Staff(root, "Cistern staff", CisternStaff, Vector3.forward, 1, 9, CisternStaffHeight, .11f);
             // Aqueduct: the same staff's top, 10–13, the 13 mark highest (a flood line on the stone).
             Staff(root, "Channel staff", ChannelStaff, Vector3.forward, 10, 13, 4.6f * StaffStep, .17f);
             Box(root, "Channel flood line 13", ChannelStaff + new Vector3(0f, 4 * StaffStep + .02f, .03f), new Vector3(.7f, .03f, .02f), m_Red);
+            Dress(root.Find("Cistern staff"), "SM_PS_Side_GaugeCistern", "Board", "Tick ");
+            Dress(root.Find("Channel staff"), "SM_PS_Side_GaugeChannel", "Board", "Tick ");
         }
 
         void Staff(Transform root, string name, Vector3 foot, Vector3 facing, int first, int last, float height, float digits)
@@ -269,6 +277,12 @@ namespace NullSpace.Playtests
             m_NicheLight.range = 5f;
             m_NicheLight.intensity = 6f;
             m_NicheLight.enabled = false;
+
+            Dress(post, "SM_PS_Side_HandwheelPost", "Post");
+            Dress(m_HandwheelSpin, "SM_PS_Side_Handwheel", "Rim ", "Spoke ");
+            Dress(m_GateLeaf, "SM_PS_Side_GateLeaf", "Gate leaf");
+            Dress(niche, "SM_PS_Side_Niche", "Jamb ", "Lintel", "Room ");
+            Dress(niche, "SM_PS_Side_StagePainting", "Painting ");
         }
 
         internal void TurnHandwheel()
@@ -323,6 +337,7 @@ namespace NullSpace.Playtests
                 Box(root, "Window frame " + (i + 1), new Vector3(x, 0f, .02f), new Vector3(.86f, 1.7f, .06f), m_Brass, local: true);
                 m_Lamps.Add(Box(root, "Window " + (i + 1), new Vector3(x, 0f, .06f), new Vector3(.68f, 1.5f, .04f), m_Dark, local: true).GetComponent<Renderer>());
             }
+            Dress(root, "SM_PS_Side_Attic", "Attic", "Window frame ");
             RefreshWindow();
         }
 
@@ -364,9 +379,10 @@ namespace NullSpace.Playtests
                     outline[k] = centre + (right * outline[k].x + up * outline[k].y) * MoonRadius;
                 var piece = new GameObject("Fragment " + (i + 1), typeof(MeshFilter), typeof(MeshRenderer));
                 piece.transform.SetParent(root, false);
-                piece.GetComponent<MeshFilter>().sharedMesh = Slab(outline, MoonEye, MoonDepths[i], .12f);
-                piece.GetComponent<MeshRenderer>().sharedMaterial = m_Gilt;
+                piece.GetComponent<MeshFilter>().sharedMesh = Slab(outline, MoonEye, MoonDepths[i], .2f, 13 + i);
+                piece.GetComponent<MeshRenderer>().sharedMaterials = new[] { m_Gilt, m_ArtStone ? m_ArtStone : m_Stone };
             }
+            Dress(root, "SM_PS_Side_MoonRig");
         }
 
         static Vector3 Rim(float a, float r) => new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f);
@@ -382,34 +398,62 @@ namespace NullSpace.Playtests
             return new Vector3(d.x * t, d.y * t, 0f);
         }
 
-        /// <summary>A prism whose front face projects from <paramref name="eye"/> exactly onto <paramref name="outline"/>.</summary>
-        static Mesh Slab(List<Vector3> outline, Vector3 eye, float depth, float thickness)
+        /// <summary>A gilt-faced stone shard whose front face projects from <paramref name="eye"/> exactly onto
+        /// <paramref name="outline"/>; the back edge is chipped (deterministic per <paramref name="seed"/>), so seen from
+        /// anywhere but the standing mark it reads as a broken piece. Submesh 0 = gilt face, 1 = stone body.</summary>
+        static Mesh Slab(List<Vector3> outline, Vector3 eye, float depth, float thickness, int seed)
         {
             int n = outline.Count;
-            var v = new Vector3[n * 2];
+            var front = new Vector3[n];
+            var back = new Vector3[n];
+            Vector3 mid = Vector3.zero;
+            foreach (var o in outline) mid += o / n;
+            var rng = new System.Random(seed);
             for (int i = 0; i < n; i++)
             {
                 Vector3 ray = outline[i] - eye;
-                v[i] = eye + ray * depth;
-                v[n + i] = eye + ray * depth + ray.normalized * thickness * depth;
+                front[i] = eye + ray * depth;
+                Vector3 chip = Vector3.ProjectOnPlane(outline[i] - mid, ray).normalized * ((float)rng.NextDouble() * .16f - .11f) * depth;
+                back[i] = front[i] + ray.normalized * thickness * depth * (.7f + .6f * (float)rng.NextDouble()) + chip;
             }
-            var tris = new List<int>();
-            for (int i = 1; i < n - 1; i++) { tris.Add(0); tris.Add(i); tris.Add(i + 1); tris.Add(n); tris.Add(n + i + 1); tris.Add(n + i); }
+            Vector3 frontMid = eye + (mid - eye) * depth, toEye = (eye - frontMid).normalized;
+            var v = new List<Vector3>();
+            var nm = new List<Vector3>();
+            var gilt = new List<int>();
+            var stone = new List<int>();
+            void Tri(List<int> into, Vector3 a, Vector3 b, Vector3 c, Vector3 outward)
+            {
+                Vector3 normal = Vector3.Cross(b - a, c - a);
+                if (normal.sqrMagnitude < 1e-12f) return;
+                if (Vector3.Dot(normal, outward) < 0f) (b, c) = (c, b);
+                int k = v.Count;
+                v.Add(a); v.Add(b); v.Add(c);
+                Vector3 flat = Vector3.Cross(b - a, c - a).normalized;
+                nm.Add(flat); nm.Add(flat); nm.Add(flat);
+                into.Add(k); into.Add(k + 1); into.Add(k + 2);
+            }
+            for (int i = 1; i < n - 1; i++)
+            {
+                Tri(gilt, front[0], front[i], front[i + 1], toEye);
+                Tri(stone, back[0], back[i], back[i + 1], -toEye);
+            }
+            Vector3 body = frontMid - toEye * thickness * depth * .5f;
             for (int i = 0; i < n; i++)
             {
                 int j = (i + 1) % n;
-                tris.Add(i); tris.Add(n + i); tris.Add(j);
-                tris.Add(j); tris.Add(n + i); tris.Add(n + j);
+                Vector3 outward = (front[i] + front[j] + back[i] + back[j]) * .25f - body;
+                Tri(stone, front[i], back[i], front[j], outward);
+                Tri(stone, front[j], back[i], back[j], outward);
             }
-            var m = new Mesh { name = "Moon fragment", vertices = v };
-            m.SetTriangles(tris, 0);
-            // Both windings: the outline order depends on the piece; draw double-sided by duplicating.
-            var both = new List<int>(tris);
-            for (int i = 0; i < tris.Count; i += 3) { both.Add(tris[i]); both.Add(tris[i + 2]); both.Add(tris[i + 1]); }
-            m.SetTriangles(both, 0);
-            // Flat towards the eye, so every piece takes the same light and the crescent closes into one shape.
-            var normals = new Vector3[v.Length];
-            for (int i = 0; i < normals.Length; i++) normals[i] = (eye - outline[0]).normalized;
+            var m = new Mesh { name = "Moon fragment" };
+            m.SetVertices(v);
+            m.SetNormals(nm);
+            m.subMeshCount = 2;
+            m.SetTriangles(gilt, 0);
+            m.SetTriangles(stone, 1);
+            // The gilt face takes the same light on every piece, so the crescent closes into one shape.
+            var normals = m.normals;
+            for (int i = 0; i < gilt.Count; i++) normals[gilt[i]] = toEye;
             m.normals = normals;
             m.RecalculateBounds();
             return m;
@@ -423,6 +467,7 @@ namespace NullSpace.Playtests
             root.rotation = Quaternion.LookRotation(Vector3.forward);   // read from the detour (+z)
             Box(root, "Plate", Vector3.zero, new Vector3(.42f, .2f, .02f), m_Brass, local: true);
             Label(root, "114", new Vector3(0f, 0f, .015f), .08f, new Color(.12f, .1f, .08f));
+            Dress(root, "SM_PS_Side_ValvePlate", "Plate");
         }
 
         // ================================================================== F
@@ -449,6 +494,9 @@ namespace NullSpace.Playtests
             Box(pav, "Roof 1", new Vector3(0f, 3.15f, 0f), new Vector3(2.9f, .5f, 2.9f), roof, local: true);
             Box(pav, "Roof 2", new Vector3(0f, 3.55f, 0f), new Vector3(1.7f, .4f, 1.7f), roof, local: true);
             Box(pav, "Finial", new Vector3(0f, 3.95f, 0f), new Vector3(.25f, .4f, .25f), m_Gilt, local: true);
+            Dress(window, "SM_PS_Side_RoundWindow", "Ring ");
+            Dress(root, "SM_PS_Side_RoundWindowPost", "Window post");
+            Dress(pav, "SM_PS_Side_Pavilion", "Crag", "Podium", "Post ", "Eave", "Roof ", "Finial");
         }
 
         // ================================================================== G
@@ -539,6 +587,69 @@ namespace NullSpace.Playtests
             var t = new GameObject(name).transform;
             t.SetParent(parent ? parent : transform, false);
             return t;
+        }
+
+        // ================================================================== R2 art
+        /// <summary>Path under Resources of the R2 models (Tools/Blender/ch7/SanctuarySides/build_sanct_sides.py).</summary>
+        public const string ArtFolder = "Sanctuary/Sides/";
+        public const int ArtExpected = 13;
+        public int ArtPieces { get; private set; }
+        Material m_ArtStone, m_ArtBronze, m_ArtIron, m_ArtCanvas, m_ArtTimber;
+
+        void ResolveArtMaterials()
+        {
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            foreach (var m in r.sharedMaterials)
+            {
+                if (!m) continue;
+                if (!m_ArtStone && m.name == SanctuaryCourtWall.StoneMaterial && m.shader.name == SanctuaryLook.MasonryShader) m_ArtStone = m;
+                if (!m_ArtBronze && m.name == SanctuaryCourtWall.BronzeMaterial) m_ArtBronze = m;
+            }
+            m_ArtIron = Mat("Sides cast iron", new Color(.085f, .085f, .09f), .38f, .65f);
+            m_ArtTimber = Mat("Sides lacquer", new Color(.46f, .1f, .07f), .35f);
+            m_ArtCanvas = Mat("Sides canvas", Color.white, .12f);
+            var paint = Resources.Load<Texture2D>(ArtFolder + "T_PS_Side_StagePainting");
+            if (paint) m_ArtCanvas.SetTexture("_BaseMap", paint);
+        }
+
+        /// <summary>Puts R2 model <paramref name="model"/> under <paramref name="parent"/> (identity, undoing a greybox cube's
+        /// scale) and hides the parent's greybox renderers whose names start with one of <paramref name="hide"/>; colliders,
+        /// labels and the lamp panes stay. Without the model the greybox stays as it was.</summary>
+        GameObject Dress(Transform parent, string model, params string[] hide)
+        {
+            if (!parent) { Debug.LogError("[SanctSides] no parent for " + model); return null; }
+            var prefab = Resources.Load<GameObject>(ArtFolder + model);
+            if (!prefab) { Debug.LogError("[SanctSides] missing art " + ArtFolder + model); return null; }
+            var go = Instantiate(prefab, parent, false);
+            go.name = model;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            Vector3 s = parent.localScale;
+            go.transform.localScale = parent.GetComponent<MeshFilter>() ? new Vector3(1f / s.x, 1f / s.y, 1f / s.z) : Vector3.one;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var slots = r.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    string slot = slots[i] ? slots[i].name : "";
+                    slots[i] = slot.StartsWith("M_PS_Side_Bronze") ? (m_ArtBronze ? m_ArtBronze : m_Brass)
+                        : slot.StartsWith("M_PS_Side_Iron") ? m_ArtIron
+                        : slot.StartsWith("M_PS_Side_Canvas") ? m_ArtCanvas
+                        : slot.StartsWith("M_PS_Side_Timber") ? m_ArtTimber
+                        : (m_ArtStone ? m_ArtStone : m_Stone);
+                }
+                r.sharedMaterials = slots;
+            }
+            foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.transform.IsChildOf(go.transform)) continue;
+                foreach (var h in hide)
+                    if (r.name.StartsWith(h, StringComparison.Ordinal)) { r.enabled = false; break; }
+            }
+            ArtPieces++;
+            return go;
         }
 
         static Mesh s_Cube;

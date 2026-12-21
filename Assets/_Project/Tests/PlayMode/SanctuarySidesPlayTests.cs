@@ -38,6 +38,42 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsTrue(Has(id), id + " found by looking");
         }
 
+        /// <summary>R2 batch 1 (Review_SanctSides_R2_Graybox.md): every model is in, the greybox boxes it replaces no longer
+        /// draw, and their colliders still stand (pure art: no collision change).</summary>
+        [UnityTest]
+        public IEnumerator Art_AllPiecesDressed_GreyboxHidden_CollidersKept()
+        {
+            yield return LoadAndSettle();
+            Assert.AreEqual(SanctuarySides.ArtExpected, Sides.ArtPieces, "every R2 model loaded");
+            foreach (var name in new[] { "Post", "Gate leaf", "Jamb W", "Room back", "Window post" })
+            {
+                var box = FindUnder(Sides.transform, name);
+                Assert.IsNotNull(box, name);
+                Assert.IsFalse(box.GetComponent<Renderer>().enabled, name + " greybox still draws");
+                Assert.IsTrue(box.GetComponent<Collider>() && box.GetComponent<Collider>().enabled, name + " lost its collider");
+            }
+            foreach (var name in new[] { "Window 1", "Label 13", "Label 113", "Label 114", "Channel flood line 13", "Fragment 1" })
+                Assert.IsTrue(FindUnder(Sides.transform, name).GetComponent<Renderer>().enabled, name + " must keep drawing");
+            // The gate leaf model rides with the leaf at its true size (the greybox cube is scaled).
+            var leaf = FindUnder(Sides.transform, "SM_PS_Side_GateLeaf").GetComponentInChildren<Renderer>();
+            Assert.AreEqual(2.4f, leaf.bounds.size.x, .05f, "gate leaf model width");
+            Assert.AreEqual(2.78f, leaf.bounds.size.y, .05f, "gate leaf model height");
+            // Each piece keeps its slots (a lost material index once merged them all into stone): the painting has three.
+            var painting = FindUnder(Sides.transform, "SM_PS_Side_StagePainting").GetComponentInChildren<Renderer>();
+            Assert.AreEqual(3, painting.sharedMaterials.Length, "painting slots: gilt, stretcher, canvas");
+            Assert.IsTrue(System.Array.Exists(painting.sharedMaterials, m => m.GetTexture("_BaseMap") && m.GetTexture("_BaseMap").name == "T_PS_Side_StagePainting"), "the canvas shows the stage painting");
+            Assert.AreEqual(3, FindUnder(Sides.transform, "SM_PS_Side_GaugeCistern").GetComponentInChildren<Renderer>().sharedMaterials.Length, "staff slots");
+            foreach (var r in Sides.GetComponentsInChildren<Renderer>())
+                foreach (var m in r.sharedMaterials)
+                    Assert.IsFalse(m && m.name.StartsWith("M_PS_Side_"), $"{r.name} still has the imported slot {m?.name}");
+        }
+
+        static Transform FindUnder(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            return null;
+        }
+
         [UnityTest]
         public IEnumerator Looks_FindGaugeMoonValveAndBorrowedView()
         {

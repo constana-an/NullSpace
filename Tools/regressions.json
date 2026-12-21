@@ -265,9 +265,11 @@
       "Scripts/Player/PlayerViewMotion.cs",
       "Scripts/Playtests/ParadoxStreetArrival.cs",
       "Scripts/Puzzles/OperaChandelierControl.cs",
-      "Tests/PlayMode/SanctuarySidesPlayTests.cs"
+      "Tests/PlayMode/SanctuarySidesPlayTests.cs",
+      "Resources/Sanctuary/Sides/*"
     ],
     "PlayMode": [
+      "SanctuarySidesPlayTests.Art_AllPiecesDressed_GreyboxHidden_CollidersKept",
       "SanctuarySidesPlayTests.Looks_FindGaugeMoonValveAndBorrowedView",
       "SanctuarySidesPlayTests.Handwheel_FourTurnsStopTheCascadeAndOpenTheNiche",
       "SanctuarySidesPlayTests.Vault_WalkUpOverTheCeilingDownTheOldFloor_AndBack",
