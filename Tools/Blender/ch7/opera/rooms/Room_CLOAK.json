@@ -322,7 +322,7 @@
     "M_C7R_BoxInteriorWalnut": {
       "tint": "#E7D8C8",
       "metallic": 0.0,
-      "smoothness": 1.0,
+      "smoothness": 0.5,
       "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
       "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",

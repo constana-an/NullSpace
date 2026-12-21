@@ -384,5 +384,15 @@
     "PlayMode": [
       "LevelC7OperaPlayTests.OperaP13_CloakCurtainStaysOverTheCounterAndLeavesTheTagReachable"
     ]
+  },
+  "c7-cloak-locker-sheen": {
+    "replay": "从 105 进衣帽间，入口机位 row_entry 看寄存格：07 号格上半部（号牌门上方）不再有白色圆光斑，整排胡桃木为缎面（复评 2026-12-21，原因是 Room_CLOAK 胡桃木 smoothness 1.0 把壁灯/房间点光的 GGX 高光集中成一块）。",
+    "watch": [
+      "Art/CompiledOpera/Level_C7_Opera/Room_CLOAK/manifest.json",
+      "Tests/EditMode/OperaReview1221Tests.cs"
+    ],
+    "EditMode": [
+      "OperaReview1221Tests.CloakLockerWalnut_LeavesNoHighlightPatch"
+    ]
   }
 }

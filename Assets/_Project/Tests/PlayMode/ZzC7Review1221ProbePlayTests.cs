@@ -158,6 +158,58 @@ namespace NullSpace.Tests.PlayMode
             File.WriteAllLines(System.IO.Path.Combine(dir, "held.txt"), log);
         }
 
+        /// <summary>Re-review: the bright patch above locker 07 (seen from the cloakroom entrance once the curtain went up).
+        /// Lists what is there and shoots it with each suspect switched off.</summary>
+        [UnityTest, Timeout(600000), AllowStuck("evidence probe teleports")]
+        public IEnumerator CloakLockerPatch()
+        {
+            string dir = System.Environment.GetEnvironmentVariable("C7REVIEW_OUT");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("evidence probe: set C7REVIEW_OUT");
+            Directory.CreateDirectory(dir);
+            LogAssert.ignoreFailingMessages = true;
+            yield return LoadAndSettle();
+            foreach (var doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) doc.enabled = false;
+            var view = Motor.GetComponentInChildren<PlayerViewMotion>();
+            if (view != null) view.enabled = false;
+            Camera cam = Motor.GetComponentInChildren<PlayerCamera>().GetComponent<Camera>();
+            Transform room = Graph.Rooms.Single(r => r.RoomId == "Room_CLOAK").transform;
+            Vector3 feet = room.TransformPoint(new Vector3(.2f, 0f, -2.2f)), patch = room.TransformPoint(new Vector3(0f, 1.9f, 1.95f));
+            var log = new List<string>();
+            var near = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)
+                .Where(r => r.enabled && r.bounds.SqrDistance(patch) < .15f * .15f).ToArray();
+            foreach (Renderer r in near)
+            {
+                Material m = r.sharedMaterial;
+                log.Add($"near {Path(r.transform)} mat={(m ? m.name : "-")} shader={(m ? m.shader.name : "-")} " +
+                        $"smooth={(m && m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : -1)} " +
+                        $"metal={(m && m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : -1)} probe={r.reflectionProbeUsage} " +
+                        $"lightmap={r.lightmapIndex} bounds={r.bounds.center}/{r.bounds.size}");
+            }
+            var lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+                .Where(l => l.enabled && l.type != LightType.Directional && (l.transform.position - patch).magnitude < l.range + .1f).ToArray();
+            foreach (Light l in lights)
+                log.Add($"light {Path(l.transform)} type={l.type} int={l.intensity} range={l.range} pos={l.transform.position} mode={l.lightmapBakeType}");
+            foreach (var p in Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
+                if (p.bounds.Contains(patch)) log.Add($"probe {Path(p.transform)} mode={p.mode} box={p.boxProjection} int={p.intensity}");
+            yield return Shoot(cam, dir, "cloak_as_is", feet, patch, log);
+            foreach (Light l in lights)
+            {
+                l.enabled = false;
+                yield return Shoot(cam, dir, "cloak_no_" + l.name, feet, patch, log);
+                l.enabled = true;
+            }
+            foreach (Renderer r in near) r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            yield return Shoot(cam, dir, "cloak_no_probe", feet, patch, log);
+            foreach (Renderer r in near)
+            {
+                foreach (Material m in r.materials) if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+            }
+            yield return Shoot(cam, dir, "cloak_no_probe_matte", feet, patch, log);
+            foreach (Renderer r in near) r.forceRenderingOff = true;
+            yield return Shoot(cam, dir, "cloak_near_hidden", feet, patch, log);
+            File.WriteAllLines(System.IO.Path.Combine(dir, "cloak.txt"), log);
+        }
+
         IEnumerator ShootHere(Camera cam, string dir, string name, List<string> log)
         {
             Vector3 p = cam.transform.position; Quaternion q = cam.transform.rotation;

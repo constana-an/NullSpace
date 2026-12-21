@@ -1,5 +1,5 @@
 {
-  "hash": "ac19e43fb6c59f97b1a8753e33afd35893c1c2ddc26a14111cf55ad4c468ea04",
+  "hash": "51e0ce68860a258ca28b6ae5d3d2d854ce8903716d34ab7a0db2e2de994baf39",
   "room": "Room_CLOAK",
   "tris": 14992,
   "texelsPerMetre": 47.0,
@@ -37,7 +37,7 @@
       "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
       "slot": "M_C7R_BoxInteriorWalnut",
-      "smoothness": 1.0,
+      "smoothness": 0.5,
       "metallic": 0.0,
       "tint": "#E7D8C8"
     },

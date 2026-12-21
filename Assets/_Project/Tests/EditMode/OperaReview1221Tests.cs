@@ -46,6 +46,16 @@ namespace NullSpace.Tests.EditMode
             Assert.Less(curtain.bounds.max.y - cloak.position.y, 3.6f, "still under the ceiling");
         }
 
+        /// <summary>Re-review: the lockers' compiled walnut is satin, not mirror-polished, so the room light leaves no
+        /// bright patch above locker 07 (seen from the entrance once the counter curtain went up).</summary>
+        [Test]
+        public void CloakLockerWalnut_LeavesNoHighlightPatch()
+        {
+            var shell = Room("Room_CLOAK").Find("Geometry/OperaShell/Shell").GetComponent<MeshRenderer>();
+            Material walnut = shell.sharedMaterials.First(m => m != null && m.name.Contains("BoxInteriorWalnut"));
+            Assert.LessOrEqual(walnut.GetFloat("_Smoothness"), .55f);
+        }
+
         /// <summary>Item 5: on the main line's way the post's and the tray's 13 is a small cut brass plate, not a sign.</summary>
         [TestCase("N3 Seat13_Post")]
         [TestCase("N3 Tray13_Stand")]
