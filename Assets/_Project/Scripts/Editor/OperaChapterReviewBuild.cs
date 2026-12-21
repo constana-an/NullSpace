@@ -46,7 +46,7 @@ namespace NullSpace.EditorTools
         }
 
         // Add -operaBackstage for the optional scenery and its separate save.
-        // -executeMethod NullSpace.EditorTools.OperaChapterReviewBuild.Build -operaBuild <path.app>
+        // -executeMethod NullSpace.EditorTools.OperaChapterReviewBuild.Build -operaBuild <path.app | path.exe>
         public static void Build()
         {
             var args = Environment.GetCommandLineArgs();
@@ -59,7 +59,10 @@ namespace NullSpace.EditorTools
             foreach (string path in scenes)
                 if (!File.Exists(path)) throw new FileNotFoundException(path);
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                scenes = scenes.Distinct().ToArray(), target = BuildTarget.StandaloneOSX,
+                scenes = scenes.Distinct().ToArray(),
+                // a path ending in .exe builds the same review player for Windows (local test copies)
+                target = args[index + 1].EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                    ? BuildTarget.StandaloneWindows64 : BuildTarget.StandaloneOSX,
                 locationPathName = args[index + 1], options = BuildOptions.CompressWithLz4,
                 extraScriptingDefines = args.Contains("-operaBackstage")
                     ? new[] { "NULLSPACE_OPERA_REVIEW", "NULLSPACE_OPERA_BACKSTAGE" }
