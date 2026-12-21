@@ -1,5 +1,5 @@
 {
-  "hash": "9e41046468f7ce5eb3b766d1089649f6c560195ef66f55d569e0252990f2e899",
+  "hash": "ac19e43fb6c59f97b1a8753e33afd35893c1c2ddc26a14111cf55ad4c468ea04",
   "room": "Room_CLOAK",
   "tris": 14992,
   "texelsPerMetre": 47.0,
@@ -284,12 +284,12 @@
       "position": [
         1.12,
         3.03,
-        0.73
+        -0.13
       ],
       "target": [
         2.38,
         1.4,
-        0.65
+        -0.21
       ],
       "color": "#FFE4C4",
       "intensity": 0,
