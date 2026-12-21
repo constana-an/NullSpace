@@ -1,6 +1,6 @@
 # 悖论圣殿支线 R2：第一批正式件任务单与灰盒审阅
 
-**状态：已批准（2026-12-20），正式件制作中。** 本批只含 A–F 六项。G（弧墙倒走）要等第二次试玩的结论，不在本批。计划见 [C7_Sanctuary_Sides_Plan_v0.1.md](C7_Sanctuary_Sides_Plan_v0.1.md) §2 R2。
+**状态：已批准（2026-12-20），正式件已做完（提交 `9bccefcd`），待第二次试玩。** 本批只含 A–F 六项。G（弧墙倒走）要等第二次试玩的结论，不在本批。计划见 [C7_Sanctuary_Sides_Plan_v0.1.md](C7_Sanctuary_Sides_Plan_v0.1.md) §2 R2。
 
 ## 任务单
 
@@ -91,7 +91,7 @@
     - 警告共 4 类，都属预期：嵌入件背靠背的面；Blender 里只有纯色（运行时换场景材质）；盒投影 UV 重叠（运行时石材按世界坐标贴图，这些件不烘焙）；最低点不在地面（贴墙件和局部坐标件）。
   - **引用一致**：`python3 Tools/art_check.py` ok。这批件走 Resources，不走 ArtParts；接入由用例 `SanctuarySidesPlayTests.Art_AllPiecesDressed_GreyboxHidden_CollidersKept` 核对。
   - **碰撞不变**：没改入库场景，没加碰撞体，导入件的碰撞体会被删掉。上面那条用例逐个确认被替换的灰盒还留着碰撞体。
-  - **实景**：在 Editor 里按镜头表拍了实际机位。实机包内的三联图见交付说明。
+  - **实景**：在 Editor 里按镜头表拍了实际机位，又用实机包（`9bccefcd`）重拍。三联图在 `Builds/SanctSidesR1/r2_art/triptych_*.jpg`，总图为 `triptychs.jpg`：左边灰盒，中间正式件，右边第五章参照。包内日志为 `art pieces=13/13`，从歌剧院自动通关结果是 PASS（558 s）。
 - **已知不足**：
   - 铸铁、画布和木料是纯色加贴图，没有 AO 烘焙，所有件都没有烘光（运行时装上的物体不进光照贴图）。
   - 圆窗的拱石接缝在近处能看到一道暗线。
