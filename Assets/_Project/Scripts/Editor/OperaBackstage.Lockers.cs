@@ -28,13 +28,16 @@ namespace NullSpace.EditorTools
         /// </summary>
         internal static void Thicken(TextMesh text)
         {
+            // children of the line itself, so they are one label with it (DoorLabelOverlapTests)
             float d = text.characterSize * .045f;
-            foreach (float dx in new[] { -d, d })
+            var copies = new[] { Object.Instantiate(text.gameObject), Object.Instantiate(text.gameObject) };
+            for (int i = 0; i < copies.Length; i++)
             {
-                var copy = Object.Instantiate(text.gameObject, text.transform.parent);
-                copy.name = text.name + " cut";
-                copy.transform.localPosition = text.transform.localPosition + text.transform.localRotation * new Vector3(dx, 0f, 0f);
-                foreach (Transform child in copy.transform) Object.DestroyImmediate(child.gameObject);
+                copies[i].name = text.name + " cut";
+                copies[i].transform.SetParent(text.transform, false);
+                copies[i].transform.localPosition = new Vector3(i == 0 ? -d : d, 0f, 0f);
+                copies[i].transform.localRotation = Quaternion.identity;
+                copies[i].transform.localScale = Vector3.one;
             }
         }
 
