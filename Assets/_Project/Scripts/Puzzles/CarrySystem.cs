@@ -26,9 +26,22 @@ namespace NullSpace.Puzzles
         public static readonly Vector3 HeldOffset = new Vector3(0.28f, -0.3f, 0.55f);
         public static readonly Vector3 InspectOffset = new Vector3(0f, -0.04f, 0.38f);
         public const float HeldScale = 1f, InspectScale = 1.6f;
-        /// <summary>Held / inspected tilt so the face with the code reads toward the eye.</summary>
+        /// <summary>Held / inspected tilt of a bulky item (gel frame, baton, prop): lying in the hand.</summary>
         public static readonly Quaternion HeldTilt = Quaternion.Euler(-20f, 160f, 0f);
         public static readonly Quaternion InspectTilt = Quaternion.Euler(-70f, 180f, 0f);
+        /// <summary>Flat items that carry their code on the top face (tag, ticket, page, programme; the generator's label
+        /// lies on the top face, upright seen from above with the item's +Z up). Review 2026-12-21: held, they showed only
+        /// their edge and the page read upside down. Held / inspected, that face turns square to the eye, the code upright.</summary>
+        public static readonly HashSet<string> FaceKinds = new HashSet<string> { "tag", "ticket", "score", "programme" };
+        public static readonly Quaternion HeldFace = FaceTo(HeldOffset), InspectFace = FaceTo(InspectOffset);
+
+        /// <summary>Item +Y (its labelled face) toward the eye from <paramref name="offset"/>, item +Z (the label's up) as
+        /// near the camera's up as that allows.</summary>
+        static Quaternion FaceTo(Vector3 offset)
+        {
+            Vector3 eye = -offset.normalized;
+            return Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, eye).normalized, eye);
+        }
 
         public RoomGraphManager Graph;
 
@@ -425,7 +438,8 @@ namespace NullSpace.Puzzles
                 {
                     t.SetParent(eye, false);
                     t.localPosition = m_Inspecting ? InspectOffset : HeldOffset;
-                    t.localRotation = m_Inspecting ? InspectTilt : HeldTilt;
+                    bool face = FaceKinds.Contains(item.Kind ?? "");
+                    t.localRotation = m_Inspecting ? (face ? InspectFace : InspectTilt) : (face ? HeldFace : HeldTilt);
                     t.localScale = Vector3.one * (m_Inspecting ? InspectScale : HeldScale);
                 }
             }
