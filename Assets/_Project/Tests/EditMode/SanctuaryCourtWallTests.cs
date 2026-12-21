@@ -21,10 +21,10 @@ namespace NullSpace.Tests.EditMode
         [System.Serializable] sealed class Info { public float[] scuppers; }
 
         // The approved mouldings stay on the street wall's court face, inside the budget, and carry no collision.
-        static readonly int[] Budget = { 6000, 4000, 8000, 25000, 6000 };   // street wall, arcade terraces, nave old floor, north balustrade, tower facade
+        static readonly int[] Budget = { 6000, 4000, 8000, 25000, 6000, 6000 };   // street wall, arcade terraces, nave old floor, north balustrade, tower facade, tower interior
 
         [Test]
-        public void CourtPieces_MatchApprovedPlacementAndBudget([Values(0, 1, 2, 3, 4)] int piece)
+        public void CourtPieces_MatchApprovedPlacementAndBudget([Values(0, 1, 2, 3, 4, 5)] int piece)
         {
             var (path, expected) = SanctuaryCourtWall.Pieces[piece];
             var model = Resources.Load<GameObject>(path);

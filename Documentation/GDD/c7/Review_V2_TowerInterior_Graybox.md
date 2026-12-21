@@ -1,6 +1,6 @@
 # 悖论圣殿 v2 P3：塔内机房门面与北内墙灰盒审阅
 
-**状态：待批准。** 没有批准记录，不做正式件。依据是[资产流程](../../ArtBible/Blender_Asset_Pipeline.md) §4 第 1 步和 §7.5。
+**状态：已批准（2026-12-21），正式件已做完。** 依据是[资产流程](../../ArtBible/Blender_Asset_Pipeline.md) §4 第 1 步和 §7.5。
 
 上一轮做的是塔楼西立面，见 [Review_V2_TowerFacade_Graybox.md](Review_V2_TowerFacade_Graybox.md)。
 
@@ -67,3 +67,44 @@
 2. **北内墙在 t09 里有点密**：两根壁柱加窗套，远看像格子。可以只留檐口、墙脚和窗套，去掉壁柱，更素。
 3. **t08 那面近墙（x −11.54，平台西墙）**：它在镜头里离玩家只有 2 m，大块石面本身已有砌缝，本轮不加构件。
 4. **砌缝对齐**：墙脚顶对齐 11.06 那道缝。檐口和窗头还没逐条量，正式件时对齐。
+
+## 批准记录
+
+| 批准人 | 时间 | 对象 | 条件 | 修改意见 |
+|---|---|---|---|---|
+| 用户（项目负责人） | 2026-12-21，对话中回复“好”（问题是：“批准按这版灰盒做正式件吗？机房深色砖换石面、北墙去掉壁柱，也按我的建议做吗？”） | 本文件 23 件灰盒，对照图 `Builds/SanctuaryCineV2/graybox_interior/pair_graybox_interior.jpg` | 按资产流程做正式件；只加渲染件，碰撞零差异；不进入通行体积 | ① 机房深色砖不再露出，百叶是唯一的暗部；② 北墙去掉两根壁柱 |
+
+## 正式件（2026-12-21）
+
+- **源件**：
+  - `Tools/Blender/ch7/SanctuaryV2Court/build_tower_interior.py`（可重建）。
+  - 它生成 `SanctuaryV2TowerInterior.blend` 和 `Assets/_Project/Resources/Sanctuary/CourtWall/SM_PS_V2Tower_Interior.fbx`。
+  - 1 个网格，2 个材质槽：`M_PS_V2Court_Trim` 是石，`M_PS_V2Nave_Bronze` 是青铜。共 348 个三角面，预算 6k。
+  - 落位见 `build_tower_interior_info.json`。
+- **按批准意见**：
+  - ① 不改场景网格的材质。石门柱、门楣、门槛石和青铜百叶板把整面深色砖完全盖住，各构件互相插进 1 cm，所以百叶就是唯一的暗部。
+    - 门柱宽 0.40 m，伸出 0.14 m，下端埋进平台地面 7 cm。
+    - 门楣伸出 0.16 m，上端插进原有的压条 1 cm。
+    - 百叶 7 片，间距 0.2 m，斜片伸出 0.12 m。
+  - ② 北墙只留墙脚、两处窗套和檐口。
+- **砌缝对齐**：北墙砌缝用射线实测，在 10.50、11.12、11.75、12.37、12.99、13.61、14.23、14.81、15.37；13.19–13.37 是一道通墙的凹带，楼板底在 15.71。
+  - 墙脚占第一皮（地面到 11.12）。
+  - W2 窗头占 14.23–14.81，W1 窗头占 14.81–15.37。
+  - 檐口占顶皮，上端插进楼板底 1 cm。
+- **接入**：
+  - `SanctuaryCourtWall.Pieces` 第六件。
+  - 评审包日志记为 `installed SM_PS_V2Tower_Interior renderers=1 stone=M_PS_CopingStone bronze=M_PS_Bronze placed=True`。
+  - 只加渲染件，不改入库场景，不加碰撞。
+- **四项自检**：
+  - **资产 QA**：`AssetQA_TowerInterior.json`，ERROR 0。
+    - 前两版报了共面：门槛石和门柱的底面、门楣和门柱的端面、百叶板和门槛石的端面，各自落在同一平面。错开 5–10 mm 后清零。
+    - 剩两条警告，和前几轮一样：一条是“只有平涂色”，运行时会换成场景材质；一条是“最低点不在地面”，因为这是贴墙构件。
+  - **引用一致**：`python3 Tools/art_check.py` 报 ok（404 处放置，610 个文件）。`SanctuaryCourtWallTests` 新增第六个用例，检查落位、预算和无碰撞体。
+  - **碰撞**：入库场景和碰撞文件都没改，构件运行时加载并去掉碰撞体，碰撞零差异。
+  - **实景**：
+    - 评审包 `Builds/SanctuaryCineV2/formal/Sanctuary.app`，对照图 `Builds/SanctuaryCineV2/graybox_interior/pair_formal_interior.jpg`（改前 / 正式件）。
+    - 21 个机位里，t34 平均像素差 6.35，t32 是 1.3，其余都不超过 0.71。
+- **效果和缺口**：
+  - 机房门面变化最大：黑砖块变成了石框青铜百叶门。
+  - 北墙线脚伸出只有 0.12–0.21 m，石材和墙面同色。塔内光线平，远看（t09）只是淡淡的几道线，层次不如外立面明显。要更醒目，得靠后续 P2 的光照和材质，或者加大伸出。
+  - 没做的：Windows 目标机实测、真人试玩；双灯仍不动。
