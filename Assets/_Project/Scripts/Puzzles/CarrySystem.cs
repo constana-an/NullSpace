@@ -26,9 +26,22 @@ namespace NullSpace.Puzzles
         public static readonly Vector3 HeldOffset = new Vector3(0.28f, -0.3f, 0.55f);
         public static readonly Vector3 InspectOffset = new Vector3(0f, -0.04f, 0.38f);
         public const float HeldScale = 1f, InspectScale = 1.6f;
-        /// <summary>Held / inspected tilt so the face with the code reads toward the eye.</summary>
+        /// <summary>Held / inspected tilt of a bulky item (gel frame, baton, prop): lying in the hand.</summary>
         public static readonly Quaternion HeldTilt = Quaternion.Euler(-20f, 160f, 0f);
         public static readonly Quaternion InspectTilt = Quaternion.Euler(-70f, 180f, 0f);
+        /// <summary>Flat items that carry their code on the top face (tag, ticket, page, programme; the generator's label
+        /// lies on the top face, upright seen from above with the item's +Z up). Review 2026-12-21: held, they showed only
+        /// their edge and the page read upside down. Held / inspected, that face turns square to the eye, the code upright.</summary>
+        public static readonly HashSet<string> FaceKinds = new HashSet<string> { "tag", "ticket", "score", "programme" };
+        public static readonly Quaternion HeldFace = FaceTo(HeldOffset), InspectFace = FaceTo(InspectOffset);
+
+        /// <summary>Item +Y (its labelled face) toward the eye from <paramref name="offset"/>, item +Z (the label's up) as
+        /// near the camera's up as that allows.</summary>
+        static Quaternion FaceTo(Vector3 offset)
+        {
+            Vector3 eye = -offset.normalized;
+            return Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, eye).normalized, eye);
+        }
 
         public RoomGraphManager Graph;
 
@@ -43,6 +56,9 @@ namespace NullSpace.Puzzles
             /// <summary>Initial = the start of the current act (Ch7 stage machinery §5); Authored = the level JSON's slot.</summary>
             public ItemLocation Initial, Current, Authored;
             public string HomeRoom, AuthoredHomeRoom;
+            /// <summary>Side-quest item (<c>ItemLayout.keep</c>): an act start leaves it in place, else it goes to <see cref="Spare"/>.</summary>
+            public bool Keep;
+            public string Spare;
             public CarryItem View;
             public Collider Collider;
             public Renderer[] Renderers;
@@ -158,7 +174,7 @@ namespace NullSpace.Puzzles
                     m_Items[l.id] = new Item
                     {
                         Id = l.id, Kind = l.kind, Code = l.code ?? "", Initial = initial, Current = initial, Authored = initial,
-                        HomeRoom = homeRoom, AuthoredHomeRoom = homeRoom,
+                        HomeRoom = homeRoom, AuthoredHomeRoom = homeRoom, Keep = l.keep, Spare = l.SpareSlot,
                         View = view, Collider = view != null ? view.GetComponent<Collider>() : null,
                         Renderers = view != null ? view.GetComponentsInChildren<Renderer>(true) : Array.Empty<Renderer>(),
                     };
@@ -422,7 +438,8 @@ namespace NullSpace.Puzzles
                 {
                     t.SetParent(eye, false);
                     t.localPosition = m_Inspecting ? InspectOffset : HeldOffset;
-                    t.localRotation = m_Inspecting ? InspectTilt : HeldTilt;
+                    bool face = FaceKinds.Contains(item.Kind ?? "");
+                    t.localRotation = m_Inspecting ? (face ? InspectFace : InspectTilt) : (face ? HeldFace : HeldTilt);
                     t.localScale = Vector3.one * (m_Inspecting ? InspectScale : HeldScale);
                 }
             }
@@ -466,8 +483,20 @@ namespace NullSpace.Puzzles
         public void ApplyAct(ActLayout act)
         {
             EnsureReady();
+            var claimed = new HashSet<string>(StringComparer.Ordinal); // slots other items start in this act
+            foreach (Item item in m_Items.Values)
+                if (!item.Keep) claimed.Add(act?.Item(item.Id)?.slot ?? item.Authored.SlotId ?? "");
             foreach (Item item in m_Items.Values)
             {
+                if (item.Keep)
+                {
+                    // C7_SideQuests_Plan Q0: a side-quest item stays where the player left it (a slot nobody else starts
+                    // in); in hand or displaced it goes to its spare. Reset / zone reset then return it here.
+                    bool stays = item.Current.Place == ItemPlace.Slot && m_Slots.ContainsKey(item.Current.SlotId ?? "")
+                                 && !claimed.Contains(item.Current.SlotId);
+                    SetInitial(item, stays ? item.Current.SlotId : item.Spare);
+                    continue;
+                }
                 ActItemLayout over = act?.Item(item.Id);
                 if (over != null && m_Slots.TryGetValue(over.slot ?? "", out Slot slot))
                 {
@@ -480,6 +509,12 @@ namespace NullSpace.Puzzles
                     item.HomeRoom = item.AuthoredHomeRoom;
                 }
             }
+        }
+
+        void SetInitial(Item item, string slotId)
+        {
+            item.Initial = ItemLocation.InSlot(slotId);
+            item.HomeRoom = m_Slots.TryGetValue(slotId ?? "", out Slot slot) ? slot.RoomId : item.AuthoredHomeRoom;
         }
 
         /// <summary>The initial place of <paramref name="itemId"/> (the current act's start; tests).</summary>
@@ -547,6 +582,8 @@ namespace NullSpace.Puzzles
                 pair.Value.Current = d.at == "hand" ? ItemLocation.Hand
                     : d.at == "slot" && m_Slots.ContainsKey(d.slot ?? "") ? ItemLocation.InSlot(d.slot)
                     : pair.Value.Initial;
+                // a kept item's saved slot is its act-start place (the act table never places it)
+                if (pair.Value.Keep && pair.Value.Current.Place == ItemPlace.Slot) SetInitial(pair.Value, pair.Value.Current.SlotId);
             }
             Restored();
         }

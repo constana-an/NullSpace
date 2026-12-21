@@ -195,12 +195,12 @@
       "position": [
         1.12,
         3.03,
-        0.73
+        -0.13
       ],
       "target": [
         2.38,
         1.4,
-        0.65
+        -0.21
       ],
       "watts": 128,
       "radius": 0.39,
@@ -268,7 +268,11 @@
     "Lockers_E",
     "Locker07_Below",
     "Locker07_Above",
-    "Locker07_Back"
+    "Locker07_Back",
+    "Locker13_Below",
+    "Locker13_Above",
+    "Locker13_Back",
+    "Locker13_End"
   ],
   "probes": [
     {
@@ -318,7 +322,7 @@
     "M_C7R_BoxInteriorWalnut": {
       "tint": "#E7D8C8",
       "metallic": 0.0,
-      "smoothness": 1.0,
+      "smoothness": 0.5,
       "baseMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut.png",
       "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",

@@ -51,7 +51,7 @@ namespace NullSpace.EditorTools
         /// <summary>The plaque font as a static atlas of exactly the characters the plaques can show (every place name,
         /// "闭 / CLOSED", ASCII, → ·): a dynamic font's atlas is rebuilt as characters are requested, which left the
         /// generated text pointing at a stale texture (garbled glyphs) and would lean on OS fallback fonts in builds.</summary>
-        static Font PlaceFont()
+        internal static Font PlaceFont()
         {
             var importer = AssetImporter.GetAtPath(PlaceFontPath) as TrueTypeFontImporter
                            ?? throw new InvalidOperationException($"{PlaceFontPath} missing");
@@ -73,7 +73,7 @@ namespace NullSpace.EditorTools
 
         const int PlaceFontSize = 56;
 
-        static Material PlaceTextMaterial(Font font)
+        internal static Material PlaceTextMaterial(Font font)
         {
             Material m = GreyboxLevelStyle.GetOrCreateShaderMaterial(MaterialPrefix + "PlaceText", WorldTextFont.ShaderName);
             m.mainTexture = font.material.mainTexture;

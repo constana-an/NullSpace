@@ -83,6 +83,47 @@ namespace NullSpace.Puzzles
         public void Configure(RoomGraphManager manager, Vector3 sun, Material material)
         { graph = manager; sunDirection = sun.normalized; beamMaterial = material; }
 
+        /// <summary>
+        /// Ch7 playtest review 2026-12-21: a door's through-view is a cube captured in the room beyond, drawn as if
+        /// everything stood on that room's walls; a follow spot's shaft and pool, which stand in the middle of the room,
+        /// came out as a slanted rod with a round head (the stalls seen through door 104). Captures leave them out; seen
+        /// from inside the room they are as before. True brings the old captures back (evidence probes only).
+        /// </summary>
+        public static bool SpotsInThroughViews;
+
+        int m_SpotFrom, m_SpotTo;
+        readonly List<Renderer> m_CaptureHidden = new List<Renderer>();
+
+        void OnEnable()
+        {
+            NullSpace.Rendering.MembraneThroughView.CaptureStarting += HideSpotsForCapture;
+            NullSpace.Rendering.MembraneThroughView.CaptureEnded += ShowSpotsAfterCapture;
+        }
+
+        void OnDisable()
+        {
+            NullSpace.Rendering.MembraneThroughView.CaptureStarting -= HideSpotsForCapture;
+            NullSpace.Rendering.MembraneThroughView.CaptureEnded -= ShowSpotsAfterCapture;
+            ShowSpotsAfterCapture(null);
+        }
+
+        void HideSpotsForCapture(RoomShell room, Vector3 position)
+        {
+            if (SpotsInThroughViews) return;
+            for (int i = m_SpotFrom; i < m_SpotTo && i < m_Visuals.Count; i++)
+                if (m_Visuals[i] != null && m_Visuals[i].activeSelf && m_Visuals[i].TryGetComponent(out Renderer r) && !r.forceRenderingOff)
+                {
+                    r.forceRenderingOff = true;
+                    m_CaptureHidden.Add(r);
+                }
+        }
+
+        void ShowSpotsAfterCapture(RoomShell room)
+        {
+            foreach (Renderer r in m_CaptureHidden) if (r != null) r.forceRenderingOff = false;
+            m_CaptureHidden.Clear();
+        }
+
         void Start()
         {
             if (graph == null) graph = FindAnyObjectByType<RoomGraphManager>();
@@ -156,6 +197,7 @@ namespace NullSpace.Puzzles
             // Ch7 stage machinery §3: follow spots, each with its gel's colour; a sensor that asks for a colour only
             // takes a beam of that colour.
             foreach (var entry in nearLights) entry.lit = false;
+            m_SpotFrom = visualIndex;
             foreach (IBeamSource source in s_Sources)
             {
                 if (source == null || !source.TryGetBeam(out Vector3 origin, out Vector3 dir, out string colour)) continue;
@@ -194,8 +236,12 @@ namespace NullSpace.Puzzles
                 Tint(first, visualIndex, BeamColour(colour));
                 // slice fix 2026-12-08: the pool where a follow spot lands is large and dense, so an off-aim beam visibly
                 // lights some other surface (the target stays dark) and a wrong gel shows its colour on the target
-                if (visualIndex > pool) Tint(pool, visualIndex, PoolColour(colour));
+                // review 2026-12-21: on the sensor it lights the pool thins out (the sensor's own glow says so), so what is
+                // painted there still reads: door 107's number sits on the pit lintel's sensor
+                if (visualIndex > pool) Tint(pool, visualIndex, trace.LitSensor != null && m_Lit.Contains(trace.LitSensor)
+                    ? LitPoolColour(colour) : PoolColour(colour));
             }
+            m_SpotTo = visualIndex;
             foreach (var entry in nearLights)
                 if (entry.lamp && entry.lamp.enabled != entry.lit) entry.lamp.enabled = entry.lit;
             for (int i = visualIndex; i < m_Visuals.Count; i++) m_Visuals[i].SetActive(false);
@@ -235,6 +281,14 @@ namespace NullSpace.Puzzles
         {
             Color c = BeamColour(colour);
             c.a = 0.9f;
+            return c;
+        }
+
+        /// <summary>The pool on a sensor the beam lights: the beam colour, thin enough to read a sign under it.</summary>
+        public static Color LitPoolColour(string colour)
+        {
+            Color c = BeamColour(colour);
+            c.a = 0.2f;
             return c;
         }
 

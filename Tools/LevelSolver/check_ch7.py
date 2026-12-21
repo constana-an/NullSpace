@@ -33,7 +33,7 @@ MAX_SPOT_AIMS = 8
 SENSOR_COLOURS = ('amber', 'moonblue')
 
 CH7_KEYS = ('"items"', '"itemSlots"', '"cueDesk"', '"cues"', '"followSpots"', '"acts"')
-ITEM_KEYS = ('id', 'kind', 'code', 'slot')
+ITEM_KEYS = ('id', 'kind', 'code', 'slot', 'keep', 'spare')
 ITEM_SLOT_KEYS = ('id', 'position', 'yaw', 'accepts', 'powers', 'lock', 'nameKey', 'size')
 ITEM_ACCEPTS_KEYS = ('kind', 'code')
 CUE_DESK_KEYS = ('slots', 'go')
@@ -388,6 +388,21 @@ def _validate_carry(level, sockets):
             if item['slot'] in slot_item:
                 raise Ch7Error(f"{prefix}: slot '{item['slot']}' already holds item '{slot_item[item['slot']]}'.")
             slot_item[item['slot']] = item['id']
+    for room in rooms:   # side-quest items (keep / spare), once every authored slot is known
+        for item in room.get('items') or []:
+            if not item.get('spare'):
+                continue
+            prefix = f"Level '{lid}' room '{room['roomId']}' item '{item['id']}'"
+            if not item.get('keep'):
+                raise Ch7Error(f"{prefix}: 'spare' needs \"keep\": true.")
+            spare = slots.get(item['spare'])
+            if spare is None:
+                raise Ch7Error(f"{prefix}: spare '{item['spare']}' is not an item slot of this level.")
+            if not accepts(spare[1], item.get('kind'), item.get('code')):
+                raise Ch7Error(f"{prefix}: spare '{item['spare']}' does not take it ({accepts_text(spare[1])}).")
+            other = slot_item.get(item['spare'])
+            if other is not None and other != item['id']:
+                raise Ch7Error(f"{prefix}: spare '{item['spare']}' already holds item '{other}'.")
 
 
 def _validate_item_slot(room, s, sockets, prefix):
@@ -633,6 +648,8 @@ def _validate_act_stage(level, act, label):
         _r, item = find_item(level, a['id'])
         if item is None:
             raise Ch7Error(f"{label}: items names unknown item '{a['id']}'.")
+        if item.get('keep'):
+            raise Ch7Error(f"{label}: item '{a['id']}' keeps its place across acts (\"keep\": true); an act cannot place it.")
         if a['id'] in seen:
             raise Ch7Error(f"{label}: item '{a['id']}' is listed twice.")
         seen.add(a['id'])
@@ -654,6 +671,13 @@ def _validate_act_stage(level, act, label):
             first, kept = (iid, other) if iid in named else (other, iid)
             raise Ch7Error(f"{label}: item '{first}' starts in slot '{slot}', which item '{kept}' also starts in this act.")
         holder[slot] = iid
+    for r in level.get('rooms') or []:   # a kept item must always have its spare free at an act start
+        for i in r.get('items') or []:
+            if not i or not i.get('keep') or not i.get('spare') or i['spare'] == i.get('slot'):
+                continue
+            for a in act.get('items') or []:
+                if a and a.get('slot') == i['spare']:
+                    raise Ch7Error(f"{label}: item '{a['id']}' starts in slot '{a['slot']}', the spare of kept item '{i['id']}'.")
     seen.clear()
     for a in act.get('platforms') or []:
         if not a or not a.get('id'):

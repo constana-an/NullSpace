@@ -1,0 +1,123 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/opera/side13/side13.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_SeatPost.fbx",
+      "pass": true,
+      "triangles": 4960,
+      "size_m": [
+        0.226,
+        0.226,
+        0.913
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7R_Side13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C7_Side13_SeatPost: duplicate verts=116 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C7_Side13_SeatPost (112 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_TicketStand.fbx",
+      "pass": true,
+      "triangles": 6904,
+      "size_m": [
+        0.424,
+        0.424,
+        1.059
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7R_Side13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C7_Side13_TicketStand: duplicate verts=68 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C7_Side13_TicketStand (112 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_BoxCase.fbx",
+      "pass": true,
+      "triangles": 5088,
+      "size_m": [
+        0.672,
+        0.486,
+        0.91
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7R_Side13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C7_Side13_BoxCase: duplicate verts=14 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C7_Side13_BoxCase (62 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_BoxCaseDoor.fbx",
+      "pass": true,
+      "triangles": 1412,
+      "size_m": [
+        0.416,
+        0.117,
+        0.444
+      ],
+      "lowest_z": -0.222,
+      "materials": [
+        "M_C7R_Side13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: hidden back-to-back faces: SM_C7_Side13_BoxCaseDoor (26 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.222 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_DomeFrame.fbx",
+      "pass": true,
+      "triangles": 9984,
+      "size_m": [
+        3.76,
+        0.114,
+        3.76
+      ],
+      "lowest_z": -1.88,
+      "materials": [
+        "M_C7R_Side13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=-1.88 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_DomeFresco.fbx",
+      "pass": true,
+      "triangles": 144,
+      "size_m": [
+        3.548,
+        0.0,
+        3.548
+      ],
+      "lowest_z": -1.774,
+      "materials": [
+        "M_C7R_DomeFresco13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: asset lowest point z=-1.774 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

@@ -40,7 +40,9 @@ namespace NullSpace.Puzzles
         public const string StallsDoor = "Socket_FOY_N", MezzRed = "Socket_MEZZ_R", CorridorRed = "Socket_LC1_R";
         internal bool SanctuaryOnly;
         public override string LevelId => SanctuaryOnly ? OperaSanctuaryProgress.Street : Id;
-        public override float TimeoutSeconds => 900f;
+        // recording (-record) runs on a fixed step at about two thirds of real time: the whole opera line then takes
+        // longer than 900 s of real time (review recording 2026-12-21 timed out in P9)
+        public override float TimeoutSeconds => FrameRecorder.Recording ? 1800f : 900f;
 
         /// <summary>Tests: null = the whole run; "P3" / "P4" = switch to act 1 and play only that (P3 stops in box 13 with
         /// the page in hand; P4 stops on the raised lift); "P5" / "P6" / "Inter" = switch to the intermission (P5 stops
@@ -126,8 +128,8 @@ namespace NullSpace.Puzzles
             BeforeCloak = new Vector3(-13.18f, 0f, 3.6f), BeyondCloak = new Vector3(-13.18f, 0f, 6.5f),
             AtCounter = new Vector3(-14.2f, 0f, 6.5f), CounterAim = new Vector3(-14.2f, 1.05f, 7.56f),
             CounterEnd = new Vector3(-11.6f, 0f, 6.5f), BehindCounter = new Vector3(-11.6f, 0f, 8.7f),
-            AtLocker = new Vector3(-13.19f, 0f, 8.7f), LockerAim = new Vector3(-13.19f, 0.98f, 9.65f),
-            NicheAim = new Vector3(-13.19f, 1.42f, 10.05f),
+            AtLocker = new Vector3(-13.4f, 0f, 8.7f), LockerAim = new Vector3(-13.4f, 0.98f, 9.65f),
+            NicheAim = new Vector3(-13.4f, 1.42f, 10.05f),
             CloakInside = new Vector3(-13.18f, 0f, 6.0f), BeyondCloakS = new Vector3(-13.18f, 0f, 2.6f),
             LobbyEast = new Vector3(-12.0f, 0f, 3.48f), BeyondWcE = new Vector3(-8.5f, 0f, 3.48f),
             StairFootE = new Vector3(-4.0f, 0f, 3.6f), AtGate = new Vector3(0f, 0f, 6.6f), GateAim = new Vector3(0f, 1.05f, 7.6f),
@@ -437,6 +439,8 @@ namespace NullSpace.Puzzles
             if (VisitDetours)
             {
                 yield return VisitPrints();
+                if (Passed == false) yield break;
+                yield return VisitPage13();
                 if (Passed == false) yield break;
             }
             Step("I-2. ROTATE the cube +90° about X: its high north door rolls down into a floor hatch");

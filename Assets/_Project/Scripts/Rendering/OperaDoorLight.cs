@@ -9,7 +9,7 @@ namespace NullSpace.Rendering
     // half-finished cue must not promise a destination. Also covers undo and checkpoint loads.
     public sealed class OperaDoorLight : MonoBehaviour
     {
-        public enum Landing { Closed, Foyer, Street }
+        public enum Landing { Closed, Foyer, Street, Box }
         const string Door = "Socket_STAGE_Paint";
         [SerializeField] RoomGraphManager graph;
         [SerializeField] Renderer spill, dust;
@@ -68,6 +68,7 @@ namespace NullSpace.Rendering
             {
                 "Socket_FOY_Main" => Landing.Foyer,
                 "Socket_STREET_S" => Landing.Street,
+                "Socket_LX_14" => Landing.Box, // side quest N2: the box corridor, lit warm like the foyer
                 _ => Landing.Closed
             };
         }

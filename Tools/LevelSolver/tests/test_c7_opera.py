@@ -256,7 +256,9 @@ class OperaAct1Tests(unittest.TestCase):
         self.assertIn('Socket_L13_R', L.initial().disabled)
         self.assertEqual({'Socket_LX_S', 'Socket_LX_13', 'Socket_LX_14'},
                          {s for s, d in L.doors.items() if d.room.rid == 'Room_LCORRX'})
-        self.assertTrue(all(L.kind[s] == 'fixed' for s in ('Socket_LX_S', 'Socket_LX_13', 'Socket_LX_14', 'Socket_L03_N')))
+        self.assertTrue(all(L.kind[s] == 'fixed' for s in ('Socket_LX_S', 'Socket_LX_13', 'Socket_L03_N')))
+        self.assertEqual('stage', L.kind['Socket_LX_14'], 'only the prompt book links it (side quest N2)')
+        self.assertIn('Socket_LX_14', L.initial().disabled)
 
     def test_box_03_back_door_seen_only_from_box_02(self):
         L = self.act1
@@ -332,6 +334,143 @@ class OperaIntermissionTests(unittest.TestCase):
 
     def test_cube_is_the_only_rotatable_room(self):
         self.assertEqual(['Room_CUBE'], [r['roomId'] for r in self.raw['rooms'] if (r.get('rotation') or {}).get('allowedAxes')])
+
+
+class OperaSidePage13Tests(unittest.TestCase):
+    """Side quest N2 (C7_SideQuests_Plan): the 「13」 page on the cube's ceiling, its clip, and the painted door's third
+    landing at corridor door 14. The main line never needs it."""
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = load()
+        cls.inter = level(cls.raw, act='intermission', goal_room='Room_FLYST')
+
+    def test_page_needs_the_cube_upside_down(self):
+        L, m = self.inter, self.inter.ch7
+        take = ('item-take', 'Page_13', 'Ceil_13')
+        s = L.initial()._replace(room='Room_CUBE')
+        offered = []
+        for quarter in range(4):
+            offered.append(take in [mv for mv, _ in L.moves(s)])
+            s = next(ns for mv, ns in L.moves(s) if mv[0] == 'rotate' and mv[-1] in ('+', 1, 'X+'))
+        self.assertFalse(offered[0], 'on entering: 7.7 m up')
+        self.assertFalse(offered[1], 'the main line\'s quarter turn does not bring it down')
+        self.assertTrue(offered[2], 'upside down: at the feet')
+        self.assertEqual('Clip_13', m.item_spare[m.item_ids.index('Page_13')])
+
+    def test_main_line_without_any_side_move(self):
+        r = analyze(self.inter, max_solutions=1, forbid='side')
+        self.assertTrue(r['solvable'])
+        self.assertEqual(29, r['shortest_length'])
+
+    def desk(self, act, second, third=None):
+        """At the desk in `act`, the moon lit, 「月」 and these pages in the cue slots."""
+        L = level(self.raw, act=act)
+        s = L.initial()
+        s = put(L, put(L, s, 'Page_Moon', 'CueSlot_1'), 'Gel_Moon', 'GelPort_13')
+        home = {'Page_13': 'Clip_13', 'Page_Door': 'Clip_Door', 'Page_Street': 'Clip_Street'}
+        for item, slot in home.items():
+            s = put(L, s, item, slot)
+        for item, slot in ((second, 'CueSlot_2'), (third, 'CueSlot_3')):
+            if item:
+                s = put(L, s, item, slot)
+        aims = list(s.aims)
+        aims[L.ch7.spot_ids.index('Spot_13')] = 3
+        return L, L.ch7.settle(s._replace(aims=tuple(aims), room='Room_WINGR'))
+
+    def go(self, L, s):
+        return next((ns for mv, ns in L.moves(s) if mv[0] == 'cue-go'), None)
+
+    def partner(self, L, s):
+        return dict(s.links).get('Socket_STAGE_Paint') if not isinstance(s.links, dict) else s.links.get('Socket_STAGE_Paint')
+
+    def test_thirteen_opens_door_14_and_the_way_back(self):
+        for act in ('act2', 'finale'):
+            L, s = self.desk(act, 'Page_13')
+            s = self.go(L, s)
+            self.assertIsNotNone(s, act)
+            s = s._replace(room='Room_STAGE')
+            there = [ns for mv, ns in L.moves(s) if mv == ('traverse', 'Socket_STAGE_Paint', 'Socket_LX_14')]
+            self.assertEqual(1, len(there), act)
+            self.assertEqual('Room_LCORRX', there[0].room)
+            rooms = {ns.room for mv, ns in L.moves(there[0]) if mv[0] == 'traverse'}
+            self.assertLessEqual({'Room_STAGE', 'Room_LOGE13'}, rooms, 'back through 14, or on into box 13')
+
+    def test_the_later_slot_wins_and_the_finale_still_reaches_the_street(self):
+        L, s = self.desk('finale', 'Page_13', 'Page_Street')
+        s = self.go(L, s)._replace(room='Room_STAGE')
+        moves = [mv for mv, _ in L.moves(s)]
+        self.assertNotIn(('traverse', 'Socket_STAGE_Paint', 'Socket_LX_14'), moves)
+        L, s = self.desk('finale', 'Page_Street', 'Page_Curtain')
+        s = self.go(L, s)._replace(room='Room_STAGE')
+        self.assertIn(('traverse', 'Socket_STAGE_Paint', 'Socket_STREET_S'), [mv for mv, _ in L.moves(s)])
+
+
+class OperaSideTag13Tests(OperaSidePage13Tests):
+    """Side quest N1: box 13's case opens with the 「13」 cue only; the tag reaches the cloakroom within act 2 and opens the
+    compartment that holds ticket 13."""
+    test_page_needs_the_cube_upside_down = test_main_line_without_any_side_move = None
+    test_thirteen_opens_door_14_and_the_way_back = test_the_later_slot_wins_and_the_finale_still_reaches_the_street = None
+
+    def step(self, L, s, move):
+        found = [ns for mv, ns in L.moves(s) if mv == move]
+        self.assertEqual(1, len(found), move)
+        return found[0]
+
+    def test_case_is_shut_in_act_1(self):
+        L = level(self.raw, act='act1')
+        s = L.initial()._replace(room='Room_LOGE13')
+        self.assertNotIn(('item-take', 'Tag_13', 'Case_13'), [mv for mv, _ in L.moves(s)])
+
+    def test_tag_to_ticket_on_foot_within_act_2(self):
+        L, s = self.desk('act2', 'Page_13')
+        s = self.step(L, self.go(L, s)._replace(room='Room_LOGE13'), ('item-take', 'Tag_13', 'Case_13'))
+        for room in ('LCORRX', 'STAGE', 'PIT', 'STALLS', 'FOYER', 'WCORR', 'CLOAK'):
+            s = next(ns for mv, ns in L.moves(s) if mv[0] == 'traverse' and ns.room == 'Room_' + room)
+        ticket = ('item-take', 'Ticket_13', 'Locker13_Niche')
+        self.assertNotIn(ticket, [mv for mv, _ in L.moves(s)])
+        self.step(L, self.step(L, s, ('item-place', 'Tag_13', 'Locker_13')), ticket)
+
+
+    def test_compartment_is_the_rows_last_cell(self):
+        """User 2026-12-20 「挪进去」: 13 is the north row's cell after 12 (same ledge, line and pitch), its door covers its
+        niche like 07's until tag 13 hangs on its holder, and nothing of it is left on the west wall."""
+        cloak = next(r for r in self.raw['rooms'] if r['roomId'] == 'Room_CLOAK')
+        at = {s['id']: s['position'] for s in cloak['itemSlots']}
+        pitch = at['Locker_12']['x'] - at['Locker_11']['x']
+        for k in ('y', 'z'):
+            self.assertAlmostEqual(at['Locker_12'][k], at['Locker_13'][k], 4, k)
+        self.assertAlmostEqual(at['Locker_12']['x'] + pitch, at['Locker_13']['x'], 4)
+        self.assertAlmostEqual(at['Locker_13']['x'], at['Locker13_Niche']['x'], 4)
+        hx = cloak['size']['x'] / 2
+        self.assertLess(at['Locker_13']['x'] + pitch / 2, hx, 'inside the room')
+        doors = {p['id']: p for p in cloak['platforms']}
+        for k in ('y', 'z'):
+            self.assertAlmostEqual(doors['Locker07_Door']['center'][k], doors['Locker13_Door']['center'][k], 4)
+        self.assertEqual(doors['Locker07_Door']['size'], doors['Locker13_Door']['size'])
+        for f in cloak['fixtures']:
+            if f['id'].startswith('Locker13_'):
+                self.assertGreater(f['center']['z'] - f['size']['z'] / 2, 1.9, f['id'] + ' is in the row, not on the west wall')
+        L = level(self.raw, act='act2')
+        m = L.ch7
+        s = L.initial()
+        niche = m.slots['Locker13_Niche']
+        self.assertTrue(m.covered(s, niche), 'the door closes the niche')
+        self.assertFalse(m.covered(put(L, s, 'Tag_13', 'Locker_13'), niche), 'tag 13 on its holder: the door is up')
+
+
+class OperaSideSeat13Tests(unittest.TestCase):
+    """Side quest N3: ticket 13's clip at seat 13 and the tray by the foyer door, both within reach in act 2 and after."""
+    def test_clip_and_tray(self):
+        raw = load()
+        for act in ('act2', 'finale'):
+            L = level(raw, act=act)
+            m = L.ch7
+            s = put(L, L.initial(), 'Ticket_13', 'Tray_13')._replace(room='Room_STALLS')
+            s = next(ns for mv, ns in L.moves(s) if mv == ('item-take', 'Ticket_13', 'Tray_13'))
+            placed = [ns for mv, ns in L.moves(s) if mv == ('item-place', 'Ticket_13', 'Seat13_Clip')]
+            self.assertEqual(1, len(placed), act)
+            self.assertIn(('item-take', 'Ticket_13', 'Seat13_Clip'), [mv for mv, _ in L.moves(placed[0])], 'never locked in')
+            self.assertEqual('Tray_13', m.item_spare[m.item_ids.index('Ticket_13')])
 
 
 if __name__ == '__main__':

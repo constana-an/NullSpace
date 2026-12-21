@@ -1,7 +1,7 @@
 {
-  "hash": "fbcd9696d0ac4c0fcd40491d197b8cb83c6eecfe0045c2328d7811ec275507c7",
+  "hash": "51e0ce68860a258ca28b6ae5d3d2d854ce8903716d34ab7a0db2e2de994baf39",
   "room": "Room_CLOAK",
-  "tris": 14752,
+  "tris": 14992,
   "texelsPerMetre": 47.0,
   "exposure": 1,
   "materials": [
@@ -37,7 +37,7 @@
       "normalMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_N.png",
       "maskMap": "_Project/Art/Chapter7/OperaKit/M1b/T_Opera_M1b_Walnut_Mask.png",
       "slot": "M_C7R_BoxInteriorWalnut",
-      "smoothness": 1.0,
+      "smoothness": 0.5,
       "metallic": 0.0,
       "tint": "#E7D8C8"
     },
@@ -157,7 +157,11 @@
     "Fixture_Lockers_E",
     "Fixture_Locker07_Below",
     "Fixture_Locker07_Above",
-    "Fixture_Locker07_Back"
+    "Fixture_Locker07_Back",
+    "Fixture_Locker13_Below",
+    "Fixture_Locker13_Above",
+    "Fixture_Locker13_Back",
+    "Fixture_Locker13_End"
   ],
   "lights": [
     {
@@ -280,12 +284,12 @@
       "position": [
         1.12,
         3.03,
-        0.73
+        -0.13
       ],
       "target": [
         2.38,
         1.4,
-        0.65
+        -0.21
       ],
       "color": "#FFE4C4",
       "intensity": 0,

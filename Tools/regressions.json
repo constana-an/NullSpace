@@ -31,6 +31,96 @@
       "DoorFrameSlidePlayTests.Connect_B02_RotatedLowWall_NegativeSide"
     ]
   },
+  "c7-side-keep": {
+    "replay": "Sandbox_Opera_Sides_01：拿起 Tag_13 放进 Locker_S，走进 B 换到第二幕，号牌仍在柜里；读档、重开后仍在。拿在手里换幕则落到 Clip_S。拿起和放入各记一枚彩蛋，不出现彩蛋方块，出口不提示。",
+    "watch": [
+      "Scripts/Puzzles/CarrySystem.cs",
+      "Scripts/Puzzles/SideQuestDirector.cs",
+      "Scripts/Rooms/LevelLayoutCh7Carry.cs",
+      "Scripts/Rooms/LevelLayoutCh6Acts.cs",
+      "Data/Levels/Sandbox_Opera_Sides_01.json",
+      "Tests/EditMode/Ch7SideQuestsTests.cs",
+      "Tests/PlayMode/SandboxOperaSidesPlayTests.cs"
+    ],
+    "EditMode": [
+      "Ch7SideQuestsTests.Sandbox_Parses_ZonelessQuests_AndAKeptItem",
+      "Ch7SideQuestsTests.Invalid_ActItemInAKeptItemsSpare"
+    ],
+    "PlayMode": [
+      "SandboxOperaSidesPlayTests.Eggs_ThroughTheItem_NoCube_NoExitHint_BoxEggStillWorks",
+      "SandboxOperaSidesPlayTests.KeptItem_StaysInItsSlotAcrossTheActStart_RestartAndReloadKeepIt",
+      "SandboxOperaSidesPlayTests.KeptItem_InHandAtTheActStart_GoesToItsSpare_UntouchedStays"
+    ]
+  },
+  "c7-page-13": {
+    "replay": "幕间进立方库，抬头能读到天花板南边的「13」，但够不着。连转两次后在脚边拿起，再转两次从 404 出去，放进右侧台的 13 号页夹。第二幕点亮月亮，插「月」「13」拉 GO，画中门通到走廊 14 号门，进 13 号包厢再原路回舞台。换回「门」后仍到前厅，14 号门封死。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.cs",
+      "Scripts/Rendering/OperaDoorLight.cs",
+      "Data/Levels/Level_C7_Opera.json",
+      "Tests/PlayMode/OperaPage13Tests.cs"
+    ],
+    "PlayMode": [
+      "OperaPage13Tests.Page_ReadsFromTheFloor_AndComesToHandOnlyWithTheCubeUpsideDown",
+      "OperaPage13Tests.PaintedDoor_LandsAtDoor14_ComesBack_AndTheFoyerStillWorks"
+    ]
+  },
+  "c7-tag-13": {
+    "replay": "第二幕点亮月亮，插「月」「13」拉 GO，13 号包厢东北角的小柜打开，拿出 13 号号牌。经 14 号门、舞台、乐池、池座、前厅走到衣帽间，从柜台东口进去，挂上北墙那排最后一格（12 号东边、不编号）的牌座，柜门上滑，拿到戏票 13，全程不换幕。另测：拿着号牌进终幕，号牌在柜台托盘上，重置后仍在。主线 07 号柜照常开；01–12 号柜各有号码、柜门和隔条，13 号格的门和同排一样但没有号。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.cs",
+      "Scripts/Editor/C7GreyboxDressing.cs",
+      "Scripts/Puzzles/LevelC7OperaAutoplay.Side13.cs",
+      "Data/Levels/Level_C7_Opera.json",
+      "Tests/PlayMode/OperaTag13Tests.cs"
+    ],
+    "PlayMode": [
+      "OperaTag13Tests.Tag_FromBox13_OpensTheHiddenCompartment",
+      "OperaTag13Tests.Tag_WaitsOnTheCounterAfterAnActChange_AndResetKeepsItThere"
+    ]
+  },
+  "c7-seat-13": {
+    "replay": "第二幕拿 13 号戏票进池座，插进西侧第 6 排靠过道座位旁的票夹。镜头坐到这个座位的坐姿眼高（前排椅背和台框在画面里，不穿墙不穿椅），看台口；灯暗后台口里是舞台，大幕落着，随后升起，露出当前提示本对应的布景。松开再按移动键离座，对准座位可再坐。入座中途 Reset、撤销、暂停、换幕、回主菜单再继续，镜头、视野和移动都恢复。减弱动态时直接暗场，大幕已升起。拿着票穿画中门，票在池座门边的票盘里，人不会自动入座。",
+    "watch": [
+      "Scripts/Puzzles/AudienceSeat.cs",
+      "Scripts/Editor/OperaBackstage.Seat.cs",
+      "Data/Levels/Level_C7_Opera.json",
+      "Tests/PlayMode/OperaSeat13Tests.cs",
+      "Scripts/Puzzles/AudienceSeatView.cs",
+      "Scripts/Rendering/RoomVisibility.cs",
+      "Art/Shaders/SHD_SeatPortal.shader"
+    ],
+    "PlayMode": [
+      "OperaSeat13Tests.Ticket_SitsDown_ShowsTheStage_MoveLeaves_AndTheSeatCanBeTakenAgain",
+      "OperaSeat13Tests.Pause_Undo_Reset_AndAnActStart_GiveTheViewBack",
+      "OperaSeat13Tests.ActStart_LaysAHeldTicketInTheTray_WithoutSitting_AndALoadIsFree",
+      "OperaSeat13Tests.ReducedMotion_GoesStraightThroughTheDark_AndLeavingWorksAtOnce",
+      "OperaSeat13Tests.StageView_IsFromTheSeat_ThroughTheProscenium_AndTheCurtainGoesUp"
+    ]
+  },
+  "c7-side13-art": {
+    "replay": "池座西侧第 6 排票柱、门边票盘架、13 号包厢东北角挂柜都换成正式件，灰盒外观不再露出。绕着走一圈，碰撞和灰盒时一样，没有多出的挡脚。检修道近看顶画画牌，中央有 13 间包厢。各件没有闪烁的共面。衣帽间 13 号格是北墙那排的最后一格（12 号东边）：门、隔条、高度、进出与同排一致，只是门上没号；西墙原位置是平整墙面；挂牌座和暗格底板是柜体胡桃木，不是灰垫。衣帽间 01–13 整排是有厚度的胡桃木框门，01–12 挂铜号牌、深色衬线数字（近看可读），13 号格同样的门不挂牌；07 号柜门照常开合。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.Side13.cs",
+      "Scripts/Editor/OperaBackstage.Seat.cs",
+      "Scripts/Editor/OperaPropCollision.cs",
+      "Art/CompiledOpera/Level_C7_Opera/Room_CLOAK/*",
+      "Art/Chapter7/OperaKit/side13/*",
+      "Tests/EditMode/OperaSide13ArtTests.cs",
+      "Tests/EditMode/OperaStyleTests.cs",
+      "Scripts/Editor/OperaBackstage.Lockers.cs"
+    ],
+    "EditMode": [
+      "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_STALLS\",\"Seat13_Post\",\"SeatPost\")",
+      "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_STALLS\",\"Tray13_Stand\",\"TicketStand\")",
+      "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_LOGE13\",\"Case13_\",\"BoxCase\")",
+      "OperaStyleTests.OperaMasks_KeepMetalAndOcclusionExceptionsAndRouteSmoothnessToBc4",
+      "OperaSide13ArtTests.CloakCompartment_IsTheRowsLastCell",
+      "OperaSide13ArtTests.CloakDoors_AreWalnutWithBrassNumberPlates",
+      "OperaReview1221Tests.Thirteen_IsADarkBrassFigure_ReadableFromTheAisle(\"N3 Seat13_Post\")",
+      "OperaReview1221Tests.Thirteen_IsADarkBrassFigure_ReadableFromTheAisle(\"N3 Tray13_Stand\")"
+    ]
+  },
   "opera-moon": {
     "replay": "从第一幕取指挥棒，乐池升降台到 +0.86 米，走过 108 后看月牙上端和画中月亮，再斜走到台心。两次 GO 后检查 113 分别去前厅与圣殿，重开时恢复月景。",
     "watch": [
@@ -281,6 +371,66 @@
       "SanctuarySidesPlayTests.Labels_UseTheDepthTestedTextShader",
       "SanctuarySidesPlayTests.Vault_AlongTheCeiling_WalksOverTheRibs",
       "OperaBackstageTests.RideFromTheStalls_StepOntoTheGallery_AndReturnToTheFoyer"
+    ]
+  },
+  "c7-held-face": {
+    "replay": "第 7 章拿起号牌、戏票、总谱页（如 Tag_13、Ticket_13、「13」页），手持和按住右键细看时，号码都正对镜头、正着读；胶片、指挥棒、道具的手持姿态不变（试玩评审 2026-12-21 第 3 条）。",
+    "watch": [
+      "Scripts/Puzzles/CarrySystem.cs",
+      "Tests/PlayMode/SandboxOperaCarryPlayTests.cs"
+    ],
+    "PlayMode": [
+      "SandboxOperaCarryPlayTests.HeldTag_ShowsItsCodeUprightToTheEye",
+      "SandboxOperaCarryPlayTests.Inspect_HoldRightMouse_ShowsTheItemUpClose"
+    ]
+  },
+  "c7-pit-pool": {
+    "replay": "P4-2 起追光停在乐池门楣上（107 门牌就在光敏点上）：池座走道和门前看 107 号码清楚，门楣只剩一圈淡光；追光打偏或颜色不对时光斑仍是原来的浓光（试玩评审 2026-12-21 第 4 条，主线原有问题）。",
+    "watch": [
+      "Scripts/Puzzles/LightBeamSystem.cs",
+      "Tests/PlayMode/OperaSpotPoolTests.cs"
+    ],
+    "PlayMode": [
+      "OperaSpotPoolTests.PoolOnTheLintelItLights_LeavesDoor107sNumberReadable",
+      "SandboxOperaSlicePlayTests.MoonTarget_TellsWrongColourFromOffAim"
+    ]
+  },
+  "c7-stalls-call": {
+    "replay": "前厅隔着 104 门看池座、进池座看过道东侧：吊灯升降的池座呼叫杆立在地毯上，有铸铁底座和铜箍，不是悬空的带球斜杆；追光的光柱和光斑不进门洞的穿门视图（盒投影会把它们画成斜杆），进到池座里照常可见（试玩评审 2026-12-21 第 7 条）。",
+    "watch": [
+      "Scripts/Editor/OperaBackstage.Gallery.cs",
+      "Scripts/Puzzles/LightBeamSystem.cs",
+      "Tests/EditMode/OperaReview1221Tests.cs",
+      "Tests/PlayMode/OperaSpotPoolTests.cs"
+    ],
+    "EditMode": [
+      "OperaReview1221Tests.StallsCall_StandsOnTheFloor"
+    ],
+    "PlayMode": [
+      "OperaSpotPoolTests.ThroughViewCaptures_LeaveTheSpotsShaftAndPoolOut"
+    ]
+  },
+  "c7-cloak-curtain": {
+    "replay": "从 105 进衣帽间，入口看寄存格那排：柜台上方的红工作帘下沿在约 2.4 m（含波浪边），01–13 整排看全；帘仍整片悬在柜台上方、无碰撞，客人一侧拿得到 07 号牌（复评 2026-12-21）。",
+    "watch": [
+      "Scripts/Editor/OperaTheatreFinish.cs",
+      "Tests/EditMode/OperaReview1221Tests.cs"
+    ],
+    "EditMode": [
+      "OperaReview1221Tests.CloakCurtain_HangsAboveTheCompartments"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP13_CloakCurtainStaysOverTheCounterAndLeavesTheTagReachable"
+    ]
+  },
+  "c7-cloak-locker-sheen": {
+    "replay": "从 105 进衣帽间，入口机位 row_entry 看寄存格：07 号格上半部（号牌门上方）不再有白色圆光斑，整排胡桃木为缎面（复评 2026-12-21，原因是 Room_CLOAK 胡桃木 smoothness 1.0 把壁灯/房间点光的 GGX 高光集中成一块）。",
+    "watch": [
+      "Art/CompiledOpera/Level_C7_Opera/Room_CLOAK/manifest.json",
+      "Tests/EditMode/OperaReview1221Tests.cs"
+    ],
+    "EditMode": [
+      "OperaReview1221Tests.CloakLockerWalnut_LeavesNoHighlightPatch"
     ]
   }
 }

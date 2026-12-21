@@ -132,6 +132,7 @@ namespace NullSpace.Puzzles
             var clips = new Vector3(17.0f,.85f,51.35f);
             Step("P8. Moon and door pages at the prompt desk");
             yield return Slot("CueSlot_1",Page,first,false);
+            if (VisitDetours) yield return VisitBox13(second);
             yield return Slot(ClipDoor,DoorPage,clips,true);
             yield return Slot("CueSlot_2",DoorPage,second,false);
             yield return PullGo(FoyerDoor);

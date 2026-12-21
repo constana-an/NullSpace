@@ -284,6 +284,8 @@ namespace NullSpace.Rooms
                 ItemLayout item = FindItem(a.id).item;
                 if (item == null)
                     throw new FormatException($"{label}: items names unknown item '{a.id}'.");
+                if (item.keep)
+                    throw new FormatException($"{label}: item '{a.id}' keeps its place across acts (\"keep\": true); an act cannot place it.");
                 if (!seen.Add(a.id))
                     throw new FormatException($"{label}: item '{a.id}' is listed twice.");
                 if (string.IsNullOrEmpty(a.slot))
@@ -306,6 +308,15 @@ namespace NullSpace.Rooms
                 }
                 holder[pair.Value] = pair.Key;
             }
+            // a kept item must always have its spare free at an act start
+            foreach (RoomLayout room in rooms)
+                foreach (ItemLayout i in room?.items ?? new List<ItemLayout>())
+                {
+                    if (i == null || !i.keep || string.IsNullOrEmpty(i.spare) || i.spare == i.slot) continue;
+                    foreach (ActItemLayout a in act.items ?? new List<ActItemLayout>())
+                        if (a?.slot == i.spare)
+                            throw new FormatException($"{label}: item '{a.id}' starts in slot '{a.slot}', the spare of kept item '{i.id}'.");
+                }
             seen.Clear();
             foreach (ActPlatformLayout a in act.platforms ?? new List<ActPlatformLayout>())
             {
@@ -370,15 +381,32 @@ namespace NullSpace.Rooms
                     throw new FormatException($"{label} is missing 'nameKey'.");
                 if (HasActs ? ActIndex(q.act) < 0 || string.IsNullOrEmpty(q.act) : !string.IsNullOrEmpty(q.act))
                     throw new FormatException(HasActs ? $"{label} names unknown act '{q.act}'." : $"{label} names act '{q.act}' but the level has no acts.");
-                if (string.IsNullOrEmpty(q.zone) || Zone(q.zone) == null)
+                bool zoned = !string.IsNullOrEmpty(q.zone);
+                if (zoned && Zone(q.zone) == null)
                     throw new FormatException($"{label} names unknown zone '{q.zone}'.");
-                if (!zonesUsed.Add(q.zone))
+                if (zoned && !zonesUsed.Add(q.zone))
                     throw new FormatException($"{label}: zone '{q.zone}' already belongs to another side quest.");
-                if (q.egg == null || !q.egg.IsPresent)
-                    throw new FormatException($"{label} is missing 'egg'.");
-                ValidateQuestBox(q.egg, $"{label} egg", requireSize: true);
-                if (ZoneOf(q.egg.roomId) != q.zone)
-                    throw new FormatException($"{label}: its egg is in room '{q.egg.roomId}', outside zone '{q.zone}'.");
+                int forms = (q.HasEggBox ? 1 : 0) + (string.IsNullOrEmpty(q.eggSlot) ? 0 : 1) + (string.IsNullOrEmpty(q.eggItem) ? 0 : 1);
+                if (forms == 0)
+                    throw new FormatException($"{label} is missing 'egg' (or 'eggSlot' / 'eggItem').");
+                if (forms > 1)
+                    throw new FormatException($"{label} has more than one of 'egg', 'eggSlot' and 'eggItem'.");
+                if (q.HasEggBox)
+                {
+                    ValidateQuestBox(q.egg, $"{label} egg", requireSize: true);
+                    if (zoned && ZoneOf(q.egg.roomId) != q.zone)
+                        throw new FormatException($"{label}: its egg is in room '{q.egg.roomId}', outside zone '{q.zone}'.");
+                }
+                if (!string.IsNullOrEmpty(q.eggSlot) && FindItemSlot(q.eggSlot).slot == null)
+                    throw new FormatException($"{label}: eggSlot names unknown item slot '{q.eggSlot}'.");
+                if (!string.IsNullOrEmpty(q.eggItem) && FindItem(q.eggItem).item == null)
+                    throw new FormatException($"{label}: eggItem names unknown item '{q.eggItem}'.");
+                foreach (string item in q.items ??= new List<string>())
+                    if (FindItem(item).item == null)
+                        throw new FormatException($"{label}: items names unknown item '{item}'.");
+                foreach (string code in q.cues ??= new List<string>())
+                    if (Cue(code) == null)
+                        throw new FormatException($"{label}: cues names unknown cue '{code}'.");
                 if (q.display != null && q.display.IsPresent) ValidateQuestBox(q.display, $"{label} display", requireSize: false);
             }
         }
@@ -534,10 +562,20 @@ namespace NullSpace.Rooms
         public string nameKey;
         /// <summary>The act it belongs to (required when the level has acts).</summary>
         public string act;
-        /// <summary>Its own zone: entering any room of it = discovered.</summary>
+        /// <summary>Its own zone: entering any room of it = discovered. Optional (Ch7): no zone = never "discovered", no exit hint.</summary>
         public string zone;
-        /// <summary>The pick-up box (room-local bottom centre + size).</summary>
+        /// <summary>The pick-up box (room-local bottom centre + size). Exactly one of egg / eggSlot / eggItem.</summary>
         public RoomBoxLayout egg = new RoomBoxLayout();
+        /// <summary>Ch7: found when this item slot holds an item (one it accepts).</summary>
+        public string eggSlot;
+        /// <summary>Ch7: found when this item is first in the player's hand.</summary>
+        public string eggItem;
+        /// <summary>Ch7: the items that belong to this quest only (solver <c>--forbid side</c>: the main line never needs them).</summary>
+        public List<string> items = new List<string>();
+        /// <summary>Ch7: the cue codes that belong to this quest only (same use).</summary>
+        public List<string> cues = new List<string>();
+
+        public bool HasEggBox => egg != null && egg.IsPresent;
         /// <summary>Optional: where the egg is shown at the ending once found (size unused).</summary>
         public RoomBoxLayout display = new RoomBoxLayout();
 

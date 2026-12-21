@@ -65,6 +65,10 @@ namespace NullSpace.Rendering
         /// each one showing the film one more time inside itself (the "endless corridor" depth).</summary>
         [SerializeField] int sameRoomDepth = 4;
 
+        /// <summary>The room the view is in while a presentation shows another room than the body's (Ch7 side quest N3: the
+        /// stage, seen from the stalls). Null = the player's room, as everywhere else.</summary>
+        public RoomShell ViewRoom { get; set; }
+
         sealed class SocketEntry
         {
             public string Socket;
@@ -363,7 +367,7 @@ namespace NullSpace.Rendering
                 CheckBodies();
             }
 
-            RoomShell playerRoom = graph != null ? graph.PlayerRoom : null;
+            RoomShell playerRoom = ViewRoom != null ? ViewRoom : graph != null ? graph.PlayerRoom : null;
             if (playerRoom == null && m_LastPlayerRoom == null && m_Player != null && graph != null)
                 playerRoom = graph.FindRoomContaining(m_Player.transform.position, 0.6f);
             if (playerRoom != null && playerRoom != m_LastPlayerRoom) { m_LastPlayerRoom = playerRoom; dirty = true; }

@@ -125,6 +125,24 @@ namespace NullSpace.Rooms
                     slotItem[item.slot] = item.id;
                 }
             }
+            // side-quest items (keep / spare): checked once every authored slot is known
+            foreach (RoomLayout room in rooms)
+            {
+                if (room == null) continue;
+                foreach (ItemLayout item in room.items)
+                {
+                    if (string.IsNullOrEmpty(item.spare)) continue;
+                    string prefix = $"Level '{levelId}' room '{room.roomId}' item '{item.id}'";
+                    if (!item.keep)
+                        throw new FormatException($"{prefix}: 'spare' needs \"keep\": true.");
+                    if (!slots.TryGetValue(item.spare, out var spare))
+                        throw new FormatException($"{prefix}: spare '{item.spare}' is not an item slot of this level.");
+                    if (!spare.slot.Accepts(item.kind, item.code))
+                        throw new FormatException($"{prefix}: spare '{item.spare}' does not take it ({spare.slot.AcceptsText}).");
+                    if (slotItem.TryGetValue(item.spare, out string other) && other != item.id)
+                        throw new FormatException($"{prefix}: spare '{item.spare}' already holds item '{other}'.");
+                }
+            }
         }
 
         void ValidateItemSlot(RoomLayout room, ItemSlotLayout s, Dictionary<string, (RoomLayout room, DoorLayout door)> sockets, string prefix)
@@ -185,6 +203,17 @@ namespace NullSpace.Rooms
         public string code;
         /// <summary>The item slot it starts in.</summary>
         public string slot;
+        /// <summary>
+        /// Side-quest item (<c>C7_SideQuests_Plan</c> Q0): an act start leaves it where it is instead of the act table
+        /// placing it; in hand, or in a slot the act table gives another item, it goes to <see cref="spare"/> (else
+        /// <see cref="slot"/>). Reset / zone reset return it to its place at the act start. Acts may not list it.
+        /// </summary>
+        public bool keep;
+        /// <summary>With <see cref="keep"/>: where it goes at an act start when it cannot stay. Empty = <see cref="slot"/>.</summary>
+        public string spare;
+
+        /// <summary>The slot a kept item falls back to.</summary>
+        public string SpareSlot => string.IsNullOrEmpty(spare) ? slot : spare;
     }
 
     /// <summary>Ch7 carry §3.2 what a slot takes: empty = any item; <see cref="kind"/> only that kind; plus <see cref="code"/> only that one.</summary>

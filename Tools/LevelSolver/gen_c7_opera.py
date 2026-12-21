@@ -246,15 +246,18 @@ def wcorr():
 # has a niche closed by a small door (a platform driven by Locker_07): tag 07 on its holder -> the door slides up ->
 # the ticket in the niche. Numbers are signs above the lockers (info puzzle: numbers only, concept §0).
 LOCKERS = 12
-LOCKER_W = 0.42
+# side quest N1 (user 2026-12-20 "挪进去"): compartment 13 is the row's last cell, east of 12, with no number on its door.
+# Thirteen cells of 0.39 m (5.07 m) fill the north wall (5.1 m) the way the twelve of 0.42 m did; 07 sits on the axis.
+ROW = LOCKERS + 1
+LOCKER_W = 0.39
 LOCKER_FACE = 2.0     # local z of the lockers' front face (north wall at +2.5)
 LEDGE_TOP = 0.9
-NICHE = (1.3, 1.75)   # niche 07 bottom / top (local y)
+NICHE = (1.3, 1.75)   # niche 07 / 13 bottom / top (local y)
 TICKET_LOCKER = 7
 
 
 def locker_x(i):
-    return -LOCKER_W * LOCKERS / 2 + LOCKER_W * (i - 0.5)
+    return -LOCKER_W * ROW / 2 + LOCKER_W * (i - 0.5)
 
 
 def cloak():
@@ -263,34 +266,49 @@ def cloak():
     r['doors'] = [door('Socket_CLOAK_S', 'South', local_x(r, CLOAK_DOOR_X))]
     hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001   # 1 mm off the walls: float32 must stay inside the room
     xl, xr = locker_x(TICKET_LOCKER) - LOCKER_W / 2, locker_x(TICKET_LOCKER) + LOCKER_W / 2
+    x13l, x13r = locker_x(ROW) - LOCKER_W / 2, locker_x(ROW) + LOCKER_W / 2
+    assert -hx < locker_x(1) - LOCKER_W / 2 and x13r < hx, 'the row fits the wall'
     top = 2.2
     r['fixtures'] = [
         block('CloakCounter', -hx, 1.0, 0, 1.0, -0.72, 0.14),
         block('LockerLedge', -hx, hx, 0, LEDGE_TOP, 1.6, hz),
         block('Lockers_W', -hx, xl, LEDGE_TOP, top, LOCKER_FACE, hz),
-        block('Lockers_E', xr, hx, LEDGE_TOP, top, LOCKER_FACE, hz),
+        block('Lockers_E', xr, x13l, LEDGE_TOP, top, LOCKER_FACE, hz),
         block('Locker07_Below', xl, xr, LEDGE_TOP, NICHE[0], LOCKER_FACE, hz),
         block('Locker07_Above', xl, xr, NICHE[1], top, LOCKER_FACE, hz),
         block('Locker07_Back', xl, xr, NICHE[0], NICHE[1], hz - 0.1, hz),
+        # side quest N1: compartment 13, the last cell of the row, built like 07 (its niche behind a door); the 1.4 cm
+        # left between its east side and the wall is the row's end board
+        block('Locker13_Below', x13l, hx, LEDGE_TOP, NICHE[0], LOCKER_FACE, hz),
+        block('Locker13_Above', x13l, hx, NICHE[1], top, LOCKER_FACE, hz),
+        block('Locker13_Back', x13l, x13r, NICHE[0], NICHE[1], hz - 0.1, hz),
+        block('Locker13_End', x13r, hx, NICHE[0], NICHE[1], LOCKER_FACE, hz),
     ]
     slots = [{'id': 'Counter_C', 'position': V(-0.8, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag'},
               'nameKey': 'c7.slot.counter'}]
-    for i in range(1, LOCKERS + 1):
+    for i in range(1, ROW + 1):
         # lock (2026-12-09): the attendant keeps the tag, the compartment stays open (and the act-1 state stays small)
         slots.append({'id': f'Locker_{i:02d}', 'position': V(locker_x(i), LEDGE_TOP, 1.8), 'yaw': 180,
                       'accepts': {'kind': 'tag', 'code': f'{i:02d}'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.25, 0.3),
                       'lock': True})
-    slots.append({'id': 'Locker07_Niche', 'position': V(locker_x(TICKET_LOCKER), NICHE[0] + 0.01, (LOCKER_FACE + hz - 0.1) / 2),
-                  'yaw': 180, 'accepts': {'kind': 'ticket'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.3, 0.3)})
+    for i in (TICKET_LOCKER, ROW):
+        slots.append({'id': f'Locker{i:02d}_Niche', 'position': V(locker_x(i), NICHE[0] + 0.01, (LOCKER_FACE + hz - 0.1) / 2),
+                      'yaw': 180, 'accepts': {'kind': 'ticket', 'code': '13'} if i == ROW else {'kind': 'ticket'},
+                      'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.3, 0.3)})
+    # N1: the tray on the counter only takes tag 13 (it waits there when an act starts with it in hand), then compartment
+    # 13's holder (Locker_13, above, 'lock' like the other twelve) and niche.
+    slots.append({'id': 'Counter_13', 'position': V(0.2, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag', 'code': '13'},
+                  'nameKey': 'c7.slot.counter'})
     r['itemSlots'] = slots
     r['items'] = [
+        {'id': 'Ticket_13', 'kind': 'ticket', 'code': '13', 'slot': 'Locker13_Niche', 'keep': True, 'spare': 'Tray_13'},
         {'id': 'Tag_07', 'kind': 'tag', 'code': '07', 'slot': 'Counter_C'},
         {'id': 'Ticket_07', 'kind': 'ticket', 'code': '07', 'slot': 'Locker07_Niche'},
     ]
-    # the niche's door: in front of the lockers' face, slides up 0.5 m while tag 07 hangs on its holder
-    r['platforms'] = [{'id': 'Locker07_Door', 'center': V(locker_x(TICKET_LOCKER), NICHE[0], LOCKER_FACE - 0.05),
+    # the niches' doors: in front of the lockers' face, each slides up 0.5 m while its tag hangs on its holder
+    r['platforms'] = [{'id': f'Locker{i:02d}_Door', 'center': V(locker_x(i), NICHE[0], LOCKER_FACE - 0.05),
                        'size': V(LOCKER_W, NICHE[1] - NICHE[0], 0.1), 'axis': 'Y', 'stops': [0, 0.5], 'initialStop': 0,
-                       'speed': 1.0, 'drivenBy': f'Locker_{TICKET_LOCKER:02d}'}]
+                       'speed': 1.0, 'drivenBy': f'Locker_{i:02d}'} for i in (TICKET_LOCKER, ROW)]
     return r
 
 
@@ -324,6 +342,9 @@ PARTITION = (0.9, 1.6, 1.1)   # elevation, height, width
 # the north end, a lectern with a page clip (the act's free-the-hands place for the 「月」 page).
 LC1_DOOR_Z = {1: 20.15, 2: 24.0}
 LC1_W_Z = 25.0
+
+
+SEAT13_Z, SEAT13_POST = 0.98, (-1.18, -0.98)  # N3, STALLS-local: the post stands before row 05's aisle seat (z 0.3-0.9)
 
 
 def stalls():
@@ -366,7 +387,19 @@ def stalls():
     # restart / the next act's start, Ch7_Stage_Machinery_Contract §8)
     fx.append({'id': 'Sensor_Pit', 'type': 'Sensor', 'face': 'North', 'center': V(0, PIT_SENSOR_Y, hz),
                'powers': ['Socket_STALLS_PIT'], 'latch': True})
+    # side quest N3: seat 13 is the aisle seat of west row 05. A slim post just before it carries the ticket clip (the view
+    # from the seat is the AudienceSeat component, Editor/OperaBackstage.Seat.cs). The tray inside the foyer door is
+    # where ticket 13 waits when an act starts with it in hand: not the clip itself, which counts as having sat down.
+    fx.append(block('Seat13_Post', *SEAT13_POST, 0, 0.9, SEAT13_Z - 0.1, SEAT13_Z + 0.1))
+    fx.append(block('Tray13_Stand', -2.1, -1.7, 0, 1.0, -hz + 0.1, -hz + 0.5))
     r['fixtures'] = fx
+    ticket13 = {'kind': 'ticket', 'code': '13'}
+    r['itemSlots'] = [
+        {'id': 'Seat13_Clip', 'position': V(sum(SEAT13_POST) / 2, 0.9, SEAT13_Z), 'yaw': 0, 'accepts': ticket13,
+         'nameKey': 'c7.slot.seatClip', 'size': V(0.2, 0.25, 0.22)},
+        {'id': 'Tray_13', 'position': V(-1.9, 1.0, -hz + 0.3), 'yaw': 180, 'accepts': ticket13,
+         'nameKey': 'c7.slot.ticketTray', 'size': V(0.3, 0.25, 0.3)},
+    ]
     return r
 
 
@@ -466,7 +499,9 @@ def lcorrx():
     r['doors'] = [
         door('Socket_LX_S', 'South', 0),
         door('Socket_LX_13', 'East', local_z(r, LX_13_Z)),
-        door('Socket_LX_14', 'East', local_z(r, LX_14_Z)),           # sealed: behind it would be box 14
+        # sealed: behind it would be box 14. Side quest N2: the 「13」 page opens it onto the stage's painted door (Stage
+        # kind, so only the prompt book ever links it; disabled until that cue runs).
+        door('Socket_LX_14', 'East', local_z(r, LX_14_Z), 'Stage', enabled=False),
     ]
     r['fixtures'] = [block('Bench_LX', -1.499, -0.9, 0, 0.45, -1.5, 1.5)]
     return r
@@ -478,6 +513,8 @@ def lcorrx():
 # wall looks through the stage's east window across the stage to the FLY red door. Its own red door (P7, act 2) is
 # sealed until then (enabled false; act 2's table opens it).
 LOGE13 = (12.5, 16.1, 48.1, 51.7, 7.6, 3.7)
+
+CASE13 = (1.08, 1.74)   # N1's wall case, local x (clear of the red door 13 on the east wall, z < 1.2)
 
 
 def loge13():
@@ -494,14 +531,25 @@ def loge13():
     r['fixtures'] = [
         {'id': 'LEDGE13', 'type': 'Block', 'center': V(-1.19, 0.45, 1.49), 'size': V(1.18, 0.9, 0.58)},
         {'id': 'RACK13', 'type': 'Block', 'center': V(0.375, 0.5, 1.49), 'size': V(1.15, 1.0, 0.58)},
+        # side quest N1: a small case hung in the free north-east corner, over the chair, shut until the prompt book's 「13」 runs
+        block('Case13_Base', CASE13[0], CASE13[1], 1.0, 1.1, 1.4, 1.78),
+        block('Case13_W', CASE13[0], CASE13[0] + 0.12, 1.1, 1.55, 1.4, 1.78),
+        block('Case13_E', CASE13[1] - 0.12, CASE13[1], 1.1, 1.55, 1.4, 1.78),
+        block('Case13_Top', CASE13[0], CASE13[1], 1.55, 1.7, 1.4, 1.78),
     ]
+    case_x = (CASE13[0] + CASE13[1]) / 2
     r['itemSlots'] = [
         {'id': 'Seat_13', 'position': V(-1.2, 0.9, 1.5), 'yaw': 0, 'accepts': {'kind': 'score'}, 'nameKey': 'c7.slot.shelf'},
         {'id': 'GelPort_13', 'position': V(-0.8, 1.45, 0.6), 'yaw': -90, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gel'},
         {'id': 'GelRack_1', 'position': V(0.1, 1.0, 1.5), 'yaw': 0, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gelRack'},
         {'id': 'GelRack_2', 'position': V(0.65, 1.0, 1.5), 'yaw': 0, 'accepts': {'kind': 'gel'}, 'nameKey': 'c7.slot.gelRack'},
+        {'id': 'Case_13', 'position': V(case_x, 1.11, 1.61), 'yaw': 0, 'accepts': {'kind': 'tag', 'code': '13'},
+         'nameKey': 'c7.slot.case', 'size': V(0.3, 0.3, 0.3)},
     ]
+    r['platforms'] = [{'id': 'Case13_Door', 'center': V(case_x, 1.1, 1.345), 'size': V(CASE13[1] - CASE13[0] - 0.24, 0.45, 0.1),
+                       'axis': 'Y', 'stops': [0, 0.5], 'initialStop': 0, 'speed': 1.0}]
     r['items'] = [
+        {'id': 'Tag_13', 'kind': 'tag', 'code': '13', 'slot': 'Case_13', 'keep': True, 'spare': 'Counter_13'},
         {'id': 'Page_Moon', 'kind': 'score', 'code': 'moon', 'slot': 'Seat_13'},
         # DEVIATION: in acts 0-1 the gels wait in the fly gallery's crate (FLY is sealed until act 2, whose table puts
         # them on this rack): act 1 does not use them, and loose gels multiplied the solver's act-1 states by ~12.
@@ -732,6 +780,10 @@ PAINT_ROWS = ((2.45, '★◐★'), (1.9, '◐★★'), (1.35, '★★◐'))   # 
 PAINT_RIGHT_ROW = 1                        # ◐★★ = the programme's mark (ItemMarks programme:mss)
 HOLDER_Z = 9.95                            # the three holders north of the rows (left, facing the painting; world z)
 CLIP_CODES = (('moon', '◐'), ('street', '≡'), ('door', '∩'), ('curtain', '♫'))   # ItemMarks
+# Side quest N2 (C7_SideQuests_Plan): the 「13」 page hangs under the cube's ceiling at its south edge (cube-local): in
+# sight on entering, 7.7 m up. The quarter turn P5 needs (north wall down) lifts it higher still; a half turn lays the
+# ceiling down under the player. Clear of hatch 404 (x 0) when the south wall is the floor.
+PAGE_13 = (2.6, 7.69, -3.2)
 
 
 def wingr():
@@ -766,6 +818,9 @@ def wingr():
         elif code == 'door':
             slot['powers'] = ['Socket_FS_E']
         slots.append(slot)
+    # side quest N2: the 「13」 page's clip, apart from the four, on the desk between the prompter's folder and them
+    slots.append({'id': 'Clip_13', 'position': V(dx0 + 0.3, DESK_H, CLIP_13_Z), 'yaw': -90,
+                  'accepts': {'kind': 'score', 'code': '13'}, 'nameKey': 'c7.slot.pageClip', 'size': V(0.34, 0.3, 0.34)})
     r['itemSlots'] = slots
     # the roll front: 0.1 m in front of the cubbies, up 0.6 m when open (act 2), static (stops set by act starts only)
     r['platforms'] = [{'id': 'PromptRoll', 'center': V(dx0 - 0.06, DESK_H + CUBBY_H / 2, (DESK_Z0 + cz[-1] + 0.3) / 2),
@@ -778,6 +833,7 @@ DESK_D, DESK_H = 0.7, 0.9
 DESK_Z0, DESK_Z1 = -3.2, 2.6              # WINGR-local: the desk runs along the east wall
 CUBBY_H = 0.4
 CLIP_Z0 = 0.7                             # the four clips on the desk's north half
+CLIP_13_Z = 0.33                          # N2's clip, just south of them: clear of the desk's folder and wall shelf
 
 
 def wingl():
@@ -829,6 +885,9 @@ def cube():
     r = room('Room_CUBE', x0, x1, z0, z1, STAGE_Y, h, name='c7.room.cube')
     r['rotation'] = {'allowedAxes': ['X'], 'initialQuarterTurns': 0, 'safetyMargin': 0.4}
     r['doors'] = [door('Socket_CUBE_S', 'South', 0), door('Socket_CUBE_H', 'North', 0, elevation=CUBE_H_SILL)]
+    r['itemSlots'] = [{'id': 'Ceil_13', 'position': V(*PAGE_13), 'yaw': 0, 'accepts': {'kind': 'score', 'code': '13'},
+                       'nameKey': 'c7.slot.pageClip', 'size': V(0.34, 0.3, 0.34)}]
+    r['items'] = [{'id': 'Page_13', 'kind': 'score', 'code': '13', 'slot': 'Ceil_13', 'keep': True, 'spare': 'Clip_13'}]
     return r
 
 
@@ -897,6 +956,8 @@ def intermission_signs():
     for i, (_code, mark) in enumerate(CLIP_CODES):
         out.append({'text': mark, 'position': V(wx, STAGE_Y + 1.45, (WINGR[2] + WINGR[3]) / 2 + CLIP_Z0 + 0.5 * i),
                     'yawDegrees': 90, 'letterHeight': 0.26})
+    out.append({'text': '13', 'position': V(wx, STAGE_Y + 1.45, (WINGR[2] + WINGR[3]) / 2 + CLIP_13_Z),
+                'yawDegrees': 90, 'letterHeight': 0.26})
     out.append({'text': '◐', 'position': V((MOON_STAND[0] + MOON_STAND[1]) / 2, STAGE_Y + 1.7, STAGE[2] + 0.03),
                 'yawDegrees': 180, 'letterHeight': 0.4})
     out.append({'text': '≡ ∩', 'position': V(WINGL[0] + 0.03, STAGE_Y + 2.9, (WINGL[2] + WINGL[3]) / 2),
@@ -1026,7 +1087,21 @@ def add_opera_finale(data):
         {'code': 'street', 'nameKey': 'c7.cue.street', 'requires': [require_paint],
          'effects': [{'connect': [paint, street_end]}]},
         {'code': 'curtain', 'nameKey': 'c7.cue.curtain',
-         'effects': [{'platform': 'GrandCurtain', 'stop': 1}, {'reveal': street_end}]}]
+         'effects': [{'platform': 'GrandCurtain', 'stop': 1}, {'reveal': street_end}]},
+        # side quest N2: the painted door's third landing, the second-lap corridor's door 14, beside box 13
+        {'code': '13', 'nameKey': 'c7.cue.box13',
+         'requires': [{'revealed': paint, 'nameKey': 'c7.thing.paintedDoor'}, require_paint],
+         'effects': [{'enable': 'Socket_LX_14'}, {'connect': [paint, 'Socket_LX_14']}, {'platform': 'Case13_Door', 'stop': 1}]}]
+    data['sideQuests'] = [{'id': 'c7.side.page13', 'nameKey': 'c7.side.page13', 'act': 'intermission', 'eggItem': 'Page_13',
+                           'items': ['Page_13'], 'cues': ['13'],
+                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -1.45)}},
+                          # N1: tag 13 from box 13's case (cue 「13」 opens it) -> compartment 13 -> ticket 13
+                          {'id': 'c7.side.ticket13', 'nameKey': 'c7.side.ticket13', 'act': 'act2', 'eggItem': 'Ticket_13',
+                           'items': ['Tag_13', 'Ticket_13'],
+                           'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -0.95)}},
+                          # N3: ticket 13 in seat 13's clip -> the audience's view of the stage as the player left it
+                          {'id': 'c7.side.seat13', 'nameKey': 'c7.side.seat13', 'act': 'act2', 'eggSlot': 'Seat13_Clip',
+                           'items': ['Ticket_13'], 'display': {'roomId': 'Room_LOGE13', 'center': V(-1.45, 0, -0.45)}}]
     # After the interval each table starts from the earned items; the finale starts through the real foyer door.
     second = deepcopy(data['acts'][-1])
     second.update(id='act2', nameKey='c7.act.act2', startVia='Socket_FLY_S')

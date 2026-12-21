@@ -15,7 +15,7 @@ import check_ch7  # noqa: E402
 import check_level_json  # noqa: E402
 
 LEVELS = os.path.join(ROOT, 'Assets', '_Project', 'Data', 'Levels')
-SANDBOXES = ('Sandbox_Opera_Carry_01', 'Sandbox_Opera_Slice_01', 'Sandbox_Opera_Acts_01')
+SANDBOXES = ('Sandbox_Opera_Carry_01', 'Sandbox_Opera_Slice_01', 'Sandbox_Opera_Acts_01', 'Sandbox_Opera_Sides_01')
 
 
 def text(name):
@@ -129,6 +129,26 @@ class Ch7CheckTests(unittest.TestCase):
         room(bad, 'Room_A')['items'].append({'id': 'Gel_Blue', 'kind': 'gel', 'code': 'moonblue', 'slot': 'Shelf_2'})
         self.expect(bad, "Level 'Sandbox_Opera_Acts_01': Act 'two': item 'Gel_Amber' starts in slot 'Shelf_2', which "
                          "item 'Gel_Blue' also starts in this act.")
+
+    def test_kept_side_items(self):
+        """C7_SideQuests_Plan Q0: keep / spare, same text as LevelLayout.ValidateCarry / ValidateActStage."""
+        sides = json.loads(text('Sandbox_Opera_Sides_01'))
+        tag = lambda lv: next(i for i in room(lv, 'Room_A')['items'] if i['id'] == 'Tag_13')
+        bad = copy.deepcopy(sides)
+        tag(bad)['keep'] = False
+        self.expect(bad, "Level 'Sandbox_Opera_Sides_01' room 'Room_A' item 'Tag_13': 'spare' needs \"keep\": true.")
+        bad = copy.deepcopy(sides)
+        tag(bad)['spare'] = 'Clip_X'
+        self.expect(bad, "Level 'Sandbox_Opera_Sides_01' room 'Room_A' item 'Tag_13': spare 'Clip_X' is not an item slot "
+                         "of this level.")
+        bad = copy.deepcopy(sides)
+        tag(bad)['spare'] = 'Shelf_1'
+        self.expect(bad, "Level 'Sandbox_Opera_Sides_01' room 'Room_A' item 'Tag_13': spare 'Shelf_1' does not take it "
+                         "(kind gel).")
+        bad = copy.deepcopy(sides)
+        bad['acts'][1]['items'].append({'id': 'Tag_13', 'slot': 'Clip_S'})
+        self.expect(bad, "Level 'Sandbox_Opera_Sides_01': Act 'two': item 'Tag_13' keeps its place across acts "
+                         "(\"keep\": true); an act cannot place it.")
 
     def test_keys(self):
         t = text('Sandbox_Opera_Slice_01').replace('"accepts": { "kind": "gel" }, "nameKey": "c7.slot.gelRack"',

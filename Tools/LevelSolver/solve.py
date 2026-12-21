@@ -1039,7 +1039,7 @@ def parse_forbid(spec, level):
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in known):
             raise ValueError(f'Use {verb} or {verb}:ID (a pool {verb} id)')
         return lambda move: move[0] == verb and (len(parts) == 1 or move[1] == parts[1])
-    if verb in ('item', 'cue', 'go', 'spot'):   # Ch7: item[:ID], cue[:CODE], go, spot[:ID[:AIM]]
+    if verb in ('item', 'cue', 'go', 'spot', 'side'):   # Ch7: item[:ID], cue[:CODE], go, spot[:ID[:AIM]], side
         from ch7_model import parse_forbid as ch7_forbid
         return ch7_forbid(parts, level)
     if verb == 'zone-reset':

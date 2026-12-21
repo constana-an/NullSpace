@@ -72,12 +72,18 @@ namespace NullSpace.EditorTools
 
         // ------------------------------------------------------------------------------------------ compartments
 
+        /// <summary>Codes whose compartment carries no number: side quest N1's 13, the last cell of the cloakroom row (user
+        /// 2026-12-20: in the row, like the others, the blank plate only noticed on a closer look).</summary>
+        public static readonly HashSet<string> UnnumberedCodes = new HashSet<string> { "13" };
+
         /// <summary>
         /// Cloakroom lockers (P2b act 0 review, user 2026-12-09): a platform driven by a coded item slot (locker 07's
         /// door, <c>drivenBy: Locker_07</c>) is one compartment of a row; every other slot of that room taking the same
         /// kind with a code gets a matching render-only door at the same offset from its slot, with its code on it, and
-        /// thin dividers separate the columns from the slot height up to the tallest Block behind them. The moving
-        /// door carries its own number (a child of the platform), so opening it never hides the number.
+        /// thin dividers separate the columns from the slot height up to the tallest Block behind them. A moving door
+        /// carries its own number (a child of the platform), so opening it never hides the number. A row may hold more
+        /// than one moving door (N1's 13): the row is dressed once, from the first, and a slot that drives a door of its
+        /// own gets no static one. <see cref="UnnumberedCodes"/> get the door without the number.
         /// </summary>
         static void BuildCompartments(LevelBuildContext ctx)
         {
@@ -88,28 +94,53 @@ namespace NullSpace.EditorTools
             foreach (RoomLayout room in ctx.Level.rooms)
             {
                 if (room.platforms == null || room.itemSlots == null || !ctx.Rooms.TryGetValue(room.roomId, out Transform root)) continue;
+                var dressed = new HashSet<string>();
                 foreach (PlatformLayout p in room.platforms)
                 {
                     ItemSlotLayout driver = room.itemSlots.Find(s => s.id == p.drivenBy);
-                    if (driver?.accepts == null || string.IsNullOrEmpty(driver.accepts.code)) continue;
-                    MovingPlatform moving = null;
-                    foreach (MovingPlatform m in root.GetComponentsInChildren<MovingPlatform>(true)) if (m.Id == p.id) moving = m;
+                    if (driver?.accepts == null || string.IsNullOrEmpty(driver.accepts.code) || dressed.Contains(driver.id)) continue;
+                    // a row = the slots beside the driver, facing the same way at the same depth and height. A tray on the
+                    // counter is no part of it.
+                    bool InRow(ItemSlotLayout s) => s != driver && s.accepts != null && s.accepts.kind == driver.accepts.kind
+                        && !string.IsNullOrEmpty(s.accepts.code) && Mathf.Approximately(s.yaw, driver.yaw)
+                        && Mathf.Abs(s.position.z - driver.position.z) < 0.01f && Mathf.Abs(s.position.y - driver.position.y) < 0.01f;
+                    if (!room.itemSlots.Exists(InRow)) continue;
+                    MovingPlatform Moving(string id)
+                    {
+                        foreach (MovingPlatform m in root.GetComponentsInChildren<MovingPlatform>(true)) if (m.Id == id) return m;
+                        return null;
+                    }
+                    MovingPlatform moving = Moving(p.id);
                     if (moving == null) continue;
                     Renderer deck = moving.transform.Find($"Platform_{p.id}_Deck")?.GetComponent<Renderer>();
                     Transform geometry = root.Find(GreyboxRoomBuilder.GeometryName) ?? root;
                     Vector3 offset = p.center + Vector3.up * (p.size.y * 0.5f) - driver.position; // door centre from its slot
                     float front = -p.size.z * 0.5f - 0.004f;
                     float letter = Mathf.Min(p.size.x, p.size.y) * 0.42f;
-                    Number(moving.transform, $"{CompartmentPrefix}Number_{driver.accepts.code}", new Vector3(0f, 0f, front), driver.accepts.code, letter);
+                    void Numbered(Transform parent, Vector3 at, string code)
+                    {
+                        if (!UnnumberedCodes.Contains(code)) Number(parent, $"{CompartmentPrefix}Number_{code}", at, code, letter);
+                    }
+                    Numbered(moving.transform, new Vector3(0f, 0f, front), driver.accepts.code);
+                    dressed.Add(driver.id);
                     var columns = new List<float> { driver.position.x };
                     foreach (ItemSlotLayout s in room.itemSlots)
                     {
-                        if (s == driver || s.accepts == null || s.accepts.kind != driver.accepts.kind || string.IsNullOrEmpty(s.accepts.code)) continue;
+                        if (!InRow(s)) continue;
                         columns.Add(s.position.x);
+                        PlatformLayout own = room.platforms.Find(o => o.drivenBy == s.id);
+                        if (own != null)
+                        {
+                            // its own moving door (the row's look comes from the platform deck, as 07's)
+                            dressed.Add(s.id);
+                            MovingPlatform m = Moving(own.id);
+                            if (m != null) Numbered(m.transform, new Vector3(0f, 0f, -own.size.z * 0.5f - 0.004f), s.accepts.code);
+                            continue;
+                        }
                         Vector3 c = s.position + offset;
                         Renderer panel = Box(geometry, $"{CompartmentPrefix}Door_{s.accepts.code}", c, p.size - new Vector3(0.002f, 0.002f, 0.002f), cube,
                             deck != null ? deck.sharedMaterial : divider, false);
-                        Number(panel.transform.parent, $"{CompartmentPrefix}Number_{s.accepts.code}", c + new Vector3(0f, 0f, front), s.accepts.code, letter);
+                        Numbered(panel.transform.parent, c + new Vector3(0f, 0f, front), s.accepts.code);
                     }
                     columns.Sort();
                     float half = columns.Count > 1 ? (columns[1] - columns[0]) * 0.5f : p.size.x * 0.5f;

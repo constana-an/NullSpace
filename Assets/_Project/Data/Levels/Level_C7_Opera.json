@@ -802,12 +802,12 @@
           "id": "Lockers_W",
           "type": "Block",
           "center": {
-            "x": -1.2745,
+            "x": -1.372,
             "y": 1.55,
             "z": 2.2495
           },
           "size": {
-            "x": 2.549,
+            "x": 2.354,
             "y": 1.3,
             "z": 0.499
           }
@@ -816,12 +816,12 @@
           "id": "Lockers_E",
           "type": "Block",
           "center": {
-            "x": 1.4845,
+            "x": 1.17,
             "y": 1.55,
             "z": 2.2495
           },
           "size": {
-            "x": 2.129,
+            "x": 1.95,
             "y": 1.3,
             "z": 0.499
           }
@@ -830,12 +830,12 @@
           "id": "Locker07_Below",
           "type": "Block",
           "center": {
-            "x": 0.21,
+            "x": 0.0,
             "y": 1.1,
             "z": 2.2495
           },
           "size": {
-            "x": 0.42,
+            "x": 0.39,
             "y": 0.4,
             "z": 0.499
           }
@@ -844,12 +844,12 @@
           "id": "Locker07_Above",
           "type": "Block",
           "center": {
-            "x": 0.21,
+            "x": 0.0,
             "y": 1.975,
             "z": 2.2495
           },
           "size": {
-            "x": 0.42,
+            "x": 0.39,
             "y": 0.45,
             "z": 0.499
           }
@@ -858,14 +858,70 @@
           "id": "Locker07_Back",
           "type": "Block",
           "center": {
-            "x": 0.21,
+            "x": 0.0,
             "y": 1.525,
             "z": 2.449
           },
           "size": {
-            "x": 0.42,
+            "x": 0.39,
             "y": 0.45,
             "z": 0.1
+          }
+        },
+        {
+          "id": "Locker13_Below",
+          "type": "Block",
+          "center": {
+            "x": 2.347,
+            "y": 1.1,
+            "z": 2.2495
+          },
+          "size": {
+            "x": 0.404,
+            "y": 0.4,
+            "z": 0.499
+          }
+        },
+        {
+          "id": "Locker13_Above",
+          "type": "Block",
+          "center": {
+            "x": 2.347,
+            "y": 1.975,
+            "z": 2.2495
+          },
+          "size": {
+            "x": 0.404,
+            "y": 0.45,
+            "z": 0.499
+          }
+        },
+        {
+          "id": "Locker13_Back",
+          "type": "Block",
+          "center": {
+            "x": 2.34,
+            "y": 1.525,
+            "z": 2.449
+          },
+          "size": {
+            "x": 0.39,
+            "y": 0.45,
+            "z": 0.1
+          }
+        },
+        {
+          "id": "Locker13_End",
+          "type": "Block",
+          "center": {
+            "x": 2.542,
+            "y": 1.525,
+            "z": 2.2495
+          },
+          "size": {
+            "x": 0.014,
+            "y": 0.45,
+            "z": 0.499
           }
         }
       ],
@@ -886,7 +942,7 @@
         {
           "id": "Locker_01",
           "position": {
-            "x": -2.31,
+            "x": -2.34,
             "y": 0.9,
             "z": 1.8
           },
@@ -906,7 +962,7 @@
         {
           "id": "Locker_02",
           "position": {
-            "x": -1.89,
+            "x": -1.95,
             "y": 0.9,
             "z": 1.8
           },
@@ -926,7 +982,7 @@
         {
           "id": "Locker_03",
           "position": {
-            "x": -1.47,
+            "x": -1.56,
             "y": 0.9,
             "z": 1.8
           },
@@ -946,7 +1002,7 @@
         {
           "id": "Locker_04",
           "position": {
-            "x": -1.05,
+            "x": -1.17,
             "y": 0.9,
             "z": 1.8
           },
@@ -966,7 +1022,7 @@
         {
           "id": "Locker_05",
           "position": {
-            "x": -0.63,
+            "x": -0.78,
             "y": 0.9,
             "z": 1.8
           },
@@ -986,7 +1042,7 @@
         {
           "id": "Locker_06",
           "position": {
-            "x": -0.21,
+            "x": -0.39,
             "y": 0.9,
             "z": 1.8
           },
@@ -1006,7 +1062,7 @@
         {
           "id": "Locker_07",
           "position": {
-            "x": 0.21,
+            "x": 0.0,
             "y": 0.9,
             "z": 1.8
           },
@@ -1026,7 +1082,7 @@
         {
           "id": "Locker_08",
           "position": {
-            "x": 0.63,
+            "x": 0.39,
             "y": 0.9,
             "z": 1.8
           },
@@ -1046,7 +1102,7 @@
         {
           "id": "Locker_09",
           "position": {
-            "x": 1.05,
+            "x": 0.78,
             "y": 0.9,
             "z": 1.8
           },
@@ -1066,7 +1122,7 @@
         {
           "id": "Locker_10",
           "position": {
-            "x": 1.47,
+            "x": 1.17,
             "y": 0.9,
             "z": 1.8
           },
@@ -1086,7 +1142,7 @@
         {
           "id": "Locker_11",
           "position": {
-            "x": 1.89,
+            "x": 1.56,
             "y": 0.9,
             "z": 1.8
           },
@@ -1106,7 +1162,7 @@
         {
           "id": "Locker_12",
           "position": {
-            "x": 2.31,
+            "x": 1.95,
             "y": 0.9,
             "z": 1.8
           },
@@ -1124,9 +1180,29 @@
           "lock": true
         },
         {
+          "id": "Locker_13",
+          "position": {
+            "x": 2.34,
+            "y": 0.9,
+            "z": 1.8
+          },
+          "yaw": 180,
+          "accepts": {
+            "kind": "tag",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.locker",
+          "size": {
+            "x": 0.3,
+            "y": 0.25,
+            "z": 0.3
+          },
+          "lock": true
+        },
+        {
           "id": "Locker07_Niche",
           "position": {
-            "x": 0.21,
+            "x": 0.0,
             "y": 1.31,
             "z": 2.1995
           },
@@ -1140,9 +1216,50 @@
             "y": 0.3,
             "z": 0.3
           }
+        },
+        {
+          "id": "Locker13_Niche",
+          "position": {
+            "x": 2.34,
+            "y": 1.31,
+            "z": 2.1995
+          },
+          "yaw": 180,
+          "accepts": {
+            "kind": "ticket",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.locker",
+          "size": {
+            "x": 0.3,
+            "y": 0.3,
+            "z": 0.3
+          }
+        },
+        {
+          "id": "Counter_13",
+          "position": {
+            "x": 0.2,
+            "y": 1.0,
+            "z": -0.29
+          },
+          "yaw": 180,
+          "accepts": {
+            "kind": "tag",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.counter"
         }
       ],
       "items": [
+        {
+          "id": "Ticket_13",
+          "kind": "ticket",
+          "code": "13",
+          "slot": "Locker13_Niche",
+          "keep": true,
+          "spare": "Tray_13"
+        },
         {
           "id": "Tag_07",
           "kind": "tag",
@@ -1160,12 +1277,12 @@
         {
           "id": "Locker07_Door",
           "center": {
-            "x": 0.21,
+            "x": 0.0,
             "y": 1.3,
             "z": 1.95
           },
           "size": {
-            "x": 0.42,
+            "x": 0.39,
             "y": 0.45,
             "z": 0.1
           },
@@ -1177,6 +1294,27 @@
           "initialStop": 0,
           "speed": 1.0,
           "drivenBy": "Locker_07"
+        },
+        {
+          "id": "Locker13_Door",
+          "center": {
+            "x": 2.34,
+            "y": 1.3,
+            "z": 1.95
+          },
+          "size": {
+            "x": 0.39,
+            "y": 0.45,
+            "z": 0.1
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            0.5
+          ],
+          "initialStop": 0,
+          "speed": 1.0,
+          "drivenBy": "Locker_13"
         }
       ]
     },
@@ -1689,6 +1827,74 @@
             "Socket_STALLS_PIT"
           ],
           "latch": true
+        },
+        {
+          "id": "Seat13_Post",
+          "type": "Block",
+          "center": {
+            "x": -1.08,
+            "y": 0.45,
+            "z": 0.98
+          },
+          "size": {
+            "x": 0.2,
+            "y": 0.9,
+            "z": 0.2
+          }
+        },
+        {
+          "id": "Tray13_Stand",
+          "type": "Block",
+          "center": {
+            "x": -1.9,
+            "y": 0.5,
+            "z": -12.7
+          },
+          "size": {
+            "x": 0.4,
+            "y": 1.0,
+            "z": 0.4
+          }
+        }
+      ],
+      "itemSlots": [
+        {
+          "id": "Seat13_Clip",
+          "position": {
+            "x": -1.08,
+            "y": 0.9,
+            "z": 0.98
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "ticket",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.seatClip",
+          "size": {
+            "x": 0.2,
+            "y": 0.25,
+            "z": 0.22
+          }
+        },
+        {
+          "id": "Tray_13",
+          "position": {
+            "x": -1.9,
+            "y": 1.0,
+            "z": -12.7
+          },
+          "yaw": 180,
+          "accepts": {
+            "kind": "ticket",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.ticketTray",
+          "size": {
+            "x": 0.3,
+            "y": 0.25,
+            "z": 0.3
+          }
         }
       ]
     },
@@ -2210,8 +2416,9 @@
           "socketId": "Socket_LX_14",
           "wall": "East",
           "offset": 2.3,
-          "kind": "Fixed",
-          "label": "14"
+          "kind": "Stage",
+          "label": "14",
+          "enabled": false
         }
       ],
       "planOffset": {
@@ -2309,6 +2516,62 @@
             "y": 1.0,
             "z": 0.58
           }
+        },
+        {
+          "id": "Case13_Base",
+          "type": "Block",
+          "center": {
+            "x": 1.41,
+            "y": 1.05,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.66,
+            "y": 0.1,
+            "z": 0.38
+          }
+        },
+        {
+          "id": "Case13_W",
+          "type": "Block",
+          "center": {
+            "x": 1.14,
+            "y": 1.325,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.12,
+            "y": 0.45,
+            "z": 0.38
+          }
+        },
+        {
+          "id": "Case13_E",
+          "type": "Block",
+          "center": {
+            "x": 1.68,
+            "y": 1.325,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.12,
+            "y": 0.45,
+            "z": 0.38
+          }
+        },
+        {
+          "id": "Case13_Top",
+          "type": "Block",
+          "center": {
+            "x": 1.41,
+            "y": 1.625,
+            "z": 1.59
+          },
+          "size": {
+            "x": 0.66,
+            "y": 0.15,
+            "z": 0.38
+          }
         }
       ],
       "itemSlots": [
@@ -2363,9 +2626,58 @@
             "kind": "gel"
           },
           "nameKey": "c7.slot.gelRack"
+        },
+        {
+          "id": "Case_13",
+          "position": {
+            "x": 1.41,
+            "y": 1.11,
+            "z": 1.61
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "tag",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.case",
+          "size": {
+            "x": 0.3,
+            "y": 0.3,
+            "z": 0.3
+          }
+        }
+      ],
+      "platforms": [
+        {
+          "id": "Case13_Door",
+          "center": {
+            "x": 1.41,
+            "y": 1.1,
+            "z": 1.345
+          },
+          "size": {
+            "x": 0.42,
+            "y": 0.45,
+            "z": 0.1
+          },
+          "axis": "Y",
+          "stops": [
+            0,
+            0.5
+          ],
+          "initialStop": 0,
+          "speed": 1.0
         }
       ],
       "items": [
+        {
+          "id": "Tag_13",
+          "kind": "tag",
+          "code": "13",
+          "slot": "Case_13",
+          "keep": true,
+          "spare": "Counter_13"
+        },
         {
           "id": "Page_Moon",
           "kind": "score",
@@ -3683,6 +3995,25 @@
             "y": 0.3,
             "z": 0.34
           }
+        },
+        {
+          "id": "Clip_13",
+          "position": {
+            "x": 2.599,
+            "y": 0.9,
+            "z": 0.33
+          },
+          "yaw": -90,
+          "accepts": {
+            "kind": "score",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
         }
       ],
       "platforms": [
@@ -4056,7 +4387,38 @@
         ],
         "initialQuarterTurns": 0,
         "safetyMargin": 0.4
-      }
+      },
+      "itemSlots": [
+        {
+          "id": "Ceil_13",
+          "position": {
+            "x": 2.6,
+            "y": 7.69,
+            "z": -3.2
+          },
+          "yaw": 0,
+          "accepts": {
+            "kind": "score",
+            "code": "13"
+          },
+          "nameKey": "c7.slot.pageClip",
+          "size": {
+            "x": 0.34,
+            "y": 0.3,
+            "z": 0.34
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "Page_13",
+          "kind": "score",
+          "code": "13",
+          "slot": "Ceil_13",
+          "keep": true,
+          "spare": "Clip_13"
+        }
+      ]
     },
     {
       "roomId": "Room_UNDER",
@@ -5574,6 +5936,16 @@
       "letterHeight": 0.26
     },
     {
+      "text": "13",
+      "position": {
+        "x": 18.47,
+        "y": 2.3,
+        "z": 50.23
+      },
+      "yawDegrees": 90,
+      "letterHeight": 0.26
+    },
+    {
       "text": "◐",
       "position": {
         "x": 11.0,
@@ -5668,6 +6040,92 @@
           "reveal": "Socket_STREET_S"
         }
       ]
+    },
+    {
+      "code": "13",
+      "nameKey": "c7.cue.box13",
+      "requires": [
+        {
+          "revealed": "Socket_STAGE_Paint",
+          "nameKey": "c7.thing.paintedDoor"
+        },
+        {
+          "powered": "Socket_STAGE_Paint",
+          "nameKey": "c7.thing.paintedDoor"
+        }
+      ],
+      "effects": [
+        {
+          "enable": "Socket_LX_14"
+        },
+        {
+          "connect": [
+            "Socket_STAGE_Paint",
+            "Socket_LX_14"
+          ]
+        },
+        {
+          "platform": "Case13_Door",
+          "stop": 1
+        }
+      ]
+    }
+  ],
+  "sideQuests": [
+    {
+      "id": "c7.side.page13",
+      "nameKey": "c7.side.page13",
+      "act": "intermission",
+      "eggItem": "Page_13",
+      "items": [
+        "Page_13"
+      ],
+      "cues": [
+        "13"
+      ],
+      "display": {
+        "roomId": "Room_LOGE13",
+        "center": {
+          "x": -1.45,
+          "y": 0.0,
+          "z": -1.45
+        }
+      }
+    },
+    {
+      "id": "c7.side.ticket13",
+      "nameKey": "c7.side.ticket13",
+      "act": "act2",
+      "eggItem": "Ticket_13",
+      "items": [
+        "Tag_13",
+        "Ticket_13"
+      ],
+      "display": {
+        "roomId": "Room_LOGE13",
+        "center": {
+          "x": -1.45,
+          "y": 0.0,
+          "z": -0.95
+        }
+      }
+    },
+    {
+      "id": "c7.side.seat13",
+      "nameKey": "c7.side.seat13",
+      "act": "act2",
+      "eggSlot": "Seat13_Clip",
+      "items": [
+        "Ticket_13"
+      ],
+      "display": {
+        "roomId": "Room_LOGE13",
+        "center": {
+          "x": -1.45,
+          "y": 0.0,
+          "z": -0.45
+        }
+      }
     }
   ],
   "goal": {

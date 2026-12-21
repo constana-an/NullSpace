@@ -41,16 +41,21 @@ def garment(mesh, y, top, cloth, slope, length):
         mesh.box((x-.079,y+.019+slope*z,top-z),(.017,.025,.025),DARK_STONE,bevel=.006)
 
 
+# 衣钩（试玩评审 2026-12-21）：整排往南挪 0.86 m，站在柜台前看北墙那排 13 格不被大衣挡住，东口通路宽度不变。
+HOOKS = (-.969,-.349,.271,.891)
+
+
 def coat_rail(mesh, room):
-    wall_box(mesh,room,"East",.81,2.123,.039,2.140,.102,.233,WALNUT)
+    wall_box(mesh,room,"East",-.05,2.123,.039,2.140,.102,.233,WALNUT)
     x = 2.358
-    for y in (-.109,.51,1.131,1.751):
+    for y in HOOKS:
         tube(mesh,[(2.50,y,2.121),(x,y,2.08),(2.264,y,2.123),(2.22,y,2.218)],.032,GILT,12)
         wall_box(mesh,room,"East",y,2.138,.106,.079,.064,.134,EDGE,.012)
         # 挂钩下是无字的固定存衣牌，靠位置区分，避开 07 柜的玩法提示。
         mesh.box((2.462,y,1.982),(.033,.091,.077),GILT,bevel=.012)
-    for y,cloth,slant,length in ((-.109,"CloakBlue",-.014,1.20),(.51,"CloakBrown",.036,1.33),
-                                  (1.751,"M1bShawl",-.037,1.09)):
+    # 三件挂在南边三个钩上，最北的钩留空。
+    for y,cloth,slant,length in ((HOOKS[0],"CloakBlue",-.014,1.20),(HOOKS[1],"CloakBrown",.036,1.33),
+                                  (HOOKS[2],"M1bShawl",-.037,1.09)):
         tube(mesh,[(2.228,y,2.184),(2.182,y,2.175),(2.173,y,2.129),
                    (2.202,y-.022,2.071),(2.204,y,2.022)],.014,GILT,8)
         garment(mesh,y,2.026,cloth,slant,length)
@@ -86,20 +91,25 @@ def build(buffers, room, config, origin, sources):
         u = x+(i/5-.5)*(w-.061)
         shell.box((u,front-.016,.499),(.059,.046,.716),EDGE,bevel=.006,grain_axis=2)
         shell.box((u,front-.04,.518),(.017,.012,.662),GILT,bevel=.002)
-    # The runtime dividers end at y=1.880. Project 12 mm past them.
-    for i in range(-5,7):
-        u = .42*i
+    # 柜格从关卡读：北墙一排 13 格（支线 N1 的 13 号是最后一格，用户 2026-12-20），07 与 13 号有会上滑的门。
+    holders = sorted(xyz(s["position"]).x for s in room["itemSlots"] if s["id"].startswith("Locker_"))
+    assert len(holders) == 13, holders
+    cell = holders[1]-holders[0]
+    sliding = [xyz(p["center"]).x for p in room["platforms"] if p["id"].startswith("Locker")]
+    # The runtime dividers end at y=1.880. Project 12 mm past them. Between cells only (the row's ends meet the walls);
+    # above the ledge rail they stop beside a sliding door.
+    for k in range(1,len(holders)):
+        u = holders[k]-cell/2
         for z,h,mat in ((1.095,.362,EDGE),(1.905,.268,WALNUT),(2.116,.089,GILT)):
-            if i in (0,1) and z > 1.3:
+            if z > 1.3 and any(abs(abs(u-x)-cell/2) < 1e-3 for x in sliding):
                 continue
             shell.box((u,1.94,z),(.029,.144,h),mat,bevel=.004,grain_axis=2)
     for z,h,mat in ((.87,.044,EDGE),(.825,.027,GILT)):
         shell.box((0,1.597,z),(5.06,.04,h),mat,bevel=.004,grain_axis=0)
-    for i in range(11):
-        u = .42*(i-5)+.21
-        shell.box((u,1.591,.433),(.389,.034,.647),EDGE,bevel=.007,grain_axis=2)
-        shell.box((u,1.571,.432),(.351,.021,.594),WALNUT,bevel=.006,grain_axis=2)
-    for y in (-.109,.51,1.131,1.751):
+    for u in holders[1:]:
+        shell.box((u,1.591,.433),(cell-.031,.034,.647),EDGE,bevel=.007,grain_axis=2)
+        shell.box((u,1.571,.432),(cell-.069,.021,.594),WALNUT,bevel=.006,grain_axis=2)
+    for y in HOOKS:
         for off in (-.055,.055):
             tube(shell,[(2.429,y,2.138+off),(2.403,y,2.138+off)],.012,GILT,8)
         tube(shell,[(2.463,y,2.052),(2.367,y,2.044),(2.284,y,2.10)],.016,EDGE,8)

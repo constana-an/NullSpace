@@ -278,6 +278,33 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(CarrySystem.HeldOffset, tag.localPosition);
         }
 
+        /// <summary>Review 2026-12-21: a held tag showed only its edge (its code lay flat on the top face). Held and
+        /// inspected, the code faces the eye, upright.</summary>
+        [UnityTest]
+        public IEnumerator HeldTag_ShowsItsCodeUprightToTheEye()
+        {
+            yield return Begin();
+            yield return TakeTag();
+            Transform tag = S.ItemView(A.Tag).transform;
+            Transform label = tag.GetComponentInChildren<TextMesh>(true).transform;
+            Transform eye = Camera.transform;
+            void Readable(string pose)
+            {
+                Vector3 look = (label.position - eye.position).normalized;
+                Assert.Greater(Vector3.Dot(label.forward, look), .9f, pose + ": the code faces the eye");
+                Assert.Greater(Vector3.Dot(label.up, eye.up), .8f, pose + ": the code stands upright");
+            }
+            Readable("held");
+            Press(m_Mouse.rightButton);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(S.Inspecting);
+            Readable("inspected");
+            Release(m_Mouse.rightButton);
+            yield return null;
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator Autoplay_MainSolution_Passes()
         {

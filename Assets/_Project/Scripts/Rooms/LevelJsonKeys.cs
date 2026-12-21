@@ -84,7 +84,7 @@ namespace NullSpace.Rooms
         static readonly string[] LampKeys = { "id", "socket", "position", "yaw" };
         static readonly string[] LampSocketKeys = { "id", "position", "shoji" };
         // Ch7 carry §3
-        static readonly string[] ItemKeys = { "id", "kind", "code", "slot" };
+        static readonly string[] ItemKeys = { "id", "kind", "code", "slot", "keep", "spare" };
         static readonly string[] ItemSlotKeys = { "id", "position", "yaw", "accepts", "powers", "lock", "nameKey", "size" };
         static readonly string[] ItemAcceptsKeys = { "kind", "code" };
         // Ch7 stage machinery §1
@@ -116,7 +116,7 @@ namespace NullSpace.Rooms
         static readonly string[] ActBodyKeys = { "id", "roomId", "position", "yaw" };
         static readonly string[] ActValveKeys = { "id", "full", "locked" };
         static readonly string[] ActInletKeys = { "id", "open" };
-        static readonly string[] SideQuestKeys = { "id", "nameKey", "act", "zone", "egg", "display" };
+        static readonly string[] SideQuestKeys = { "id", "nameKey", "act", "zone", "egg", "display", "eggSlot", "eggItem", "items", "cues" };
         static readonly string[] QuestBoxKeys = { "roomId", "center", "size" };
         static readonly string[] StandingDoorFaceKeys =
             { "socketId", "kind", "type", "enabled", "discovered", "powered", "passes", "maxObjectSize" };

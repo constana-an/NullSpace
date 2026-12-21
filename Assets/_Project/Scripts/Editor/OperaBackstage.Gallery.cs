@@ -15,7 +15,7 @@ namespace NullSpace.EditorTools
             return part;
         }
 
-        static void BuildChandelier(LevelBuildContext ctx)
+        static void BuildChandelier(LevelBuildContext ctx, Material side13)
         {
             const string roomId = "Room_STALLS";
             var rig = Mount(ctx.Rooms[roomId], "ChandelierGallery", new Vector3(3.3f, 0f, -9.8f));
@@ -62,7 +62,11 @@ namespace NullSpace.EditorTools
             var handle = Handle(footboard,"RiderPull",new Vector3(.69f,.98f,-.2f),lift,-1);
             handle.AttachCable(cable,pulley,crown);
             // The independent calls keep both ends usable after a fall or a checkpoint restore.
-            Handle(rig,"StallsCall",new Vector3(-1.28f,1.12f,-.23f),lift,0);
+            var stallsCall = Handle(rig,"StallsCall",new Vector3(-1.28f,1.12f,-.23f),lift,0).transform;
+            // review 2026-12-21: the stalls' call stood 8 cm off the carpet, a bare rod with a ball (through door 104 it
+            // read as a stray slanted pole); a cast-iron foot and a brass collar stand it on the floor
+            Part(stallsCall,"Cast foot",PrimitiveType.Cylinder,new Vector3(0,-1.12f+.017f,.07f),new Vector3(.22f,.015f,.22f),iron);
+            Part(stallsCall,"Foot collar",PrimitiveType.Cylinder,new Vector3(0,-1.12f+.029f+.03f,.07f),new Vector3(.085f,.03f,.085f),brass);
             Handle(rig,"GalleryCall",new Vector3(-.76f,height+1.23f,1.48f),lift,1);
             float deckY = height + .075f;
             // Keep the original walk's collision and riding surface. The
@@ -112,11 +116,13 @@ namespace NullSpace.EditorTools
             // A gilded ceiling medallion faces the viewer at the far end of the gallery.
             var rose = Mount(rig,"CeilingRose",new Vector3(0,10.9f,4.28f));
             rose.localRotation = Quaternion.Euler(-72f,0,0);
-            var rim = Part(rose,"Gilt moulding",PrimitiveType.Cylinder,Vector3.zero,new Vector3(3.7f,.045f,3.7f),brass);
-            rim.localRotation = Quaternion.Euler(90f,0,0);
-            var fresco = Part(rose,"DomeFresco",PrimitiveType.Cylinder,new Vector3(0,0,-.045f),
-                new Vector3(3.56f,.03f,3.56f),TheatreMaterial("DomeFresco"));
-            fresco.localRotation = rim.localRotation;
+            // Close to, the painting has what the dome above lacks: the house in plan, with a thirteenth box.
+            Side13(rose, "DomeFrame", Vector3.zero, side13).name = "Gilt moulding";
+            var fresco = Mount(rose, "DomeFresco", new Vector3(0, 0, -.048f));
+            fresco.localRotation = Quaternion.Euler(90f, 0, 0); // up = into the ceiling, as the old disc
+            var painting = Side13(rose, "DomeFresco", Vector3.zero, Fresco13Material());
+            painting.name = "Painting";
+            painting.SetParent(fresco, true);
             PoolOfLight(rig,"Gallery work light",new Vector3(-.52f,9.1f,3.1f),4.5f,3f);
         }
 

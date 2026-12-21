@@ -125,6 +125,14 @@ class Ch7Model:
         self.item_kind = {k: items[k].get('kind') for k in self.item_ids}
         self.item_code = {k: items[k].get('code') or '' for k in self.item_ids}
         self.item_authored = tuple(items[k]['slot'] for k in self.item_ids)
+        # side-quest items (C7_SideQuests_Plan Q0): kept across act starts, else to their spare (CarrySystem.ApplyAct)
+        self.item_keep = tuple(bool(items[k].get('keep')) for k in self.item_ids)
+        self.item_spare = tuple(items[k].get('spare') or items[k]['slot'] for k in self.item_ids)
+        quests = raw.get('sideQuests') or []
+        self.side_items = frozenset(i for q in quests for i in q.get('items') or []) | frozenset(
+            q['eggItem'] for q in quests if q.get('eggItem'))
+        self.side_slots = frozenset(q['eggSlot'] for q in quests if q.get('eggSlot'))
+        self.side_cues = frozenset(c for q in quests for c in q.get('cues') or [])
         for k, slot in zip(self.item_ids, self.item_authored):
             if slot not in self.slots:
                 raise ValueError(f'item {k}: unknown slot {slot}')
@@ -257,6 +265,13 @@ class Ch7Model:
                 (concealed.discard if over['revealed'] else concealed.add)(sid)
         return items, aims, stops, frozenset(disabled), frozenset(concealed)
 
+    def kept_items(self, before, start):
+        """CarrySystem.ApplyAct for kept items: each stays in its slot unless another item starts there (or it is in
+        hand); then it goes to its spare."""
+        claimed = {place for place, keep in zip(start, self.item_keep) if not keep}
+        return tuple((was if was != 'hand' and was not in claimed else spare) if keep else place
+                     for place, was, keep, spare in zip(start, before, self.item_keep, self.item_spare))
+
     def power_override(self, state):
         """Act power pins (sockets[].powered) of the current act: (forced on, forced off)."""
         act = self.act(getattr(state, 'act', 0))
@@ -277,6 +292,7 @@ class Ch7Model:
         from pose24 import initial
         L = self.L
         items, aims, stops, disabled, concealed = self.start_values(index)
+        items = self.kept_items(state.items, items)
         act = self.act(index)
         undiscover = {s['id'] for s in act.get('sockets') or [] if s.get('discovered') is False}
         poses = tuple(initial(r.rotation) if r.axes else 0 for r in L.rooms.values())
@@ -666,11 +682,17 @@ class Ch7Model:
 
 
 def parse_forbid(parts, level):
-    """--forbid item[:ID] / cue[:CODE] / spot[:ID[:AIM]] / go (chapter 7)."""
+    """--forbid item[:ID] / cue[:CODE] / spot[:ID[:AIM]] / go / side (chapter 7)."""
     m = level.ch7
     verb = parts[0].lower()
     if m is None:
         raise ValueError(f'--forbid {verb} needs a chapter 7 level')
+    if verb == 'side':   # C7_SideQuests_Plan Q0: every move of a side quest's items, egg slots or cue pages
+        if len(parts) > 1:
+            raise ValueError('Use side (every side quest)')
+        names = m.side_items | m.side_slots
+        return lambda move: (move[0] in ('item-take', 'item-place', 'item-swap') and any(n in names for n in move[1:])) or (
+            move[0] == 'cue-go' and any(c in m.side_cues for c in move[2]))
     if verb == 'item':
         names = set(m.item_ids) | set(m.slots)
         if len(parts) > 2 or (len(parts) == 2 and parts[1] not in names):

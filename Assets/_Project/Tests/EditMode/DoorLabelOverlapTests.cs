@@ -42,6 +42,8 @@ namespace NullSpace.Tests.EditMode
                     || n.StartsWith("Sign_") || n == ArtLevelNumeral.ObjectName || n == GreyboxRoomBuilder.GateSignName)
                     return p;
             }
+            // a line drawn again just beside itself (a thicker stroke) is one label with it
+            while (t.parent != null && t.parent.TryGetComponent(out TextMesh _)) t = t.parent;
             return t.TryGetComponent(out TextMesh _) ? t : null;
         }
 
