@@ -8,8 +8,9 @@ namespace NullSpace.EditorTools
 {
     public static partial class OperaBackstage
     {
-        /// <summary>Height of the cut figures on the post's and the tray's small brass plates.</summary>
-        public const float Seat13NumberHeight = .03f;
+        /// <summary>Height of the cut figures on the post's and the tray's brass plates: about two thirds of the old black
+        /// signs' white figures, so "13" reads from the aisle 3-4 m off (re-review 2026-12-21: 3 cm did not; the old white figures were about 8 and 11.5 cm).</summary>
+        public const float Seat13NumberHeight = .062f, Tray13NumberHeight = .08f;
         /// <summary>Side quest N3's view, stalls-local: seat 13's seated eye, and where it looks (the proscenium).</summary>
         public static readonly Vector3 SeatEyeLocal = new Vector3(-1.5f, 1.22f, .62f), SeatAimLocal = new Vector3(0f, 2.75f, 13f);
         /// <summary>Stalls-local depth of the portal surface; its half width between the piers, and above the plinths.</summary>
@@ -45,7 +46,7 @@ namespace NullSpace.EditorTools
                 text.font = font;
                 text.GetComponent<MeshRenderer>().sharedMaterial = ink;
                 text.fontSize = 0;
-                text.characterSize = Seat13NumberHeight * 10f / 56f;
+                text.characterSize = (post ? Seat13NumberHeight : Tray13NumberHeight) * 10f / 56f;
                 text.anchor = TextAnchor.MiddleCenter;
                 text.color = CutInk;
                 text.text = "13";
