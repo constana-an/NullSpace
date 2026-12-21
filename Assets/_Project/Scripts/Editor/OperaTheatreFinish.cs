@@ -245,6 +245,10 @@ namespace NullSpace.EditorTools
 
         // A work curtain screens half the cabinet from the entrance. It hangs
         // wholly over the existing, solid counter; no loose cloth in the aisle.
+        // Re-review 2026-12-21: its hem rides at about 2.4 m (was 1.35 m), so the
+        // row of compartments reads whole from the entrance; same width.
+        public const float CloakCurtainHem = 2.4f;
+
         public static void CloakDivider(Transform shell)
         {
             const string kit="Assets/_Project/Art/Chapter7/OperaReference/Materials/M_C7R_";
@@ -267,7 +271,7 @@ namespace NullSpace.EditorTools
                 float phase=2*PI*(u*11+.13f*Sin(12*u)+.33f*Sin(8*u)*(1-t));
                 float x=-2.473f+2.951f*u-.159f*(1-t)*Pow(u,4);
                 float z=-.066f+.066f*Sin(phase)*(1-.22f*t)+.022f*Sin(11*u);
-                return new Vector3(x,Lerp(1.347f+scallop,3.43f,t),z);
+                return new Vector3(x,Lerp(CloakCurtainHem+scallop,3.43f,t),z);
             }
             for(int j=0;j<=rows;j++)
             for(int k=0;k<=cols;k++)

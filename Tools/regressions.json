@@ -371,5 +371,18 @@
     "PlayMode": [
       "OperaSpotPoolTests.ThroughViewCaptures_LeaveTheSpotsShaftAndPoolOut"
     ]
+  },
+  "c7-cloak-curtain": {
+    "replay": "从 105 进衣帽间，入口看寄存格那排：柜台上方的红工作帘下沿在约 2.4 m（含波浪边），01–13 整排看全；帘仍整片悬在柜台上方、无碰撞，客人一侧拿得到 07 号牌（复评 2026-12-21）。",
+    "watch": [
+      "Scripts/Editor/OperaTheatreFinish.cs",
+      "Tests/EditMode/OperaReview1221Tests.cs"
+    ],
+    "EditMode": [
+      "OperaReview1221Tests.CloakCurtain_HangsAboveTheCompartments"
+    ],
+    "PlayMode": [
+      "LevelC7OperaPlayTests.OperaP13_CloakCurtainStaysOverTheCounterAndLeavesTheTagReachable"
+    ]
   }
 }

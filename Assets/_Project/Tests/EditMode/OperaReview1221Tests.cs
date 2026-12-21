@@ -33,6 +33,19 @@ namespace NullSpace.Tests.EditMode
             Assert.AreEqual(1, call.GetComponentsInChildren<Collider>(true).Length, "only the call's own box");
         }
 
+        /// <summary>Re-review: the cloakroom's counter curtain hangs high (hem about 2.4 m), clear of the compartments' row
+        /// as seen from the entrance (it came down to 1.35 m and hid the row's west half).</summary>
+        [Test]
+        public void CloakCurtain_HangsAboveTheCompartments()
+        {
+            Transform cloak = Room("Room_CLOAK");
+            var curtain = cloak.Find("Geometry/OperaShell/Cloak counter curtain")?.GetComponent<MeshRenderer>();
+            Assert.IsNotNull(curtain);
+            float hem = curtain.bounds.min.y - cloak.position.y;
+            Assert.Greater(hem, 2.25f, "hem above the compartments (top of the row about 2.2 m)");
+            Assert.Less(curtain.bounds.max.y - cloak.position.y, 3.6f, "still under the ceiling");
+        }
+
         /// <summary>Item 5: on the main line's way the post's and the tray's 13 is a small cut brass plate, not a sign.</summary>
         [TestCase("N3 Seat13_Post")]
         [TestCase("N3 Tray13_Stand")]
