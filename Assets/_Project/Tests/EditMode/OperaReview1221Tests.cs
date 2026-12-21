@@ -32,5 +32,19 @@ namespace NullSpace.Tests.EditMode
             Assert.That(low - floor, Is.InRange(.0005f, .01f), "on the carpet, not in it and not above it");
             Assert.AreEqual(1, call.GetComponentsInChildren<Collider>(true).Length, "only the call's own box");
         }
+
+        /// <summary>Item 5: on the main line's way the post's and the tray's 13 is a small cut brass plate, not a sign.</summary>
+        [TestCase("N3 Seat13_Post")]
+        [TestCase("N3 Tray13_Stand")]
+        public void Thirteen_IsASmallDarkFigure(string rig)
+        {
+            Transform t = Room("Room_STALLS").Find(rig + "/Number");
+            Assert.IsNotNull(t);
+            var text = t.GetComponent<TextMesh>();
+            Assert.AreEqual("13", text.text);
+            Assert.Less(text.GetComponent<MeshRenderer>().bounds.size.y, .05f, "a line under 5 cm (figures 3 cm)");
+            Assert.Less(text.color.grayscale, .25f, "dark, cut into the brass");
+            StringAssert.Contains("Serif", text.font.name);
+        }
     }
 }

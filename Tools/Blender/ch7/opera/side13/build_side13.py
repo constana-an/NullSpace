@@ -1,4 +1,4 @@
-"""第 13 号支线的小件：票柱、票盘架、13 号包厢挂柜与柜门、衣帽间暗格门、顶画镜框。
+"""第 13 号支线的小件：票柱、票盘架、13 号包厢挂柜与柜门、顶画镜框（衣帽间 13 号格 2026-12-20 起是北墙那排的一格，不再有专门的门）。
 
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P build_side13.py [-- preview_dir]
 
@@ -77,10 +77,11 @@ def panel(m, centre, axis, sign, w, h, field=WOOD, inset=.010, line=True):
             put(0, k * b, 2 * a - g - .0008, g, -.003, .0030, GILT, 0, cross)
 
 
-def plaque(m, y, z, w, h):
-    """号牌：铜框、深色搪瓷底。数字由 Unity 放（不导出文字）。"""
+def plaque(m, y, z, w, h, enamel=True):
+    """号牌：铜框、深色搪瓷底（enamel=False：整块铜，中间略凹，刻字）。数字由 Unity 放（不导出文字）。"""
     board(m, -w / 2, w / 2, y - .010, y + .004, z - h / 2, z + h / 2, GILT, .004, 0)
-    board(m, -w * .44, w * .44, y - .0125, y - .004, z - h * .42, z + h * .42, IRON, .002, 0)
+    if enamel:
+        board(m, -w * .44, w * .44, y - .0125, y - .004, z - h * .42, z + h * .42, IRON, .002, 0)
     for s in (-1, 1):
         for t in (-1, 1):
             m.lathe_y((s * w * .465, y - .0095, z + t * h * .455), .0034, .0022, GILT)
@@ -154,7 +155,8 @@ def seat_post():
     for s in (-1, 1):
         panel(m, (0, s * .094, .778), 0, s, .140, .118, inset=.007)
     panel(m, (0, .094, .778), 1, 1, .140, .118, inset=.007)
-    plaque(m, -.094, .770, .150, .117)
+    # 复评 2026-12-21：主线经过的过道上「13」不抢眼，小铜牌刻字
+    plaque(m, -.094, .770, .070, .046, enamel=False)
     sweep(m, .094, [(-.002, .846), (.004, .850), (.006, .860), (.016, .872), (.018, .884), (.018, .894), (.013, .8985), (-.030, .8985)], EDGE)
     board(m, -.085, .085, -.085, .085, .856, .8975, WOOD, .002, 0)
     sweep(m, .0955, [(.0, .896), (.0, .9095), (.002, .9125), (.006, .9125), (.008, .9095), (.008, .896)], GILT)
@@ -176,7 +178,7 @@ def ticket_stand():
             if not (axis == 1 and s < 0):
                 panel(m, (0, s * .170, .815), axis, s, .280, .180, inset=.008)
     board(m, -.146, .146, -.188, -.165, .735, .915, EDGE, .004, 0)
-    plaque(m, -.188, .832, .220, .150)
+    plaque(m, -.188, .832, .080, .050, enamel=False)
     sweep(m, .180, [(-.004, .906), (.006, .910), (.009, .926), (.022, .944), (.026, .960), (.026, .982), (.020, .9975), (-.050, .9975)], WOOD)
     sweep(m, .180, [(.0245, .966), (.0285, .971), (.0245, .976)], GILT)
     board(m, -.150, .150, -.150, .150, .920, .9945, VELVET, .002, 0)
@@ -469,7 +471,7 @@ def select(*obs):
 
 
 SETS = {"SeatPost": seat_post(), "TicketStand": ticket_stand(), "BoxCase": box_case(), "BoxCaseDoor": leaf(.150, True),
-        "PanelDoor": leaf(-.150, False), "DomeFrame": dome_frame()}
+        "DomeFrame": dome_frame()}
 sources = {n: bake_material(n) for n in (WOOD, EDGE, GILT, IRON, VELVET)}
 mats = {n: s["mat"] for n, s in sources.items()}
 objects = {n: build_object("SM_C7_Side13_" + n, m, mats) for n, m in SETS.items()}

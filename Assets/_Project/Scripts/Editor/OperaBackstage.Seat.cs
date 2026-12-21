@@ -8,6 +8,8 @@ namespace NullSpace.EditorTools
 {
     public static partial class OperaBackstage
     {
+        /// <summary>Height of the cut figures on the post's and the tray's small brass plates.</summary>
+        public const float Seat13NumberHeight = .03f;
         /// <summary>Side quest N3's two views, room-local: seat 13's eye in the stalls, and the audience's side of the stage
         /// (just inside its south wall; the wall's back is never in frame).</summary>
         public static readonly Vector3 SeatEyeLocal = new Vector3(-1.5f, 1.22f, .62f), StageEyeLocal = new Vector3(0f, 1.62f, -4.6f);
@@ -20,10 +22,10 @@ namespace NullSpace.EditorTools
         static void BuildAudienceSeat(LevelBuildContext ctx, Material side13)
         {
             Transform stalls = ctx.Rooms["Room_STALLS"], stage = ctx.Rooms["Room_STAGE"];
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var ink = GreyboxLevelStyle.GetOrCreateShaderMaterial(LevelPresentationBuilder.WorldTextMaterialName,
-                NullSpace.Rendering.WorldTextFont.ShaderName);
-            if (ink.mainTexture != font.material.mainTexture) ink.mainTexture = font.material.mainTexture;
+            // review 2026-12-21: on the main line's way, so a small brass plate with the number cut in (serif place
+            // font, dark), not a big white-on-black sign; the post itself still marks the seat
+            Font font = SnowInnLevelStyle.PlaceFont();
+            Material ink = SnowInnLevelStyle.PlaceTextMaterial(font);
 
             foreach (string id in new[] { "Seat13_Post", "Tray13_Stand" })
             {
@@ -34,15 +36,16 @@ namespace NullSpace.EditorTools
                 rig.localRotation = Quaternion.Euler(0f, post ? 0f : 180f, 0f);
                 Side13(rig, post ? "SeatPost" : "TicketStand", Vector3.zero, side13);
                 // on the modelled plate (build_side13.py, plaque): digits stay out of the mesh and its textures
-                float high = post ? .770f : .832f, wide = post ? .15f : .22f, face = post ? -.1075f : -.2015f;
+                float high = post ? .770f : .832f, face = post ? -.1075f : -.2015f;
                 var text = Mount(rig, "Number", new Vector3(0, high, face)).gameObject.AddComponent<TextMesh>();
                 text.font = font;
                 text.GetComponent<MeshRenderer>().sharedMaterial = ink;
-                text.fontSize = 64;
-                text.characterSize = wide * .115f;
+                text.fontSize = 0;
+                text.characterSize = Seat13NumberHeight * 10f / 56f;
                 text.anchor = TextAnchor.MiddleCenter;
-                text.color = new Color(.97f, .92f, .8f);
+                text.color = CutInk;
                 text.text = "13";
+                Thicken(text);
             }
             HideSlotPlate(stalls, "Seat13_Clip");
             HideSlotPlate(stalls, "Tray_13");

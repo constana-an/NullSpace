@@ -8,6 +8,44 @@
       "warnings": []
     },
     {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_SeatPost.fbx",
+      "pass": true,
+      "triangles": 4960,
+      "size_m": [
+        0.226,
+        0.226,
+        0.913
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7R_Side13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C7_Side13_SeatPost: duplicate verts=116 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C7_Side13_SeatPost (112 pairs) - delete to save tris"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_TicketStand.fbx",
+      "pass": true,
+      "triangles": 6904,
+      "size_m": [
+        0.424,
+        0.424,
+        1.059
+      ],
+      "lowest_z": -0.0,
+      "materials": [
+        "M_C7R_Side13"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_C7_Side13_TicketStand: duplicate verts=68 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_C7_Side13_TicketStand (112 pairs) - delete to save tris"
+      ]
+    },
+    {
       "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_BoxCase.fbx",
       "pass": true,
       "triangles": 5088,
@@ -79,63 +117,6 @@
       "errors": [],
       "warnings": [
         "qa_check: asset lowest point z=-1.774 (not resting on ground plane z=0)"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_PanelDoor.fbx",
-      "pass": true,
-      "triangles": 1364,
-      "size_m": [
-        0.416,
-        0.117,
-        0.444
-      ],
-      "lowest_z": -0.222,
-      "materials": [
-        "M_C7R_Side13"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: hidden back-to-back faces: SM_C7_Side13_PanelDoor (18 pairs) - delete to save tris",
-        "qa_check: asset lowest point z=-0.222 (not resting on ground plane z=0)"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_SeatPost.fbx",
-      "pass": true,
-      "triangles": 5068,
-      "size_m": [
-        0.226,
-        0.226,
-        0.913
-      ],
-      "lowest_z": -0.0,
-      "materials": [
-        "M_C7R_Side13"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: SM_C7_Side13_SeatPost: duplicate verts=116 loose verts=0",
-        "qa_check: hidden back-to-back faces: SM_C7_Side13_SeatPost (112 pairs) - delete to save tris"
-      ]
-    },
-    {
-      "file": "Assets/_Project/Art/Chapter7/OperaKit/side13/SM_C7_Side13_TicketStand.fbx",
-      "pass": true,
-      "triangles": 7012,
-      "size_m": [
-        0.424,
-        0.424,
-        1.059
-      ],
-      "lowest_z": -0.0,
-      "materials": [
-        "M_C7R_Side13"
-      ],
-      "errors": [],
-      "warnings": [
-        "qa_check: SM_C7_Side13_TicketStand: duplicate verts=68 loose verts=0",
-        "qa_check: hidden back-to-back faces: SM_C7_Side13_TicketStand (112 pairs) - delete to save tris"
       ]
     }
   ]

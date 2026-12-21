@@ -112,7 +112,9 @@
       "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_LOGE13\",\"Case13_\",\"BoxCase\")",
       "OperaStyleTests.OperaMasks_KeepMetalAndOcclusionExceptionsAndRouteSmoothnessToBc4",
       "OperaSide13ArtTests.CloakCompartment_IsTheRowsLastCell",
-      "OperaSide13ArtTests.CloakDoors_AreWalnutWithBrassNumberPlates"
+      "OperaSide13ArtTests.CloakDoors_AreWalnutWithBrassNumberPlates",
+      "OperaReview1221Tests.Thirteen_IsASmallDarkFigure(\"N3 Seat13_Post\")",
+      "OperaReview1221Tests.Thirteen_IsASmallDarkFigure(\"N3 Tray13_Stand\")"
     ]
   },
   "opera-moon": {
