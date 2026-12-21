@@ -179,7 +179,8 @@ namespace NullSpace.Playtests
             m_Dark = Mat("Sides dark", new Color(.09f, .09f, .1f));
             m_Lit = Mat("Sides lamp lit", new Color(1f, .78f, .42f));
             m_Lit.EnableKeyword("_EMISSION");
-            m_Lit.SetColor("_EmissionColor", new Color(1f, .7f, .35f) * 6f);   // read from the north arcade, 65 m away
+            // Read from the north arcade, 72 m away, in daylight (agent playtest 12-21 #8: 6 barely showed): 16.
+            m_Lit.SetColor("_EmissionColor", new Color(1f, .7f, .35f) * 16f);
             m_Gilt = Mat("Sides gilt", new Color(.9f, .68f, .28f), .3f, .1f);
             m_Red = Mat("Sides flood red", new Color(.7f, .12f, .08f));
             m_Paint = Mat("Sides stage painting", new Color(.48f, .09f, .1f));
@@ -191,7 +192,8 @@ namespace NullSpace.Playtests
             BuildValve();
             BuildBorrowedView();
             BuildOldFloor();
-            Vault = SanctuaryVaultWalk.Install(transform, player, m_Stone, m_Brass, m_Dark);
+            Vault = SanctuaryVaultWalk.Install(transform, player, m_Stone, m_Gilt, m_Dark, m_ArtIron);   // the guide line is the hint: gilt reads in the dim nave, metal brass did not
+            ArtPieces += Vault.ArtPieces;
             Debug.Log($"[SanctSides] art pieces={ArtPieces}/{ArtExpected}");
             Debug.Log($"[SanctSides] installed eggs={string.Join(",", EggIds)} found={CountFound(EggIds)} window={LitWindowLamps}");
         }
@@ -548,6 +550,7 @@ namespace NullSpace.Playtests
             ring.position = new Vector3(OldFloorX - .01f, MedallionCentre.y, MedallionCentre.z);
             ring.rotation = Quaternion.LookRotation(Vector3.right);
             Ring(ring, "Ring", 2.6f, .06f, 32, m_Brass);
+            Dress(ring, "SM_PS_Side_MedallionRing", "Ring ");
         }
 
         // ================================================================== eggs
@@ -625,9 +628,9 @@ namespace NullSpace.Playtests
         // ================================================================== R2 art
         /// <summary>Path under Resources of the R2 models (Tools/Blender/ch7/SanctuarySides/build_sanct_sides.py).</summary>
         public const string ArtFolder = "Sanctuary/Sides/";
-        public const int ArtExpected = 13;
+        public const int ArtExpected = 16;   // batch 1: 13; batch 2 (G): medallion ring, guide link, grille bar
         public int ArtPieces { get; private set; }
-        Material m_ArtStone, m_ArtBronze, m_ArtIron, m_ArtCanvas, m_ArtTimber;
+        Material m_ArtStone, m_ArtBronze, m_ArtIron, m_ArtCanvas, m_ArtTimber, m_ArtRock;
 
         void ResolveArtMaterials()
         {
@@ -642,6 +645,7 @@ namespace NullSpace.Playtests
             m_ArtIron = Mat("Sides cast iron", new Color(.085f, .085f, .09f), .38f, .65f);
             m_ArtTimber = Mat("Sides lacquer", new Color(.46f, .1f, .07f), .35f);
             m_ArtCanvas = Mat("Sides canvas", Color.white, .12f);
+            m_ArtRock = Mat("Sides crag rock", new Color(.4f, .37f, .33f), .12f);
             var paint = Resources.Load<Texture2D>(ArtFolder + "T_PS_Side_StagePainting");
             if (paint) m_ArtCanvas.SetTexture("_BaseMap", paint);
         }
@@ -671,6 +675,7 @@ namespace NullSpace.Playtests
                         : slot.StartsWith("M_PS_Side_Iron") ? m_ArtIron
                         : slot.StartsWith("M_PS_Side_Canvas") ? m_ArtCanvas
                         : slot.StartsWith("M_PS_Side_Timber") ? m_ArtTimber
+                        : slot.StartsWith("M_PS_Side_Rock") ? m_ArtRock
                         : (m_ArtStone ? m_ArtStone : m_Stone);
                 }
                 r.sharedMaterials = slots;

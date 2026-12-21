@@ -202,22 +202,23 @@
   "coplanar_faces_pushed": 0
  },
  "SM_PS_Side_Pavilion": {
-  "tris": 486,
+  "tris": 856,
   "slots": [
    "M_PS_Side_Bronze",
    "M_PS_Side_Iron",
+   "M_PS_Side_Rock",
    "M_PS_Side_Stone",
    "M_PS_Side_Timber"
   ],
   "unity_min": [
-   -2.892,
-   -10.194,
-   -3.128
+   -3.109,
+   -10.0,
+   -3.153
   ],
   "unity_max": [
-   2.927,
+   3.152,
    4.35,
-   3.12
+   3.66
   ],
   "coplanar_faces_pushed": 3
  },
@@ -239,5 +240,56 @@
   ],
   "coplanar_faces_pushed": 10
  },
- "_total_tris": 7494
+ "SM_PS_Side_MedallionRing": {
+  "tris": 1180,
+  "slots": [
+   "M_PS_Side_Bronze"
+  ],
+  "unity_min": [
+   -3.06,
+   -3.06,
+   -0.032
+  ],
+  "unity_max": [
+   3.06,
+   3.06,
+   0.02
+  ],
+  "coplanar_faces_pushed": 0
+ },
+ "SM_PS_Side_GuideLink": {
+  "tris": 76,
+  "slots": [
+   "M_PS_Side_Bronze"
+  ],
+  "unity_min": [
+   -0.17,
+   -0.012,
+   -0.055
+  ],
+  "unity_max": [
+   0.17,
+   0.024,
+   0.055
+  ],
+  "coplanar_faces_pushed": 0
+ },
+ "SM_PS_Side_GrilleBar": {
+  "tris": 360,
+  "slots": [
+   "M_PS_Side_Iron"
+  ],
+  "unity_min": [
+   -0.06,
+   -0.06,
+   -8.951
+  ],
+  "unity_max": [
+   0.06,
+   0.06,
+   8.951
+  ],
+  "coplanar_faces_pushed": 2
+ },
+ "_total_tris": 9480
 }

@@ -63,6 +63,15 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(3, painting.sharedMaterials.Length, "painting slots: gilt, stretcher, canvas");
             Assert.IsTrue(System.Array.Exists(painting.sharedMaterials, m => m.GetTexture("_BaseMap") && m.GetTexture("_BaseMap").name == "T_PS_Side_StagePainting"), "the canvas shows the stage painting");
             Assert.AreEqual(3, FindUnder(Sides.transform, "SM_PS_Side_GaugeCistern").GetComponentInChildren<Renderer>().sharedMaterials.Length, "staff slots");
+            // Batch 2 (G): the guide line and the skylight bars use the modelled link and bar, the medallion its inlay ring.
+            Assert.IsFalse(FindUnder(FindUnder(Sides.transform, "Medallion ring"), "Ring 0").GetComponent<Renderer>().enabled, "medallion greybox ring still draws");
+            foreach (var (name, mesh) in new[] { ("Guide line", "SM_PS_Side_GuideLink"), ("Lower skylights bar", "SM_PS_Side_GrilleBar") })
+            {
+                var t = FindUnder(Sides.transform, name);
+                Assert.IsNotNull(t, name);
+                StringAssert.StartsWith(mesh, t.GetComponent<MeshFilter>().sharedMesh.name, name + " mesh");
+                Assert.AreEqual(Vector3.one, t.localScale, name + " is modelled at size");
+            }
             foreach (var r in Sides.GetComponentsInChildren<Renderer>())
                 foreach (var m in r.sharedMaterials)
                     Assert.IsFalse(m && m.name.StartsWith("M_PS_Side_"), $"{r.name} still has the imported slot {m?.name}");
@@ -201,6 +210,25 @@ namespace NullSpace.Tests.PlayMode
                 "round the foot cove, across the drain and up onto the paving");
             Assert.That(Motor.FeetPosition.y, Is.EqualTo(7.5f).Within(.1f), "on the nave paving");
             Assert.That(Motor.FeetPosition.z, Is.EqualTo(SanctuaryVaultWalk.GuideZ).Within(.5f), "stayed on the line");
+        }
+
+        /// <summary>Agent playtest 12-21 #6: upside down on the ceiling, walking along the nave ran into a rib (.35–.45 m, more
+        /// than a step). Each rib now has a ramp each side: over the rib at -28.5 heading north, over -24.1 heading south.</summary>
+        [UnityTest]
+        public IEnumerator Vault_AlongTheCeiling_WalksOverTheRibs()
+        {
+            yield return LoadAndSettle();
+            foreach (var (from, heading, past) in new[] { (-26.2f, Vector3.back, -30.5f), (-26.2f, Vector3.forward, -22.2f) })
+            {
+                var feet = new Vector3(-78f, 22.2f, from);
+                Motor.GetComponent<PlayerGravity>().SetDown(Vector3.up);
+                Motor.Teleport(feet, Quaternion.LookRotation(heading, Vector3.down));
+                yield return WaitUntil(() => Sides.Vault.Attached && Motor.IsGrounded, 2f);
+                Assert.IsTrue(Sides.Vault.Attached, "on the ceiling");
+                yield return HoldForward(() => (Motor.FeetPosition.z - past) * heading.z > 0f, 8f, $"over the rib towards z {past}");
+                Assert.IsTrue(Sides.Vault.Attached, "still on the stone");
+                Assert.Greater(Motor.FeetPosition.y, 21.5f, "still on the ceiling");
+            }
         }
 
         /// <summary>The lettering depth-tests: the font's own material (GUI text shader) drew 10–13 through the cistern vault.</summary>

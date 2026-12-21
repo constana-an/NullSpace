@@ -8,7 +8,8 @@ and exported to Assets/_Project/Resources/Sanctuary/Sides/<name>.fbx; SanctuaryS
 identity local transform and swaps the slots by name for scene / runtime materials:
   M_PS_Side_Stone  -> scene M_PS_CopingStone (masonry shader)      M_PS_Side_Bronze -> scene M_PS_Bronze
   M_PS_Side_Iron   -> dark cast iron / slate                         M_PS_Side_Canvas -> T_PS_Side_StagePainting
-  M_PS_Side_Timber -> lacquered red timber (far pavilion only)
+  M_PS_Side_Timber -> lacquered red timber (far pavilion only)  M_PS_Side_Rock -> plain weathered rock (pavilion crag)
+Batch 2 (G vault walk, user 2026-12-21): medallion ring, guide-line link, skylight grille bar; pavilion crag redone.
 Numbers (13, 113, 114, the staff figures) stay runtime labels; the models only carry blank grounds for them.
 Also writes the stage painting texture and build_info.json (tris and bounds per piece).
 """
@@ -20,8 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[4]
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "Assets/_Project/Resources/Sanctuary/Sides"
 OUT.mkdir(parents=True, exist_ok=True)
-SLOTS = ["M_PS_Side_Stone", "M_PS_Side_Bronze", "M_PS_Side_Iron", "M_PS_Side_Canvas", "M_PS_Side_Timber"]
-STONE, BRONZE, IRON, CANVAS, TIMBER = range(5)
+SLOTS = ["M_PS_Side_Stone", "M_PS_Side_Bronze", "M_PS_Side_Iron", "M_PS_Side_Canvas", "M_PS_Side_Timber", "M_PS_Side_Rock"]
+STONE, BRONZE, IRON, CANVAS, TIMBER, ROCK = range(6)
 
 def U2B(p): return Vector((-p[0], -p[2], p[1]))
 
@@ -363,12 +364,27 @@ p.box(RW[0] - .12, RW[0] + .12, 8.48, 8.56, RW[2] - .12, RW[2] + .12, STONE)
 
 # Pavilion silhouette (pav frame, scaled x3 at runtime; podium top at y .5, eave at 2.8, apex about 4).
 p = piece("SM_PS_Side_Pavilion")
+# The crag: weathered rock, not dressed stone (agent playtest 12-21 #11: a masonry drum with a flat top read as a plinth).
+# Fissures run down the face (radial noise per bearing, slowly varying with height); two ledges break the strata.
 random.seed(13)
+N = 14
+bearing = [random.uniform(-.16, .16) for _ in range(N)]
 rings = []
-for y, r in ((-10, 3.0), (-6, 2.7), (-2.5, 2.45), (-.6, 2.3), (0.0, 2.15)):
-    rings.append([(math.cos(2 * math.pi * i / 9) * r * (1 + random.uniform(-.12, .12)), y + (random.uniform(-.2, .2) if y < 0 else 0),
-                   math.sin(2 * math.pi * i / 9) * r * (1 + random.uniform(-.12, .12))) for i in range(9)])
-p.loft(rings, STONE)
+for y, r, j in ((-10, 3.25, .05), (-7.5, 3.05, .06), (-5.2, 2.8, .07), (-4.3, 3.0, .05), (-4.0, 2.6, .05), (-2.2, 2.45, .07),
+                (-1.5, 2.62, .05), (-1.25, 2.3, .06), (-.55, 2.28, .05), (-.08, 2.42, .03), (0.0, 2.36, 0.0)):
+    ring = []
+    for i in range(N):
+        a = 2 * math.pi * (i + random.uniform(-.2, .2) * (y < -.1)) / N
+        k = 1 + bearing[i] * (1 if y < -.1 else .25) + random.uniform(-j, j)
+        dy = random.uniform(-.25, .25) if -9.5 < y < -.1 else 0
+        ring.append((math.cos(a) * r * k, y + dy, math.sin(a) * r * k))
+    rings.append(ring)
+p.loft(rings, ROCK)
+for a, d, h, w in ((.4, 2.25, .55, .7), (2.1, 2.2, .4, .55), (3.6, 2.3, .65, .8), (5.0, 2.15, .35, .5)):   # boulders on the rim
+    c = (math.cos(a) * d, -.15, math.sin(a) * d)
+    p.loft([[(c[0] + math.cos(t) * w * (1 + .2 * math.sin(3 * t + a)), c[1] - .2, c[2] + math.sin(t) * w * .8) for t in [2 * math.pi * q / 7 for q in range(7)]],
+            [(c[0] + math.cos(t) * w * .8, c[1] + h * .7, c[2] + math.sin(t) * w * .65) for t in [2 * math.pi * q / 7 for q in range(7)]],
+            [(c[0] + math.cos(t) * w * .35, c[1] + h, c[2] + math.sin(t) * w * .3) for t in [2 * math.pi * q / 7 for q in range(7)]]], ROCK)
 p.box(-1.85, 1.85, -.05, .22, -1.85, 1.85, STONE)                                 # podium, two steps
 p.box(-1.7, 1.7, .2, .5, -1.7, 1.7, STONE)
 for i in range(4):
@@ -449,6 +465,45 @@ for t in tops:
     p.cyl(on + Vector((0, -.12, 0)), on + Vector((0, .06, 0)), .045, None, 8, BRONZE)              # clamp
     p.cyl(end + Vector((0, -.09, 0)), t + Vector((0, .02, 0)), .006, None, 4, IRON)                # wire
     p.cyl(t + Vector((0, .1, 0)), t + Vector((0, -.02, 0)), .02, .02, 6, BRONZE)                    # shackle on the piece
+
+
+# =========================================================================================== G vault walk (batch 2)
+# Medallion ring: frame of the runtime group "Medallion ring" (LookRotation(right)): local XY lies on the old floor,
+# +z goes into the stone, the floor face is at z +.01. A bronze inlay band round the existing medallion, a bead inside,
+# twelve hour ticks outside and a terminal where the guide line comes in (world z -26.7: local x -1.16, top).
+p = piece("SM_PS_Side_MedallionRing")
+p.annulus((0, 0), 2.5, 2.7, -.028, .02, 64, BRONZE)
+p.annulus((0, 0), 2.38, 2.53, -.016, .015, 64, BRONZE)              # bead, set into the band's inner edge
+for i in range(12):
+    a = 2 * math.pi * i / 12 + math.pi / 2
+    d = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-d.y, d.x, 0))
+    L = .34 if i % 3 == 0 else .2
+    w = .05 if i % 3 == 0 else .035
+    q = [d * 2.66 + t * w, d * 2.66 - t * w, d * (2.72 + L) - t * w * .35, d * (2.72 + L) + t * w * .35]
+    p.loft([[(v.x, v.y, -.022) for v in q], [(v.x, v.y, .018) for v in q]], BRONZE)
+ga = math.atan2(math.sqrt(2.6 ** 2 - 1.16 ** 2), -1.16)                # where the guide line meets the ring
+d = Vector((math.cos(ga), math.sin(ga), 0)); t = Vector((-d.y, d.x, 0))
+tip = [d * 2.64, d * 3.05 + t * .16, d * 2.98, d * 3.05 - t * .16]
+p.loft([[(v.x, v.y, -.032) for v in reversed(tip)], [(v.x, v.y, .017) for v in reversed(tip)]], BRONZE)
+
+# Guide-line link: frame of SanctuaryVaultWalk.Slab (x along the arc, y out of the stone, z along the nave), origin
+# on the stone face. A bevelled bronze inlay .34 long (marks are .38 m or more apart: no overlap) with two rivets.
+p = piece("SM_PS_Side_GuideLink")
+hw, hz = .17, .055
+p.loft([[(-hw, -.012, -hz), (hw, -.012, -hz), (hw, -.012, hz), (-hw, -.012, hz)],
+        [(-hw, .006, -hz), (hw, .006, -hz), (hw, .006, hz), (-hw, .006, hz)],
+        [(-hw + .012, .014, -hz + .012), (hw - .012, .014, -hz + .012), (hw - .012, .014, hz - .012), (-hw + .012, .014, hz - .012)]], BRONZE)
+for x in (-.12, .12):
+    p.cyl((x, .013, 0), (x, .024, 0), .016, .008, 8, BRONZE, rot=.3)
+
+# Skylight grille bar: same Slab frame, 17.9 m along z. A wrought bar with collars, square sockets at both ends.
+p = piece("SM_PS_Side_GrilleBar")
+p.cyl((0, 0, -8.95), (0, 0, 8.95), .026, None, 8, IRON, rot=math.pi / 8)
+for k in range(1, 12):
+    z = -8.95 + 17.9 * k / 12
+    p.cyl((0, 0, z - .03), (0, 0, z + .03), .04, None, 8, IRON)
+for z0, z1 in ((-8.95, -8.8), (8.8, 8.95)):
+    p.box(-.06, .06, -.06, .06, z0, z1, IRON)
 
 # ===================================================================================================== out
 bpy.ops.wm.read_factory_settings(use_empty=True)

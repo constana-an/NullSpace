@@ -31,12 +31,16 @@ namespace NullSpace.Playtests
         PlayerMotor m_Player;
         PlayerGravity m_Gravity;
         Vector3 m_LastFeet;
-        Material m_Stone, m_Brass, m_Dark, m_VaultStone;
+        Material m_Stone, m_Brass, m_Dark, m_Iron, m_VaultStone;
+        Mesh m_LinkMesh, m_BarMesh;
+
+        /// <summary>R2 models found (guide-line link, skylight grille bar); without them the greybox cubes stay.</summary>
+        public int ArtPieces { get; private set; }
 
         /// <summary>The feet hold on to the vault (gravity follows the surface).</summary>
         public bool Attached { get; private set; }
 
-        public static SanctuaryVaultWalk Install(Transform parent, PlayerMotor player, Material stone, Material brass, Material dark)
+        public static SanctuaryVaultWalk Install(Transform parent, PlayerMotor player, Material stone, Material brass, Material dark, Material iron = null)
         {
             var go = new GameObject("G vault walk");
             go.transform.SetParent(parent, false);
@@ -44,7 +48,9 @@ namespace NullSpace.Playtests
             walk.m_Player = player;
             walk.m_Gravity = player.GetComponent<PlayerGravity>();
             walk.m_LastFeet = player.FeetPosition;
-            (walk.m_Stone, walk.m_Brass, walk.m_Dark) = (stone, brass, dark);
+            (walk.m_Stone, walk.m_Brass, walk.m_Dark, walk.m_Iron) = (stone, brass, dark, iron ? iron : dark);
+            walk.m_LinkMesh = walk.ArtMesh("SM_PS_Side_GuideLink");
+            walk.m_BarMesh = walk.ArtMesh("SM_PS_Side_GrilleBar");
             walk.Build();
             return walk;
         }
@@ -157,6 +163,7 @@ namespace NullSpace.Playtests
                     pew.transform.position = new Vector3((WallX - 70.5f) * .5f, 18.875f + 1.1f * row, (z0 + z1) * .5f);
                     pew.AddComponent<BoxCollider>().size = new Vector3(70.5f + WallX, .55f, z1 - z0);
                 }
+            RibRamps();
             // A brass line from the paving up the wall, over the ceiling, round the crown cove and down the old floor to the
             // medallion's ring (playtest 12-21: it used to stop at the vault's crown, short of the medallion).
             for (float s = .12f; s < .995f; s += .0125f)
@@ -174,6 +181,60 @@ namespace NullSpace.Playtests
             for (float y = CeilingY - CoveR - .2f; y > GuideEndY; y -= .4f) GuideMark(new Vector3(WallX, y, GuideZ), Vector3.left);
         }
 
+        Mesh ArtMesh(string model)
+        {
+            var prefab = Resources.Load<GameObject>(SanctuarySides.ArtFolder + model);
+            var mf = prefab ? prefab.GetComponentInChildren<MeshFilter>() : null;
+            if (!mf || !mf.sharedMesh) { Debug.LogError("[SanctSides] missing art " + SanctuarySides.ArtFolder + model); return null; }
+            ArtPieces++;
+            return mf.sharedMesh;
+        }
+
+        /// <summary>Centres (z) of the five transverse ribs; they stand .35–.45 m proud of the vault and of the ceiling.</summary>
+        public static readonly float[] RibZ = { -19.65f, -24.07f, -28.47f, -32.87f, -37.27f };
+
+        /// <summary>Agent playtest 12-21 #6: walking along the nave upside down, each rib was a wall (more than the .3 m step).
+        /// An unseen ramp each side of every rib, swept along the vault from the lower skylights to the crown and over the ceiling,
+        /// as high as the rib measured at that point (ribs lower than a step are left alone).</summary>
+        void RibRamps()
+        {
+            const float Half = .27f, Slope = .55f;   // half the rib's width; ramp rise per metre (about 29°)
+            var path = new List<(Vector3 p, Vector3 n)>();
+            for (float s = .3f; s <= 1.0001f; s += .01f) { OnVault(s, 0f, out Vector3 p, out Vector3 n); path.Add((p, n)); }
+            for (float x = Cx + .25f; x < -74.8f; x += .25f) path.Add((new Vector3(x, CeilingY, 0f), Vector3.down));
+            foreach (float z in RibZ)
+            {
+                var verts = new List<Vector3>();
+                var tris = new List<int>();
+                int prev = -1;
+                foreach (var (p0, n) in path)
+                {
+                    var p = new Vector3(p0.x, p0.y, z);
+                    float h = Physics.Raycast(p + n * 1.5f, -n, out RaycastHit hit, 2.5f, ~0, QueryTriggerInteraction.Ignore) ? 1.5f - hit.distance + .02f : 0f;
+                    if (h < .3f) { prev = -1; continue; }
+                    float run = h / Slope + Half;
+                    int i = verts.Count;
+                    var zf = Vector3.forward;
+                    verts.Add(p - n * .05f - zf * run); verts.Add(p + n * h - zf * Half); verts.Add(p + n * h + zf * Half); verts.Add(p - n * .05f + zf * run);
+                    if (prev >= 0)
+                        for (int k = 0; k < 3; k++)
+                        {
+                            int a = prev + k, b = prev + k + 1, c = i + k + 1, d = i + k;
+                            tris.AddRange(new[] { a, b, c, a, c, d, a, c, b, a, d, c });   // both sides: the sweep sees either winding
+                        }
+                    prev = i;
+                }
+                if (tris.Count == 0) continue;
+                var mesh = new Mesh { name = "Rib ramp" };
+                mesh.SetVertices(verts);
+                mesh.SetTriangles(tris, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject($"Rib ramp {z:F1}");
+                go.transform.SetParent(transform, false);
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            }
+        }
+
         /// <summary>The vault's own stone (playtest 12-21: the coves in the flat greybox colour stood out), else greybox.</summary>
         Material VaultMaterial()
         {
@@ -187,7 +248,8 @@ namespace NullSpace.Playtests
         void GuideMark(Vector3 p, Vector3 n)
         {
             if (!Physics.Raycast(p + n, -n, out RaycastHit hit, 1.6f, ~0, QueryTriggerInteraction.Ignore)) return;
-            Slab("Guide line", hit.point + hit.normal * .012f, hit.normal, new Vector3(.45f, .024f, .12f), m_Brass, false);
+            if (m_LinkMesh) Slab("Guide line", hit.point, hit.normal, Vector3.one, m_Brass, false, m_LinkMesh);   // origin on the stone
+            else Slab("Guide line", hit.point + hit.normal * .012f, hit.normal, new Vector3(.45f, .024f, .12f), m_Brass, false);
         }
 
         void Grille(string name, float from, float to)
@@ -197,7 +259,8 @@ namespace NullSpace.Playtests
             for (int i = 0; i < Bars; i++)
             {
                 OnVault(Mathf.Lerp(from, to, i / (Bars - 1f)), mid, out Vector3 p, out Vector3 n);
-                Slab(name + " bar", p - n * .13f, n, new Vector3(.05f, .06f, length), m_Dark, false);
+                if (m_BarMesh) Slab(name + " bar", p - n * .13f, n, Vector3.one, m_Iron, false, m_BarMesh);   // modelled 17.9 m long
+                else Slab(name + " bar", p - n * .13f, n, new Vector3(.05f, .06f, length), m_Dark, false);
             }
             for (int i = 0; i < Floors; i++)
             {
@@ -209,7 +272,7 @@ namespace NullSpace.Playtests
         }
 
         /// <summary>A box lying on the surface: x along the arc, y along the normal, z along the nave.</summary>
-        void Slab(string name, Vector3 centre, Vector3 normal, Vector3 size, Material m, bool solid)
+        void Slab(string name, Vector3 centre, Vector3 normal, Vector3 size, Material m, bool solid, Mesh mesh = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(transform, false);
@@ -217,7 +280,7 @@ namespace NullSpace.Playtests
             go.transform.localScale = size;
             if (solid) go.AddComponent<BoxCollider>();
             if (!m) return;
-            go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh ? mesh : Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
 

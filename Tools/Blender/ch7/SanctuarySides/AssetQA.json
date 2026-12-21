@@ -99,6 +99,47 @@
       ]
     },
     {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_GrilleBar.fbx",
+      "pass": true,
+      "triangles": 360,
+      "size_m": [
+        0.12,
+        17.903,
+        0.12
+      ],
+      "lowest_z": -0.06,
+      "materials": [
+        "M_PS_Side_Iron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_GrilleBar: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.06 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_GuideLink.fbx",
+      "pass": true,
+      "triangles": 76,
+      "size_m": [
+        0.34,
+        0.11,
+        0.036
+      ],
+      "lowest_z": -0.012,
+      "materials": [
+        "M_PS_Side_Bronze"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_GuideLink: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_GuideLink (7 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.012 (not resting on ground plane z=0)"
+      ]
+    },
+    {
       "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_Handwheel.fbx",
       "pass": true,
       "triangles": 684,
@@ -141,6 +182,26 @@
         "qa_check: SM_PS_Side_HandwheelPost: ~99.82% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
         "qa_check: hidden back-to-back faces: SM_PS_Side_HandwheelPost (8 pairs) - delete to save tris",
         "qa_check: asset lowest point z=-0.0215 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_MedallionRing.fbx",
+      "pass": true,
+      "triangles": 1180,
+      "size_m": [
+        6.12,
+        0.052,
+        6.12
+      ],
+      "lowest_z": -3.06,
+      "materials": [
+        "M_PS_Side_Bronze"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_MedallionRing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-3.06 (not resting on ground plane z=0)"
       ]
     },
     {
@@ -189,25 +250,26 @@
     {
       "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_Pavilion.fbx",
       "pass": true,
-      "triangles": 486,
+      "triangles": 856,
       "size_m": [
-        5.819,
-        6.248,
-        14.544
+        6.261,
+        6.813,
+        14.35
       ],
-      "lowest_z": -10.1942,
+      "lowest_z": -10.0,
       "materials": [
         "M_PS_Side_Bronze",
         "M_PS_Side_Iron",
+        "M_PS_Side_Rock",
         "M_PS_Side_Stone",
         "M_PS_Side_Timber"
       ],
       "errors": [],
       "warnings": [
-        "flat colour only (4 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
         "qa_check: SM_PS_Side_Pavilion: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
         "qa_check: hidden back-to-back faces: SM_PS_Side_Pavilion (48 pairs) - delete to save tris",
-        "qa_check: asset lowest point z=-10.1942 (not resting on ground plane z=0)"
+        "qa_check: asset lowest point z=-10.0 (not resting on ground plane z=0)"
       ]
     },
     {
