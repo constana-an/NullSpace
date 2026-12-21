@@ -54,3 +54,8 @@
 - **R0、R1 灰盒完成**（2026-12-20）：七项都能在 `Level_ParadoxSanctuary` 里玩到。`Tools/verify.sh auto` 通过，回归项 `sanctuary-sides` 的 6 条用例全过。下一步是用户试玩关口，通过后再进 R2 美术。
 - 试玩时请重点看：G 换重力会不会晕；B 的小手轮和瀑布能不能联想到一起；D 的铜圈够不够显眼；C 在北廊上看不看得见。
 - **第一次用户试玩**（2026-12-20，约 2 分 20 秒）：两次爬弧墙都被误判为掉出关卡，送回夜街；检修楼梯扶手没有碰撞。已改：关卡边界包住弧墙；掉落回到最近的存档落脚点；扶手补碰撞，四处没有栏杆的开口边补栏杆（`SanctuaryGuards`）；掉到峡谷底站满 1 秒会送回；G 按用户要求改成弧墙倒走。等第二次试玩。
+- **完整验证**（2026-12-20，`cdee2db2`）：`SOLVER=1 Tools/verify.sh full`。
+  - EditMode 4744/4744 通过；求解器 702 条，700 通过、2 跳过。
+  - PlayMode 三组共 1129 条，只有 `LevelC7OperaPlayTests.Act1_FireDoorBypass_ThroughBox03IntoLcorrX` 1 条失败：载入后卡住，180 秒超时。
+  - 这条单独跑、和它前一条一起跑、第二组 463 条整组重跑，都通过了（4–6 秒）。暂记为偶发卡死，原因未查明。
+- **R2 第一批任务单**：[Review_SanctSides_R2_Graybox.md](Review_SanctSides_R2_Graybox.md)，A–F 六项，等用户批准。
