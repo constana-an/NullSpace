@@ -80,10 +80,10 @@ namespace NullSpace.Tests.EditMode
                 Assert.IsFalse(names.Any(n => n == "N1 divider"), "the row's own dividers, no extra ones");
                 foreach (float x in new[] { h13.x - cell * .5f, h13.x + cell * .5f })
                     Assert.IsTrue(names.Any(n => n == $"{C7GreyboxDressing.CompartmentPrefix}Divider_{x:0.00}"), $"divider at {x:0.00}");
-                Renderer Deck(string id) => room.GetComponentsInChildren<NullSpace.Puzzles.MovingPlatform>(true).Single(m => m.Id == id)
-                    .transform.Find($"Platform_{id}_Deck").GetComponent<Renderer>();
-                Assert.IsTrue(Deck("Locker13_Door").enabled, "13's door shows");
-                Assert.AreEqual(Deck("Locker07_Door").sharedMaterial, Deck("Locker13_Door").sharedMaterial, "the row's door look");
+                Renderer Leaf(string id) => room.GetComponentsInChildren<NullSpace.Puzzles.MovingPlatform>(true).Single(m => m.Id == id)
+                    .transform.Find($"{OperaBackstage.LockerDoorPrefix}{id.Substring(6, 2)}/Leaf").GetComponent<Renderer>();
+                Assert.IsTrue(Leaf("Locker13_Door").enabled, "13's door shows, riding on its platform");
+                Assert.AreEqual(Leaf("Locker07_Door").sharedMaterial, Leaf("Locker13_Door").sharedMaterial, "the row's door look");
 
                 Transform shell = geometry.Find($"{OperaLevelStyle.ShellName}/Shell");
                 Assert.IsNotNull(shell, "compiled shell");
@@ -106,6 +106,55 @@ namespace NullSpace.Tests.EditMode
                     .Single(m => m.name.Contains(OperaBackstage.LockerPlateMaterial));
                 foreach (string id in new[] { "Locker_12", "Locker_13", "Locker07_Niche", "Locker13_Niche" })
                     Assert.AreEqual(lockers.GetTexture("_BaseMap"), plate(id).GetTexture("_BaseMap"), id + "'s plate is the lockers' walnut");
+            }
+            finally { if (opened) EditorSceneManager.CloseScene(scene, removeScene: true); }
+        }
+
+        /// <summary>Review 2026-12-21: the row's doors were flat pale panels with blue sans numbers. Each is a walnut door
+        /// with a raised frame and a brass plate carrying its number in serif figures; 13's the same without the plate.
+        /// The moving doors' parts ride on their platforms; the greybox panels are off.</summary>
+        [Test]
+        public void CloakDoors_AreWalnutWithBrassNumberPlates()
+        {
+            const string path = LevelSceneGenerator.ScenesFolder + "/Level_C7_Opera.unity";
+            Scene scene = SceneManager.GetSceneByPath(path);
+            bool opened = !scene.IsValid() || !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                Transform room = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RoomShell>(true))
+                    .Single(r => r.name == "Room_CLOAK").transform;
+                var doors = room.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith(OperaBackstage.LockerDoorPrefix)).ToArray();
+                Assert.AreEqual(13, doors.Length, "one door per compartment");
+                Material wood = doors[0].Find("Leaf").GetComponent<Renderer>().sharedMaterial;
+                foreach (Transform door in doors)
+                {
+                    string code = door.name.Substring(OperaBackstage.LockerDoorPrefix.Length);
+                    Assert.AreEqual(wood, door.Find("Leaf").GetComponent<Renderer>().sharedMaterial, code + ": the row's walnut");
+                    Assert.AreEqual(2, door.Cast<Transform>().Count(t => t.name == "Stile"), code + ": framed");
+                    Transform plate = door.Find(OperaBackstage.LockerPlatePrefix + code);
+                    TextMesh number = door.GetComponentInChildren<TextMesh>(true);
+                    if (code == "13")
+                    {
+                        Assert.IsNull(plate, "13: no plate");
+                        Assert.IsNull(number, "13: no number");
+                        continue;
+                    }
+                    Assert.IsNotNull(plate, code + ": brass plate");
+                    StringAssert.Contains("Brass", plate.GetComponent<Renderer>().sharedMaterial.name);
+                    Assert.AreEqual(code, number.text);
+                    StringAssert.Contains("Serif", number.font.name, code + ": serif figures");
+                    Assert.Less(number.transform.localPosition.z, plate.localPosition.z - plate.localScale.z * .5f, code + ": on the plate's face");
+                }
+                foreach (string id in new[] { "Locker07_Door", "Locker13_Door" })
+                {
+                    var leaf = room.GetComponentsInChildren<NullSpace.Puzzles.MovingPlatform>(true).Single(m => m.Id == id);
+                    Assert.IsTrue(leaf.GetComponentsInChildren<Collider>(true).Any(c => c.enabled), id + " keeps its collider");
+                    Assert.IsTrue(leaf.transform.Find(OperaBackstage.LockerDoorPrefix + id.Substring(6, 2)) != null, id + ": the door rides on it");
+                }
+                var greyDoors = room.GetComponentsInChildren<MeshRenderer>(true)
+                    .Where(r => r.name.StartsWith(C7GreyboxDressing.CompartmentPrefix + "Door_") && r.enabled).Select(r => r.name).ToArray();
+                Assert.IsEmpty(greyDoors, "greybox panels off");
             }
             finally { if (opened) EditorSceneManager.CloseScene(scene, removeScene: true); }
         }
