@@ -206,6 +206,85 @@ namespace NullSpace.Tests.PlayMode
             yield return CheckWalks("continue");
         }
 
+        /// <summary>
+        /// Playtest review 2026-12-21: the look at the stage is taken from the seat itself (seated eye, the rows ahead and
+        /// the proscenium in frame, never inside a wall or a chair); after the dark the proscenium shows the stage and a
+        /// house curtain goes up; leaving puts the stalls back as they were. Set C7SEAT13_OUT for the frames.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator StageView_IsFromTheSeat_ThroughTheProscenium_AndTheCurtainGoesUp()
+        {
+            yield return LoadAndSettle();
+            yield return Act("act2");
+            AudienceSeatView view = Seat.StageView;
+            Assert.IsNotNull(view, "the seat's stage view");
+            Assert.IsFalse(view.Showing);
+            Assert.IsFalse(view.Portal.enabled, "the opening is the stalls' own until someone sits");
+            Assert.IsFalse(view.Curtain.gameObject.activeInHierarchy, "no house curtain on the stage in play");
+            Assert.IsEmpty(view.Curtain.GetComponentsInChildren<Collider>(true));
+            Assert.IsEmpty(view.Portal.GetComponentsInChildren<Collider>(true));
+            string shots = System.Environment.GetEnvironmentVariable("C7SEAT13_OUT");
+            yield return SitDown();
+            yield return WaitUntil(() => Seat.Phase == AudienceSeat.View.House, 3f);
+            if (!string.IsNullOrEmpty(shots)) Shot(shots, "1_house");
+            yield return StageView();
+            var stalls = Graph.FindRoomContaining(Eye.position, 0f);
+            Assert.AreEqual("Room_STALLS", stalls != null ? stalls.RoomId : null, "the look is from the seat");
+            Assert.Less(Vector3.Distance(Eye.position, Seat.SeatEye.position), .01f, "one eye for the house and the stage");
+            Assert.Less(Eye.position.y - Motor.FeetPosition.y, 1.4f, "seated, not standing");
+            Assert.IsFalse(Physics.CheckSphere(Eye.position, .12f, ~0, QueryTriggerInteraction.Ignore), "not inside a wall or a chair");
+            Assert.IsTrue(view.Showing);
+            Assert.IsTrue(view.Portal.enabled);
+            Assert.IsTrue(OnScreen(view.Portal.bounds.center), "the proscenium in frame");
+            Assert.IsTrue(view.Curtain.gameObject.activeInHierarchy);
+            Assert.Less(view.Rise, .2f, "the curtain is down when the picture comes up");
+            Assert.AreEqual("Room_STAGE", Object.FindAnyObjectByType<RoomVisibility>().ViewRoom);
+            yield return null;
+            if (!string.IsNullOrEmpty(shots)) Shot(shots, "2_curtain_down");
+            Assert.IsTrue(view.StageCamera != null && view.StageCamera.enabled && view.StageCamera.targetTexture != null);
+            yield return WaitUntil(() => view.Rise > .45f, AudienceSeat.CurtainWait + AudienceSeat.CurtainSeconds);
+            if (!string.IsNullOrEmpty(shots)) Shot(shots, "3_curtain_half");
+            yield return WaitUntil(() => view.Rise >= 1f, AudienceSeat.CurtainSeconds + 1f);
+            yield return WaitSeconds(.3f);
+            if (!string.IsNullOrEmpty(shots)) Shot(shots, "4_stage");
+            Assert.IsTrue(OnScreen(Graph.FrameOf("Socket_STAGE_Paint").Center), "the painted door's place");
+
+            Press(m_Keyboard.wKey);
+            yield return WaitUntil(() => Seat.Phase == AudienceSeat.View.None, 3f);
+            Release(m_Keyboard.wKey);
+            yield return WaitUntil(() => Puzzle.FadeAlpha <= 0f, 2f);
+            CheckGivenBack("moved");
+            Assert.IsFalse(view.Showing);
+            Assert.IsFalse(view.Portal.enabled);
+            Assert.IsFalse(view.Curtain.gameObject.activeInHierarchy);
+            Assert.IsNull(Object.FindAnyObjectByType<RoomVisibility>().ViewRoom);
+        }
+
+        static void Shot(string dir, string name)
+        {
+            System.IO.Directory.CreateDirectory(dir);
+            UnityEngine.Camera cam = Camera.ViewCamera;
+            const int w = 1600, h = 900;
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.DefaultHDR);
+            RenderTexture old = cam.targetTexture;
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.targetTexture = old;
+            var srgb = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Graphics.Blit(rt, srgb);
+            RenderTexture.active = srgb;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
+            Object.Destroy(tex);
+            rt.Release();
+            Object.Destroy(rt);
+            srgb.Release();
+            Object.Destroy(srgb);
+        }
+
         [UnityTest]
         public IEnumerator ReducedMotion_GoesStraightThroughTheDark_AndLeavingWorksAtOnce()
         {
@@ -221,10 +300,13 @@ namespace NullSpace.Tests.PlayMode
                 yield return null;
             }
             yield return StageView();
+            Assert.IsTrue(Seat.StageView.Showing);
+            Assert.AreEqual(1f, Seat.StageView.Rise, "reduced motion: the curtain is already up");
             yield return Tap(m_Keyboard.eKey);
             yield return WaitUntil(() => Seat.Phase == AudienceSeat.View.None, 2f);
             yield return WaitUntil(() => Puzzle.FadeAlpha <= 0f, 2f);
             CheckGivenBack("interact");
+            Assert.IsFalse(Seat.StageView.Showing);
             Assert.AreEqual(Ticket, Carry.ItemIn(Clip), "the same press does not take the ticket");
         }
     }

@@ -112,6 +112,25 @@ namespace NullSpace.Rendering
             $"roomcull {(m_Enabled ? "on" : "off")} room={m_BodyRoom ?? "-"} cam={m_CameraRoom ?? "-"} " +
             $"visible={m_Visible.Count}/{m_Rooms.Count}";
 
+        string m_ViewRoom;
+
+        /// <summary>
+        /// A cinematic look into another room from where the camera is (ch7 seat 13, <c>AudienceSeat</c>): culled as if
+        /// the camera stood in this room. Null = the camera's own room.
+        /// </summary>
+        public string ViewRoom
+        {
+            get => m_ViewRoom;
+            set
+            {
+                if (m_ViewRoom == value) return;
+                m_ViewRoom = value;
+                m_CameraRoom = null;
+                m_Dirty = true;
+                if (m_Initialised) Refresh();
+            }
+        }
+
         /// <summary>Editor bake: replace the table.</summary>
         public void SetEntries(IEnumerable<Entry> table, int warmupFrames = 0)
         {
@@ -199,7 +218,7 @@ namespace NullSpace.Rendering
         /// <summary>Re-evaluate the player's rooms and apply the visible set now.</summary>
         public void Refresh()
         {
-            string bodyRoom = RoomAt(m_Body), cameraRoom = RoomAt(m_Camera);
+            string bodyRoom = RoomAt(m_Body), cameraRoom = m_ViewRoom ?? RoomAt(m_Camera);
             if (bodyRoom != null && bodyRoom != m_BodyRoom) { m_BodyRoom = bodyRoom; m_Dirty = true; }
             if (cameraRoom != null && cameraRoom != m_CameraRoom) { m_CameraRoom = cameraRoom; m_Dirty = true; }
             if (m_Dirty)

@@ -10,9 +10,11 @@ namespace NullSpace.Puzzles
     /// <summary>
     /// Ch7 side quest N3 (C7_SideQuests_Plan): seat 13 in the stalls. Ticket 13 set in the seat's clip by the player's own
     /// hand sits them down; while the ticket is there the seat can be taken again (this object's collider). The view eases
-    /// to the seat and rests on the closed house curtain, the house goes dark, and the picture comes up from the
-    /// audience's side of the real stage: whatever the prompt book, the flies and the follow spots hold right now.
-    /// The stalls have no opening onto the stage (the pit lies between), hence the dark instead of a straight look.
+    /// to the seat's eye (seated height, the rows ahead and the proscenium in frame), the house goes dark, and when it
+    /// comes up the proscenium shows the real stage from that same seat (<see cref="AudienceSeatView"/>), behind a house
+    /// curtain that goes up: whatever the prompt book, the flies and the follow spots hold right now. The stalls have no
+    /// opening onto the stage (the pit and three walls lie between), hence the dark at the cut (playtest review
+    /// 2026-12-21: before, the picture after the dark was taken standing on the stage's edge).
     ///
     ///  - Only the view camera moves, after <see cref="PlayerViewMotion"/> and before room culling, which follows the
     ///    camera's room. The body stays where it stands; no puzzle state is written.
@@ -20,7 +22,7 @@ namespace NullSpace.Puzzles
     ///    (or jump / interact) leaves through a short dark.
     ///  - Anything that takes the play state away (Reset, Undo, an act start, completion, this object going away) gives
     ///    the camera and the input back at once.
-    ///  - Reduced motion: no camera travel, one short dark straight to the stage view.
+    ///  - Reduced motion: no camera travel, one short dark straight to the stage view, the curtain already up.
     /// </summary>
     [DefaultExecutionOrder(900)]
     public sealed class AudienceSeat : MonoBehaviour, IInteractable
@@ -28,6 +30,11 @@ namespace NullSpace.Puzzles
         public enum View { None, ToSeat, House, GoingDark, Stage, Leaving }
 
         public const float TravelSeconds = 1.3f, HouseSeconds = 1.1f, DarkSeconds = 0.45f, RiseSeconds = 0.9f, LeaveSeconds = 0.22f;
+        /// <summary>After the picture is up: a beat on the closed curtain, then its travel into the flies.</summary>
+        public const float CurtainWait = 0.5f, CurtainSeconds = 2.6f;
+        /// <summary>The seated look's vertical field of view: the stage reads at 12 m, the rows ahead stay in the frame.
+        /// <see cref="PlayerCamera"/> sets the player's own again every frame once the view is given back.</summary>
+        public const float SeatFieldOfView = 50f;
         const string HoldReason = "audience_seat";
         const float MoveOn = 0.5f, MoveOff = 0.2f;
 
@@ -36,8 +43,13 @@ namespace NullSpace.Puzzles
 
         [SerializeField] string slotId, itemId;
         [SerializeField] Transform seatEye, stageEye;
+        [SerializeField] AudienceSeatView stageView;
+        [SerializeField] string stageRoom;
 
         PlayerInputController m_Input;
+        RoomVisibility m_Cull;
+        float m_StageTime, m_HomeFov;
+        Camera m_View;
         PlayerMotor m_Motor;
         PuzzleDirector m_Puzzle;
         MembraneThroughView m_Films;
@@ -51,14 +63,17 @@ namespace NullSpace.Puzzles
         public View Phase { get; private set; }
         public Transform SeatEye => seatEye;
         public Transform StageEye => stageEye;
+        public AudienceSeatView StageView => stageView;
 
         /// <summary>Called by the level generator (edit mode).</summary>
-        public void Configure(string slot, string item, Transform seat, Transform stage)
+        public void Configure(string slot, string item, Transform seat, Transform stage, AudienceSeatView view, string viewRoom)
         {
             slotId = slot;
             itemId = item;
             seatEye = seat;
             stageEye = stage;
+            stageView = view;
+            stageRoom = viewRoom;
         }
 
         void Start()
@@ -67,6 +82,7 @@ namespace NullSpace.Puzzles
             m_Input = FindAnyObjectByType<PlayerInputController>(FindObjectsInactive.Include);
             if (m_Input != null) m_Motor = m_Input.GetComponent<PlayerMotor>();
             m_Films = FindAnyObjectByType<MembraneThroughView>();
+            m_Cull = FindAnyObjectByType<RoomVisibility>();
         }
 
         bool Playing => m_Puzzle != null && m_Puzzle.State == PuzzleState.Playing && !m_Puzzle.ResetPending
@@ -93,6 +109,8 @@ namespace NullSpace.Puzzles
             PlayerCamera eye = m_Motor.GetComponentInChildren<PlayerCamera>();
             if (eye == null || eye.ViewCamera == null) return;
             m_Camera = eye.ViewCamera.transform;
+            m_View = eye.ViewCamera;
+            m_HomeFov = m_View.fieldOfView;
             m_HomePosition = m_Camera.localPosition;
             m_HomeRotation = m_Camera.localRotation;
             m_FromPosition = m_Camera.position;
@@ -111,9 +129,31 @@ namespace NullSpace.Puzzles
         void GoDark()
         {
             Phase = View.GoingDark;
-            if (m_Films != null) m_Films.ViewRoom = stageEye.GetComponentInParent<RoomShell>(); // the stage's doors need their views
+            if (m_Films != null) m_Films.ViewRoom = StageRoom; // the stage's doors need their views
             bool reduced = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
             m_Puzzle.FadeThrough(reduced ? LeaveSeconds : DarkSeconds, reduced ? LeaveSeconds : RiseSeconds);
+        }
+
+        RoomShell StageRoom
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(stageRoom))
+                    foreach (RoomShell shell in FindObjectsByType<RoomShell>(FindObjectsSortMode.None))
+                        if (shell.RoomId == stageRoom) return shell;
+                return stageEye.GetComponentInParent<RoomShell>();
+            }
+        }
+
+        /// <summary>In the black: the stage comes up through the proscenium, the curtain down (up at once with reduced motion).</summary>
+        void CutToStage()
+        {
+            m_StageTime = 0f;
+            RoomShell stage = StageRoom;
+            if (m_Cull != null && stage != null) m_Cull.ViewRoom = stage.RoomId;
+            if (stageView == null || m_Camera == null) return;
+            stageView.Show(m_Camera.GetComponent<Camera>());
+            if (ComfortSettings.Rotation == RotationComfort.ReducedMotion) stageView.SetRise(1f);
         }
 
         void Leave()
@@ -128,7 +168,10 @@ namespace NullSpace.Puzzles
             if (Phase == View.None) return;
             Phase = View.None;
             if (m_Camera != null) m_Camera.SetLocalPositionAndRotation(m_HomePosition, m_HomeRotation);
+            if (m_View != null) m_View.fieldOfView = m_HomeFov;
             if (m_Films != null) m_Films.ViewRoom = null;
+            if (m_Cull != null) m_Cull.ViewRoom = null;
+            if (stageView != null) stageView.Hide();
             if (m_Input != null) m_Input.Release(HoldReason);
             Debug.Log("[Playtest] audience_seat leave");
         }
@@ -174,9 +217,13 @@ namespace NullSpace.Puzzles
                     if (m_Puzzle.FadingOut) break;
                     m_AtStage = true; // black: the cut
                     Phase = View.Stage;
+                    CutToStage();
                     Notice?.Invoke("c7.seat.leave");
                     break;
                 case View.Stage:
+                    m_StageTime += Time.deltaTime;
+                    if (stageView != null && ComfortSettings.Rotation != RotationComfort.ReducedMotion)
+                        stageView.SetRise((m_StageTime - CurtainWait) / CurtainSeconds);
                     if (leave && !m_Puzzle.FadingOut) Leave();
                     break;
                 case View.Leaving:
@@ -188,7 +235,11 @@ namespace NullSpace.Puzzles
         void Drive()
         {
             if (m_Camera == null) return;
-            if (m_AtStage) m_Camera.SetPositionAndRotation(stageEye.position, stageEye.rotation);
+            if (m_AtStage)
+            {
+                m_Camera.SetPositionAndRotation(stageEye.position, stageEye.rotation);
+                if (m_View != null) m_View.fieldOfView = SeatFieldOfView;
+            }
             else
             {
                 bool still = ComfortSettings.Rotation == RotationComfort.ReducedMotion;
@@ -196,6 +247,7 @@ namespace NullSpace.Puzzles
                 float e = t * t * t * (t * (t * 6f - 15f) + 10f);
                 m_Camera.SetPositionAndRotation(Vector3.Lerp(m_FromPosition, seatEye.position, e),
                     Quaternion.Slerp(m_FromRotation, seatEye.rotation, e));
+                if (m_View != null) m_View.fieldOfView = Mathf.Lerp(m_HomeFov, SeatFieldOfView, e);
             }
         }
     }

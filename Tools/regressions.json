@@ -80,18 +80,22 @@
     ]
   },
   "c7-seat-13": {
-    "replay": "第二幕拿 13 号戏票进池座，插进西侧第 6 排靠过道座位旁的票夹。镜头坐下看台口幕布，灯暗后是舞台观众侧，布景与当前一致。松开再按移动键离座，对准座位可再坐。入座中途 Reset、撤销、暂停、换幕、回主菜单再继续，镜头和移动都恢复。拿着票穿画中门，票在池座门边的票盘里，人不会自动入座。",
+    "replay": "第二幕拿 13 号戏票进池座，插进西侧第 6 排靠过道座位旁的票夹。镜头坐到这个座位的坐姿眼高（前排椅背和台框在画面里，不穿墙不穿椅），看台口；灯暗后台口里是舞台，大幕落着，随后升起，露出当前提示本对应的布景。松开再按移动键离座，对准座位可再坐。入座中途 Reset、撤销、暂停、换幕、回主菜单再继续，镜头、视野和移动都恢复。减弱动态时直接暗场，大幕已升起。拿着票穿画中门，票在池座门边的票盘里，人不会自动入座。",
     "watch": [
       "Scripts/Puzzles/AudienceSeat.cs",
       "Scripts/Editor/OperaBackstage.Seat.cs",
       "Data/Levels/Level_C7_Opera.json",
-      "Tests/PlayMode/OperaSeat13Tests.cs"
+      "Tests/PlayMode/OperaSeat13Tests.cs",
+      "Scripts/Puzzles/AudienceSeatView.cs",
+      "Scripts/Rendering/RoomVisibility.cs",
+      "Art/Shaders/SHD_SeatPortal.shader"
     ],
     "PlayMode": [
       "OperaSeat13Tests.Ticket_SitsDown_ShowsTheStage_MoveLeaves_AndTheSeatCanBeTakenAgain",
       "OperaSeat13Tests.Pause_Undo_Reset_AndAnActStart_GiveTheViewBack",
       "OperaSeat13Tests.ActStart_LaysAHeldTicketInTheTray_WithoutSitting_AndALoadIsFree",
-      "OperaSeat13Tests.ReducedMotion_GoesStraightThroughTheDark_AndLeavingWorksAtOnce"
+      "OperaSeat13Tests.ReducedMotion_GoesStraightThroughTheDark_AndLeavingWorksAtOnce",
+      "OperaSeat13Tests.StageView_IsFromTheSeat_ThroughTheProscenium_AndTheCurtainGoesUp"
     ]
   },
   "c7-side13-art": {
