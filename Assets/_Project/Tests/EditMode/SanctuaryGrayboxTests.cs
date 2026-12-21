@@ -30,6 +30,10 @@ namespace NullSpace.Tests.EditMode
             Range(new Vector3(-69f, 10.5f, -35.35f), new Vector3(-13f, 12.4f, -32.05f)),
             // tower west door: the bridge end through the portal to the first flight, to head height
             Range(new Vector3(-13.7f, 10.5f, -35.4f), new Vector3(-11.9f, 13.4f, -32f)),
+            // tower first landing in front of the machinery-room front (face x -6.89), to head height
+            Range(new Vector3(-11.4f, 13.53f, -47f), new Vector3(-7.08f, 15.25f, -44.2f)),
+            // tower ground floor along the north inner wall (face z -28), to head height
+            Range(new Vector3(-11f, 10.53f, -30f), new Vector3(8f, 12.4f, -28.25f)),
         };
 
         static Bounds Range(Vector3 min, Vector3 max) { var b = new Bounds(); b.SetMinMax(min, max); return b; }
