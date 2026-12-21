@@ -40,7 +40,9 @@ namespace NullSpace.Puzzles
         public const string StallsDoor = "Socket_FOY_N", MezzRed = "Socket_MEZZ_R", CorridorRed = "Socket_LC1_R";
         internal bool SanctuaryOnly;
         public override string LevelId => SanctuaryOnly ? OperaSanctuaryProgress.Street : Id;
-        public override float TimeoutSeconds => 900f;
+        // recording (-record) runs on a fixed step at about two thirds of real time: the whole opera line then takes
+        // longer than 900 s of real time (review recording 2026-12-21 timed out in P9)
+        public override float TimeoutSeconds => FrameRecorder.Recording ? 1800f : 900f;
 
         /// <summary>Tests: null = the whole run; "P3" / "P4" = switch to act 1 and play only that (P3 stops in box 13 with
         /// the page in hand; P4 stops on the raised lift); "P5" / "P6" / "Inter" = switch to the intermission (P5 stops

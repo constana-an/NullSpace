@@ -25,8 +25,11 @@ namespace NullSpace.Puzzles
         // Capture-only. Leave prompts, input, puzzle state and scene transitions running.
         internal static bool CleanView { get; private set; }
 
+        /// <summary>True in a player started with <c>-record</c>: the game runs on a fixed step, slower than real time.</summary>
+        internal static bool Recording { get; private set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCapture() => CleanView = false;
+        static void ResetCapture() { CleanView = false; Recording = false; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
@@ -34,6 +37,7 @@ namespace NullSpace.Puzzles
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, Argument);
             if (Application.isEditor || i < 0 || i + 1 >= args.Length) return;
+            Recording = true;
             int fps = 30;
             int q = Array.IndexOf(args, "-recordFps");
             if (q >= 0 && q + 1 < args.Length) int.TryParse(args[q + 1], out fps);
