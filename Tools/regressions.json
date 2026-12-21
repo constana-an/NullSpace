@@ -337,5 +337,16 @@
       "SandboxOperaCarryPlayTests.HeldTag_ShowsItsCodeUprightToTheEye",
       "SandboxOperaCarryPlayTests.Inspect_HoldRightMouse_ShowsTheItemUpClose"
     ]
+  },
+  "c7-pit-pool": {
+    "replay": "P4-2 起追光停在乐池门楣上（107 门牌就在光敏点上）：池座走道和门前看 107 号码清楚，门楣只剩一圈淡光；追光打偏或颜色不对时光斑仍是原来的浓光（试玩评审 2026-12-21 第 4 条，主线原有问题）。",
+    "watch": [
+      "Scripts/Puzzles/LightBeamSystem.cs",
+      "Tests/PlayMode/OperaSpotPoolTests.cs"
+    ],
+    "PlayMode": [
+      "OperaSpotPoolTests.PoolOnTheLintelItLights_LeavesDoor107sNumberReadable",
+      "SandboxOperaSlicePlayTests.MoonTarget_TellsWrongColourFromOffAim"
+    ]
   }
 }

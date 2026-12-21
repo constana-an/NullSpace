@@ -194,7 +194,10 @@ namespace NullSpace.Puzzles
                 Tint(first, visualIndex, BeamColour(colour));
                 // slice fix 2026-12-08: the pool where a follow spot lands is large and dense, so an off-aim beam visibly
                 // lights some other surface (the target stays dark) and a wrong gel shows its colour on the target
-                if (visualIndex > pool) Tint(pool, visualIndex, PoolColour(colour));
+                // review 2026-12-21: on the sensor it lights the pool thins out (the sensor's own glow says so), so what is
+                // painted there still reads: door 107's number sits on the pit lintel's sensor
+                if (visualIndex > pool) Tint(pool, visualIndex, trace.LitSensor != null && m_Lit.Contains(trace.LitSensor)
+                    ? LitPoolColour(colour) : PoolColour(colour));
             }
             foreach (var entry in nearLights)
                 if (entry.lamp && entry.lamp.enabled != entry.lit) entry.lamp.enabled = entry.lit;
@@ -235,6 +238,14 @@ namespace NullSpace.Puzzles
         {
             Color c = BeamColour(colour);
             c.a = 0.9f;
+            return c;
+        }
+
+        /// <summary>The pool on a sensor the beam lights: the beam colour, thin enough to read a sign under it.</summary>
+        public static Color LitPoolColour(string colour)
+        {
+            Color c = BeamColour(colour);
+            c.a = 0.2f;
             return c;
         }
 
