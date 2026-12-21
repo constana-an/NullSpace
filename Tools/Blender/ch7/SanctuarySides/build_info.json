@@ -1,0 +1,295 @@
+{
+ "SM_PS_Side_GaugeCistern": {
+  "tris": 228,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron",
+   "M_PS_Side_Stone"
+  ],
+  "unity_min": [
+   -0.4,
+   -0.02,
+   -0.15
+  ],
+  "unity_max": [
+   0.14,
+   3.951,
+   0.021
+  ],
+  "coplanar_faces_pushed": 5
+ },
+ "SM_PS_Side_GaugeChannel": {
+  "tris": 156,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron",
+   "M_PS_Side_Stone"
+  ],
+  "unity_min": [
+   -0.54,
+   -0.302,
+   -0.17
+  ],
+  "unity_max": [
+   0.16,
+   2.35,
+   0.05
+  ],
+  "coplanar_faces_pushed": 5
+ },
+ "SM_PS_Side_HandwheelPost": {
+  "tris": 228,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron",
+   "M_PS_Side_Stone"
+  ],
+  "unity_min": [
+   -0.22,
+   -0.021,
+   -0.22
+  ],
+  "unity_max": [
+   0.22,
+   1.23,
+   0.35
+  ],
+  "coplanar_faces_pushed": 1
+ },
+ "SM_PS_Side_Handwheel": {
+  "tris": 684,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron"
+  ],
+  "unity_min": [
+   -0.308,
+   -0.308,
+   -0.15
+  ],
+  "unity_max": [
+   0.308,
+   0.308,
+   0.05
+  ],
+  "coplanar_faces_pushed": 0
+ },
+ "SM_PS_Side_GateLeaf": {
+  "tris": 816,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron"
+  ],
+  "unity_min": [
+   -1.2,
+   -1.39,
+   -0.055
+  ],
+  "unity_max": [
+   1.2,
+   1.39,
+   0.1
+  ],
+  "coplanar_faces_pushed": 2
+ },
+ "SM_PS_Side_Niche": {
+  "tris": 1176,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Stone"
+  ],
+  "unity_min": [
+   -1.68,
+   -0.1,
+   -2.72
+  ],
+  "unity_max": [
+   1.68,
+   3.56,
+   0.27
+  ],
+  "coplanar_faces_pushed": 38
+ },
+ "SM_PS_Side_StagePainting": {
+  "tris": 132,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Canvas",
+   "M_PS_Side_Iron"
+  ],
+  "unity_min": [
+   -0.95,
+   0.75,
+   -2.601
+  ],
+  "unity_max": [
+   0.95,
+   2.22,
+   -2.53
+  ],
+  "coplanar_faces_pushed": 1
+ },
+ "SM_PS_Side_Attic": {
+  "tris": 672,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron",
+   "M_PS_Side_Stone"
+  ],
+  "unity_min": [
+   -4.4,
+   -1.55,
+   -3.08
+  ],
+  "unity_max": [
+   4.4,
+   3.4,
+   0.3
+  ],
+  "coplanar_faces_pushed": 21
+ },
+ "SM_PS_Side_ValvePlate": {
+  "tris": 176,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron"
+  ],
+  "unity_min": [
+   -0.21,
+   -0.1,
+   -0.06
+  ],
+  "unity_max": [
+   0.21,
+   0.16,
+   0.014
+  ],
+  "coplanar_faces_pushed": 1
+ },
+ "SM_PS_Side_RoundWindow": {
+  "tris": 1168,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Stone"
+  ],
+  "unity_min": [
+   -0.68,
+   -0.66,
+   -0.09
+  ],
+  "unity_max": [
+   0.68,
+   0.68,
+   0.09
+  ],
+  "coplanar_faces_pushed": 0
+ },
+ "SM_PS_Side_RoundWindowPost": {
+  "tris": 112,
+  "slots": [
+   "M_PS_Side_Stone"
+  ],
+  "unity_min": [
+   -53.776,
+   7.48,
+   -3.844
+  ],
+  "unity_max": [
+   -53.375,
+   8.56,
+   -3.444
+  ],
+  "coplanar_faces_pushed": 0
+ },
+ "SM_PS_Side_Pavilion": {
+  "tris": 856,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron",
+   "M_PS_Side_Rock",
+   "M_PS_Side_Stone",
+   "M_PS_Side_Timber"
+  ],
+  "unity_min": [
+   -3.109,
+   -10.0,
+   -3.153
+  ],
+  "unity_max": [
+   3.152,
+   4.35,
+   3.66
+  ],
+  "coplanar_faces_pushed": 3
+ },
+ "SM_PS_Side_MoonRig": {
+  "tris": 1460,
+  "slots": [
+   "M_PS_Side_Bronze",
+   "M_PS_Side_Iron"
+  ],
+  "unity_min": [
+   -31.429,
+   8.28,
+   -28.187
+  ],
+  "unity_max": [
+   -24.763,
+   21.45,
+   -11.698
+  ],
+  "coplanar_faces_pushed": 10
+ },
+ "SM_PS_Side_MedallionRing": {
+  "tris": 1180,
+  "slots": [
+   "M_PS_Side_Bronze"
+  ],
+  "unity_min": [
+   -3.06,
+   -3.06,
+   -0.032
+  ],
+  "unity_max": [
+   3.06,
+   3.06,
+   0.02
+  ],
+  "coplanar_faces_pushed": 0
+ },
+ "SM_PS_Side_GuideLink": {
+  "tris": 76,
+  "slots": [
+   "M_PS_Side_Bronze"
+  ],
+  "unity_min": [
+   -0.17,
+   -0.012,
+   -0.055
+  ],
+  "unity_max": [
+   0.17,
+   0.024,
+   0.055
+  ],
+  "coplanar_faces_pushed": 0
+ },
+ "SM_PS_Side_GrilleBar": {
+  "tris": 360,
+  "slots": [
+   "M_PS_Side_Iron"
+  ],
+  "unity_min": [
+   -0.06,
+   -0.06,
+   -8.951
+  ],
+  "unity_max": [
+   0.06,
+   0.06,
+   8.951
+  ],
+  "coplanar_faces_pushed": 2
+ },
+ "_total_tris": 9480
+}

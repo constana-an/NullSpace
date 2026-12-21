@@ -254,5 +254,33 @@
     "replay": "借景试玩 2026-12-19。借 A 桥后背对 B 按扫视，提示应为“向后转，找到花窗 B”；借亭后在楼台按扫视指向“花窗 G 的还景处”，暂停提示为石台那条；站上石台对准回扣，按键行带“脚下石台留下”，还亭后提示改为长廊；站在 B 梯脚上借梯，失败提示带让开方向；第一次借景后对准花窗，准星变成金色圆环。",
     "watch": ["Scripts/Playtests/C8TrialFeedback.cs", "Scripts/Playtests/C8Courtyard.cs", "Scripts/Playtests/C8ReturnPanel.cs", "Scripts/Playtests/C8Window.cs", "Resources/UiStrings.json"],
     "PlayMode": ["C8P5PlayTests.ScanAndHintLeadFromThePavilionLoanToTheLedgeReturn", "C8P5PlayTests.BlockedBorrowSaysWhichWayToStepClear", "C8P5PlayTests.CrosshairOpensOverAWindowInReachAfterThePromptIsTaught", "C8P4PlayTests.PromptsAndLocatorAreTaughtOnceThenScanStillPoints"]
+  },
+  "sanctuary-sides": {
+    "replay": "从水庭西南角转手轮四次，绕到瀑布后进小室再出来。检修台看 114 阀门，高渠看水尺 13，观景台圆窗看亭子，北廊铜圈上看月牙并回望 13 号窗。中殿沿弧墙一直往前走，过头顶到旧地坪的徽石，再绕回地面，从台阶上来；再沿铜线只按前进键绕一圈，要在徽石处拿到彩蛋，并跨过排水沟的台阶回到铺地。顶着关着的闸门走，画面不能黑屏；在蓄水室和剧院里不能隔墙看到数字。走到弧墙最西边不能被送回夜街。从检修楼梯各开口边往外走，栏杆要挡住。倒立在中殿平顶上顺着中殿往南、往北走，要能翻过横肋。",
+    "watch": [
+      "Scripts/Playtests/SanctuarySides.cs",
+      "Scripts/Playtests/SanctuaryVaultWalk.cs",
+      "Scripts/Playtests/SanctuaryGuards.cs",
+      "Scripts/Player/PlayerGravity.cs",
+      "Scripts/Player/PlayerViewMotion.cs",
+      "Scripts/Playtests/ParadoxStreetArrival.cs",
+      "Scripts/Puzzles/OperaChandelierControl.cs",
+      "Tests/PlayMode/SanctuarySidesPlayTests.cs",
+      "Resources/Sanctuary/Sides/*"
+    ],
+    "PlayMode": [
+      "SanctuarySidesPlayTests.Art_AllPiecesDressed_GreyboxHidden_CollidersKept",
+      "SanctuarySidesPlayTests.Looks_FindGaugeMoonValveAndBorrowedView",
+      "SanctuarySidesPlayTests.Handwheel_FourTurnsStopTheCascadeAndOpenTheNiche",
+      "SanctuarySidesPlayTests.Vault_WalkUpOverTheCeilingDownTheOldFloor_AndBack",
+      "SanctuarySidesPlayTests.Vault_IsInsideTheLevel_AndTheOpenEndReturnsUpright",
+      "SanctuarySidesPlayTests.ServiceStair_RailsStopTheWalker",
+      "SanctuarySidesPlayTests.OldFloor_DoorwayAndRespawn_ReturnToOrdinaryGravity",
+      "SanctuarySidesPlayTests.Window13_LightsOneLampPerOperaSideQuest",
+      "SanctuarySidesPlayTests.Vault_ForwardAlongTheGuideLine_FindsTheMedallion_AndClimbsBackToThePaving",
+      "SanctuarySidesPlayTests.Labels_UseTheDepthTestedTextShader",
+      "SanctuarySidesPlayTests.Vault_AlongTheCeiling_WalksOverTheRibs",
+      "OperaBackstageTests.RideFromTheStalls_StepOntoTheGallery_AndReturnToTheFoyer"
+    ]
   }
 }

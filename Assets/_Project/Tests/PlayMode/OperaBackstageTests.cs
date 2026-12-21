@@ -1,3 +1,4 @@
+using NullSpace.Core;
 using System.Collections;
 using System.Linq;
 using NullSpace.Player;
@@ -218,7 +219,9 @@ namespace NullSpace.Tests.PlayMode
             Assert.IsFalse(pull.CanInteract);
             yield return WalkTo(lift.transform.position,.15f);
             Assert.AreSame(lift,Motor.GroundSurface);
+            Assert.IsFalse(GameProgress.Current.HasSeen(OperaChandelierControl.RiddenKey));
             yield return Use(pull);
+            Assert.IsTrue(GameProgress.Current.HasSeen(OperaChandelierControl.RiddenKey));
             yield return WaitUntil(() => !lift.IsMoving,8f);
             Assert.AreSame(lift,Motor.GroundSurface);
             yield return WalkTo(gallery.TransformPoint(new Vector3(0,7.25f,2.9f)));

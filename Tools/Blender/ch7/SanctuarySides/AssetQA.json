@@ -1,0 +1,363 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "file": "Tools/Blender/ch7/SanctuarySides/SanctuarySides.blend",
+      "pass": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_Attic.fbx",
+      "pass": true,
+      "triangles": 672,
+      "size_m": [
+        8.8,
+        3.38,
+        4.95
+      ],
+      "lowest_z": -1.55,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron",
+        "M_PS_Side_Stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_Attic: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_Attic (24 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-1.55 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_GateLeaf.fbx",
+      "pass": true,
+      "triangles": 816,
+      "size_m": [
+        2.4,
+        0.155,
+        2.78
+      ],
+      "lowest_z": -1.39,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_GateLeaf: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_GateLeaf (5 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-1.39 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_GaugeChannel.fbx",
+      "pass": true,
+      "triangles": 156,
+      "size_m": [
+        0.7,
+        0.22,
+        2.651
+      ],
+      "lowest_z": -0.3015,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron",
+        "M_PS_Side_Stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_GaugeChannel: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_GaugeChannel (15 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.3015 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_GaugeCistern.fbx",
+      "pass": true,
+      "triangles": 228,
+      "size_m": [
+        0.54,
+        0.171,
+        3.971
+      ],
+      "lowest_z": -0.02,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron",
+        "M_PS_Side_Stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_GaugeCistern: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_GaugeCistern (31 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.02 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_GrilleBar.fbx",
+      "pass": true,
+      "triangles": 360,
+      "size_m": [
+        0.12,
+        17.903,
+        0.12
+      ],
+      "lowest_z": -0.06,
+      "materials": [
+        "M_PS_Side_Iron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_GrilleBar: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-0.06 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_GuideLink.fbx",
+      "pass": true,
+      "triangles": 76,
+      "size_m": [
+        0.34,
+        0.11,
+        0.036
+      ],
+      "lowest_z": -0.012,
+      "materials": [
+        "M_PS_Side_Bronze"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_GuideLink: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_GuideLink (7 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.012 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_Handwheel.fbx",
+      "pass": true,
+      "triangles": 684,
+      "size_m": [
+        0.616,
+        0.2,
+        0.616
+      ],
+      "lowest_z": -0.308,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_Handwheel: ~96.72% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_Handwheel (11 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.308 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_HandwheelPost.fbx",
+      "pass": true,
+      "triangles": 228,
+      "size_m": [
+        0.44,
+        0.57,
+        1.252
+      ],
+      "lowest_z": -0.0215,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron",
+        "M_PS_Side_Stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (3 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_HandwheelPost: ~99.82% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_HandwheelPost (8 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.0215 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_MedallionRing.fbx",
+      "pass": true,
+      "triangles": 1180,
+      "size_m": [
+        6.12,
+        0.052,
+        6.12
+      ],
+      "lowest_z": -3.06,
+      "materials": [
+        "M_PS_Side_Bronze"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_MedallionRing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: asset lowest point z=-3.06 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_MoonRig.fbx",
+      "pass": true,
+      "triangles": 1460,
+      "size_m": [
+        6.666,
+        16.489,
+        13.17
+      ],
+      "lowest_z": 8.28,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_MoonRig (19 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=8.28 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_Niche.fbx",
+      "pass": true,
+      "triangles": 1176,
+      "size_m": [
+        3.36,
+        2.99,
+        3.66
+      ],
+      "lowest_z": -0.1,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_Niche: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_Niche (80 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.1 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_Pavilion.fbx",
+      "pass": true,
+      "triangles": 856,
+      "size_m": [
+        6.261,
+        6.813,
+        14.35
+      ],
+      "lowest_z": -10.0,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron",
+        "M_PS_Side_Rock",
+        "M_PS_Side_Stone",
+        "M_PS_Side_Timber"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (5 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_Pavilion: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_Pavilion (48 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-10.0 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_RoundWindow.fbx",
+      "pass": true,
+      "triangles": 1168,
+      "size_m": [
+        1.36,
+        0.18,
+        1.34
+      ],
+      "lowest_z": -0.66,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_RoundWindow: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_RoundWindow (160 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.66 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_RoundWindowPost.fbx",
+      "pass": true,
+      "triangles": 112,
+      "size_m": [
+        0.4,
+        0.4,
+        1.08
+      ],
+      "lowest_z": 7.48,
+      "materials": [
+        "M_PS_Side_Stone"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (1 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_RoundWindowPost (16 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=7.48 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_StagePainting.fbx",
+      "pass": true,
+      "triangles": 132,
+      "size_m": [
+        1.9,
+        0.072,
+        1.47
+      ],
+      "lowest_z": 0.75,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Canvas",
+        "M_PS_Side_Iron"
+      ],
+      "errors": [],
+      "warnings": [
+        "qa_check: SM_PS_Side_StagePainting: ~29.79% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_StagePainting (16 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=0.75 (not resting on ground plane z=0)"
+      ]
+    },
+    {
+      "file": "Assets/_Project/Resources/Sanctuary/Sides/SM_PS_Side_ValvePlate.fbx",
+      "pass": true,
+      "triangles": 176,
+      "size_m": [
+        0.42,
+        0.074,
+        0.26
+      ],
+      "lowest_z": -0.1,
+      "materials": [
+        "M_PS_Side_Bronze",
+        "M_PS_Side_Iron"
+      ],
+      "errors": [],
+      "warnings": [
+        "flat colour only (2 material(s), no texture / vertex colour): below the chapter-5 bar",
+        "qa_check: SM_PS_Side_ValvePlate: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "qa_check: SM_PS_Side_ValvePlate: duplicate verts=8 loose verts=0",
+        "qa_check: hidden back-to-back faces: SM_PS_Side_ValvePlate (31 pairs) - delete to save tris",
+        "qa_check: asset lowest point z=-0.1 (not resting on ground plane z=0)"
+      ]
+    }
+  ]
+}

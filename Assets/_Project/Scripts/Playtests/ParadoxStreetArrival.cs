@@ -169,6 +169,10 @@ namespace NullSpace.Playtests
                 if (NullSpace.Rendering.SanctuaryLook.Install(gameObject.scene, eye.transform, Terraces))
                     NullSpace.Rendering.SanctuaryCourtWall.Install(gameObject.scene);   // approved v2 mouldings
                 NullSpace.Rendering.SanctuaryGraybox.Install(gameObject.scene);   // review proxies, off by default
+#if !NULLSPACE_OPERA_REVIEW
+                SanctuaryGuards.Install(gameObject.scene, player);
+                SanctuarySides.Install(gameObject.scene, player, eye.transform, menu.rootVisualElement);   // C7_Sanctuary_Sides_Plan_v0.1
+#endif
             }
             cameraData = eye.GetUniversalAdditionalCameraData();
             MatchOcclusionResolution();
@@ -333,6 +337,10 @@ namespace NullSpace.Playtests
                 if (!OperaReviewLandings.IsStop(route.names[i]) || (player.FeetPosition - route.main[i]).sqrMagnitude > 2.25f) continue;
                 progress.landing = route.names[i];
                 progress.Save();
+                // Falling out comes back here, not to the street (playtest 2026-12-20).
+                if (i + 1 < route.main.Length)
+                    player.GetComponent<PlayerRespawn>().SetSpawn(route.main[i] + Vector3.up * .03f,
+                        Quaternion.LookRotation(Vector3.ProjectOnPlane(route.main[i + 1] - route.main[i], Vector3.up)));
                 nextLanding = i + 1;
                 break;
             }

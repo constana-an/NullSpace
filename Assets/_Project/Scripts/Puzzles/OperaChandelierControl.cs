@@ -6,6 +6,8 @@ namespace NullSpace.Puzzles
 {
     public sealed class OperaChandelierControl : MonoBehaviour, IInteractable
     {
+        /// <summary>Progress key: the player has ridden the chandelier up to the dome (the sanctuary's window 13 reads it).</summary>
+        public const string RiddenKey = "c7.opera.chandelier.ridden";
         [SerializeField] MovingPlatform lift;
         // A landing calls its own stop. The handle on the footboard sends the rider to the other landing.
         [SerializeField] int landing;
@@ -50,7 +52,9 @@ namespace NullSpace.Puzzles
 
         public void Interact()
         {
-            if (CanInteract) lift.SetTarget(Destination);
+            if (!CanInteract) return;
+            if (landing < 0 && Destination == 1) GameProgress.Current.MarkSeen(RiddenKey);
+            lift.SetTarget(Destination);
         }
     }
 }

@@ -50,6 +50,7 @@ namespace NullSpace.Player
         float m_StrafeRoll;
         float m_SmoothedHeight, m_HeightVelocity;
         Vector3 m_LastUp;
+        Vector3 m_LastBody;
         Vector3 m_StepLag; // world: how far the eye trails the body after a step-up's forward push
         bool m_HasHeight;
         bool m_WasGrounded;
@@ -146,6 +147,9 @@ namespace NullSpace.Player
         float SmoothStepHeight(Vector3 bodyPosition, Vector3 up, float dt)
         {
             float height = Vector3.Dot(bodyPosition, up);
+            // Up turning a little each frame (a curved floor) is not a step: measure the last frame against the new up.
+            if (m_HasHeight) m_SmoothedHeight += Vector3.Dot(m_LastBody, up) - Vector3.Dot(m_LastBody, m_LastUp);
+            m_LastBody = bodyPosition;
             // Only between consecutive grounded frames: a landing must stay crisp (the dip spring handles it).
             bool reset = !m_HasHeight || !motor.IsGrounded || !m_WasGrounded || tuning.stepSmoothTime <= 0f
                          || Vector3.Angle(up, m_LastUp) > 1f;

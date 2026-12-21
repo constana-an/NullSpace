@@ -30,5 +30,18 @@ namespace NullSpace.Player
             down = snapped;
             GravityChanged?.Invoke(down);
         }
+
+        /// <summary>
+        /// Surface gravity (ch7 sanctuary vault, the one exception to the six-axis rule): the direction as given, for a
+        /// caller that follows a curved surface. Everything else uses <see cref="SetDown"/>.
+        /// </summary>
+        public void SetSurfaceDown(Vector3 direction)
+        {
+            if (direction.sqrMagnitude < 1e-8f) return;
+            direction.Normalize();
+            if (direction == down) return;
+            down = direction;
+            GravityChanged?.Invoke(down);
+        }
     }
 }
