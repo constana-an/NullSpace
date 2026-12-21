@@ -73,7 +73,7 @@ namespace NullSpace.Tests.PlayMode
             Assert.AreEqual(1, Leaf("Case13_Door").Motion.Target);
         }
 
-        static readonly Vector3 AtCase = new Vector3(.85f, 0, .1f), AtHolder = new Vector3(-1.1f, 0, .85f);
+        static readonly Vector3 AtCase = new Vector3(.85f, 0, .1f), AtHolder = new Vector3(1.85f, 0, .85f); // behind the counter, in front of the row's last cell
 
         [UnityTest]
         public IEnumerator Tag_FromBox13_OpensTheHiddenCompartment()

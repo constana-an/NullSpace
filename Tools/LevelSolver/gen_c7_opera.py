@@ -246,17 +246,18 @@ def wcorr():
 # has a niche closed by a small door (a platform driven by Locker_07): tag 07 on its holder -> the door slides up ->
 # the ticket in the niche. Numbers are signs above the lockers (info puzzle: numbers only, concept §0).
 LOCKERS = 12
-LOCKER_W = 0.42
+# side quest N1 (user 2026-12-20 "挪进去"): compartment 13 is the row's last cell, east of 12, with no number on its door.
+# Thirteen cells of 0.39 m (5.07 m) fill the north wall (5.1 m) the way the twelve of 0.42 m did; 07 sits on the axis.
+ROW = LOCKERS + 1
+LOCKER_W = 0.39
 LOCKER_FACE = 2.0     # local z of the lockers' front face (north wall at +2.5)
 LEDGE_TOP = 0.9
-NICHE = (1.3, 1.75)   # niche 07 bottom / top (local y)
-# side quest N1 (CLOAK-local): compartment 13 on the west wall, behind the counter
-L13_X, L13_FACE, L13_Z = -1.85, -2.2, (0.45, 1.25)   # the ledge's front, the panel's face, the case's south / north ends
+NICHE = (1.3, 1.75)   # niche 07 / 13 bottom / top (local y)
 TICKET_LOCKER = 7
 
 
 def locker_x(i):
-    return -LOCKER_W * LOCKERS / 2 + LOCKER_W * (i - 0.5)
+    return -LOCKER_W * ROW / 2 + LOCKER_W * (i - 0.5)
 
 
 def cloak():
@@ -265,53 +266,49 @@ def cloak():
     r['doors'] = [door('Socket_CLOAK_S', 'South', local_x(r, CLOAK_DOOR_X))]
     hx, hz = (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001   # 1 mm off the walls: float32 must stay inside the room
     xl, xr = locker_x(TICKET_LOCKER) - LOCKER_W / 2, locker_x(TICKET_LOCKER) + LOCKER_W / 2
-    top, l13z = 2.2, sum(L13_Z) / 2
+    x13l, x13r = locker_x(ROW) - LOCKER_W / 2, locker_x(ROW) + LOCKER_W / 2
+    assert -hx < locker_x(1) - LOCKER_W / 2 and x13r < hx, 'the row fits the wall'
+    top = 2.2
     r['fixtures'] = [
         block('CloakCounter', -hx, 1.0, 0, 1.0, -0.72, 0.14),
         block('LockerLedge', -hx, hx, 0, LEDGE_TOP, 1.6, hz),
         block('Lockers_W', -hx, xl, LEDGE_TOP, top, LOCKER_FACE, hz),
-        block('Lockers_E', xr, hx, LEDGE_TOP, top, LOCKER_FACE, hz),
+        block('Lockers_E', xr, x13l, LEDGE_TOP, top, LOCKER_FACE, hz),
         block('Locker07_Below', xl, xr, LEDGE_TOP, NICHE[0], LOCKER_FACE, hz),
         block('Locker07_Above', xl, xr, NICHE[1], top, LOCKER_FACE, hz),
         block('Locker07_Back', xl, xr, NICHE[0], NICHE[1], hz - 0.1, hz),
-        # side quest N1: compartment 13, behind a panel of the west wall (no row, no plate: the twelve stay the room's
-        # puzzle). A ledge for its tag holder, the niche set back in the middle.
-        block('Locker13_Ledge', -hx, L13_X, 0, LEDGE_TOP, L13_Z[0], L13_Z[1]),
-        block('Locker13_Below', -hx, L13_FACE, LEDGE_TOP, NICHE[0], L13_Z[0], L13_Z[1]),
-        block('Locker13_Above', -hx, L13_FACE, NICHE[1], 2.2, L13_Z[0], L13_Z[1]),
-        block('Locker13_S', -hx, L13_FACE, NICHE[0], NICHE[1], L13_Z[0], l13z - LOCKER_W / 2),
-        block('Locker13_N', -hx, L13_FACE, NICHE[0], NICHE[1], l13z + LOCKER_W / 2, L13_Z[1]),
+        # side quest N1: compartment 13, the last cell of the row, built like 07 (its niche behind a door); the 1.4 cm
+        # left between its east side and the wall is the row's end board
+        block('Locker13_Below', x13l, hx, LEDGE_TOP, NICHE[0], LOCKER_FACE, hz),
+        block('Locker13_Above', x13l, hx, NICHE[1], top, LOCKER_FACE, hz),
+        block('Locker13_Back', x13l, x13r, NICHE[0], NICHE[1], hz - 0.1, hz),
+        block('Locker13_End', x13r, hx, NICHE[0], NICHE[1], LOCKER_FACE, hz),
     ]
     slots = [{'id': 'Counter_C', 'position': V(-0.8, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag'},
               'nameKey': 'c7.slot.counter'}]
-    for i in range(1, LOCKERS + 1):
+    for i in range(1, ROW + 1):
         # lock (2026-12-09): the attendant keeps the tag, the compartment stays open (and the act-1 state stays small)
         slots.append({'id': f'Locker_{i:02d}', 'position': V(locker_x(i), LEDGE_TOP, 1.8), 'yaw': 180,
                       'accepts': {'kind': 'tag', 'code': f'{i:02d}'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.25, 0.3),
                       'lock': True})
-    slots.append({'id': 'Locker07_Niche', 'position': V(locker_x(TICKET_LOCKER), NICHE[0] + 0.01, (LOCKER_FACE + hz - 0.1) / 2),
-                  'yaw': 180, 'accepts': {'kind': 'ticket'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.3, 0.3)})
+    for i in (TICKET_LOCKER, ROW):
+        slots.append({'id': f'Locker{i:02d}_Niche', 'position': V(locker_x(i), NICHE[0] + 0.01, (LOCKER_FACE + hz - 0.1) / 2),
+                      'yaw': 180, 'accepts': {'kind': 'ticket', 'code': '13'} if i == ROW else {'kind': 'ticket'},
+                      'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.3, 0.3)})
     # N1: the tray on the counter only takes tag 13 (it waits there when an act starts with it in hand), then compartment
-    # 13's holder and niche. 'lock': the attendant keeps the tag, as for the other twelve.
-    slots += [{'id': 'Counter_13', 'position': V(0.2, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag', 'code': '13'},
-               'nameKey': 'c7.slot.counter'},
-              {'id': 'Locker_13', 'position': V(L13_X - 0.18, LEDGE_TOP, l13z), 'yaw': 90,
-               'accepts': {'kind': 'tag', 'code': '13'}, 'nameKey': 'c7.slot.locker', 'size': V(0.3, 0.25, 0.3), 'lock': True},
-              {'id': 'Locker13_Niche', 'position': V((-hx + L13_FACE) / 2, NICHE[0] + 0.01, l13z), 'yaw': 90,
-               'accepts': {'kind': 'ticket', 'code': '13'}, 'nameKey': 'c7.slot.locker', 'size': V(0.26, 0.3, 0.3)}]
+    # 13's holder (Locker_13, above, 'lock' like the other twelve) and niche.
+    slots.append({'id': 'Counter_13', 'position': V(0.2, 1.0, -0.29), 'yaw': 180, 'accepts': {'kind': 'tag', 'code': '13'},
+                  'nameKey': 'c7.slot.counter'})
     r['itemSlots'] = slots
     r['items'] = [
         {'id': 'Ticket_13', 'kind': 'ticket', 'code': '13', 'slot': 'Locker13_Niche', 'keep': True, 'spare': 'Tray_13'},
         {'id': 'Tag_07', 'kind': 'tag', 'code': '07', 'slot': 'Counter_C'},
         {'id': 'Ticket_07', 'kind': 'ticket', 'code': '07', 'slot': 'Locker07_Niche'},
     ]
-    # the niche's door: in front of the lockers' face, slides up 0.5 m while tag 07 hangs on its holder
-    r['platforms'] = [{'id': 'Locker07_Door', 'center': V(locker_x(TICKET_LOCKER), NICHE[0], LOCKER_FACE - 0.05),
+    # the niches' doors: in front of the lockers' face, each slides up 0.5 m while its tag hangs on its holder
+    r['platforms'] = [{'id': f'Locker{i:02d}_Door', 'center': V(locker_x(i), NICHE[0], LOCKER_FACE - 0.05),
                        'size': V(LOCKER_W, NICHE[1] - NICHE[0], 0.1), 'axis': 'Y', 'stops': [0, 0.5], 'initialStop': 0,
-                       'speed': 1.0, 'drivenBy': f'Locker_{TICKET_LOCKER:02d}'},
-                      {'id': 'Locker13_Door', 'center': V(L13_FACE + 0.05, NICHE[0], l13z),
-                       'size': V(0.1, NICHE[1] - NICHE[0], LOCKER_W), 'axis': 'Y', 'stops': [0, 0.5], 'initialStop': 0,
-                       'speed': 1.0, 'drivenBy': 'Locker_13'}]
+                       'speed': 1.0, 'drivenBy': f'Locker_{i:02d}'} for i in (TICKET_LOCKER, ROW)]
     return r
 
 

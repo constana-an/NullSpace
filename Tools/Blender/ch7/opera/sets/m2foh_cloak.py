@@ -49,35 +49,12 @@ def coat_rail(mesh, room):
         wall_box(mesh,room,"East",y,2.138,.106,.079,.064,.134,EDGE,.012)
         # 挂钩下是无字的固定存衣牌，靠位置区分，避开 07 柜的玩法提示。
         mesh.box((2.462,y,1.982),(.033,.091,.077),GILT,bevel=.012)
+    # 披肩挂在第三个钩上：最后一钩正对北墙那排的最后一格（13 号），留空，不挡它的挂牌座和门。
     for y,cloth,slant,length in ((-.109,"CloakBlue",-.014,1.20),(.51,"CloakBrown",.036,1.33),
-                                  (1.751,"M1bShawl",-.037,1.09)):
+                                  (1.131,"M1bShawl",-.037,1.09)):
         tube(mesh,[(2.228,y,2.184),(2.182,y,2.175),(2.173,y,2.129),
                    (2.202,y-.022,2.071),(2.204,y,2.022)],.014,GILT,8)
         garment(mesh,y,2.026,cloth,slant,length)
-
-
-def side_bay(mesh, blocks):
-    """西墙的无号柜格（支线 N1）：做成北墙那排柜格里普通的一格，不编号（用户 2026-12-20：不要比同排高）。
-
-    块体与同排一样是平的胡桃木盒，全部尺寸取自灰盒块，顶线 2.2 m；檐带用北墙柜列的三层截面、同样的高度和进出量。
-    两侧的细隔条和门由 Unity 放（OperaBackstage.Side13：照搬同排隔条；side13/PanelDoor）。"""
-    def span(name):
-        center,size = xyz(blocks[name]["center"]),xyz(blocks[name]["size"])
-        return center-size/2,center+size/2
-
-    for name,block in blocks.items():
-        mesh.box(xyz(block["center"]),xyz(block["size"]),WALNUT,bevel=.004,grain_axis=2)
-    (wall,south,_),(face,north,top) = span("Locker13_Above")
-    (_,_,sill),(_,_,lintel) = span("Locker13_S")
-    left,right = span("Locker13_S")[1].y,span("Locker13_N")[0].y
-    # 暗格背板（同排 07 号格也有），不贴墙面
-    mesh.box(((wall+.004+wall+.022)/2,(left+right)/2,(sill+lintel)/2),(.018,right-left-.004,lintel-sill-.004),WALNUT,bevel=.003,grain_axis=2)
-    # 檐带：与北墙柜列同高同截面（柜面后缩 27 / 17 mm，顶层凸出 8 mm），两端各多出几毫米，避开柜体侧面
-    for z0,z1,back,end,mat,bevel in ((2.191,2.375,.027,.006,EDGE,.015),(2.3555,2.4385,.017,.014,GILT,.015),
-                                     (2.4295,2.5285,-.008,.010,WALNUT,.015)):
-        x0,x1 = wall-.017,face-back
-        mesh.box(((x0+x1)/2,(south+north)/2,(z0+z1)/2),(x1-x0,north-south+2*end,z1-z0),mat,bevel=bevel,grain_axis=1)
-    assert abs(top-2.2) < 1e-6, top   # 同排柜格的顶线
 
 
 def build(buffers, room, config, origin, sources):
@@ -87,11 +64,8 @@ def build(buffers, room, config, origin, sources):
         if block["id"] == "CloakCounter":
             cabinet(shell,block,stone_top=True)
             continue
-        if block["id"].startswith("Locker13_"):
-            continue
         center,size = xyz(block["center"]),xyz(block["size"])
         shell.box(center,size,WALNUT,bevel=.004,grain_axis=2)
-    side_bay(shell,{b["id"]:b for b in room["fixtures"] if b["id"].startswith("Locker13_")})
     for z,w,depth,h,mat in ((2.283,5.07,.49,.184,EDGE),(2.397,5.087,.51,.083,GILT),
                            (2.479,5.057,.56,.099,WALNUT)):
         shell.box((0,2.272,z),(w,depth,h),mat,bevel=.015,grain_axis=0)
@@ -113,19 +87,24 @@ def build(buffers, room, config, origin, sources):
         u = x+(i/5-.5)*(w-.061)
         shell.box((u,front-.016,.499),(.059,.046,.716),EDGE,bevel=.006,grain_axis=2)
         shell.box((u,front-.04,.518),(.017,.012,.662),GILT,bevel=.002)
-    # The runtime dividers end at y=1.880. Project 12 mm past them.
-    for i in range(-5,7):
-        u = .42*i
+    # 柜格从关卡读：北墙一排 13 格（支线 N1 的 13 号是最后一格，用户 2026-12-20），07 与 13 号有会上滑的门。
+    holders = sorted(xyz(s["position"]).x for s in room["itemSlots"] if s["id"].startswith("Locker_"))
+    assert len(holders) == 13, holders
+    cell = holders[1]-holders[0]
+    sliding = [xyz(p["center"]).x for p in room["platforms"] if p["id"].startswith("Locker")]
+    # The runtime dividers end at y=1.880. Project 12 mm past them. Between cells only (the row's ends meet the walls);
+    # above the ledge rail they stop beside a sliding door.
+    for k in range(1,len(holders)):
+        u = holders[k]-cell/2
         for z,h,mat in ((1.095,.362,EDGE),(1.905,.268,WALNUT),(2.116,.089,GILT)):
-            if i in (0,1) and z > 1.3:
+            if z > 1.3 and any(abs(abs(u-x)-cell/2) < 1e-3 for x in sliding):
                 continue
             shell.box((u,1.94,z),(.029,.144,h),mat,bevel=.004,grain_axis=2)
     for z,h,mat in ((.87,.044,EDGE),(.825,.027,GILT)):
         shell.box((0,1.597,z),(5.06,.04,h),mat,bevel=.004,grain_axis=0)
-    for i in range(11):
-        u = .42*(i-5)+.21
-        shell.box((u,1.591,.433),(.389,.034,.647),EDGE,bevel=.007,grain_axis=2)
-        shell.box((u,1.571,.432),(.351,.021,.594),WALNUT,bevel=.006,grain_axis=2)
+    for u in holders[1:]:
+        shell.box((u,1.591,.433),(cell-.031,.034,.647),EDGE,bevel=.007,grain_axis=2)
+        shell.box((u,1.571,.432),(cell-.069,.021,.594),WALNUT,bevel=.006,grain_axis=2)
     for y in (-.109,.51,1.131,1.751):
         for off in (-.055,.055):
             tube(shell,[(2.429,y,2.138+off),(2.403,y,2.138+off)],.012,GILT,8)

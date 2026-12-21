@@ -99,7 +99,7 @@ namespace NullSpace.Puzzles
             if (Passed == false) yield break;
             yield return WalkTo(CounterEnd, .3f, 8f);
             yield return WalkTo(BehindCounter, .3f, 8f);
-            var holder = new Vector3(-14.5f, 0f, 8.7f);
+            var holder = BehindCounter; // compartment 13 is the row's last cell, just in front of this point
             yield return Slot("Locker_13", Tag13, holder, false);
             if (Passed == false) yield break;
             yield return Until(() => platforms.Platform("Locker13_Door").Motion.Target == 1 && !platforms.Platform("Locker13_Door").IsMoving, 4f);

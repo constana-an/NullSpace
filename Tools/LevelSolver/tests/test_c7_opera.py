@@ -431,6 +431,33 @@ class OperaSideTag13Tests(OperaSidePage13Tests):
         self.step(L, self.step(L, s, ('item-place', 'Tag_13', 'Locker_13')), ticket)
 
 
+    def test_compartment_is_the_rows_last_cell(self):
+        """User 2026-12-20 「挪进去」: 13 is the north row's cell after 12 (same ledge, line and pitch), its door covers its
+        niche like 07's until tag 13 hangs on its holder, and nothing of it is left on the west wall."""
+        cloak = next(r for r in self.raw['rooms'] if r['roomId'] == 'Room_CLOAK')
+        at = {s['id']: s['position'] for s in cloak['itemSlots']}
+        pitch = at['Locker_12']['x'] - at['Locker_11']['x']
+        for k in ('y', 'z'):
+            self.assertAlmostEqual(at['Locker_12'][k], at['Locker_13'][k], 4, k)
+        self.assertAlmostEqual(at['Locker_12']['x'] + pitch, at['Locker_13']['x'], 4)
+        self.assertAlmostEqual(at['Locker_13']['x'], at['Locker13_Niche']['x'], 4)
+        hx = cloak['size']['x'] / 2
+        self.assertLess(at['Locker_13']['x'] + pitch / 2, hx, 'inside the room')
+        doors = {p['id']: p for p in cloak['platforms']}
+        for k in ('y', 'z'):
+            self.assertAlmostEqual(doors['Locker07_Door']['center'][k], doors['Locker13_Door']['center'][k], 4)
+        self.assertEqual(doors['Locker07_Door']['size'], doors['Locker13_Door']['size'])
+        for f in cloak['fixtures']:
+            if f['id'].startswith('Locker13_'):
+                self.assertGreater(f['center']['z'] - f['size']['z'] / 2, 1.9, f['id'] + ' is in the row, not on the west wall')
+        L = level(self.raw, act='act2')
+        m = L.ch7
+        s = L.initial()
+        niche = m.slots['Locker13_Niche']
+        self.assertTrue(m.covered(s, niche), 'the door closes the niche')
+        self.assertFalse(m.covered(put(L, s, 'Tag_13', 'Locker_13'), niche), 'tag 13 on its holder: the door is up')
+
+
 class OperaSideSeat13Tests(unittest.TestCase):
     """Side quest N3: ticket 13's clip at seat 13 and the tray by the foyer door, both within reach in act 2 and after."""
     def test_clip_and_tray(self):

@@ -1,7 +1,7 @@
 {
-  "hash": "b0677ea7955e970cb0e6895d01c20dd493ff463ce0e2b5f6b1ed28f997d70e3c",
+  "hash": "9e41046468f7ce5eb3b766d1089649f6c560195ef66f55d569e0252990f2e899",
   "room": "Room_CLOAK",
-  "tris": 15292,
+  "tris": 14992,
   "texelsPerMetre": 47.0,
   "exposure": 1,
   "materials": [
@@ -158,11 +158,10 @@
     "Fixture_Locker07_Below",
     "Fixture_Locker07_Above",
     "Fixture_Locker07_Back",
-    "Fixture_Locker13_Ledge",
     "Fixture_Locker13_Below",
     "Fixture_Locker13_Above",
-    "Fixture_Locker13_S",
-    "Fixture_Locker13_N"
+    "Fixture_Locker13_Back",
+    "Fixture_Locker13_End"
   ],
   "lights": [
     {

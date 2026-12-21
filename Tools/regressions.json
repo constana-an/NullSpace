@@ -66,10 +66,11 @@
     ]
   },
   "c7-tag-13": {
-    "replay": "第二幕点亮月亮，插「月」「13」拉 GO，13 号包厢东北角的小柜打开，拿出 13 号号牌。经 14 号门、舞台、乐池、池座、前厅走到衣帽间，挂上西墙镶板前的牌位，拿到戏票 13，全程不换幕。另测：拿着号牌进终幕，号牌在柜台托盘上，重置后仍在。衣帽间 01–12 号柜的柜门和隔板不变。",
+    "replay": "第二幕点亮月亮，插「月」「13」拉 GO，13 号包厢东北角的小柜打开，拿出 13 号号牌。经 14 号门、舞台、乐池、池座、前厅走到衣帽间，从柜台东口进去，挂上北墙那排最后一格（12 号东边、不编号）的牌座，柜门上滑，拿到戏票 13，全程不换幕。另测：拿着号牌进终幕，号牌在柜台托盘上，重置后仍在。主线 07 号柜照常开；01–12 号柜各有号码、柜门和隔条，13 号格的门和同排一样但没有号。",
     "watch": [
       "Scripts/Editor/OperaBackstage.cs",
       "Scripts/Editor/C7GreyboxDressing.cs",
+      "Scripts/Puzzles/LevelC7OperaAutoplay.Side13.cs",
       "Data/Levels/Level_C7_Opera.json",
       "Tests/PlayMode/OperaTag13Tests.cs"
     ],
@@ -94,7 +95,7 @@
     ]
   },
   "c7-side13-art": {
-    "replay": "池座西侧第 6 排票柱、门边票盘架、13 号包厢东北角挂柜都换成正式件，灰盒外观不再露出。绕着走一圈，碰撞和灰盒时一样，没有多出的挡脚。检修道近看顶画画牌，中央有 13 间包厢。各件没有闪烁的共面。衣帽间 13 号格看起来是北墙那排里普通的一格：不比同排高、不比同排凸，两侧有同排的隔条，不编号。",
+    "replay": "池座西侧第 6 排票柱、门边票盘架、13 号包厢东北角挂柜都换成正式件，灰盒外观不再露出。绕着走一圈，碰撞和灰盒时一样，没有多出的挡脚。检修道近看顶画画牌，中央有 13 间包厢。各件没有闪烁的共面。衣帽间 13 号格是北墙那排的最后一格（12 号东边）：门、隔条、高度、进出与同排一致，只是门上没号；西墙原位置是平整墙面；挂牌座和暗格底板是柜体胡桃木，不是灰垫。",
     "watch": [
       "Scripts/Editor/OperaBackstage.Side13.cs",
       "Scripts/Editor/OperaBackstage.Seat.cs",
@@ -109,7 +110,7 @@
       "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_STALLS\",\"Tray13_Stand\",\"TicketStand\")",
       "OperaSide13ArtTests.Art_CoversItsFixture_AndAddsNoCollision(\"Room_LOGE13\",\"Case13_\",\"BoxCase\")",
       "OperaStyleTests.OperaMasks_KeepMetalAndOcclusionExceptionsAndRouteSmoothnessToBc4",
-      "OperaSide13ArtTests.CloakCompartment_IsNoTallerOrDeeperThanTheRow"
+      "OperaSide13ArtTests.CloakCompartment_IsTheRowsLastCell"
     ]
   },
   "opera-moon": {

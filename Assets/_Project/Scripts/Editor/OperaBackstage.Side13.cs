@@ -107,8 +107,9 @@ namespace NullSpace.EditorTools
             Side13(leaf.transform, piece, leaf.transform.InverseTransformPoint(b.center), material, yaw);
         }
 
-        /// <summary>Side quest N1: box 13's wall case and its door, the cloakroom panel's door (the panel itself is in the
-        /// compiled room). No number on either.</summary>
+        /// <summary>Side quest N1: box 13's wall case and its door. The cloakroom's compartment 13 is the north row's last
+        /// cell (user 2026-12-20): its door is the row's, from the greybox dressing, without a number; here only the
+        /// holders' and niches' plates of the whole row take the lockers' walnut.</summary>
         static void FinishCases13(LevelBuildContext ctx, Material finish)
         {
             Transform box = ctx.Rooms["Room_LOGE13"];
@@ -116,43 +117,40 @@ namespace NullSpace.EditorTools
             Side13(box, "BoxCase", new Vector3(at.center.x, at.min.y, at.center.z), finish);
             HideSlotPlate(box, "Case_13");
             DressLeaf(box, "Case13_Door", "BoxCaseDoor", finish, 0f);
-            DressLeaf(ctx.Rooms["Room_CLOAK"], "Locker13_Door", "PanelDoor", finish, -90f);
-            Divide13(ctx.Rooms["Room_CLOAK"]);
+            WoodPlates(ctx.Rooms["Room_CLOAK"]);
         }
 
-        /// <summary>The cloakroom's blank compartment is one cell of the north row (user 2026-12-20: no taller than it): the
-        /// row's own divider (C7GreyboxDressing compartments), copied to each side of the door, clear of its travel. Render
-        /// only, in Geometry, like the row's.</summary>
-        static void Divide13(Transform cloak)
+        /// <summary>Walnut of the compiled lockers (m2foh_architecture WALNUT) on the plates under the tag holders and in
+        /// the niches (they were the greybox plate grey). Material only: the plates and the slots' boxes stay.</summary>
+        public const string LockerPlateMaterial = "BoxInteriorWalnut";
+
+        static void WoodPlates(Transform cloak)
         {
-            Transform geometry = cloak.Find(GreyboxRoomBuilder.GeometryName);
-            Transform row = geometry.GetComponentsInChildren<Transform>(true)
-                .First(t => t.name.StartsWith(C7GreyboxDressing.CompartmentPrefix + "Divider_", System.StringComparison.Ordinal));
-            MovingPlatform leaf = cloak.GetComponentsInChildren<MovingPlatform>(true).Single(p => p.Id == "Locker13_Door");
-            Bounds door = default;
+            var shell = cloak.Find($"{GreyboxRoomBuilder.GeometryName}/{OperaLevelStyle.ShellName}/Shell")?.GetComponent<MeshRenderer>();
+            if (shell == null) return;   // greybox fallback: the plates stay as built
+            Material lockers = shell.sharedMaterials.FirstOrDefault(m => m != null && m.name.Contains(LockerPlateMaterial))
+                ?? throw new FileNotFoundException(LockerPlateMaterial);
+            // the shell's own shader reads the room's baked light from the shell's atlas UVs, which a plate does not have
+            // (it came out as dark streaks): the same walnut, tint and normal map on plain URP Lit, lit by the probes
+            var walnut = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "LockerPlateWalnut" };
+            walnut.SetTexture("_BaseMap", lockers.GetTexture("_BaseMap"));
+            walnut.SetColor("_BaseColor", lockers.GetColor("_BaseColor"));
+            walnut.SetTexture("_BumpMap", lockers.GetTexture("_NormalMap"));
+            walnut.EnableKeyword("_NORMALMAP");
+            walnut.SetFloat("_Metallic", 0f);
+            walnut.SetFloat("_Smoothness", .35f);
+            walnut = OperaStageFinish.Asset("LockerPlateWalnut", walnut);
+            Transform points = cloak.Find(GreyboxRoomBuilder.InteractionPointsName);
             int n = 0;
-            foreach (var r in leaf.GetComponentsInChildren<MeshRenderer>(false))
-                if (r.enabled) { if (n++ == 0) door = r.bounds; else door.Encapsulate(r.bounds); }
-            Transform above = geometry.Find("Fixture_Locker13_Above");
-            Vector3 size = row.localScale;                       // x thin, y ledge -> row top, z depth
-            float face = above.localPosition.x + above.localScale.x * .5f;   // the compartment faces +x (east)
-            float front = row.localPosition.z;                   // row: centre this far in front of its face (-z)
-            float rowFace = 0f;
-            foreach (var t in geometry.GetComponentsInChildren<Transform>(true))
-                if (t.name == "Fixture_Lockers_W") rowFace = t.localPosition.z - t.localScale.z * .5f;
-            float proud = rowFace - front;
-            Vector3 lo = cloak.InverseTransformPoint(door.min), hi = cloak.InverseTransformPoint(door.max);
-            foreach (float z in new[] { Mathf.Min(lo.z, hi.z) - size.x * .5f - .006f, Mathf.Max(lo.z, hi.z) + size.x * .5f + .006f })
+            foreach (Transform slot in points)
             {
-                var d = Object.Instantiate(row.gameObject, geometry).transform;
-                d.name = "N1 divider";
-                // same front as the row's; the back stops 2 mm short of the face (the row's run into a flat block, this
-                // face has bevelled edges that the divider would cut through)
-                float outer = face + proud + size.z * .5f, inner = face + .002f;
-                d.localPosition = new Vector3((outer + inner) * .5f, row.localPosition.y, z);
-                d.localRotation = Quaternion.Euler(0f, 90f, 0f);
-                d.localScale = new Vector3(size.x, size.y, outer - inner);
+                if (!slot.name.StartsWith("ItemSlot_Locker", System.StringComparison.Ordinal)) continue;
+                Transform plate = slot.Find(slot.name + "_Base");
+                if (plate == null) continue;
+                plate.GetComponent<MeshRenderer>().sharedMaterial = walnut;
+                n++;
             }
+            if (n == 0) throw new FileNotFoundException("Room_CLOAK locker plates");
         }
     }
 }
