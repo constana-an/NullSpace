@@ -17,6 +17,10 @@ namespace NullSpace.Playtests
         const float Cx = -76f, Cy = 14.7f, A = 17.4f, B = 7.6f;   // vault ellipse (fits the stones within .15 m)
         const float FloorY = 7.12f, CeilingY = 22.27f, WallX = SanctuarySides.OldFloorX, CoveR = 2.2f;
         const float NorthZ = -39f, SouthZ = -18.8f;
+        /// <summary>The guide line runs at this z; it ends where it meets the medallion's ring (radius 2.6 round its centre).</summary>
+        public const float GuideZ = -26.7f;
+        static readonly float GuideEndY = SanctuarySides.MedallionCentre.y
+            + Mathf.Sqrt(2.6f * 2.6f - (GuideZ - SanctuarySides.MedallionCentre.z) * (GuideZ - SanctuarySides.MedallionCentre.z));
         /// <summary>Slopes up to this stay under ordinary gravity (the main route crosses the vault's foot at 8°).</summary>
         const float FlatAngle = 10f, FullAngle = 40f;
         const float SurfaceTurnSpeed = 170f, ReleaseTurnSpeed = 300f;
@@ -27,7 +31,7 @@ namespace NullSpace.Playtests
         PlayerMotor m_Player;
         PlayerGravity m_Gravity;
         Vector3 m_LastFeet;
-        Material m_Stone, m_Brass, m_Dark;
+        Material m_Stone, m_Brass, m_Dark, m_VaultStone;
 
         /// <summary>The feet hold on to the vault (gravity follows the surface).</summary>
         public bool Attached { get; private set; }
@@ -153,13 +157,37 @@ namespace NullSpace.Playtests
                     pew.transform.position = new Vector3((WallX - 70.5f) * .5f, 18.875f + 1.1f * row, (z0 + z1) * .5f);
                     pew.AddComponent<BoxCollider>().size = new Vector3(70.5f + WallX, .55f, z1 - z0);
                 }
-            // A brass line from the paving up the wall, over the ceiling and down to the medallion.
+            // A brass line from the paving up the wall, over the ceiling, round the crown cove and down the old floor to the
+            // medallion's ring (playtest 12-21: it used to stop at the vault's crown, short of the medallion).
             for (float s = .12f; s < .995f; s += .0125f)
             {
-                OnVault(s, -26.7f, out Vector3 p, out Vector3 n);
-                if (!Physics.Raycast(p + n, -n, out RaycastHit hit, 1.6f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                Slab("Guide line", hit.point + hit.normal * .012f, hit.normal, new Vector3(.45f, .024f, .12f), m_Brass, false);
+                OnVault(s, GuideZ, out Vector3 p, out Vector3 n);
+                GuideMark(p, n);
             }
+            for (float x = Cx + .2f; x < WallX - CoveR; x += .4f) GuideMark(new Vector3(x, CeilingY, GuideZ), Vector3.down);
+            for (float a = 85f; a > 0f; a -= 10f)
+            {
+                var c = new Vector3(WallX - CoveR, CeilingY - CoveR, GuideZ);
+                var o = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad), 0f);
+                GuideMark(c + o * CoveR, -o);
+            }
+            for (float y = CeilingY - CoveR - .2f; y > GuideEndY; y -= .4f) GuideMark(new Vector3(WallX, y, GuideZ), Vector3.left);
+        }
+
+        /// <summary>The vault's own stone (playtest 12-21: the coves in the flat greybox colour stood out), else greybox.</summary>
+        Material VaultMaterial()
+        {
+            if (m_VaultStone) return m_VaultStone;
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                if (r.name == "SM_PS_Sideways_Nave_Vault_Stone_Rings" && r.sharedMaterial) return m_VaultStone = r.sharedMaterial;
+            return m_Stone;
+        }
+
+        /// <summary>One link of the guide line, laid on whatever surface is under <paramref name="p"/> along <paramref name="n"/>.</summary>
+        void GuideMark(Vector3 p, Vector3 n)
+        {
+            if (!Physics.Raycast(p + n, -n, out RaycastHit hit, 1.6f, ~0, QueryTriggerInteraction.Ignore)) return;
+            Slab("Guide line", hit.point + hit.normal * .012f, hit.normal, new Vector3(.45f, .024f, .12f), m_Brass, false);
         }
 
         void Grille(string name, float from, float to)
@@ -198,11 +226,17 @@ namespace NullSpace.Playtests
         {
             const int N = 14;
             var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
             var tris = new List<int>();
+            // UV in metres (u round the arc, v along the nave) so the vault's stone material tiles at its own scale.
+            float arc = Mathf.Abs(to - from) * Mathf.Deg2Rad * CoveR;
+            Vector2 Uv(Vector3 v) => new Vector2(Vector2.Angle(new Vector2(Mathf.Cos(from * Mathf.Deg2Rad), Mathf.Sin(from * Mathf.Deg2Rad)),
+                new Vector2(v.x - centre.x, v.y - centre.y)) / Mathf.Abs(to - from) * arc, v.z);
             void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
             {
                 int i = verts.Count;
                 verts.AddRange(new[] { a, b, c, d });
+                uvs.AddRange(new[] { Uv(a), Uv(b), Uv(c), Uv(d) });
                 tris.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
             }
             Vector3 At(float t, float z)
@@ -225,13 +259,14 @@ namespace NullSpace.Playtests
             if (Vector3.Dot(face, inward) < 0f) tris.Reverse();
             var mesh = new Mesh { name = name };
             mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             var go = new GameObject(name);
             go.transform.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = m_Stone;
+            go.AddComponent<MeshRenderer>().sharedMaterial = VaultMaterial();
             go.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
     }

@@ -228,16 +228,16 @@
    "M_PS_Side_Iron"
   ],
   "unity_min": [
-   -31.687,
+   -31.429,
    8.28,
-   -28.23
+   -28.187
   ],
   "unity_max": [
    -24.763,
    21.45,
    -11.698
   ],
-  "coplanar_faces_pushed": 16
+  "coplanar_faces_pushed": 10
  },
  "_total_tris": 7494
 }

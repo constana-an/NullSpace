@@ -107,6 +107,8 @@ namespace NullSpace.Tests.PlayMode
             yield return WaitSeconds(1.2f);
             Release(m_Keyboard.wKey);
             Assert.Greater(Motor.FeetPosition.z, SanctuarySides.NicheGate.z, "the closed gate holds");
+            // Agent playtest 12-21: pressed against the leaf the eye was 27 cm from it and the screen went black.
+            Assert.Greater(Camera.ViewCamera.transform.position.z - (SanctuarySides.NicheGate.z + .11f), .5f, "eye stays clear of the leaf");
 
             Put(SanctuarySides.Handwheel + Vector3.left * 1.3f, Vector3.right);
             yield return WaitSeconds(.3f);
@@ -183,6 +185,36 @@ namespace NullSpace.Tests.PlayMode
             yield return WalkTo(new Vector3(-72.3f, 7.2f, -24.2f));
             yield return WalkTo(new Vector3(-74.6f, 7.5f, -24.2f));
             Assert.That(Motor.FeetPosition.y, Is.EqualTo(7.5f).Within(.1f));
+        }
+
+        /// <summary>Agent playtest 2026-12-21: holding forward along the brass line went over the medallion without the egg
+        /// (the trigger stopped 6 cm short of the line), and back on the floor stopped at the drain below the paving.</summary>
+        [UnityTest]
+        public IEnumerator Vault_ForwardAlongTheGuideLine_FindsTheMedallion_AndClimbsBackToThePaving()
+        {
+            yield return LoadAndSettle();
+            Put(new Vector3(-80f, 7.6f, SanctuaryVaultWalk.GuideZ), Vector3.left);
+            yield return WaitSeconds(.3f);
+            yield return HoldForward(() => Sides.OnOldFloor, 20f, "up, over and onto the old floor");
+            yield return HoldForward(() => Has(SanctuarySides.OldFloor), 6f, "down the old floor past the medallion");
+            yield return HoldForward(() => Motor.IsGrounded && UpAngle < 2f && Motor.FeetPosition.x < -78f, 14f,
+                "round the foot cove, across the drain and up onto the paving");
+            Assert.That(Motor.FeetPosition.y, Is.EqualTo(7.5f).Within(.1f), "on the nave paving");
+            Assert.That(Motor.FeetPosition.z, Is.EqualTo(SanctuaryVaultWalk.GuideZ).Within(.5f), "stayed on the line");
+        }
+
+        /// <summary>The lettering depth-tests: the font's own material (GUI text shader) drew 10–13 through the cistern vault.</summary>
+        [UnityTest]
+        public IEnumerator Labels_UseTheDepthTestedTextShader()
+        {
+            yield return LoadAndSettle();
+            int n = 0;
+            foreach (var text in Sides.GetComponentsInChildren<TextMesh>(true))
+            {
+                Assert.AreEqual(NullSpace.Rendering.WorldTextFont.ShaderName, text.GetComponent<MeshRenderer>().sharedMaterial.shader.name, text.name);
+                n++;
+            }
+            Assert.Greater(n, 10, "staff figures, 13, 113, 114");
         }
 
         /// <summary>The user's two walks of 2026-12-20: both ended on the street. The wall is in the level; a real fall

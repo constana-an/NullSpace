@@ -86,7 +86,10 @@ namespace NullSpace.Playtests
 
         // ---- G: the sideways nave's old floor (plane x = -69.46, faces -x). ----
         public const float OldFloorX = -69.46f;
-        public static readonly Bounds Medallion = new Bounds(new Vector3(-69.4f, 14.93f, -27.86f), new Vector3(1.2f, 2.2f, 2.2f));
+        /// <summary>The egg's trigger: the medallion (centre z -27.86) and the guide line beside it (z -26.7) with a body's
+        /// width either side. Playtest 12-21: walking exactly on the line missed a box 6 cm short of it.</summary>
+        public static readonly Vector3 MedallionCentre = new Vector3(-69.4f, 14.93f, -27.86f);
+        public static readonly Bounds Medallion = new Bounds(new Vector3(-69.4f, 14.93f, -27.4f), new Vector3(1.2f, 2.2f, 3.6f));
         public static readonly Bounds NorthDoor = new Bounds(new Vector3(-69.46f, 12.05f, -34.03f), new Vector3(1f, 3.1f, 2.2f));
 
         PlayerMotor m_Player;
@@ -198,12 +201,13 @@ namespace NullSpace.Playtests
         {
             var root = Group("A gauge");
             // Cistern: 1–9 between gallery and water, read from the gallery (+z), running up into the vault.
-            // The vault is at y -1.58 over the staff: it runs 8 cm into the stone, so 8 and 9 are inside the vault (the text
-            // shader would draw them through it) and the aqueduct carries on from 10.
+            // The vault is at y -1.58 over the staff: it runs 8 cm into the stone, so 8 and 9 are inside the vault and the
+            // aqueduct carries on from 10.
             Staff(root, "Cistern staff", CisternStaff, Vector3.forward, 1, 9, CisternStaffHeight, .11f);
             // Aqueduct: the same staff's top, 10–13, the 13 mark highest (a flood line on the stone).
             Staff(root, "Channel staff", ChannelStaff, Vector3.forward, 10, 13, 4.6f * StaffStep, .17f);
-            Box(root, "Channel flood line 13", ChannelStaff + new Vector3(0f, 4 * StaffStep + .02f, .03f), new Vector3(.7f, .03f, .02f), m_Red);
+            // Across the stone pier only (x -.5 … .14 in SM_PS_Side_GaugeChannel): wider, it stuck out over the water.
+            Box(root, "Channel flood line 13", ChannelStaff + new Vector3(-.18f, 4 * StaffStep + .02f, .03f), new Vector3(.64f, .03f, .02f), m_Red);
             Dress(root.Find("Cistern staff"), "SM_PS_Side_GaugeCistern", "Board", "Tick ");
             Dress(root.Find("Channel staff"), "SM_PS_Side_GaugeChannel", "Board", "Tick ");
         }
@@ -270,6 +274,19 @@ namespace NullSpace.Playtests
             Box(niche, "Painting door", new Vector3(0f, 1.38f, -2.53f), new Vector3(.36f, .64f, .02f), m_Dark, local: true);
             Label(niche, "113", new Vector3(0f, 1.78f, -2.52f), .06f, new Color(.95f, .82f, .45f));
             m_GateLeaf = Box(niche, "Gate leaf", new Vector3(0f, 1.4f, .05f), new Vector3(2.42f, 2.8f, .12f), Mat("Sides gate", new Color(.25f, .23f, .2f), .3f, .6f), local: true, collider: true).transform;
+            // Playtest 12-21: pressed against the shut leaf the eye was 27 cm from dark iron and the screen went black. The
+            // collider reaches .4 m out on the player's side (leaf z .05, scale .12: local z -.01 … .40), so the leaf stays in view.
+            var leafCollider = m_GateLeaf.GetComponent<BoxCollider>();
+            leafCollider.center = new Vector3(0f, 0f, 1.21f);
+            leafCollider.size = new Vector3(1f, 1f, 3.42f);
+            // The leaf sits in the cascade's shadow with no light reaching it: a faint spill off the falling water.
+            var spill = Group("Gate spill light", niche).gameObject.AddComponent<Light>();
+            spill.transform.localPosition = new Vector3(0f, 2.2f, 1.6f);
+            spill.type = LightType.Point;
+            spill.color = new Color(.75f, .88f, 1f);
+            spill.range = 4f;
+            spill.intensity = 2.2f;
+            spill.shadows = LightShadows.None;
             m_NicheLight = Group("Niche light", niche).gameObject.AddComponent<Light>();
             m_NicheLight.transform.localPosition = new Vector3(0f, 2.5f, -1.2f);
             m_NicheLight.type = LightType.Point;
@@ -280,7 +297,18 @@ namespace NullSpace.Playtests
 
             Dress(post, "SM_PS_Side_HandwheelPost", "Post");
             Dress(m_HandwheelSpin, "SM_PS_Side_Handwheel", "Rim ", "Spoke ");
-            Dress(m_GateLeaf, "SM_PS_Side_GateLeaf", "Gate leaf");
+            var leafArt = Dress(m_GateLeaf, "SM_PS_Side_GateLeaf", "Gate leaf");
+            // Behind the cascade the cast iron read as a black screen (playtest 12-21): the leaf is weathered, lighter iron.
+            if (leafArt)
+            {
+                var weathered = Mat("Sides gate iron", new Color(.24f, .22f, .19f), .3f, .45f);
+                foreach (var r in leafArt.GetComponentsInChildren<MeshRenderer>())
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) if (mats[i] == m_ArtIron) mats[i] = weathered;
+                    r.sharedMaterials = mats;
+                }
+            }
             Dress(niche, "SM_PS_Side_Niche", "Jamb ", "Lintel", "Room ");
             Dress(niche, "SM_PS_Side_StagePainting", "Painting ");
         }
@@ -361,11 +389,12 @@ namespace NullSpace.Playtests
             var basis = Quaternion.LookRotation(forward, Vector3.up);
             Vector3 right = basis * Vector3.right, up = basis * Vector3.up;
             Vector3 centre = MoonEye + forward * MoonDistance;
-            // Where to stand: a small brass disc in the paving.
+            // Where to stand: a gilt ring in the paving. Playtest 12-21: the thin brass one read as a joint in the stone.
             var mark = Group("Standing mark", root);
             mark.position = new Vector3(MoonEye.x, 10.512f, MoonEye.z);
             mark.rotation = Quaternion.LookRotation(Vector3.up, forward);
-            Ring(mark, "Ring", .24f, .03f, 16, m_Brass);
+            Ring(mark, "Ring", .32f, .055f, 24, m_Gilt);
+            Ring(mark, "Ring inner", .13f, .035f, 16, m_Gilt);
             // The crescent is cut into angular pieces; each piece slides along its own sight lines.
             int pieces = MoonDepths.Length;
             for (int i = 0; i < pieces; i++)
@@ -504,7 +533,11 @@ namespace NullSpace.Playtests
         {
             var root = Group("G old floor");
             // The sunken floor is .38 m below the nave paving, more than a step: one tread leads back up.
-            Box(root, "Tread", new Vector3(-73.1f, 7.21f, -24.2f), new Vector3(.7f, .2f, 1.6f), m_Stone, collider: true);
+            Material tread = m_ArtStone ? m_ArtStone : m_Stone;
+            Box(root, "Tread", new Vector3(-73.1f, 7.21f, -24.2f), new Vector3(.7f, .2f, 1.6f), tread, collider: true);
+            // Between the paving (7.50, east edge x -77.37) and the floor sits a slotted drain at 6.97 along z -25.9 … -28.15:
+            // .53 m, more than a step. Playtest 12-21: walking back from the old floor along the guide line stopped there.
+            Box(root, "Drain tread", new Vector3(-77.13f, 7.07f, -27.02f), new Vector3(.5f, .34f, 2.24f), tread, collider: true);
             // Guard frame around the north doorway (a portal reveal upright; a rail round a floor hole on the old floor).
             float zN = NorthDoor.min.z - .2f, zS = NorthDoor.max.z + .2f, yT = NorthDoor.max.y + .2f;
             Box(root, "Door rail N", new Vector3(OldFloorX - .45f, (10.5f + yT) * .5f, zN - .1f), new Vector3(.9f, yT - 10.5f, .2f), m_Stone, collider: true);
@@ -512,7 +545,7 @@ namespace NullSpace.Playtests
             Box(root, "Door rail top", new Vector3(OldFloorX - .45f, yT + .1f, -34.03f), new Vector3(.9f, .2f, zS - zN + .4f), m_Stone, collider: true);
             // The egg inlay: a brass ring around the existing medallion.
             var ring = Group("Medallion ring", root);
-            ring.position = new Vector3(OldFloorX - .01f, Medallion.center.y, Medallion.center.z);
+            ring.position = new Vector3(OldFloorX - .01f, MedallionCentre.y, MedallionCentre.z);
             ring.rotation = Quaternion.LookRotation(Vector3.right);
             Ring(ring, "Ring", 2.6f, .06f, 32, m_Brass);
         }
@@ -680,6 +713,18 @@ namespace NullSpace.Playtests
         }
 
         static Font s_Font;
+        static Material s_LabelMat;
+        /// <summary>Lettering that depth-tests (<see cref="WorldTextFont"/>): the font's own material uses the GUI text
+        /// shader, which draws through walls (playtest 2026-12-21: 10–13 seen through the cistern vault, 13 through the
+        /// opera's walls).</summary>
+        static Material LabelMaterial()
+        {
+            if (s_LabelMat) return s_LabelMat;
+            var shader = Shader.Find(WorldTextFont.ShaderName);
+            if (!shader) return s_Font.material;
+            return s_LabelMat = new Material(shader) { name = "M_SanctSides_Lettering", mainTexture = s_Font.material.mainTexture };
+        }
+
         static void Label(Transform parent, string text, Vector3 local, float height, Color colour)
         {
             s_Font ??= Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -695,7 +740,7 @@ namespace NullSpace.Playtests
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
             tm.color = colour;
-            go.GetComponent<MeshRenderer>().sharedMaterial = s_Font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = LabelMaterial();
         }
 
         static Material Mat(string name, Color c, float smooth = .25f, float metal = 0f)

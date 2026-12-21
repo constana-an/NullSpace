@@ -443,7 +443,8 @@ for t in tops:
     off = rel.dot(side)
     end = on + side * off
     hw = abs(off) + .35
-    a_ = on - side * (.35 if off >= 0 else -.35); b_ = on + side * (off + (.35 if off >= 0 else -.35))
+    # From the boom out to just past the wire: an overhang on the far side of the boom read as a stray bar (playtest 12-21).
+    a_ = on - side * (.06 if off >= 0 else -.06); b_ = on + side * (off + (.1 if off >= 0 else -.1))
     p.cyl(a_ + Vector((0, -.09, 0)), b_ + Vector((0, -.09, 0)), .028, None, 6, BRONZE)            # batten under the boom
     p.cyl(on + Vector((0, -.12, 0)), on + Vector((0, .06, 0)), .045, None, 8, BRONZE)              # clamp
     p.cyl(end + Vector((0, -.09, 0)), t + Vector((0, .02, 0)), .006, None, 4, IRON)                # wire
