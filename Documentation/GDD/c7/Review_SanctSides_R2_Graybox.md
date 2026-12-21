@@ -1,6 +1,6 @@
 # 悖论圣殿支线 R2：第一批正式件任务单与灰盒审阅
 
-**状态：已批准（2026-12-20），正式件已做完（提交 `9bccefcd`），待第二次试玩。** 本批只含 A–F 六项。G（弧墙倒走）要等第二次试玩的结论，不在本批。计划见 [C7_Sanctuary_Sides_Plan_v0.1.md](C7_Sanctuary_Sides_Plan_v0.1.md) §2 R2。
+**状态：已批准（2026-12-20）。第一批 A–F 正式件已做完（提交 `9bccefcd`）。第二批是 G 正式件和代理试玩遗留项，也已做完（提交 `36ff9753`）。用户 2026-12-21 决定跳过第二次试玩。full、构建、包内巡游和 autoplay 都已通过。** 计划见 [C7_Sanctuary_Sides_Plan_v0.1.md](C7_Sanctuary_Sides_Plan_v0.1.md) §2 R2。
 
 ## 任务单
 
