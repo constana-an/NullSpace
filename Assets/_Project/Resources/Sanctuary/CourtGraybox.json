@@ -1,303 +1,303 @@
 {
- "note": "Cinematic v2 tower west facade graybox (north gallery P3 round 2): socle, water table, pilasters, corbel table under the arched balcony, north string course and window sill. World space, render-only. Court, nave and north-bridge rounds are formal (SanctuaryCourtWall).",
+ "note": "Cinematic v2 tower interior graybox (north gallery P3 round 3): machinery-room front on the first landing (stone frame, plinth, bronze louvre panel) and the north inner wall (socle, window architraves, two pilasters, cornice under the upper floor). World space, render-only. Court, nave, north-bridge and tower west facade rounds are formal (SanctuaryCourtWall).",
  "boxes": [
   {
-   "name": "SM_PS_V2Tower_Proxy_Socle_S_Low",
+   "name": "SM_PS_V2TowerIn_Proxy_MachJambS",
    "min": [
-    -13.57,
-    5.64,
-    -46.88
+    -7.03,
+    13.525,
+    -47.13
    ],
    "max": [
-    -13.15,
-    6.05,
-    -36.44
+    -6.88,
+    15.66,
+    -46.73
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Socle_S_High",
+   "name": "SM_PS_V2TowerIn_Proxy_MachJambN",
    "min": [
-    -13.41,
-    6.05,
-    -46.88
+    -7.03,
+    13.525,
+    -44.56
    ],
    "max": [
-    -13.15,
-    6.4,
-    -36.44
+    -6.88,
+    15.66,
+    -44.16
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_WaterTable_S",
+   "name": "SM_PS_V2TowerIn_Proxy_MachLintel",
    "min": [
-    -13.39,
-    10.18,
-    -46.88
+    -7.05,
+    15.3,
+    -47.13
    ],
    "max": [
-    -13.15,
-    10.55,
-    -36.44
+    -6.88,
+    15.66,
+    -44.16
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Socle_N_Low",
+   "name": "SM_PS_V2TowerIn_Proxy_MachPlinth",
    "min": [
-    -13.57,
-    5.64,
-    -30.94
+    -6.99,
+    13.525,
+    -46.73
    ],
    "max": [
-    -13.15,
-    6.05,
-    -27.9
+    -6.88,
+    13.75,
+    -44.56
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Socle_N_High",
+   "name": "SM_PS_V2TowerIn_Proxy_MachPanel",
    "min": [
-    -13.41,
-    6.05,
-    -30.94
+    -6.94,
+    13.85,
+    -46.65
    ],
    "max": [
-    -13.15,
-    6.4,
-    -27.9
+    -6.88,
+    15.22,
+    -44.64
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_WaterTable_N",
+   "name": "SM_PS_V2TowerIn_Proxy_MachLouvre_1",
    "min": [
-    -13.39,
-    10.18,
-    -30.94
+    -7.0,
+    13.98,
+    -46.55
    ],
    "max": [
-    -13.15,
-    10.55,
-    -27.9
+    -6.93,
+    14.05,
+    -44.74
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Pilaster_S1",
+   "name": "SM_PS_V2TowerIn_Proxy_MachLouvre_2",
    "min": [
-    -13.33,
-    6.4,
-    -43.72
+    -7.0,
+    14.18,
+    -46.55
    ],
    "max": [
-    -13.15,
-    11.55,
-    -43.02
+    -6.93,
+    14.25,
+    -44.74
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_PilasterBase_S1",
+   "name": "SM_PS_V2TowerIn_Proxy_MachLouvre_3",
    "min": [
-    -13.41,
-    6.4,
-    -43.82
+    -7.0,
+    14.38,
+    -46.55
    ],
    "max": [
-    -13.15,
-    6.75,
-    -42.92
+    -6.93,
+    14.45,
+    -44.74
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Pilaster_S2",
+   "name": "SM_PS_V2TowerIn_Proxy_MachLouvre_4",
    "min": [
-    -13.33,
-    6.4,
-    -40.28
+    -7.0,
+    14.58,
+    -46.55
    ],
    "max": [
-    -13.15,
-    11.55,
-    -39.58
+    -6.93,
+    14.65,
+    -44.74
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_PilasterBase_S2",
+   "name": "SM_PS_V2TowerIn_Proxy_MachLouvre_5",
    "min": [
-    -13.41,
-    6.4,
-    -40.38
+    -7.0,
+    14.78,
+    -46.55
    ],
    "max": [
-    -13.15,
-    6.75,
-    -39.48
+    -6.93,
+    14.85,
+    -44.74
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_CorbelTable_S",
+   "name": "SM_PS_V2TowerIn_Proxy_MachLouvre_6",
    "min": [
-    -14.06,
-    12.42,
-    -46.88
+    -7.0,
+    14.98,
+    -46.55
    ],
    "max": [
-    -13.15,
-    12.86,
-    -36.44
+    -6.93,
+    15.05,
+    -44.74
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Corbel_S1",
+   "name": "SM_PS_V2TowerIn_Proxy_Socle_1",
    "min": [
-    -13.95,
-    11.55,
-    -46.46
+    -11.1,
+    10.525,
+    -28.16
    ],
    "max": [
-    -13.15,
-    12.42,
-    -46.14
+    -8.51,
+    11.06,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Corbel_S2",
+   "name": "SM_PS_V2TowerIn_Proxy_Socle_2",
    "min": [
-    -13.95,
-    11.55,
-    -44.76
+    -6.08,
+    10.525,
+    -28.16
    ],
    "max": [
-    -13.15,
-    12.42,
-    -44.44
+    3.92,
+    11.06,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Corbel_S3",
+   "name": "SM_PS_V2TowerIn_Proxy_Socle_3",
    "min": [
-    -13.95,
-    11.55,
-    -43.53
+    6.52,
+    10.525,
+    -28.16
    ],
    "max": [
-    -13.15,
-    12.42,
-    -43.21
+    7.9,
+    11.06,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Corbel_S4",
+   "name": "SM_PS_V2TowerIn_Proxy_W1JambW",
    "min": [
-    -13.95,
-    11.55,
-    -41.81
+    -8.51,
+    10.525,
+    -28.1
    ],
    "max": [
-    -13.15,
-    12.42,
-    -41.49
+    -8.31,
+    14.82,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Corbel_S5",
+   "name": "SM_PS_V2TowerIn_Proxy_W1JambE",
    "min": [
-    -13.95,
-    11.55,
-    -40.09
+    -6.28,
+    10.525,
+    -28.1
    ],
    "max": [
-    -13.15,
-    12.42,
-    -39.77
+    -6.08,
+    14.82,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Corbel_S6",
+   "name": "SM_PS_V2TowerIn_Proxy_W1Head",
    "min": [
-    -13.95,
-    11.55,
-    -38.36
-   ],
-   "max": [
-    -13.15,
-    12.42,
-    -38.04
-   ]
-  },
-  {
-   "name": "SM_PS_V2Tower_Proxy_Corbel_S7",
-   "min": [
-    -13.95,
-    11.55,
-    -37.11
-   ],
-   "max": [
-    -13.15,
-    12.42,
-    -36.79
-   ]
-  },
-  {
-   "name": "SM_PS_V2Tower_Proxy_StringCourse_N",
-   "min": [
-    -13.35,
-    13.18,
-    -30.94
-   ],
-   "max": [
-    -13.15,
-    13.46,
-    -27.9
-   ]
-  },
-  {
-   "name": "SM_PS_V2Tower_Proxy_WindowSill_N",
-   "min": [
-    -13.43,
-    16.12,
-    -33.4
-   ],
-   "max": [
-    -13.15,
-    16.46,
+    -8.51,
+    14.82,
     -28.12
+   ],
+   "max": [
+    -6.08,
+    15.08,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_SillBracket_N1",
+   "name": "SM_PS_V2TowerIn_Proxy_W2JambW",
    "min": [
-    -13.39,
-    15.62,
-    -30.54
+    3.92,
+    10.525,
+    -28.1
    ],
    "max": [
-    -13.15,
-    16.12,
-    -30.26
+    4.12,
+    14.24,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_SillBracket_N2",
+   "name": "SM_PS_V2TowerIn_Proxy_W2JambE",
    "min": [
-    -13.39,
-    15.62,
-    -28.74
+    6.32,
+    10.525,
+    -28.1
    ],
    "max": [
-    -13.15,
-    16.12,
-    -28.46
+    6.52,
+    14.24,
+    -27.99
    ]
   },
   {
-   "name": "SM_PS_V2Tower_Proxy_Pilaster_N1",
+   "name": "SM_PS_V2TowerIn_Proxy_W2Head",
    "min": [
-    -13.31,
-    6.4,
-    -29.77
+    3.92,
+    14.24,
+    -28.12
    ],
    "max": [
-    -13.15,
-    10.18,
-    -29.07
+    6.52,
+    14.5,
+    -27.99
+   ]
+  },
+  {
+   "name": "SM_PS_V2TowerIn_Proxy_Cornice",
+   "min": [
+    -11.1,
+    15.3,
+    -28.22
+   ],
+   "max": [
+    7.9,
+    15.7,
+    -27.99
+   ]
+  },
+  {
+   "name": "SM_PS_V2TowerIn_Proxy_Pilaster_1",
+   "min": [
+    -3.0,
+    11.06,
+    -28.14
+   ],
+   "max": [
+    -2.5,
+    15.3,
+    -27.99
+   ]
+  },
+  {
+   "name": "SM_PS_V2TowerIn_Proxy_Pilaster_2",
+   "min": [
+    0.34,
+    11.06,
+    -28.14
+   ],
+   "max": [
+    0.84,
+    15.3,
+    -27.99
    ]
   }
  ]
