@@ -1,7 +1,8 @@
 """把 render_dome_boxes.py 的底稿融进穹顶原画：油画笔触、做旧、调色、边缘过渡。
 
-python3 paint_dome.py <原画.png> <底稿.png> <out.png>
-原画 1536 见方，画芯（原来的空白放射纹）圆心 (770, 765)、白金圈内缘约 330 px；成品 2048 见方。
+python3 paint_dome.py <原画.png> <底稿.png> <out.png> [边长]
+原画 1536 见方，画芯（原来的空白放射纹）圆心 (770, 765)、白金圈内缘约 330 px；成品默认 4096 见方
+（复评 2026-12-21：2048 时画芯只有约 870 px，检修道近看发糊；底稿按 1800 px 渲染）。
 """
 import sys
 
@@ -9,7 +10,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 source, plate, out = sys.argv[1:4]
-SIZE, K = 2048, 2048 / 1536
+SIZE = int(sys.argv[4]) if len(sys.argv) > 4 else 4096
+K = SIZE / 1536
 CX, CY, R = 770 * K, 764 * K, 326 * K
 
 
@@ -47,12 +49,12 @@ base = np.asarray(Image.open(source).convert("RGB").resize((SIZE, SIZE), Image.L
 d = int(round(2 * R))
 over = np.asarray(Image.open(plate).convert("RGBA").resize((d, d), Image.LANCZOS), dtype=np.float64) / 255
 art = over[:, :, :3]
-art = .60 * kuwahara(art, 2) + .40 * art
+art = .60 * kuwahara(art, max(2, round(SIZE / 1024))) + .40 * art   # 笔触随边长放大
 # 与原画同一套色：压高光，金色偏橙褐，暗部偏靛
 lum = art.mean(2, keepdims=True)
 art = np.clip(art, 0, 1) ** 1.12 * np.array([.93, .80, .74]) + (1 - lum) ** 3 * np.array([.012, .020, .052])
 rng = np.random.default_rng(1313)
-noise = np.asarray(Image.fromarray((rng.random((d, d)) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.1)), dtype=np.float64) / 255 - .5
+noise = np.asarray(Image.fromarray((rng.random((d, d)) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.1 * SIZE / 2048)), dtype=np.float64) / 255 - .5
 cloud = np.asarray(Image.fromarray((rng.random((18, 18)) * 255).astype("uint8")).resize((d, d), Image.BICUBIC), dtype=np.float64) / 255 - .5
 art = np.clip(art * (1 + .40 * noise[:, :, None] + .55 * cloud[:, :, None]), 0, 1)
 y, x = np.mgrid[:d, :d]

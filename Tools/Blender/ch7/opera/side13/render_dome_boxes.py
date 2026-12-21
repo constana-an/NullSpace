@@ -1,6 +1,6 @@
 """顶画中央的 13 间包厢：建模后正交渲染成带透明通道的底稿，再由 paint_dome.py 融进原画。
 
-Blender -b --factory-startup --python-exit-code 1 -P render_dome_boxes.py -- <A|B|C> <out.png> [pixels]
+Blender -b --factory-startup --python-exit-code 1 -P render_dome_boxes.py -- <A|B|C> <out.png> [pixels]（成品用 B、1800）
 A 环形眼窗；B 马蹄形剧院俯视图；C 夜空星座。画面单位圆半径 1 = 画芯半径，+Y = 贴图上方。
 """
 import json
@@ -153,10 +153,12 @@ def loge(x, y, turn, scale, index):
         if abs(u) > .045:
             box(u - .0035, u + .0035, -.016, .054, .040, .052, "gilt", at, .0015)
     ball((0, h + .026, .022), .016, "gilt", at)
-    centre = at @ Vector((0, .019, 0))
-    disc(centre.x, centre.y, .040 * scale, .052, "warm" if lit else "gilt")
-    disc(centre.x, centre.y, .034 * scale, .0535, "dark")
-    number(index, (centre.x, centre.y, .0545), (.050 if index < 10 else .044) * scale, "moon" if lit else "ivory")
+    # 13 的徽章放大（复评 2026-12-21：检修道近看发糊）：圆牌和数字都是别间的 1.7 倍，压在栏板上方
+    badge = 1.7 if lit else 1.0
+    centre = at @ Vector((0, .019 + (.030 if lit else 0), 0))
+    disc(centre.x, centre.y, .040 * scale * badge, .052, "warm" if lit else "gilt")
+    disc(centre.x, centre.y, .034 * scale * badge, .0535, "dark")
+    number(index, (centre.x, centre.y, .0545), (.050 if index < 10 else .044) * scale * badge, "moon" if lit else "ivory")
 
 
 def horseshoe_labels():
